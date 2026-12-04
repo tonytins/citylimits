@@ -736,6 +736,22 @@ Settled with Tony Bark on 2026-12-04, before phase 1:
   feature, with no compatibility extras, since Hakone replaces the
   format.
 
+Settled with Tony Bark on 2026-12-04, before phase 3:
+
+- **A zone type's art is one image** in a fixed grid: the empty zone in
+  the top row, then a row for each land-value class, low to high, with
+  the levels left to right, each building 48 pixels square. The game
+  checks its size, and a missing or wrong image is reported and drawn
+  with the core zone's art. Templates for each core zone are in
+  `docs/modding/templates/zone-types`.
+- **Levels and classes stay the core zone's**, so the image's size is
+  fixed by its core zone; lifting that can come later.
+- **Residential types keep the base game's single houses.**
+- **A type may name a palette icon** and its highlighted version, and
+  keeps the letter badge without one.
+- **Phase 3 before phase 4.** Phase 3 loads the art, named from code;
+  phase 4's XML names it from a mod.
+
 Phases:
 
 - [x] Phase 0: scaffolding: the command line on swift-argument-parser,
@@ -944,6 +960,7 @@ Yokohama waits on Senri, and on Tony Bark settling its design from the
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-04 | minor | Kobe's phase 3 settled with Tony Bark: one image a zone type in a fixed grid, levels and classes kept to the core zone's, the base game's houses, an optional icon, and phase 3 before phase 4. Art templates for each core zone added to the modding docs. |
 | 2026-12-04 | minor | Kobe, phase 2: a palette tool for each zone type, in a row after the zones with its core zone's icon and a letter, as Tony Bark chose; strokes lay zone types at their price, refusing a type the definitions don't have. Kobe is 50% done. |
 | 2026-12-04 | minor | Kobe, phase 1: zone types as data over the three core zones, on each zone's centre, saved as the city save's `zoneTypes` feature, and played as their core zone when missing. Tony Bark settled the type on the centre, types from code until phase 4's XML, and a small feature in the 2.0 save. Kobe is 33% done. |
 | 2026-11-19 | minor | Kobe, phase 0: the command line moves to its own target on swift-argument-parser, keeping its options, its refusals of a repeated option, and its exit codes; the core logs through swift-log, which the game sends to stderr; and `CITYLIMITS_LOG_LEVEL`, read through swift-configuration, is the first debug switch. The 0.6.2xx band starts. 120 tests. |

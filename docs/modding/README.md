@@ -147,6 +147,14 @@ new version, and plays with its own numbers until then.
 Scenarios don't read `common` either: they always run on the game's own
 numbers.
 
+## Drawing zone types
+
+Mods will be able to add zone types, such as hotels built on commercial
+land, each with buildings of its own. The game doesn't load their art
+yet, but the [zone type templates](./templates/zone-types/README.md) show
+the image each one will need, with the base game's art laid out in the
+same grid, so you can start drawing now.
+
 ## For developers
 
 The definitions live in `Sources/CityLimitsCore/Definitions/`:
