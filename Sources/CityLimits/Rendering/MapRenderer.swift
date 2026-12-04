@@ -32,7 +32,7 @@ final class MapRenderer {
         let rows = (map.height + Self.chunkTiles - 1) / Self.chunkTiles
         for index in 0..<(chunkColumns * rows) {
             let tiles = Self.tiles(of: index, columns: chunkColumns, map: map)
-            let chunk = LoadRenderTexture(Int32(tiles.width * Self.tileSize), Int32(tiles.height * Self.tileSize))
+            let chunk = LoadRenderTexture(tiles.width * Self.tileSize, tiles.height * Self.tileSize)
             guard IsRenderTextureValid(chunk) else {
                 // Without a cache, the map is drawn tile by tile, which is slower but still right.
                 for made in chunks { UnloadRenderTexture(made) }

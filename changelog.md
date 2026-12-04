@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.6.204
+
+- **Scroll bars.** The lists of challenges and saved cities, and a
+  challenge's briefing, show a scroll bar when they hold more than fits.
+
+For developers: building on macOS now needs macOS 15, as raylib-swift and
+Hudini do. Linux is unchanged.
+
 ## 0.6.200
 
 Kobe begins, the milestone that makes zone types data a mod can add. This

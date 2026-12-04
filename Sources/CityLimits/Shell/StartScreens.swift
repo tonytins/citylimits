@@ -37,7 +37,7 @@ final class LoadingScreen {
         elapsed += frame
         // The first phrase starts a third of the way across, so there's something to read at once.
         phrases.update(frame, width: Float(GetScreenWidth()), startShare: 1.0 / 3)
-        if GetKeyPressed() != 0 || IsMouseButtonPressed(.left) || IsMouseButtonPressed(.right) || IsMouseButtonPressed(.middle) {
+        if GetKeyPressed() != nil || IsMouseButtonPressed(.left) || IsMouseButtonPressed(.right) || IsMouseButtonPressed(.middle) {
             skipped = true
         }
     }
@@ -80,7 +80,7 @@ final class StartMenu {
         }
     }
 
-    private static let fontSize: Int32 = 20
+    private static let fontSize = 20
     private static let itemSpacing: Float = 36
     private static let glideSeconds: Float = 0.3
 
@@ -225,9 +225,9 @@ final class StartMenu {
         for item in Item.allCases {
             let bounds = bounds(of: item)
             let color = !isEnabled(item) ? Palette.textDim : item == hovered ? Palette.accent : Palette.text
-            DrawText(item.title, Int32(bounds.x), Int32(bounds.y), Self.fontSize, color)
+            DrawText(item.title, Int(bounds.x), Int(bounds.y), Self.fontSize, color)
         }
-        let size: Int32 = 10
+        let size = 10
         DrawText(version, GetScreenWidth() - MeasureText(version, size) - 16, GetScreenHeight() - size - 16, size, Palette.text)
 
         for frame in windows.windows where !windows.isMinimized(frame) {

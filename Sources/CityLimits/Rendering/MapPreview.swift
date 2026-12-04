@@ -30,7 +30,7 @@ final class MapPreview {
     func refresh() {
         guard let map = waiting else { return }
         waiting = nil
-        let (width, height) = (Int32(map.width * Self.pixelsPerTile), Int32(map.height * Self.pixelsPerTile))
+        let (width, height) = (map.width * Self.pixelsPerTile, map.height * Self.pixelsPerTile)
         if let current = texture, current.texture.width != width || current.texture.height != height {
             UnloadRenderTexture(current)
             texture = nil
@@ -61,7 +61,7 @@ final class MapPreview {
         guard note == nil, let texture else {
             let line = note ?? ""
             let width = Float(MeasureText(line, 12))
-            DrawText(line, Int32(bounds.x + (bounds.width - width) / 2), Int32(bounds.y + bounds.height / 2 - 6), 12, Palette.textDim)
+            DrawText(line, Int(bounds.x + (bounds.width - width) / 2), Int(bounds.y + bounds.height / 2 - 6), 12, Palette.textDim)
             return
         }
         let (width, height) = (Float(texture.texture.width), Float(texture.texture.height))

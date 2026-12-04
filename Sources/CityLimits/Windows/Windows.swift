@@ -2,7 +2,7 @@ import CityLimitsCore
 import Hudini
 import Raylib
 
-extension UIScriptView {
+extension UIView {
     /// Shows `text` in the control called `name`, or in its red twin, `name` + "Warning", hiding
     /// the other, since a document's colours are fixed by its styles.
     func show(_ text: String, named name: String, warning: Bool) {
@@ -232,7 +232,7 @@ final class DemandWindow {
         let count = demand.historyCount
         guard count >= 2 else {
             let waiting = "The chart starts after the next update"
-            DrawText(waiting, Int32(chart.x + (chart.width - Float(MeasureText(waiting, 10))) / 2), Int32(middle) - 14, 10, Palette.textDim)
+            DrawText(waiting, Int(chart.x + (chart.width - Float(MeasureText(waiting, 10))) / 2), Int(middle) - 14, 10, Palette.textDim)
             return
         }
         // Three plain lines, oldest on the left, each against its own limit, so the middle is no

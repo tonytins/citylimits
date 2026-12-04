@@ -5,7 +5,7 @@ import Raylib
 /// price of the tool under the pointer, or the one held, above them.
 @MainActor
 final class ToolPaletteView {
-    private static let fontSize: Int32 = 14
+    private static let fontSize = 14
     private static let lineHeight: Float = 18
     private static let padding: Float = 8
     private static let gap: Float = 2
@@ -72,23 +72,23 @@ final class ToolPaletteView {
     func draw(pointer: Vector2) {
         DrawRectangleRec(bounds, Palette.panel)
         DrawRectangleLinesEx(bounds, 1, Palette.panelBorder)
-        let (headerX, headerY) = (Int32(bounds.x + Self.padding), Int32(bounds.y + Self.padding))
+        let (headerX, headerY) = (Int(bounds.x + Self.padding), Int(bounds.y + Self.padding))
         if let shown = tool(at: pointer) ?? selected {
             DrawText(shown.name, headerX, headerY, Self.fontSize, Palette.text)
-            DrawText(shown.price(definitions), headerX, headerY + Int32(Self.lineHeight), Self.fontSize, Palette.textDim)
+            DrawText(shown.price(definitions), headerX, headerY + Int(Self.lineHeight), Self.fontSize, Palette.textDim)
         } else {
             DrawText("No tool", headerX, headerY, Self.fontSize, Palette.text)
-            DrawText("pick one below", headerX, headerY + Int32(Self.lineHeight), Self.fontSize, Palette.textDim)
+            DrawText("pick one below", headerX, headerY + Int(Self.lineHeight), Self.fontSize, Palette.textDim)
         }
         for (tool, button) in buttons {
             // The held tool shows its highlighted icon, as Micropolis' pressed button does.
             let isSelected = tool == selected
             if let icon = assets.icon(tool, selected: isSelected) {
-                DrawTexture(icon, Int32(button.x), Int32(button.y), .white)
+                DrawTexture(icon, Int(button.x), Int(button.y), .white)
             } else {
                 // A missing icon keeps the tool's label, so the button still says what it is.
                 DrawRectangleLinesEx(button, 1, Palette.textDim)
-                DrawText(tool.shortName, Int32(button.x) + 3, Int32(button.y) + 3, 10, Palette.textDim)
+                DrawText(tool.shortName, Int(button.x) + 3, Int(button.y) + 3, 10, Palette.textDim)
                 if isSelected { DrawRectangleLinesEx(button, 2, Palette.accent) }
             }
         }
@@ -99,19 +99,19 @@ final class ToolPaletteView {
 /// moving left or up from the pointer when an edge is near.
 @MainActor
 enum PointerHint {
-    private static let fontSize: Int32 = 14
-    private static let padding: Int32 = 6
-    private static let line: Int32 = 18
-    private static let margin: Int32 = 3
+    private static let fontSize = 14
+    private static let padding = 6
+    private static let line = 18
+    private static let margin = 3
 
-    static func draw(at pointer: Vector2, _ text: String, _ second: String? = nil, bottom: Int32) {
+    static func draw(at pointer: Vector2, _ text: String, _ second: String? = nil, bottom: Int) {
         guard !text.isEmpty else { return }
-        let lines: Int32 = second == nil ? 1 : 2
+        let lines: Int = second == nil ? 1 : 2
         let textWidth = max(MeasureText(text, fontSize), second.map { MeasureText($0, fontSize) } ?? 0)
         let (width, height) = (textWidth + padding * 2, lines * line + margin * 2)
-        var (x, y) = (Int32(pointer.x) + 16, Int32(pointer.y) + 16)
-        if x + width > GetScreenWidth() { x = Int32(pointer.x) - 8 - width }
-        if y + height > bottom { y = Int32(pointer.y) - 8 - height }
+        var (x, y) = (Int(pointer.x) + 16, Int(pointer.y) + 16)
+        if x + width > GetScreenWidth() { x = Int(pointer.x) - 8 - width }
+        if y + height > bottom { y = Int(pointer.y) - 8 - height }
         DrawRectangle(x, y, width, height, Palette.hintBackground)
         let textY = y + margin + (line - fontSize) / 2
         DrawText(text, x + padding, textY, fontSize, Palette.hintText)

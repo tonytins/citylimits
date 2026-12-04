@@ -43,7 +43,7 @@ final class LoadWindow {
             switch event {
             case .closeRequested, .view(.pressed(control: "back")):
                 windows.close(frame)
-            case .view(.selected(control: "cities", let index)):
+            case .view(.selected(control: "cities", let index, item: _)):
                 pick(index)
             case .view(.pressed(control: "open")), .view(.submitted(control: "cities", text: _)):
                 guard let picked else { return }
@@ -163,7 +163,7 @@ final class ScenarioWindow {
             switch event {
             case .closeRequested, .view(.pressed(control: "back")):
                 windows.close(frame)
-            case .view(.selected(control: "scenarios", let index)):
+            case .view(.selected(control: "scenarios", let index, item: _)):
                 pick(index)
             case .view(.pressed(control: "new")):
                 windows.close(frame)

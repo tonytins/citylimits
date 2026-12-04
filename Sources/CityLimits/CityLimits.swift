@@ -43,7 +43,7 @@ struct CityLimits {
         let settings = SettingsKeeper(file: folders.settingsFile)
 
         SetConfigFlags([.vsyncHint, .windowResizable])
-        InitWindow(Int32(settings.settings.windowWidth), Int32(settings.settings.windowHeight), "CityLimits")
+        InitWindow(settings.settings.windowWidth, settings.settings.windowHeight, "CityLimits")
         guard IsWindowReady() else {
             FileHandle.standardError.write(Data("citylimits: the game window couldn't be opened\n".utf8))
             exit(1)
@@ -136,8 +136,8 @@ struct CityLimits {
 
         // The window's size is kept for next time, unless it filled the screen.
         if !fullscreen {
-            settings.settings.windowWidth = min(max(Int(GetScreenWidth()), GameSettings.windowWidths.lowerBound), GameSettings.windowWidths.upperBound)
-            settings.settings.windowHeight = min(max(Int(GetScreenHeight()), GameSettings.windowHeights.lowerBound), GameSettings.windowHeights.upperBound)
+            settings.settings.windowWidth = min(max(GetScreenWidth(), GameSettings.windowWidths.lowerBound), GameSettings.windowWidths.upperBound)
+            settings.settings.windowHeight = min(max(GetScreenHeight(), GameSettings.windowHeights.lowerBound), GameSettings.windowHeights.upperBound)
         }
         settings.save()
         menu.unload()

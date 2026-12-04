@@ -160,7 +160,7 @@ final class CityScreen {
     // MARK: Each frame
 
     /// The bottom of the space the map has, above the bar.
-    private var mapBottom: Int32 { Int32(status.origin.y) }
+    private var mapBottom: Int { Int(status.origin.y) }
 
     private func isOverInterface(_ point: Vector2) -> Bool {
         windows.contains(point) || minimizedIcon(at: point) != nil

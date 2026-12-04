@@ -143,3 +143,6 @@ AppDir
 .build/
 .swiftpm/
 Packages
+
+# Personal notes and machine-specific guidance
+*.local

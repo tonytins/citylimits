@@ -22,7 +22,7 @@ final class OverviewMap {
     private static let highDensity = 200
 
     private let city: CitySimulation
-    private let view: UIScriptView
+    private let view: UIView
     private var texture: RenderTexture2D?
     private var watcher: Int?
     private var stale = true
@@ -33,7 +33,7 @@ final class OverviewMap {
     init(city: CitySimulation) {
         self.city = city
         view = Interface.view("overview", fallbackSize: Vector2(x: 252, y: 278))
-        let made = LoadRenderTexture(Int32(city.map.width * Self.pixelsPerTile), Int32(city.map.height * Self.pixelsPerTile))
+        let made = LoadRenderTexture(city.map.width * Self.pixelsPerTile, city.map.height * Self.pixelsPerTile)
         texture = IsRenderTextureValid(made) ? made : nil
         watcher = city.map.watch { [weak self] _, _ in self?.stale = true }
         choose(.city)

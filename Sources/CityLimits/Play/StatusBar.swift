@@ -24,7 +24,7 @@ final class StatusBar {
     private static let meterBarWidth: Float = 6
 
     let ticker: NewsTicker
-    private let view: UIScriptView
+    private let view: UIView
 
     init() {
         ticker = NewsTicker()
@@ -144,9 +144,9 @@ final class StatusBar {
     private static func drawHelp(_ bounds: Rectangle) {
         let radius = bounds.width / 2
         DrawCircleV(Vector2(x: bounds.x + radius, y: bounds.y + radius), radius, Palette.helpButton)
-        let size: Int32 = 14
-        let x = Int32(bounds.x + radius) - MeasureText("?", size) / 2
-        let y = Int32(bounds.y + (bounds.height - Float(size)) / 2) + 1
+        let size = 14
+        let x = Int(bounds.x + radius) - MeasureText("?", size) / 2
+        let y = Int(bounds.y + (bounds.height - Float(size)) / 2) + 1
         DrawText("?", x, y, size, Palette.hintText)
     }
 }

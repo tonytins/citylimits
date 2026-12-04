@@ -292,10 +292,10 @@ final class CityPanelWindow {
             let enacted = city.ordinances.isEnacted(ordinance.id)
             if enacted { DrawRectangleRec(row, theme.selectedItem) }
             DrawRectangleLinesEx(row, 1, enacted ? Palette.accent : index == hovered ? Palette.textDim : Palette.panelBorder)
-            let textY = Int32(row.y + (row.height - 14) / 2)
-            DrawText(ordinance.name, Int32(row.x) + 8, textY, 14, enacted ? Palette.accent : Palette.text)
+            let textY = Int(row.y + (row.height - 14) / 2)
+            DrawText(ordinance.name, Int(row.x) + 8, textY, 14, enacted ? Palette.accent : Palette.text)
             let money = "\(Self.signedMoney(ordinance.money)) per 1,000"
-            DrawText(money, Int32(row.x + row.width) - 8 - MeasureText(money, 12), textY + 2, 12, Palette.textDim)
+            DrawText(money, Int(row.x + row.width) - 8 - MeasureText(money, 12), textY + 2, 12, Palette.textDim)
         }
     }
 

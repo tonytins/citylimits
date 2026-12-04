@@ -4,6 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "CityLimits",
+    platforms: [.macOS(.v15)],
     products: [
         .executable(name: "citylimits", targets: ["CityLimits"]),
         .library(name: "CityLimitsCore", targets: ["CityLimitsCore"]),

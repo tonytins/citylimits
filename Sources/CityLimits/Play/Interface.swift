@@ -13,19 +13,19 @@ enum Interface {
 
     /// The view of a document. A document that's missing or can't be read is reported, and an
     /// empty one of the given size stands in, so the game goes on without that part of the screen.
-    static func view(_ name: String, fallbackSize: Vector2) -> UIScriptView {
+    static func view(_ name: String, fallbackSize: Vector2) -> UIView {
         do {
             guard let url = Bundle.module.url(forResource: name, withExtension: "uix", subdirectory: "Interface") else {
                 throw CocoaError(.fileNoSuchFile)
             }
-            let view = UIScriptView(script: try UIScript(contentsOf: url), theme: theme)
+            let view = UIView(script: try UIScript(contentsOf: url), theme: theme)
             for missing in view.missingImages + view.missingStrings {
                 warn("Interface/\(name).uix refers to \(missing), which it doesn't have")
             }
             return view
         } catch {
             warn("Interface/\(name).uix couldn't be read, so it's left out: \(error)")
-            return UIScriptView(script: empty(fallbackSize), theme: theme)
+            return UIView(script: empty(fallbackSize), theme: theme)
         }
     }
 

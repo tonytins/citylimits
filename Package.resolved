@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tonytins/GitVersion.git",
       "state" : {
-        "revision" : "1f43aa004c8099d186b754c912bb045fd11de54e",
-        "version" : "0.3.2"
+        "revision" : "5b4f0ebf19f5003696b8e1a4ac8ad0a7507b12d7",
+        "version" : "0.3.3"
       }
     },
     {
@@ -16,7 +16,7 @@
       "location" : "https://github.com/tonytins/Hudini.git",
       "state" : {
         "branch" : "main",
-        "revision" : "a8335802ba33909b87799370d7285e5c50d4b8cc"
+        "revision" : "2af281f3962ca192fb0897c3df52b4f73e04e30f"
       }
     },
     {
@@ -25,7 +25,7 @@
       "location" : "https://github.com/tonytins/raylib-swift",
       "state" : {
         "branch" : "main",
-        "revision" : "3fe725b204bf30913366a82203566ab316941f2e"
+        "revision" : "fe6e26ed48a39fa8b8b58efa1e091ba2bb258c06"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections",
       "state" : {
-        "revision" : "88754449ab766a739610b660e117762115fabc9c",
-        "version" : "1.7.6"
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
       }
     },
     {
@@ -60,17 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-configuration.git",
       "state" : {
-        "revision" : "0b0c23215764302f7db752b079c024fbaff12e62",
-        "version" : "1.5.0"
-      }
-    },
-    {
-      "identity" : "swift-cst",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/tonytins/swift-cst.git",
-      "state" : {
-        "revision" : "8b3a06b2a31fd5b6d605cae496548f2393f6dfd4",
-        "version" : "0.4.0"
+        "revision" : "cd1d17ab39db8103d98114b67fe6ee63bb125c2e",
+        "version" : "1.5.2"
       }
     },
     {

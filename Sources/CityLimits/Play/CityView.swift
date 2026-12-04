@@ -153,8 +153,8 @@ final class CityView {
     private func drawSprites() {
         func draw(_ texture: Texture2D?, _ x: Int, _ y: Int, foot: Bool = false) {
             guard let texture else { return }
-            let top = foot ? y - Int(texture.height) + 8 : y - Int(texture.height) / 2
-            DrawTexture(texture, Int32(x - Int(texture.width) / 2), Int32(top), .white)
+            let top = foot ? y - texture.height + 8 : y - texture.height / 2
+            DrawTexture(texture, x - texture.width / 2, top, .white)
         }
         if train.isRunning { draw(assets.trainFrame(train.frame), train.x, train.y) }
         let vehicles = city.vehicles, menaces = city.menaces
