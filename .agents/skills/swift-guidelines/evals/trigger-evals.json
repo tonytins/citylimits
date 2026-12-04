@@ -1,0 +1,22 @@
+[
+  {"query": "Turned on Swift 6 language mode and now I get \"sending 'self.store' risks causing data races\" in my view model. How do I fix it without just slapping @unchecked Sendable on everything?", "should_trigger": true},
+  {"query": "Review this diff to my Swift package before I merge. It adds a new public parser API and changes a couple of method names.", "should_trigger": true},
+  {"query": "CI passes on Linux but the macOS job fails with \"'Regex' is only available in macOS 13.0 or newer\". What are my options?", "should_trigger": true},
+  {"query": "Should this function use typed throws? It's a public method in my library that reads a config file and parses it.", "should_trigger": true},
+  {"query": "Refactor Sources/Commis/Ledger.swift. It's a class with a dozen optional properties set later, a bunch of nested if lets, and force unwraps everywhere.", "should_trigger": true},
+  {"query": "Write tests for the ISO week calculation in my CLI. The suite has no tests yet.", "should_trigger": true},
+  {"query": "What swift-tools-version should I put in Package.swift? I have 6.4 installed but some users might be on 6.1.", "should_trigger": true},
+  {"query": "I'm getting \"var 'shared' is not concurrency-safe because it is nonisolated global shared mutable state\" on my static singleton.", "should_trigger": true},
+  {"query": "My deinit never runs for this Swift class that stores a completion closure. Memory keeps growing.", "should_trigger": true},
+  {"query": "Name these Swift methods properly: getSortedList(), doRemove(idx:), and checkIfEmpty().", "should_trigger": true},
+  {"query": "Port this Kotlin data class and its coroutine-based repository to idiomatic C# with async/await.", "should_trigger": false},
+  {"query": "My Rust crate fails to compile with \"cannot borrow `x` as mutable more than once at a time\".", "should_trigger": false},
+  {"query": "Write a README for my project explaining how to install it with Homebrew.", "should_trigger": false},
+  {"query": "Set up a GitHub Actions workflow that runs pytest on Python 3.12 and 3.13.", "should_trigger": false},
+  {"query": "Explain how Go's goroutines and channels compare to threads in Java.", "should_trigger": false},
+  {"query": "Fix the TypeScript error \"Object is possibly 'undefined'\" in src/store.ts.", "should_trigger": false},
+  {"query": "Write a .gitignore for a Unity project.", "should_trigger": false},
+  {"query": "How do I configure Neovim's LSP for clangd with a compile_commands.json?", "should_trigger": false},
+  {"query": "Review this C# record and tell me whether it should be a struct or a class.", "should_trigger": false},
+  {"query": "Convert this Objective-C category to a Kotlin extension function for my Android app.", "should_trigger": false}
+]

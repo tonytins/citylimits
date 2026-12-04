@@ -1,0 +1,22 @@
+[
+  {"query": "Add documentation comments to the public API in Sources/Parser/Tokenizer.swift. Most methods take parameters and a couple of them throw.", "should_trigger": true},
+  {"query": "`swift package generate-documentation --target Hudini --output-path ./docs` builds fine and then fails at the end with \"Hudini.doccarchive couldn't be moved because you don't have permission to access\". What's wrong?", "should_trigger": true},
+  {"query": "I want my Swift package's docs on GitHub Pages at tonytins.github.io/swift-cst. Set up a workflow that builds them on every push to main.", "should_trigger": true},
+  {"query": "My docs build warns \"'update(_:)' is ambiguous at '/Motive/Person'\". There are two update methods, one taking a Mood and one taking an Int. How do I link to each one in my Topics section?", "should_trigger": true},
+  {"query": "Create a .docc catalog for my library target with a landing page that groups the types into Essentials, Parsing, and Errors, plus a Getting Started article.", "should_trigger": true},
+  {"query": "I put example code in a Snippets folder and used @Snippet(path: \"basic\", slice: \"setup\") but the build says the slice doesn't exist. The file starts with // snippet.hide and the import.", "should_trigger": true},
+  {"query": "Review the doc comments in this diff before I merge. I'm not sure the Parameters list and Returns are formatted right.", "should_trigger": true},
+  {"query": "How do I preview my Swift package's documentation locally in the browser while I write it?", "should_trigger": true},
+  {"query": "My extension file Sloth.md in the docc folder isn't showing up at all in the generated docs. The other articles work.", "should_trigger": true},
+  {"query": "Make the docs build fail CI when someone adds a broken symbol link in a /// comment.", "should_trigger": true},
+  {"query": "Write XML documentation comments for this C# class so they show up in IntelliSense.", "should_trigger": false},
+  {"query": "Set up rustdoc for my crate and publish it to docs.rs.", "should_trigger": false},
+  {"query": "Write a README for my Swift package with install instructions and a usage example.", "should_trigger": false},
+  {"query": "Convert this Swift struct to use Codable and add Swift Testing tests for decoding.", "should_trigger": false},
+  {"query": "Set up MkDocs with the Material theme for my Python project and deploy it to GitHub Pages.", "should_trigger": false},
+  {"query": "My SwiftPM build plugin that generates version info can't write to the package directory. How do build-tool plugins declare output files?", "should_trigger": false},
+  {"query": "Generate Doxygen docs for my C++ raylib game.", "should_trigger": false},
+  {"query": "What does `swift package resolve` do and when should I run it versus `swift package update`?", "should_trigger": false},
+  {"query": "Explain the difference between `//` and `/* */` comments in Swift and when a MARK comment is useful.", "should_trigger": false},
+  {"query": "Add JSDoc comments to the exported functions in src/api.ts.", "should_trigger": false}
+]
