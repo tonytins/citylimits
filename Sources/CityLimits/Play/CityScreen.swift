@@ -23,6 +23,7 @@ final class CityScreen {
     let status = StatusBar()
     let cityPanel: CityPanelWindow
     private let palette: ToolPaletteView
+    private let zoneTypeArt: ZoneTypeArt
     private let overview: OverviewMap
     private let budget: BudgetWindow
     private let demand: DemandWindow
@@ -55,8 +56,9 @@ final class CityScreen {
 
     init(city: CitySimulation, assets: GameAssets, speed: GameSpeed) {
         self.city = city
-        view = CityView(city: city, assets: assets)
-        palette = ToolPaletteView(assets: assets, definitions: city.definitions)
+        zoneTypeArt = ZoneTypeArt(city: city)
+        view = CityView(city: city, assets: assets, zoneTypeArt: zoneTypeArt)
+        palette = ToolPaletteView(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions)
         overview = OverviewMap(city: city)
         budget = BudgetWindow(city: city)
         demand = DemandWindow(city: city)
@@ -74,6 +76,10 @@ final class CityScreen {
         city.onEvent = { [unowned self] event in hear(event) }
         cityPanel.onShowOffer = { [unowned self] in deal.open(in: windows) }
         cityPanel.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
+        for problem in zoneTypeArt.problems {
+            gameLog.warning("\(problem.text)\(problem.file.map { ": \($0)" } ?? "")")
+            advise(problem.text)
+        }
     }
 
     /// Takes a session's window: whether it dims what's behind it, and how to draw it when the
@@ -89,6 +95,7 @@ final class CityScreen {
         status.ticker.filler = nil
         overview.unload()
         view.unload()
+        zoneTypeArt.unload()
     }
 
     /// Puts a line from the game on the ticker, in yellow.

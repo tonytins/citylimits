@@ -5,11 +5,10 @@ commercial land or suburbs on residential land. Each zone type will have
 one image holding all its buildings, laid out in the grid these templates
 show.
 
-> **Not in the game yet.** CityLimits can't load a zone type's art today.
-> These templates come first so artists can start drawing. The game will
-> read them from Kobe's phase 3 (see the [roadmap](../../../ROADMAP.md)),
-> and mods will name their art from phase 4. Until then, zone types draw
-> with their core zone's art.
+> **Not in mods yet.** The game can draw a zone type with its own image,
+> but a mod can't add a zone type or name its image until Kobe's phase 4
+> (see the [roadmap](../../../ROADMAP.md)). These templates are here so
+> artists can start drawing now.
 
 ## The files
 
@@ -61,6 +60,17 @@ template.
 
 Residential zone types keep the game's single houses, which stand on a
 zone before its first building, so the template has no cells for them.
+
+The game checks the image's size when a city opens. An image that is
+missing or the wrong size is named on the news ticker, with the size it
+needs, and that zone type is drawn as its core zone until it's fixed.
+
+## The palette icon
+
+A zone type can also have a palette icon, and a second one shown while
+the tool is held. Draw them at the size of the base game's icons: the
+zone icons are 34 by 50 pixels. A type with no icon shows its core
+zone's icon with the first letter of its name on it.
 
 ## Drawing tips
 

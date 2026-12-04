@@ -15,9 +15,17 @@ public struct ZoneSpec: Hashable, Sendable {
     public var houses: Int
     /// The kinds of zone a trip from here looks for.
     public var tripsTo: [TileUse]
+    /// For a zone type, the image its buildings are drawn from, in the grid
+    /// `docs/modding/templates/zone-types` shows; nil to draw them as its core zone's.
+    public var drawings: String?
+    /// For a zone type, its palette icon; nil for its core zone's icon with a letter on it.
+    public var icon: String?
+    /// For a zone type, its icon while it's held; nil for `icon`.
+    public var selectedIcon: String?
 
     public init(
-        id: String, use: TileUse, name: String, price: Int, populations: [Int], valueClasses: Int, houses: Int, tripsTo: [TileUse]
+        id: String, use: TileUse, name: String, price: Int, populations: [Int], valueClasses: Int, houses: Int, tripsTo: [TileUse],
+        drawings: String? = nil, icon: String? = nil, selectedIcon: String? = nil
     ) {
         self.id = id
         self.use = use
@@ -27,6 +35,9 @@ public struct ZoneSpec: Hashable, Sendable {
         self.valueClasses = valueClasses
         self.houses = houses
         self.tripsTo = tripsTo
+        self.drawings = drawings
+        self.icon = icon
+        self.selectedIcon = selectedIcon
     }
 
     public var levels: Int { populations.count }

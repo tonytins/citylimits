@@ -78,6 +78,12 @@ public struct CityDefinitions: Hashable, Sendable {
         guard !type.tripsTo.isEmpty, type.tripsTo.allSatisfy(\.isZone), Set(type.tripsTo).count == type.tripsTo.count else {
             throw FormatError("zone type '\(id)': its trips need one to three different core zones to go to.")
         }
+        for (file, what) in [(type.drawings, "drawings"), (type.icon, "icon"), (type.selectedIcon, "selectedIcon")] {
+            if let file, file.trimmingWhitespace.isEmpty { throw FormatError("zone type '\(id)': its \(what) can't be empty.") }
+        }
+        guard type.selectedIcon == nil || type.icon != nil else {
+            throw FormatError("zone type '\(id)': a selectedIcon needs an icon to go with it.")
+        }
         zoneTypes[id] = type
     }
 

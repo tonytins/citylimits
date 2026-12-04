@@ -34,10 +34,10 @@ final class CityView {
     /// What the stroke being dragged would do.
     let preview = BuildPlan()
 
-    init(city: CitySimulation, assets: GameAssets) {
+    init(city: CitySimulation, assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil) {
         self.city = city
         self.assets = assets
-        renderer = MapRenderer(city: city, sheet: assets.tileSheet)
+        renderer = MapRenderer(city: city, sheet: assets.tileSheet, zoneTypeArt: zoneTypeArt)
         explosions.reserveCapacity(Self.mostExplosions)
         camera.resize(to: Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight())))
         let size = Float(MapRenderer.tileSize)

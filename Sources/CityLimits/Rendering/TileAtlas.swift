@@ -54,8 +54,9 @@ enum TileAtlas {
     static let footballGamePart = 6
     static let footballGameLowerPart = 10
 
-    // A zone's drawings: its empty zone, and its buildings by land-value class and level.
-    private struct ZoneDrawings {
+    /// A zone's drawings: its empty zone, and its buildings by land-value class and level, each
+    /// nine tiles from its first.
+    struct ZoneDrawings {
         var emptyZone: Int
         var firstBuilding: Int
         var levels: Int
@@ -93,9 +94,10 @@ enum TileAtlas {
     private static let heavyTraffic = [144, 192, 176, 160]
 
     /// The drawing for a tile, from its state, what it joins, and its zone's centre.
+    /// `zoneType` is the drawings of the zone type the tile's zone is, when it has its own.
     static func index(
         _ state: TileState, roads joinedRoads: Sides, lines: Sides, rails joinedRails: Sides, ground: Sides,
-        center: TileState, x: Int, y: Int
+        center: TileState, zoneType: ZoneDrawings? = nil, x: Int, y: Int
     ) -> Int {
         // A bridge, a tunnel, or a line under water runs down only when it joins nothing across.
         func runsDown(_ sides: Sides) -> Bool { !sides.isDisjoint(with: [.north, .south]) && sides.isDisjoint(with: [.east, .west]) }
@@ -118,7 +120,7 @@ enum TileAtlas {
             break
         }
         if let first = buildings[state.use] { return first + state.zonePart }
-        if let drawings = zones[state.use] {
+        if let drawings = zoneType ?? zones[state.use] {
             if center.development == 0 && state.hasHouse { return firstHouse + state.house - 1 }
             return drawings.firstTile(development: center.development, valueClass: center.valueClass) + state.zonePart
         }

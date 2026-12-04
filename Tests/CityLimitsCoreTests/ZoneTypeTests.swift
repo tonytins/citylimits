@@ -148,6 +148,63 @@ struct ZoneTypeTests {
         #expect(result.status == .refused && result.reason == .tooManyZoneTypes)
     }
 
+    @Test func aZoneTypesPlanSaysWhichTypeItLays() {
+        let city = Self.emptyCity()
+        let plan = BuildPlan()
+        city.builder.plan(BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel"), into: plan)
+        #expect(plan.zoneType == "hotel")
+        city.builder.plan(BuildStroke(.zoneCommercial, 2, 2), into: plan)
+        #expect(plan.zoneType == nil)
+    }
+
+    // MARK: Drawings
+
+    @Test func aZoneTypesArtIsLaidOutAsItsCoreZonesGrid() {
+        let commercial = ZoneArtLayout(CityDefinitions.base.zone(.commercial))
+        #expect((commercial.width, commercial.height, commercial.cells) == (240, 240, 21))
+        #expect(commercial.origin(ofCell: 0) == (0, 0))
+        // The first building is level 1 of the lowest class; the sixth, level 1 of the next.
+        #expect(commercial.origin(ofCell: 1) == (0, 48))
+        #expect(commercial.origin(ofCell: 5) == (192, 48))
+        #expect(commercial.origin(ofCell: 6) == (0, 96))
+        #expect(commercial.origin(ofCell: 20) == (192, 192))
+        #expect(commercial.check(width: 240, height: 240) == nil)
+        #expect(commercial.check(width: 192, height: 240) == "is 192 by 240 pixels, and needs to be 240 by 240")
+    }
+
+    // The templates in the modding docs are the size the game checks a zone type's image against.
+    @Test(arguments: [TileUse.residential, .commercial, .industrial])
+    func theTemplatesAreTheSizeTheGameExpects(use: TileUse) throws {
+        let spec = CityDefinitions.base.zone(use)
+        let layout = ZoneArtLayout(spec)
+        let templates = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../docs/modding/templates/zone-types").standardized
+        for kind in ["guide", "base"] {
+            let bytes = [UInt8](try Data(contentsOf: templates.appendingPathComponent("\(spec.id)-\(kind).png")))
+            // A PNG's width and height are big-endian numbers in its header, from byte 16.
+            #expect(bytes.count > 24 && Array(bytes[1...3]) == Array("PNG".utf8))
+            let number = { (at: Int) in bytes[at..<(at + 4)].reduce(0) { $0 << 8 | Int($1) } }
+            #expect(layout.check(width: number(16), height: number(20)) == nil, "\(spec.id)-\(kind).png")
+        }
+    }
+
+    @Test func aZoneTypesArtFilesAreChecked() {
+        func refusal(_ change: (inout ZoneSpec) -> Void) -> String? {
+            var type = Self.hotel
+            change(&type)
+            var definitions = CityDefinitions.base
+            do {
+                try definitions.addZoneType(type)
+                return nil
+            } catch {
+                return error.message
+            }
+        }
+        #expect(refusal { $0.drawings = "hotel.png"; $0.icon = "hotel-icon.png"; $0.selectedIcon = "hotel-icon-hi.png" } == nil)
+        #expect(refusal { $0.drawings = " " } == "zone type 'hotel': its drawings can't be empty.")
+        #expect(refusal { $0.selectedIcon = "hotel-icon-hi.png" } == "zone type 'hotel': a selectedIcon needs an icon to go with it.")
+    }
+
     // MARK: Saving
 
     @Test func zoneTypesSurviveASaveInBothFormats() throws {

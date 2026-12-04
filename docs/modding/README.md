@@ -150,10 +150,10 @@ numbers.
 ## Drawing zone types
 
 Mods will be able to add zone types, such as hotels built on commercial
-land, each with buildings of its own. The game doesn't load their art
-yet, but the [zone type templates](./templates/zone-types/README.md) show
-the image each one will need, with the base game's art laid out in the
-same grid, so you can start drawing now.
+land, each with buildings of its own. The game can draw them, but a mod
+can't add one yet. The [zone type templates](./templates/zone-types/README.md)
+show the image each one will need, with the base game's art laid out in
+the same grid, so you can start drawing now.
 
 ## For developers
 

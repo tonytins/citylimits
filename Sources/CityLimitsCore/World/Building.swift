@@ -138,6 +138,8 @@ public final class BuildPlan {
     public private(set) var isFree = false
     /// Why the whole stroke is refused, or `.none`.
     public private(set) var refusal = BuildRefusal.none
+    /// The zone type the stroke lays, by id, or nil for none.
+    public private(set) var zoneType: String?
     private var indexByTile: [Int: Int] = [:]
     private var skipped = Array(repeating: 0, count: BuildRefusal.allCases.count)
     private var map: TileMap?
@@ -175,6 +177,7 @@ public final class BuildPlan {
         cost = 0
         isFree = false
         refusal = .none
+        zoneType = nil
     }
 
     func change(_ x: Int, _ y: Int, _ state: TileState, cost: Int) {
@@ -194,6 +197,8 @@ public final class BuildPlan {
     func skip(_ reason: BuildRefusal) { skipped[reason.rawValue] += 1 }
 
     func refuse(_ reason: BuildRefusal) { refusal = reason }
+
+    func lays(zoneType id: String?) { zoneType = id }
 }
 
 /// Lays roads, rail, power lines, parks, zones, and buildings, and bulldozes, at Micropolis'
@@ -224,6 +229,7 @@ public final class CityBuilder {
     public func plan(_ stroke: BuildStroke, into plan: BuildPlan) {
         let bounds = stroke.bounds
         plan.start(map, bounds)
+        plan.lays(zoneType: stroke.zoneType)
         guard bounds.isInside(map) else {
             plan.refuse(.offTheMap)
             return

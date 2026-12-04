@@ -13,6 +13,7 @@ final class MapRenderer {
 
     private let city: CitySimulation
     private let sheet: Texture2D?
+    private let zoneTypeArt: ZoneTypeArt?
     private var chunks: [RenderTexture2D] = []
     private var stale: [Bool] = []
     private var anyStale = true
@@ -24,9 +25,10 @@ final class MapRenderer {
     private static let stadiumGameRound = 32
     private static let stadiumGameCounts = 8
 
-    init(city: CitySimulation, sheet: Texture2D?) {
+    init(city: CitySimulation, sheet: Texture2D?, zoneTypeArt: ZoneTypeArt? = nil) {
         self.city = city
         self.sheet = sheet
+        self.zoneTypeArt = zoneTypeArt
         let map = city.map
         chunkColumns = (map.width + Self.chunkTiles - 1) / Self.chunkTiles
         let rows = (map.height + Self.chunkTiles - 1) / Self.chunkTiles
@@ -230,9 +232,10 @@ final class MapRenderer {
     // has no shore or wood edge.
     private func drawPlanned(_ plan: BuildPlan, _ x: Int, _ y: Int) {
         let state = plan.state(x, y)
+        let zoneType = plan.zoneType.flatMap { zoneTypeArt?.drawings(forType: $0, on: state.use) }
         let drawing = TileAtlas.index(
             state, roads: plan.connections(.road, x, y), lines: plan.connections(.power, x, y), rails: plan.connections(.rail, x, y),
-            ground: [], center: .grass, x: x, y: y)
+            ground: [], center: .grass, zoneType: zoneType, x: x, y: y)
         drawSheet(drawing, x, y, fallback: Palette.tile(state))
     }
 
@@ -240,9 +243,12 @@ final class MapRenderer {
 
     private func index(of x: Int, _ y: Int) -> Int {
         let map = city.map
+        let state = map[x, y]
+        let center = map.centerState(x, y)
         return TileAtlas.index(
-            map[x, y], roads: Network.road.connections(x, y, on: map), lines: Network.power.connections(x, y, on: map),
-            rails: Network.rail.connections(x, y, on: map), ground: map.terrainSides(x, y), center: map.centerState(x, y), x: x, y: y)
+            state, roads: Network.road.connections(x, y, on: map), lines: Network.power.connections(x, y, on: map),
+            rails: Network.rail.connections(x, y, on: map), ground: map.terrainSides(x, y), center: center,
+            zoneType: state.isZoned ? zoneTypeArt?.drawings(forCenter: center) : nil, x: x, y: y)
     }
 
     private func drawTile(_ x: Int, _ y: Int, left: Int, top: Int) {
@@ -251,7 +257,17 @@ final class MapRenderer {
             DrawRectangleRec(destination, Palette.tile(city.map[x, y]))
             return
         }
-        DrawTexturePro(sheet, TileAtlas.source(index(of: x, y)), destination, .zero, 0, .white)
+        draw(index(of: x, y), sheet, destination)
+    }
+
+    // A drawing from the base game's sheet, or from the zone types' when its number is theirs.
+    private func draw(_ drawing: Int, _ sheet: Texture2D, _ destination: Rectangle) {
+        if drawing >= ZoneTypeArt.firstIndex {
+            guard let (texture, source) = zoneTypeArt?.source(drawing) else { return }
+            DrawTexturePro(texture, source, destination, .zero, 0, .white)
+            return
+        }
+        DrawTexturePro(sheet, TileAtlas.source(drawing), destination, .zero, 0, .white)
     }
 
     private func drawSheet(_ drawing: Int, _ x: Int, _ y: Int, fallback: Color = Palette.fire) {
@@ -261,6 +277,6 @@ final class MapRenderer {
             DrawRectangleRec(destination, fallback)
             return
         }
-        DrawTexturePro(sheet, TileAtlas.source(drawing), destination, .zero, 0, .white)
+        draw(drawing, sheet, destination)
     }
 }

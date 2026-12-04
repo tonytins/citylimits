@@ -17,6 +17,7 @@ final class ToolPaletteView {
     private static let badgeFontSize = 10
 
     private let assets: GameAssets
+    private let zoneTypeArt: ZoneTypeArt?
     private let definitions: CityDefinitions
     private let rows: [[PaletteTool]]
     private(set) var bounds = Rectangle()
@@ -24,15 +25,22 @@ final class ToolPaletteView {
     /// The tool held, or nil for none.
     private(set) var selected: PaletteTool?
 
-    init(assets: GameAssets, definitions: CityDefinitions) {
+    init(assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil, definitions: CityDefinitions) {
         self.assets = assets
+        self.zoneTypeArt = zoneTypeArt
         self.definitions = definitions
         rows = PaletteTool.rows(definitions)
         layOut()
     }
 
+    // A zone type's own icon, or its core zone's, which the type marks with a letter.
+    private func icon(_ tool: PaletteTool, selected: Bool) -> (texture: Texture2D, own: Bool)? {
+        if let id = tool.zoneType?.id, let own = zoneTypeArt?.icon(id, selected: selected) { return (own, true) }
+        return assets.icon(tool.tool, selected: selected).map { ($0, false) }
+    }
+
     private func iconSize(_ tool: PaletteTool) -> (width: Float, height: Float) {
-        guard let icon = assets.icon(tool.tool, selected: false) else { return (Self.missingIconSize, Self.missingIconSize) }
+        guard let icon = icon(tool, selected: false)?.texture else { return (Self.missingIconSize, Self.missingIconSize) }
         return (Float(icon.width), Float(icon.height))
     }
 
@@ -89,9 +97,9 @@ final class ToolPaletteView {
         for (tool, button) in buttons {
             // The held tool shows its highlighted icon, as Micropolis' pressed button does.
             let isSelected = tool == selected
-            if let icon = assets.icon(tool.tool, selected: isSelected) {
+            if let (icon, own) = icon(tool, selected: isSelected) {
                 DrawTexture(icon, Int(button.x), Int(button.y), .white)
-                if let badge = tool.badge { drawBadge(badge, on: button) }
+                if !own, let badge = tool.badge { drawBadge(badge, on: button) }
             } else {
                 // A missing icon keeps the tool's label, so the button still says what it is.
                 DrawRectangleLinesEx(button, 1, Palette.textDim)
