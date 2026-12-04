@@ -1,0 +1,22 @@
+[
+  {"query": "My Swift game stopped compiling after I updated packages. `DrawText(\"HP: \\(hp)\", Int32(x), Int32(y), 20, .red)` now says \"'DrawText' has been renamed to 'DrawTextRawValue'\". What changed and how do I fix it everywhere?", "should_trigger": true},
+  {"query": "I'm loading sprite sheets in a Task.detached so the title screen doesn't hitch, but `LoadTexture` inside it gives \"call to main actor-isolated global function in a synchronous nonisolated context\". The package is `import Raylib`. How should I structure background loading?", "should_trigger": true},
+  {"query": "Port raylib's textures_sprite_anim C example to Swift for my SwiftPM project. It loads resources/scarfy.png and uses TextFormat for the FPS label.", "should_trigger": true},
+  {"query": "Review this main.swift for my little Swift platformer before I push it. It does InitWindow, loads a Texture2D in a class init, unloads it in deinit, and draws the score with BeginMode2D still active.", "should_trigger": true},
+  {"query": "In my Swift raylib text box, typing fast drops letters. I call `let c = GetCharPressed()` once per frame and check `if c != 0`. Also Escape closes the whole window instead of clearing the field.", "should_trigger": true},
+  {"query": "Swift won't build this: `let dest = Rectangle(x: (GetScreenWidth() - gameWidth*scale)*0.5, y: (GetScreenHeight() - gameHeight*scale)*0.5, width: gameWidth*scale, height: gameHeight*scale)`. It says 'unable to type-check this expression in reasonable time'. It's a letterbox for my raylib game.", "should_trigger": true},
+  {"query": "My render texture shows up upside down and blurry when I scale my 320x180 pixel-art game up to the window in Swift. I'm drawing target.texture with DrawTexturePro.", "should_trigger": true},
+  {"query": "Set up a new Package.swift for a cross-platform Swift game on raylib that I can build on macOS and in an Ubuntu distrobox. What tools version, platforms, and swiftSettings should it use, and what Linux packages do I need?", "should_trigger": true},
+  {"query": "TextFormat(\"Level %i\", level) in my Swift game prints numbers like 0 or garbage instead of the level. level is an Int. What's going on?", "should_trigger": true},
+  {"query": "I'm adding a Phong lighting shader to my Swift 3D viewer. How do I set the viewPos location and pass the camera position with SetShaderValue, and assign a texture to the model's diffuse map? I'm using raylib from Swift.", "should_trigger": true},
+  {"query": "In my raylib game written in C, the window goes black when I resize it. I call BeginDrawing/EndDrawing every frame. What should I check?", "should_trigger": false},
+  {"query": "I'm using Raylib-cs in C#. How do I load a font with a custom codepoint range and draw text with it?", "should_trigger": false},
+  {"query": "Build a SwiftUI Canvas view that draws a bouncing ball and pauses when the app goes to the background.", "should_trigger": false},
+  {"query": "My SpriteKit game on iOS leaks SKTextures when switching scenes. How do I find what's holding them?", "should_trigger": false},
+  {"query": "Explain the difference between @MainActor, nonisolated, and Sendable in Swift 6 for a networking layer that decodes JSON in the background.", "should_trigger": false},
+  {"query": "I'm writing Swift bindings for SDL3 by hand. Should I expose SDL's int returns as Int32 or Int, and how do I handle C callbacks that take a void* userdata?", "should_trigger": false},
+  {"query": "Write a Metal compute shader in Swift that blurs an MTLTexture, and wire it into an MTKView.", "should_trigger": false},
+  {"query": "Using pyray in Python, how do I make a 2D camera follow the player with smoothing?", "should_trigger": false},
+  {"query": "My Godot 4 pixel-art game looks blurry when the window is scaled. Which project settings fix that?", "should_trigger": false},
+  {"query": "Write a Swift command-line tool that reads a CSV of high scores and prints the top ten, with Swift Testing tests.", "should_trigger": false}
+]

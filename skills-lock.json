@@ -1,5 +1,12 @@
 {
   "skills": {
+    "raylib-swift": {
+      "commit": "ad6df1393b89f795516a311e1736a48ed8f749e3",
+      "computedHash": "f565a3ee46bad0e78dbb8704dc6654a0138386a214b735a013d9f25ec4e1863c",
+      "skillPath": "skills/raylib-swift/SKILL.md",
+      "source": "tonytins/skills",
+      "sourceType": "github"
+    },
     "swift-docc": {
       "commit": "ad6df1393b89f795516a311e1736a48ed8f749e3",
       "computedHash": "656a20f1556e1a7eae972e1ab9b9c6365bcb7747688de5d5eef338129004fd68",
