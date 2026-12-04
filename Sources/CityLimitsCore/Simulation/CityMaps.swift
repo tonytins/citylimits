@@ -178,7 +178,7 @@ public final class CityMaps {
             for x in 0..<map.width where map[x, y].isZoneCenter {
                 let state = map[x, y]
                 // Residents count as they are; each commercial and industrial unit as eight.
-                let population = definitions.zone(state.use).population(on: map, centerX: x, centerY: y)
+                let population = definitions.zone(of: state, on: map).population(on: map, centerX: x, centerY: y)
                 let weight = state.use == .residential ? population : population * 8
                 density[half(x, y)] = min(weight * 8, 254)
                 totalX += x

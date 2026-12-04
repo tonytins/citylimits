@@ -259,7 +259,7 @@ public struct ScenarioRunner {
                     }
                     if let subject { counts[subject, default: 0] += 1 }
                 }
-                if state.isZoneCenter && city.definitions.zone(state.use).population(on: map, centerX: x, centerY: y) > 0 {
+                if state.isZoneCenter && city.definitions.zone(of: state, on: map).population(on: map, centerX: x, centerY: y) > 0 {
                     counts[.developed, default: 0] += 1
                 }
             }

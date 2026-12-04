@@ -1,7 +1,11 @@
 /// The definitions a city runs on: the base game's, with any mods applied on top. The same
 /// definitions, seed, and work make the same city.
 public struct CityDefinitions: Hashable, Sendable {
+    /// The three core zones, which the engine's demand, census, jobs, and traffic are written for.
     public internal(set) var zones: [TileUse: ZoneSpec]
+    /// The zone types built on the core zones, by id. A zone of a type is its core zone with the
+    /// type's own name, price, and numbers, sharing its core zone's demand.
+    public private(set) var zoneTypes: [String: ZoneSpec] = [:]
     public internal(set) var plants: [TileUse: PlantSpec]
     public internal(set) var services: [TileUse: ServiceSpec]
     public internal(set) var facilities: [TileUse: FacilitySpec]
@@ -32,6 +36,49 @@ public struct CityDefinitions: Hashable, Sendable {
     public func zone(_ use: TileUse) -> ZoneSpec {
         guard let spec = zones[use] else { preconditionFailure("\(use) is not a zone") }
         return spec
+    }
+
+    /// The spec a zone grows by, from its centre: its zone type's, or its core zone's when it has
+    /// none, or the type isn't one these definitions have on that core zone, as when the mod that
+    /// adds it isn't installed.
+    public func zone(of center: TileState, on map: TileMap) -> ZoneSpec {
+        if center.zoneType > 0, let id = map.zoneTypeID(center.zoneType), let type = zoneTypes[id], type.use == center.use {
+            return type
+        }
+        return zone(center.use)
+    }
+
+    /// Adds a zone type, refusing one whose id is taken or whose numbers don't fit its core zone.
+    /// Until a zone type can have drawings of its own, it keeps its core zone's levels and
+    /// land-value classes, since those are fixed by the drawings.
+    public mutating func addZoneType(_ type: ZoneSpec) throws(FormatError) {
+        let id = type.id
+        guard !id.isEmpty, id == id.trimmingWhitespace, id.count <= SpecFormat.maxNameLength else {
+            throw FormatError("zone type '\(id)': its id needs 1 to \(SpecFormat.maxNameLength) characters, with no space at either end.")
+        }
+        guard let core = zones[type.use] else { throw FormatError("zone type '\(id)': \(type.use) isn't a core zone to build on.") }
+        guard !zones.values.contains(where: { $0.id == id }), zoneTypes[id] == nil else {
+            throw FormatError("zone type '\(id)': the id is already taken.")
+        }
+        guard (1...SpecFormat.maxNameLength).contains(type.name.count) else {
+            throw FormatError("zone type '\(id)': its name needs 1 to \(SpecFormat.maxNameLength) characters.")
+        }
+        guard (0...SpecFormat.maxPrice).contains(type.price) else {
+            throw FormatError("zone type '\(id)': its price needs to be 0 to \(SpecFormat.maxPrice).")
+        }
+        guard type.levels == core.levels, type.populations.allSatisfy({ (0...SpecFormat.maxPopulation).contains($0) }) else {
+            throw FormatError("zone type '\(id)': needs \(core.levels) populations, as \(core.name) has, each 0 to \(SpecFormat.maxPopulation).")
+        }
+        guard type.valueClasses == core.valueClasses else {
+            throw FormatError("zone type '\(id)': needs \(core.valueClasses) land-value classes, as \(core.name) has.")
+        }
+        guard type.houses == 0 || (type.use == .residential && type.houses < ZoneLayout.parts) else {
+            throw FormatError("zone type '\(id)': only a residential zone grows single houses, 0 to \(ZoneLayout.parts - 1) of them.")
+        }
+        guard !type.tripsTo.isEmpty, type.tripsTo.allSatisfy(\.isZone), Set(type.tripsTo).count == type.tripsTo.count else {
+            throw FormatError("zone type '\(id)': its trips need one to three different core zones to go to.")
+        }
+        zoneTypes[id] = type
     }
 
     public func plant(_ use: TileUse) -> PlantSpec {

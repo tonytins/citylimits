@@ -6,10 +6,11 @@ public enum CitySaveFormat {
     public static let maxBytes = 16 * 1024 * 1024
     static let int32Max = Int(Int32.max)
 
-    /// The features this version writes, by name.
+    /// The features this version writes in every save, by name. A city with zone types names
+    /// `zoneTypes` too; a challenge isn't named.
     static var featureNames: [String] {
         var names: [String] = []
-        for feature in SaveShapes.features where feature.name != "challenge" && !names.contains(feature.feature) {
+        for feature in SaveShapes.features where !SaveShapes.whenPresent.contains(feature.name) && !names.contains(feature.feature) {
             names.append(feature.feature)
         }
         return names
@@ -28,10 +29,12 @@ extension CitySimulation {
 
     /// The city as a save: the whole model, as the flat format writes it.
     func capture() -> JSON {
+        let zoneTypes = captureZoneTypes()
+        let features = CitySaveFormat.featureNames + (zoneTypes == nil ? [] : ["zoneTypes"])
         var fields: [(key: String, value: JSON)] = [
             ("$schema", .string(SchemaLinks.url(for: "city-save", version: CitySaveFormat.version))),
             ("format", .string(CitySaveFormat.version.description)),
-            ("features", .array(CitySaveFormat.featureNames.map(JSON.string))),
+            ("features", .array(features.map(JSON.string))),
             ("name", .string(name)), ("seed", .int(Int(seed))), ("random", .string(Self.hex(random.state))),
             ("tick", .int(tickCount)), ("cityTime", .int(cityTime)), ("funds", .int(treasury.funds)),
             ("mods", .array(definitions.mods.map { mod in
@@ -100,7 +103,23 @@ extension CitySimulation {
         ]
         // Only a city being played as a challenge has one.
         if let challenge { fields.append(("challenge", challenge.capture())) }
+        if let zoneTypes { fields.append(("zoneTypes", zoneTypes)) }
         return .object(fields)
+    }
+
+    // The zone types in use, each with its zones' centres as x and y in turn, in the order the
+    // map names them; nil when every zone is its core zone alone.
+    private func captureZoneTypes() -> JSON? {
+        var centres = Array(repeating: [Int](), count: map.zoneTypeIDs.count)
+        for y in 0..<map.height {
+            for x in 0..<map.width where map[x, y].zoneType > 0 {
+                centres[map[x, y].zoneType - 1] += [x, y]
+            }
+        }
+        let types: [JSON] = zip(map.zoneTypeIDs, centres).compactMap { id, zones in
+            zones.isEmpty ? nil : .object([("id", .string(id)), ("zones", ints(zones))])
+        }
+        return types.isEmpty ? nil : .object([("types", .array(types))])
     }
 
     private func ints(_ values: [Int]) -> JSON { .array(values.map(JSON.int)) }
@@ -300,6 +319,10 @@ extension CitySimulation {
         let map = try MapRows.decode(try fields.required("map"))
         var section = try Sections(&fields, width: map.width, height: map.height)
         try section.rail.applyRail(to: map)
+        if var zoneTypes = section.zoneTypes {
+            notes += try zoneTypes.applyZoneTypes(to: map, definitions)
+            try zoneTypes.finish(noun: "the save's zoneTypes has")
+        }
         do throws(FormatError) {
             try checkZones(map, definitions)
         } catch where differs {
@@ -354,7 +377,7 @@ extension CitySimulation {
         for y in 0..<map.height {
             for x in 0..<map.width where map[x, y].isZoneCenter {
                 let state = map[x, y]
-                let spec = definitions.zone(state.use)
+                let spec = definitions.zone(of: state, on: map)
                 if state.development > spec.levels || state.valueClass >= max(spec.valueClasses, 1) {
                     throw FormatError("map.buildings: the \(spec.name) at \(x), \(y) is level \(state.development), class \(state.valueClass); its spec has \(spec.levels) levels and \(spec.valueClasses) classes.")
                 }
@@ -370,6 +393,7 @@ private struct Sections {
     var traffic, roadTraffic, rail, pollution, crime, fire, flood, facilities, founding: JSONFields
     var ordinances, connections, radiation, vehicles, menaces: JSONFields
     var challenge: JSONFields?
+    var zoneTypes: JSONFields?
 
     init(_ save: inout JSONFields, width: Int, height: Int) throws(FormatError) {
         func core(_ name: String) throws(FormatError) -> JSONFields {
@@ -412,6 +436,7 @@ private struct Sections {
         vehicles = try feature("vehicles", .object([]))
         menaces = try feature("menaces", .object([]))
         challenge = try save.object("challenge")
+        zoneTypes = try save.object("zoneTypes")
     }
 
     func finish() throws(FormatError) {
@@ -445,6 +470,49 @@ private extension JSONFields {
             guard let rail else { throw FormatError("rail.track[\(y)]: '\(character)' at \(x) can't go on \(beneath.kind) \(beneath.use).") }
             map.setState(x, y, TileState(beneath.kind, rail))
         }
+    }
+
+    /// Marks each listed zone centre with its zone type, and says which types play as their core
+    /// zone because the definitions don't have them on it. Those zones keep their type, so it's
+    /// back once its mod is.
+    mutating func applyZoneTypes(to map: TileMap, _ definitions: CityDefinitions) throws(FormatError) -> [String] {
+        var notes: [String] = []
+        var marked = Set<Int>()
+        for (index, item) in (try requiredArray("types")).enumerated() {
+            let at = "zoneTypes.types[\(index)]"
+            var type = try JSONFields(item, at: at)
+            let id = try type.requiredString("id")
+            guard !id.isEmpty, id == id.trimmingWhitespace, id.count <= SpecFormat.maxNameLength else {
+                throw FormatError("\(at).id: needs 1 to \(SpecFormat.maxNameLength) characters, with no space at either end.")
+            }
+            guard !map.zoneTypeIDs.contains(id) else { throw FormatError("\(at).id: '\(id)' is listed twice.") }
+            guard let number = map.zoneTypeNumber(for: id) else {
+                throw FormatError("\(at): a map can hold \(TileState.maxZoneType) zone types at most.")
+            }
+            let zones = try type.ints("zones") ?? []
+            guard !zones.isEmpty, zones.count.isMultiple(of: 2) else {
+                throw FormatError("\(at).zones: needs the x and y of each zone's centre in turn.")
+            }
+            try type.finish(noun: "a zone type has")
+
+            var playsAsCore: TileUse?
+            for pair in stride(from: 0, to: zones.count, by: 2) {
+                let (x, y) = (zones[pair], zones[pair + 1])
+                guard map.contains(x, y), map[x, y].isZoneCenter else {
+                    throw FormatError("\(at).zones: \(x), \(y) isn't the centre of a zone.")
+                }
+                guard marked.insert(y * map.width + x).inserted else {
+                    throw FormatError("\(at).zones: the zone at \(x), \(y) is listed twice.")
+                }
+                let centre = map[x, y]
+                if definitions.zoneTypes[id]?.use != centre.use { playsAsCore = centre.use }
+                map.setState(x, y, centre.typed(number))
+            }
+            if let core = playsAsCore {
+                notes.append("Its '\(id)' zones play as \(definitions.zone(core).name.lowercased())s, since no mod installed adds that type to them. They keep it, for when one does.")
+            }
+        }
+        return notes
     }
 
     mutating func applyFacilities(to city: CitySimulation) throws(FormatError) {

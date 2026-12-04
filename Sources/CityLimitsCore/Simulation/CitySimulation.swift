@@ -348,7 +348,7 @@ public final class CitySimulation {
                     let effect = state.use == .fireStation ? budget.fireEffect : budget.policeEffect
                     services.addStation(x, y, use: state.use, fundingEffect: effect, powered: powered, served: roads.isZoneServed(x, y))
                 } else if state.isZoneCenter {
-                    census.add(state.use, population: definitions.zone(state.use).population(on: map, centerX: x, centerY: y))
+                    census.add(state.use, population: definitions.zone(of: state, on: map).population(on: map, centerX: x, centerY: y))
                     growth.visit(x, y, random: &random)
                 }
             }

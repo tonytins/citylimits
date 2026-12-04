@@ -1,7 +1,7 @@
 extension TileState {
     /// The same tile with its power switched on or off.
     func powered(_ on: Bool) -> TileState {
-        TileState(kind, use, development: development, zonePart: zonePart, valueClass: valueClass, house: house, powered: on)
+        TileState(kind, use, development: development, zonePart: zonePart, valueClass: valueClass, house: house, powered: on, zoneType: zoneType)
     }
 }
 

@@ -7,11 +7,11 @@ import Testing
 struct SimulationParityTests {
     /// A 64 by 64 town: a coal plant on a road, two more roads, rail, zones of each kind, two
     /// stations, a park, and a line, on grass with a strip of water and a wood.
-    static func scriptedTown(nuclear: Bool = false) -> CitySimulation {
+    static func scriptedTown(nuclear: Bool = false, definitions: CityDefinitions = .base) -> CitySimulation {
         var terrain = Array(repeating: TileKind.grass, count: 64 * 64)
         for y in 40..<44 { for x in 0..<64 { terrain[y * 64 + x] = .water } }
         for y in 50..<60 { for x in 40..<60 { terrain[y * 64 + x] = .trees } }
-        let city = CitySimulation(map: TileMap(width: 64, height: 64, terrain: terrain), seed: 2000, funds: 100_000)
+        let city = CitySimulation(map: TileMap(width: 64, height: 64, terrain: terrain), seed: 2000, funds: 100_000, definitions: definitions)
         func drag(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int) {
             var stroke = BuildStroke(action, x1, y1)
             stroke.drag(to: x2, y2)

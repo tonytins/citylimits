@@ -1,0 +1,173 @@
+import Foundation
+import Testing
+
+@testable import CityLimitsCore
+
+/// Zone types: data over the three core zones, recorded on each zone's centre, saved, and played
+/// as the core zone when the definitions don't have them.
+struct ZoneTypeTests {
+    // A hotel: a commercial zone that holds ten times the people at each level.
+    static let hotel = ZoneSpec(
+        id: "hotel", use: .commercial, name: "Hotel zone", price: 250, populations: [10, 20, 30, 40, 50], valueClasses: 4,
+        houses: 0, tripsTo: [.residential, .commercial])
+
+    static var withHotels: CityDefinitions {
+        var definitions = CityDefinitions.base
+        try! definitions.addZoneType(hotel)
+        return definitions
+    }
+
+    // The scripted town with its commercial zones along row 12 made hotels.
+    static func hotelTown(definitions: CityDefinitions = withHotels) -> (city: CitySimulation, hotels: [(x: Int, y: Int)]) {
+        let city = SimulationParityTests.scriptedTown(definitions: definitions)
+        let number = city.map.zoneTypeNumber(for: "hotel")!
+        var hotels: [(x: Int, y: Int)] = []
+        for x in 0..<city.map.width where city.map[x, 12].isZoneCenter && city.map[x, 12].use == .commercial {
+            city.map.setState(x, 12, city.map[x, 12].typed(number))
+            hotels.append((x, 12))
+        }
+        return (city, hotels)
+    }
+
+    @Test func aZoneTypeIsItsCoreZoneWithItsOwnNumbers() {
+        let (city, hotels) = Self.hotelTown()
+        #expect(hotels.count == 8)
+        let centre = city.map[hotels[0].x, hotels[0].y]
+        #expect(centre.zoneType == 1)
+        #expect(city.definitions.zone(of: centre, on: city.map) == Self.hotel)
+
+        // The outer tiles stay the core zone's; only the centre names the type.
+        #expect(city.map[hotels[0].x - 1, 12].zoneType == 0)
+        let core = city.map[hotels[0].x - 1, 12]
+        #expect(TileState(core.kind, core.use, zonePart: core.zonePart, zoneType: 1).zoneType == 0)
+    }
+
+    @Test func aTypedZoneGrowsByItsTypesNumbersAndKeepsItsType() {
+        let (city, hotels) = Self.hotelTown()
+        city.run(steps: 3 * CityCalendar.stepsPerYear)
+        var grown = 0
+        for hotel in hotels {
+            let centre = city.map[hotel.x, hotel.y]
+            #expect(centre.use == .commercial && centre.zoneType == 1, "the hotel at \(hotel.x), \(hotel.y) lost its type: \(centre)")
+            guard centre.development > 0 else { continue }
+            grown += 1
+            let population = city.definitions.zone(of: centre, on: city.map).population(on: city.map, centerX: hotel.x, centerY: hotel.y)
+            #expect(population == centre.development * 10)
+            #expect(city.map.describe(hotel.x, hotel.y, definitions: city.definitions).hasPrefix("Hotel zone - level \(centre.development) of 5"))
+        }
+        #expect(grown > 0, "no hotel grew in three years")
+    }
+
+    @Test func zoneTypesAreRefusedWhenTheyDontFitTheirCoreZone() {
+        func refusal(_ change: (inout ZoneSpec) -> Void) -> String? {
+            var type = Self.hotel
+            change(&type)
+            var definitions = CityDefinitions.base
+            do {
+                try definitions.addZoneType(type)
+                return nil
+            } catch {
+                return error.message
+            }
+        }
+        #expect(refusal { _ in } == nil)
+        #expect(refusal { $0.id = "commercial" } == "zone type 'commercial': the id is already taken.")
+        #expect(refusal { $0.id = " hotel" } == "zone type ' hotel': its id needs 1 to 80 characters, with no space at either end.")
+        #expect(refusal { $0.use = .park } == "zone type 'hotel': park isn't a core zone to build on.")
+        #expect(refusal { $0.populations = [10, 20] } == "zone type 'hotel': needs 5 populations, as Commercial zone has, each 0 to 100000.")
+        #expect(refusal { $0.valueClasses = 2 } == "zone type 'hotel': needs 4 land-value classes, as Commercial zone has.")
+        #expect(refusal { $0.houses = 4 } == "zone type 'hotel': only a residential zone grows single houses, 0 to 8 of them.")
+        #expect(refusal { $0.tripsTo = [] } == "zone type 'hotel': its trips need one to three different core zones to go to.")
+
+        var definitions = Self.withHotels
+        #expect(throws: FormatError("zone type 'hotel': the id is already taken.")) { try definitions.addZoneType(Self.hotel) }
+    }
+
+    @Test func aMapNamesAtMost255ZoneTypes() {
+        let map = TileMap(width: 4, height: 4, terrain: Array(repeating: .grass, count: 16))
+        #expect(map.zoneTypeNumber(for: "") == nil)
+        #expect(map.zoneTypeNumber(for: "hotel") == 1)
+        #expect(map.zoneTypeNumber(for: "hotel") == 1)
+        for index in 2...TileState.maxZoneType { #expect(map.zoneTypeNumber(for: "type\(index)") == index) }
+        #expect(map.zoneTypeNumber(for: "one too many") == nil)
+        #expect(map.zoneTypeID(0) == nil && map.zoneTypeID(1) == "hotel" && map.zoneTypeID(256) == nil)
+    }
+
+    // MARK: Saving
+
+    @Test func zoneTypesSurviveASaveInBothFormats() throws {
+        let (city, hotels) = Self.hotelTown()
+        city.run(steps: CityCalendar.stepsPerYear)
+        let text = CityFiles.flatText(city)
+        #expect(text.contains(#""zoneTypes""#))
+        for loaded in [try CityFiles.read(flat: text, definitions: Self.withHotels), try CityFiles.read(binary: CityFiles.binaryBytes(city), definitions: Self.withHotels)] {
+            #expect(loaded.notes.isEmpty)
+            #expect(loaded.city.map.zoneTypeIDs == ["hotel"])
+            for hotel in hotels { #expect(loaded.city.map[hotel.x, hotel.y].zoneType == 1) }
+            #expect(CityFiles.flatText(loaded.city) == text)
+        }
+    }
+
+    @Test func aCityWithoutZoneTypesSavesNoneAndNamesNone() throws {
+        let city = SimulationParityTests.scriptedTown()
+        // A type the map names but no zone is doesn't make it into the save.
+        _ = city.map.zoneTypeNumber(for: "hotel")
+        let save = try JSON.parse(CityFiles.flatText(city))
+        guard case .object(let fields) = save else { Issue.record("not an object"); return }
+        #expect(!fields.contains { $0.key == "zoneTypes" })
+        #expect(fields.first { $0.key == "features" }?.value == .array(CitySaveFormat.featureNames.map(JSON.string)))
+    }
+
+    @Test func aMissingZoneTypePlaysAsItsCoreZoneAndComesBack() throws {
+        let (city, hotels) = Self.hotelTown()
+        city.run(steps: CityCalendar.stepsPerYear)
+        let text = CityFiles.flatText(city)
+
+        // Opened without the type, the hotels are commercial zones that still name it.
+        let without = try CityFiles.read(flat: text, definitions: .base)
+        #expect(without.notes == [
+            "Its 'hotel' zones play as commercial zones, since no mod installed adds that type to them. They keep it, for when one does.",
+        ])
+        let centre = without.city.map[hotels[0].x, hotels[0].y]
+        #expect(centre.zoneType == 1)
+        #expect(without.city.definitions.zone(of: centre, on: without.city.map) == CityDefinitions.base.zone(.commercial))
+        without.city.run(steps: 100)
+
+        // Saved and opened again with the type, they are hotels once more.
+        let again = try CityFiles.read(flat: CityFiles.flatText(without.city), definitions: Self.withHotels)
+        #expect(again.notes.isEmpty)
+        let back = again.city.map[hotels[0].x, hotels[0].y]
+        #expect(again.city.definitions.zone(of: back, on: again.city.map) == Self.hotel)
+    }
+
+    @Test func aTypeOnAnotherCoreZonePlaysAsTheZoneItIsOn() throws {
+        var industrialHotel = Self.hotel
+        industrialHotel.use = .industrial
+        industrialHotel.populations = [10, 20, 30, 40]
+        industrialHotel.valueClasses = 2
+        var definitions = CityDefinitions.base
+        try definitions.addZoneType(industrialHotel)
+        let (city, hotels) = Self.hotelTown()
+        let loaded = try CityFiles.read(flat: CityFiles.flatText(city), definitions: definitions)
+        #expect(loaded.notes.count == 1)
+        let centre = loaded.city.map[hotels[0].x, hotels[0].y]
+        #expect(loaded.city.definitions.zone(of: centre, on: loaded.city.map) == CityDefinitions.base.zone(.commercial))
+    }
+
+    @Test(arguments: [
+        (#"[{"id": "hotel", "zones": [8, 13]}]"#, "zoneTypes.types[0].zones: 8, 13 isn't the centre of a zone."),
+        (#"[{"id": "hotel", "zones": [8, 12, 8, 12]}]"#, "zoneTypes.types[0].zones: the zone at 8, 12 is listed twice."),
+        (#"[{"id": "hotel", "zones": [8, 12]}, {"id": "inn", "zones": [8, 12]}]"#, "zoneTypes.types[1].zones: the zone at 8, 12 is listed twice."),
+        (#"[{"id": "hotel", "zones": [8, 12]}, {"id": "hotel", "zones": [14, 12]}]"#, "zoneTypes.types[1].id: 'hotel' is listed twice."),
+        (#"[{"id": "hotel", "zones": [8]}]"#, "zoneTypes.types[0].zones: needs the x and y of each zone's centre in turn."),
+        (#"[{"id": "hotel", "zones": [-1, 12]}]"#, "zoneTypes.types[0].zones: -1, 12 isn't the centre of a zone."),
+        (#"[{"id": "", "zones": [8, 12]}]"#, "zoneTypes.types[0].id: needs 1 to 80 characters, with no space at either end."),
+        (#"[{"id": "hotel", "zones": [8, 12], "stars": 5}]"#, "zoneTypes.types[0].stars: is not a field a zone type has."),
+    ])
+    func aBadZoneTypesSectionIsRefusedSayingWhere(types: String, message: String) throws {
+        let city = SimulationParityTests.scriptedTown()
+        guard case .object(var fields) = try JSON.parse(CityFiles.flatText(city)) else { Issue.record("not an object"); return }
+        fields.append(("zoneTypes", .object([("types", try JSON.parse(types))])))
+        #expect(throws: FormatError(message)) { try CityFiles.read(flat: JSON.object(fields).text(), definitions: Self.withHotels) }
+    }
+}

@@ -130,7 +130,7 @@ public final class TripPlanner {
 
     public func drive(map: TileMap, definitions: CityDefinitions, random: inout SeededGenerator, centerX: Int, centerY: Int) -> TripOutcome {
         route.removeAll(keepingCapacity: true)
-        let spec = definitions.zone(map[centerX, centerY].use)
+        let spec = definitions.zone(of: map[centerX, centerY], on: map)
         guard let start = Self.edge.first(where: { map.state(atOrDefault: centerX + $0.dx, centerY + $0.dy).carriesTrips }) else {
             return .noRoad
         }

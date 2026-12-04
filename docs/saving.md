@@ -151,6 +151,7 @@ size of the same city as `.fcl`.
 | `RADN` | The radioactive ground meltdowns left; a 2.0 feature |
 | `VHCL` | The plane, helicopter, and ship under way; a 2.0 feature |
 | `MNCE` | The tornado and the monster about; a 2.0 feature |
+| `ZTYP` | The zone types the city's zones are; a 2.0 feature, written only when the city has some |
 
 In a 2.0 file, the chunks from `TRAF` on are its features: each may be
 left out, and is then filled in as the version that added it fills it.
@@ -239,7 +240,7 @@ arrays of numbers sit on one line each.
 | `map` | The map: see below |
 | `budget`, `census`, `demand`, `power`, `services`, `community`, `cityMaps` | Each part of the simulation's state |
 | `cycle` | The road tiles counted this cycle, and what the last count set aside for the budget |
-| `traffic` and `roadTraffic`, `rail`, `pollution`, `crime`, `fire`, `flood`, `challenge`, `facilities`, `founding`, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces` | The features' sections, each from the version the table under Versions gives, `ordinances`, `connections`, `radiation`, `vehicles`, and `menaces` from 2.0 alone; a 2.0 save may leave any out |
+| `traffic` and `roadTraffic`, `rail`, `pollution`, `crime`, `fire`, `flood`, `challenge`, `facilities`, `founding`, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces`, `zoneTypes` | The features' sections, each from the version the table under Versions gives, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces`, and `zoneTypes` from 2.0 alone; a 2.0 save may leave any out |
 | `parts` | In format 1 only: the parts list, from 1.2 |
 
 ### The map
@@ -562,6 +563,35 @@ A save without the section opens with neither about. It is ignorable and
 keepable, as the vehicles are, for the same reason: they change nothing
 until they move. 0.5's save for 0.4 leaves it out. Reading refuses a list of
 the wrong length or a number out of range, and says which.
+
+## Zone types
+
+The zone types a city's zones are, beyond residential, commercial, and
+industrial, are a feature of format 2.0, `"zoneTypes"` in `.fcl` and the
+`ZTYP` chunk in `.cl`, written only when the city has a zone of a type,
+and then named in the features list:
+
+```json
+"zoneTypes": { "types": [ { "id": "hotel", "zones": [ 8, 12, 14, 12 ] } ] }
+```
+
+Each type is listed once, by the id its definitions give it, with the x
+and y of each of its zones' centres in turn. The map holds each zone as
+its core zone, a hotel as commercial, so the section only says which of
+them are a type. A save without the section opens with every zone its
+core zone alone.
+
+A type the definitions don't have, as when the mod that adds it isn't
+installed, or have on another core zone, plays as the core zone the map
+holds, with its numbers, and the news ticker says so. Those zones keep
+their type, and saving writes it back, so they are that type again once
+its mod is. Reading refuses an empty id, a type listed twice, a zone
+listed twice, an x and y that isn't a zone's centre, and more than 255
+types, and says which.
+
+The feature is ignorable but not keepable: a version that doesn't know
+it plays the zones as their core zones, as above, and leaves the section
+out when it saves, so the types are lost there.
 
 ## Opening a newer save
 

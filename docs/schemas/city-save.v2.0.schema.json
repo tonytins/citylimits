@@ -1118,6 +1118,47 @@
       },
       "additionalProperties": false
     },
+    "zoneTypes": {
+      "description": "The zone types the city's zones are, beyond their core zones; written only when it has some.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The zone type's id, as the definitions name it.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "zones": {
+                "description": "The x and y of the centre of each zone of this type, in turn.",
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2
+              }
+            },
+            "required": [
+              "id",
+              "zones"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "types"
+      ],
+      "additionalProperties": false
+    },
     "challenge": {
       "type": [
         "object",

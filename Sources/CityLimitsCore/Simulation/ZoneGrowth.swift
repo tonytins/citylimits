@@ -41,7 +41,7 @@ final class ZoneGrowth {
 
     func visit(_ x: Int, _ y: Int, random: inout SeededGenerator) {
         let center = map[x, y]
-        let spec = definitions.zone(center.use)
+        let spec = definitions.zone(of: center, on: map)
         switch center.use {
         case .residential: visitResidential(x, y, center, spec, &random)
         case .commercial: visitCommercial(x, y, center, spec, &random)
@@ -218,7 +218,9 @@ final class ZoneGrowth {
     private func setLevel(_ x: Int, _ y: Int, _ center: TileState, _ level: Int, _ valueClass: Int) -> Bool {
         if hazards.anyActiveIn(centerX: x, centerY: y) { return false }
         hazards.repairHoles(centerX: x, centerY: y)
-        map.setState(x, y, TileState(center.kind, center.use, development: level, valueClass: level > 0 ? valueClass : 0, powered: center.powered))
+        map.setState(x, y, TileState(
+            center.kind, center.use, development: level, valueClass: level > 0 ? valueClass : 0, powered: center.powered,
+            zoneType: center.zoneType))
         return true
     }
 

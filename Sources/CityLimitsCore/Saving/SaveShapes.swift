@@ -92,6 +92,7 @@ enum SaveShapes {
     ]
     static let vehicles: [(String, Shape)] = [("plane", .ints), ("helicopter", .ints), ("ship", .ints)]
     static let menaces: [(String, Shape)] = [("tornado", .ints), ("monster", .ints)]
+    static let zoneTypes: [(String, Shape)] = [("types", .list(.object([("id", .string), ("zones", .ints)])))]
     static let goal: [(String, Shape)] = [
         ("measure", .string), ("atLeast", .optional(.int32)), ("atMost", .optional(.int32)), ("text", .string),
     ]
@@ -116,8 +117,11 @@ enum SaveShapes {
         ("flood", "flood", "FLOD", flood), ("facilities", "facilities", "FCLT", facilities), ("founding", "founding", "FNDG", founding),
         ("ordinances", "ordinances", "ORDN", ordinances), ("connections", "connections", "CONN", connections),
         ("radiation", "radiation", "RADN", tiles), ("vehicles", "vehicles", "VHCL", vehicles), ("menaces", "menaces", "MNCE", menaces),
-        ("challenge", "challenge", "CHAL", challenge),
+        ("challenge", "challenge", "CHAL", challenge), ("zoneTypes", "zoneTypes", "ZTYP", zoneTypes),
     ]
+
+    /// The features a save holds only when the city has them, rather than every time.
+    static let whenPresent: Set<String> = ["challenge", "zoneTypes"]
 }
 
 /// Writes and reads a section's fields as bytes, by its shape.

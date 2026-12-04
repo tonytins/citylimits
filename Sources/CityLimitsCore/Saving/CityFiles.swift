@@ -39,7 +39,11 @@ public enum CityFiles {
         var minor: [UInt8] = []
         MapRows.appendUInt16(CitySaveFormat.version.minor, to: &minor)
         appendChunk("VERS", minor, to: &bytes)
-        let features = CitySaveFormat.featureNames.flatMap { name in
+        var names: [String] = []
+        if case .array(let listed) = section("features") {
+            for case .string(let name) in listed { names.append(name) }
+        }
+        let features = names.flatMap { name in
             SaveShapes.features.filter { $0.feature == name }.map { JSON.object([("name", .string(name)), ("chunk", .string($0.chunk))]) }
         }
         appendChunk("FEAT", SectionCodec.encode(.object([("features", .array(features))]), SaveShapes.featureList), to: &bytes)

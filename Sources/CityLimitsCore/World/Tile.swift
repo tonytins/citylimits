@@ -136,6 +136,8 @@ public struct TileState: Hashable, Sendable, CustomStringConvertible {
     public static let maxValueClass = 3
     /// How many house drawings a residential zone's outer tiles pick from.
     public static let houseDrawings = 12
+    /// The most zone types a map can name, so a zone's number for one stays small.
+    public static let maxZoneType = 255
 
     public let kind: TileKind
     public let use: TileUse
@@ -148,6 +150,9 @@ public struct TileState: Hashable, Sendable, CustomStringConvertible {
     public let house: Int
     /// Whether a zone or building has power, kept on its centre as in Micropolis.
     public let powered: Bool
+    /// Which of the map's zone types a zone is, kept on its centre: 0 for its core zone alone, or
+    /// a number from the map's `zoneTypeIDs`, from 1.
+    public let zoneType: Int
 
     /// Makes a tile. Values out of range are a programmer error; anything read from a file is
     /// checked before it gets here.
@@ -158,7 +163,8 @@ public struct TileState: Hashable, Sendable, CustomStringConvertible {
         zonePart: Int? = nil,
         valueClass: Int = 0,
         house: Int = 0,
-        powered: Bool = false
+        powered: Bool = false,
+        zoneType: Int = 0
     ) {
         let size = use.footprint
         let part = zonePart ?? Footprint.centerPart(size)
@@ -166,6 +172,7 @@ public struct TileState: Hashable, Sendable, CustomStringConvertible {
         precondition(part >= 0 && part < Footprint.parts(max(size, ZoneLayout.size)), "zone part \(part) is out of range")
         precondition((0...Self.maxValueClass).contains(valueClass), "value class \(valueClass) is out of range")
         precondition((0...Self.houseDrawings).contains(house), "house \(house) is out of range")
+        precondition((0...Self.maxZoneType).contains(zoneType), "zone type \(zoneType) is out of range")
 
         self.kind = kind
         self.use = use
@@ -175,10 +182,16 @@ public struct TileState: Hashable, Sendable, CustomStringConvertible {
         self.valueClass = zoned ? valueClass : 0
         self.house = zoned && part != ZoneLayout.centerPart ? house : 0
         self.powered = powered && size > 1 && part == Footprint.centerPart(size)
+        self.zoneType = zoned && part == ZoneLayout.centerPart ? zoneType : 0
     }
 
     /// Plain grass with nothing on it.
     public static let grass = TileState(.grass)
+
+    /// The same zone centre as one of the map's zone types, or as its core zone alone for 0.
+    func typed(_ zoneType: Int) -> TileState {
+        TileState(kind, use, development: development, zonePart: zonePart, valueClass: valueClass, house: house, powered: powered, zoneType: zoneType)
+    }
 
     public var isZoned: Bool { use.isZone }
     public var hasFootprint: Bool { use.footprint > 1 }
@@ -217,7 +230,8 @@ public struct TileState: Hashable, Sendable, CustomStringConvertible {
     public var description: String {
         let power = powered ? " powered" : ""
         if isZoned {
-            return "\(kind) \(use) \(development) part \(zonePart) class \(valueClass) house \(house)\(power)"
+            let type = zoneType > 0 ? " type \(zoneType)" : ""
+            return "\(kind) \(use)\(type) \(development) part \(zonePart) class \(valueClass) house \(house)\(power)"
         }
         return hasFootprint ? "\(kind) \(use) part \(zonePart)\(power)" : "\(kind) \(use)"
     }

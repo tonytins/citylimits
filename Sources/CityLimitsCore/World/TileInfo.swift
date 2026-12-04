@@ -110,9 +110,9 @@ extension TileMap {
             return "\(definitions.name(of: state.use)) - \(state.buildAdvice)"
         }
 
-        let spec = definitions.zone(state.use)
         let center = centerOf(x, y)
         let centerState = self[center.x, center.y]
+        let spec = definitions.zone(of: centerState, on: self)
         let population = spec.population(on: self, centerX: center.x, centerY: center.y)
         let growth =
             if centerState.development > 0 {
