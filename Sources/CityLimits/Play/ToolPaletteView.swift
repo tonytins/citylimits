@@ -1,8 +1,9 @@
 import CityLimitsCore
 import Raylib
 
-/// The tool palette in the top-left corner: Micropolis' icons in its rows, with the name and
-/// price of the tool under the pointer, or the one held, above them.
+/// The tool palette in the top-left corner: Micropolis' icons in its rows, with a row for the zone
+/// types after the zones, and the name and price of the tool under the pointer, or the one held,
+/// above them.
 @MainActor
 final class ToolPaletteView {
     private static let fontSize = 14
@@ -12,39 +13,44 @@ final class ToolPaletteView {
     private static let top: Float = 8
     private static let missingIconSize: Float = 34
 
+    private static let badgeSize: Float = 12
+    private static let badgeFontSize = 10
+
     private let assets: GameAssets
     private let definitions: CityDefinitions
+    private let rows: [[PaletteTool]]
     private(set) var bounds = Rectangle()
-    private var buttons: [(tool: Tool, bounds: Rectangle)] = []
+    private var buttons: [(tool: PaletteTool, bounds: Rectangle)] = []
     /// The tool held, or nil for none.
-    private(set) var selected: Tool?
+    private(set) var selected: PaletteTool?
 
     init(assets: GameAssets, definitions: CityDefinitions) {
         self.assets = assets
         self.definitions = definitions
+        rows = PaletteTool.rows(definitions)
         layOut()
     }
 
-    private func iconSize(_ tool: Tool) -> (width: Float, height: Float) {
-        guard let icon = assets.icon(tool, selected: false) else { return (Self.missingIconSize, Self.missingIconSize) }
+    private func iconSize(_ tool: PaletteTool) -> (width: Float, height: Float) {
+        guard let icon = assets.icon(tool.tool, selected: false) else { return (Self.missingIconSize, Self.missingIconSize) }
         return (Float(icon.width), Float(icon.height))
     }
 
-    private func rowWidth(_ row: [Tool]) -> Float {
+    private func rowWidth(_ row: [PaletteTool]) -> Float {
         row.reduce(-Self.gap) { $0 + iconSize($1).width + Self.gap }
     }
 
     // The panel is as wide as its widest row of buttons, or its widest header.
     private func layOut() {
         var widest = Float(MeasureText("pick one below", Self.fontSize))
-        for row in Tool.rows {
+        for row in rows {
             widest = max(widest, rowWidth(row))
             for tool in row {
                 widest = max(widest, Float(MeasureText(tool.name, Self.fontSize)), Float(MeasureText(tool.price(definitions), Self.fontSize)))
             }
         }
         var y = Self.top + Self.padding + 2 * Self.lineHeight + Self.padding
-        for row in Tool.rows {
+        for row in rows {
             var x = Self.padding * 2 + (widest - rowWidth(row)) / 2
             var height: Float = 0
             for tool in row {
@@ -60,12 +66,12 @@ final class ToolPaletteView {
 
     func contains(_ point: Vector2) -> Bool { CheckCollisionPointRec(point, bounds) }
 
-    func tool(at point: Vector2) -> Tool? {
+    func tool(at point: Vector2) -> PaletteTool? {
         buttons.first { CheckCollisionPointRec(point, $0.bounds) }?.tool
     }
 
     /// Picks a tool, or puts it down when it's already held.
-    func toggle(_ tool: Tool) {
+    func toggle(_ tool: PaletteTool) {
         selected = selected == tool ? nil : tool
     }
 
@@ -83,8 +89,9 @@ final class ToolPaletteView {
         for (tool, button) in buttons {
             // The held tool shows its highlighted icon, as Micropolis' pressed button does.
             let isSelected = tool == selected
-            if let icon = assets.icon(tool, selected: isSelected) {
+            if let icon = assets.icon(tool.tool, selected: isSelected) {
                 DrawTexture(icon, Int(button.x), Int(button.y), .white)
+                if let badge = tool.badge { drawBadge(badge, on: button) }
             } else {
                 // A missing icon keeps the tool's label, so the button still says what it is.
                 DrawRectangleLinesEx(button, 1, Palette.textDim)
@@ -92,6 +99,17 @@ final class ToolPaletteView {
                 if isSelected { DrawRectangleLinesEx(button, 2, Palette.accent) }
             }
         }
+    }
+
+    // A zone type's letter in the bottom-right corner of its core zone's icon, so the two differ.
+    private func drawBadge(_ letter: String, on button: Rectangle) {
+        let box = Rectangle(
+            x: button.x + button.width - Self.badgeSize - 2, y: button.y + button.height - Self.badgeSize - 2,
+            width: Self.badgeSize, height: Self.badgeSize)
+        DrawRectangleRec(box, Palette.hintBackground)
+        DrawRectangleLinesEx(box, 1, Palette.hintText)
+        let textX = Int(box.x) + (Int(Self.badgeSize) - MeasureText(letter, Self.badgeFontSize)) / 2 + 1
+        DrawText(letter, textX, Int(box.y) + 1, Self.badgeFontSize, Palette.hintText)
     }
 }
 

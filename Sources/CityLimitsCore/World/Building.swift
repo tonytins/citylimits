@@ -53,6 +53,10 @@ public enum BuildRefusal: Int, CaseIterable, Sendable {
     case onFire
     case flooded
     case radioactive
+    /// The stroke names a zone type the definitions don't have on the zone it lays.
+    case unknownZoneType
+    /// The map already names as many zone types as a zone can hold.
+    case tooManyZoneTypes
 }
 
 /// What happened when a tool was used.
@@ -70,13 +74,16 @@ public struct BuildResult: Hashable, Sendable {
 /// One use of a tool, from where the drag started to where it is now.
 public struct BuildStroke: Hashable, Sendable {
     public let action: BuildAction
+    /// For a zone tool, the id of the zone type it lays, or nil for its core zone alone.
+    public let zoneType: String?
     public let startX: Int
     public let startY: Int
     public var endX: Int
     public var endY: Int
 
-    public init(_ action: BuildAction, _ x: Int, _ y: Int) {
+    public init(_ action: BuildAction, _ x: Int, _ y: Int, zoneType: String? = nil) {
         self.action = action
+        self.zoneType = action.laysZones ? zoneType : nil
         startX = x
         startY = y
         endX = x
@@ -238,7 +245,20 @@ public final class CityBuilder {
         case .park:
             planParks(bounds, plan)
         case .zoneResidential, .zoneCommercial, .zoneIndustrial:
-            planZones(bounds, stroke.action.use, plan)
+            guard let id = stroke.zoneType else {
+                planZones(bounds, stroke.action.use, price: definitions.zone(stroke.action.use).price, zoneType: 0, plan)
+                break
+            }
+            guard let type = definitions.zoneTypes[id], type.use == stroke.action.use else {
+                plan.refuse(.unknownZoneType)
+                return
+            }
+            // The number the map gives the type, which it names when the stroke is applied.
+            guard let number = map.zoneTypeNumber(peeking: id) else {
+                plan.refuse(.tooManyZoneTypes)
+                return
+            }
+            planZones(bounds, type.use, price: type.price, zoneType: number, plan)
         case .coalPowerPlant, .nuclearPowerPlant, .fireStation, .policeStation, .stadium, .seaport, .airport:
             planFootprint(bounds.x, bounds.y, stroke.action.use, price: definitions.cost(of: stroke.action), plan)
         }
@@ -262,6 +282,8 @@ public final class CityBuilder {
             return BuildResult(status: .refused, reason: .notEnoughFunds, cost: plan.cost)
         }
 
+        // The plan, just made, gave the zones the number the map names the type with now.
+        if let id = stroke.zoneType { _ = map.zoneTypeNumber(for: id) }
         var roadsChanged = false
         for tile in plan.tiles {
             roadsChanged = roadsChanged || tile.state.carriesTrips || map[tile.x, tile.y].carriesTrips
@@ -376,21 +398,21 @@ public final class CityBuilder {
     }
 
     // Zones are laid as a grid, each one going down whole or not at all.
-    private func planZones(_ bounds: TileRect, _ use: TileUse, _ plan: BuildPlan) {
+    private func planZones(_ bounds: TileRect, _ use: TileUse, price: Int, zoneType: Int, _ plan: BuildPlan) {
         for top in stride(from: bounds.y, to: bounds.y + bounds.height, by: ZoneLayout.size) {
             for left in stride(from: bounds.x, to: bounds.x + bounds.width, by: ZoneLayout.size) {
-                planFootprint(left, top, use, price: definitions.zone(use).price, plan)
+                planFootprint(left, top, use, price: price, zoneType: zoneType, plan)
             }
         }
     }
 
     // A zone or building goes down whole or not at all, on ground with nothing on it; trees and
     // rubble are cleared first, at a price. Its centre is one tile in from its top-left corner.
-    private func planFootprint(_ left: Int, _ top: Int, _ use: TileUse, price: Int, _ plan: BuildPlan) {
+    private func planFootprint(_ left: Int, _ top: Int, _ use: TileUse, price: Int, zoneType: Int = 0, _ plan: BuildPlan) {
         let size = use.footprint
         let center = map[left + 1, top + 1]
         let centerOf = map.centerOf(left, top)
-        if center.isBuildingCenter && center.use == use && centerOf.x == left + 1 && centerOf.y == top + 1 {
+        if center.isBuildingCenter && center.use == use && center.zoneType == zoneType && centerOf.x == left + 1 && centerOf.y == top + 1 {
             plan.skip(.alreadyDone)
             return
         }
@@ -417,7 +439,8 @@ public final class CityBuilder {
                 // A plant has power from the moment it is placed, as in Micropolis; the rest wait
                 // for the scan.
                 let part = Footprint.part(column: column, row: row, size: size)
-                plan.change(left + column, top + row, TileState(.grass, use, zonePart: part, powered: use.isPowerPlant), cost: 0)
+                plan.change(
+                    left + column, top + row, TileState(.grass, use, zonePart: part, powered: use.isPowerPlant, zoneType: zoneType), cost: 0)
             }
         }
         plan.addCost(cost)

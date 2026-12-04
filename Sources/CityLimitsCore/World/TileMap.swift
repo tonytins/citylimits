@@ -85,6 +85,13 @@ public final class TileMap {
         return zoneTypeIDs.count
     }
 
+    /// The number a zone type would get, without naming it: its own, or the next free one.
+    public func zoneTypeNumber(peeking id: String) -> Int? {
+        guard !id.isEmpty else { return nil }
+        if let index = zoneTypeIDs.firstIndex(of: id) { return index + 1 }
+        return zoneTypeIDs.count < TileState.maxZoneType ? zoneTypeIDs.count + 1 : nil
+    }
+
     /// The id of the zone type a zone's centre names, or nil for 0 or a number the map doesn't name.
     public func zoneTypeID(_ number: Int) -> String? {
         zoneTypeIDs.indices.contains(number - 1) ? zoneTypeIDs[number - 1] : nil

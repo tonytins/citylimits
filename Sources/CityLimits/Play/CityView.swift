@@ -103,8 +103,8 @@ final class CityView {
 
     // MARK: Strokes
 
-    func beginStroke(_ action: BuildAction, at tile: (x: Int, y: Int)) {
-        let stroke = BuildStroke(action, tile.x, tile.y)
+    func beginStroke(_ action: BuildAction, zoneType: String? = nil, at tile: (x: Int, y: Int)) {
+        let stroke = BuildStroke(action, tile.x, tile.y, zoneType: zoneType)
         self.stroke = stroke
         city.builder.plan(stroke, into: preview)
     }

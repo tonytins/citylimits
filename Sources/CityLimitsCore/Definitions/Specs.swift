@@ -16,6 +16,19 @@ public struct ZoneSpec: Hashable, Sendable {
     /// The kinds of zone a trip from here looks for.
     public var tripsTo: [TileUse]
 
+    public init(
+        id: String, use: TileUse, name: String, price: Int, populations: [Int], valueClasses: Int, houses: Int, tripsTo: [TileUse]
+    ) {
+        self.id = id
+        self.use = use
+        self.name = name
+        self.price = price
+        self.populations = populations
+        self.valueClasses = valueClasses
+        self.houses = houses
+        self.tripsTo = tripsTo
+    }
+
     public var levels: Int { populations.count }
 
     /// A zone's population, read from its centre and, with no building, the houses around it.

@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-04 · **Last updated:** 2026-12-04 · **Change:** minor (Kobe, phase 1: zone types as data over the three core zones) · **Stage:** beta
+> **Last reviewed:** 2026-12-04 · **Last updated:** 2026-12-04 · **Change:** minor (Kobe, phase 2: a palette tool for each zone type) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone,  
 and what comes next. Verified status and evidence are in the  
@@ -131,21 +131,20 @@ Next, in order:
 | Kyoto: The scenario editor | 100% | 0 | The interface library it shares with play, the stadium, the seaport, and the airport the alpha missed, with the demand they hold back, the shared city view, editing a scenario in the game, tested by playing, its details, and saving it, with a New City window |
 | Senri (0.5, long-term): Formats, specs, neighbours, and packaging | 90% | 2–6 | Every format is at its next major and can be written for 0.4, the base game is data in `common/`, with more of it as specs, power runs along roads, facilities influence the land around them, every window has a unified title bar, the city has ordinances and neighbours to deal with, and the game is packaged for Linux, Windows, and macOS; what else turns up before online play is left |
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
-| Kobe (0.6.2xx): Zone types and XML | 33% | 16–28 | Underway: zone types are data over the core zones, recorded on the map and saved; still to come, zone types over residential, commercial, and industrial as data, the palette built from them, their drawings, and definitions and test scripts in XML |
+| Kobe (0.6.2xx): Zone types and XML | 50% | 13–23 | Underway: zone types are data over the core zones, recorded on the map, saved, and laid from the palette; still to come, zone types over residential, commercial, and industrial as data, the palette built from them, their drawings, and definitions and test scripts in XML |
 | Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.clc` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 0.5 formats' readers removed |
 | Yokohama (0.6): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
-| | **Total** | **≈ 47–83, Yokohama unestimated** | |
+| | **Total** | **≈ 44–78, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
 
 | Rank | Work | Milestone | Estimate (h) |
 |---|---|---|---|
-| 1 | Phase 2: the palette built from the zone definitions | Kobe | 3–5 |
-| 2 | Phase 3: zone drawings: the core zone's art, or a zone's own | Kobe | 4–8 |
-| 3 | Phase 4: definitions and test scripts in XML, with XSD schemas | Kobe | 6–10 |
-| 4 | Phase 5: a tourist test mod and the docs | Kobe | 3–5 |
-| 5 | Hakone, phases 1 to 5: the city and scenario formats at version 1 | Hakone | 21–37 |
-| 6 | Senri, N6: oversights, `--headless` only reading `common/` (the C# build, on `legacy/csharp`) | Senri | 2–6 |
+| 1 | Phase 3: zone drawings: the core zone's art, or a zone's own | Kobe | 4–8 |
+| 2 | Phase 4: definitions and test scripts in XML, with XSD schemas | Kobe | 6–10 |
+| 3 | Phase 5: a tourist test mod and the docs | Kobe | 3–5 |
+| 4 | Hakone, phases 1 to 5: the city and scenario formats at version 1 | Hakone | 21–37 |
+| 5 | Senri, N6: oversights, `--headless` only reading `common/` (the C# build, on `legacy/csharp`) | Senri | 2–6 |
 
 Every row of the alpha gate passes, and CityLimits is an alpha since 0.3.100,
 and a beta since 0.4.100.
@@ -730,6 +729,9 @@ Settled with Tony Bark on 2026-12-04, before phase 1:
 - **Types come from code until XML.** Phase 1 adds them from code and
   tests, and the JSON definitions aren't extended for them; mods add
   them from phase 4, in XML.
+- **The palette's zone types** sit in a row after the zones, three to a
+  row, each with its core zone's icon and a badge of its name's first
+  letter until it has art of its own, as Tony Bark chose before phase 2.
 - **A small feature in the 2.0 save.** The city save gains a `zoneTypes`
   feature, with no compatibility extras, since Hakone replaces the
   format.
@@ -757,8 +759,16 @@ Phases:
   plays as its core zone, keeps its id, and is named on the ticker. 129
   tests, nine of them for zone types; the headless year, the C# parity
   checks, and every built-in scenario run as before.
-- [ ] Phase 2: the palette built from the zone definitions, a tool for
-  each zone type.
+- [x] Phase 2: the palette built from the zone definitions, a tool for
+  each zone type. A stroke can name a zone type, laid at the type's price
+  on the core zone it's based on; one the definitions don't have there,
+  or one more than the map can name, is refused with its own reason, and
+  a typed zone, like any zone, is bulldozed before it becomes another.
+  The palette adds a row of zone types after the zones, residential's
+  first, each by name. 133 tests; in the game, with a hotel and a suburb
+  type added for the check, the row showed both, a hotel zone was laid at
+  its price, and the readout named it beside a commercial zone; without
+  them the palette is as before.
 - [ ] Phase 3: drawings: a zone type's core zone's art, or its own.
 - [ ] Phase 4: definitions and test scripts in XML, with XSD schemas,
   starting again at version 1.
@@ -934,6 +944,7 @@ Yokohama waits on Senri, and on Tony Bark settling its design from the
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-04 | minor | Kobe, phase 2: a palette tool for each zone type, in a row after the zones with its core zone's icon and a letter, as Tony Bark chose; strokes lay zone types at their price, refusing a type the definitions don't have. Kobe is 50% done. |
 | 2026-12-04 | minor | Kobe, phase 1: zone types as data over the three core zones, on each zone's centre, saved as the city save's `zoneTypes` feature, and played as their core zone when missing. Tony Bark settled the type on the centre, types from code until phase 4's XML, and a small feature in the 2.0 save. Kobe is 33% done. |
 | 2026-11-19 | minor | Kobe, phase 0: the command line moves to its own target on swift-argument-parser, keeping its options, its refusals of a repeated option, and its exit codes; the core logs through swift-log, which the game sends to stderr; and `CITYLIMITS_LOG_LEVEL`, read through swift-configuration, is the first debug switch. The 0.6.2xx band starts. 120 tests. |
 | 2026-11-19 | minor | Tony Bark brought swift-argument-parser, swift-log, and swift-configuration forward to a phase 0 of Kobe, which now starts the 0.6.2xx band, and settled the debug mirror of `.clc` and `.scn` as JSON. Hakone's phases are renumbered 1 to 5. |

@@ -93,6 +93,61 @@ struct ZoneTypeTests {
         #expect(map.zoneTypeID(0) == nil && map.zoneTypeID(1) == "hotel" && map.zoneTypeID(256) == nil)
     }
 
+    // MARK: Laying them
+
+    static func emptyCity(definitions: CityDefinitions = withHotels) -> CitySimulation {
+        CitySimulation(map: TileMap(width: 16, height: 16, terrain: Array(repeating: .grass, count: 256)), seed: 1, funds: 10_000, definitions: definitions)
+    }
+
+    @Test func aZoneToolLaysAZoneTypeAtItsPrice() {
+        let city = Self.emptyCity()
+        var stroke = BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel")
+        stroke.drag(to: 5, 2)
+        let plan = BuildPlan()
+        city.builder.plan(stroke, into: plan)
+        #expect(plan.cost == 2 * Self.hotel.price)
+        // Planning, as the preview does every frame, doesn't name the type on the map.
+        #expect(city.map.zoneTypeIDs.isEmpty)
+
+        let result = city.builder.apply(stroke)
+        #expect(result.changed && result.cost == 2 * Self.hotel.price)
+        #expect(city.treasury.funds == 10_000 - 2 * Self.hotel.price)
+        #expect(city.map.zoneTypeIDs == ["hotel"])
+        for x in [2, 5] {
+            #expect(city.map[x, 2].isZoneCenter && city.map[x, 2].use == .commercial && city.map[x, 2].zoneType == 1)
+            #expect(city.definitions.zone(of: city.map[x, 2], on: city.map) == Self.hotel)
+        }
+        #expect(city.map[1, 1].zoneType == 0)
+    }
+
+    @Test func aZoneTypeGoesOnlyOnGroundAndOnlyOnce() {
+        let city = Self.emptyCity()
+        city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel"))
+        #expect(city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel")).reason == .alreadyDone)
+        // A commercial zone isn't a hotel, nor a hotel a commercial zone, without the bulldozer.
+        #expect(city.builder.apply(.zoneCommercial, 2, 2).reason == .cannotBuildHere)
+        city.builder.apply(.zoneCommercial, 8, 2)
+        #expect(city.builder.apply(BuildStroke(.zoneCommercial, 8, 2, zoneType: "hotel")).reason == .cannotBuildHere)
+    }
+
+    @Test func aZoneTypeTheDefinitionsDontHaveOnThatZoneIsRefused() {
+        let city = Self.emptyCity()
+        for stroke in [BuildStroke(.zoneCommercial, 2, 2, zoneType: "inn"), BuildStroke(.zoneResidential, 2, 2, zoneType: "hotel")] {
+            let result = city.builder.apply(stroke)
+            #expect(result.status == .refused && result.reason == .unknownZoneType)
+        }
+        #expect(city.map.zoneTypeIDs.isEmpty && city.treasury.funds == 10_000)
+        // A tool that doesn't lay zones has no zone type.
+        #expect(BuildStroke(.road, 2, 2, zoneType: "hotel").zoneType == nil)
+    }
+
+    @Test func aMapWithEveryZoneTypeItCanHoldRefusesAnother() {
+        let city = Self.emptyCity()
+        for index in 1...TileState.maxZoneType { _ = city.map.zoneTypeNumber(for: "type\(index)") }
+        let result = city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel"))
+        #expect(result.status == .refused && result.reason == .tooManyZoneTypes)
+    }
+
     // MARK: Saving
 
     @Test func zoneTypesSurviveASaveInBothFormats() throws {

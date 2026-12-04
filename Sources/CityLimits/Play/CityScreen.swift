@@ -298,8 +298,8 @@ final class CityScreen {
                 if let picked = palette.tool(at: pointer) { palette.toggle(picked) }
                 return
             }
-            if let action = palette.selected?.action, let tile {
-                view.beginStroke(action, at: tile)
+            if let held = palette.selected, let action = held.action, let tile {
+                view.beginStroke(action, zoneType: held.zoneType?.id, at: tile)
                 hintLeft = 0
             }
             return
@@ -338,7 +338,7 @@ final class CityScreen {
             PointerHint.draw(at: pointer, StrokeText.preview(view.preview), bottom: mapBottom)
         } else if hintLeft > 0, let hint {
             PointerHint.draw(at: pointer, hint, bottom: mapBottom)
-        } else if palette.selected == .inspect, let hover {
+        } else if palette.selected?.tool == .inspect, let hover {
             PointerHint.draw(
                 at: pointer, "Tile \(hover.x), \(hover.y)",
                 city.map.describe(hover.x, hover.y, definitions: city.definitions, hazards: city.hazards), bottom: mapBottom)

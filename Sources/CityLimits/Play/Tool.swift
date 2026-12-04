@@ -109,6 +109,57 @@ enum Tool: CaseIterable, Hashable {
     }
 }
 
+/// A button on the palette: one of the game's tools, or a zone tool laying one of the
+/// definitions' zone types, which draws with its core zone's icon until it has its own.
+struct PaletteTool: Hashable {
+    let tool: Tool
+    /// The zone type a zone tool lays, or nil for the tool itself.
+    let zoneType: ZoneSpec?
+
+    init(_ tool: Tool) {
+        self.tool = tool
+        zoneType = nil
+    }
+
+    /// A zone type's tool, on its core zone's; nil for a type on no core zone the palette has.
+    init?(zoneType: ZoneSpec) {
+        guard let core = Tool.allCases.first(where: { $0.action?.use == zoneType.use && $0.action?.laysZones == true }) else { return nil }
+        tool = core
+        self.zoneType = zoneType
+    }
+
+    var action: BuildAction? { tool.action }
+
+    var name: String { zoneType?.name ?? tool.name }
+
+    /// A few letters, for a button whose icon is missing.
+    var shortName: String { zoneType.map { String($0.name.prefix(3)) } ?? tool.shortName }
+
+    /// The letter a zone type's button carries over its core zone's icon.
+    var badge: String? { zoneType?.name.first.map { String($0).uppercased() } }
+
+    func price(_ definitions: CityDefinitions) -> String {
+        zoneType.map { "$\($0.price)" } ?? tool.price(definitions)
+    }
+
+    /// The palette's rows: Micropolis' own, with the zone types after the zones, three to a row,
+    /// residential's first, then commercial's, then industrial's, each by name.
+    static func rows(_ definitions: CityDefinitions) -> [[PaletteTool]] {
+        let order: [TileUse] = [.residential, .commercial, .industrial]
+        let types = definitions.zoneTypes.values
+            .sorted { (order.firstIndex(of: $0.use) ?? 0, $0.name, $0.id) < (order.firstIndex(of: $1.use) ?? 0, $1.name, $1.id) }
+            .compactMap(PaletteTool.init(zoneType:))
+        var rows: [[PaletteTool]] = []
+        for row in Tool.rows {
+            rows.append(row.map(PaletteTool.init))
+            if row.contains(.residential) {
+                rows += stride(from: 0, to: types.count, by: 3).map { Array(types[$0..<min($0 + 3, types.count)]) }
+            }
+        }
+        return rows
+    }
+}
+
 /// What the player reads beside the pointer about a stroke: what it would cost while it's being
 /// dragged, and what it came to once it's let go.
 enum StrokeText {
@@ -116,6 +167,8 @@ enum StrokeText {
         switch plan.refusal {
         case .offTheMap: return "Runs off the map"
         case .notEnoughFunds: return "$\(plan.cost) - not enough money"
+        case .unknownZoneType: return "That zone type isn't installed"
+        case .tooManyZoneTypes: return "The city has all the zone types it can hold"
         default:
             if plan.tiles.isEmpty { return "Nothing to do here" }
             return plan.isFree ? "Free" : "$\(plan.cost)"
@@ -153,6 +206,8 @@ enum StrokeText {
         case (.refused, .notEnoughFunds): return "Not enough money, it costs $\(result.cost)"
         case (.refused, .cannotBuildHere): return "That ground cannot be built on"
         case (.refused, .offTheMap): return "That runs off the map"
+        case (.refused, .unknownZoneType): return "That zone type isn't installed"
+        case (.refused, .tooManyZoneTypes): return "The city has all the zone types it can hold"
         case (.refused, _): return "The work was refused"
         }
     }
