@@ -10,8 +10,11 @@ for a city builder. The rules it checks against are in [AGENTS.md](AGENTS.md).
   names a roadmap milestone, check that it does what that entry says.
 - Identify what the player should see, or the problem the change addresses.
 - Check the available build, test, and CI results. Run `swift build` and
-  `swift test` when the change or its verification warrants it, and run the
-  game when a screen changed. Report checks that couldn't be run.
+  `swift test` when the change or its verification warrants it.
+- Run a headless city or focused scenario for simulation, save, scenario, or
+  command-line behavior. Run the game for a screen or interaction change.
+- Run the visual check on a private virtual display when the graphical change
+  cannot be checked on a desktop. Report checks that could not be run.
 
 ## Review checklist
 
@@ -22,8 +25,14 @@ for a city builder. The rules it checks against are in [AGENTS.md](AGENTS.md).
 - **Boundaries:** Are saves, scenarios, definitions, mouse positions, and tile
   indices validated before use? Are sizes checked before converting or
   slicing?
+- **Forward compatibility:** Can an older save or scenario still be read after
+  a persistent format change? Are new fields or features described in
+  `docs/saving.md` or `docs/scenarios.md`, and do older readers remain safe?
 - **Core:** Does `CityLimitsCore` still avoid raylib, the window, and the
   clock? Does everything random draw from the simulation's `SeededGenerator`?
+- **Command line:** Does a command keep its command-line, run-log, and exit-code
+  behavior? Are failures reported as script output, without being confused
+  with swift-log output?
 - **Saving:** Is new lasting state saved and restored as a feature, and
   described in `docs/saving.md`? Does a city loaded from a save made before the
   change still play?
@@ -39,8 +48,11 @@ for a city builder. The rules it checks against are in [AGENTS.md](AGENTS.md).
   before `CloseWindow`? Does the frame loop avoid allocating per tile?
 - **Dependencies:** Are new packages or version bumps approved, called out, and
   in a change of their own?
-- **Tests:** Do focused tests cover changed core behaviour, and would a new
-  test fail without the fix?
+- **Tests:** Do focused tests cover changed core behaviour and a failure edge
+  case? Would a new test fail if the change were removed?
+- **Visual behavior:** Does the running screen show the intended state, resize
+  cleanly, and leave input on the top window? Report the platform checked and
+  anything that could not be checked on a desktop.
 - **Docs:** Are the changelog, roadmap, scorecard, README, and `AGENTS.md`
   accurate after the change? Do they describe only what has been shown to work?
 

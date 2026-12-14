@@ -10,6 +10,17 @@ SimCity Classic, under the GPL. CityLimits is not bound by Micropolis' design:
 where the two disagree, CityLimits' own decisions win. See
 [the roadmap](docs/ROADMAP.md) for where it's going.
 
+This file holds the rules every change follows. Read the guide for the work at
+hand rather than all project documentation.
+
+| Working on | Read |
+| --- | --- |
+| Finding where something lives or understanding a subsystem | [Project structure](#project-structure), then [REVIEW.md](REVIEW.md) |
+| Building or verifying a change | [Build and test](#build-and-test) |
+| Save, scenario, definition, or format work | [docs/saving.md](docs/saving.md), [docs/scenarios.md](docs/scenarios.md), and [REVIEW.md](REVIEW.md) |
+| Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
+| Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
+
 - `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with
   no raylib, no window, and no clock. It logs through swift-log's API, and the
   program it runs in decides where the log goes.
@@ -51,9 +62,17 @@ swift run citylimits scenario demo-town --headless # run one; --json for its rep
 swift run citylimits                               # open the window and look at it
 ```
 
-Run the game when a change affects what it does. Passing tests don't show that
-a screen works. To look at the game without a desktop, follow the visual check
-steps in the `raylib-swift` skill, or your local guidance.
+`swift build` must finish without new warnings, and `swift test` must pass.
+Passing tests do not prove the game works.
+
+- Run the headless city or a focused scenario when a change affects simulation,
+  saves, scenarios, or command-line behavior.
+- Run the game when a change affects what it does or how it responds. Passing
+  tests do not show that a screen works.
+- For a graphical change without a desktop, follow the visual-check steps in
+  the `raylib-swift` skill or the local guidance.
+- Report checks that ran and anything important that could not be checked.
+  Do not turn an unchecked test into a completed result.
 
 A scenario is the way to check a mechanic without a window: a seed or a saved
 city, scripted strokes, disasters on set dates, and checks along the way,
@@ -85,8 +104,20 @@ or `critical`.
   game changes.
 - Load textures and fonts once, after `InitWindow`, and unload them before
   `CloseWindow`. A missing asset is reported, and the game carries on.
-- Keep dependencies few. Add one only with Tony Bark's approval, and only if it
-  builds on Linux with the pinned raylib-swift.
+- Keep dependencies few.
+
+## Dependencies
+
+Approved:
+
+- Tony Bark's packages: raylib-swift, Hudini, and GitVersion.
+- Apple's packages: swift-argument-parser, swift-log, and swift-configuration.
+- Micropolis and the code in the legacy branch remain source material and a
+  compatibility reference, not runtime dependencies.
+
+Anything else needs Tony Bark's approval and must build on Linux with the pinned
+raylib-swift. A dependency addition or version bump belongs in a change of its
+own and must be called out in the summary or commit message.
 
 ## Interface
 
@@ -149,6 +180,11 @@ A crash loses the player's city. Stability outranks features.
   on a tile it can't use is reported to the player, and the game goes on.
   Don't swallow a failure, substitute a silent default, or show success for a
   step that was skipped.
+- File contents, arguments, settings, mouse positions, save data, scenario
+  data, and definitions must not reach code that assumes they are valid.
+- A failure stays local to its boundary. Report it plainly, leave the city or
+  document unchanged where possible, and keep the game running. A new kind of
+  failure needs a focused test that triggers it.
 - Validate everything that crosses a boundary: files, input, tile indices, and
   map sizes. Check sizes before converting or slicing.
 - Bound every loop that depends on the outside world.
