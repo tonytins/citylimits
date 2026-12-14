@@ -1,17 +1,10 @@
 # CityLimits scorecard
 
-Maintained by hand. Each row names the code, build, command, or run that
-supports it. Historical C# checks remain separate from Swift checks.
-What comes next is in the [roadmap](./ROADMAP.md).
+Maintained by hand. Each row names the code, build, command, or run that supports it. Historical C# checks remain separate from Swift checks. What comes next is in the [roadmap](./ROADMAP.md).
 
-When a change affects a row, update its status and evidence in the same
-change. Statuses are `done`, `partial`, and `missing`.
+When a change affects a row, update its status and evidence in the same change. Statuses are `done`, `partial`, and `missing`.
 
-CityLimits has been written in Swift from 0.6. The
-[Swift port](#the-swift-port-06) records its parity checks on
-2026-11-12. The earlier sections record C# behaviour from
-`legacy/csharp`; they are not a claim that every row was re-run against
-the Swift build. Re-checking those rows remains open.
+CityLimits has been written in Swift from 0.6. The [Swift port](#the-swift-port-06) records its parity checks on 2026-11-12. The earlier sections record C# behaviour from `legacy/csharp`; they are not a claim that every row was re-run against the Swift build. Re-checking those rows remains open.
 
 ## Summary
 
@@ -31,18 +24,7 @@ the Swift build. Re-checking those rows remains open.
 | [Documentation](#documentation) | 3 | 0 | 2 | 3 of 5 documents exist |
 | [Known issues](#known-issues) | | | | 1 open, 3 resolved |
 
-The game today opens a resizable window on a seeded map laid out as in
-Micropolis, with rivers, lakes, woods, and now and then an island, drawn
-from a tile sheet with smoothed shores and wood edges. The camera pans and zooms, the
-clock runs the city at Micropolis' pace, the tool palette shows the icon of each
-tool, the bar and its news ticker are in place along the bottom, and the tile under the mouse is highlighted
-and read out. The player can draw roads, zone land, and bulldoze, and the
-city charges for the work and refuses what it cannot pay for. Zones grow
-and decline with population, demand, and trips, as in Micropolis, and their
-buildings are drawn from the tiles' own state. Power, taxes, the budget,
-services, an overview map with its overlays, saving, and traffic on the
-roads and rail, pollution, crime, fire, floods, and earthquakes are in; the city score is still missing, and that is the point
-of the table: it is the contract the work has to meet.
+The game today opens a resizable window on a seeded map laid out as in Micropolis, with rivers, lakes, woods, and now and then an island, drawn from a tile sheet with smoothed shores and wood edges. The camera pans and zooms, the clock runs the city at Micropolis' pace, the tool palette shows the icon of each tool, the bar and its news ticker are in place along the bottom, and the tile under the mouse is highlighted and read out. The player can draw roads, zone land, and bulldoze, and the city charges for the work and refuses what it cannot pay for. Zones grow and decline with population, demand, and trips, as in Micropolis, and their buildings are drawn from the tiles' own state. Power, taxes, the budget, services, an overview map with its overlays, saving, and traffic on the roads and rail, pollution, crime, fire, floods, and earthquakes are in; the city score is still missing, and that is the point of the table: it is the contract the work has to meet.
 
 How the state was verified on 2026-10-20:
 
@@ -56,22 +38,11 @@ xvfb-run -a dotnet run --project CityLimits               # on a private display
                                                           # the chunk cache drew the same pixels as tile by tile, at two zoom levels, across chunk edges
 ```
 
-The game was run on a virtual display and the window was captured and
-measured: the map area holds the atlas colours, the three zone types
-are drawn in their own colours, and every zoned tile carries a building of
-15 by 15 pixels, the top development level, with the dark outline around it.
-The palette shows the bulldozer picked out, and the notice line in the status
-bar carries the refusal for the bulldozer's last click, which had nothing to
-clear. The headless mode needs no display at all, so the simulation can be
-checked on a machine with no screen, and it builds a small demo town first so
-there is something to grow.
+The game was run on a virtual display and the window was captured and measured: the map area holds the atlas colours, the three zone types are drawn in their own colours, and every zoned tile carries a building of 15 by 15 pixels, the top development level, with the dark outline around it. The palette shows the bulldozer picked out, and the notice line in the status bar carries the refusal for the bulldozer's last click, which had nothing to clear. The headless mode needs no display at all, so the simulation can be checked on a machine with no screen, and it builds a small demo town first so there is something to grow.
 
 ## The Swift port, 0.6
 
-The C# build was ported to Swift, with raylib-swift and Hudini, from
-2026-11-12, as Tony Bark chose: the C# build stays on `legacy/csharp` as
-it was at 0.5, and 0.6 reads and writes the 0.5 formats only (city saves
-2.0, scenarios 3.0, definitions 2.x). Checked on 2026-11-12:
+The C# build was ported to Swift, with raylib-swift and Hudini, from 2026-11-12, as Tony Bark chose: the C# build stays on `legacy/csharp` as it was at 0.5, and 0.6 reads and writes the 0.5 formats only (city saves 2.0, scenarios 3.0, definitions 2.x). Checked on 2026-11-12:
 
 ```sh
 swift build                                        # 0 new warnings

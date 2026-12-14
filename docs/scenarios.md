@@ -12,49 +12,18 @@
 > baseline: tools are strokes, zones are 3 by 3, the bulldozer refunds
 > nothing, and a tick is one phase of the simulation's 16-phase cycle.
 
-A scenario is a city set up from a file: a seed and a script of tool
-strokes, or a saved city, disasters that strike on set dates, what should
-be true along the way, and goals to meet by an end date. It serves two
-audiences with one format:
+A scenario is a city set up from a file: a seed and a script of tool strokes, or a saved city, disasters that strike on set dates, what should be true along the way, and goals to meet by an end date. It serves two audiences with one format:
 
-- **Players** get a challenge: a starting city, maybe a disaster along the
-  way, and goals to reach by a date. A scenario with goals is a challenge.
-- **Developers and agents** get a reproducible run. Because the simulation
-  is deterministic, the same file gives the same city, tick for tick, on
-  any machine. A bug that a scenario shows can be handed to someone else
-  as a file, checked from the command line with no window, and kept as a
-  test. Checks are for them: a scenario with only checks is a test.
+- **Players** get a challenge: a starting city, maybe a disaster along the way, and goals to reach by a date. A scenario with goals is a challenge.
+- **Developers and agents** get a reproducible run. Because the simulation is deterministic, the same file gives the same city, tick for tick, on any machine. A bug that a scenario shows can be handed to someone else as a file, checked from the command line with no window, and kept as a test. Checks are for them: a scenario with only checks is a test.
 
-A scenario run is read-only. It never writes `settings.json`, a save, or
-any other file; it reads only the saved city a scenario starts from. It
-reports through the log and, on request, a JSON report on stdout. It
-doesn't need a debugging protocol or a live connection to the game.
+A scenario run is read-only. It never writes `settings.json`, a save, or any other file; it reads only the saved city a scenario starts from. It reports through the log and, on request, a JSON report on stdout. It doesn't need a debugging protocol or a live connection to the game.
 
 ## Playing a scenario
 
-The start menu's Scenarios opens a list of the challenges a player can
-pick (`ScenarioWindow`, `ScenarioCatalog.challenges()`): the scenarios with goals
-in the game's own folder, then those in the player's own,
-`Documents/CityLimits/Scenarios`, which the game makes. A scenario with
-only checks is a test, for agents, and isn't listed; a draft from the
-editor, with neither goals nor checks yet, is listed to edit but can't be
-played until it has a goal. A file that can't be read is listed with
-why, and can't be played. Picking one shows its
-briefing, its description and its goals, beside a map of the city it
-starts with; Play, or a double-click, starts it.
+The start menu's Scenarios opens a list of the challenges a player can pick (`ScenarioWindow`, `ScenarioCatalog.challenges()`): the scenarios with goals in the game's own folder, then those in the player's own, `Documents/CityLimits/Scenarios`, which the game makes. A scenario with only checks is a test, for agents, and isn't listed; a draft from the editor, with neither goals nor checks yet, is listed to edit but can't be played until it has a goal. A file that can't be read is listed with why, and can't be played. Picking one shows its briefing, its description and its goals, beside a map of the city it starts with; Play, or a double-click, starts it.
 
-A played scenario is a city like any other, with its challenge
-(`Challenge`, kept by `CitySimulation.challenge`): a city made from a
-seed runs on the base game's definitions, whatever mods are installed,
-and takes the scenario's name. Its actions are made on their dates, as
-a scripted town grows, and its events strike on theirs; its checks are
-left out of play. Disasters on their own follow the player's settings,
-as in any city; `disasters` decides them only in a run. The city panel
-shows the challenge, its end date, and each goal with what the city
-measures now. At the end date the goals are judged, and a notice says
-whether the challenge was won or lost, and which goals weren't met; the
-city plays on after, won or lost. Saving partway keeps the challenge,
-with what is still to come (`docs/saving.md`).
+A played scenario is a city like any other, with its challenge (`Challenge`, kept by `CitySimulation.challenge`): a city made from a seed runs on the base game's definitions, whatever mods are installed, and takes the scenario's name. Its actions are made on their dates, as a scripted town grows, and its events strike on theirs; its checks are left out of play. Disasters on their own follow the player's settings, as in any city; `disasters` decides them only in a run. The city panel shows the challenge, its end date, and each goal with what the city measures now. At the end date the goals are judged, and a notice says whether the challenge was won or lost, and which goals weren't met; the city plays on after, won or lost. Saving partway keeps the challenge, with what is still to come (`docs/saving.md`).
 
 ## The built-in challenges
 
@@ -65,67 +34,25 @@ with what is still to come (`docs/saving.md`).
 | `hard-times` | 1972, about 21,000 people | 1982 | No police, and crime everywhere | Average crime 90 or less, 15,000 people |
 | `aftershock` | 1922, about 21,000 people | 1928 | Earthquakes in 1922 and 1924 | 10,000 people, out of debt |
 
-The last three were made with the editor's own machinery: a town laid out
-and grown on a seeded map, then saved through `ScenarioEdit` with its city
-beside it. Each is lost when left alone. Win or lose, the city plays on,
-so their numbers are a starting point, open to tuning in the editor.
+The last three were made with the editor's own machinery: a town laid out and grown on a seeded map, then saved through `ScenarioEdit` with its city beside it. Each is lost when left alone. Win or lose, the city plays on, so their numbers are a starting point, open to tuning in the editor.
 
 ## Editing a scenario
 
-A city builder is a map editor turned into a game, so a scenario is
-edited in the game itself, in the same view it is played in. The
-Scenarios list's Edit opens the scenario's city (`ScenarioEdit`), paused,
-with the bar saying it is being edited. The editor is a session of its
-own (`EditorSession`), beside play's, over the same screen:
+A city builder is a map editor turned into a game, so a scenario is edited in the game itself, in the same view it is played in. The Scenarios list's Edit opens the scenario's city (`ScenarioEdit`), paused, with the bar saying it is being edited. The editor is a session of its own (`EditorSession`), beside play's, over the same screen:
 
-- Building is free, paused or playing; the city's money is left as the
-  scenario has it.
-- The scenario's goals, actions, and events are kept aside as a draft
-  that nothing acts on; the city panel shows it, with an Edit scenario
-  button under its goals.
-- Edit scenario opens the scenario's details: its name, start year,
-  end, starting money, and description on the left; up to five goals
-  and five disasters, each of which may repeat, on the right. Nothing
-  changes until Apply, which checks the details as a file would be read
-  (`ScenarioEdit.change(_:city:)`, through `ScenarioWriter`), and says what is
-  wrong without closing; Cancel drops every edit. Moving the start year
-  of a scenario made from a seed moves its city's founding there
-  (`CitySimulation.moveFounding(to:)`), everything built on it kept, since
-  the map grows from the seed alone and never from the year; the
-  scenario's own strokes and checks move with it. A scenario that
-  starts from a saved city takes its start and its money from the city,
-  so the window only shows them.
-- Playing tests the scenario. The city as it stands is kept as a
-  checkpoint, and the scenario runs on it as it would for a player: its
-  actions and events come on their dates, and its goals are judged at
-  its end date.
-- The Escape menu's Reset the test puts the city back as it was at
-  the checkpoint, undoing the test and everything built during it. Start
-  over opens the scenario's city afresh, dropping every change.
+- Building is free, paused or playing; the city's money is left as the scenario has it.
+- The scenario's goals, actions, and events are kept aside as a draft that nothing acts on; the city panel shows it, with an Edit scenario button under its goals.
+- Edit scenario opens the scenario's details: its name, start year, end, starting money, and description on the left; up to five goals and five disasters, each of which may repeat, on the right. Nothing changes until Apply, which checks the details as a file would be read (`ScenarioEdit.change(_:city:)`, through `ScenarioWriter`), and says what is wrong without closing; Cancel drops every edit. Moving the start year of a scenario made from a seed moves its city's founding there (`CitySimulation.moveFounding(to:)`), everything built on it kept, since the map grows from the seed alone and never from the year; the scenario's own strokes and checks move with it. A scenario that starts from a saved city takes its start and its money from the city, so the window only shows them.
+- Playing tests the scenario. The city as it stands is kept as a checkpoint, and the scenario runs on it as it would for a player: its actions and events come on their dates, and its goals are judged at its end date.
+- The Escape menu's Reset the test puts the city back as it was at the checkpoint, undoing the test and everything built during it. Start over opens the scenario's city afresh, dropping every change.
 
-A test from the same checkpoint runs the same every time, as the
-simulation is deterministic. A scenario's details can't be changed, nor
-the scenario saved, while it is tested, and no other city can be opened
-while one is edited.
+A test from the same checkpoint runs the same every time, as the simulation is deterministic. A scenario's details can't be changed, nor the scenario saved, while it is tested, and no other city can be opened while one is edited.
 
-Ctrl+S, or the Escape menu's Save, saves the scenario to the player's
-`Documents/CityLimits/Scenarios` as `<name>.json`, in format 3.0, with its
-city beside it as `<name>.fcl`, in save format 2.0 (`ScenarioEdit.save(_:)`):
-from then on it starts from
-that city, whatever it was made from, its strokes, goals, and disasters
-kept. A game's own scenario is saved there as a copy, and the original
-is left as it was; saving over another scenario of the same name asks
-first, and leaving asks only when something changed since the last
-save. A saved city's start year and money can still move while the city
-is at its founding, as a seed's can.
+Ctrl+S, or the Escape menu's Save, saves the scenario to the player's `Documents/CityLimits/Scenarios` as `<name>.json`, in format 3.0, with its city beside it as `<name>.fcl`, in save format 2.0 (`ScenarioEdit.save(_:)`): from then on it starts from that city, whatever it was made from, its strokes, goals, and disasters kept. A game's own scenario is saved there as a copy, and the original is left as it was; saving over another scenario of the same name asks first, and leaving asks only when something changed since the last save. A saved city's start year and money can still move while the city is at its founding, as a seed's can.
 
-The Help window's Editing tab, from the question mark on the bar
-or F1, sums this up in the game.
+The Help window's Editing tab, from the question mark on the bar or F1, sums this up in the game.
 
-The Scenarios list's New opens the New City window, titled New scenario:
-a name and a seed beside the map that seed grows, with Generate for
-another, as New Game's is. Start opens it to edit, from 1900 with
-$20,000, running ten years, with no goals or disasters yet.
+The Scenarios list's New opens the New City window, titled New scenario: a name and a seed beside the map that seed grows, with Generate for another, as New Game's is. Start opens it to edit, from 1900 with $20,000, running ten years, with no goals or disasters yet.
 
 ## Running a scenario
 
@@ -138,18 +65,9 @@ citylimits scenario demo-town --headless --json         # the report as JSON on 
 citylimits scenario demo-town --headless --verbose      # every tile each action changed, too
 ```
 
-Scenarios run only with the global `--headless` flag, and a run without
-it is refused, so a script written today keeps its meaning once a
-scenario can open in a window. `scenario list` opens no window, so it
-doesn't need the flag.
+Scenarios run only with the global `--headless` flag, and a run without it is refused, so a script written today keeps its meaning once a scenario can open in a window. `scenario list` opens no window, so it doesn't need the flag.
 
-Built-in scenarios are the files in `Sources/CityLimits/Resources/Scenarios/`,
-copied into the game's resources, plus `demo-town`, which is
-defined in code, where it can't go missing, as the town this document's
-examples describe. A file scenario's id is its file name without `.json`.
-A scenario that can't be read says why and runs nothing, with exit code
-1; nothing ever runs in its place. An id may contain only lowercase letters, digits,
-and hyphens, so an id can never name a path outside that folder.
+Built-in scenarios are the files in `Sources/CityLimits/Resources/Scenarios/`, copied into the game's resources, plus `demo-town`, which is defined in code, where it can't go missing, as the town this document's examples describe. A file scenario's id is its file name without `.json`. A scenario that can't be read says why and runs nothing, with exit code 1; nothing ever runs in its place. An id may contain only lowercase letters, digits, and hyphens, so an id can never name a path outside that folder.
 
 ### Exit codes
 
@@ -160,47 +78,25 @@ and hyphens, so an id can never name a path outside that folder.
 | 2 | The command line was wrong (`ExitCode.usage`) |
 | 3 | The scenario ran, and at least one check failed |
 
-Code 3 is `ExitCode.checksFailed`, added for scenarios. A caller
-can then tell a broken scenario (1) from a city that didn't do what was
-expected (3) without reading the output. Goals don't change the exit
-code: a challenge that was lost is still a run that worked, and the
-report's `won` says how it went.
+Code 3 is `ExitCode.checksFailed`, added for scenarios. A caller can then tell a broken scenario (1) from a city that didn't do what was expected (3) without reading the output. Goals don't change the exit code: a challenge that was lost is still a run that worked, and the report's `won` says how it went.
 
 ### Output
 
-Without `--json`, the run writes to the log as `citylimits --headless` does: the setup,
-each action, disaster, and check with its date and tick, each goal at the
-end, and a summary line.
+Without `--json`, the run writes to the log as `citylimits --headless` does: the setup, each action, disaster, and check with its date and tick, each goal at the end, and a summary line.
 
-`--verbose` adds every tile each action changed, beside the totals: in
-the log, a line for each tile under its action, with how many tiles were
-skipped for each reason, and in the JSON report, each action's `changes`.
+`--verbose` adds every tile each action changed, beside the totals: in the log, a line for each tile under its action, with how many tiles were skipped for each reason, and in the JSON report, each action's `changes`.
 
-With `--json`, stdout carries the report and nothing else, so it can be
-piped into a parser. For that run, the log moves to stderr.
+With `--json`, stdout carries the report and nothing else, so it can be piped into a parser. For that run, the log moves to stderr.
 
 ## Time
 
-A file names its times as the game's dates: a month, written `YYYY-MM`,
-and the week of it, 1 to 4, the first when none is given. The calendar
-moves on a week, a 48th of a year, every 16 ticks, so a month is 64 ticks
-and a year 768, and January 1900 is where it starts unless a scenario
-starts later. A date is the first step of its week: `"1902-03"` with
-`"week": 2` is 16 ticks into March 1902. A zone gets its chance to grow
-when the scan reaches its band, once a week.
+A file names its times as the game's dates: a month, written `YYYY-MM`, and the week of it, 1 to 4, the first when none is given. The calendar moves on a week, a 48th of a year, every 16 ticks, so a month is 64 ticks and a year 768, and January 1900 is where it starts unless a scenario starts later. A date is the first step of its week: `"1902-03"` with `"week": 2` is 16 ticks into March 1902. A zone gets its chance to grow when the scan reaches its band, once a week.
 
-Underneath, the runner counts ticks from the scenario's start, and the
-report gives each time as both a date and a tick. A tick is one step of
-the simulation, one phase of Micropolis' cycle, the same unit as
-`citylimits --headless --ticks`; `CityCalendar` holds these numbers.
+Underneath, the runner counts ticks from the scenario's start, and the report gives each time as both a date and a tick. A tick is one step of the simulation, one phase of Micropolis' cycle, the same unit as `citylimits --headless --ticks`; `CityCalendar` holds these numbers.
 
 ## The file, version 3.0
 
-3.0 is 2.2 under the next major version, as every format rounded up with
-0.5: its fields are 2.2's, and a game that reads 3.0 reads every 2.x file
-as it did. 2.1 added the `Stadium`, `Seaport`, and `Airport` tools and
-counts to 2.0, and 2.2 a disaster that repeats. 0.4 reads up to 2.2, and
-refuses 3.0 with a message.
+3.0 is 2.2 under the next major version, as every format rounded up with 0.5: its fields are 2.2's, and a game that reads 3.0 reads every 2.x file as it did. 2.1 added the `Stadium`, `Seaport`, and `Airport` tools and counts to 2.0, and 2.2 a disaster that repeats. 0.4 reads up to 2.2, and refuses 3.0 with a message.
 
 ```json
 {
@@ -275,20 +171,11 @@ A challenge has goals, and may start later and have a disaster:
 
 ### Starting from a saved city
 
-`"city": "riverton.fcl"` starts the scenario from a city saved as a
-`.fcl` or a `.cl` file beside the scenario file, or in a folder beside
-it; a path that leaves the scenario's folder is refused. The city brings
-its own seed, map, money, definitions, and date, so `seed`, `map`,
-`funds`, and `start` are refused beside it, and every date counts from
-the city's own. The city is opened when the scenario is read, so a city
-that can't be opened is refused then, with the reason, and again afresh
-each time the scenario runs. Only a scenario read from a file can start
-from a city; one given as text alone, as `demo-town` is, can't.
+`"city": "riverton.fcl"` starts the scenario from a city saved as a `.fcl` or a `.cl` file beside the scenario file, or in a folder beside it; a path that leaves the scenario's folder is refused. The city brings its own seed, map, money, definitions, and date, so `seed`, `map`, `funds`, and `start` are refused beside it, and every date counts from the city's own. The city is opened when the scenario is read, so a city that can't be opened is refused then, with the reason, and again afresh each time the scenario runs. Only a scenario read from a file can start from a city; one given as text alone, as `demo-town` is, can't.
 
 ### Actions
 
-An action is one tool stroke, made exactly as a player makes it: the
-tool pressed on `from` and dragged to `to`.
+An action is one tool stroke, made exactly as a player makes it: the tool pressed on `from` and dragged to `to`.
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -297,55 +184,25 @@ tool pressed on `from` and dragged to `to`.
 | `from` | yes | `{ "x", "y" }`: the tile the stroke starts on |
 | `to` | no | `{ "x", "y" }`: the tile the stroke is dragged to. Default: `from`, a stroke that doesn't move |
 | `expect` | no | A `BuildStatus` (`Built`, `Unchanged`, `Refused`), or a status and a `BuildRefusal`, as in `Refused:NotEnoughFunds`, `Refused:PartOfAZone`, `Unchanged:AlreadyDone`, `Refused:OnFire`, for a tile that is burning, or `Refused:Flooded`, for one under water |
-A stroke covers what `BuildStroke.Bounds` says it covers, as in the
-game:
+A stroke covers what `BuildStroke.Bounds` says it covers, as in the game:
 
-- **A road** runs in one straight line from `from`, across or down,
-  whichever way `to` is further; across wins a tie. Over water it is a
-  bridge, which needs a road beside it to start from.
-- **Zones** are laid as a grid of 3 by 3 zones, the first centred on
-  `from`, adding a zone for each whole 3 tiles `to` lies away. A single
-  zone is a stroke with no `to`, centred on `from`.
-- **A power line** runs like a road. Under water it needs something
-  beside it that carries power to start from, and over a straight road
-  it makes a road-and-line tile.
-- **Parks** cover the rectangle from `from` to `to`, a tile each, on clear
-  ground or rubble.
-- **A fire or police station** is one 3 by 3 building, placed as a power
-  plant is, below.
-- **A power plant** is one 4 by 4 building, centred on `to` (or on `from`
-  when there is no `to`), one tile in from its top-left corner. As in the
-  game, dragging moves it rather than adding more.
-- **The bulldozer** covers the rectangle from `from` to `to`. It knocks a
-  zone or a plant down only when its centre is inside that rectangle.
+- **A road** runs in one straight line from `from`, across or down, whichever way `to` is further; across wins a tie. Over water it is a bridge, which needs a road beside it to start from.
+- **Zones** are laid as a grid of 3 by 3 zones, the first centred on `from`, adding a zone for each whole 3 tiles `to` lies away. A single zone is a stroke with no `to`, centred on `from`.
+- **A power line** runs like a road. Under water it needs something beside it that carries power to start from, and over a straight road it makes a road-and-line tile.
+- **Parks** cover the rectangle from `from` to `to`, a tile each, on clear ground or rubble.
+- **A fire or police station** is one 3 by 3 building, placed as a power plant is, below.
+- **A power plant** is one 4 by 4 building, centred on `to` (or on `from` when there is no `to`), one tile in from its top-left corner. As in the game, dragging moves it rather than adding more.
+- **The bulldozer** covers the rectangle from `from` to `to`. It knocks a zone or a plant down only when its centre is inside that rectangle.
 
-Every action goes through `CityBuilder.Apply`, so it is priced, refused,
-and skipped exactly as the tools are: $10 a road tile, $50 a bridge
-tile, $20 a rail tile, $100 a tunnel, $5 a power line tile, $25 under water, $10 a park tile, $100 a zone, $500 a fire or police station, $3,000 a coal power plant, $5,000 a nuclear power
-plant, $1 more for each tile of trees or rubble cleared, $1 for each tile
-bulldozed or zone or plant knocked down, and nothing refunded. A
-stroke the city can't pay for, or that runs off the map, changes
-nothing; within a stroke, a tile or zone that can't be built on is
-skipped and the rest is built. Actions on the same date run in file
-order.
+Every action goes through `CityBuilder.Apply`, so it is priced, refused, and skipped exactly as the tools are: $10 a road tile, $50 a bridge tile, $20 a rail tile, $100 a tunnel, $5 a power line tile, $25 under water, $10 a park tile, $100 a zone, $500 a fire or police station, $3,000 a coal power plant, $5,000 a nuclear power plant, $1 more for each tile of trees or rubble cleared, $1 for each tile bulldozed or zone or plant knocked down, and nothing refunded. A stroke the city can't pay for, or that runs off the map, changes nothing; within a stroke, a tile or zone that can't be built on is skipped and the rest is built. Actions on the same date run in file order.
 
-The money also changes once a year, as in Micropolis: the city collects
-its taxes and pays its upkeep at phase 9 of each count that comes round
-to a whole year, the first time nine ticks into the scenario and then
-each January, at the default 7% tax and full funding. A `fundsEquals` check after a
-year's turn includes it.
+The money also changes once a year, as in Micropolis: the city collects its taxes and pays its upkeep at phase 9 of each count that comes round to a whole year, the first time nine ticks into the scenario and then each January, at the default 7% tax and full funding. A `fundsEquals` check after a year's turn includes it.
 
-A refusal is not an error, because a scenario may set out to show one. It
-is recorded in the report, and it fails the run only if `expect` says
-otherwise. `expect` describes the stroke's result as a whole, the same
-`BuildResult` the game turns into its message.
+A refusal is not an error, because a scenario may set out to show one. It is recorded in the report, and it fails the run only if `expect` says otherwise. `expect` describes the stroke's result as a whole, the same `BuildResult` the game turns into its message.
 
 ### Events
 
-An event is a disaster that strikes on a date, at a random place, as
-Micropolis' scenarios strike theirs, whatever `disasters` says. Each is
-reported as one on its own is, and the report says whether it found
-anywhere to strike.
+An event is a disaster that strikes on a date, at a random place, as Micropolis' scenarios strike theirs, whatever `disasters` says. Each is reported as one on its own is, and the report says whether it found anywhere to strike.
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -355,10 +212,7 @@ anywhere to strike.
 
 ### Goals
 
-A goal is what a player has to meet by the end. Every goal is judged on
-the scenario's last step, at `ends`; the challenge is won when all of
-them are met, and lost otherwise. Goals are for players, and don't fail
-a run: the report's `won` says how it went.
+A goal is what a player has to meet by the end. Every goal is judged on the scenario's last step, at `ends`; the challenge is won when all of them are met, and lost otherwise. Goals are for players, and don't fail a run: the report's `won` says how it went.
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -368,9 +222,7 @@ a run: the report's `won` says how it went.
 
 ### Checks
 
-A check is made at its `at` and `week`, after the actions and the events
-then. Each check names one subject and one or more conditions. A check
-outside the scenario's dates is refused when the file is loaded.
+A check is made at its `at` and `week`, after the actions and the events then. Each check names one subject and one or more conditions. A check outside the scenario's dates is refused when the file is loaded.
 
 | Subject | Conditions |
 |---|---|
@@ -378,18 +230,7 @@ outside the scenario's dates is refused when the file is loaded.
 | `funds`, no value | `fundsAtLeast`, `fundsAtMost`, `fundsEquals` |
 | `count`: a subject below | `equals`, `atLeast`, `atMost` |
 
-A tile check reads the tile as the game's readout does. On any tile of a
-zone, `development` is the zone's building level, which its centre holds:
-0 while it has no building (a residential zone may have houses), then 1
-up to its spec's levels, 4 for residential, 5 for commercial, and 4 for
-industrial (`TileMap.ZoneStateAt`); a file may give it from 0 to 5.
-`served` is whether a road or rail lies along the zone's edge (`RoadNetwork.IsZoneServed`). `served` on a tile that isn't
-part of a zone fails, with the reason that the tile has no zone.
-`powered` is whether the tile's zone or plant had power when the scan
-last reached its centre (`TileState.Powered`); a zone is first given
-power on the scan after the first trace, in phase 11, so a check on it
-belongs in the month's third week or later, 32 ticks in. On a tile that isn't part of a zone or a
-plant it fails, with the reason that the tile has no zone or plant.
+A tile check reads the tile as the game's readout does. On any tile of a zone, `development` is the zone's building level, which its centre holds: 0 while it has no building (a residential zone may have houses), then 1 up to its spec's levels, 4 for residential, 5 for commercial, and 4 for industrial (`TileMap.ZoneStateAt`); a file may give it from 0 to 5. `served` is whether a road or rail lies along the zone's edge (`RoadNetwork.IsZoneServed`). `served` on a tile that isn't part of a zone fails, with the reason that the tile has no zone. `powered` is whether the tile's zone or plant had power when the scan last reached its centre (`TileState.Powered`); a zone is first given power on the scan after the first trace, in phase 11, so a check on it belongs in the month's third week or later, 32 ticks in. On a tile that isn't part of a zone or a plant it fails, with the reason that the tile has no zone or plant.
 
 | Count | What it counts |
 |---|---|
@@ -407,53 +248,27 @@ plant it fails, with the reason that the tile has no zone or plant.
 
 ### Validation
 
-The file crosses a boundary, so it is checked before anything runs, and the
-first problem is reported with its location, as in
-`actions[3].from.x: needs a number from -512 to 1023, not 5000.`.
+The file crosses a boundary, so it is checked before anything runs, and the first problem is reported with its location, as in `actions[3].from.x: needs a number from -512 to 1023, not 5000.`.
 
 - A file over 1 MiB is refused before it is parsed.
 - An unknown field is refused, so a misspelt check can't silently pass.
-- Enum names are matched exactly, with the casing the C# build gave them,
-  such as `ZoneResidential` and `PlaneCrash`.
-- Every number is range-checked as the tables above say. A stroke's
-  coordinates run from -512 to 1023, so a stroke can be made to run off
-  the map on purpose; the builder refuses it with `OffTheMap`, which is
-  part of what a scenario can test.
-- A tile check outside the map is refused at load time, as is a date
-  outside the scenario's, a week outside 1 to 4, and a goal that can
-  never be met.
+- Enum names are matched exactly, with the casing the C# build gave them, such as `ZoneResidential` and `PlaneCrash`.
+- Every number is range-checked as the tables above say. A stroke's coordinates run from -512 to 1023, so a stroke can be made to run off the map on purpose; the builder refuses it with `OffTheMap`, which is part of what a scenario can test.
+- A tile check outside the map is refused at load time, as is a date outside the scenario's, a week outside 1 to 4, and a goal that can never be met.
 
 The core's own JSON reader does this, with no package.
 
 ## Format 1
 
-Files of format 1, `"1.0"` to `"1.3"`, are read by 0.5, so scripts and
-agents' files written before 2.0 keep working there; 0.6 refuses them,
-as it does 2.x, and 0.5 saves either again as 3.0. They count time in ticks
-from January 1900, where 2.0 names dates: `"ticks"` in place of `ends`,
-and `"tick"` in place of `at` and `week` on actions and checks. They have
-no `start`, `city`, `events`, or `goals`, and a field of one format is
-refused in the other. 1.1 added the `Rail` tool and count, 1.2
-`disasters` and `Refused:OnFire`, and 1.3 `Refused:Flooded`, with floods
-and earthquakes among the disasters. Their schemas are
-`docs/schemas/scenario.v1.0.schema.json` to `scenario.v1.3.schema.json`.
+Files of format 1, `"1.0"` to `"1.3"`, are read by 0.5, so scripts and agents' files written before 2.0 keep working there; 0.6 refuses them, as it does 2.x, and 0.5 saves either again as 3.0. They count time in ticks from January 1900, where 2.0 names dates: `"ticks"` in place of `ends`, and `"tick"` in place of `at` and `week` on actions and checks. They have no `start`, `city`, `events`, or `goals`, and a field of one format is refused in the other. 1.1 added the `Rail` tool and count, 1.2 `disasters` and `Refused:OnFire`, and 1.3 `Refused:Flooded`, with floods and earthquakes among the disasters. Their schemas are `docs/schemas/scenario.v1.0.schema.json` to `scenario.v1.3.schema.json`.
 
 ## The schema
 
-`docs/schemas/scenario.v3.0.schema.json` describes the file (`scenario.v2.2.schema.json` 2.2, which differs only in its name, `scenario.v2.1.schema.json` 2.1, without `repeat`, and `scenario.v2.0.schema.json` 2.0, which differs from 2.1 only in its name), and the files for 1.0 to 1.3 format 1: its fields
-and their types, with no others. Name it in `"$schema"`, as the built-in
-scenarios do, and an editor such as VS Code checks the file and suggests
-its fields as you write. The schema is generated from the loader's own
-code and checked by a test, so it stays current; the loader's checks go
-further, to ranges and the rules between fields, and decide what runs.
+`docs/schemas/scenario.v3.0.schema.json` describes the file (`scenario.v2.2.schema.json` 2.2, which differs only in its name, `scenario.v2.1.schema.json` 2.1, without `repeat`, and `scenario.v2.0.schema.json` 2.0, which differs from 2.1 only in its name), and the files for 1.0 to 1.3 format 1: its fields and their types, with no others. Name it in `"$schema"`, as the built-in scenarios do, and an editor such as VS Code checks the file and suggests its fields as you write. The schema is generated from the loader's own code and checked by a test, so it stays current; the loader's checks go further, to ranges and the rules between fields, and decide what runs.
 
 ## The report, version 1
 
-The report is a stable interface: agents, scripts, and later a server may
-read it. Adding a field is allowed within a version. Renaming, removing,
-or changing the meaning of a field means bumping `format`. Unlike the
-files people write, the report's `format` stays a whole number, so
-scripts already reading it keep working.
+The report is a stable interface: agents, scripts, and later a server may read it. Adding a field is allowed within a version. Renaming, removing, or changing the meaning of a field means bumping `format`. Unlike the files people write, the report's `format` stays a whole number, so scripts already reading it keep working.
 
 ```json
 {
@@ -483,15 +298,13 @@ scripts already reading it keep working.
 }
 ```
 
-A failed check carries what was expected and what was found, and sets the
-top-level `passed` to false:
+A failed check carries what was expected and what was found, and sets the top-level `passed` to false:
 
 ```json
 { "index": 3, "tick": 1536, "passed": false, "expected": "funds equal 19609", "actual": "19599", "date": "1902-01" }
 ```
 
-A challenge's report also says whether it was won, how each goal stood,
-and how each event went:
+A challenge's report also says whether it was won, how each goal stood, and how each event went:
 
 ```json
 "won": false,
@@ -502,21 +315,7 @@ and how each event went:
 ]
 ```
 
-`source` is the built-in id, or the file path as given on the command
-line. For an action, `status` and, when
-it wasn't built, `reason` are its `BuildResult`; `tiles` is how many
-tiles it changed; `skipped` maps each `BuildRefusal` to how many tiles it
-skipped for that reason, or how many zones for a zone stroke, as
-`BuildPlan.SkippedBecause` counts them; `met` is present only when
-the action had an `expect`; and `changes`, present only with `--verbose`,
-lists each tile the action changed as `{ "x", "y", "ground", "use" }`,
-its `TileKind` and `TileUse` names, empty when it built nothing. Skipped
-tiles are counted, not listed. `start` and `ends`, and each action's,
-event's, and check's `date`, are the same times as their ticks, as the
-file names dates. `won` is present only for a challenge; `found` is what
-the goal's measure came to at the end. The example shows the shape of the report. It
-is not the output of a real run, and growth in particular depends on the
-seed's rolls.
+`source` is the built-in id, or the file path as given on the command line. For an action, `status` and, when it wasn't built, `reason` are its `BuildResult`; `tiles` is how many tiles it changed; `skipped` maps each `BuildRefusal` to how many tiles it skipped for that reason, or how many zones for a zone stroke, as `BuildPlan.SkippedBecause` counts them; `met` is present only when the action had an `expect`; and `changes`, present only with `--verbose`, lists each tile the action changed as `{ "x", "y", "ground", "use" }`, its `TileKind` and `TileUse` names, empty when it built nothing. Skipped tiles are counted, not listed. `start` and `ends`, and each action's, event's, and check's `date`, are the same times as their ticks, as the file names dates. `won` is present only for a challenge; `found` is what the goal's measure came to at the end. The example shows the shape of the report. It is not the output of a real run, and growth in particular depends on the seed's rolls.
 
 ## Where the code goes
 
@@ -529,36 +328,19 @@ seed's rolls.
 | The built-in scenarios | `Sources/CityLimits/Resources/Scenarios/*.json`, and `demo-town` in `Scenario.swift` |
 | The tests | `Tests/CityLimitsCoreTests/`: the loader, the runner, the editor, and one test that runs every built-in scenario and expects it to pass |
 
-The runner lives in the core library, not in the game, so the tests can
-run a scenario exactly as the command does, and the command lives in
-the core too. A bug found with a scenario becomes a regression test by
-adding the file. The tests read the built-in files from the game's
-resources folder, and never import the game.
+The runner lives in the core library, not in the game, so the tests can run a scenario exactly as the command does, and the command lives in the core too. A bug found with a scenario becomes a regression test by adding the file. The tests read the built-in files from the game's resources folder, and never import the game.
 
-The runner takes no logger. It returns the report and raises an event per
-action, disaster, and check, and the command turns those into the run's log
-lines, which are the command's own output, so their format doesn't depend on
-how swift-log's log is set up.
+The runner takes no logger. It returns the report and raises an event per action, disaster, and check, and the command turns those into the run's log lines, which are the command's own output, so their format doesn't depend on how swift-log's log is set up.
 
-The default map size is `TileMap.defaultWidth` and `TileMap.defaultHeight`
-in `Sources/CityLimitsCore/World/`, which the game, the headless run, and the
-scenario defaults all read, so they can't drift apart.
+The default map size is `TileMap.defaultWidth` and `TileMap.defaultHeight` in `Sources/CityLimitsCore/World/`, which the game, the headless run, and the scenario defaults all read, so they can't drift apart.
 
 ## What it is not
 
-- **Not a save format.** A scenario describes how to build a city, or
-  names a saved city to start from, not a snapshot of one. Saves are
-  described in `docs/saving.md`.
-- **Not a scripting language.** There are no loops, variables, or
-  conditions. If a scenario needs one, write a test instead.
-- **Not live control.** A scenario runs to the end and reports. It doesn't
-  accept commands while it runs.
-- **Not a Micropolis scenario.** The roadmap borrows the scenarios' names,
-  and nothing else: their city files belong to their authors, and every
-  CityLimits scenario is original work.
+- **Not a save format.** A scenario describes how to build a city, or names a saved city to start from, not a snapshot of one. Saves are described in `docs/saving.md`.
+- **Not a scripting language.** There are no loops, variables, or conditions. If a scenario needs one, write a test instead.
+- **Not live control.** A scenario runs to the end and reports. It doesn't accept commands while it runs.
+- **Not a Micropolis scenario.** The roadmap borrows the scenarios' names, and nothing else: their city files belong to their authors, and every CityLimits scenario is original work.
 
 ## Settled questions
 
-- Whether the report should list every tile an action touched, or only
-  the totals. The totals stay the default, keeping the report small; a
-  `--verbose` flag adds the tiles, as Tony Bark chose, in 0.5.100.
+- Whether the report should list every tile an action touched, or only the totals. The totals stay the default, keeping the report small; a `--verbose` flag adds the tiles, as Tony Bark chose, in 0.5.100.

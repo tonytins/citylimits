@@ -15,10 +15,7 @@ City Limits is a re-imagining of SimCity Classic that brings modern city buildin
 
 ## 🛠️ Building
 
-CityLimits is written in Swift 6 with [raylib-swift](https://github.com/tonytins/raylib-swift)
-and [Hudini](https://github.com/tonytins/Hudini). For now it builds on Linux,
-with Swift 6.3 or later and the packages raylib needs for a window
-(X11 or Wayland, and OpenGL).
+CityLimits is written in Swift 6 with [raylib-swift](https://github.com/tonytins/raylib-swift) and [Hudini](https://github.com/tonytins/Hudini). For now it builds on Linux, with Swift 6.3 or later and the packages raylib needs for a window (X11 or Wayland, and OpenGL).
 
 ```sh
 swift build                 # build the game and its core
@@ -28,13 +25,9 @@ swift run citylimits --help # the command line: headless runs and scenarios
 packaging/linux/package.sh  # build an AppImage and a .tar.gz into dist/release
 ```
 
-[packaging/](packaging/README.md) says what the packages hold and which
-systems they run on.
+[packaging/](packaging/README.md) says what the packages hold and which systems they run on.
 
-Up to 0.5, CityLimits was written in C#; that build lives on the
-`legacy/csharp` branch, with its own instructions. See
-[the documentation](docs/README.md) for playing, modding, and the file
-formats.
+Up to 0.5, CityLimits was written in C#; that build lives on the `legacy/csharp` branch, with its own instructions. See [the documentation](docs/README.md) for playing, modding, and the file formats.
 
 ## ⚖️ License
 
