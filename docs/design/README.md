@@ -3,10 +3,6 @@
 Mock-ups of how CityLimits should look, kept beside the code so the
 intent behind the interface is on record.
 
-The files here were made by Tony Bark, the project's owner, not by Claude.
-Claude, the AI assistant that helps with the code, only committed and
-pushed them.
-
 ## The loading screen, the start menu, and the game
 
 `citylimits.figcraft` shows the game's three stages in order, as frames
@@ -27,7 +23,7 @@ art.
 ### The news ticker and the help window
 
 The second version of `citylimits.figcraft` moves the bar to the bottom
-and puts a news ticker under it, an idea from SimCity 3000. The ticker
+and puts a news ticker under it. The ticker
 is for everything the game has to say, and for headlines from the
 city's own world. Its colours say what a line is:
 
@@ -55,8 +51,7 @@ scale.
 - **The help window** moves like the budget and demand panels, keeps the
   city running, and F1 opens it too.
 - **The loading screen's phrases** scroll by one after another, in the
-  manner of The Sims' loading screen, starting with "Reticulating
-  splines".
+  manner of a loading screen, starting with "Reticulating splines".
 
 ### Where the game differs
 
@@ -75,10 +70,9 @@ scale.
 Figma-like design tool. `citylimits-toolbar.svg` and
 `citylimits-toolbar.png` are exports of it.
 
-The aim is a more modern, streamlined top bar, inspired mostly by Cities:
-Skylines: a thin strip that shows the city's state at a glance and holds
-the controls players reach for most, rather than a line of text. Left to
-right:
+The aim is a modern, streamlined top bar: a thin strip that shows the
+city's state at a glance and holds the controls players reach for most,
+rather than a line of text. Left to right:
 
 - a pause and play button
 - the month and year
@@ -108,3 +102,9 @@ The mock-up is a guide, not a specification:
   the demand panel's always have, rather than standing at full height.
 - **The step count** is a stopgap. It is meant to move into a future
   cheat system.
+
+## Credits
+
+The loading and news concepts draw on SimCity 3000. The loading screen
+phrases draw on The Sims. The streamlined top bar follows the direction
+of Cities: Skylines.

@@ -1,9 +1,8 @@
 # Review Guide
 
 Use this checklist when reviewing a change to CityLimits. It is adapted from
-[Hudini's review guide](https://github.com/tonytins/Hudini/blob/main/REVIEW.md),
-by way of Distro Tycoon 2 and VentureOS, with checks for a city builder. The
-rules it checks against are in [AGENTS.md](AGENTS.md).
+Hudini's review guide, by way of Distro Tycoon 2 and VentureOS, with checks
+for a city builder. The rules it checks against are in [AGENTS.md](AGENTS.md).
 
 ## Before reviewing
 
@@ -61,3 +60,9 @@ rules it checks against are in [AGENTS.md](AGENTS.md).
   - **Low**: a small edge case or non-blocking improvement.
 - If no actionable issues remain, say so and note any important checks that
   were not run.
+
+## Credits
+
+This guide is adapted from
+[Hudini's review guide](https://github.com/tonytins/Hudini/blob/main/REVIEW.md),
+through Distro Tycoon 2 and VentureOS.

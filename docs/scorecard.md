@@ -1,19 +1,17 @@
 # CityLimits scorecard
 
-Maintained by hand. Every status below was checked against the code, a
-build, or a run on 2026-10-20, and each row names the file, command, or log
-that proves it. Numbers here supersede estimates elsewhere. What comes next
-is in the [roadmap](./ROADMAP.md).
+Maintained by hand. Each row names the code, build, command, or run that
+supports it. Historical C# checks remain separate from Swift checks.
+What comes next is in the [roadmap](./ROADMAP.md).
 
 When a change affects a row, update its status and evidence in the same
 change. Statuses are `done`, `partial`, and `missing`.
 
-From 0.6, CityLimits is written in Swift. The [port](#the-swift-port-06)
-has its own section below, checked on 2026-11-12. The other sections were
-checked against the C# build, which lives on the `legacy/csharp` branch,
-and name its files; the Swift build keeps their behaviour, as the port's
-checks show, but re-checking each row against the Swift files is still
-open.
+CityLimits has been written in Swift from 0.6. The
+[Swift port](#the-swift-port-06) records its parity checks on
+2026-11-12. The earlier sections record C# behaviour from
+`legacy/csharp`; they are not a claim that every row was re-run against
+the Swift build. Re-checking those rows remains open.
 
 ## Summary
 

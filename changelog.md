@@ -492,8 +492,7 @@ holds; older versions leave it out, and older saves count from 1900.
 
 ## 0.4.105
 
-Finally removed the tick counter from the HUD. Now that they're  
-tied into the date system, I can finally get rid of that old relic.
+The tick counter left the HUD. It was tied into the date system.
 
 ## 0.4.104
 
