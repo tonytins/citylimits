@@ -129,6 +129,18 @@ behaviour, share the piece, not the loop.
 - **Keep data in plain text.** Definitions, scenarios, and tuning live in JSON
   where a mod can change them, not hard-coded.
 
+## Golden Rules
+
+### Design Process
+
+- **Iterate.** A first design or name is a draft. Rebuild clumsy parts as understanding improves.
+- **Ask when a decision is open**, and explain the reasoning behind what you suggest. A request that starts a discussion ("discuss", "brainstorm", a question) gets an answer, not code.
+- **Do one thing.** Give each program, function, type, command, or interface one clear purpose. Split separate jobs instead of growing an old one with unrelated options.
+- **Make the pieces work together.** Prefer clear boundaries, simple inputs and outputs, and composition over monolithic machinery. Keep output free of extras and don't require interaction when composition can work.
+- **Start small and try it.** Build a prototype early, keep it portable and understandable, and rebuild the clumsy parts. Prefer reuse and plain formats over local efficiency or custom interfaces that trap the work.
+- **Keep it simple.** When approaches meet the same need, prefer the one with fewer parts, assumptions, and special cases. Don't mistake less code or a direct first version for simplicity: choose the shape that is easiest to understand, change, and get right, such as an interface that keeps policy apart from mechanism or a table in place of a branch chain. Keep complexity when a real requirement needs it; don't add machinery for a feature the project doesn't need yet.
+- **Say what you're unsure of**: assumptions, unverified behavior, and what needs testing.
+
 ### Never crash
 
 A crash loses the player's city. Stability outranks features.
@@ -166,27 +178,31 @@ it rather than fixing it quietly.
 
 See [REVIEW.md](REVIEW.md) for the project's review checklist.
 
-## Why people play
+### Reduce Cognitive Complexity
 
-There are plenty of valid reasons to play.
+- Write code so a reader can understand its behavior without carrying excessive detail in mind.
+- Make the flow of behavior easy to follow; avoid unnecessary nesting, hidden control flow, or compressed logic that forces readers to reconstruct what happens.
+- Keep necessary complexity visible rather than disguising it through indirection or shorter syntax.
+- Refactor when the result is easier to understand in context, not merely shorter or different, and preserve behavior.
 
-- **To play as mayor**. As early as SimCity's SNES port, the player became both the architect and mayor of their own city.
-- **To fulfill an urban planner's dream**. Designing efficient transportation networks, balance residential and commercial zones, and solve real-world city planning problems in a low-stakes environment.
-- **To build something from nothing**. Transform an empty plot of land into a thriving metropolis with someone's own vision and aesthetic.
-- **To experiment with city layouts and infrastructure**. What if you made all streets diagonal? What happens if you zone only residential areas? A city building game offers a approx answer to these questions.
-- **For creative expression**. Some like to make themed districts, design unique skylines, and craft cities that reflect your personal style and imagination.
-- **To manage complex systems**. Some find amusement in balancing budgets, manage traffic flow, handle citizen happiness, and solve interconnected problems that emerge as your city grows.
-- **For the satisfaction of optimization**. Some enjoy fine-tuning a zone placement, perfect traffic patterns, and achieve efficient city operations.
-- **To experience progression and growth**. Sometimes just watching a city evolve from a small town into a major metropolis over time is enough.
-- **For relaxation and low-pressure gameplay**. Many city building games are sandboxes that lack any fail state. CityLimit's scenarios, for example, just resume normal play regardless of the outcome.
-- **To tell a story through your city**. Some people want to create narratives about their city's history, character, and inhabitants through deliberate design choices.
-- **To share and compete**. Upload your cities, compare designs with other players, and gain recognition for creative or optimized designs.
+### Voice
 
-There are probably plenty of other reasons not covered here. You just don't know, and that's okay. So as noble as it would be to target everyone, CityLimits has no intention on targeting everyone. (We all know how well that worked out for SimCity [in the end](https://en.wikipedia.org/wiki/SimCity_(2013_video_game)).) The genre is niche enough as it is.
+Trust the reader. Lead with the outcome or decision, explain only what matters, and stop. Use clear, direct language and avoid padding.
 
-If this project somehow covers the multiple of points listed above and then some, that's great! But it also doesn't mean the project is aiming to reach a wider audience. All that means is that there is audience. CityLimits can easily attract it's own group of people, regardless of the path it choices.
+- State what happened. Don't add a reason when the fact already says it.
+- Give a remedy only when it is not obvious and the reader needs it.
+- Explain uncertainty and trade-offs when they affect a decision.
+- Keep questions for decisions the reader must make.
+- Don't make software or an agent talk about itself.
 
-This section simply exists to address nuances.
+### Credits
+
+Document software in its own terms. Describe what it does and why it exists without repeatedly naming larger works that inspired it.
+
+- If another work is a meaningful inspiration, give it credit once in a dedicated `Credits` section or changelog.
+- Do not repeat that credit throughout documentation or code unless it remains necessary for context.
+- Credit directly derived code at the relevant place, such as beside the implementation in a comment.
+- Credit a comparison or adaptation separately when it is useful for understanding an edge case or a direct relationship to the larger work.
 
 ## Personal Configuration
 
