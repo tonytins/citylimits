@@ -154,30 +154,6 @@ A crash loses the player's city. Stability outranks features.
 - Bound every loop that depends on the outside world.
 - Don't block the frame loop, and don't allocate per tile in it.
 
-## Keeping docs current
-
-Describe only what works today.
-
-- [changelog.md](changelog.md): only changes a player would notice, under the
-  version GitVersion reports for that commit. `GitVersion.txt` holds the base
-  version, and every commit counts up the patch number. Each milestone in a
-  release takes a feature band (`0.6.1xx`, `0.6.2xx`, ...): set
-  `GitVersion.txt` to the band in the commit that starts the milestone. A new
-  release, such as `0.7.100`, needs Tony Bark's word. `GitVersion.env` makes
-  GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always
-  names the version being built.
-- `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed, with evidence,
-  and add a revision-history line. Leave scope decisions to Tony Bark.
-- `docs/saving.md` and `docs/scenarios.md` when a format changes.
-- [README.md](README.md) when setup or build steps change, and this file when
-  the layout or rules change.
-
-State breaking changes, new dependencies, and anything you couldn't verify in
-the summary or commit message. If you notice a risk outside your task, report
-it rather than fixing it quietly.
-
-See [REVIEW.md](REVIEW.md) for the project's review checklist.
-
 ### Reduce Cognitive Complexity
 
 - Write code so a reader can understand its behavior without carrying excessive detail in mind.
@@ -203,6 +179,30 @@ Document software in its own terms. Describe what it does and why it exists with
 - Do not repeat that credit throughout documentation or code unless it remains necessary for context.
 - Credit directly derived code at the relevant place, such as beside the implementation in a comment.
 - Credit a comparison or adaptation separately when it is useful for understanding an edge case or a direct relationship to the larger work.
+
+## Keeping docs current
+
+Describe only what works today.
+
+- [changelog.md](changelog.md): only changes a player would notice, under the
+  version GitVersion reports for that commit. `GitVersion.txt` holds the base
+  version, and every commit counts up the patch number. Each milestone in a
+  release takes a feature band (`0.6.1xx`, `0.6.2xx`, ...): set
+  `GitVersion.txt` to the band in the commit that starts the milestone. A new
+  release, such as `0.7.100`, needs Tony Bark's word. `GitVersion.env` makes
+  GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always
+  names the version being built.
+- `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed, with evidence,
+  and add a revision-history line. Leave scope decisions to Tony Bark.
+- `docs/saving.md` and `docs/scenarios.md` when a format changes.
+- [README.md](README.md) when setup or build steps change, and this file when
+  the layout or rules change.
+
+State breaking changes, new dependencies, and anything you couldn't verify in
+the summary or commit message. If you notice a risk outside your task, report
+it rather than fixing it quietly.
+
+See [REVIEW.md](REVIEW.md) for the project's review checklist.
 
 ## Personal Configuration
 
