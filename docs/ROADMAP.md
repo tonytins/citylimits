@@ -76,7 +76,7 @@ Next, in order:
 | Senri (0.5, long-term): Formats, specs, neighbours, and packaging | 90% | 2–6 | Every format is at its next major and can be written for 0.4, the base game is data in `common/`, with more of it as specs, power runs along roads, facilities influence the land around them, every window has a unified title bar, the city has ordinances and neighbours to deal with, and the game is packaged for Linux, Windows, and macOS; what else turns up before online play is left |
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 83% | 3–5 | Underway: zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are; still to come, a tourist test mod and the docs |
-| Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.clc` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 2.0 city save's reader removed |
+| Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.ctyx` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 2.0 city save's reader removed |
 | Yokohama (0.6): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
 | | **Total** | **≈ 26–48, Yokohama unestimated** | |
 
@@ -255,7 +255,7 @@ Settled with Tony Bark on 2026-11-19:
 - **A missing zone type falls back.** A city whose zone type's mod isn't installed opens with those zones as their core zone, keeping their ids, so installing the mod again brings them back.
 - **XML.** Mod definitions, test scripts, and the scenario inside a `.scn` are XML, read with Swift's own `FoundationXML`, as Hudini reads UIScript, with no new package; a document with a `DOCTYPE` is refused, so no entity can be expanded. An element or attribute a reader doesn't know is ignored, and a `requires` attribute names the extensions it must understand. Schemas are XSD. `settings.json` and the `--json` scenario report stay JSON.
 
-- **The debug mirror** of `.clc` and `.scn` is JSON, for a quick look with tools such as `jq`.
+- **The debug mirror** of `.ctyx` and `.scn` is JSON, `.ctyf` for a city, for a quick look with tools such as `jq`.
 - **Packages first.** swift-argument-parser, swift-log, and swift-configuration come in a phase 0 of scaffolding, before the zones, so every phase after has them, as Tony Bark chose.
 
 Settled with Tony Bark on 2026-12-04, before phase 1:
@@ -304,15 +304,15 @@ What the C# formats got wrong, which Hakone is built to avoid:
 
 Settled with Tony Bark on 2026-11-19:
 
-- **Cities are `.clc`.** A file is the 27,120-byte body of a Micropolis `.cty`, the map as Micropolis tile numbers with its histories, money, time, tax, and funding, followed by a CityLimits trailer. The body is the authoritative map, so CityLimits writes and reads its tiles as Micropolis numbers exactly; fires, floods, and radiation are part of the tiles, as in Micropolis. Maps are Micropolis' 120 by 100.
+- **Cities are `.ctyx`**, the name the 2.0 saves took in 0.6.215, as Tony Bark chose; the signature below tells the two apart, and a 2.0 one is refused with a message. A file is the 27,120-byte body of a Micropolis `.cty`, the map as Micropolis tile numbers with its histories, money, time, tax, and funding, followed by a CityLimits trailer. The body is the authoritative map, so CityLimits writes and reads its tiles as Micropolis numbers exactly; fires, floods, and radiation are part of the tiles, as in Micropolis. Maps are Micropolis' 120 by 100.
 - **The trailer** is the signature `\x89CLC\r\n\x1a\n`, the version, 1, then boxes, each with a type, a flags byte (bit 0: critical), and a length, then one checksum over the whole file. There is no list of parts: the boxes are the list. A box may gain fields at its end, each with a default, and an older reader reads those it knows and skips the rest by the box's length. Only an addition that changes meaning, such as one an older reader would get wrong rather than lose, is a box marked critical.
 - **Older readers** skip an unknown box that isn't critical and write it back byte for byte, and refuse a file with an unknown critical box, naming it. An addition that describes the map's tiles is critical, so kept data can't go stale against a changed map.
 - **The boxes** hold what Micropolis has no place for: the name and the seed, the founding year, the mods, a challenge, ordinances, neighbours and their deals, the budget beyond the three funding levels, the facilities' demand caps, vehicles and menaces, and `resume`.
 - **`resume`** carries the simulation's working state, its random numbers, traffic, pollution, coverage, and the rest, so a city opens and runs on step for step. Without it, as from a plain `.cty`, CityLimits works them out again as Micropolis does.
-- **Micropolis** refuses any file that isn't exactly 27,120 bytes, so a `.clc` doesn't open there; Export for Micropolis writes the body alone as a `.cty`. A plain `.cty` opens in CityLimits as a city with no boxes.
+- **Micropolis** refuses any file that isn't exactly 27,120 bytes, so a `.ctyx` doesn't open there; Export for Micropolis writes the body alone as a `.cty`. A plain `.cty` opens in CityLimits as a city with no boxes.
 - **Challenges are `.scn`**, the same container with the signature `\x89CLS\r\n\x1a\n` and its own version, 1: a city with a critical `scenario` box holding the challenge as XML. One file a challenge, its city inside. SimCity 2000's scenarios share the extension, and the signature tells them apart.
 - **Test scripts and mod definitions stay text**, in XML from Kobe: the seed-and-strokes runs agents and the tests use, and the files mods change. Both start again at version 1, with optional parts that have defaults and a `requires` attribute for an extension an older reader must not skip.
-- **A JSON mirror** of `.clc` and `.scn` is for debugging only: the body's fields and an object per box, with an unknown box kept as base64.
+- **A JSON mirror** of `.ctyx` and `.scn`, `.ctyf` for a city, is for debugging only: the body's fields and an object per box, with an unknown box kept as base64.
 - **`settings.json` stays as it is**, shared with the C# build, and may move to TOML later.
 - **The 0.5 formats**: city saves 2.0 are no longer read. JSON scenarios 3.0 and definitions 2.x are read until the network update, as Tony Bark chose on 2026-12-15. The built-in challenges and the tests' fixtures are converted once.
 - **Packages**, approved by Tony Bark: swift-argument-parser for the command line, swift-log, and swift-configuration for debug switches, brought in by Kobe's phase 0.
@@ -327,9 +327,9 @@ Phases:
 
 - [ ] Phase 1: the map as Micropolis tile numbers, written and read back with nothing lost, proved by a round-trip test over built cities; `GitVersion.txt` at 0.6.300.
 - [ ] Phase 2: the container: the signature, boxes and the critical flag, unknown boxes kept byte for byte, the checksum, and the JSON mirror.
-- [ ] Phase 3: `.clc` version 1, with `resume`, Export for Micropolis, and plain `.cty` opening as a city; Load Game and saving use it.
+- [ ] Phase 3: `.ctyx` version 1, with `resume`, Export for Micropolis, and plain `.cty` opening as a city; Load Game and saving use it.
 - [ ] Phase 4: `.scn` version 1, the editor saving it and the built-in challenges converted; the 2.0 city save's reader, the features list, and the minor versions removed.
-- [ ] Phase 5: `saving.md`, `scenarios.md`, a written spec of `.clc` and `.scn`, and their schemas.
+- [ ] Phase 5: `saving.md`, `scenarios.md`, a written spec of `.ctyx` and `.scn`, and their schemas.
 
 ### Yokohama: Online play
 
@@ -364,6 +364,7 @@ Yokohama waits on Senri, and on Tony Bark settling its design from the 2KNet man
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-15 | patch | Hakone's plan names its cities `.ctyx`, with `.ctyf` as their JSON debug mirror, in place of `.clc`, as Tony Bark chose. |
 | 2026-12-15 | minor | Kobe, phase 4: definitions and scenarios in XML, version 1, with XSD schemas; mods add zone types, and a scenario can hold definitions of its own. Tony Bark settled the format, and that the JSON ones are read until the network update, which Hakone's plan now says. Kobe is 83% done. |
 | 2026-12-15 | minor | City files are renamed, as Tony Bark chose: `.ctyx` for the binary format, `.cl` before, and `.ctyf` for the flat one, `.fcl` before. The formats inside are unchanged, the game writes only the new names, and the old ones still open. |
 | 2026-12-04 | minor | Kobe, phase 3: a zone type's own drawings, from one image in the template's grid packed into a sheet when the city opens, and its own palette icon; a missing or wrong image is named and drawn as the core zone. Kobe is 67% done. |
