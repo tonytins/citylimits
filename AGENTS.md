@@ -103,7 +103,7 @@ Play, the scenario editor, and later network play are separate sessions over the
 - **Keep it simple.** When approaches meet the same need, prefer the one with fewer parts, assumptions, and special cases. Don't mistake less code or a direct first version for simplicity: choose the shape that is easiest to understand, change, and get right, such as an interface that keeps policy apart from mechanism or a table in place of a branch chain. Keep complexity when a real requirement needs it; don't add machinery for a feature the project doesn't need yet.
 - **Say what you're unsure of**: assumptions, unverified behavior, and what needs testing.
 
-### Never crash
+### Never crash (Outranks Feature Work)
 
 A crash loses the player's city. Stability outranks features.
 
