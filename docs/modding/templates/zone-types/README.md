@@ -4,6 +4,8 @@ Templates for drawing a zone type's buildings, such as hotels on commercial land
 
 A mod names the finished image in its zone type's `<art drawings="…"/>`. See [Tuning mods](../../tuning.md#zone-types).
 
+The [tourism example](../../examples/tourism/README.md) has a finished image for hotels on commercial land.
+
 ## The files
 
 For each core zone there are two images, both the exact size a zone type's image must be:

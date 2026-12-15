@@ -33,7 +33,6 @@ sprites/obj5-0.png   the monster walking northeast, obj5-0 to obj5-2; obj5-3 to 
                      southwest, and northwest; obj5-12 to obj5-15 turning, facing north,
                      east, south, and west
 sprites/obj6-0.png   the tornado; obj6-1 and obj6-2 the rest of its spin
-Scenarios/           the built-in scenarios, one JSON file each, named for its id
 ```
 
 ## The tile sheet

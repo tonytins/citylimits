@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.6.218
+
+- **An example mod.** [Tourism](docs/modding/examples/tourism/README.md) adds a zone of hotels with buildings and a palette button of their own. Copy it into your `Mods` folder to play with it, or change it to make your own. It completes Kobe.
+
 ## 0.6.216
 
 - **Mods can add zone types.** A mod can add its own kinds of residential, commercial, or industrial zone, such as hotels, each with a name, a price, and a palette button, and, if you like, buildings and an icon you drew. See [Tuning mods](docs/modding/tuning.md#zone-types).

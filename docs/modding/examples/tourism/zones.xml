@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!--
+    A hotel is a commercial zone: it grows when there's commercial demand, and near a road.
+    It costs half as much again and holds more people at its higher levels. Its trips go to
+    homes and shops, since guests have no business in a factory.
+  -->
+  <zoneType id="hotel" on="commercial" name="Hotel zone" price="150"
+            populations="1 2 4 6 8" trips="residential commercial">
+    <art drawings="art/hotel.png" icon="art/icon.png" selectedIcon="art/icon-selected.png"/>
+  </zoneType>
+</definitions>

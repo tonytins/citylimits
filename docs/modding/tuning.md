@@ -64,6 +64,8 @@ A mod can't change how many building levels a zone has, or how many styles its b
 </definitions>
 ```
 
+The [tourism example](./examples/tourism/README.md) is a whole mod that adds one, to copy and change.
+
 A zone type is a zone of your own, based on residential, commercial, or industrial, its core zone. It gets a button on the palette, in a row below the zones. It grows, trades, and shares demand as its core zone does, with its own name and numbers.
 
 | Attribute | Required | Meaning |

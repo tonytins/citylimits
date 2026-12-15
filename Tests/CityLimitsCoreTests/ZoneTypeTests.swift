@@ -172,19 +172,24 @@ struct ZoneTypeTests {
         #expect(commercial.check(width: 192, height: 240) == "is 192 by 240 pixels, and needs to be 240 by 240")
     }
 
+    static let modding = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../docs/modding").standardized
+
+    // A PNG's width and height are big-endian numbers in its header, from byte 16.
+    static func pngSize(_ file: URL) throws -> (width: Int, height: Int) {
+        let bytes = [UInt8](try Data(contentsOf: file))
+        try #require(bytes.count > 24 && Array(bytes[1...3]) == Array("PNG".utf8), "\(file.lastPathComponent) isn't a PNG")
+        let number = { (at: Int) in bytes[at..<(at + 4)].reduce(0) { $0 << 8 | Int($1) } }
+        return (number(16), number(20))
+    }
+
     // The templates in the modding docs are the size the game checks a zone type's image against.
     @Test(arguments: [TileUse.residential, .commercial, .industrial])
     func theTemplatesAreTheSizeTheGameExpects(use: TileUse) throws {
         let spec = CityDefinitions.base.zone(use)
         let layout = ZoneArtLayout(spec)
-        let templates = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../docs/modding/templates/zone-types").standardized
         for kind in ["guide", "base"] {
-            let bytes = [UInt8](try Data(contentsOf: templates.appendingPathComponent("\(spec.id)-\(kind).png")))
-            // A PNG's width and height are big-endian numbers in its header, from byte 16.
-            #expect(bytes.count > 24 && Array(bytes[1...3]) == Array("PNG".utf8))
-            let number = { (at: Int) in bytes[at..<(at + 4)].reduce(0) { $0 << 8 | Int($1) } }
-            #expect(layout.check(width: number(16), height: number(20)) == nil, "\(spec.id)-\(kind).png")
+            let size = try Self.pngSize(Self.modding.appendingPathComponent("templates/zone-types/\(spec.id)-\(kind).png"))
+            #expect(layout.check(width: size.width, height: size.height) == nil, "\(spec.id)-\(kind).png")
         }
     }
 
@@ -203,6 +208,62 @@ struct ZoneTypeTests {
         #expect(refusal { $0.drawings = "hotel.png"; $0.icon = "hotel-icon.png"; $0.selectedIcon = "hotel-icon-hi.png" } == nil)
         #expect(refusal { $0.drawings = " " } == "zone type 'hotel': its drawings can't be empty.")
         #expect(refusal { $0.selectedIcon = "hotel-icon-hi.png" } == "zone type 'hotel': a selectedIcon needs an icon to go with it.")
+    }
+
+    // MARK: The example mod
+
+    // The tourism mod in the modding docs, loaded as the game loads a player's mods.
+    static func tourism() throws -> CityDefinitions {
+        let (definitions, problems) = SpecFolders.loadMods(modding.appendingPathComponent("examples"), onto: .base)
+        #expect(problems == [])
+        #expect(definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil)])
+        return definitions
+    }
+
+    @Test func theExampleModAddsHotelsWithArtTheGameTakes() throws {
+        let definitions = try Self.tourism()
+        #expect(definitions.zoneTypes.count == 1)
+        let hotel = try #require(definitions.zoneTypes["hotel"])
+        #expect(hotel.use == .commercial && hotel.name == "Hotel zone")
+        // It changes nothing the base game has.
+        #expect(definitions.zone(.commercial) == CityDefinitions.base.zone(.commercial))
+
+        let drawings = try Self.pngSize(URL(fileURLWithPath: try #require(hotel.drawings)))
+        #expect(ZoneArtLayout(hotel).check(width: drawings.width, height: drawings.height) == nil)
+        for icon in [hotel.icon, hotel.selectedIcon] {
+            let size = try Self.pngSize(URL(fileURLWithPath: try #require(icon)))
+            #expect(size == (34, 50))
+        }
+    }
+
+    @Test func theExampleModsHotelsGrowAndOutliveTheMod() throws {
+        let definitions = try Self.tourism()
+        let hotel = try #require(definitions.zoneTypes["hotel"])
+        let city = SimulationParityTests.scriptedTown(definitions: definitions)
+        var hotels: [Int] = []
+        for x in 0..<city.map.width where city.map[x, 12].isZoneCenter && city.map[x, 12].use == .commercial {
+            city.builder.apply(.bulldoze, x, 12)
+            #expect(city.builder.apply(BuildStroke(.zoneCommercial, x, 12, zoneType: "hotel")).status == .built)
+            hotels.append(x)
+        }
+        city.run(steps: 3 * CityCalendar.stepsPerYear)
+        let grown = hotels.filter { city.map[$0, 12].development > 0 }
+        #expect(!grown.isEmpty, "no hotel grew in three years")
+        for x in grown {
+            let spec = city.definitions.zone(of: city.map[x, 12], on: city.map)
+            #expect(spec == hotel)
+            #expect(spec.population(on: city.map, centerX: x, centerY: 12) == hotel.populations[city.map[x, 12].development - 1])
+        }
+
+        // Without the mod they are commercial zones; saved there and opened with it, hotels again.
+        let without = try CityFiles.read(binary: CityFiles.binaryBytes(city), definitions: .base)
+        #expect(without.notes.count == 2 && without.notes[0].hasPrefix("It was played with "))
+        #expect(without.notes.last?.hasPrefix("Its 'hotel' zones play as commercial zones") == true)
+        without.city.run(steps: CityCalendar.stepsPerYear)
+        let again = try CityFiles.read(binary: CityFiles.binaryBytes(without.city), definitions: definitions)
+        // It names the mod again, and says nothing of the hotels.
+        #expect(again.notes.count == 1 && !again.notes[0].contains("hotel"))
+        for x in hotels { #expect(again.city.definitions.zone(of: again.city.map[x, 12], on: again.city.map) == hotel) }
     }
 
     // MARK: Saving

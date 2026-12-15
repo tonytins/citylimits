@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Kobe, phase 4: definitions and scenarios in XML) · **Stage:** beta
+> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Kobe complete: the tourism example mod) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -41,9 +41,9 @@ Alpha means CityLimits is a playable little city: a player can start a game, lay
 
 **The port to Swift, 0.6.** The C# code had grown too heavy to carry a game, a scenario editor, and network play in one loop of switches, so CityLimits is ported to Swift, with raylib-swift and Hudini, and the C# build stays on the `legacy/csharp` branch as it was at 0.5. The Swift build plays like the C# one, reads and writes the 0.5 formats, and runs on Linux for now. Play and the editor are sessions of their own over one shared screen. Saving waits out a disaster, and the ticker says so. See [the port's checklist](#the-port-to-swift-06).
 
-**Next: Kobe, 0.6.2xx.** Residential, commercial, and industrial stay the engine's own, and any number of zone types build on them as data: a tourist zone of hotels is a kind of commercial zone a mod can add, with no code. The definitions, test scripts, and the scenario inside a `.scn` move to XML, which modders know and which can carry comments. See [its checklist](#kobe-zone-types-and-xml).
+**Kobe, 0.6.2xx, done.** Residential, commercial, and industrial stay the engine's own, and any number of zone types build on them as data: a tourist zone of hotels is a kind of commercial zone a mod can add, with no code. The definitions, test scripts, and the scenario inside a `.scn` move to XML, which modders know and which can carry comments. See [its checklist](#kobe-zone-types-and-xml).
 
-**Then: Hakone, 0.6.3xx.** The formats the port carried over were designed before CityLimits had a firm rule for forward compatibility, and every part of them shows it: a features list beside the chunks, minor versions beside the features, a new chunk for every field, a second encoding for every part, and writers for older versions. Hakone starts the city and scenario formats again at version 1, on a plain Micropolis city with CityLimits' own contributions after it. See [its checklist](#hakone-city-and-scenario-formats).
+**Next: Hakone, 0.6.3xx.** The formats the port carried over were designed before CityLimits had a firm rule for forward compatibility, and every part of them shows it: a features list beside the chunks, minor versions beside the features, a new chunk for every field, a second encoding for every part, and writers for older versions. Hakone starts the city and scenario formats again at version 1, on a plain Micropolis city with CityLimits' own contributions after it. See [its checklist](#hakone-city-and-scenario-formats).
 
 The engine plays like Micropolis, and 0.4 is a beta with scenarios to play, four built-in challenges, and a scenario editor built into the game. Happy Isle and Kyoto are complete, and with them 0.4.
 
@@ -75,18 +75,17 @@ Next, in order:
 | Kyoto: The scenario editor | 100% | 0 | The interface library it shares with play, the stadium, the seaport, and the airport the alpha missed, with the demand they hold back, the shared city view, editing a scenario in the game, tested by playing, its details, and saving it, with a New City window |
 | Senri (0.5, long-term): Formats, specs, neighbours, and packaging | 90% | 2–6 | Every format is at its next major and can be written for 0.4, the base game is data in `common/`, with more of it as specs, power runs along roads, facilities influence the land around them, every window has a unified title bar, the city has ordinances and neighbours to deal with, and the game is packaged for Linux, Windows, and macOS; what else turns up before online play is left |
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
-| Kobe (0.6.2xx): Zone types and XML | 83% | 3–5 | Underway: zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are; still to come, a tourist test mod and the docs |
+| Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.ctyx` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 2.0 city save's reader removed |
 | Yokohama (0.6): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
-| | **Total** | **≈ 26–48, Yokohama unestimated** | |
+| | **Total** | **≈ 23–43, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
 
 | Rank | Work | Milestone | Estimate (h) |
 |---|---|---|---|
-| 1 | Phase 5: a tourist test mod and the docs | Kobe | 3–5 |
-| 2 | Hakone, phases 1 to 5: the city and scenario formats at version 1 | Hakone | 21–37 |
-| 3 | Senri, N6: oversights, `--headless` only reading `common/` (the C# build, on `legacy/csharp`) | Senri | 2–6 |
+| 1 | Hakone, phases 1 to 5: the city and scenario formats at version 1 | Hakone | 21–37 |
+| 2 | Senri, N6: oversights, `--headless` only reading `common/` (the C# build, on `legacy/csharp`) | Senri | 2–6 |
 
 Every row of the alpha gate passes, and CityLimits is an alpha since 0.3.100, and a beta since 0.4.100.
 
@@ -288,7 +287,7 @@ Phases:
 - [x] Phase 2: the palette built from the zone definitions, a tool for each zone type. A stroke can name a zone type, laid at the type's price on the core zone it's based on; one the definitions don't have there, or one more than the map can name, is refused with its own reason, and a typed zone, like any zone, is bulldozed before it becomes another. The palette adds a row of zone types after the zones, residential's first, each by name. 133 tests; in the game, with a hotel and a suburb type added for the check, the row showed both, a hotel zone was laid at its price, and the readout named it beside a commercial zone; without them the palette is as before.
 - [x] Phase 3: drawings: a zone type's core zone's art, or its own. A zone type can name an image in the grid of `docs/modding/templates/zone-types` (`ZoneArtLayout`), and a palette icon with its highlighted version. When a city opens, each type's image is checked for size and packed into a sheet of its own, drawn by tile numbers from `ZoneTypeArt.firstIndex` on; a missing or wrong image is named on the ticker and the type drawn as its core zone. A stroke's preview shows the type's empty zone. 137 tests, among them one that holds the templates to the size the game checks. In the game, with a recoloured hotel image and a suburb image of the wrong size added for the check: each hotel level and class drew as its commercial counterpart recoloured, the hotel's icon replaced its badge, the preview showed its empty zone, and the suburb's size was named on the ticker, its zones drawn as residential; without zone types the map draws as before.
 - [x] Phase 4: definitions and test scripts in XML, with XSD schemas, starting again at version 1. One set of rules reads both formats (`FieldSource`), so XML and JSON can't disagree. What the XML reader doesn't know is ignored and named in the log, `requires` refuses what can't be, and a `DOCTYPE` is refused. Mods add zone types with their art, scenarios hold definitions and lay zone types, and the editor, `common/`, and every built-in scenario are XML. A challenge's strokes still to come keep their zone types in a small `strokeTypes` feature of the 2.0 save. 150 tests, among them six built-in scenarios' JSON originals read beside their XML; the headless year and every built-in scenario run as before. In the game, a mod's hotel showed its own icon and drawings and was laid at its price, a missing image and a mod needing an unknown extension were named on the ticker, and the editor opened a built-in challenge and saved it as XML.
-- [ ] Phase 5: a test mod with a tourist zone of hotels based on commercial, which Hakone's second map layer reuses, and the docs.
+- [x] Phase 5: a test mod with a tourist zone of hotels based on commercial, which Hakone's second map layer reuses, and the docs. It is `docs/modding/examples/tourism`, so players and the tests use the same one; its art is Micropolis' commercial art recoloured, until Tony Bark's own. 152 tests: the mod loads as a player's does, its images are the size the game checks, and its hotels grow, play as commercial zones without the mod, and are hotels again with it. In the game, a hotel was laid at its price, and a city of grown hotels opened with each building in the mod's art.
 
 ### Hakone: City and scenario formats
 
@@ -364,6 +363,7 @@ Yokohama waits on Senri, and on Tony Bark settling its design from the 2KNet man
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-15 | minor | Kobe, phase 5: the tourism example mod, a zone of hotels on commercial land, in the modding docs and run by the tests. Kobe is complete, and Hakone is next. |
 | 2026-12-15 | patch | Hakone's plan names its cities `.ctyx`, with `.ctyf` as their JSON debug mirror, in place of `.clc`, as Tony Bark chose. |
 | 2026-12-15 | minor | Kobe, phase 4: definitions and scenarios in XML, version 1, with XSD schemas; mods add zone types, and a scenario can hold definitions of its own. Tony Bark settled the format, and that the JSON ones are read until the network update, which Hakone's plan now says. Kobe is 83% done. |
 | 2026-12-15 | minor | City files are renamed, as Tony Bark chose: `.ctyx` for the binary format, `.cl` before, and `.ctyf` for the flat one, `.fcl` before. The formats inside are unchanged, the game writes only the new names, and the old ones still open. |
