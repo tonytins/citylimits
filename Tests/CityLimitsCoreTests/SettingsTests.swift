@@ -89,15 +89,15 @@ struct AutosaveTests {
     }
 
     @Test func autosavesSitBesideTheCitysOwnFile() {
-        #expect(Autosave.fileName(for: "Port Town", slot: 1) == "Port Town (autosave).cl")
-        #expect(Autosave.fileName(for: "Port Town", slot: 2, extension: "fcl") == "Port Town (autosave 2).fcl")
+        #expect(Autosave.fileName(for: "Port Town", slot: 1) == "Port Town (autosave).ctyx")
+        #expect(Autosave.fileName(for: "Port Town", slot: 2, extension: "ctyf") == "Port Town (autosave 2).ctyf")
         #expect(Autosave.fileName(for: "Port Town", slot: 3) == nil)
         #expect(Autosave.fileName(for: "", slot: 1) == nil)
 
-        let autosave = URL(fileURLWithPath: "/cities/Port Town (autosave 2).cl")
+        let autosave = URL(fileURLWithPath: "/cities/Port Town (autosave 2).ctyx")
         #expect(Autosave.isAutosave(autosave))
-        #expect(!Autosave.isAutosave(URL(fileURLWithPath: "/cities/Port Town.cl")))
-        #expect(Autosave.cityFile(for: autosave).path == "/cities/Port Town.cl")
+        #expect(!Autosave.isAutosave(URL(fileURLWithPath: "/cities/Port Town.ctyx")))
+        #expect(Autosave.cityFile(for: autosave).path == "/cities/Port Town.ctyx")
     }
 
     @Test func theNextAutosaveTakesAFreeSlotThenTheOldest() throws {
@@ -106,10 +106,10 @@ struct AutosaveTests {
         defer { try? FileManager.default.removeItem(at: folder) }
 
         let first = try #require(Autosave.nextFile(in: folder, cityName: "Town", slots: 2))
-        #expect(first.lastPathComponent == "Town (autosave).cl")
+        #expect(first.lastPathComponent == "Town (autosave).ctyx")
         try Data().write(to: first)
         let second = try #require(Autosave.nextFile(in: folder, cityName: "Town", slots: 2))
-        #expect(second.lastPathComponent == "Town (autosave 2).cl")
+        #expect(second.lastPathComponent == "Town (autosave 2).ctyx")
         try Data().write(to: second)
         try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -60)], ofItemAtPath: first.path)
         #expect(Autosave.nextFile(in: folder, cityName: "Town", slots: 2) == first)

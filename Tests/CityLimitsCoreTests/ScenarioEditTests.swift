@@ -36,11 +36,11 @@ struct ScenarioEditTests {
         try edit.save(city)
         #expect(!edit.hasChanges(city))
         #expect(edit.file.lastPathComponent == "River Run.json")
-        #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("River Run.fcl").path))
+        #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("River Run.ctyf").path))
 
         // It opens again from its own file, starting from the city saved beside it.
         let again = try ScenarioEdit.open(edit.file, saveFolder: folder)
-        #expect(again.scenario.cityFile?.lastPathComponent == "River Run.fcl")
+        #expect(again.scenario.cityFile?.lastPathComponent == "River Run.ctyf")
         #expect(again.scenario.ticks == edit.scenario.ticks)
         let reopened = try again.openCity()
         #expect(!again.hasChanges(reopened))

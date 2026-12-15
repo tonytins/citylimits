@@ -377,7 +377,7 @@ public enum ScenarioLoader {
             throw FormatError("city: only a scenario read from a file can start from a saved city, which is read from beside it.")
         }
         let file = URL(fileURLWithPath: city, relativeTo: folder)
-        guard [CityFiles.flatExtension, CityFiles.binaryExtension].contains(file.pathExtension.lowercased()) else {
+        guard CityFiles.isFlat(file) || CityFiles.isBinary(file) else {
             throw FormatError("city: needs a .\(CityFiles.flatExtension) or a .\(CityFiles.binaryExtension) file, not '\(city)'.")
         }
         let root = folder.standardizedFileURL.path

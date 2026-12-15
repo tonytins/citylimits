@@ -23,6 +23,20 @@ struct SavingTests {
         #expect(city.hazards.fires.count == 12)
     }
 
+    @Test func citiesAreWrittenUnderTheNewExtensionsAndTheOldStillOpen() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let city = try CityFiles.read(Fixtures.url("port-town-0.5.cl")).city
+            for (new, old) in [("ctyx", "cl"), ("ctyf", "fcl")] {
+                let file = folder.appendingPathComponent("Port Town.\(new)")
+                try CityFiles.write(city, to: file)
+                #expect(CityFiles.flatText(try CityFiles.read(file).city) == CityFiles.flatText(city))
+                try FileManager.default.copyItem(at: Fixtures.url("port-town-0.5.\(old)"), to: folder.appendingPathComponent("Old Port.\(old)"))
+                #expect(throws: FormatError("New.\(old) isn't a city file.")) { try CityFiles.write(city, to: folder.appendingPathComponent("New.\(old)")) }
+            }
+            #expect(Set(CityFiles.list(folder).map(\.file.lastPathComponent)) == ["Port Town.ctyx", "Port Town.ctyf", "Old Port.cl", "Old Port.fcl"])
+        }
+    }
+
     @Test func bothCSharpFormatsHoldTheSameCity() throws {
         let flat = try CityFiles.read(Fixtures.url("port-town-0.5.fcl")).city
         let binary = try CityFiles.read(Fixtures.url("port-town-0.5.cl")).city
@@ -133,11 +147,11 @@ struct SavingTests {
             let listed = CityFiles.list(folder)
             #expect(listed.count == 2)
             #expect(listed.allSatisfy { $0.name == "Riverton" && $0.funds == city.treasury.funds && $0.date == city.date })
-            #expect(throws: FormatError.self) { try CityFiles.read(folder.appendingPathComponent("missing.cl")) }
+            #expect(throws: FormatError.self) { try CityFiles.read(folder.appendingPathComponent("missing.ctyx")) }
         }
     }
 
-    @Test(arguments: [("Riverton", "Riverton.cl"), ("What? No!", "What_ No!.cl"), ("CON", "_CON.cl"), ("Dots...", "Dots.cl")])
+    @Test(arguments: [("Riverton", "Riverton.ctyx"), ("What? No!", "What_ No!.ctyx"), ("CON", "_CON.ctyx"), ("Dots...", "Dots.ctyx")])
     func aCityIsSavedUnderASafeName(name: String, file: String) {
         #expect(CityFiles.fileName(for: name) == file)
     }

@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.6.215
+
+- **City files have new names.** A saved city is now a `.ctyx` file, instead of `.cl`, and the flat, readable kind is `.ctyf`, instead of `.fcl`. Your saved cities still open. Saving one writes it under the new name and leaves the old file where it was, so Load Game lists both until you delete one.
+
+For scripts and agents: only the names changed; both are still city format 2.0. Autosaves and the scenario editor's cities use the new names too. Earlier versions look only for the old names, so rename a file to open it there.
+
 ## 0.6.204
 
 - **Scroll bars.** The lists of challenges and saved cities, and a challenge's briefing, show a scroll bar when they hold more than fits.

@@ -357,6 +357,7 @@ Yokohama waits on Senri, and on Tony Bark settling its design from the 2KNet man
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-15 | minor | City files are renamed, as Tony Bark chose: `.ctyx` for the binary format, `.cl` before, and `.ctyf` for the flat one, `.fcl` before. The formats inside are unchanged, the game writes only the new names, and the old ones still open. |
 | 2026-12-04 | minor | Kobe, phase 3: a zone type's own drawings, from one image in the template's grid packed into a sheet when the city opens, and its own palette icon; a missing or wrong image is named and drawn as the core zone. Kobe is 67% done. |
 | 2026-12-04 | minor | Kobe's phase 3 settled with Tony Bark: one image a zone type in a fixed grid, levels and classes kept to the core zone's, the base game's houses, an optional icon, and phase 3 before phase 4. Art templates for each core zone added to the modding docs. |
 | 2026-12-04 | minor | Kobe, phase 2: a palette tool for each zone type, in a row after the zones with its core zone's icon and a letter, as Tony Bark chose; strokes lay zone types at their price, refusing a type the definitions don't have. Kobe is 50% done. |

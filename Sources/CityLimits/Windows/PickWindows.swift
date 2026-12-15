@@ -59,7 +59,7 @@ final class LoadWindow {
         let kind = switch city.file.pathExtension.lowercased() {
         case MicropolisImport.fileExtension: "   Micropolis city, to import"
         case _ where Autosave.isAutosave(city.file): "   autosave"
-        case CityFiles.flatExtension: "   flat file"
+        case _ where CityFiles.isFlat(city.file): "   flat file"
         default: ""
         }
         let date = "\(city.date.month < 10 ? "0" : "")\(city.date.month)/\(city.date.year)"

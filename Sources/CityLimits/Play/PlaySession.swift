@@ -113,7 +113,7 @@ final class PlaySession {
     // A city saves in its own format: flat when it came from a flat file, and otherwise binary,
     // a Micropolis city included.
     private var saveExtension: String {
-        cityFile?.pathExtension.lowercased() == CityFiles.flatExtension ? CityFiles.flatExtension : CityFiles.binaryExtension
+        cityFile.map(CityFiles.isFlat) == true ? CityFiles.flatExtension : CityFiles.binaryExtension
     }
 
     private var hasUnsavedChanges: Bool { savedText == nil || CityFiles.flatText(city) != savedText }

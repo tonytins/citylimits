@@ -48,7 +48,7 @@ A city builder is a map editor turned into a game, so a scenario is edited in th
 
 A test from the same checkpoint runs the same every time, as the simulation is deterministic. A scenario's details can't be changed, nor the scenario saved, while it is tested, and no other city can be opened while one is edited.
 
-Ctrl+S, or the Escape menu's Save, saves the scenario to the player's `Documents/CityLimits/Scenarios` as `<name>.json`, in format 3.0, with its city beside it as `<name>.fcl`, in save format 2.0 (`ScenarioEdit.save(_:)`): from then on it starts from that city, whatever it was made from, its strokes, goals, and disasters kept. A game's own scenario is saved there as a copy, and the original is left as it was; saving over another scenario of the same name asks first, and leaving asks only when something changed since the last save. A saved city's start year and money can still move while the city is at its founding, as a seed's can.
+Ctrl+S, or the Escape menu's Save, saves the scenario to the player's `Documents/CityLimits/Scenarios` as `<name>.json`, in format 3.0, with its city beside it as `<name>.ctyf`, in save format 2.0 (`ScenarioEdit.save(_:)`): from then on it starts from that city, whatever it was made from, its strokes, goals, and disasters kept. A game's own scenario is saved there as a copy, and the original is left as it was; saving over another scenario of the same name asks first, and leaving asks only when something changed since the last save. A saved city's start year and money can still move while the city is at its founding, as a seed's can.
 
 The Help window's Editing tab, from the question mark on the bar or F1, sums this up in the game.
 
@@ -171,7 +171,7 @@ A challenge has goals, and may start later and have a disaster:
 
 ### Starting from a saved city
 
-`"city": "riverton.fcl"` starts the scenario from a city saved as a `.fcl` or a `.cl` file beside the scenario file, or in a folder beside it; a path that leaves the scenario's folder is refused. The city brings its own seed, map, money, definitions, and date, so `seed`, `map`, `funds`, and `start` are refused beside it, and every date counts from the city's own. The city is opened when the scenario is read, so a city that can't be opened is refused then, with the reason, and again afresh each time the scenario runs. Only a scenario read from a file can start from a city; one given as text alone, as `demo-town` is, can't.
+`"city": "riverton.ctyf"` starts the scenario from a city saved as a `.ctyf` or a `.ctyx` file beside the scenario file, or in a folder beside it; a path that leaves the scenario's folder is refused. The city brings its own seed, map, money, definitions, and date, so `seed`, `map`, `funds`, and `start` are refused beside it, and every date counts from the city's own. The city is opened when the scenario is read, so a city that can't be opened is refused then, with the reason, and again afresh each time the scenario runs. Only a scenario read from a file can start from a city; one given as text alone, as `demo-town` is, can't.
 
 ### Actions
 

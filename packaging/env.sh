@@ -87,7 +87,7 @@ stage() {
 # checked, not only the game run.
 check_resources() {
     local folder="$1" file
-    for file in Assets/tiles.png Assets/logo.png Interface/newcity.uix Scenarios/aftershock.json Scenarios/aftershock.fcl; do
+    for file in Assets/tiles.png Assets/logo.png Interface/newcity.uix Scenarios/aftershock.json Scenarios/aftershock.ctyf; do
         [[ -f "$folder/$file" ]] || fail "the package has no $file in $folder."
     done
 }

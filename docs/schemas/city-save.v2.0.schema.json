@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/city-save.v2.0.schema.json",
-  "title": "A city saved by CityLimits in the flat city format, .fcl",
+  "title": "A city saved by CityLimits in the flat city format, .ctyf",
   "type": "object",
   "properties": {
     "$schema": {

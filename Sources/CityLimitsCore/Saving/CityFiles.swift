@@ -11,13 +11,23 @@ public struct SavedCitySummary: Hashable, Sendable {
     public var saved: Date
 }
 
-/// The city formats, by extension: `.fcl`, the flat city format, one JSON object a person or an
-/// agent can read and compare; and `.cl`, the binary city format, the game's own save, after
-/// Micropolis' city files. Both are format 2.0 and hold exactly the same city.
+/// The city formats, by extension: `.ctyf`, the flat city format, one JSON object a person or an
+/// agent can read and compare; and `.ctyx`, the binary city format, the game's own save, after
+/// Micropolis' city files. Both are format 2.0 and hold exactly the same city. Before 0.6.215 they
+/// were `.fcl` and `.cl`, which still open, and save again under the new names.
 public enum CityFiles {
-    public static let flatExtension = "fcl"
-    public static let binaryExtension = "cl"
+    public static let flatExtension = "ctyf"
+    public static let binaryExtension = "ctyx"
+    /// The extensions before, still read but never written.
+    public static let oldFlatExtension = "fcl"
+    public static let oldBinaryExtension = "cl"
     public static let maxListed = 200
+
+    /// Whether a file is named as a flat city, under the new extension or the old.
+    public static func isFlat(_ file: URL) -> Bool { [flatExtension, oldFlatExtension].contains(file.pathExtension.lowercased()) }
+
+    /// Whether a file is named as a binary city, under the new extension or the old.
+    public static func isBinary(_ file: URL) -> Bool { [binaryExtension, oldBinaryExtension].contains(file.pathExtension.lowercased()) }
 
     private static let magic = Array("CLCITY".utf8)
     private static let chunkOverhead = 12
@@ -193,8 +203,8 @@ public enum CityFiles {
     public static func read(_ file: URL, definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
         let bytes = try readBytes(file)
         switch file.pathExtension.lowercased() {
-        case binaryExtension: return try read(binary: bytes, definitions: definitions)
-        case flatExtension: return try read(flat: String(decoding: bytes, as: UTF8.self), definitions: definitions)
+        case binaryExtension, oldBinaryExtension: return try read(binary: bytes, definitions: definitions)
+        case flatExtension, oldFlatExtension: return try read(flat: String(decoding: bytes, as: UTF8.self), definitions: definitions)
         case MicropolisImport.fileExtension: return try MicropolisImport.read(bytes, name: file.deletingPathExtension().lastPathComponent)
         default: throw FormatError("\(file.lastPathComponent) isn't a city file.")
         }
@@ -267,7 +277,7 @@ public enum CityFiles {
             return []
         }
         let cities = files
-            .filter { [flatExtension, binaryExtension, MicropolisImport.fileExtension].contains($0.pathExtension.lowercased()) }
+            .filter { isFlat($0) || isBinary($0) || $0.pathExtension.lowercased() == MicropolisImport.fileExtension }
             .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
             .sorted { $0.1 > $1.1 }
             .prefix(maxListed)
@@ -288,7 +298,7 @@ public enum CityFiles {
             return SavedCitySummary(file: file, name: city.name, date: city.date, population: city.census.cityPopulation, funds: city.treasury.funds, saved: saved)
         }
         let save: JSON?
-        if file.pathExtension.lowercased() == binaryExtension {
+        if isBinary(file) {
             save = try? sections(binary: bytes).0
         } else {
             save = try? JSON.parse(String(decoding: bytes, as: UTF8.self))
