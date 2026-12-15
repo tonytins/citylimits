@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scenario version="1" name="Aftershock" city="aftershock.ctyf" ends="1928-01"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/scenario.v1.xsd">
+  <description>
+    An earthquake is coming, and another will follow it. When the ground stops shaking, put out
+    the fires, clear the rubble, and rebuild: by 1928, have at least 10,000 people, half the
+    town before the quakes, without falling into debt.
+  </description>
+  <events>
+    <disaster at="1922-03" kind="Earthquake"/>
+    <disaster at="1924-06" kind="Earthquake"/>
+  </events>
+  <goals>
+    <goal measure="Population" atLeast="10000"/>
+    <goal measure="Funds" atLeast="0">Stay out of debt</goal>
+  </goals>
+</scenario>

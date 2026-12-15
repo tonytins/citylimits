@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A CityLimits scenario. It's stricter than the game, which ignores what it doesn't know, so an
+     editor can catch a misspelling; the game checks more, such as dates within the scenario's.
+     docs/scenarios.md explains every value. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="definitions.v1.xsd"/>
+
+  <xs:element name="scenario">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="description" type="xs:string" minOccurs="0"/>
+        <xs:element name="map" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="width" type="mapSide" use="required"/>
+            <xs:attribute name="height" type="mapSide" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="definitions" type="definitionEntries" minOccurs="0"/>
+        <xs:element name="events" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence><xs:element name="disaster" type="disaster" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="goals" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence><xs:element name="goal" type="goal" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="actions" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence><xs:element name="stroke" type="stroke" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="checks" minOccurs="0">
+          <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="tile" type="tileCheck"/>
+              <xs:element name="count" type="countCheck"/>
+              <xs:element name="funds" type="fundsCheck"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+      </xs:all>
+      <xs:attribute name="version" type="xs:positiveInteger" use="required" fixed="1"/>
+      <xs:attribute name="requires" type="names"/>
+      <xs:attribute name="name" type="words" use="required"/>
+      <xs:attribute name="seed" type="xs:int"/>
+      <xs:attribute name="city" type="xs:string"/>
+      <xs:attribute name="funds" type="money"/>
+      <xs:attribute name="start" type="xs:integer"/>
+      <xs:attribute name="ends" type="month" use="required"/>
+      <xs:attribute name="disasters" type="xs:boolean"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:simpleType name="mapSide">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="16"/><xs:maxInclusive value="512"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="month">
+    <xs:restriction base="xs:string"><xs:pattern value="(19|[2-9][0-9])[0-9]{2}-(0[1-9]|1[0-2])"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="week">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="4"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="coordinate">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="-512"/><xs:maxInclusive value="1023"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="level">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="5"/></xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="point">
+    <xs:attribute name="x" type="coordinate" use="required"/>
+    <xs:attribute name="y" type="coordinate" use="required"/>
+  </xs:complexType>
+  <xs:attributeGroup name="when">
+    <xs:attribute name="at" type="month" use="required"/>
+    <xs:attribute name="week" type="week"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="amounts">
+    <xs:attribute name="equals" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="atLeast" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="atMost" type="xs:nonNegativeInteger"/>
+  </xs:attributeGroup>
+
+  <xs:complexType name="disaster">
+    <xs:sequence>
+      <xs:element name="repeat" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="weeks" type="xs:positiveInteger" use="required"/>
+          <xs:attribute name="times" type="xs:positiveInteger" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attributeGroup ref="when"/>
+    <xs:attribute name="kind" use="required">
+      <xs:simpleType><xs:restriction base="xs:string">
+         <xs:enumeration value="Fire"/><xs:enumeration value="Flood"/><xs:enumeration value="Earthquake"/>
+         <xs:enumeration value="Meltdown"/><xs:enumeration value="PlaneCrash"/><xs:enumeration value="Shipwreck"/>
+         <xs:enumeration value="Tornado"/><xs:enumeration value="Monster"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="goal">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="measure" use="required">
+          <xs:simpleType><xs:restriction base="xs:string">
+         <xs:enumeration value="Population"/><xs:enumeration value="Funds"/><xs:enumeration value="Pollution"/>
+         <xs:enumeration value="Crime"/><xs:enumeration value="Traffic"/>
+      </xs:restriction></xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="atLeast" type="xs:integer"/>
+        <xs:attribute name="atMost" type="xs:integer"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="stroke">
+    <xs:sequence>
+      <xs:element name="from" type="point"/>
+      <xs:element name="to" type="point" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="when"/>
+    <xs:attribute name="tool" use="required">
+      <xs:simpleType><xs:restriction base="xs:string">
+         <xs:enumeration value="Road"/><xs:enumeration value="ZoneResidential"/><xs:enumeration value="ZoneCommercial"/>
+         <xs:enumeration value="ZoneIndustrial"/><xs:enumeration value="Bulldoze"/><xs:enumeration value="CoalPowerPlant"/>
+         <xs:enumeration value="NuclearPowerPlant"/><xs:enumeration value="PowerLine"/><xs:enumeration value="FireStation"/>
+         <xs:enumeration value="PoliceStation"/><xs:enumeration value="Park"/><xs:enumeration value="Rail"/>
+         <xs:enumeration value="Stadium"/><xs:enumeration value="Seaport"/><xs:enumeration value="Airport"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="zoneType" type="words"/>
+    <xs:attribute name="expect">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="Built|(Unchanged|Refused)(:[A-Za-z]+)?"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="tileCheck">
+    <xs:sequence><xs:element name="where" type="point"/></xs:sequence>
+    <xs:attributeGroup ref="when"/>
+    <xs:attribute name="kind" type="xs:NMTOKEN"/>
+    <xs:attribute name="use" type="xs:NMTOKEN"/>
+    <xs:attribute name="zoneType" type="words"/>
+    <xs:attribute name="development" type="level"/>
+    <xs:attribute name="developmentAtLeast" type="level"/>
+    <xs:attribute name="developmentAtMost" type="level"/>
+    <xs:attribute name="served" type="xs:boolean"/>
+    <xs:attribute name="powered" type="xs:boolean"/>
+  </xs:complexType>
+  <xs:complexType name="countCheck">
+    <xs:attributeGroup ref="when"/>
+    <xs:attribute name="of" use="required">
+      <xs:simpleType><xs:restriction base="xs:string">
+         <xs:enumeration value="Road"/><xs:enumeration value="Bridge"/><xs:enumeration value="Residential"/>
+         <xs:enumeration value="Commercial"/><xs:enumeration value="Industrial"/><xs:enumeration value="Developed"/>
+         <xs:enumeration value="CoalPowerPlant"/><xs:enumeration value="NuclearPowerPlant"/><xs:enumeration value="PowerLine"/>
+         <xs:enumeration value="FireStation"/><xs:enumeration value="PoliceStation"/><xs:enumeration value="Park"/>
+         <xs:enumeration value="Hospital"/><xs:enumeration value="Church"/><xs:enumeration value="Rail"/>
+         <xs:enumeration value="Stadium"/><xs:enumeration value="Seaport"/><xs:enumeration value="Airport"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attributeGroup ref="amounts"/>
+  </xs:complexType>
+  <xs:complexType name="fundsCheck">
+    <xs:attributeGroup ref="when"/>
+    <xs:attributeGroup ref="amounts"/>
+  </xs:complexType>
+</xs:schema>

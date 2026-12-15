@@ -134,7 +134,7 @@ struct CommandLineTests {
             #expect(console.output.contains("Built a coal plant, a power line, a road, and three zones at 70, 43"))
             #expect(console.output.last == "Headless run finished: 1536 ticks, 1902-01, 9 road tiles, 3 zones, 2 developed, $16560")
             // It wrote the base game's files for this build, and played with them.
-            #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("common/zones.json").path))
+            #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("common/zones.xml").path))
         }
     }
 }

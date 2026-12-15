@@ -131,13 +131,13 @@ public struct ScenarioRunner {
     public static func start(_ scenario: Scenario) throws(FormatError) -> CitySimulation {
         if let file = scenario.cityFile {
             do throws(FormatError) {
-                return try CityFiles.read(file).city
+                return try CityFiles.read(file, definitions: scenario.definitions).city
             } catch {
                 throw FormatError("The scenario's city '\(file.lastPathComponent)' couldn't be opened: \(error.message)")
             }
         }
         let map = TerrainGenerator.generate(seed: scenario.seed, width: scenario.mapWidth, height: scenario.mapHeight)
-        return CitySimulation(map: map, seed: scenario.seed, funds: scenario.funds, startYear: scenario.startYear)
+        return CitySimulation(map: map, seed: scenario.seed, funds: scenario.funds, definitions: scenario.definitions, startYear: scenario.startYear)
     }
 
     /// Runs the scenario. `ticks`, when given, must reach everything the scenario does.
@@ -293,6 +293,11 @@ public struct ScenarioRunner {
             if let exactly = check.development, development != exactly { return ("\(tile) development is \(exactly)", "\(development)") }
             if let least = check.developmentAtLeast, development < least { return ("\(tile) development at least \(least)", "\(development)") }
             if let most = check.developmentAtMost, development > most { return ("\(tile) development at most \(most)", "\(development)") }
+            if let type = check.zoneType {
+                guard state.isZoned else { return ("\(tile) zoneType is \(type)", "the tile has no zone") }
+                let found = map.zoneTypeID(map.centerState(x, y).zoneType)
+                if found != type { return ("\(tile) zoneType is \(type)", found ?? "the core zone alone") }
+            }
             if let served = check.served {
                 guard state.isZoned else { return ("\(tile) served is \(served)", "the tile has no zone") }
                 city.roads.ensureCurrent(map)
@@ -384,6 +389,28 @@ public final class Challenge {
             })),
             ("events", .array(events.map { .object([("step", .int($0.step)), ("disaster", .string($0.disaster.fileName))]) })),
         ])
+    }
+
+    /// The zone types the strokes still to come lay, by each stroke's place in `actions`, or nil
+    /// when none does. They're a part of their own, since a version that doesn't know it can lay
+    /// the strokes as their core zones.
+    func captureStrokeTypes() -> JSON? {
+        let strokes: [JSON] = actions.enumerated().compactMap { index, entry in
+            entry.action.zoneType.map { .object([("action", .int(index)), ("id", .string($0))]) }
+        }
+        return strokes.isEmpty ? nil : .object([("strokes", .array(strokes))])
+    }
+
+    func restoreStrokeTypes(_ fields: inout JSONFields) throws(FormatError) {
+        for var stroke in try fields.entries("strokes", of: "stroke") ?? [] {
+            let index = try stroke.requiredInt("action", in: 0...max(0, actions.count - 1))
+            let id = try stroke.requiredString("id")
+            guard actions.indices.contains(index), actions[index].action.tool.laysZones else {
+                throw FormatError("\(stroke.at("action")): stroke \(index) isn't one that lays zones.")
+            }
+            actions[index].action.zoneType = id
+            try stroke.finish(noun: "a stroke's zone type has")
+        }
     }
 
     static func restore(_ fields: inout JSONFields) throws(FormatError) -> Challenge {

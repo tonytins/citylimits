@@ -7,7 +7,8 @@ public enum CitySaveFormat {
     static let int32Max = Int(Int32.max)
 
     /// The features this version writes in every save, by name. A city with zone types names
-    /// `zoneTypes` too; a challenge isn't named.
+    /// `zoneTypes` too, and a challenge with strokes still to lay some, `strokeTypes`; a challenge
+    /// itself isn't named.
     static var featureNames: [String] {
         var names: [String] = []
         for feature in SaveShapes.features where !SaveShapes.whenPresent.contains(feature.name) && !names.contains(feature.feature) {
@@ -30,7 +31,8 @@ extension CitySimulation {
     /// The city as a save: the whole model, as the flat format writes it.
     func capture() -> JSON {
         let zoneTypes = captureZoneTypes()
-        let features = CitySaveFormat.featureNames + (zoneTypes == nil ? [] : ["zoneTypes"])
+        let strokeTypes = challenge?.captureStrokeTypes()
+        let features = CitySaveFormat.featureNames + (zoneTypes == nil ? [] : ["zoneTypes"]) + (strokeTypes == nil ? [] : ["strokeTypes"])
         var fields: [(key: String, value: JSON)] = [
             ("$schema", .string(SchemaLinks.url(for: "city-save", version: CitySaveFormat.version))),
             ("format", .string(CitySaveFormat.version.description)),
@@ -104,6 +106,7 @@ extension CitySimulation {
         // Only a city being played as a challenge has one.
         if let challenge { fields.append(("challenge", challenge.capture())) }
         if let zoneTypes { fields.append(("zoneTypes", zoneTypes)) }
+        if let strokeTypes { fields.append(("strokeTypes", strokeTypes)) }
         return .object(fields)
     }
 
@@ -363,6 +366,11 @@ extension CitySimulation {
             city.challenge = try Challenge.restore(&challenge)
             try challenge.finish(noun: "a challenge has")
         }
+        if var strokeTypes = section.strokeTypes {
+            guard let challenge = city.challenge else { throw FormatError("strokeTypes: needs a challenge, whose strokes they are.") }
+            try challenge.restoreStrokeTypes(&strokeTypes)
+            try strokeTypes.finish(noun: "the save's strokeTypes has")
+        }
         try section.finish()
         try fields.finish(noun: "a save has")
         return LoadedCity(city: city, notes: notes)
@@ -394,6 +402,7 @@ private struct Sections {
     var ordinances, connections, radiation, vehicles, menaces: JSONFields
     var challenge: JSONFields?
     var zoneTypes: JSONFields?
+    var strokeTypes: JSONFields?
 
     init(_ save: inout JSONFields, width: Int, height: Int) throws(FormatError) {
         func core(_ name: String) throws(FormatError) -> JSONFields {
@@ -437,6 +446,7 @@ private struct Sections {
         menaces = try feature("menaces", .object([]))
         challenge = try save.object("challenge")
         zoneTypes = try save.object("zoneTypes")
+        strokeTypes = try save.object("strokeTypes")
     }
 
     func finish() throws(FormatError) {

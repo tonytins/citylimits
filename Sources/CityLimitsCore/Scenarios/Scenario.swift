@@ -125,6 +125,8 @@ public struct ScenarioAction: Hashable, Sendable {
     public var index: Int
     public var tick: Int
     public var tool: BuildAction
+    /// The zone type a zone tool lays, by id, or nil for its core zone alone.
+    public var zoneType: String?
     public var fromX: Int
     public var fromY: Int
     public var toX: Int
@@ -133,7 +135,7 @@ public struct ScenarioAction: Hashable, Sendable {
     public var expectReason: BuildRefusal?
 
     public var stroke: BuildStroke {
-        var stroke = BuildStroke(tool, fromX, fromY)
+        var stroke = BuildStroke(tool, fromX, fromY, zoneType: zoneType)
         stroke.drag(to: toX, toY)
         return stroke
     }
@@ -162,6 +164,8 @@ public struct ScenarioCheck: Hashable, Sendable {
     public var developmentAtMost: Int?
     public var served: Bool?
     public var powered: Bool?
+    /// The zone type the tile's zone is, by id.
+    public var zoneType: String?
     public var atLeast: Int?
     public var atMost: Int?
     public var equals: Int?
@@ -190,6 +194,11 @@ public struct Scenario: Hashable, Sendable {
     public var checks: [ScenarioCheck] = []
     public var goals: [ScenarioGoal] = []
     public var events: [ScenarioEvent] = []
+    /// What its city runs on: the base game, with the scenario's own definitions on top. The
+    /// player's mods never change a scenario.
+    public var definitions = CityDefinitions.base
+    /// The scenario's own `<definitions>`, as its file gives them, to write back; nil for none.
+    public var definitionsTag: XMLTag?
 
     public var hasGoals: Bool { !goals.isEmpty }
     public var isDraft: Bool { goals.isEmpty && checks.isEmpty }
@@ -207,10 +216,15 @@ public struct Scenario: Hashable, Sendable {
     }
 }
 
-/// Reads scenario files, format 3.0, checking everything before anything runs and refusing the
-/// first problem with where it is.
+/// Reads scenario files, checking everything before anything runs and refusing the first problem
+/// with where it is. They're XML, `scenario` version 1, or JSON, format 3.0, which is read until
+/// the network update but no longer written.
 public enum ScenarioLoader {
+    /// The JSON format's version.
     public static let version = FormatVersion(3, 0)
+    /// The extensions scenarios have, the newer first: a scenario in both is read as XML.
+    public static let fileExtension = "xml"
+    public static let oldFileExtension = "json"
     public static let maxFileBytes = 1024 * 1024
     public static let maxGoalTextLength = 120
     public static let maxEntries = 10_000
@@ -231,51 +245,86 @@ public enum ScenarioLoader {
         } catch {
             throw FormatError("The scenario file '\(file.path)': \(error.message)")
         }
-        return try parse(text, folder: file.deletingLastPathComponent())
+        let folder = file.deletingLastPathComponent()
+        guard file.pathExtension.lowercased() != oldFileExtension else { return try parse(json: text, folder: folder) }
+        let ignored = IgnoredParts()
+        let scenario = try read(XMLTag.parse(text), folder: folder, ignored: ignored)
+        ignored.log(file.lastPathComponent)
+        return scenario
     }
 
-    /// Reads a scenario from its text. Only one read from a file can start from a saved city. The
-    /// editor passes `cityAsSaved` for a city it has changed but not yet saved, which is read in
-    /// place of the file the scenario names.
-    public static func parse(_ text: String, folder: URL? = nil, cityAsSaved: CitySimulation? = nil) throws(FormatError) -> Scenario {
-        guard text.utf8.count <= maxFileBytes else {
-            throw FormatError("The scenario is \(text.utf8.count) bytes long; the most is \(maxFileBytes).")
+    /// Reads a scenario from its XML. Only one read from a file can start from a saved city or
+    /// name art.
+    public static func parse(_ text: String, folder: URL? = nil) throws(FormatError) -> Scenario {
+        try checkSize(text)
+        return try read(XMLTag.parse(text), folder: folder)
+    }
+
+    /// Reads a scenario from its XML element. The editor passes `cityAsSaved` for a city it has
+    /// changed but not yet saved, which is read in place of the file the scenario names.
+    static func read(
+        _ tag: XMLTag, folder: URL?, cityAsSaved: CitySimulation? = nil, ignored: IgnoredParts = IgnoredParts()
+    ) throws(FormatError) -> Scenario {
+        var fields = try XMLFields.root(tag, "scenario", ignored: ignored)
+        var definitions = CityDefinitions.base
+        var definitionsTag: XMLTag?
+        if var own = try fields.object("definitions") {
+            definitionsTag = own.tag
+            try definitions.apply(&own, folder: folder)
         }
+        var scenario = try read(&fields, definitions: definitions, folder: folder, cityAsSaved: cityAsSaved)
+        scenario.definitionsTag = definitionsTag
+        try fields.finish(noun: "")
+        return scenario
+    }
+
+    /// Reads a scenario from its JSON, format 3.0.
+    public static func parse(json text: String, folder: URL? = nil) throws(FormatError) -> Scenario {
+        try checkSize(text)
         var fields = try JSONFields(JSON.parse(text), at: "")
         guard let version = FormatVersion(try fields.required("format")) else { throw FormatError("format: needs a version such as \"3.0\".") }
         guard version.major == Self.version.major, version.minor <= Self.version.minor else {
             let reads = version > Self.version ? "up to \(Self.version)" : "\(Self.version.major).x"
             throw FormatError("format: this is format \(version); this version of CityLimits reads \(reads). A scenario from 0.4 can be opened in 0.5's editor and saved again there.")
         }
-        let scenario = try read(&fields, folder: folder, cityAsSaved: cityAsSaved)
+        let scenario = try read(&fields, definitions: .base, folder: folder, cityAsSaved: nil)
         try fields.finish(noun: "a scenario has")
         return scenario
     }
 
-    private static func read(_ fields: inout JSONFields, folder: URL?, cityAsSaved: CitySimulation?) throws(FormatError) -> Scenario {
+    private static func checkSize(_ text: String) throws(FormatError) {
+        guard text.utf8.count <= maxFileBytes else {
+            throw FormatError("The scenario is \(text.utf8.count) bytes long; the most is \(maxFileBytes).")
+        }
+    }
+
+    private static func read<F: ScenarioSource>(
+        _ fields: inout F, definitions: CityDefinitions, folder: URL?, cityAsSaved: CitySimulation?
+    ) throws(FormatError) -> Scenario {
         let name = try fields.requiredString("name").trimmingWhitespace
-        guard (1...maxNameLength).contains(name.count) else { throw FormatError("name: needs 1 to \(maxNameLength) characters, not \(name.count).") }
-        let description = try fields.string("description")?.trimmingWhitespace
+        guard (1...maxNameLength).contains(name.count) else { throw FormatError("\(fields.at("name")): needs 1 to \(maxNameLength) characters, not \(name.count).") }
+        let description = try fields.prose("description")?.trimmingWhitespace
         if let description, description.count > maxDescriptionLength {
-            throw FormatError("description: needs at most \(maxDescriptionLength) characters, not \(description.count).")
+            throw FormatError("\(fields.at("description")): needs at most \(maxDescriptionLength) characters, not \(description.count).")
         }
 
         var scenario = Scenario(name: name, description: description, seed: 0, mapWidth: TileMap.defaultWidth, mapHeight: TileMap.defaultHeight, funds: 0, ticks: 0)
+        scenario.definitions = definitions
         scenario.disasters = try fields.bool("disasters") ?? false
         if let city = try fields.string("city") {
             for field in ["seed", "map", "funds", "start"] where fields.has(field) {
-                throw FormatError("\(field): a scenario that starts from a saved city takes its seed, map, money, and date from the city, so it can't also have \(field).")
+                throw FormatError("\(fields.at(field)): a scenario that starts from a saved city takes its seed, map, money, and date from the city, so it can't also have \(field).")
             }
-            let file = try cityPath(city, folder)
+            let file = try cityPath(city, folder, at: fields.at("city"))
             let saved: CitySimulation
             do throws(FormatError) {
                 if let cityAsSaved {
                     saved = cityAsSaved
                 } else {
-                    saved = try CityFiles.read(file).city
+                    saved = try CityFiles.read(file, definitions: definitions).city
                 }
             } catch {
-                throw FormatError("city: '\(city)' couldn't be opened: \(error.message)")
+                throw FormatError("\(fields.at("city")): '\(city)' couldn't be opened: \(error.message)")
             }
             scenario.cityFile = file
             (scenario.seed, scenario.mapWidth, scenario.mapHeight) = (saved.seed, saved.map.width, saved.map.height)
@@ -287,22 +336,22 @@ public enum ScenarioLoader {
                 scenario.mapHeight = try map.requiredInt("height", in: mapSides)
                 try map.finish(noun: "a map has")
             }
-            scenario.funds = try fields.int("funds", in: 0...maxFunds) ?? CityDefinitions.base.economy.startingFunds
+            scenario.funds = try fields.int("funds", in: 0...maxFunds) ?? definitions.economy.startingFunds
             scenario.startYear = try fields.int("start", in: CityCalendar.startYear...CityCalendar.latestStartYear) ?? CityCalendar.startYear
             scenario.startStep = (scenario.startYear - CityCalendar.startYear) * CityCalendar.stepsPerYear
         }
 
         let start = ScenarioDate.at(count: (scenario.startStep + CityCalendar.stepsPerCount - 1) / CityCalendar.stepsPerCount)
-        let ends = try date(try fields.requiredString("ends"), week: nil, at: "ends")
+        let ends = try date(try fields.requiredString("ends"), week: nil, weekAt: "", at: fields.at("ends"))
         let length = ends.step - scenario.startStep
-        guard length >= 0 else { throw FormatError("ends: \(ends) is before the scenario starts, in \(start).") }
+        guard length >= 0 else { throw FormatError("\(fields.at("ends")): \(ends) is before the scenario starts, in \(start).") }
         guard length <= Scenario.maxTicks else {
-            throw FormatError("ends: \(ends) is \(length) ticks from the start, in \(start); a scenario may run at most \(Scenario.maxTicks), about 130 years.")
+            throw FormatError("\(fields.at("ends")): \(ends) is \(length) ticks from the start, in \(start); a scenario may run at most \(Scenario.maxTicks), about 130 years.")
         }
         scenario.ticks = length
 
-        func tick(_ entry: inout JSONFields) throws(FormatError) -> Int {
-            let date = try date(try entry.requiredString("at"), week: try entry.int("week"), at: entry.at("at"))
+        func tick(_ entry: inout F) throws(FormatError) -> Int {
+            let date = try date(try entry.requiredString("at"), week: try entry.int("week"), weekAt: entry.at("week"), at: entry.at("at"))
             let tick = date.step - scenario.startStep
             guard (0...length).contains(tick) else {
                 throw FormatError("\(entry.at("at")): \(date) is outside the scenario, which runs from \(start) to \(ends).")
@@ -310,26 +359,28 @@ public enum ScenarioLoader {
             return tick
         }
 
-        for (index, item) in try entries(&fields, "actions").enumerated() {
-            var entry = try JSONFields(item, at: "actions[\(index)]")
+        for (index, item) in try bounded(fields.entries("actions", of: "stroke"), "actions").enumerated() {
+            var entry = item
             let at = try tick(&entry)
             scenario.actions.append(try stroke(&entry, index: index, tick: at))
             try entry.finish(noun: "an action has")
         }
-        for (index, item) in try entries(&fields, "checks").enumerated() {
-            var entry = try JSONFields(item, at: "checks[\(index)]")
+        for (index, item) in try bounded(fields.checks(), "checks").enumerated() {
+            var entry = item
             let at = try tick(&entry)
-            scenario.checks.append(try check(&entry, index: index, tick: at, width: scenario.mapWidth, height: scenario.mapHeight))
+            var check = ScenarioCheck(index: index, tick: at, subject: .funds)
+            try entry.read(&check, width: scenario.mapWidth, height: scenario.mapHeight)
+            scenario.checks.append(check)
             try entry.finish(noun: "a check has")
         }
-        for (index, item) in try entries(&fields, "goals").enumerated() {
-            var entry = try JSONFields(item, at: "goals[\(index)]")
+        for (index, item) in try bounded(fields.entries("goals", of: "goal"), "goals").enumerated() {
+            var entry = item
             scenario.goals.append(try goal(&entry, index: index))
             try entry.finish(noun: "a goal has")
         }
-        for (index, item) in try entries(&fields, "events").enumerated() {
-            var entry = try JSONFields(item, at: "events[\(index)]")
-            let disaster = try Disaster.named(try entry.requiredString("disaster"), at: entry.at("disaster"))
+        for (index, item) in try bounded(fields.entries("events", of: "disaster"), "events").enumerated() {
+            var entry = item
+            let disaster = try Disaster.named(try entry.requiredString(F.disasterKey), at: entry.at(F.disasterKey))
             let at = try tick(&entry)
             var event = ScenarioEvent(index: index, tick: at, disaster: disaster)
             if var repeating = try entry.object("repeat") {
@@ -339,7 +390,7 @@ public enum ScenarioLoader {
                 let times = try repeating.requiredInt("times", in: 1...mostWeeks)
                 try repeating.finish(noun: "a repeat has")
                 guard at + (times - 1) * weeks * CityCalendar.stepsPerCount <= length else {
-                    throw FormatError("events[\(index)].repeat: striking \(times) times, \(weeks) weeks apart, runs past the scenario's end, \(ends).")
+                    throw FormatError("\(repeating.path): striking \(times) times, \(weeks) weeks apart, runs past the scenario's end, \(ends).")
                 }
                 (event.repeatWeeks, event.repeatTimes) = (weeks, times)
             }
@@ -349,20 +400,16 @@ public enum ScenarioLoader {
         return scenario
     }
 
-    private static func entries(_ fields: inout JSONFields, _ list: String) throws(FormatError) -> [JSON] {
-        let items = try fields.array(list) ?? []
-        guard items.count <= maxEntries else { throw FormatError("\(list): holds \(items.count) entries; the most is \(maxEntries).") }
-        for (index, item) in items.enumerated() where item == .null {
-            throw FormatError("\(list)[\(index)]: needs an entry, not null.")
-        }
-        return items
+    private static func bounded<F>(_ entries: [F]?, _ list: String) throws(FormatError) -> [F] {
+        let entries = entries ?? []
+        guard entries.count <= maxEntries else { throw FormatError("\(list): holds \(entries.count) entries; the most is \(maxEntries).") }
+        return entries
     }
 
     // A month written YYYY-MM, from 1900 to 9999, and the week of it, 1 to 4, the first when none is given.
-    private static func date(_ text: String, week: Int?, at: String) throws(FormatError) -> ScenarioDate {
+    private static func date(_ text: String, week: Int?, weekAt: String, at: String) throws(FormatError) -> ScenarioDate {
         if let week, !(1...ScenarioDate.weeksPerMonth).contains(week) {
-            let owner = at.split(separator: ".").dropLast().joined(separator: ".")
-            throw FormatError("\(owner).week: needs a number from 1 to \(ScenarioDate.weeksPerMonth), not \(week).")
+            throw FormatError("\(weekAt): needs a number from 1 to \(ScenarioDate.weeksPerMonth), not \(week).")
         }
         guard let date = ScenarioDate.parse(text, week: week ?? 1) else {
             throw FormatError("\(at): needs a month written YYYY-MM, from \(CityCalendar.startYear)-01 to \(CityCalendar.latestStartYear)-12, not '\(text)'.")
@@ -372,34 +419,36 @@ public enum ScenarioLoader {
 
     // A saved city's file, named as a path inside the scenario's folder: no folder above it, so a
     // scenario can't read a file it shouldn't.
-    private static func cityPath(_ city: String, _ folder: URL?) throws(FormatError) -> URL {
+    private static func cityPath(_ city: String, _ folder: URL?, at: String) throws(FormatError) -> URL {
         guard let folder else {
-            throw FormatError("city: only a scenario read from a file can start from a saved city, which is read from beside it.")
+            throw FormatError("\(at): only a scenario read from a file can start from a saved city, which is read from beside it.")
         }
-        let file = URL(fileURLWithPath: city, relativeTo: folder)
-        guard CityFiles.isFlat(file) || CityFiles.isBinary(file) else {
-            throw FormatError("city: needs a .\(CityFiles.flatExtension) or a .\(CityFiles.binaryExtension) file, not '\(city)'.")
+        let named = URL(fileURLWithPath: city)
+        guard CityFiles.isFlat(named) || CityFiles.isBinary(named) else {
+            throw FormatError("\(at): needs a .\(CityFiles.binaryExtension) or a .\(CityFiles.flatExtension) file, not '\(city)'.")
         }
-        let root = folder.standardizedFileURL.path
-        let full = file.standardizedFileURL.path
-        guard !city.hasPrefix("/"), full.hasPrefix(root.hasSuffix("/") ? root : root + "/") else {
-            throw FormatError("city: '\(city)' needs to be a file beside the scenario, or in a folder beside it.")
+        guard let file = folder.file(within: city) else {
+            throw FormatError("\(at): '\(city)' needs to be a file beside the scenario, or in a folder beside it.")
         }
-        return file.standardizedFileURL
+        return file
     }
 
-    private static func point(_ fields: inout JSONFields, _ key: String) throws(FormatError) -> (x: Int, y: Int)? {
+    static func point<F: FieldSource>(_ fields: inout F, _ key: String) throws(FormatError) -> (x: Int, y: Int)? {
         guard var point = try fields.object(key) else { return nil }
         let x = try point.requiredInt("x", in: coordinates), y = try point.requiredInt("y", in: coordinates)
         try point.finish(noun: "a point has")
         return (x, y)
     }
 
-    private static func stroke(_ entry: inout JSONFields, index: Int, tick: Int) throws(FormatError) -> ScenarioAction {
+    private static func stroke<F: ScenarioSource>(_ entry: inout F, index: Int, tick: Int) throws(FormatError) -> ScenarioAction {
         let tool = try BuildAction.named(try entry.requiredString("tool"), at: entry.at("tool"))
         guard let from = try point(&entry, "from") else { throw FormatError("\(entry.at("from")): is required.") }
         let to = try point(&entry, "to") ?? from
         var action = ScenarioAction(index: index, tick: tick, tool: tool, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y)
+        if F.hasZoneTypes, let type = try entry.string("zoneType") {
+            guard tool.laysZones else { throw FormatError("\(entry.at("zoneType")): only a zone tool lays a zone type, not \(tool.fileName).") }
+            action.zoneType = type
+        }
         if let text = try entry.string("expect") {
             // "Built", "Refused", or a status and a reason, as in "Refused:NotEnoughFunds".
             let at = entry.at("expect")
@@ -416,53 +465,18 @@ public enum ScenarioLoader {
         return action
     }
 
-    private static func check(_ entry: inout JSONFields, index: Int, tick: Int, width: Int, height: Int) throws(FormatError) -> ScenarioCheck {
-        let at = entry.path
-        let tileKeys = ["kind", "use", "development", "developmentAtLeast", "developmentAtMost", "served", "powered"]
-        let fundsKeys = ["fundsAtLeast", "fundsAtMost", "fundsEquals"]
-        let countKeys = ["equals", "atLeast", "atMost"]
-        let present = Set(entry.keys)
-        let has = { (keys: [String]) in keys.contains { present.contains($0) } }
-        func only(_ own: [String], what: String, allowed: String) throws(FormatError) {
-            let others = (tileKeys + fundsKeys + countKeys).filter { !own.contains($0) }
-            if has(others) { throw FormatError("\(at): \(what) takes only \(allowed).") }
-            if !has(own) { throw FormatError("\(at): \(what) needs at least one of \(allowed).") }
-        }
-        guard !(entry.keys.contains("tile") && entry.keys.contains("count")) else {
-            throw FormatError("\(at): checks one subject, so it can't have both tile and count.")
-        }
-
-        var check = ScenarioCheck(index: index, tick: tick, subject: .funds)
-        if let tile = try point(&entry, "tile") {
-            try only(tileKeys, what: "a tile check", allowed: "kind, use, development, developmentAtLeast, developmentAtMost, served, or powered")
-            guard (0..<width).contains(tile.x), (0..<height).contains(tile.y) else {
-                throw FormatError("\(at).tile: (\(tile.x), \(tile.y)) is outside the \(width) by \(height) map.")
-            }
-            check.subject = .tile(x: tile.x, y: tile.y)
-            check.kind = try entry.string("kind").map { text throws(FormatError) in try TileKind.named(text, at: "\(at).kind") }
-            check.use = try entry.string("use").map { text throws(FormatError) in try TileUse.named(text, at: "\(at).use") }
-            check.development = try entry.int("development", in: 0...TileState.maxDevelopment)
-            check.developmentAtLeast = try entry.int("developmentAtLeast", in: 0...TileState.maxDevelopment)
-            check.developmentAtMost = try entry.int("developmentAtMost", in: 0...TileState.maxDevelopment)
-            check.served = try entry.bool("served")
-            check.powered = try entry.bool("powered")
-        } else if let count = try entry.string("count") {
-            try only(countKeys, what: "a count check", allowed: "equals, atLeast, or atMost")
-            check.subject = .count(try CountSubject.named(count, at: "\(at).count"))
-            let most = width * height
-            check.equals = try entry.int("equals", in: 0...most)
-            check.atLeast = try entry.int("atLeast", in: 0...most)
-            check.atMost = try entry.int("atMost", in: 0...most)
-        } else {
-            try only(fundsKeys, what: "a funds check", allowed: "fundsAtLeast, fundsAtMost, or fundsEquals; or give it a tile or a count")
-            check.equals = try entry.int("fundsEquals", in: 0...Int(Int32.max))
-            check.atLeast = try entry.int("fundsAtLeast", in: 0...Int(Int32.max))
-            check.atMost = try entry.int("fundsAtMost", in: 0...Int(Int32.max))
-        }
-        return check
+    // What a tile check can say of its tile, whichever format it's in.
+    static func tile<F: FieldSource>(_ entry: inout F, into check: inout ScenarioCheck) throws(FormatError) {
+        check.kind = try entry.string("kind").map { text throws(FormatError) in try TileKind.named(text, at: entry.at("kind")) }
+        check.use = try entry.string("use").map { text throws(FormatError) in try TileUse.named(text, at: entry.at("use")) }
+        check.development = try entry.int("development", in: 0...TileState.maxDevelopment)
+        check.developmentAtLeast = try entry.int("developmentAtLeast", in: 0...TileState.maxDevelopment)
+        check.developmentAtMost = try entry.int("developmentAtMost", in: 0...TileState.maxDevelopment)
+        check.served = try entry.bool("served")
+        check.powered = try entry.bool("powered")
     }
 
-    private static func goal(_ entry: inout JSONFields, index: Int) throws(FormatError) -> ScenarioGoal {
+    private static func goal<F: ScenarioSource>(_ entry: inout F, index: Int) throws(FormatError) -> ScenarioGoal {
         let at = entry.path
         let measure = try GoalMeasure.named(try entry.requiredString("measure"), at: entry.at("measure"))
         let range: ClosedRange<Int> = switch measure {
@@ -478,11 +492,116 @@ public enum ScenarioLoader {
         if let atLeast, let atMost, atLeast > atMost {
             throw FormatError("\(at): atLeast \(atLeast) is more than atMost \(atMost), so it can never be met.")
         }
-        let text = try entry.string("text")?.trimmingWhitespace
+        let text = try entry.goalText()?.trimmingWhitespace
         if let text, !(1...maxGoalTextLength).contains(text.count) {
-            throw FormatError("\(at).text: needs 1 to \(maxGoalTextLength) characters, not \(text.count).")
+            throw FormatError("\(entry.at("text")): needs 1 to \(maxGoalTextLength) characters, not \(text.count).")
         }
         return ScenarioGoal(index: index, measure: measure, atLeast: atLeast, atMost: atMost, text: text ?? ScenarioGoal.text(measure, atLeast: atLeast, atMost: atMost))
+    }
+}
+
+/// The few ways the two scenario formats differ in shape, beyond how each names a field.
+protocol ScenarioSource: FieldSource {
+    static var disasterKey: String { get }
+    /// Whether the format can say which zone type a stroke lays.
+    static var hasZoneTypes: Bool { get }
+
+    /// The checks, in the file's order.
+    mutating func checks() throws(FormatError) -> [Self]?
+    /// Reads what a check looks at and holds to.
+    mutating func read(_ check: inout ScenarioCheck, width: Int, height: Int) throws(FormatError)
+    /// A goal's own words, or nil to word it from its measure.
+    mutating func goalText() throws(FormatError) -> String?
+}
+
+extension XMLFields: ScenarioSource {
+    static let disasterKey = "kind"
+    static let hasZoneTypes = true
+
+    mutating func checks() throws(FormatError) -> [XMLFields]? {
+        guard var wrapper = try object("checks") else { return nil }
+        let checks = wrapper.elements(["tile", "count", "funds"])
+        try wrapper.finish(noun: "")
+        return checks
+    }
+
+    mutating func goalText() -> String? { tag.text.isEmpty ? nil : tag.text }
+
+    mutating func read(_ check: inout ScenarioCheck, width: Int, height: Int) throws(FormatError) {
+        let path = path
+        func needs(_ holds: Bool, _ allowed: String) throws(FormatError) {
+            if !holds { throw FormatError("\(path): needs at least one of \(allowed).") }
+        }
+        guard tag.name != "tile" else {
+            guard let tile = try ScenarioLoader.point(&self, "where") else { throw FormatError("\(path): needs a <where> with the tile's x and y.") }
+            guard (0..<width).contains(tile.x), (0..<height).contains(tile.y) else {
+                throw FormatError("\(path): (\(tile.x), \(tile.y)) is outside the \(width) by \(height) map.")
+            }
+            check.subject = .tile(x: tile.x, y: tile.y)
+            try ScenarioLoader.tile(&self, into: &check)
+            check.zoneType = string("zoneType")
+            let conditions: [Any?] = [
+                check.kind, check.use, check.development, check.developmentAtLeast, check.developmentAtMost, check.served, check.powered, check.zoneType,
+            ]
+            try needs(
+                conditions.contains { $0 != nil },
+                "kind, use, development, developmentAtLeast, developmentAtMost, served, powered, or zoneType")
+            return
+        }
+        var most = Int(Int32.max)
+        if tag.name == "count" {
+            check.subject = .count(try CountSubject.named(try requiredString("of"), at: at("of")))
+            most = width * height
+        }
+        check.equals = try int("equals", in: 0...most)
+        check.atLeast = try int("atLeast", in: 0...most)
+        check.atMost = try int("atMost", in: 0...most)
+        try needs(check.equals != nil || check.atLeast != nil || check.atMost != nil, "equals, atLeast, or atMost")
+    }
+}
+
+extension JSONFields: ScenarioSource {
+    static let disasterKey = "disaster"
+    static let hasZoneTypes = false
+
+    mutating func checks() throws(FormatError) -> [JSONFields]? { try entries("checks", of: "check") }
+    mutating func goalText() throws(FormatError) -> String? { try string("text") }
+
+    mutating func read(_ check: inout ScenarioCheck, width: Int, height: Int) throws(FormatError) {
+        let at = path
+        let tileKeys = ["kind", "use", "development", "developmentAtLeast", "developmentAtMost", "served", "powered"]
+        let fundsKeys = ["fundsAtLeast", "fundsAtMost", "fundsEquals"]
+        let countKeys = ["equals", "atLeast", "atMost"]
+        let present = Set(keys)
+        let has = { (keys: [String]) in keys.contains { present.contains($0) } }
+        func only(_ own: [String], what: String, allowed: String) throws(FormatError) {
+            let others = (tileKeys + fundsKeys + countKeys).filter { !own.contains($0) }
+            if has(others) { throw FormatError("\(at): \(what) takes only \(allowed).") }
+            if !has(own) { throw FormatError("\(at): \(what) needs at least one of \(allowed).") }
+        }
+        guard !(present.contains("tile") && present.contains("count")) else {
+            throw FormatError("\(at): checks one subject, so it can't have both tile and count.")
+        }
+        if let tile = try ScenarioLoader.point(&self, "tile") {
+            try only(tileKeys, what: "a tile check", allowed: "kind, use, development, developmentAtLeast, developmentAtMost, served, or powered")
+            guard (0..<width).contains(tile.x), (0..<height).contains(tile.y) else {
+                throw FormatError("\(at).tile: (\(tile.x), \(tile.y)) is outside the \(width) by \(height) map.")
+            }
+            check.subject = .tile(x: tile.x, y: tile.y)
+            try ScenarioLoader.tile(&self, into: &check)
+        } else if let count = try string("count") {
+            try only(countKeys, what: "a count check", allowed: "equals, atLeast, or atMost")
+            check.subject = .count(try CountSubject.named(count, at: "\(at).count"))
+            let most = width * height
+            check.equals = try int("equals", in: 0...most)
+            check.atLeast = try int("atLeast", in: 0...most)
+            check.atMost = try int("atMost", in: 0...most)
+        } else {
+            try only(fundsKeys, what: "a funds check", allowed: "fundsAtLeast, fundsAtMost, or fundsEquals; or give it a tile or a count")
+            check.equals = try int("fundsEquals", in: 0...Int(Int32.max))
+            check.atLeast = try int("fundsAtLeast", in: 0...Int(Int32.max))
+            check.atMost = try int("fundsAtMost", in: 0...Int(Int32.max))
+        }
     }
 }
 
@@ -492,34 +611,34 @@ public enum DemoTown {
     public static let id = "demo-town"
 
     public static let text = """
-        {
-          "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/scenario.v3.0.schema.json",
-          "format": "3.0",
-          "name": "Demo town",
-          "description": "A road with a residential, a commercial, and an industrial zone, powered by a coal plant up a line to the north; the industry is knocked down after a year.",
-          "seed": 2000,
-          "funds": 20000,
-          "ends": "1902-01",
-          "actions": [
-            { "at": "1900-01", "tool": "Road", "from": { "x": 34, "y": 53 }, "to": { "x": 42, "y": 53 }, "expect": "Built" },
-            { "at": "1900-01", "tool": "ZoneResidential", "from": { "x": 35, "y": 51 }, "expect": "Built" },
-            { "at": "1900-01", "tool": "ZoneCommercial", "from": { "x": 38, "y": 51 }, "expect": "Built" },
-            { "at": "1900-01", "tool": "ZoneIndustrial", "from": { "x": 41, "y": 51 }, "expect": "Built" },
-            { "at": "1900-01", "tool": "CoalPowerPlant", "from": { "x": 35, "y": 40 }, "expect": "Built" },
-            { "at": "1900-01", "tool": "PowerLine", "from": { "x": 35, "y": 43 }, "to": { "x": 35, "y": 49 }, "expect": "Built" },
-            { "at": "1901-01", "tool": "Bulldoze", "from": { "x": 41, "y": 51 }, "expect": "Built" }
-          ],
-          "checks": [
-            { "at": "1900-01", "count": "Road", "equals": 9 },
-            { "at": "1902-01", "tile": { "x": 35, "y": 51 }, "use": "Residential", "development": 0 },
-            { "at": "1902-01", "tile": { "x": 38, "y": 51 }, "use": "Commercial", "development": 0 },
-            { "at": "1902-01", "count": "Developed", "equals": 1 },
-            { "at": "1902-01", "tile": { "x": 38, "y": 50 }, "served": true, "powered": true },
-            { "at": "1902-01", "tile": { "x": 42, "y": 52 }, "kind": "Rubble", "use": "None" },
-            { "at": "1902-01", "fundsEquals": 16572 },
-            { "at": "1902-01", "count": "Industrial", "equals": 0 }
-          ]
-        }
+        <?xml version="1.0" encoding="UTF-8"?>
+        <scenario version="1" name="Demo town" seed="2000" funds="20000" ends="1902-01"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/scenario.v1.xsd">
+          <description>
+            A road with a residential, a commercial, and an industrial zone, powered by a coal plant up
+            a line to the north; the industry is knocked down after a year.
+          </description>
+          <actions>
+            <stroke at="1900-01" tool="Road" expect="Built"><from x="34" y="53"/><to x="42" y="53"/></stroke>
+            <stroke at="1900-01" tool="ZoneResidential" expect="Built"><from x="35" y="51"/></stroke>
+            <stroke at="1900-01" tool="ZoneCommercial" expect="Built"><from x="38" y="51"/></stroke>
+            <stroke at="1900-01" tool="ZoneIndustrial" expect="Built"><from x="41" y="51"/></stroke>
+            <stroke at="1900-01" tool="CoalPowerPlant" expect="Built"><from x="35" y="40"/></stroke>
+            <stroke at="1900-01" tool="PowerLine" expect="Built"><from x="35" y="43"/><to x="35" y="49"/></stroke>
+            <stroke at="1901-01" tool="Bulldoze" expect="Built"><from x="41" y="51"/></stroke>
+          </actions>
+          <checks>
+            <count at="1900-01" of="Road" equals="9"/>
+            <tile at="1902-01" use="Residential" development="0"><where x="35" y="51"/></tile>
+            <tile at="1902-01" use="Commercial" development="0"><where x="38" y="51"/></tile>
+            <count at="1902-01" of="Developed" equals="1"/>
+            <tile at="1902-01" served="true" powered="true"><where x="38" y="50"/></tile>
+            <tile at="1902-01" kind="Rubble" use="None"><where x="42" y="52"/></tile>
+            <funds at="1902-01" equals="16572"/>
+            <count at="1902-01" of="Industrial" equals="0"/>
+          </checks>
+        </scenario>
         """
 
     public static var scenario: Scenario {
@@ -528,7 +647,7 @@ public enum DemoTown {
     }
 }
 
-/// The scenarios in folders, by id: the file's name without `.json`, plus the demo town.
+/// The scenarios in folders, by id: the file's name without its extension, plus the demo town.
 public struct ScenarioCatalog: Sendable {
     public let folders: [URL]
 
@@ -536,12 +655,21 @@ public struct ScenarioCatalog: Sendable {
         self.folders = folders
     }
 
+    // A folder's scenario files, in name order. One that's there as XML and as the JSON it was
+    // saved again from is the XML alone.
+    private static func files(in folder: URL) -> [URL] {
+        let files = ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).filter { !$0.hasPrefix(".") }.map { URL(fileURLWithPath: $0) }
+        let xml = files.filter { $0.pathExtension.lowercased() == ScenarioLoader.fileExtension }
+        let names = Set(xml.map { $0.deletingPathExtension().lastPathComponent })
+        let json = files.filter { $0.pathExtension.lowercased() == ScenarioLoader.oldFileExtension && !names.contains($0.deletingPathExtension().lastPathComponent) }
+        return (xml + json).map(\.lastPathComponent).sorted().map { folder.appendingPathComponent($0) }
+    }
+
     /// The ids that can be run, the demo town first and then each folder's files in name order.
     public func ids() -> [String] {
         var ids = [DemoTown.id]
         for folder in folders {
-            let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-            ids += files.filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }
+            ids += Self.files(in: folder).map { $0.deletingPathExtension().lastPathComponent }
                 .filter { SpecFormat.isValidId($0) && !ids.contains($0) }.sorted()
         }
         return ids
@@ -553,8 +681,10 @@ public struct ScenarioCatalog: Sendable {
         guard SpecFormat.isValidId(id) else { throw FormatError("'\(id)' is not a scenario id: ids are lowercase letters, digits, and single hyphens.") }
         if id == DemoTown.id { return DemoTown.scenario }
         for folder in folders {
-            let file = folder.appendingPathComponent("\(id).json")
-            if FileManager.default.fileExists(atPath: file.path) { return try ScenarioLoader.load(file) }
+            for type in [ScenarioLoader.fileExtension, ScenarioLoader.oldFileExtension] {
+                let file = folder.appendingPathComponent("\(id).\(type)")
+                if FileManager.default.fileExists(atPath: file.path) { return try ScenarioLoader.load(file) }
+            }
         }
         throw FormatError("There is no scenario '\(id)'.")
     }
@@ -564,9 +694,7 @@ public struct ScenarioCatalog: Sendable {
     public func challenges() -> [(file: URL, scenario: Scenario?, problem: String?)] {
         var listed: [(file: URL, scenario: Scenario?, problem: String?)] = []
         for folder in folders {
-            let files = ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).filter { $0.hasSuffix(".json") }.sorted().prefix(500)
-            for name in files {
-                let file = folder.appendingPathComponent(name)
+            for file in Self.files(in: folder).prefix(500) {
                 do throws(FormatError) {
                     let scenario = try ScenarioLoader.load(file)
                     if scenario.hasGoals || scenario.isDraft { listed.append((file, scenario, nil)) }

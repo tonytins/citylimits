@@ -1118,6 +1118,38 @@
       },
       "additionalProperties": false
     },
+    "strokeTypes": {
+      "description": "The zone types a challenge's strokes still to come lay; written only when some do.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "strokes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "description": "The stroke's place in the challenge's actions, from 0.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "id": {
+                "description": "The zone type's id, as the definitions name it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "zoneTypes": {
       "description": "The zone types the city's zones are, beyond their core zones; written only when it has some.",
       "type": [

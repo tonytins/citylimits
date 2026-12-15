@@ -26,7 +26,7 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 
 - Port what the game does, not how the C# did it. The C# threaded a scenario editor flag through the game loop and its menus; the Swift build doesn't.
 - The Swift build should play like the C# one, but it doesn't have to match it tick for tick. Where a match comes cheap, as with the random numbers, keep it.
-- It reads and writes the formats 0.5 introduced: city saves 2.0, scenarios 3.0, and definitions 2.0. Older formats are left to the C# build.
+- It reads and writes city saves 2.0, as 0.5 does. Scenarios and definitions are XML, version 1; 0.5's JSON ones (scenarios 3.0, definitions 2.x) are still read, until the network update, but not written. Older formats are left to the C# build.
 - Linux is the only platform for now. raylib-swift hasn't been built on Windows yet.
 
 ## Build and test
@@ -89,7 +89,7 @@ Play, the scenario editor, and later network play are separate sessions over the
 - **Ticks are fixed size.** Game speed changes how many ticks run per frame, not how long a tick is.
 - **The map is the state.** A tile's kind, zone, and development live in the map, and the renderer reads them from there. Don't keep a second list of buildings beside it.
 - **New state goes in the save.** A field that lasts from one tick to the next is saved and restored, as a new feature in the save, with a line in `docs/saving.md`. The format's version only moves for a change older readers can't safely read.
-- **Keep data in plain text.** Definitions, scenarios, and tuning live in JSON where a mod can change them, not hard-coded.
+- **Keep data in plain text.** Definitions, scenarios, and tuning live in XML where a mod can change them, not hard-coded. A change to what those files hold changes the XSD schemas in `docs/schemas/` too.
 
 ## Golden Rules
 

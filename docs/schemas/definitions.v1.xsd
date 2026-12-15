@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What a CityLimits definitions file holds: a mod's, the base game's in common/, or the
+     <definitions> inside a scenario. It's stricter than the game, which ignores what it doesn't
+     know, so an editor can catch a misspelling. docs/modding/tuning.md explains every value. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="definitions">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="definitionEntries">
+          <xs:attribute name="version" type="xs:positiveInteger" use="required" fixed="1"/>
+          <xs:attribute name="requires" type="names"/>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="definitionEntries">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="zone" type="zone"/>
+      <xs:element name="zoneType" type="zoneType"/>
+      <xs:element name="plant" type="plant"/>
+      <xs:element name="service" type="service"/>
+      <xs:element name="facility" type="facility"/>
+      <xs:element name="infrastructure" type="infrastructure"/>
+      <xs:element name="ordinance" type="ordinance"/>
+      <xs:element name="economy" type="economy"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <!-- Values -->
+  <xs:simpleType name="names"><xs:list itemType="xs:NMTOKEN"/></xs:simpleType>
+  <xs:simpleType name="words">
+    <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="80"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="id">
+    <xs:restriction base="xs:string"><xs:pattern value="[a-z0-9]+(-[a-z0-9]+)*"/><xs:maxLength value="64"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="money">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="1000000"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="people">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="100000"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="reach">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="8"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="coreZone">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="residential"/><xs:enumeration value="commercial"/><xs:enumeration value="industrial"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="populations">
+    <xs:restriction>
+      <xs:simpleType><xs:list itemType="people"/></xs:simpleType>
+      <xs:minLength value="4"/><xs:maxLength value="5"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="trips">
+    <xs:restriction>
+      <xs:simpleType><xs:list itemType="coreZone"/></xs:simpleType>
+      <xs:minLength value="1"/><xs:maxLength value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Zones -->
+  <xs:attributeGroup name="zoneNumbers">
+    <xs:attribute name="price" type="money"/>
+    <xs:attribute name="populations" type="populations"/>
+    <xs:attribute name="houses" type="reach"/>
+    <xs:attribute name="trips" type="trips"/>
+  </xs:attributeGroup>
+  <xs:complexType name="zone">
+    <xs:attribute name="id" type="coreZone" use="required"/>
+    <xs:attribute name="name" type="words"/>
+    <xs:attributeGroup ref="zoneNumbers"/>
+  </xs:complexType>
+  <xs:complexType name="zoneType">
+    <xs:sequence>
+      <xs:element name="art" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="drawings" type="xs:string"/>
+          <xs:attribute name="icon" type="xs:string"/>
+          <xs:attribute name="selectedIcon" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" type="id" use="required"/>
+    <xs:attribute name="on" type="coreZone" use="required"/>
+    <xs:attribute name="name" type="words" use="required"/>
+    <xs:attributeGroup ref="zoneNumbers"/>
+  </xs:complexType>
+
+  <!-- Buildings -->
+  <xs:complexType name="plant">
+    <xs:attribute name="id" use="required">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="coal"/><xs:enumeration value="nuclear"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="name" type="words"/>
+    <xs:attribute name="price" type="money"/>
+    <xs:attribute name="capacity">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="1000000"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="service">
+    <xs:attribute name="id" use="required">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="fire"/><xs:enumeration value="police"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="name" type="words"/>
+    <xs:attribute name="price" type="money"/>
+    <xs:attribute name="upkeep" type="money"/>
+    <xs:attribute name="strength">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="reach" type="reach"/>
+  </xs:complexType>
+  <xs:complexType name="facility">
+    <xs:sequence>
+      <xs:element name="influences" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="influence" minOccurs="0" maxOccurs="3">
+              <xs:complexType>
+                <xs:attribute name="effect" use="required">
+                  <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                      <xs:enumeration value="landValue"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
+                    </xs:restriction>
+                  </xs:simpleType>
+                </xs:attribute>
+                <xs:attribute name="strength" use="required">
+                  <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-255"/><xs:maxInclusive value="255"/></xs:restriction></xs:simpleType>
+                </xs:attribute>
+                <xs:attribute name="reach" type="reach" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="stadium"/><xs:enumeration value="seaport"/><xs:enumeration value="airport"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="name" type="words"/>
+    <xs:attribute name="price" type="money"/>
+    <xs:attribute name="demandCap" type="people"/>
+    <xs:attribute name="pollution">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="255"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <!-- Roads, rail, lines, parks, and the bulldozer -->
+  <xs:complexType name="infrastructure">
+    <xs:attribute name="id" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="road"/><xs:enumeration value="bridge"/><xs:enumeration value="rail"/><xs:enumeration value="tunnel"/>
+          <xs:enumeration value="powerLine"/><xs:enumeration value="underwaterPowerLine"/><xs:enumeration value="park"/>
+          <xs:enumeration value="bulldozer"/><xs:enumeration value="clearing"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="price" type="money"/>
+    <xs:attribute name="carriesPower" type="xs:boolean"/>
+  </xs:complexType>
+
+  <!-- Ordinances and money -->
+  <xs:complexType name="ordinance">
+    <xs:sequence>
+      <xs:element name="effects" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="effect" minOccurs="0" maxOccurs="8">
+              <xs:complexType>
+                <xs:attribute name="on" use="required">
+                  <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                      <xs:enumeration value="residentialDemand"/><xs:enumeration value="commercialDemand"/><xs:enumeration value="industrialDemand"/>
+                      <xs:enumeration value="crime"/><xs:enumeration value="industrialPollution"/><xs:enumeration value="fires"/>
+                      <xs:enumeration value="powerCapacity"/><xs:enumeration value="traffic"/>
+                    </xs:restriction>
+                  </xs:simpleType>
+                </xs:attribute>
+                <xs:attribute name="amount" type="xs:integer" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="salesTax"/><xs:enumeration value="incomeTax"/><xs:enumeration value="legalizedGambling"/>
+          <xs:enumeration value="parkingFines"/><xs:enumeration value="neighbourhoodWatch"/><xs:enumeration value="smokeDetectors"/>
+          <xs:enumeration value="pollutionControls"/><xs:enumeration value="energyConservation"/><xs:enumeration value="tourismPromotion"/>
+          <xs:enumeration value="industrialPromotion"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="name" type="words"/>
+    <xs:attribute name="money">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-1000"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="economy">
+    <xs:attribute name="startingFunds" type="money"/>
+    <xs:attribute name="taxRate">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="20"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+</xs:schema>

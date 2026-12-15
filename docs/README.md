@@ -5,13 +5,14 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 ## Playing and modding
 
 - [Modding CityLimits](./modding/README.md): what a mod is, where it goes, and how to write your first. Start here if you want to change how the game plays without touching its code.
-- [Tuning mods](./modding/tuning.md): every number and name a mod can change, with the limits on each.
+- [Tuning mods](./modding/tuning.md): every number and name a mod can change, with the limits on each, and how to add a zone type.
+- [Zone type templates](./modding/templates/zone-types/README.md): images to draw a zone type's buildings on.
 - [Scenarios](./scenarios.md): challenges to play, the editor built into the game, and the scenario file itself, which agents also run from the command line to check how the game behaves.
 
 ## How the game keeps things
 
 - [Saving](./saving.md): where cities are saved, the two save formats (`.ctyf`, flat JSON, and `.ctyx`, binary), autosave, saving held off during a disaster, importing Micropolis' cities, and how a city saved by a newer version opens in an older one.
-- [Schemas](./schemas/): a JSON schema for every version of every file format, for editors such as VS Code to check a file as it is written.
+- [Schemas](./schemas/): a schema for every version of every file format, XSD for scenarios and mods and JSON Schema for the rest, for editors such as VS Code to check a file as it is written.
 
 ## Where it's going
 

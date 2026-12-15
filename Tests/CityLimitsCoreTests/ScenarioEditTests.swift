@@ -10,7 +10,7 @@ struct ScenarioEditTests {
         return folder
     }
 
-    @Test(arguments: try FileManager.default.contentsOfDirectory(atPath: ScenarioTests.builtIn.path).filter { $0.hasSuffix(".json") }.sorted())
+    @Test(arguments: try FileManager.default.contentsOfDirectory(atPath: ScenarioTests.builtIn.path).filter { $0.hasSuffix(".xml") }.sorted())
     func everyBuiltInScenarioWritesBackAsItReads(name: String) throws {
         let file = ScenarioTests.builtIn.appendingPathComponent(name)
         let scenario = try ScenarioLoader.load(file)
@@ -35,7 +35,7 @@ struct ScenarioEditTests {
 
         try edit.save(city)
         #expect(!edit.hasChanges(city))
-        #expect(edit.file.lastPathComponent == "River Run.json")
+        #expect(edit.file.lastPathComponent == "River Run.xml")
         #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("River Run.ctyf").path))
 
         // It opens again from its own file, starting from the city saved beside it.
@@ -89,7 +89,7 @@ struct ScenarioEditTests {
     }
 
     @Test func movingTheStartMovesTheStrokesTheEditorDoesntShow() throws {
-        let edit = ScenarioEdit(scenario: DemoTown.scenario, file: URL(fileURLWithPath: "/demo-town.json"), saveFolder: URL(fileURLWithPath: "/"))
+        let edit = ScenarioEdit(scenario: DemoTown.scenario, file: URL(fileURLWithPath: "/demo-town.xml"), saveFolder: URL(fileURLWithPath: "/"))
         let city = try edit.openCity()
         var details = ScenarioDetails(of: edit.scenario)
         details.startYear = 1910

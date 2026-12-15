@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scenario version="1" name="Rail" seed="2000" ends="1900-01"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/scenario.v1.xsd">
+  <description>
+    Rail crosses a straight road and a power line, serves a zone along its edge, and tunnels
+    under a lake from one bank; water with no rail beside it can't be tunnelled.
+  </description>
+  <actions>
+    <stroke at="1900-01" tool="Road" expect="Built"><from x="30" y="57"/><to x="30" y="63"/></stroke>
+    <stroke at="1900-01" tool="PowerLine" expect="Built"><from x="40" y="57"/><to x="40" y="63"/></stroke>
+    <stroke at="1900-01" tool="Rail" expect="Built"><from x="28" y="60"/><to x="45" y="60"/></stroke>
+    <stroke at="1900-01" tool="ZoneResidential" expect="Built"><from x="34" y="58"/></stroke>
+    <stroke at="1900-01" tool="Rail" expect="Built"><from x="55" y="51"/><to x="70" y="51"/></stroke>
+    <stroke at="1900-01" tool="Rail" expect="Refused:CannotBuildHere"><from x="62" y="48"/></stroke>
+  </actions>
+  <checks>
+    <tile at="1900-01" kind="Grass" use="RailAcrossRoad"><where x="30" y="60"/></tile>
+    <tile at="1900-01" kind="Grass" use="RailAcrossPowerLine"><where x="40" y="60"/></tile>
+    <tile at="1900-01" kind="Grass" use="Rail"><where x="33" y="60"/></tile>
+    <tile at="1900-01" kind="Water" use="Rail"><where x="62" y="51"/></tile>
+    <tile at="1900-01" kind="Water" use="None"><where x="62" y="48"/></tile>
+    <tile at="1900-01" served="true"><where x="34" y="58"/></tile>
+    <count at="1900-01" of="Rail" equals="34"/>
+    <count at="1900-01" of="Road" equals="7"/>
+    <count at="1900-01" of="PowerLine" equals="7"/>
+    <funds at="1900-01" equals="18131"/>
+  </checks>
+</scenario>

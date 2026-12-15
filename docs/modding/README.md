@@ -6,9 +6,14 @@ You can change how CityLimits plays without touching its code. A mod is a small 
 
 CityLimits keeps its rules as data: what a zone costs, how many people a building holds, how many tiles a power plant can power, how far a fire station reaches, what a road costs, how much money a new city starts with, what the city's ordinances cost and do, and so on. The base game's numbers come from Micropolis, the open-source version of the original SimCity. A mod changes some of those numbers, or the names the game shows.
 
-Today every mod is a **tuning mod**: it adjusts things the game already has, such as cheaper zones, stronger power plants, cheaper roads, or a police station called a sheriff's office. It can't add new kinds of buildings or change how the city works. [Tuning mods](./tuning.md) lists everything you can change and the limits on each value.
+A mod can do two things:
 
-Mods are plain JSON, so they're safe to share: a mod can't run code, and a broken mod can't crash the game.
+- **Tune what's there**, such as cheaper zones, stronger power plants, cheaper roads, or a police station called a sheriff's office.
+- **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a palette button, and, if you like, buildings you drew.
+
+It can't add other kinds of buildings or change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
+
+Mods are plain XML text, so they're safe to share: a mod can't run code, and a broken mod can't crash the game.
 
 ## Installing a mod
 
@@ -18,13 +23,13 @@ Mods are plain JSON, so they're safe to share: a mod can't run code, and a broke
    - **Windows:** `Documents\CityLimits\Mods`
    - **A portable copy** (one that keeps a `settings.json` beside the `CityLimits` program): the `Mods` folder beside the program
 
-2. Put the mod's folder inside `Mods`. Each mod is one folder, named for the mod, with its `mod.json` at the top and its other files anywhere within it:
+2. Put the mod's folder inside `Mods`. Each mod is one folder, named for the mod, with its `mod.xml` at the top and its other files anywhere within it:
 
    ```text
    Mods/
      cheap-commerce/
-       mod.json
-       zones.json
+       mod.xml
+       zones.xml
    ```
 
 3. Start the game. It reads every mod in `Mods` when it starts, and says on screen if any were skipped.
@@ -35,58 +40,65 @@ To remove a mod, delete its folder.
 
 ## Writing your first mod
 
-This mod makes commercial zones cost $40 and calls them markets.
+This mod makes commercial zones cost $40, calls them markets, and adds a zone of hotels.
 
-1. In `Mods`, make a folder called `cheap-commerce`. 2. In it, make a file called `mod.json` that says who the mod is:
+1. In `Mods`, make a folder called `cheap-commerce`.
+2. In it, make a file called `mod.xml` that says who the mod is:
 
-   ```json
-   {
-     "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/mod.v2.2.schema.json",
-     "format": "2.2",
-     "id": "cheap-commerce",
-     "name": "Cheap commerce",
-     "version": "1.0",
-     "description": "Commercial zones cost $40 and are called markets."
-   }
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <mod version="1" id="cheap-commerce" name="Cheap commerce"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/mod.v1.xsd">
+     <description>Commercial zones cost $40 and are called markets, and there are hotels.</description>
+   </mod>
    ```
 
-3. Beside it, make `zones.json` with the change:
+3. Beside it, make a file with the changes. Any name ending in `.xml` will do, such as `zones.xml`:
 
-   ```json
-   {
-     "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/zones.v2.2.schema.json",
-     "format": "2.2",
-     "zones": [
-       { "id": "commercial", "name": "Market", "price": 40 }
-     ]
-   }
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <definitions version="1"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+     <!-- A note to yourself goes in a comment, like this one. -->
+     <zone id="commercial" name="Market" price="40"/>
+     <zoneType id="hotel" on="commercial" name="Hotels" price="150"/>
+   </definitions>
    ```
 
-4. Start the game. The palette shows commercial zones at $40, and the tile readout calls them markets.
+4. Start the game. The palette shows commercial zones at $40 and a button for hotels below the zones, and the tile readout calls commercial zones markets.
 
 A mod only lists what it changes. Everything it leaves out keeps the base game's value, so a small mod stays small.
 
-## `mod.json`
+The two `xsi` lines are optional. They tell an editor such as VS Code where the file's schema is, so it can check your file and suggest what can go in it. The game ignores them.
+
+## `mod.xml`
 
 Every mod needs one. It names the mod; the changes go in the other files.
 
-| Field | Required | Meaning |
+| In `<mod>` | Required | Meaning |
 |---|---|---|
-| `$schema` | no | Where the file's description is, so an editor such as VS Code can check your file and suggest what can go in it. The game ignores it |
-| `format` | yes | The version of the mod format, `"2.2"`. Mods written with `"2.0"` or `"2.1"`, and for CityLimits 0.4 with `"1.0"` or `1`, still work |
+| `version` | yes | The version of the file format, `1`. It isn't your mod's version |
 | `id` | yes | The mod's id: lowercase letters, digits, and single hyphens, such as `cheap-commerce`. The mod's folder must have the same name |
 | `name` | yes | The mod's name, 1 to 80 characters |
-| `version` | no | Your own version number for the mod, up to 32 characters |
-| `description` | no | What the mod does, up to 500 characters |
+| `requires` | no | Extensions to the format the mod can't do without, separated by spaces. There are none yet, so a mod that names one is skipped, with a message |
+| `<description>` | no | What the mod does, up to 500 characters |
+
+### Mods written in JSON
+
+Mods made for earlier versions, with a `mod.json` and files such as `zones.json`, still work, and will until online play arrives. They can't add zone types, and a field they misspell is still refused. A folder with a `mod.xml` is read as XML alone, so a mod can keep its JSON files beside it for CityLimits 0.5.
 
 ## How mods are applied
 
 - **In order of id.** Mods apply one after another, sorted by id, each on top of the last. When two mods change the same value, the one whose id comes later wins.
-- **Checked first.** Every file is checked before the game uses it. A misspelt or unknown field is refused, rather than quietly doing nothing, and every number must be within its limits. Files over 1 MiB are refused, and at most 64 mods are read.
-- **Whole or not at all.** A mod with any problem is skipped entirely, never half-applied, and the game carries on with the rest. The game shows which mod was skipped when it starts, and the log says why and in which file, as in `zones.json: zones[0].price: needs a number from 0 to 1000000, not -5.`
-- **Found in folders.** A mod's spec files may sit in folders of their own within it, up to 8 deep, and are read in the order of their paths; at most 64 are read from one mod.
-- **A city keeps its mods.** A city runs on the mods it started with. The same mods, the same map seed, and the same building give the same city.
-- **Scenarios don't use mods.** A scenario always runs on the base game, so it gives the same result on every machine, whatever is in `Mods`. See [Scenarios](../scenarios.md).
+- **Checked first.** Every file is checked before the game uses it, and every number must be within its limits. Files over 1 MiB are refused, and at most 64 mods are read.
+- **Unknown parts are ignored.** An element or attribute the game doesn't know, because it's misspelt or meant for a later version, is left out and named in the log; the rest of the mod still works. If a change does nothing, look there first, or check the file in an editor, whose schema catches misspellings as you type.
+- **Whole or not at all.** A mod with any problem is skipped entirely, never half-applied, and the game carries on with the rest. The game shows which mod was skipped when it starts, and the log says why and in which file, as in `zones.xml: line 4, <zone> price: needs a number from 0 to 1000000, not -5.`
+- **Zone types replace each other whole.** When two mods add a zone type with the same id, the later mod's takes the earlier one's place, with nothing of the earlier one left in it. Pick an id of your own, such as `seaside-hotel`, if you don't mean to.
+- **Found in folders.** A mod's spec files are every `.xml` file in it but `mod.xml`, whatever their names. They may sit in folders of their own within it, up to 8 deep, and are read in the order of their paths; at most 64 are read from one mod. Files whose names start with a dot are left alone.
+- **A city keeps its mods.** A city runs on the mods it started with. The same mods, the same map seed, and the same building give the same city. Open one without a mod whose zone type it uses, and those zones play as the core zone they're based on until the mod is back.
+- **Scenarios don't use mods.** A scenario always runs on the base game, so it gives the same result on every machine, whatever is in `Mods`. A scenario can hold definitions of its own, zone types included. See [Scenarios](../scenarios.md#its-own-definitions).
 
 ## The base game's files
 
@@ -96,7 +108,7 @@ The base game keeps its own numbers in spec files too, in a folder called `commo
 - **Windows:** `%APPDATA%\CityLimits\common`
 - **A portable copy:** the `common` folder beside the program
 
-They are the same files a mod uses, with every value written out, so they show exactly what the game plays with. You can change them too: the game reads them when it starts, before any mod. But the game writes them again each time a new version or build of it starts, so a change you make there lasts only until you update. To keep a change, make it a mod.
+They are the same files a mod uses, with every value written out and one file for each kind of thing, so they show exactly what the game plays with. You can change them too: the game reads them when it starts, before any mod. But the game writes them again each time a new version or build of it starts, so a change you make there lasts only until you update. To keep a change, make it a mod. The JSON files earlier versions kept there are removed when the XML ones are written.
 
 If a file in `common` has a problem, the whole folder is skipped, the game plays with its own numbers, and the log says why. Deleting the folder is safe; the game writes it again the next time it starts with a new version, and plays with its own numbers until then.
 
@@ -104,20 +116,23 @@ Scenarios don't read `common` either: they always run on the game's own numbers.
 
 ## Drawing zone types
 
-Mods will be able to add zone types, such as hotels built on commercial land, each with buildings of its own. The game can draw them, but a mod can't add one yet. The [zone type templates](./templates/zone-types/README.md) show the image each one will need, with the base game's art laid out in the same grid, so you can start drawing now.
+A zone type uses its core zone's buildings until you give it its own. The [zone type templates](./templates/zone-types/README.md) show the image each one needs, with the base game's art laid out in the same grid, and [Tuning mods](./tuning.md#zone-types) says how to name it.
 
 ## For developers
 
 The definitions live in `Sources/CityLimitsCore/Definitions/`:
 
 - `Specs.swift` holds the specs a city runs on (`ZoneSpec`, `PlantSpec`, `ServiceSpec`, `FacilitySpec`, `InfrastructureSpec`, `EconomySpec`, `OrdinanceSpec`), and `CityDefinitions.swift` gathers them. `CityDefinitions.base` is the base game's, in code, so they can't go missing; a city keeps the definitions it was made with (`CitySimulation.definitions`).
-- `SpecFiles.swift` reads and checks every spec file (`SpecFile`, format 2.2 in `SpecFormat`), reporting the first problem with where it is. `CityDefinitions.applying(_:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes the base game's own.
-- `SpecFolders` finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`).
+- `SpecFiles.swift` reads and checks every spec file (`SpecFile`), reporting the first problem with where it is. `CityDefinitions.applying(_:folder:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes the base game's own.
+- The same rules read both formats, XML and the JSON before it, through `FieldSource` (`Sources/CityLimitsCore/Formats/`): `XMLFields` in `XML.swift` and `JSONFields` each give them a file's values by name. `XMLFields` also keeps what wasn't read, for the log. JSON gets no new fields; a new one is XML's alone.
+- `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`).
 - The game reads the folders `GameFolders` works out (`Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `definitions(build:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
 
 To make something moddable:
 
-1. Put the value in a spec instead of a constant. 2. Give it a field in the spec file it belongs to, its base value in `CityDefinitions.base`, and a line in `specFiles()`, so `common/` shows it.
-3. Check the field where `SpecFile` reads it, with a range and a message that says where the problem is.
-4. Let the mod's patch change it, so a mod sets only what it lists. 5. Add tests: that a mod can change it, and that a bad value is refused with the right message.
+1. Put the value in a spec instead of a constant.
+2. Give it an attribute on the element it belongs to, its base value in `CityDefinitions.base`, and a line in `specFiles()`, so `common/` shows it; add it to `docs/schemas/definitions.v1.xsd` too.
+3. Check it where `SpecFiles.swift` reads it, with a range and a message that says where the problem is.
+4. Let the mod's patch change it, so a mod sets only what it lists.
+5. Add tests: that a mod can change it, and that a bad value is refused with the right message.
 6. Document it in [Tuning mods](./tuning.md), in words a player can follow.

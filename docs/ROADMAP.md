@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-04 · **Last updated:** 2026-12-04 · **Change:** minor (Kobe, phase 3: a zone type's own drawings and icon) · **Stage:** beta
+> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Kobe, phase 4: definitions and scenarios in XML) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -75,19 +75,18 @@ Next, in order:
 | Kyoto: The scenario editor | 100% | 0 | The interface library it shares with play, the stadium, the seaport, and the airport the alpha missed, with the demand they hold back, the shared city view, editing a scenario in the game, tested by playing, its details, and saving it, with a New City window |
 | Senri (0.5, long-term): Formats, specs, neighbours, and packaging | 90% | 2–6 | Every format is at its next major and can be written for 0.4, the base game is data in `common/`, with more of it as specs, power runs along roads, facilities influence the land around them, every window has a unified title bar, the city has ordinances and neighbours to deal with, and the game is packaged for Linux, Windows, and macOS; what else turns up before online play is left |
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
-| Kobe (0.6.2xx): Zone types and XML | 67% | 9–15 | Underway: zone types are data over the core zones, recorded on the map, saved, laid from the palette, and drawn with their own art; still to come, zone types over residential, commercial, and industrial as data, the palette built from them, their drawings, and definitions and test scripts in XML |
-| Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.clc` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 0.5 formats' readers removed |
+| Kobe (0.6.2xx): Zone types and XML | 83% | 3–5 | Underway: zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are; still to come, a tourist test mod and the docs |
+| Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.clc` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 2.0 city save's reader removed |
 | Yokohama (0.6): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
-| | **Total** | **≈ 40–70, Yokohama unestimated** | |
+| | **Total** | **≈ 26–48, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
 
 | Rank | Work | Milestone | Estimate (h) |
 |---|---|---|---|
-| 1 | Phase 4: definitions and test scripts in XML, with XSD schemas | Kobe | 6–10 |
-| 2 | Phase 5: a tourist test mod and the docs | Kobe | 3–5 |
-| 3 | Hakone, phases 1 to 5: the city and scenario formats at version 1 | Hakone | 21–37 |
-| 4 | Senri, N6: oversights, `--headless` only reading `common/` (the C# build, on `legacy/csharp`) | Senri | 2–6 |
+| 1 | Phase 5: a tourist test mod and the docs | Kobe | 3–5 |
+| 2 | Hakone, phases 1 to 5: the city and scenario formats at version 1 | Hakone | 21–37 |
+| 3 | Senri, N6: oversights, `--headless` only reading `common/` (the C# build, on `legacy/csharp`) | Senri | 2–6 |
 
 Every row of the alpha gate passes, and CityLimits is an alpha since 0.3.100, and a beta since 0.4.100.
 
@@ -274,13 +273,21 @@ Settled with Tony Bark on 2026-12-04, before phase 3:
 - **A type may name a palette icon** and its highlighted version, and keeps the letter badge without one.
 - **Phase 3 before phase 4.** Phase 3 loads the art, named from code; phase 4's XML names it from a mod.
 
+Settled with Tony Bark on 2026-12-15, before phase 4:
+
+- **A scenario may hold `<definitions>`** of its own, zone types included, on top of the base game's.
+- **A later mod's zone type replaces an earlier one's** with the same id, whole.
+- **A mod is a `mod.xml`**, which says who it is, and definitions in any `.xml` files beside it. It has no version of its own for now.
+- **The JSON formats are still read until the network update**: definitions 2.x and scenarios 3.0, but nothing new is added to them, and nothing writes them.
+- **A point is separate `x` and `y` attributes**, and a tile check names its tile with `<where>`.
+
 Phases:
 
 - [x] Phase 0: scaffolding: the command line on swift-argument-parser, keeping its exit codes 0, 1, 2, and 3; logging through swift-log; and debug switches through swift-configuration; `GitVersion.txt` at 0.6.200. The command line is its own target, `CityLimitsCommands`, which the tests import; `--headless` and `--ticks` are the root command's, given before or after `scenario`; an option given twice is still refused. The core logs through swift-log's API, the game sends the log to stderr, and `CITYLIMITS_LOG_LEVEL` sets its level, a level it can't take said rather than ignored. 120 tests; the headless year and every built-in scenario run as before, and the game opens and starts a city.
 - [x] Phase 1: zone types as data over the three core zones, each tile recording its type and the city its list of ids, with the fallback for a missing type. `CityDefinitions.addZoneType` adds one on a core zone, refusing one whose levels or land-value classes differ from its core zone's until it can have drawings of its own; a zone's centre holds its type, and growth, the census, trips, and the tile readout read the type's numbers through `zone(of:on:)`. The city save's `zoneTypes` feature (`ZTYP`) keeps them, and a type the definitions don't have plays as its core zone, keeps its id, and is named on the ticker. 129 tests, nine of them for zone types; the headless year, the C# parity checks, and every built-in scenario run as before.
 - [x] Phase 2: the palette built from the zone definitions, a tool for each zone type. A stroke can name a zone type, laid at the type's price on the core zone it's based on; one the definitions don't have there, or one more than the map can name, is refused with its own reason, and a typed zone, like any zone, is bulldozed before it becomes another. The palette adds a row of zone types after the zones, residential's first, each by name. 133 tests; in the game, with a hotel and a suburb type added for the check, the row showed both, a hotel zone was laid at its price, and the readout named it beside a commercial zone; without them the palette is as before.
 - [x] Phase 3: drawings: a zone type's core zone's art, or its own. A zone type can name an image in the grid of `docs/modding/templates/zone-types` (`ZoneArtLayout`), and a palette icon with its highlighted version. When a city opens, each type's image is checked for size and packed into a sheet of its own, drawn by tile numbers from `ZoneTypeArt.firstIndex` on; a missing or wrong image is named on the ticker and the type drawn as its core zone. A stroke's preview shows the type's empty zone. 137 tests, among them one that holds the templates to the size the game checks. In the game, with a recoloured hotel image and a suburb image of the wrong size added for the check: each hotel level and class drew as its commercial counterpart recoloured, the hotel's icon replaced its badge, the preview showed its empty zone, and the suburb's size was named on the ticker, its zones drawn as residential; without zone types the map draws as before.
-- [ ] Phase 4: definitions and test scripts in XML, with XSD schemas, starting again at version 1.
+- [x] Phase 4: definitions and test scripts in XML, with XSD schemas, starting again at version 1. One set of rules reads both formats (`FieldSource`), so XML and JSON can't disagree. What the XML reader doesn't know is ignored and named in the log, `requires` refuses what can't be, and a `DOCTYPE` is refused. Mods add zone types with their art, scenarios hold definitions and lay zone types, and the editor, `common/`, and every built-in scenario are XML. A challenge's strokes still to come keep their zone types in a small `strokeTypes` feature of the 2.0 save. 150 tests, among them six built-in scenarios' JSON originals read beside their XML; the headless year and every built-in scenario run as before. In the game, a mod's hotel showed its own icon and drawings and was laid at its price, a missing image and a mod needing an unknown extension were named on the ticker, and the editor opened a built-in challenge and saved it as XML.
 - [ ] Phase 5: a test mod with a tourist zone of hotels based on commercial, which Hakone's second map layer reuses, and the docs.
 
 ### Hakone: City and scenario formats
@@ -307,7 +314,7 @@ Settled with Tony Bark on 2026-11-19:
 - **Test scripts and mod definitions stay text**, in XML from Kobe: the seed-and-strokes runs agents and the tests use, and the files mods change. Both start again at version 1, with optional parts that have defaults and a `requires` attribute for an extension an older reader must not skip.
 - **A JSON mirror** of `.clc` and `.scn` is for debugging only: the body's fields and an object per box, with an unknown box kept as base64.
 - **`settings.json` stays as it is**, shared with the C# build, and may move to TOML later.
-- **The 0.5 formats** (city saves 2.0, scenarios 3.0, definitions 2.x) are no longer read. The built-in challenges and the tests' fixtures are converted once.
+- **The 0.5 formats**: city saves 2.0 are no longer read. JSON scenarios 3.0 and definitions 2.x are read until the network update, as Tony Bark chose on 2026-12-15. The built-in challenges and the tests' fixtures are converted once.
 - **Packages**, approved by Tony Bark: swift-argument-parser for the command line, swift-log, and swift-configuration for debug switches, brought in by Kobe's phase 0.
 
 Settled with Tony Bark on 2026-11-19, after the plan:
@@ -321,7 +328,7 @@ Phases:
 - [ ] Phase 1: the map as Micropolis tile numbers, written and read back with nothing lost, proved by a round-trip test over built cities; `GitVersion.txt` at 0.6.300.
 - [ ] Phase 2: the container: the signature, boxes and the critical flag, unknown boxes kept byte for byte, the checksum, and the JSON mirror.
 - [ ] Phase 3: `.clc` version 1, with `resume`, Export for Micropolis, and plain `.cty` opening as a city; Load Game and saving use it.
-- [ ] Phase 4: `.scn` version 1, the editor saving it and the built-in challenges converted; the 0.5 formats' readers, the features list, and the minor versions removed.
+- [ ] Phase 4: `.scn` version 1, the editor saving it and the built-in challenges converted; the 2.0 city save's reader, the features list, and the minor versions removed.
 - [ ] Phase 5: `saving.md`, `scenarios.md`, a written spec of `.clc` and `.scn`, and their schemas.
 
 ### Yokohama: Online play
@@ -357,6 +364,7 @@ Yokohama waits on Senri, and on Tony Bark settling its design from the 2KNet man
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-15 | minor | Kobe, phase 4: definitions and scenarios in XML, version 1, with XSD schemas; mods add zone types, and a scenario can hold definitions of its own. Tony Bark settled the format, and that the JSON ones are read until the network update, which Hakone's plan now says. Kobe is 83% done. |
 | 2026-12-15 | minor | City files are renamed, as Tony Bark chose: `.ctyx` for the binary format, `.cl` before, and `.ctyf` for the flat one, `.fcl` before. The formats inside are unchanged, the game writes only the new names, and the old ones still open. |
 | 2026-12-04 | minor | Kobe, phase 3: a zone type's own drawings, from one image in the template's grid packed into a sheet when the city opens, and its own palette icon; a missing or wrong image is named and drawn as the core zone. Kobe is 67% done. |
 | 2026-12-04 | minor | Kobe's phase 3 settled with Tony Bark: one image a zone type in a fixed grid, levels and classes kept to the core zone's, the base game's houses, an optional icon, and phase 3 before phase 4. Art templates for each core zone added to the modding docs. |

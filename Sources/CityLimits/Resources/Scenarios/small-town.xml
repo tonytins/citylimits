@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scenario version="1" name="Small town" seed="2000" ends="1910-01"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/scenario.v1.xsd">
+  <description>
+    Twelve zones along two roads, powered by a coal plant up a line to the north, grow for ten
+    years: houses first, then buildings where the houses cluster, with commerce and industry
+    alongside. The industry's pollution holds back the homes across the road from it and the
+    shops beside it.
+  </description>
+  <actions>
+    <stroke at="1900-01" tool="Road" expect="Built"><from x="33" y="47"/><to x="52" y="47"/></stroke>
+    <stroke at="1900-01" tool="CoalPowerPlant" expect="Built"><from x="31" y="36"/></stroke>
+    <stroke at="1900-01" tool="PowerLine" expect="Built"><from x="33" y="39"/><to x="33" y="48"/></stroke>
+    <stroke at="1900-01" tool="Road" expect="Built"><from x="33" y="54"/><to x="52" y="54"/></stroke>
+    <stroke at="1900-01" tool="ZoneResidential" expect="Built"><from x="35" y="49"/><to x="50" y="49"/></stroke>
+    <stroke at="1900-01" tool="ZoneResidential" expect="Built"><from x="35" y="52"/><to x="38" y="52"/></stroke>
+    <stroke at="1900-01" tool="ZoneCommercial" expect="Built"><from x="41" y="52"/><to x="44" y="52"/></stroke>
+    <stroke at="1900-01" tool="ZoneIndustrial" expect="Built"><from x="47" y="52"/><to x="50" y="52"/></stroke>
+  </actions>
+  <checks>
+    <funds at="1900-01" equals="15350"/>
+    <tile at="1900-01" use="RoadAcrossPowerLine"><where x="33" y="47"/></tile>
+    <tile at="1900-01" week="3" powered="true"><where x="50" y="52"/></tile>
+    <tile at="1901-01" use="Industrial" developmentAtLeast="1"><where x="47" y="52"/></tile>
+    <count at="1910-01" of="Developed" equals="10"/>
+    <tile at="1910-01" use="Residential" development="0"><where x="47" y="49"/></tile>
+    <tile at="1910-01" developmentAtLeast="1"><where x="41" y="52"/></tile>
+    <tile at="1910-01" development="4"><where x="47" y="52"/></tile>
+  </checks>
+</scenario>

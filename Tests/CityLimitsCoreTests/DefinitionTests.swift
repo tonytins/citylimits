@@ -129,17 +129,157 @@ struct DefinitionTests {
         }
     }
 
+    // MARK: XML
+
+    private static func xml(_ entries: String, root: String = #"version="1""#) -> SpecFile {
+        SpecFile("any-name.xml", "<definitions \(root)>\n\(entries)\n</definitions>")
+    }
+
+    @Test func xmlChangesOnlyWhatItLists() throws {
+        let changed = try CityDefinitions.base.applying([Self.xml("""
+            <!-- Comments are welcome. -->
+            <zone id="commercial" name="Market &amp; hall" price="40"/>
+            <zone id="residential" trips="industrial" populations="1 2 3 4"/>
+            <plant id="coal" capacity="900"/>
+            <service id="fire" strength="150" reach="2"/>
+            <facility id="airport" pollution="40"><influences><influence effect="crime" strength="10" reach="1"/></influences></facility>
+            <facility id="stadium"><influences/></facility>
+            <infrastructure id="road" carriesPower="false"/>
+            <ordinance id="salesTax" money="-3"><effects><effect on="crime" amount="-5"/></effects></ordinance>
+            <economy startingFunds="50000"/>
+            """)])
+        #expect(changed.zone(.commercial).name == "Market & hall" && changed.zone(.commercial).price == 40)
+        #expect(changed.zone(.residential).tripsTo == [.industrial] && changed.zone(.residential).populations == [1, 2, 3, 4])
+        #expect(changed.zone(.residential).price == 100)
+        #expect(changed.plant(.coalPowerPlant).capacity == 900)
+        #expect(changed.service(.fireStation).reach == 2)
+        #expect(changed.facility(.airport).influences == [InfluenceSpec(effect: .crime, strength: 10, reach: 1)])
+        #expect(changed.facility(.stadium).influences.isEmpty)
+        #expect(!changed.infrastructure.roadCarriesPower && changed.infrastructure.road == 10)
+        #expect(changed.ordinance("salesTax")?.effects == [.crime: -5])
+        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 7))
+    }
+
+    @Test func whatAReaderDoesntKnowIsIgnoredAndNoted() throws {
+        let ignored = IgnoredParts()
+        var root = try XMLFields.root(XMLTag.parse("""
+            <definitions version="1" xmlns:x="urn:x" x:colour="red" requires="">
+              <zone id="commercial" price="40" prise="50"><music file="a.ogg"/></zone>
+              <monorail id="loop"/>
+            </definitions>
+            """), "definitions", ignored: ignored)
+        var definitions = CityDefinitions.base
+        try definitions.apply(&root, folder: nil)
+        #expect(definitions.zone(.commercial).price == 40)
+        #expect(ignored.lines == [
+            "line 2, <zone>: 'prise' isn't something this version knows, so it's ignored.",
+            "line 2: <music> isn't something this version knows here, so it's ignored.",
+            "line 3: <monorail> isn't something this version knows here, so it's ignored.",
+        ])
+    }
+
+    @Test(arguments: [
+        (#"<zone id="commercial" price="-5"/>"#, "line 2, <zone> price: needs a number from 0 to 1000000, not -5."),
+        (#"<zone id="commercial" price="cheap"/>"#, "line 2, <zone> price: needs a whole number, not 'cheap'."),
+        (#"<zone price="5"/>"#, "line 2, <zone> id: is required."),
+        ("<zone id=\"commercial\"/>\n<zone id=\"commercial\"/>", "line 3, <zone> id: 'commercial' is defined twice."),
+        (#"<infrastructure id="road" carriesPower="yes"/>"#, "line 2, <infrastructure> carriesPower: needs true or false, not 'yes'."),
+        ("<economy taxRate=\"5\"/>\n<economy taxRate=\"6\"/>", "line 3, <economy>: is given twice."),
+        (#"<zoneType id="Grand Hotel" on="commercial" name="Hotel"/>"#, "line 2, <zoneType> id: 'Grand Hotel' needs to be lowercase letters, digits, and single hyphens."),
+        (#"<zoneType id="commercial" on="commercial" name="Hotel"/>"#, "line 2, <zoneType> id: 'commercial' is a core zone, which <zone> changes."),
+        (#"<zoneType id="hotel" on="tourism" name="Hotel"/>"#, "line 2, <zoneType> on: 'tourism' is not one of residential, commercial, industrial."),
+        (#"<zoneType id="hotel" on="commercial"/>"#, "line 2, <zoneType> name: is required."),
+        (#"<zoneType id="hotel" on="commercial" name="Hotel" houses="3"/>"#, "line 2, <zoneType> houses: only a residential zone grows single houses."),
+        (#"<zoneType id="hotel" on="commercial" name="Hotel"><art icon="a.png"/></zoneType>"#, "line 2, <art> icon: only definitions read from a file can name art."),
+    ])
+    func badXMLIsRefusedSayingWhere(entries: String, message: String) {
+        #expect(throws: FormatError("any-name.xml: \(message)")) { try CityDefinitions.base.applying([Self.xml(entries)]) }
+    }
+
+    @Test(arguments: [
+        ("<definitions version=\"1\">\n<zone id=\"commercial\">\n</definitions>", "the file is not valid XML at line 3"),
+        ("", "the file is not valid XML at line 1"),
+        ("<!DOCTYPE definitions [<!ENTITY a \"b\">]><definitions version=\"1\"/>", "the file has a DOCTYPE, which CityLimits doesn't read: take it out."),
+        ("<?xml version=\"1.0\" encoding=\"UTF-16\"?><definitions version=\"1\"/>", "the file needs to be UTF-8, and say so or leave its encoding out."),
+        ("<mod version=\"1\"/>", "needs to be a <definitions> file, not a <mod> one."),
+        ("<definitions/>", "line 1, <definitions> version: is required."),
+        ("<definitions version=\"2\"/>", "line 1, <definitions> version: this is version 2; this version of CityLimits reads 1."),
+        ("<definitions version=\"1\" requires=\"monorails\"/>", "line 1, <definitions> requires: it needs monorails, which this version of CityLimits doesn't have."),
+        (String(repeating: "<a>", count: 100), "line 1: nests more than 32 deep."),
+    ])
+    func aDocumentThatCantBeReadIsRefused(text: String, message: String) {
+        do {
+            _ = try CityDefinitions.base.applying([SpecFile("a.xml", text)])
+            Issue.record("'\(text.prefix(40))' was read")
+        } catch {
+            #expect(error.message.hasPrefix("a.xml: " + message), "\(error.message)")
+        }
+    }
+
+    @Test func xmlWritesBackWhatItReads() throws {
+        let tag = XMLTag("a", [("b", "1 < 2 & \"3\"\n4"), ("gone", nil)], children: [XMLTag("c", text: "Two lines\n\nand > one"), XMLTag("d")])
+        #expect(try XMLTag.parse(tag.document()) == tag)
+        #expect(try XMLTag.parse("<a>one\n   two\n \n three</a>").text == "one two\n\nthree")
+    }
+
+    @Test func aModInXMLAddsZoneTypesWithArtOfItsOwn() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            func write(_ path: String, _ text: String) throws {
+                let file = folder.appendingPathComponent(path)
+                try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try text.write(to: file, atomically: true, encoding: .utf8)
+            }
+            try write("tourism/mod.xml", #"<mod version="1" id="tourism" name="Tourism"><description>Hotels.</description></mod>"#)
+            try write("tourism/zones/hotels.xml", """
+                <definitions version="1">
+                  <zoneType id="hotel" on="commercial" name="Hotel" price="150">
+                    <art drawings="art/hotel.png" icon="art/icon.png"/>
+                  </zoneType>
+                  <zone id="commercial" populations="2 4 6 8 10"/>
+                </definitions>
+                """)
+            // A mod.xml is read before a mod.json, whose files are for older versions.
+            try write("tourism/mod.json", "not JSON")
+            try write("tourism/zones.json", "not JSON")
+            try write("tourism/._hidden.xml", "not XML")
+            let one = SpecFolders.loadMods(folder, onto: .base)
+            #expect(one.problems == [])
+            #expect(one.definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil)])
+            let hotel = try #require(one.definitions.zoneTypes["hotel"])
+            #expect(hotel.use == .commercial && hotel.price == 150 && hotel.populations == [2, 4, 6, 8, 10])
+            #expect(hotel.drawings?.hasSuffix("/tourism/art/hotel.png") == true && hotel.selectedIcon == nil)
+
+            // A later mod's zone type takes the place of one with its id, whole.
+            try write("winter/mod.xml", #"<mod version="1" id="winter" name="Winter"/>"#)
+            try write("winter/a.xml", #"<definitions version="1"><zoneType id="hotel" on="commercial" name="Ski lodge"/></definitions>"#)
+            let two = SpecFolders.loadMods(folder, onto: .base).definitions
+            #expect(two.zoneTypes.count == 1 && two.zoneTypes["hotel"]?.name == "Ski lodge")
+            #expect(two.zoneTypes["hotel"]?.price == 100 && two.zoneTypes["hotel"]?.drawings == nil)
+
+            for path in ["../tourism/art/hotel.png", "/etc/passwd", "art/../../x.png", ""] {
+                try write("winter/a.xml", "<definitions version=\"1\"><zoneType id=\"hotel\" on=\"commercial\" name=\"Lodge\"><art drawings=\"\(path)\"/></zoneType></definitions>")
+                let bad = SpecFolders.loadMods(folder, onto: .base)
+                #expect(bad.problems == ["The mod 'winter' was skipped: a.xml: line 1, <art> drawings: '\(path)' needs to be a file in the same folder, or in a folder within it."])
+                #expect(bad.definitions.zoneTypes["hotel"]?.name == "Hotel")
+            }
+        }
+    }
+
     @Test func theBaseFilesAreWrittenOnceABuild() throws {
         try Fixtures.withTemporaryFolder { folder in
             let common = folder.appendingPathComponent("common")
+            // A version before left JSON there, which would only repeat what the XML says.
+            try FileManager.default.createDirectory(at: common, withIntermediateDirectories: true)
+            try #"{ "format": "2.2", "zones": [] }"#.write(to: common.appendingPathComponent("zones.json"), atomically: true, encoding: .utf8)
             #expect(try SpecFolders.refreshBase(common, build: "0.6.100"))
+            #expect(!FileManager.default.fileExists(atPath: common.appendingPathComponent("zones.json").path))
             #expect(try !SpecFolders.refreshBase(common, build: "0.6.100"))
             #expect(SpecFolders.loadBase(common).definitions == .base)
-            try #"{ "format": "2.2", "zones": [ { "id": "industrial", "price": "cheap" } ] }"#
-                .write(to: common.appendingPathComponent("zones.json"), atomically: true, encoding: .utf8)
+            try #"<definitions version="1"><zone id="industrial" price="cheap"/></definitions>"#
+                .write(to: common.appendingPathComponent("zones.xml"), atomically: true, encoding: .utf8)
             let (definitions, problem) = SpecFolders.loadBase(common)
             #expect(definitions == .base)
-            #expect(problem?.hasSuffix("zones.json: zones[0].price: needs a whole number.") == true)
+            #expect(problem?.hasSuffix("zones.xml: line 1, <zone> price: needs a whole number, not 'cheap'.") == true)
         }
     }
 

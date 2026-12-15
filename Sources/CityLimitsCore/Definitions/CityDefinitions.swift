@@ -49,15 +49,21 @@ public struct CityDefinitions: Hashable, Sendable {
     }
 
     /// Adds a zone type, refusing one whose id is taken or whose numbers don't fit its core zone.
-    /// Until a zone type can have drawings of its own, it keeps its core zone's levels and
-    /// land-value classes, since those are fixed by the drawings.
+    /// It keeps its core zone's levels and land-value classes, which fix the size of its drawings.
     public mutating func addZoneType(_ type: ZoneSpec) throws(FormatError) {
+        guard zoneTypes[type.id] == nil else { throw FormatError("zone type '\(type.id)': the id is already taken.") }
+        try setZoneType(type)
+    }
+
+    /// Adds a zone type as `addZoneType` does, or puts it in place of the one with its id, as a
+    /// later mod's change wins.
+    mutating func setZoneType(_ type: ZoneSpec) throws(FormatError) {
         let id = type.id
         guard !id.isEmpty, id == id.trimmingWhitespace, id.count <= SpecFormat.maxNameLength else {
             throw FormatError("zone type '\(id)': its id needs 1 to \(SpecFormat.maxNameLength) characters, with no space at either end.")
         }
         guard let core = zones[type.use] else { throw FormatError("zone type '\(id)': \(type.use) isn't a core zone to build on.") }
-        guard !zones.values.contains(where: { $0.id == id }), zoneTypes[id] == nil else {
+        guard !zones.values.contains(where: { $0.id == id }) else {
             throw FormatError("zone type '\(id)': the id is already taken.")
         }
         guard (1...SpecFormat.maxNameLength).contains(type.name.count) else {

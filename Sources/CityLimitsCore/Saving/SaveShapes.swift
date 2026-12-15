@@ -103,6 +103,8 @@ enum SaveShapes {
         ("events", .list(.object([("step", .int64), ("disaster", .string)]))),
     ]
 
+    static let strokeTypes: [(String, Shape)] = [("strokes", .list(.object([("action", .int32), ("id", .string)])))]
+
     /// The core sections every save has, with their chunk tags, in the order both formats write them.
     static let core: [(name: String, chunk: String, shape: [(String, Shape)])] = [
         ("budget", "BUDG", budget), ("census", "CENS", census), ("demand", "DEMD", demand), ("power", "POWR", power),
@@ -118,10 +120,11 @@ enum SaveShapes {
         ("ordinances", "ordinances", "ORDN", ordinances), ("connections", "connections", "CONN", connections),
         ("radiation", "radiation", "RADN", tiles), ("vehicles", "vehicles", "VHCL", vehicles), ("menaces", "menaces", "MNCE", menaces),
         ("challenge", "challenge", "CHAL", challenge), ("zoneTypes", "zoneTypes", "ZTYP", zoneTypes),
+        ("strokeTypes", "strokeTypes", "STYP", strokeTypes),
     ]
 
     /// The features a save holds only when the city has them, rather than every time.
-    static let whenPresent: Set<String> = ["challenge", "zoneTypes"]
+    static let whenPresent: Set<String> = ["challenge", "zoneTypes", "strokeTypes"]
 }
 
 /// Writes and reads a section's fields as bytes, by its shape.

@@ -1,46 +1,49 @@
 # Tuning mods
 
-A tuning mod changes the numbers and names of things the game already has: what they cost, how much they hold, what they're called. It can't add new kinds of things or change how the city works. If you haven't made a mod before, start with [Modding CityLimits](./README.md), which covers installing a mod and writing `mod.json`.
+A mod changes the numbers and names of things the game already has, what they cost, how much they hold, what they're called, and can add [zone types](#zone-types) of its own. If you haven't made a mod before, start with [Modding CityLimits](./README.md), which covers installing a mod and writing `mod.xml`.
 
-A tuning mod can change seven kinds of things, each in a file of its own named for what it holds. These files are called spec files:
+The changes go in spec files: any `.xml` file in the mod's folder but `mod.xml`, in folders of your own if you like. A file can hold every kind of change, or you can split them up:
 
 ```text
 Mods/
   my-mod/
-    mod.json             who the mod is (required, beside the mod's folder name)
-    zones.json           residential, commercial, and industrial zones
-    power.json           coal and nuclear power plants
-    services.json        police and fire stations
-    facilities.json      stadiums, seaports, and airports
-    infrastructure.json  roads, rail, power lines, parks, and the bulldozer
-    economy.json         what a new city starts with
-    ordinances.json      the city's ordinances
+    mod.xml              who the mod is (required)
+    zones.xml
+    transport/roads.xml
+    art/hotel.png
 ```
 
-Every spec file is optional, and can sit anywhere in the mod's folder, in folders of your own, such as `my-mod/transport/infrastructure.json`. The game reads them in the order of their paths, letter by letter, so when two files in a mod change the same value, the later path wins. Other files, such as a readme, are left alone.
+Every spec file is a `<definitions>` with one element for each thing it changes, in any order:
 
-Every file starts with `"format": "2.2"` and lists only what it changes. A value you leave out keeps the base game's, which are Micropolis' unless said otherwise. Files written for CityLimits 0.4, with `"format": "1.0"` or `1`, still work, and so does `plants.json`, the name `power.json` had then. Strength, reach, and `facilities.json`, `infrastructure.json`, and `economy.json` are new in 2.0; `carriesPower` and `influences` in 2.1; and `ordinances.json` in 2.2. Older files still work.
+| Element | What it changes |
+|---|---|
+| [`<zone>`](#zones) | Residential, commercial, and industrial zones |
+| [`<zoneType>`](#zone-types) | Adds a zone type based on one of them |
+| [`<plant>`](#power-plants) | Coal and nuclear power plants |
+| [`<service>`](#services) | Police and fire stations |
+| [`<facility>`](#facilities) | Stadiums, seaports, and airports |
+| [`<infrastructure>`](#infrastructure) | Roads, rail, power lines, parks, and the bulldozer |
+| [`<ordinance>`](#ordinances) | The city's ordinances |
+| [`<economy>`](#economy) | What a new city starts with |
 
-Each file can also name its schema in a `"$schema"` line, as the examples below do. A schema describes what can go in the file, so an editor such as VS Code can check it and suggest field names as you type. The game ignores the line. The schemas are in `docs/schemas/`: `mod`, `zones`, `power`, `services`, `facilities`, `infrastructure`, `economy`, and `ordinances`.
+The file lists only what it changes. A value you leave out keeps the base game's, which are Micropolis' unless said otherwise. The game reads the files in the order of their paths, letter by letter, so when two files in a mod change the same value, the later path wins.
+
+`version="1"` is the version of the file format, and is required. The [first mod](./README.md#writing-your-first-mod) shows the two optional lines that name the schema, [`definitions.v1.xsd`](../schemas/definitions.v1.xsd), so an editor such as VS Code can check the file and suggest names as you type; the examples below leave them out. A file may also say `requires`, followed by extensions to the format it can't do without. There are none yet, so a file that names one is refused.
 
 The base game's own spec files are in the `common` folder beside the settings, where you can read every value the game plays with, in the same format. See [Modding CityLimits](./README.md#the-base-games-files).
 
-## `zones.json`
+## Zones
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/zones.v2.2.schema.json",
-  "format": "2.2",
-  "zones": [
-    { "id": "commercial", "name": "Market", "price": 40 },
-    { "id": "residential", "houses": 4 }
-  ]
-}
+```xml
+<definitions version="1">
+  <zone id="commercial" name="Market" price="40"/>
+  <zone id="residential" houses="4" populations="20 30 40 50"/>
+</definitions>
 ```
 
-Each entry names a zone by its id, `residential`, `commercial`, or `industrial`.
+Each `<zone>` names a zone by its id, `residential`, `commercial`, or `industrial`. Lists, such as `populations` and `trips`, are separated by spaces.
 
-| Field | What it changes | Limits |
+| Attribute | What it changes | Limits |
 |---|---|---|
 | `id` | Which zone to change | `residential`, `commercial`, or `industrial` |
 | `name` | The zone's name, as the tile readout shows it | 1 to 80 characters |
@@ -51,43 +54,66 @@ Each entry names a zone by its id, `residential`, `commercial`, or `industrial`.
 
 A mod can't change how many building levels a zone has, or how many styles its buildings come in (`valueClasses`), because each needs its own drawings in the tile sheet.
 
-## `power.json`
+## Zone types
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/power.v2.2.schema.json",
-  "format": "2.2",
-  "plants": [
-    { "id": "coal", "name": "Coal works", "price": 2000, "capacity": 900 }
-  ]
-}
+```xml
+<definitions version="1">
+  <zoneType id="hotel" on="commercial" name="Hotels" price="150" populations="2 4 6 8 10">
+    <art drawings="art/hotel.png" icon="art/hotel-icon.png" selectedIcon="art/hotel-icon-selected.png"/>
+  </zoneType>
+</definitions>
 ```
 
-Each entry names a plant by its id, `coal` or `nuclear`.
+A zone type is a zone of your own, based on residential, commercial, or industrial, its core zone. It gets a button on the palette, in a row below the zones. It grows, trades, and shares demand as its core zone does, with its own name and numbers.
 
-| Field | What it changes | Limits |
+| Attribute | Required | Meaning |
+|---|---|---|
+| `id` | yes | The zone type's id: lowercase letters, digits, and single hyphens. Saved cities keep it, so changing it later turns the zones in them back into their core zone |
+| `on` | yes | Its core zone: `residential`, `commercial`, or `industrial` |
+| `name` | yes | What the game calls it, 1 to 80 characters. Until it has an icon, its button shows the name's first letter |
+| `price`, `populations`, `houses`, `trips` | no | As for a [zone](#zones), with the same limits. One left out is its core zone's, as the mods and files before have left it |
+
+`<art>` is optional, and so is each image in it. Paths start from the mod's folder, and can't leave it.
+
+| Attribute | What it draws |
+|---|---|
+| `drawings` | Its buildings, as one PNG in the grid the [templates](./templates/zone-types/README.md) show. Without it, the type looks like its core zone |
+| `icon` | Its button on the palette |
+| `selectedIcon` | The button while the tool is held. It needs an `icon` to go with it |
+
+An image that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game draws the core zone's art in its place.
+
+A zone type keeps the number of levels and land-value classes its core zone has. A city can use up to 255 zone types.
+
+## Power plants
+
+```xml
+<definitions version="1">
+  <plant id="coal" name="Coal works" price="2000" capacity="900"/>
+</definitions>
+```
+
+Each `<plant>` names a plant by its id, `coal` or `nuclear`.
+
+| Attribute | What it changes | Limits |
 |---|---|---|
 | `id` | Which plant to change | `coal` or `nuclear` |
 | `name` | The plant's name, as the tile readout shows it | 1 to 80 characters |
 | `price` | What one plant costs to build. The base game's are $3,000 for coal and $5,000 for nuclear | 0 to 1 000 000 |
 | `capacity` | How many tiles of the map one plant can power: lines, zones, and other buildings each count a tile at a time, and roads none. The base game's are 700 for coal and 2 000 for nuclear. As in Micropolis, every plant on the map adds its capacity, whether it is connected or not | 1 to 1 000 000 |
 
-## `services.json`
+## Services
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/services.v2.2.schema.json",
-  "format": "2.2",
-  "services": [
-    { "id": "police", "name": "Sheriff", "price": 300, "upkeep": 40 },
-    { "id": "fire", "strength": 150, "reach": 2 }
-  ]
-}
+```xml
+<definitions version="1">
+  <service id="police" name="Sheriff" price="300" upkeep="40"/>
+  <service id="fire" strength="150" reach="2"/>
+</definitions>
 ```
 
-Each entry names a station by its id, `fire` or `police`.
+Each `<service>` names a station by its id, `fire` or `police`.
 
-| Field | What it changes | Limits |
+| Attribute | What it changes | Limits |
 |---|---|---|
 | `id` | Which station to change | `fire` or `police` |
 | `name` | The station's name, as the tile readout shows it | 1 to 80 characters |
@@ -96,36 +122,34 @@ Each entry names a station by its id, `fire` or `police`.
 | `strength` | How strongly one station covers the land around it, as a percentage of the base game's: 200 covers twice as well, and 0 not at all. The base game's is 100 | 0 to 1 000 |
 | `reach` | How far a station's cover spreads. Each step spreads it a little further over the 8 by 8 tile blocks around the station, and thinner. The base game's is 3, as in Micropolis; at 0 a station covers only its own block | 0 to 8 |
 
-## `facilities.json`
+## Facilities
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/facilities.v2.2.schema.json",
-  "format": "2.2",
-  "facilities": [
-    { "id": "stadium", "name": "Arena", "demandCap": 800 },
-    { "id": "airport", "pollution": 40, "influences": [
-      { "effect": "landValue", "strength": -40, "reach": 3 },
-      { "effect": "crime", "strength": 10, "reach": 1 }
-    ] }
-  ]
-}
+```xml
+<definitions version="1">
+  <facility id="stadium" name="Arena" demandCap="800"/>
+  <facility id="airport" pollution="40">
+    <influences>
+      <influence effect="landValue" strength="-40" reach="3"/>
+      <influence effect="crime" strength="10" reach="1"/>
+    </influences>
+  </facility>
+</definitions>
 ```
 
-A big city wants a stadium, a seaport, and an airport. Until it has one, the demand it serves stops rising: residents want a stadium, industry a seaport, and commerce an airport. Each entry names one by its id, `stadium`, `seaport`, or `airport`.
+A big city wants a stadium, a seaport, and an airport. Until it has one, the demand it serves stops rising: residents want a stadium, industry a seaport, and commerce an airport. Each `<facility>` names one by its id, `stadium`, `seaport`, or `airport`.
 
-| Field | What it changes | Limits |
+| Attribute | What it changes | Limits |
 |---|---|---|
 | `id` | Which to change | `stadium`, `seaport`, or `airport` |
 | `name` | Its name, as the tile readout shows it | 1 to 80 characters |
 | `price` | What one costs to build. The base game's are $5,000 for a stadium, $3,000 for a seaport, and $10,000 for an airport | 0 to 1 000 000 |
 | `demandCap` | How big the city grows before it wants one, counted as the city's zones are, in the same units the census uses. The base game's, Micropolis', are 500 residential for a stadium, 70 industrial for a seaport, and 100 commercial for an airport | 0 to 100 000 |
 | `pollution` | How much one pollutes the land around it. The base game's are 0 for a stadium and 100, a coal plant's, for a seaport and an airport | 0 to 255 |
-| `influences` | What a powered one does to the land around it, as a list; see below. A list replaces the base game's whole, and `[]` takes them all away | Each effect at most once |
+| `<influences>` | What a powered one does to the land around it, an `<influence>` each; see below. The list replaces the base game's whole, and an empty `<influences/>` takes them all away | Each effect at most once |
 
 An influence works as a fire or police station's cover does: its strength goes to the 8 by 8 tile block the building stands in, then spreads to the blocks around, thinner each step. One without power has none.
 
-| Field | What it changes | Limits |
+| Attribute | What it changes | Limits |
 |---|---|---|
 | `effect` | Which of the city's maps it changes: `landValue`, `crime`, or `pollution` | One of those three |
 | `strength` | How much it raises the map at the building's block, or lowers it when negative, in the map's own units: land value runs from 1 to 250, crime from 0 to 250, and pollution from 0 to 255 | -255 to 255 |
@@ -133,20 +157,16 @@ An influence works as a fire or police station's cover does: its strength goes t
 
 The base game's are CityLimits' own, not Micropolis': a stadium raises land value by 20, with reach 2; a seaport's noise lowers it by 20, with reach 2; and an airport's, by 30, with reach 3. None changes crime or pollution this way.
 
-## `infrastructure.json`
+## Infrastructure
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/infrastructure.v2.2.schema.json",
-  "format": "2.2",
-  "infrastructure": [
-    { "id": "road", "price": 15 },
-    { "id": "rail", "price": 15, "carriesPower": true }
-  ]
-}
+```xml
+<definitions version="1">
+  <infrastructure id="road" price="15"/>
+  <infrastructure id="rail" price="15" carriesPower="true"/>
+</definitions>
 ```
 
-What each tile of the city's networks costs to build, and what carries power. Each entry names one by its id, and gives its `price`, from 0 to 1 000 000, its `carriesPower`, or both.
+What each tile of the city's networks costs to build, and what carries power. Each `<infrastructure>` names one by its id, and gives its `price`, from 0 to 1 000 000, its `carriesPower`, or both.
 
 | `id` | What it prices | The base game's |
 |---|---|---|
@@ -169,29 +189,29 @@ Power reaches more than lines in CityLimits. `carriesPower` says how, for `road`
 
 Turn both off for Micropolis' rule, where only lines, zones, and buildings carry power. Parks never carry power.
 
-## `ordinances.json`
+## Ordinances
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/ordinances.v2.2.schema.json",
-  "format": "2.2",
-  "ordinances": [
-    { "id": "neighbourhoodWatch", "name": "Night patrols", "money": -3 },
-    { "id": "salesTax", "effects": [ { "effect": "commercialDemand", "amount": -20 } ] }
-  ]
-}
+```xml
+<definitions version="1">
+  <ordinance id="neighbourhoodWatch" name="Night patrols" money="-3"/>
+  <ordinance id="salesTax">
+    <effects>
+      <effect on="commercialDemand" amount="-20"/>
+    </effects>
+  </ordinance>
+</definitions>
 ```
 
-Ordinances are city-wide rules the player turns on and off at any time, after SimCity 3000's. While one is on, it earns the city money or costs it, by its population, and changes how the city behaves. Each entry names one of the game's by its id; a mod can change what it is called, what it costs, and what it does, but can't add new ones.
+Ordinances are city-wide rules the player turns on and off at any time, after SimCity 3000's. While one is on, it earns the city money or costs it, by its population, and changes how the city behaves. Each `<ordinance>` names one of the game's by its id; a mod can change what it is called, what it costs, and what it does, but can't add new ones.
 
-| Field | What it changes | Limits |
+| Attribute | What it changes | Limits |
 |---|---|---|
 | `id` | Which ordinance to change; see the table below | One of the ten |
 | `name` | Its name, as the player sees it | 1 to 80 characters |
 | `money` | What it earns each year for every 1,000 people, or costs, below zero. A city of 10,000 collects about $500 a year in taxes at 7% | -1 000 to 1 000 |
-| `effects` | What it does while it is on, as a list of `effect` and `amount`; a list replaces the game's whole, and `[]` takes them all away | Each effect at most once |
+| `<effects>` | What it does while it is on: an `<effect>` each, with what it's `on` and its `amount`. The list replaces the game's whole, and an empty `<effects/>` takes them all away | Each effect at most once |
 
-| `effect` | What its `amount` changes | Limits |
+| `on` | What its `amount` changes | Limits |
 |---|---|---|
 | `residentialDemand`, `commercialDemand`, `industrialDemand` | That demand, added each time demand moves, as the tax rate pushes it; a percent of tax is about 20 to 30 | -2 000 to 2 000 |
 | `crime` | Crime everywhere, as police take it away | -250 to 250 |
@@ -217,24 +237,29 @@ The game's ordinances, CityLimits' own:
 
 When a city of 2,000 people or more could use one it hasn't turned on, the news ticker asks for it, once a quarter, the most pressing first: energy conservation for brownouts, a neighbourhood watch for crime, pollution controls for smog, smoke detectors while fires burn, a way to raise money after a year in the red, and promotion when business is slack. What an ordinance asks for stays the same when a mod changes what it does.
 
-## `economy.json`
+## Economy
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/economy.v2.2.schema.json",
-  "format": "2.2",
-  "startingFunds": 50000,
-  "taxRate": 6
-}
+```xml
+<definitions version="1">
+  <economy startingFunds="50000" taxRate="6"/>
+</definitions>
 ```
 
 What a new city starts with. A city that already exists keeps its money and its tax rate.
 
-| Field | What it changes | Limits |
+| Attribute | What it changes | Limits |
 |---|---|---|
 | `startingFunds` | The money a new city starts with. The base game's is $20,000 | 0 to 1 000 000 |
 | `taxRate` | The tax rate a new city starts at, in percent. The base game's is 7 | 0 to 20 |
 
 ## Mistakes the game catches
 
-Each file must hold only its own kind of entry: a zone in `power.json`, or a plant in `zones.json`, is refused. So is a field the game doesn't know, a value outside its limits, or an id listed twice. When that happens the whole mod is skipped, not just the bad line, and the log says which file and which value, so you can fix it and try again.
+A value outside its limits, a missing id, an id the game doesn't have, or one listed twice in a file skips the whole mod, not just the bad line. The news ticker names the mod, and the log says which file, line, and value, so you can fix it and try again.
+
+An element or attribute the game doesn't know is ignored, with a warning in the log, and the rest of the mod still works. That lets a mod use something a later version adds and still run here, but it also means `prcie="40"` changes nothing. An editor with the schema points it out as you type.
+
+A file with a `DOCTYPE`, or in an encoding other than UTF-8, is refused.
+
+## Older files
+
+Spec files in JSON, such as `zones.json` with `"format": "2.2"`, are still read in a mod with a `mod.json`, and will be until online play arrives. They hold what they did in 0.5, and nothing newer, so no zone types. Their field names are the XML ones, so converting a file is mostly moving its values into attributes. Their schemas stay in [`docs/schemas/`](../schemas/).

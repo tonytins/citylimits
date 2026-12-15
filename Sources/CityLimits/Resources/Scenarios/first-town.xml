@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scenario version="1" name="First Town" seed="2000" ends="1910-01"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/scenario.v1.xsd">
+  <description>
+    Open land by a river, and $20,000 to start. Lay the roads, zone the land, and power it, and
+    grow a town of 2,000 people by 1910 without falling into debt. A fire will break out along
+    the way.
+  </description>
+  <events>
+    <disaster at="1906-07" kind="Fire"/>
+  </events>
+  <goals>
+    <goal measure="Population" atLeast="2000"/>
+    <goal measure="Funds" atLeast="0">Stay out of debt</goal>
+  </goals>
+</scenario>

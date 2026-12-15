@@ -1,5 +1,14 @@
 # CityLimits Changelog
 
+## 0.6.216
+
+- **Mods can add zone types.** A mod can add its own kinds of residential, commercial, or industrial zone, such as hotels, each with a name, a price, and a palette button, and, if you like, buildings and an icon you drew. See [Tuning mods](docs/modding/tuning.md#zone-types).
+- **Mods and scenarios are written in XML.** They're shorter to write, and can hold comments. Mods and scenarios in JSON still work, until online play arrives. The scenario editor saves XML, and saving a JSON scenario leaves the old file where it was.
+- **Scenarios can bring their own rules.** A scenario file can hold the same changes a mod can, zone types included, for that scenario alone.
+- **A mod written for a later version can still work.** In XML, anything the game doesn't know is ignored and named in the log, rather than skipping the mod.
+
+For scripts and agents: the built-in scenarios are XML, and keep their ids, results, and reports. `--file` takes either format, by the file's extension. In XML a misspelt name is a warning in the log, not a refusal, so check a file against `docs/schemas/scenario.v1.xsd` to catch one. 0.5 can't read XML; a mod can keep its `mod.json` and JSON files beside its `mod.xml` for it. The files in `common/` are now XML, and the JSON ones there are removed.
+
 ## 0.6.215
 
 - **City files have new names.** A saved city is now a `.ctyx` file, instead of `.cl`, and the flat, readable kind is `.ctyf`, instead of `.fcl`. Your saved cities still open. Saving one writes it under the new name and leaves the old file where it was, so Load Game lists both until you delete one.

@@ -76,6 +76,7 @@ A `.ctyx` file follows the pattern of Micropolis' city files, big-endian numbers
 | `VHCL` | The plane, helicopter, and ship under way; a 2.0 feature |
 | `MNCE` | The tornado and the monster about; a 2.0 feature |
 | `ZTYP` | The zone types the city's zones are; a 2.0 feature, written only when the city has some |
+| `STYP` | The zone types a challenge's strokes still to come lay; a 2.0 feature, written only when some do |
 
 In a 2.0 file, the chunks from `TRAF` on are its features: each may be left out, and is then filled in as the version that added it fills it. In a 1.x file, each is required from the version that added it.
 
@@ -120,7 +121,7 @@ A `.ctyf` file is one JSON object. Its fields are in `camelCase`, and arrays of 
 | `map` | The map: see below |
 | `budget`, `census`, `demand`, `power`, `services`, `community`, `cityMaps` | Each part of the simulation's state |
 | `cycle` | The road tiles counted this cycle, and what the last count set aside for the budget |
-| `traffic` and `roadTraffic`, `rail`, `pollution`, `crime`, `fire`, `flood`, `challenge`, `facilities`, `founding`, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces`, `zoneTypes` | The features' sections, each from the version the table under Versions gives, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces`, and `zoneTypes` from 2.0 alone; a 2.0 save may leave any out |
+| `traffic` and `roadTraffic`, `rail`, `pollution`, `crime`, `fire`, `flood`, `challenge`, `facilities`, `founding`, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces`, `zoneTypes`, `strokeTypes` | The features' sections, each from the version the table under Versions gives, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces`, `zoneTypes`, and `strokeTypes` from 2.0 alone; a 2.0 save may leave any out |
 | `parts` | In format 1 only: the parts list, from 1.2 |
 
 ### The map
@@ -279,6 +280,16 @@ A type the definitions don't have, as when the mod that adds it isn't installed,
 
 The feature is ignorable but not keepable: a version that doesn't know it plays the zones as their core zones, as above, and leaves the section out when it saves, so the types are lost there.
 
+A challenge may have strokes still to come that lay a zone type. They are a feature of their own, `"strokeTypes"` in `.ctyf` and the `STYP` chunk in `.ctyx`, written only then:
+
+```json
+"strokeTypes": { "strokes": [ { "action": 0, "id": "hotel" } ] }
+```
+
+`action` is the stroke's place in the challenge's list of them, from 0. Reading refuses one that isn't there or doesn't lay zones, and the section without a challenge. A version that doesn't know the feature lays those strokes as their core zone.
+
+A scenario's own definitions aren't saved with the city. Reopened, a challenge runs on the base game and the installed mods, so a zone type only its scenario defines plays as its core zone.
+
 ## Opening a newer save
 
 From 0.3.103, CityLimits can open a city a newer version saved, as PNG readers handle chunks they don't know.[^backports] From 2.0 the rule is simple, as Tony Bark chose: a section of a `.ctyf` save, or a chunk of a `.ctyx` one, that this version doesn't know is left out. The city opens without it, the news ticker says so, and saving leaves it out too; the newer version fills it in again, as it fills in any feature a save doesn't hold. A feature an older version couldn't safely leave out, such as one that puts new kinds of tiles on the map, comes with a new major version instead, which older versions refuse with a message. In `.ctyf`, something unknown that isn't a section of its own, such as `"cheats": true`, is refused like any unknown field.
@@ -301,7 +312,7 @@ A 1.x save lists its parts by the version that added them (`"parts"`, the `PART`
 
 ## Schemas
 
-`docs/schemas/` holds a JSON Schema for each format people and agents write or read: `city-save` for `.ctyf` saves, `scenario`, and the mod files `mod`, `zones`, `plants`, and `services`, with `definitions` for the base game's, one file a version, such as `city-save.v2.0.schema.json`. A schema describes a file's shape: its fields and their types, with no others. A file names its schema in `"$schema"`, which every loader accepts and ignores, and an editor such as VS Code then checks the file and suggests its fields. The game writes it into every `.ctyf` save and every scenario it saves.
+`docs/schemas/` holds a JSON Schema for each format people and agents write or read: `city-save` for `.ctyf` saves, `scenario`, and the mod files `mod`, `zones`, `plants`, and `services`, with `definitions` for the base game's, one file a version, such as `city-save.v2.0.schema.json`. Scenarios and mod files are XML from 0.6.216, and their schemas are XSD: `scenario.v1.xsd`, `mod.v1.xsd`, and `definitions.v1.xsd`; the JSON ones stay for the files before. A schema describes a file's shape: its fields and their types, with no others. A file names its schema in `"$schema"`, which every loader accepts and ignores, and an editor such as VS Code then checks the file and suggests its fields. The game writes it into every `.ctyf` save, and an XML file's `xsi:noNamespaceSchemaLocation` into every scenario it saves. The XSD schemas are stricter than the game, which ignores an element or attribute it doesn't know.
 
 0.5's C# build generated the schemas from the code that read the files, and a test failed when a committed one no longer matched. 0.6 reads and writes the same formats, so the schemas still hold, but it doesn't generate them, and no test checks them against its readers yet. The game's own checks go further than a schema can, to ranges and the rules between fields, and decide what loads; the schemas are for people, editors, and agents.
 

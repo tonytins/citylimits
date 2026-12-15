@@ -1,11 +1,8 @@
 # Zone type art templates
 
-Templates for drawing a zone type's buildings, such as hotels on commercial land or suburbs on residential land. Each zone type will have one image holding all its buildings, laid out in the grid these templates show.
+Templates for drawing a zone type's buildings, such as hotels on commercial land or suburbs on residential land. Each zone type can have one image holding all its buildings, laid out in the grid these templates show.
 
-> **Not in mods yet.** The game can draw a zone type with its own image,
-> but a mod can't add a zone type or name its image until Kobe's phase 4
-> (see the [roadmap](../../../ROADMAP.md)). These templates are here so
-> artists can start drawing now.
+A mod names the finished image in its zone type's `<art drawings="…"/>`. See [Tuning mods](../../tuning.md#zone-types).
 
 ## The files
 
@@ -48,7 +45,7 @@ The game checks the image's size when a city opens. An image that is missing or 
 
 ## The palette icon
 
-A zone type can also have a palette icon, and a second one shown while the tool is held. Draw them at the size of the base game's icons: the zone icons are 34 by 50 pixels. A type with no icon shows its core zone's icon with the first letter of its name on it.
+A zone type can also have a palette icon, and a second one shown while the tool is held. A mod names them with `icon` and `selectedIcon` in `<art>`. Draw them at the size of the base game's icons: the zone icons are 34 by 50 pixels. A type with no icon shows its core zone's icon with the first letter of its name on it.
 
 ## Drawing tips
 

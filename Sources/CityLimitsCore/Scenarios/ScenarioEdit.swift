@@ -1,108 +1,73 @@
 import Foundation
 
-/// Writes scenarios as format 3.0 files, the format `ScenarioLoader` reads, so a scenario written
-/// reads back the same.
+/// Writes scenarios as the XML `ScenarioLoader` reads, so a scenario written reads back the same.
 public enum ScenarioWriter {
-    /// The file's JSON. A saved city's file is written relative to `folder`, where the scenario
-    /// goes; one outside it can't be, and is refused.
-    public static func json(_ scenario: Scenario, folder: URL) throws(FormatError) -> JSON {
-        var fields: [(key: String, value: JSON)] = [
-            ("$schema", .string(SchemaLinks.url(for: "scenario", version: ScenarioLoader.version))),
-            ("format", .string(ScenarioLoader.version.description)),
-            ("name", .string(scenario.name)),
-        ]
-        if let description = scenario.description, !description.isEmpty { fields.append(("description", .string(description))) }
+    /// The scenario as a `<scenario>` element. A saved city's file is named relative to `folder`,
+    /// where the scenario goes; one outside it can't be, and is refused.
+    public static func tag(_ scenario: Scenario, folder: URL) throws(FormatError) -> XMLTag {
+        var root = XMLTag("scenario", [("name", scenario.name)])
+        var children: [XMLTag] = []
+        func set(_ name: String, _ value: String) { root.attributes.append(XMLTag.Attribute(name: name, value: value)) }
+
+        if let description = scenario.description, !description.isEmpty { children.append(XMLTag("description", text: description)) }
         if let city = scenario.cityFile {
-            fields.append(("city", .string(try relativePath(city, from: folder))))
+            set("city", try relativePath(city, from: folder))
         } else {
-            fields.append(("seed", .int(Int(scenario.seed))))
-            fields.append(("map", .object([("width", .int(scenario.mapWidth)), ("height", .int(scenario.mapHeight))])))
-            fields.append(("funds", .int(scenario.funds)))
-            fields.append(("start", .int(scenario.startYear)))
+            set("seed", "\(scenario.seed)")
+            set("funds", "\(scenario.funds)")
+            set("start", "\(scenario.startYear)")
+            children.append(XMLTag("map", [("width", "\(scenario.mapWidth)"), ("height", "\(scenario.mapHeight)")]))
         }
         let ends = try date(scenario, scenario.ticks, at: "ends")
         guard ends.week == 1 else { throw FormatError("ends: tick \(scenario.ticks) isn't the start of a month, so it can't be written as one.") }
-        fields.append(("ends", .string(month(ends))))
-        if scenario.disasters { fields.append(("disasters", .bool(true))) }
+        set("ends", month(ends))
+        if scenario.disasters { set("disasters", "true") }
+        if let definitions = scenario.definitionsTag { children.append(definitions) }
 
-        if !scenario.actions.isEmpty {
-            var list: [JSON] = []
-            for action in scenario.actions {
-                var entry = try dated(scenario, action.tick, at: "actions[\(action.index)]")
-                entry.append(("tool", .string(action.tool.fileName)))
-                entry.append(("from", point(action.fromX, action.fromY)))
-                if action.toX != action.fromX || action.toY != action.fromY { entry.append(("to", point(action.toX, action.toY))) }
-                if let status = action.expectStatus {
-                    let reason = action.expectReason.map { ":" + $0.fileName } ?? ""
-                    entry.append(("expect", .string(status.fileName + reason)))
-                }
-                list.append(.object(entry))
+        func list(_ name: String, _ entries: [XMLTag]) { if !entries.isEmpty { children.append(XMLTag(name, children: entries)) } }
+        list("events", try scenario.events.map { event throws(FormatError) in
+            let when = try dated(scenario, event.tick, at: "events[\(event.index)]")
+            var strikes: [XMLTag] = []
+            if let weeks = event.repeatWeeks, let times = event.repeatTimes { strikes = [XMLTag("repeat", [("weeks", "\(weeks)"), ("times", "\(times)")])] }
+            return XMLTag("disaster", when + [("kind", event.disaster.fileName)], children: strikes)
+        })
+        list("goals", scenario.goals.map { goal in
+            XMLTag("goal", [
+                ("measure", goal.measure.fileName), ("atLeast", goal.atLeast.map { "\($0)" }), ("atMost", goal.atMost.map { "\($0)" }),
+            ], text: GoalDetails(of: goal).text ?? "")
+        })
+        list("actions", try scenario.actions.map { action throws(FormatError) in
+            let when = try dated(scenario, action.tick, at: "actions[\(action.index)]")
+            let moves = action.toX != action.fromX || action.toY != action.fromY
+            return XMLTag("stroke", when + [
+                ("tool", action.tool.fileName), ("zoneType", action.zoneType),
+                ("expect", action.expectStatus.map { $0.fileName + (action.expectReason.map { ":" + $0.fileName } ?? "") }),
+            ], children: [point("from", action.fromX, action.fromY)] + (moves ? [point("to", action.toX, action.toY)] : []))
+        })
+        list("checks", try scenario.checks.map { check throws(FormatError) in
+            let when = try dated(scenario, check.tick, at: "checks[\(check.index)]")
+            let amounts: [(String, String?)] = [
+                ("equals", check.equals.map { "\($0)" }), ("atLeast", check.atLeast.map { "\($0)" }), ("atMost", check.atMost.map { "\($0)" }),
+            ]
+            switch check.subject {
+            case .tile(let x, let y):
+                return XMLTag("tile", when + [
+                    ("kind", check.kind?.fileName), ("use", check.use?.fileName), ("zoneType", check.zoneType),
+                    ("development", check.development.map { "\($0)" }), ("developmentAtLeast", check.developmentAtLeast.map { "\($0)" }),
+                    ("developmentAtMost", check.developmentAtMost.map { "\($0)" }), ("served", check.served.map { "\($0)" }),
+                    ("powered", check.powered.map { "\($0)" }),
+                ], children: [point("where", x, y)])
+            case .count(let subject): return XMLTag("count", when + [("of", subject.fileName)] + amounts)
+            case .funds: return XMLTag("funds", when + amounts)
             }
-            fields.append(("actions", .array(list)))
-        }
-        if !scenario.checks.isEmpty {
-            var list: [JSON] = []
-            for check in scenario.checks {
-                var entry = try dated(scenario, check.tick, at: "checks[\(check.index)]")
-                func add(_ key: String, _ value: Int?) { if let value { entry.append((key, .int(value))) } }
-                switch check.subject {
-                case .tile(let x, let y):
-                    entry.append(("tile", point(x, y)))
-                    if let kind = check.kind { entry.append(("kind", .string(kind.fileName))) }
-                    if let use = check.use { entry.append(("use", .string(use.fileName))) }
-                    add("development", check.development)
-                    add("developmentAtLeast", check.developmentAtLeast)
-                    add("developmentAtMost", check.developmentAtMost)
-                    if let served = check.served { entry.append(("served", .bool(served))) }
-                    if let powered = check.powered { entry.append(("powered", .bool(powered))) }
-                case .count(let subject):
-                    entry.append(("count", .string(subject.fileName)))
-                    add("equals", check.equals)
-                    add("atLeast", check.atLeast)
-                    add("atMost", check.atMost)
-                case .funds:
-                    add("fundsAtLeast", check.atLeast)
-                    add("fundsAtMost", check.atMost)
-                    add("fundsEquals", check.equals)
-                }
-                list.append(.object(entry))
-            }
-            fields.append(("checks", .array(list)))
-        }
-        if !scenario.goals.isEmpty {
-            fields.append(("goals", .array(scenario.goals.map { goal(GoalDetails(of: $0)) })))
-        }
-        if !scenario.events.isEmpty {
-            var list: [JSON] = []
-            for event in scenario.events {
-                let at = try date(scenario, event.tick, at: "events[\(event.index)]")
-                list.append(Self.event(EventDetails(at: at, disaster: event.disaster, repeatWeeks: event.repeatWeeks, repeatTimes: event.repeatTimes)))
-            }
-            fields.append(("events", .array(list)))
-        }
-        return .object(fields)
+        })
+        root.attributes = XMLTag("", SchemaLinks.attributes(for: "scenario")).attributes + root.attributes
+        root.children = children
+        return root
     }
 
     public static func text(_ scenario: Scenario, folder: URL) throws(FormatError) -> String {
-        try json(scenario, folder: folder).text()
-    }
-
-    static func goal(_ goal: GoalDetails) -> JSON {
-        var entry: [(key: String, value: JSON)] = [("measure", .string(goal.measure.fileName))]
-        if let atLeast = goal.atLeast { entry.append(("atLeast", .int(atLeast))) }
-        if let atMost = goal.atMost { entry.append(("atMost", .int(atMost))) }
-        if let text = goal.text, !text.isEmpty { entry.append(("text", .string(text))) }
-        return .object(entry)
-    }
-
-    static func event(_ event: EventDetails) -> JSON {
-        var entry: [(key: String, value: JSON)] = [("at", .string(month(event.at)))]
-        if event.at.week != 1 { entry.append(("week", .int(event.at.week))) }
-        entry.append(("disaster", .string(event.disaster.fileName)))
-        if let weeks = event.repeatWeeks, let times = event.repeatTimes {
-            entry.append(("repeat", .object([("weeks", .int(weeks)), ("times", .int(times))])))
-        }
-        return .object(entry)
+        try tag(scenario, folder: folder).document()
     }
 
     static func month(_ date: ScenarioDate) -> String {
@@ -110,11 +75,12 @@ public enum ScenarioWriter {
         return String(repeating: "0", count: max(0, 4 - year.count)) + year + (date.month < 10 ? "-0\(date.month)" : "-\(date.month)")
     }
 
-    private static func point(_ x: Int, _ y: Int) -> JSON { .object([("x", .int(x)), ("y", .int(y))]) }
+    private static func point(_ name: String, _ x: Int, _ y: Int) -> XMLTag { XMLTag(name, [("x", "\(x)"), ("y", "\(y)")]) }
 
     // A time as the file names it: a month, and its week when that isn't the first. A time between
     // the calendar's weeks can't be written as a date.
     private static func date(_ scenario: Scenario, _ tick: Int, at: String) throws(FormatError) -> ScenarioDate {
+        guard scenario.startStep + tick >= 0 else { throw FormatError("\(at): is before \(CityCalendar.startYear), when the calendar starts.") }
         let date = scenario.date(at: tick)
         guard date.step - scenario.startStep == tick else {
             throw FormatError("\(at): tick \(tick) falls between the calendar's weeks, so it can't be written as a date.")
@@ -122,11 +88,9 @@ public enum ScenarioWriter {
         return date
     }
 
-    private static func dated(_ scenario: Scenario, _ tick: Int, at: String) throws(FormatError) -> [(key: String, value: JSON)] {
+    private static func dated(_ scenario: Scenario, _ tick: Int, at: String) throws(FormatError) -> [(String, String?)] {
         let date = try date(scenario, tick, at: at)
-        var entry: [(key: String, value: JSON)] = [("at", .string(month(date)))]
-        if date.week != 1 { entry.append(("week", .int(date.week))) }
-        return entry
+        return [("at", month(date)), ("week", date.week == 1 ? nil : "\(date.week)")]
     }
 
     private static func relativePath(_ file: URL, from folder: URL) throws(FormatError) -> String {
@@ -234,12 +198,14 @@ public final class ScenarioEdit {
 
     /// A new scenario, from a seed, starting in 1900 with the usual money and running ten years.
     public static func new(name: String, seed: Int32, saveFolder: URL) throws(FormatError) -> ScenarioEdit {
-        let text = JSON.object([
-            ("format", .string(ScenarioLoader.version.description)), ("name", .string(name)), ("seed", .int(Int(seed))),
-            ("start", .int(CityCalendar.startYear)), ("ends", .string("\(CityCalendar.startYear + newYears)-01")), ("funds", .int(newFunds)),
-        ]).text()
-        let scenario = try ScenarioLoader.parse(text)
-        let edit = ScenarioEdit(scenario: scenario, file: saveFolder.appendingPathComponent(try fileName(scenario.name, "json")), saveFolder: saveFolder)
+        var made = Scenario(
+            name: name, description: nil, seed: seed, mapWidth: TileMap.defaultWidth, mapHeight: TileMap.defaultHeight, funds: newFunds,
+            ticks: newYears * CityCalendar.stepsPerYear)
+        made.startStep = (made.startYear - CityCalendar.startYear) * CityCalendar.stepsPerYear
+        // Checked as a file would be.
+        let scenario = try ScenarioLoader.read(ScenarioWriter.tag(made, folder: saveFolder), folder: saveFolder)
+        let file = saveFolder.appendingPathComponent(try fileName(scenario.name, ScenarioLoader.fileExtension))
+        let edit = ScenarioEdit(scenario: scenario, file: file, saveFolder: saveFolder)
         edit.savedScenario = nil
         return edit
     }
@@ -273,34 +239,41 @@ public final class ScenarioEdit {
 
     /// The scenario with these details, checked as a file would be, without changing anything.
     public func change(_ details: ScenarioDetails, city: CitySimulation) throws(FormatError) -> Scenario {
+        let years = CityCalendar.startYear...CityCalendar.latestStartYear
+        guard years.contains(details.startYear) else {
+            throw FormatError("The start needs a year from \(years.lowerBound) to \(years.upperBound), not \(details.startYear).")
+        }
         let folder = file.deletingLastPathComponent()
-        var json = try ScenarioWriter.json(scenario, folder: folder)
-        let years = details.startYear - scenario.startYear
+        let moved = details.startYear - scenario.startYear
         var asSaved: CitySimulation?
-        if scenario.cityFile == nil {
-            json = json.setting("start", to: .int(details.startYear)).setting("funds", to: .int(details.funds))
-        } else if years != 0 || details.funds != scenario.funds {
+        if scenario.cityFile != nil, moved != 0 || details.funds != scenario.funds {
             guard canMoveStart(city) else {
                 throw FormatError("Its city has run since it was founded, so its start and its money are its own.")
             }
             let copy = try CityFiles.read(flat: CityFiles.flatText(city), definitions: city.definitions).city
             copy.treasury.restore(details.funds)
-            if years != 0 { copy.moveFounding(to: details.startYear) }
+            if moved != 0 { copy.moveFounding(to: details.startYear) }
             asSaved = copy
         }
-        // The strokes and checks the editor doesn't show move with the start, keeping their place
-        // in the scenario's story, as its city does.
-        json = Self.shifting(json, "actions", years)
-        json = Self.shifting(json, "checks", years)
-
-        json = json.setting("name", to: .string(details.name)).removing("description")
-        if let description = details.description?.trimmingWhitespace, !description.isEmpty {
-            json = json.setting("description", to: .string(description))
+        // The strokes and checks the editor doesn't show are counted from the start, so they move
+        // with it, keeping their place in the scenario's story, as its city does.
+        var changed = scenario
+        changed.startYear = details.startYear
+        changed.startStep += moved * CityCalendar.stepsPerYear
+        changed.name = details.name
+        changed.description = details.description?.trimmingWhitespace
+        changed.funds = details.funds
+        changed.ticks = ScenarioDate(year: details.ends.year, month: details.ends.month).step - changed.startStep
+        changed.goals = details.goals.enumerated().map { index, goal in
+            let text = goal.text.flatMap { $0.isEmpty ? nil : $0 } ?? ScenarioGoal.text(goal.measure, atLeast: goal.atLeast, atMost: goal.atMost)
+            return ScenarioGoal(index: index, measure: goal.measure, atLeast: goal.atLeast, atMost: goal.atMost, text: text)
         }
-        json = json.setting("ends", to: .string(ScenarioWriter.month(details.ends))).removing("goals").removing("events")
-        if !details.goals.isEmpty { json = json.setting("goals", to: .array(details.goals.map(ScenarioWriter.goal))) }
-        if !details.events.isEmpty { json = json.setting("events", to: .array(details.events.map(ScenarioWriter.event))) }
-        return try ScenarioLoader.parse(json.text(), folder: folder, cityAsSaved: asSaved)
+        changed.events = details.events.enumerated().map { index, event in
+            ScenarioEvent(
+                index: index, tick: event.at.step - changed.startStep, disaster: event.disaster, repeatWeeks: event.repeatWeeks,
+                repeatTimes: event.repeatTimes)
+        }
+        return try ScenarioLoader.read(ScenarioWriter.tag(changed, folder: folder), folder: folder, cityAsSaved: asSaved)
     }
 
     /// Takes changed details on, moving the city's start and money with them. Not while testing.
@@ -313,7 +286,7 @@ public final class ScenarioEdit {
 
     /// Where saving puts the scenario: the player's scenarios folder, under its name.
     public func savePath() throws(FormatError) -> URL {
-        saveFolder.appendingPathComponent(try Self.fileName(scenario.name, "json"))
+        saveFolder.appendingPathComponent(try Self.fileName(scenario.name, ScenarioLoader.fileExtension))
     }
 
     /// Saves the scenario and, beside it, its city as it stands, which it then starts from. Not
@@ -323,13 +296,11 @@ public final class ScenarioEdit {
         let path = try savePath()
         let cityName = try Self.fileName(scenario.name, CityFiles.flatExtension)
         // The city written is what the scenario starts from now: its seed, map, money, and date.
-        var fromSeed = scenario
-        fromSeed.cityFile = nil
-        var json = try ScenarioWriter.json(fromSeed, folder: saveFolder)
-        for field in ["seed", "map", "funds", "start"] { json = json.removing(field) }
-        json = json.setting("city", to: .string(cityName))
+        var toSave = scenario
+        toSave.cityFile = saveFolder.appendingPathComponent(cityName)
+        let text = try ScenarioWriter.text(toSave, folder: saveFolder)
         try CityFiles.write(city, to: saveFolder.appendingPathComponent(cityName))
-        try CityFiles.replace(path, with: Array(json.text().utf8))
+        try CityFiles.replace(path, with: Array(text.utf8))
         let saved: Scenario
         do throws(FormatError) {
             saved = try ScenarioLoader.load(path)
@@ -353,7 +324,7 @@ public final class ScenarioEdit {
         guard let checkpoint else { throw FormatError("The scenario isn't being tested.") }
         let city: CitySimulation
         do throws(FormatError) {
-            city = try CityFiles.read(flat: checkpoint).city
+            city = try CityFiles.read(flat: checkpoint, definitions: scenario.definitions).city
         } catch {
             throw FormatError("The city from before the test couldn't be read back: \(error.message)")
         }
@@ -368,29 +339,5 @@ public final class ScenarioEdit {
             throw FormatError("'\(name)' can't be a file's name.")
         }
         return file
-    }
-
-    // Moves the months of a list's entries by a number of years, keeping their weeks.
-    private static func shifting(_ json: JSON, _ list: String, _ years: Int) -> JSON {
-        guard years != 0, case .object(let fields) = json, let index = fields.firstIndex(where: { $0.key == list }),
-            case .array(let entries) = fields[index].value
-        else { return json }
-        let moved = entries.map { entry -> JSON in
-            guard case .object(let parts) = entry, let at = parts.first(where: { $0.key == "at" }), case .string(let text) = at.value,
-                let date = ScenarioDate.parse(text)
-            else { return entry }
-            return entry.setting("at", to: .string(ScenarioWriter.month(ScenarioDate(year: date.year + years, month: date.month))))
-        }
-        var changed = fields
-        changed[index].value = .array(moved)
-        return .object(changed)
-    }
-}
-
-extension JSON {
-    /// The object without a field; anything else as it is.
-    func removing(_ key: String) -> JSON {
-        guard case .object(let fields) = self else { return self }
-        return .object(fields.filter { $0.key != key })
     }
 }

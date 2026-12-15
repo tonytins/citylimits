@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A mod's mod.xml: who the mod is. docs/modding/README.md explains it. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="definitions.v1.xsd"/>
+  <xs:element name="mod">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="description" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:positiveInteger" use="required" fixed="1"/>
+      <xs:attribute name="requires" type="names"/>
+      <xs:attribute name="id" type="id" use="required"/>
+      <xs:attribute name="name" type="words" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
