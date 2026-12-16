@@ -86,7 +86,8 @@ public struct ServerRunner {
             if command.new { try Region.create(at: folder, year: command.year ?? CityCalendar.startYear) }
             let region = try Region(opening: folder, definitions: definitions, warn: warn)
             if let port = command.listen {
-                try RegionServer(region, port: port, version: version, output: output, warn: warn).run(input: input)
+                let server = try RegionServer(region, port: port, version: version, output: output, warn: warn) { notice in output(notice.json.line()) }
+                try server.run(input: input)
             } else {
                 drive(region)
             }

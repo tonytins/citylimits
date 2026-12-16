@@ -11,6 +11,11 @@ public struct KnownRegion: Hashable, Sendable {
     /// The name of the player's city there, once they have one, to know the region by.
     public var city: String?
 
+    /// A region whose host is at hand, as the host's own is.
+    public init(address: String, port: Int, host: PublicIdentity) {
+        (self.address, self.port, fingerprint, exchange) = (address, port, host.fingerprint, host.hasHybrid ? .hybrid : .classical)
+    }
+
     public init(_ invite: Invite) {
         (address, port, exchange, fingerprint) = (invite.address, invite.port, invite.exchange, invite.fingerprint)
     }

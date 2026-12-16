@@ -135,12 +135,23 @@ public final class RegionHost {
         return invite
     }
 
+    /// Trusts someone who was never asked about, as the host is by their own region.
+    public func admit(_ fingerprint: String, name: String) throws(FormatError) {
+        guard !book.players.contains(where: { $0.fingerprint == fingerprint }) else { return }
+        try checkRoom()
+        try change { book throws(FormatError) in book.players.append(HostBook.Player(fingerprint: fingerprint, name: name)) }
+    }
+
+    private func checkRoom() throws(FormatError) {
+        guard book.players.count < Region.maxCities else { throw FormatError("The region already has \(Region.maxCities) players. Remove one first.") }
+    }
+
     /// Lets someone who's waiting in, from now on.
     public func trust(_ fingerprint: String) throws(FormatError) {
         guard let connection = connections.values.first(where: { $0.isWaiting && $0.fingerprint == fingerprint }), let visitor = connection.visitor else {
             throw FormatError("Nobody with that fingerprint is waiting.")
         }
-        guard book.players.count < Region.maxCities else { throw FormatError("The region already has \(Region.maxCities) players. Remove one first.") }
+        try checkRoom()
         try change { book throws(FormatError) in
             book.invitations.removeAll { $0.fingerprint == fingerprint }
             book.players.append(HostBook.Player(fingerprint: fingerprint, name: visitor.name))
