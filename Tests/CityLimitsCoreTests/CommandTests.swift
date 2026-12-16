@@ -1,0 +1,214 @@
+import Testing
+
+@testable import CityLimitsCore
+
+private func stroke(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int, zoneType: String? = nil) -> BuildStroke {
+    var stroke = BuildStroke(action, x1, y1, zoneType: zoneType)
+    stroke.drag(to: x2, y2)
+    return stroke
+}
+
+struct CityCommandTests {
+    static let commands: [(CityCommand, String)] = [
+        (.build(stroke(.road, 2, 10, 61, 10)), "build Road 2 10 61 10"),
+        (.build(stroke(.zoneResidential, -1, 4, 9, 4, zoneType: "row-houses")), "build ZoneResidential -1 4 9 4 row-houses"),
+        (.setTaxRate(9), "tax 9"),
+        (.setFunding(roads: 100, fire: 0, police: 50), "funding 100 0 50"),
+        (.setOrdinance("smoke-detectors", enacted: true), "ordinance smoke-detectors on"),
+        (.setOrdinance("smoke-detectors", enacted: false), "ordinance smoke-detectors off"),
+        (.acceptOffer, "offer accept"),
+        (.declineOffer, "offer decline"),
+        (.breakDeal(.west), "breakdeal west"),
+        (.rename("New  Port Town"), "rename New  Port Town"),
+        // A name that starts with a combining mark, which joins the space before it.
+        (.rename("\u{301}abc"), "rename \u{301}abc"),
+        (.setDisasters([]), "disasters none"),
+        (.setDisasters([.monster, .fire]), "disasters Fire Monster"),
+    ]
+
+    @Test(arguments: commands)
+    func aCommandReadsBackFromItsLine(command: CityCommand, line: String) throws {
+        #expect(command.line == line)
+        #expect(try CityCommand(line: line) == command)
+    }
+
+    @Test(arguments: [
+        "", " ", "tax", "tax ", "tax 7 8", "tax  7", "tax seven", "tax 99999999999999999999", "TAX 7", "build", "build Road 1 2 3",
+        "build Castle 1 2 3 4", "build Road 1 2 3 x", "build Road 1 2 3 4 row-houses", "build ZoneResidential 1 2 3 4 a b",
+        "funding 1 2", "ordinance a", "ordinance a yes", "offer", "offer take", "breakdeal up", "rename", "rename ",
+        "rename abcdefghijklmnopqrstuvwxyz0123456789", "rename a\tb", "disasters", "disasters none Fire", "disasters Locusts", "quit",
+    ])
+    func aLineThatIsNoCommandIsRefused(line: String) {
+        #expect(throws: FormatError.self) { try CityCommand(line: line) }
+    }
+
+    @Test func aCityTakesWhatItCanAndTellsOfItAlone() throws {
+        let city = SimulationParityTests.scriptedTown()
+        var taken: [CityCommand] = []
+        city.onCommand = { taken.append($0) }
+        let ordinance = try #require(city.ordinances.all.first?.id)
+        let wanted: [CityCommand] = [
+            .setTaxRate(9), .setFunding(roads: 90, fire: 80, police: 70), .setOrdinance(ordinance, enacted: true), .rename("Port Town"),
+            .setDisasters([.fire]), .build(stroke(.road, 2, 35, 20, 35)),
+        ]
+        for command in wanted { #expect(city.perform(command).wasTaken, "\(command.line)") }
+        #expect(taken == wanted)
+        #expect(city.budget.taxRate == 9 && city.budget.roadFunding == 90 && city.budget.fireFunding == 80 && city.budget.policeFunding == 70)
+        #expect(city.ordinances.isEnacted(ordinance) && city.name == "Port Town" && city.randomDisasters == [.fire])
+        #expect(city.map[10, 35].isRoad)
+    }
+
+    @Test(arguments: [
+        (CityCommand.setTaxRate(-1), CommandRefusal.taxRateOutOfRange), (.setTaxRate(.max), .taxRateOutOfRange),
+        (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),
+        (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.acceptOffer, .noOffer), (.declineOffer, .noOffer),
+        (.breakDeal(.north), .noDeal), (.rename("a\nb"), .badName),
+    ])
+    func aRefusedCommandChangesNothing(command: CityCommand, refusal: CommandRefusal) {
+        let city = SimulationParityTests.scriptedTown()
+        let before = city.checksum()
+        city.onCommand = { _ in Issue.record("a refused command was told of") }
+        #expect(city.perform(command) == .refused(refusal))
+        #expect(city.checksum() == before)
+    }
+
+    @Test(arguments: [
+        stroke(.road, .min, 0, .max, 0), stroke(.bulldoze, 0, .min, 0, .max), stroke(.zoneResidential, .max, .max, .min, .min),
+        stroke(.airport, .min, .min, .min, .min), stroke(.park, 0, 0, 1000, 1000), stroke(.road, -1, 5, 3, 5),
+    ])
+    func aStrokeOffTheMapIsRefused(stroke: BuildStroke) {
+        let city = SimulationParityTests.scriptedTown()
+        let before = city.checksum()
+        #expect(city.perform(.build(stroke)) == .built(BuildResult(status: .refused, reason: .offTheMap)))
+        #expect(city.checksum() == before)
+    }
+}
+
+struct CommandLogTests {
+    /// Plays a town for six years as a player might, with the log of it. Nothing here is struck by
+    /// hand, so all that happens comes from the commands and the city's own dice.
+    private static func play(_ city: CitySimulation) -> CommandLog {
+        var log = CommandLog(of: city)
+        city.onCommand = { log.record($0, at: city.tickCount) }
+        defer { city.onCommand = nil }
+        let played: [(steps: Int, command: CityCommand)] = [
+            (0, .rename("Port Town")), (5, .setTaxRate(5)), (0, .build(stroke(.road, 45, 2, 45, 34))),
+            (700, .build(stroke(.zoneResidential, 47, 15, 47, 15))), (300, .setOrdinance("smokeDetectors", enacted: true)),
+            (401, .setFunding(roads: 100, fire: 100, police: 60)), (97, .build(stroke(.bulldoze, 8, 22, 12, 24))),
+            (900, .setDisasters([.fire, .tornado, .earthquake])), (13, .build(stroke(.park, 8, 22, 12, 24))),
+            (600, .setTaxRate(20)), (600, .setOrdinance("smokeDetectors", enacted: false)), (500, .setTaxRate(7)),
+        ]
+        for (steps, command) in played {
+            city.run(steps: steps)
+            #expect(city.perform(command).wasTaken, "\(command.line)")
+            log.recordChecksum(of: city)
+        }
+        city.run(steps: 492)
+        log.recordChecksum(of: city)
+        return log
+    }
+
+    /// The scripted town played once for the tests that only read it.
+    private static let town: (log: CommandLog, snapshot: String) = {
+        let city = SimulationParityTests.scriptedTown()
+        return (play(city), CityFiles.snapshot(city))
+    }()
+
+    @Test func aCityReplayedFromItsLogIsTheCityThatWasPlayed() throws {
+        let replayed = SimulationParityTests.scriptedTown()
+        try CommandLog(text: Self.town.log.text()).replay(on: replayed)
+        #expect(replayed.tickCount == 6 * CityCalendar.stepsPerYear)
+        #expect(CityFiles.snapshot(replayed) == Self.town.snapshot)
+    }
+
+    /// The same numbers on every machine: these were written on ARM, and CI runs on x86.
+    @Test func checksumsAreTheSameOnEveryMachine() {
+        #expect(Self.town.log.startChecksum.hex == "2ff5c33b909e9449")
+        guard case .checksum(let end)? = Self.town.log.entries.last?.entry else {
+            Issue.record("the log ends with no checksum")
+            return
+        }
+        #expect(end.hex == "30b2cffa2422146a")
+    }
+
+    @Test func aLogReadsBackFromItsText() throws {
+        let log = Self.town.log
+        #expect(try CommandLog(text: log.text()) == log)
+    }
+
+    /// A client that joins opens the last save and replays what came after it.
+    @Test func aCityOpenedFromItsFileReplaysWhatCameAfter() throws {
+        let played = SimulationParityTests.scriptedTown(fullSize: true)
+        played.run(steps: 2 * CityCalendar.stepsPerYear)
+        let file = try CityFiles.bytes(played)
+        let log = Self.play(played)
+        let joined = try CityFiles.read(bytes: file).city
+        try log.replay(on: joined)
+        #expect(joined.checksum() == played.checksum())
+    }
+
+    /// A deal a neighbour offered once a power line reached the edge, taken and then broken.
+    @Test func dealsReplayToo() throws {
+        let played = SimulationParityTests.scriptedTown(nuclear: true)
+        var log = CommandLog(of: played)
+        played.onCommand = { log.record($0, at: played.tickCount) }
+        #expect(played.perform(.build(stroke(.powerLine, 58, 12, 63, 12))).wasTaken)
+        for _ in 0..<(12 * CityCalendar.stepsPerYear) where played.neighbours.offer == nil { played.tick() }
+        let side = try #require(played.neighbours.offer?.side)
+        #expect(played.perform(.acceptOffer).wasTaken)
+        played.run(steps: 1000)
+        #expect(played.perform(.breakDeal(side)).wasTaken)
+        played.run(steps: 1000)
+        log.recordChecksum(of: played)
+        #expect(log.entries.count == 5)
+        try CommandLog(text: log.text()).replay(on: SimulationParityTests.scriptedTown(nuclear: true))
+    }
+
+    @Test func aReplaySaysWhenACityIsNotAsItWasPlayed() throws {
+        let log = Self.town.log
+        func problem(_ text: String, on city: CitySimulation = SimulationParityTests.scriptedTown()) -> String? {
+            do throws(FormatError) {
+                try CommandLog(text: text).replay(on: city)
+                return nil
+            } catch { return error.message }
+        }
+        #expect(problem(log.text()) == nil)
+        #expect(problem(log.text().replacing("5 tax 5", with: "5 tax 6")) == "By step 5, the city isn't as it was played.")
+        #expect(problem(log.text().replacing("5 tax 5", with: "5 tax 50")) == "At step 5, the city refused a command it took before: tax 50")
+        #expect(problem(log.text(), on: SimulationParityTests.scriptedTown(nuclear: true)) == "The city isn't the one the log begins from.")
+        let started = SimulationParityTests.scriptedTown()
+        started.tick()
+        #expect(problem(log.text(), on: started) == "The log begins at step 0, but the city is at step 1.")
+        #expect(problem(log.text() + "3 tax 5\n") == "The log goes back from step 4608 to step 3.")
+        #expect(problem(log.text() + "2147483647 tax 5\n") == "The log runs over 100000 steps.")
+    }
+
+    @Test(arguments: [
+        "", "citylimits-log 2\n0 checksum 0000000000000000\n", "citylimits-log 1\n", "citylimits-log 1\n0 tax 5\n",
+        "citylimits-log 1\n0 checksum 12\n", "citylimits-log 1\n0 checksum +00000000000000f\n", "citylimits-log 1\n-1 checksum 0000000000000000\n",
+        "citylimits-log 1\n0 checksum 0000000000000000\n\n0 tax 5\n", "citylimits-log 1\n0 checksum 0000000000000000\n99999999999999999999 tax 5\n",
+        "citylimits-log 1\n0 checksum 0000000000000000\n1 quit\n",
+    ])
+    func textThatIsNoLogIsRefused(text: String) {
+        #expect(throws: FormatError.self) { try CommandLog(text: text) }
+    }
+
+    /// What the checksum covers is what a save keeps: a city opened from its file has the same one,
+    /// after a disaster too.
+    @Test(arguments: [Disaster.fire, .flood, .earthquake, .meltdown, .tornado, .monster])
+    func aCityOpenedFromItsFileHasTheSameChecksum(after disaster: Disaster) throws {
+        let city = SimulationParityTests.scriptedTown(nuclear: true, fullSize: true)
+        city.run(steps: 2 * CityCalendar.stepsPerYear)
+        #expect(city.strike(disaster))
+        var steps = 0
+        while city.holdsSaving, steps < 20_000 {
+            city.tick()
+            steps += 1
+        }
+        let opened = try CityFiles.read(bytes: CityFiles.bytes(city)).city
+        #expect(opened.checksum() == city.checksum())
+        city.run(steps: CityCalendar.stepsPerYear)
+        opened.run(steps: CityCalendar.stepsPerYear)
+        #expect(opened.checksum() == city.checksum(), "a year on")
+    }
+}

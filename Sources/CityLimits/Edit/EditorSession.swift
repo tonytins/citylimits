@@ -37,7 +37,7 @@ final class EditorSession {
         settingsWindow.onChange = { [unowned self] chosen in
             settings.settings = chosen
             // The city on the screen now, which a reset or a fresh start replaces.
-            chosen.apply(to: self.city)
+            self.city.perform(.setDisasters(chosen.randomDisasters))
         }
         settingsWindow.onClose = { [unowned settings] _ in settings.save() }
         details.onApply = { [unowned self] chosen in apply(chosen) }
@@ -59,7 +59,7 @@ final class EditorSession {
             details.open(edit.scenario, canMoveStart: edit.canMoveStart(city), in: screen.windows)
         }
         settings.onProblem = { [unowned self] problem in screen.advise(problem) }
-        settings.settings.apply(to: city)
+        city.perform(.setDisasters(settings.settings.randomDisasters))
         refreshDraft()
     }
 

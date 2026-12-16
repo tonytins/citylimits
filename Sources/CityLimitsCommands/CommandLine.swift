@@ -175,16 +175,16 @@ public struct CommandLineRunner {
         guard let (left, top) = best else { return nil }
         let zonesY = top + plantSize + lineLength + 1
         let roadY = top + plantSize + lineLength + ZoneLayout.size
-        city.builder.apply(.coalPowerPlant, left + 1, top + 1)
+        city.perform(.build(BuildStroke(.coalPowerPlant, left + 1, top + 1)))
         var line = BuildStroke(.powerLine, left + 1, top + plantSize)
         line.drag(to: left + 1, top + plantSize + lineLength - 1)
-        city.builder.apply(line)
+        city.perform(.build(line))
         var road = BuildStroke(.road, left, roadY)
         road.drag(to: left + townWidth - 1, roadY)
-        city.builder.apply(road)
-        city.builder.apply(.zoneResidential, left + 1, zonesY)
-        city.builder.apply(.zoneCommercial, left + 4, zonesY)
-        city.builder.apply(.zoneIndustrial, left + 7, zonesY)
+        city.perform(.build(road))
+        city.perform(.build(BuildStroke(.zoneResidential, left + 1, zonesY)))
+        city.perform(.build(BuildStroke(.zoneCommercial, left + 4, zonesY)))
+        city.perform(.build(BuildStroke(.zoneIndustrial, left + 7, zonesY)))
         return (left, top)
     }
 

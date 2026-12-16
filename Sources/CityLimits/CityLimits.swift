@@ -87,7 +87,7 @@ struct CityLimits {
                 gameLog.info("A new city, \(name), from seed \(chosen)")
                 let (definitions, problems) = folders.definitions(build: GitVersion.version)
                 let city = CitySimulation(map: TerrainGenerator.generate(seed: chosen), seed: chosen, definitions: definitions)
-                city.rename(name)
+                city.perform(.rename(name))
                 for problem in problems { warn(problem) }
                 let note = problems.count == 1 ? problems[0] : gameText.string(AlertText.modsSkipped, problems.count)
                 playing = (city, nil, problems.isEmpty ? [] : [note])

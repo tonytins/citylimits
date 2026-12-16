@@ -1,0 +1,151 @@
+/// What players did to a city, in order, each command at the step it was taken, with checksums
+/// along the way. The same city replayed from its log comes out as it was played.
+public struct CommandLog: Equatable, Sendable {
+    /// The most steps a log covers, so one from outside can't keep a replay running for good.
+    public static let maxSteps = 100_000
+    static let header = "citylimits-log 1"
+
+    public enum Entry: Hashable, Sendable {
+        case command(CityCommand)
+        /// What the city's checksum was before its next step.
+        case checksum(UInt64)
+    }
+
+    /// The step the city was at when the log began, and its checksum then.
+    public let startStep: Int
+    public let startChecksum: UInt64
+    public private(set) var entries: [(step: Int, entry: Entry)] = []
+
+    /// Begins a log of a city as it stands. Its first entry is which disasters may strike, as no
+    /// save holds that. Begin from a city just opened from a save, or just founded, to replay it.
+    public init(of city: CitySimulation) {
+        startStep = city.tickCount
+        startChecksum = city.checksum()
+        entries = [(startStep, .command(.setDisasters(city.randomDisasters)))]
+    }
+
+    /// Writes down a command the city took. Set it as the city's `onCommand`.
+    public mutating func record(_ command: CityCommand, at step: Int) {
+        entries.append((step, .command(command)))
+    }
+
+    /// Writes down the city's checksum, for a replay to compare.
+    public mutating func recordChecksum(of city: CitySimulation) {
+        entries.append((city.tickCount, .checksum(city.checksum())))
+    }
+
+    /// Plays the log again on the city it began from, and leaves the city at the last entry's
+    /// step. It stops at the first thing that doesn't go as it went, and says what.
+    public func replay(on city: CitySimulation) throws(FormatError) {
+        guard city.tickCount == startStep else {
+            throw FormatError("The log begins at step \(startStep), but the city is at step \(city.tickCount).")
+        }
+        guard city.checksum() == startChecksum else { throw FormatError("The city isn't the one the log begins from.") }
+        for (step, entry) in entries {
+            guard step >= city.tickCount else { throw FormatError("The log goes back from step \(city.tickCount) to step \(step).") }
+            guard step - startStep <= Self.maxSteps else { throw FormatError("The log runs over \(Self.maxSteps) steps.") }
+            city.run(steps: step - city.tickCount)
+            switch entry {
+            case .command(let command):
+                guard city.perform(command).wasTaken else {
+                    throw FormatError("At step \(step), the city refused a command it took before: \(command.line)")
+                }
+            case .checksum(let expected):
+                guard city.checksum() == expected else { throw FormatError("By step \(step), the city isn't as it was played.") }
+            }
+        }
+    }
+
+    public static func == (lhs: CommandLog, rhs: CommandLog) -> Bool {
+        lhs.startStep == rhs.startStep && lhs.startChecksum == rhs.startChecksum
+            && lhs.entries.elementsEqual(rhs.entries) { $0.step == $1.step && $0.entry == $1.entry }
+    }
+}
+
+// MARK: - As text
+
+extension CommandLog {
+    /// The log as text: a header, the step and checksum it began at, then an entry a line.
+    public func text() -> String {
+        var lines = [Self.header, "\(startStep) checksum \(startChecksum.hex)"]
+        for (step, entry) in entries {
+            switch entry {
+            case .command(let command): lines.append("\(step) \(command.line)")
+            case .checksum(let checksum): lines.append("\(step) checksum \(checksum.hex)")
+            }
+        }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// Reads a log from its text.
+    public init(text: String) throws(FormatError) {
+        var lines = text.utf8.split(separator: UInt8(ascii: "\n"), omittingEmptySubsequences: false).map { String(Substring($0)) }
+        if lines.last == "" { lines.removeLast() }
+        guard lines.first == Self.header else { throw FormatError("It isn't a command log, which begins '\(Self.header)'.") }
+        guard lines.count > 1, case (let step, .checksum(let checksum)) = try Self.entry(lines[1], at: 2) else {
+            throw FormatError("line 2: needs the step the log begins at, and the city's checksum.")
+        }
+        (startStep, startChecksum) = (step, checksum)
+        for (index, line) in lines.enumerated().dropFirst(2) { entries.append(try Self.entry(line, at: index + 1)) }
+    }
+
+    private static func entry(_ line: String, at number: Int) throws(FormatError) -> (step: Int, entry: Entry) {
+        let parts = line.utf8.split(separator: UInt8(ascii: " "), maxSplits: 1).map { String(Substring($0)) }
+        guard parts.count == 2, let step = Int(parts[0]), (0...CitySaveFormat.int32Max).contains(step) else {
+            throw FormatError("line \(number): needs a step, then what happened at it.")
+        }
+        let checksumWord = "checksum "
+        if parts[1].hasPrefix(checksumWord) {
+            let digits = parts[1].dropFirst(checksumWord.count)
+            guard digits.utf8.count == 16, digits.allSatisfy(\.isHexDigit), let checksum = UInt64(digits, radix: 16) else {
+                throw FormatError("line \(number): a checksum is 16 hexadecimal digits.")
+            }
+            return (step, .checksum(checksum))
+        }
+        do throws(FormatError) {
+            return (step, .command(try CityCommand(line: parts[1])))
+        } catch {
+            throw FormatError("line \(number): \(error.message)")
+        }
+    }
+}
+
+// MARK: - Checksums
+
+extension CitySimulation {
+    /// A number two copies of a city share while they're the same, and almost surely don't once
+    /// they aren't. It covers everything a save does, and the map tile by tile. Which disasters
+    /// may strike is a rule of play, and isn't in it. It takes some milliseconds, so take it now
+    /// and then rather than each step.
+    public func checksum() -> UInt64 {
+        var hash = FNV1a()
+        for byte in capture().text().utf8 { hash.add(byte) }
+        // A save writes some holes in buildings as whole, so the tiles are added as they stand.
+        for y in 0..<map.height {
+            for x in 0..<map.width {
+                let tile = map[x, y]
+                hash.add(UInt8(truncatingIfNeeded: tile.kind.rawValue))
+                hash.add(UInt8(truncatingIfNeeded: tile.use.rawValue))
+                hash.add(UInt8(truncatingIfNeeded: tile.zonePart))
+            }
+        }
+        return hash.value
+    }
+}
+
+/// The 64-bit FNV-1a hash. Swift's own `Hasher` gives other numbers in every process.
+private struct FNV1a {
+    private(set) var value: UInt64 = 0xCBF2_9CE4_8422_2325
+
+    mutating func add(_ byte: UInt8) {
+        value = (value ^ UInt64(byte)) &* 0x100_0000_01B3
+    }
+}
+
+extension UInt64 {
+    /// Its 16 hexadecimal digits.
+    var hex: String {
+        let digits = String(self, radix: 16)
+        return String(repeating: "0", count: 16 - digits.count) + digits
+    }
+}

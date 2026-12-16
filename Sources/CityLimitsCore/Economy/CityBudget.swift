@@ -74,7 +74,7 @@ public final class CityBudget {
 
     /// Sets the tax rate, and says whether it was in range.
     @discardableResult
-    public func setTaxRate(_ rate: Int) -> Bool {
+    func setTaxRate(_ rate: Int) -> Bool {
         guard (0...Self.maxTaxRate).contains(rate) else { return false }
         taxRate = rate
         return true
@@ -83,7 +83,7 @@ public final class CityBudget {
     /// Sets the funding of roads, fire, and police, each in percent, and says whether they were
     /// all in range.
     @discardableResult
-    public func setFunding(roads: Int, fire: Int, police: Int) -> Bool {
+    func setFunding(roads: Int, fire: Int, police: Int) -> Bool {
         let range = 0...Self.fullFunding
         guard range.contains(roads), range.contains(fire), range.contains(police) else { return false }
         (roadFunding, fireFunding, policeFunding) = (roads, fire, police)

@@ -116,7 +116,7 @@ public enum FireRisk {
     }
 
     private static func isNews(_ city: CitySimulation) -> Bool {
-        city.randomFires && city.census.cityPopulation > peopleBeforeFireIsNews
+        city.randomDisasters.contains(.fire) && city.census.cityPopulation > peopleBeforeFireIsNews
     }
 
     // The tiles of trees in the ring just outside a 3 by 3 zone.

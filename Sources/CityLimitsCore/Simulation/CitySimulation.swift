@@ -137,19 +137,15 @@ public final class CitySimulation {
     var budgetedFireStations = 0
     var budgetedPoliceStations = 0
 
-    /// Whether each disaster can strike on its own. Turned off, it still rolls its dice as if it
-    /// found nothing to harm, so the switches never change the rest of the city's dice.
-    public var randomFires = true
-    public var randomFloods = true
-    public var randomEarthquakes = true
-    public var randomMeltdowns = true
-    public var randomAirCrashes = true
-    public var randomShipwrecks = true
-    public var randomTornadoes = true
-    public var randomMonsters = true
+    /// Which disasters may strike on their own. One left out still rolls its dice as if it found
+    /// nothing to harm, so the choice never changes the rest of the city's dice.
+    public internal(set) var randomDisasters = Set(Disaster.allCases)
 
     /// Called with everything that happens, as it happens.
     public var onEvent: ((CityEvent) -> Void)?
+
+    /// Called with each command the city took, once it's done.
+    public var onCommand: ((CityCommand) -> Void)?
 
     /// The scenario the city is being played as, if any.
     public var challenge: Challenge?
@@ -192,7 +188,7 @@ public final class CitySimulation {
 
     /// Renames the city, and says whether the name could be its.
     @discardableResult
-    public func rename(_ name: String) -> Bool {
+    func rename(_ name: String) -> Bool {
         guard Self.isValidName(name) else { return false }
         self.name = name.trimmingWhitespace
         return true
@@ -332,7 +328,7 @@ public final class CitySimulation {
                 } else if state.use.isPowerPlant {
                     // As Micropolis does, a nuclear plant may melt down as the scan passes it; the
                     // dice are rolled whether meltdowns are on or not.
-                    if state.use == .nuclearPowerPlant && random.next(in: 0..<(Self.meltdownChance + 1)) == 0 && randomMeltdowns {
+                    if state.use == .nuclearPowerPlant && random.next(in: 0..<(Self.meltdownChance + 1)) == 0 && randomDisasters.contains(.meltdown) {
                         meltdown(x, y)
                         continue
                     }
@@ -426,7 +422,7 @@ public final class CitySimulation {
 
     /// Enacts or repeals an ordinance, and says whether anything changed.
     @discardableResult
-    public func setOrdinance(_ id: String, enacted: Bool) -> Bool {
+    func setOrdinance(_ id: String, enacted: Bool) -> Bool {
         guard ordinances.set(id, enacted: enacted), let spec = definitions.ordinance(id) else { return false }
         applyOrdinances()
         onEvent?(.ordinance(OrdinanceNews(ordinance: spec, kind: enacted ? .enacted : .repealed)))
@@ -508,24 +504,24 @@ public final class CitySimulation {
             // Smoke detectors stop some fires breaking out: a die is rolled only while they are
             // enacted, so a city without them rolls as it always did.
             let prevented = ordinances.effect(.fires)
-            if randomFires && isArsonable(x, y) && (prevented == 0 || random.next(in: 0..<100) >= -prevented) {
+            if randomDisasters.contains(.fire) && isArsonable(x, y) && (prevented == 0 || random.next(in: 0..<100) >= -prevented) {
                 ignite(x, y)
                 send(.fireReported)
             }
         } else if kind < Self.fireKinds + Self.floodKinds {
-            _ = startFlood(allowed: randomFloods)
+            _ = startFlood(allowed: randomDisasters.contains(.flood))
         } else if kind == Self.tornadoKind {
-            _ = callTornado(allowed: randomTornadoes)
+            _ = callTornado(allowed: randomDisasters.contains(.tornado))
         } else if kind == Self.earthquakeKind {
-            _ = quake(allowed: randomEarthquakes)
+            _ = quake(allowed: randomDisasters.contains(.earthquake))
         } else if kind >= Self.firstMonsterKind && maps.pollutionAverage > Self.monsterPollution {
-            _ = callMonster(allowed: randomMonsters)
+            _ = callMonster(allowed: randomDisasters.contains(.monster))
         }
     }
 
     /// Sets off a disaster, as a scenario or the player's menu does. Says whether it struck.
     @discardableResult
-    public func strike(_ disaster: Disaster) -> Bool {
+    func strike(_ disaster: Disaster) -> Bool {
         switch disaster {
         case .fire: startFireOnPurpose()
         case .flood: startFlood(allowed: true)
@@ -711,10 +707,10 @@ public final class CitySimulation {
             vehicleEvents.removeAll(keepingCapacity: true)
             trampled.removeAll(keepingCapacity: true)
             vehicles.move(
-                step: tickCount, move: move, map: map, traffic: traffic, random: &random, airCrashes: randomAirCrashes,
-                shipwrecks: randomShipwrecks, events: &vehicleEvents, quarry: menaces.quarry)
+                step: tickCount, move: move, map: map, traffic: traffic, random: &random, airCrashes: randomDisasters.contains(.planeCrash),
+                shipwrecks: randomDisasters.contains(.shipwreck), events: &vehicleEvents, quarry: menaces.quarry)
             menaces.move(
-                map: map, random: &random, vehicles: vehicles, airCrashes: randomAirCrashes, shipwrecks: randomShipwrecks,
+                map: map, random: &random, vehicles: vehicles, airCrashes: randomDisasters.contains(.planeCrash), shipwrecks: randomDisasters.contains(.shipwreck),
                 events: &vehicleEvents, trampled: &trampled)
             for (x, y) in trampled { trample(x, y) }
             for happened in vehicleEvents {
@@ -804,7 +800,7 @@ public final class CitySimulation {
 
     /// Takes the offer on the table, and says whether there was one.
     @discardableResult
-    public func acceptOffer() -> Bool {
+    func acceptOffer() -> Bool {
         guard let deal = neighbours.accept(at: tickCount) else { return false }
         tell(.accepted, deal.side, deal.kind, deal.power, deal.money)
         return true
@@ -812,7 +808,7 @@ public final class CitySimulation {
 
     /// Turns the offer on the table down, and says whether there was one.
     @discardableResult
-    public func declineOffer() -> Bool {
+    func declineOffer() -> Bool {
         guard let offer = neighbours.decline() else { return false }
         tell(.declined, offer.side, offer.kind, offer.power, offer.money)
         return true
@@ -820,7 +816,7 @@ public final class CitySimulation {
 
     /// Breaks the deal with a neighbour, paying a year's money, and says whether there was one.
     @discardableResult
-    public func breakDeal(with side: Side) -> Bool {
+    func breakDeal(with side: Side) -> Bool {
         guard let deal = neighbours.breakDeal(with: side, at: tickCount) else { return false }
         treasury.settle(-deal.money)
         tell(.broken, deal.side, deal.kind, deal.power, deal.money)

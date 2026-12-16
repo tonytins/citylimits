@@ -46,16 +46,14 @@ public struct GameSettings: Equatable, Sendable {
 
     private var switches: [Bool] { Self.switchNames.map { self[keyPath: $0.path] } }
 
-    /// Turns the city's disasters on or off as the settings have them: each needs Disasters on too.
-    public func apply(to city: CitySimulation) {
-        city.randomFires = disasters && fires
-        city.randomFloods = disasters && floods
-        city.randomEarthquakes = disasters && earthquakes
-        city.randomMeltdowns = disasters && meltdowns
-        city.randomAirCrashes = disasters && airCrashes
-        city.randomShipwrecks = disasters && shipwrecks
-        city.randomTornadoes = disasters && tornadoes
-        city.randomMonsters = disasters && monsters
+    /// The disasters that may strike on their own: each needs Disasters on too.
+    public var randomDisasters: Set<Disaster> {
+        guard disasters else { return [] }
+        let switches: [(isOn: Bool, disaster: Disaster)] = [
+            (fires, .fire), (floods, .flood), (earthquakes, .earthquake), (meltdowns, .meltdown),
+            (airCrashes, .planeCrash), (shipwrecks, .shipwreck), (tornadoes, .tornado), (monsters, .monster),
+        ]
+        return Set(switches.filter(\.isOn).map(\.disaster))
     }
 
     // MARK: Reading and writing

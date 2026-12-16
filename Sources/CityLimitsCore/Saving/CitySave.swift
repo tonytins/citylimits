@@ -20,7 +20,7 @@ extension CitySimulation {
     func capture() -> JSON {
         let zoneTypes = captureZoneTypes()
         var fields: [(key: String, value: JSON)] = [
-            ("name", .string(name)), ("seed", .int(Int(seed))), ("random", .string(Self.hex(random.state))),
+            ("name", .string(name)), ("seed", .int(Int(seed))), ("random", .string(random.state.hex)),
             ("tick", .int(tickCount)), ("cityTime", .int(cityTime)), ("funds", .int(treasury.funds)),
             ("mods", .array(definitions.mods.map { mod in
                 .object([("id", .string(mod.id)), ("name", .string(mod.name)), ("version", mod.version.map(JSON.string) ?? .null)])
@@ -108,11 +108,6 @@ extension CitySimulation {
     }
 
     private func ints(_ values: [Int]) -> JSON { .array(values.map(JSON.int)) }
-
-    private static func hex(_ value: UInt64) -> String {
-        let digits = String(value, radix: 16)
-        return String(repeating: "0", count: 16 - digits.count) + digits
-    }
 
     private func captureBudget() -> JSON {
         func year(_ year: BudgetYear?) -> JSON {

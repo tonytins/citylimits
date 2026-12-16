@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama's plan) · **Stage:** beta
+> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, phase 1) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -17,8 +17,8 @@ Each minor version is a line, and some lines are kept for the long term, in the 
 | 0.3 | the alpha | kept | The alpha, with backports on `release/0.3.100` to `release/0.3.102` |
 | 0.4 | Happy Isle, Kyoto | kept | The beta: scenarios to play and their editor. It stays playable after 0.5 |
 | 0.5 | Senri | long-term | The last C# build, on `legacy/csharp`. Every format moves to a new major version, the base game becomes data a mod can change, and the game is packaged for each platform. It reads and writes 0.4's formats and its own, 0.4's chosen in the settings |
-| 0.6 | the port to Swift, Kobe, Hakone | current | The game in Swift, zone types as data, definitions and scenarios in XML, and the city and scenario formats at version 1. It opens 0.5's cities, scenarios, and mods, and writes only its own formats |
-| 0.7 | Yokohama | | Online play, after SimCity 2000 Network Edition. It drops the readers of 0.5's formats |
+| 0.6 | the port to Swift, Kobe, Hakone | | The game in Swift, zone types as data, definitions and scenarios in XML, and the city and scenario formats at version 1. It opens 0.5's cities, scenarios, and mods, and writes only its own formats |
+| 0.7 | Yokohama | current | Online play, after SimCity 2000 Network Edition. It doesn't read 0.5's formats |
 | 0.8 | unnamed | long-term | The next long-term line |
 
 0.6 began as the port from C# to Swift, as Tony Bark chose on 2026-11-12, before online play. On 2026-12-15 Tony Bark moved Yokohama to 0.7, and the next long-term line to 0.8.
@@ -77,8 +77,8 @@ Next, in order:
 | Senri (0.5, long-term): Formats, specs, neighbours, and packaging | 90% | 2–6 | Every format is at its next major and can be written for 0.4, the base game is data in `common/`, with more of it as specs, power runs along roads, facilities influence the land around them, every window has a unified title bar, the city has ordinances and neighbours to deal with, and the game is packaged for Linux, Windows, and macOS; what else turns up before online play is left |
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
-| Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open until 0.7, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
-| Yokohama (0.7): Online play | 0% | unestimated | Nothing yet. A region where each player has a city of their own, hosted from the game or by a server with no window. Planned in six phases |
+| Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
+| Yokohama (0.7): Online play | 17% | unestimated | Phase 1 of 6: everything a player does is a checked command, which can be logged and replayed. Nothing is online yet. A region where each player has a city of their own, hosted from the game or by a server with no window |
 | | **Total** | **≈ 2–6, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -348,7 +348,7 @@ Settled with Tony Bark on 2026-12-16:
 
 Phases:
 
-- [ ] Phase 1: commands. Everything a player does to a city, building, the budget, ordinances, deals, and its name, becomes one kind of checked command, with a log, replay, and the checksum. Offline play goes through it too, so there is one path and not two. The readers of 0.5's formats are removed: city saves 2.0, JSON scenarios 3.0, and JSON definitions 2.x. Done when a city replayed from its log matches the one that was played, on x86 and ARM alike.
+- [x] Phase 1: commands. Everything a player does to a city, building, the budget, ordinances, deals, and its name, becomes one kind of checked command, with a log, replay, and the checksum. Offline play goes through it too, so there is one path and not two. The readers of 0.5's formats are removed: city saves 2.0, JSON scenarios 3.0, and JSON definitions 2.x. Done when a city replayed from its log matches the one that was played, on x86 and ARM alike. `CityCommand` is the command, `CitySimulation.perform` the one way in, and `CommandLog` the log; `CommandTests` replays a town's six years to the same city, from its founding and from a save, and holds its checksums to fixed numbers, which match on macOS and Linux on ARM and in an x86 build under Rosetta. The game doesn't write a log yet; the server will.
 - [ ] Phase 2: the server. It runs a region with no window, keeps each city's last save and log, and comes back from being stopped at any point. A host or a test drives it with JSON lines, and can compare two runs by their checksums.
 - [ ] Phase 3: joining. Network play is a session of its own beside play and the editor, joined by address. The game can host, choosing who to trust, the speed, the disasters, and who to remove, and players can chat. Done when a player can join mid-disaster, lose the connection, and come back to the same city.
 - [ ] Phase 4: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
@@ -369,7 +369,7 @@ The engine, the alpha gate, and the beta's scenarios, their editor, and its firs
 
 Hakone came before Yokohama, since online play sends and keeps cities, and they should be in the formats that stay. It is done. Senri has only its oversights left, in the C# build.
 
-Yokohama's plan is settled, and its phases go in order: each needs the one before. The first, commands, changes offline play too, and can land before any networking exists.
+Yokohama's phases go in order, as each needs the one before. The first, commands, is done, and the server is next.
 
 ## Risks most likely to push estimates up
 
@@ -384,6 +384,7 @@ Yokohama's plan is settled, and its phases go in order: each needs the one befor
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Yokohama, phase 1: every change a player makes goes through one checked command, offline too, with a log, replay, and a checksum that comes out the same on ARM and x86. The readers of 0.5's formats are gone, and an old file is refused by name. Yokohama is at 17%, a phase of six. |
 | 2026-12-16 | minor | Yokohama's plan, settled with Tony Bark: the server orders commands and each client runs the city itself, the region pauses when nobody is connected, and agents get a client of their own, watching first. Six phases replace its draft checklist. swift-nio and swift-crypto are approved for it. In a trial, five saved cities reopened and ran ten years in step with the originals, and three of them matched between macOS and Linux, both on ARM; x86 is untested. |
 | 2026-12-16 | minor | The interface has a look of its own, as Tony Bark chose: one appearance for every window, the Figtree font, and a news strip a disaster takes over. Every icon is drawn from `icon.svg`, which replaces a source that was lost. No milestone moves. |
 | 2026-12-15 | minor | Hakone, phase 5: the city file is specified in [The city file](./city-file.md), with a schema, `saving.md` and `scenarios.md` describe today's files alone, and the older formats and the changelog before 0.6 are in [the archive](./archive/README.md). Hakone is complete, and what is left before Yokohama is Senri's oversights and settling its design. |

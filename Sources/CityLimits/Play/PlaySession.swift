@@ -54,11 +54,11 @@ final class PlaySession {
         load.onOpen = { [unowned self] loaded, file in leaveOrAsk(.open(loaded, file: file)) }
         settingsWindow.onChange = { [unowned settings, unowned city] chosen in
             settings.settings = chosen
-            chosen.apply(to: city)
+            city.perform(.setDisasters(chosen.randomDisasters))
         }
         settingsWindow.onClose = { [unowned settings] _ in settings.save() }
         settings.onProblem = { [unowned screen] problem in screen.advise(problem) }
-        settings.settings.apply(to: city)
+        city.perform(.setDisasters(settings.settings.randomDisasters))
         if let file {
             cityFile = file
             savedText = CityFiles.snapshot(city)

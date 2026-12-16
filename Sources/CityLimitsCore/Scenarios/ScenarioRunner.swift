@@ -153,14 +153,7 @@ public struct ScenarioRunner {
             throw FormatError("ticks: needs a number from \(scenario.latestTick), the scenario's last action, event, or check, to \(Scenario.maxTicks), not \(end).")
         }
         let city = try Self.start(scenario)
-        city.randomFires = scenario.disasters
-        city.randomFloods = scenario.disasters
-        city.randomEarthquakes = scenario.disasters
-        city.randomMeltdowns = scenario.disasters
-        city.randomAirCrashes = scenario.disasters
-        city.randomShipwrecks = scenario.disasters
-        city.randomTornadoes = scenario.disasters
-        city.randomMonsters = scenario.disasters
+        city.randomDisasters = scenario.disasters ? Set(Disaster.allCases) : []
 
         var report = ScenarioReport(
             name: scenario.name, source: source, seed: scenario.seed, ticks: end,

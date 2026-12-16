@@ -1,0 +1,179 @@
+/// One thing a player does to a city. Everything a player changes goes through
+/// `CitySimulation.perform`, offline or over a network, so a city replayed from its commands is
+/// the city that was played. A command gives the value wanted, never a change to it, so it means
+/// the same whenever it arrives.
+public enum CityCommand: Hashable, Sendable {
+    case build(BuildStroke)
+    case setTaxRate(Int)
+    case setFunding(roads: Int, fire: Int, police: Int)
+    case setOrdinance(String, enacted: Bool)
+    case acceptOffer
+    case declineOffer
+    case breakDeal(Side)
+    case rename(String)
+    /// Which disasters may strike on their own.
+    case setDisasters(Set<Disaster>)
+}
+
+/// Why a command other than a stroke was refused.
+public enum CommandRefusal: CaseIterable, Sendable {
+    case badName
+    case taxRateOutOfRange
+    case fundingOutOfRange
+    /// No such ordinance, or it's already as the command wants it.
+    case ordinanceUnchanged
+    case noOffer
+    case noDeal
+}
+
+/// What came of a command. One that wasn't taken changed nothing.
+public enum CommandResult: Hashable, Sendable {
+    case done
+    case built(BuildResult)
+    case refused(CommandRefusal)
+
+    public var wasTaken: Bool {
+        switch self {
+        case .done: true
+        case .built(let result): result.changed
+        case .refused: false
+        }
+    }
+}
+
+extension CitySimulation {
+    /// Does what a player asked, if the city can, and tells `onCommand` of a command it took.
+    /// A command may come from anywhere, so nothing in it is trusted.
+    @discardableResult
+    public func perform(_ command: CityCommand) -> CommandResult {
+        let result = carryOut(command)
+        if result.wasTaken { onCommand?(command) }
+        return result
+    }
+
+    private func carryOut(_ command: CityCommand) -> CommandResult {
+        switch command {
+        case .build(let stroke):
+            // Far enough off the map, a stroke's arithmetic could overflow.
+            guard stroke.isWithinReach else { return .built(BuildResult(status: .refused, reason: .offTheMap)) }
+            return .built(builder.apply(stroke))
+        case .setTaxRate(let rate):
+            return budget.setTaxRate(rate) ? .done : .refused(.taxRateOutOfRange)
+        case .setFunding(let roads, let fire, let police):
+            return budget.setFunding(roads: roads, fire: fire, police: police) ? .done : .refused(.fundingOutOfRange)
+        case .setOrdinance(let id, let enacted):
+            return setOrdinance(id, enacted: enacted) ? .done : .refused(.ordinanceUnchanged)
+        case .acceptOffer:
+            return acceptOffer() ? .done : .refused(.noOffer)
+        case .declineOffer:
+            return declineOffer() ? .done : .refused(.noOffer)
+        case .breakDeal(let side):
+            return breakDeal(with: side) ? .done : .refused(.noDeal)
+        case .rename(let name):
+            return rename(name) ? .done : .refused(.badName)
+        case .setDisasters(let disasters):
+            randomDisasters = disasters
+            return .done
+        }
+    }
+}
+
+extension BuildStroke {
+    fileprivate var isWithinReach: Bool {
+        [startX, startY, endX, endY].allSatisfy(ScenarioLoader.coordinates.contains)
+    }
+}
+
+// MARK: - As a line of text
+
+extension CityCommand {
+    /// The command as a line: a word for what it does, then its values, parted by single spaces.
+    public var line: String {
+        switch self {
+        case .build(let stroke):
+            let type = stroke.zoneType.map { " \($0)" } ?? ""
+            return "build \(stroke.action.fileName) \(stroke.startX) \(stroke.startY) \(stroke.endX) \(stroke.endY)\(type)"
+        case .setTaxRate(let rate):
+            return "tax \(rate)"
+        case .setFunding(let roads, let fire, let police):
+            return "funding \(roads) \(fire) \(police)"
+        case .setOrdinance(let id, let enacted):
+            return "ordinance \(id) \(enacted ? "on" : "off")"
+        case .acceptOffer:
+            return "offer accept"
+        case .declineOffer:
+            return "offer decline"
+        case .breakDeal(let side):
+            return "breakdeal \(side.name)"
+        case .rename(let name):
+            // A name the city took has nothing but whitespace around it that could break the line.
+            return "rename \(name.trimmingWhitespace)"
+        case .setDisasters(let disasters):
+            let names = Disaster.allCases.filter(disasters.contains).map(\.fileName)
+            return "disasters \(names.isEmpty ? "none" : names.joined(separator: " "))"
+        }
+    }
+
+    /// Reads a command from its line. It says whether the line is a command, not whether a city
+    /// would take it.
+    public init(line: String) throws(FormatError) {
+        // Split by bytes, as a name may start with a mark that joins itself to the space before it.
+        let words = line.utf8.split(separator: UInt8(ascii: " "), omittingEmptySubsequences: false).map { String(Substring($0)) }
+        let values = Array(words.dropFirst())
+
+        func expect(_ counts: ClosedRange<Int>, _ usage: String) throws(FormatError) {
+            guard counts.contains(values.count), !values.contains("") else { throw FormatError("'\(words[0])' is written: \(usage)") }
+        }
+        func number(_ index: Int) throws(FormatError) -> Int {
+            guard let value = Int(values[index]) else { throw FormatError("\(words[0]): '\(values[index])' is not a whole number.") }
+            return value
+        }
+
+        switch words[0] {
+        case "build":
+            try expect(5...6, "build <tool> <from x> <from y> <to x> <to y> [zone type]")
+            let action = try BuildAction.named(values[0], at: "build")
+            let type = values.count > 5 ? values[5] : nil
+            guard type == nil || action.laysZones else { throw FormatError("build: \(values[0]) takes no zone type.") }
+            var stroke = BuildStroke(action, try number(1), try number(2), zoneType: type)
+            stroke.drag(to: try number(3), try number(4))
+            self = .build(stroke)
+        case "tax":
+            try expect(1...1, "tax <percent>")
+            self = .setTaxRate(try number(0))
+        case "funding":
+            try expect(3...3, "funding <roads> <fire> <police>")
+            self = .setFunding(roads: try number(0), fire: try number(1), police: try number(2))
+        case "ordinance":
+            try expect(2...2, "ordinance <id> on|off")
+            guard ["on", "off"].contains(values[1]) else { throw FormatError("ordinance: '\(values[1])' is neither on nor off.") }
+            self = .setOrdinance(values[0], enacted: values[1] == "on")
+        case "offer":
+            try expect(1...1, "offer accept|decline")
+            switch values[0] {
+            case "accept": self = .acceptOffer
+            case "decline": self = .declineOffer
+            default: throw FormatError("offer: '\(values[0])' is neither accept nor decline.")
+            }
+        case "breakdeal":
+            try expect(1...1, "breakdeal <side>")
+            guard let side = Side.allCases.first(where: { $0.name == values[0] }) else {
+                throw FormatError("breakdeal: '\(values[0])' is not one of \(Side.allCases.map(\.name).joined(separator: ", ")).")
+            }
+            self = .breakDeal(side)
+        case "rename":
+            let name = values.joined(separator: " ")
+            guard CitySimulation.isValidName(name) else {
+                throw FormatError("rename: a city's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.")
+            }
+            self = .rename(name)
+        case "disasters":
+            try expect(1...Disaster.allCases.count, "disasters none, or the disasters that may strike")
+            var disasters: Set<Disaster> = []
+            if values != ["none"] { for value in values { disasters.insert(try Disaster.named(value, at: "disasters")) } }
+            self = .setDisasters(disasters)
+        default:
+            throw FormatError("'\(words[0])' is not a command.")
+        }
+    }
+}

@@ -89,6 +89,7 @@ Play, the scenario editor, and later network play are separate sessions over the
 
 - **Keep the core free of the engine.** No raylib, window state, frame timing, or input in `CityLimitsCore`. Rendering reads the simulation and never writes it. If a rule can't be tested without a window, it's in the wrong place.
 - **The simulation is deterministic.** The same seed and the same actions make the same city. Pass the simulation's `SeededGenerator` to anything random, and never use the system generator or the clock in the simulation. The date may name a save file; it may not steer a city.
+- **Players change a city through commands.** Whatever a player does is a `CityCommand`, carried out by `CitySimulation.perform`, offline too, so a city replayed from its log is the one that was played. A new thing to do is a new command, and checks what it's given. The scenario editor's free building is a session's rule, not a command.
 - **Ticks are fixed size.** Game speed changes how many ticks run per frame, not how long a tick is.
 - **The map is the state.** A tile's kind, zone, and development live in the map, and the renderer reads them from there. Don't keep a second list of buildings beside it.
 - **New state goes in the save.** A field that lasts from one tick to the next is saved and restored, as a field with a default or a box of its own, described in `docs/city-file.md` and its schema; a test fails until both have it. The format's version only moves for a change older readers can't safely read.

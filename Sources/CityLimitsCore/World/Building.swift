@@ -275,7 +275,7 @@ public final class CityBuilder {
 
     /// Does a stroke's work and pays for it, or says why not.
     @discardableResult
-    public func apply(_ stroke: BuildStroke) -> BuildResult {
+    func apply(_ stroke: BuildStroke) -> BuildResult {
         plan(stroke, into: applying)
         let plan = applying
         if plan.refusal != .none {
@@ -300,7 +300,7 @@ public final class CityBuilder {
     }
 
     @discardableResult
-    public func apply(_ action: BuildAction, _ x: Int, _ y: Int) -> BuildResult {
+    func apply(_ action: BuildAction, _ x: Int, _ y: Int) -> BuildResult {
         apply(BuildStroke(action, x, y))
     }
 

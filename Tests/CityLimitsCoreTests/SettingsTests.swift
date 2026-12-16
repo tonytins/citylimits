@@ -63,14 +63,12 @@ struct SettingsTests {
     }
 
     @Test func disastersNeedTheirMasterSwitch() {
-        let city = CitySimulation(map: TerrainGenerator.generate(seed: 1), seed: 1)
         var settings = GameSettings()
+        #expect(settings.randomDisasters == Set(Disaster.allCases))
         settings.floods = false
-        settings.apply(to: city)
-        #expect(city.randomFires && !city.randomFloods && city.randomMonsters)
+        #expect(settings.randomDisasters == Set(Disaster.allCases).subtracting([.flood]))
         settings.disasters = false
-        settings.apply(to: city)
-        #expect(!city.randomFires && !city.randomTornadoes && !city.randomEarthquakes)
+        #expect(settings.randomDisasters.isEmpty)
     }
 }
 

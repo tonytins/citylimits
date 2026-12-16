@@ -119,7 +119,8 @@ final class CityView {
     func finishStroke() -> (action: BuildAction, result: BuildResult)? {
         guard let stroke else { return nil }
         self.stroke = nil
-        return (stroke.action, city.builder.apply(stroke))
+        guard case .built(let result) = city.perform(.build(stroke)) else { return nil }
+        return (stroke.action, result)
     }
 
     // MARK: Drawing

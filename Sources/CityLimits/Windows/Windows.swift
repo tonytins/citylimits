@@ -133,14 +133,14 @@ final class BudgetWindow {
         }
         let (roads, fire, police) = (budget.roadFunding, budget.fireFunding, budget.policeFunding)
         switch button {
-        case "taxDown": _ = budget.setTaxRate(max(budget.taxRate - 1, 0))
-        case "taxUp": _ = budget.setTaxRate(min(budget.taxRate + 1, CityBudget.maxTaxRate))
-        case "roadsDown": _ = budget.setFunding(roads: step(roads, -1), fire: fire, police: police)
-        case "roadsUp": _ = budget.setFunding(roads: step(roads, 1), fire: fire, police: police)
-        case "fireDown": _ = budget.setFunding(roads: roads, fire: step(fire, -1), police: police)
-        case "fireUp": _ = budget.setFunding(roads: roads, fire: step(fire, 1), police: police)
-        case "policeDown": _ = budget.setFunding(roads: roads, fire: fire, police: step(police, -1))
-        case "policeUp": _ = budget.setFunding(roads: roads, fire: fire, police: step(police, 1))
+        case "taxDown": city.perform(.setTaxRate(max(budget.taxRate - 1, 0)))
+        case "taxUp": city.perform(.setTaxRate(min(budget.taxRate + 1, CityBudget.maxTaxRate)))
+        case "roadsDown": city.perform(.setFunding(roads: step(roads, -1), fire: fire, police: police))
+        case "roadsUp": city.perform(.setFunding(roads: step(roads, 1), fire: fire, police: police))
+        case "fireDown": city.perform(.setFunding(roads: roads, fire: step(fire, -1), police: police))
+        case "fireUp": city.perform(.setFunding(roads: roads, fire: step(fire, 1), police: police))
+        case "policeDown": city.perform(.setFunding(roads: roads, fire: fire, police: step(police, -1)))
+        case "policeUp": city.perform(.setFunding(roads: roads, fire: fire, police: step(police, 1)))
         default: return
         }
         show()

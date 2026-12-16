@@ -84,7 +84,7 @@ final class CityPanelWindow {
         case .closeRequested:
             windows.close(frame)
         case .view(.submitted(control: "cityName", let name)):
-            if city.rename(name) {
+            if city.perform(.rename(name)).wasTaken {
                 renamedAt = GetTime()
             }
             view.setText(city.name, named: "cityName")
@@ -237,7 +237,7 @@ final class CityPanelWindow {
     func handleOrdinances(isFront: Bool) {
         guard isFront, tab == .ordinances, IsMouseButtonPressed(.left), let row = ordinanceRow(at: GetMousePosition()) else { return }
         let ordinance = city.ordinances.all[row]
-        _ = city.setOrdinance(ordinance.id, enacted: !city.ordinances.isEnacted(ordinance.id))
+        city.perform(.setOrdinance(ordinance.id, enacted: !city.ordinances.isEnacted(ordinance.id)))
     }
 
     private func showOrdinanceNote() {
@@ -366,10 +366,10 @@ final class DealWindow {
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
             case .view(.pressed(control: "accept")):
-                _ = city.acceptOffer()
+                city.perform(.acceptOffer)
                 windows.close(frame)
             case .view(.pressed(control: "decline")):
-                _ = city.declineOffer()
+                city.perform(.declineOffer)
                 windows.close(frame)
             case .closeRequested:
                 // Closing leaves the offer standing, to answer later from the city panel.

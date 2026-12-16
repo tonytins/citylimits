@@ -161,7 +161,7 @@ final class CityScreen {
             gameText.string(DealText.breakCost, Figures.money(standing.money), name, CityNeighbours.grudgeYears),
             yes: gameText.string(DealText.breakDeal), no: gameText.string(DealText.keepDeal), in: windows
         ) { [unowned self] isYes in
-            if isYes { _ = city.breakDeal(with: side) }
+            if isYes { city.perform(.breakDeal(side)) }
         }
     }
 
