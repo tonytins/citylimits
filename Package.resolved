@@ -1,5 +1,5 @@
 {
-  "originHash" : "9eb2c7d3bd725fe49ff43e09ade672a7c389aafc673aafcdde3cf9127e74c69d",
+  "originHash" : "3b2d2d113e525ed5d1f6f7ac55934c85399b9be6df5e4c80c912629631dc8ec4",
   "pins" : [
     {
       "identity" : "gitversion",
@@ -16,7 +16,7 @@
       "location" : "https://github.com/tonytins/Hudini.git",
       "state" : {
         "branch" : "main",
-        "revision" : "2af281f3962ca192fb0897c3df52b4f73e04e30f"
+        "revision" : "4287c86a4f91ef27db4b6394a9b8c4dfcd024a1d"
       }
     },
     {
