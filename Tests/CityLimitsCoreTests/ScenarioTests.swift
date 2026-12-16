@@ -219,6 +219,11 @@ struct ScenarioTests {
                 scenarios.append(try write("\(id).xml", try ScenarioWriter.text(Self.catalog.load(id))))
                 let script = Self.builtIn.appendingPathComponent("\(id).xml").path
                 if FileManager.default.fileExists(atPath: script) { scenarios.append(script) }
+                let challenge = Self.builtIn.appendingPathComponent("\(id).scn")
+                if FileManager.default.fileExists(atPath: challenge.path) {
+                    let file = try CityContainer.read(CityFiles.readBytes(challenge), as: .challenge)
+                    scenarios.append(try write("\(id)-scn.xml", ChallengeFile.text(file)))
+                }
             }
             try check("scenario.v1.xsd", scenarios)
             try check("mod.v1.xsd", [try write("mod.xml", #"<mod version="1" id="a" name="A"><description>B</description></mod>"#)])

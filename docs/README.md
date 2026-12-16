@@ -12,14 +12,16 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 
 ## How the game keeps things
 
-- [Saving](./saving.md): where cities are saved, the city file (`.ctyx`, a Micropolis city with CityLimits' parts after it), the older 2.0 saves, autosave, saving held off during a disaster, opening Micropolis' cities and exporting to it, the JSON for debugging, and how a city saved by a newer version opens in an older one.
-- [Schemas](./schemas/): a schema for every version of every file format, XSD for scenarios and mods and JSON Schema for the rest, for editors such as VS Code to check a file as it is written.
+- [Saving cities](./saving.md): where cities are saved, autosave, saving held off during a disaster, opening Micropolis' cities and exporting to it, and what happens to older and newer cities.
+- [The city file](./city-file.md): the format of `.ctyx` cities and `.scn` challenges, byte by byte, for reading or writing one yourself.
+- [Schemas](./schemas/README.md): for editors such as VS Code to check a file as it is written.
+- [Archive](./archive/README.md): the formats before these, and the changelog before 0.6.
 
 ## Where it's going
 
 - [Roadmap](./ROADMAP.md): the milestones, the release lines, what comes next, and how long it might take.
 - [Scorecard](./scorecard.md): what is done, checked against the code, a build, or a run, with the evidence for each.
-- [Changelog](../changelog.md): what changed in each version.
+- [Changelog](../changelog.md): what changed in each version, from 0.6 on.
 
 ## Design
 

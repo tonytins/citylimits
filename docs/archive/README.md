@@ -1,0 +1,25 @@
+# Archive
+
+CityLimits' first file formats, and the changelog from when it was written in C#.
+
+**The numbers look backwards.** City format 2.0 is older than version 1, and both have used the name `.ctyx`. Version 1 isn't an update to 2.0; it's a new format that starts its own count.
+
+## What happened
+
+Anyone who mods games knows the headache: the game updates, and everything made for it breaks. CityLimits set out to lessen that with forward compatibility, where an older version of the game can still make sense of a newer file.
+
+These formats were Tony Bark's first try at it. They were modelled on PNG, whose files are made of chunks a reader can skip, and the coding agent took it rather literally. Nearly every feature became a new chunk and a new version, from 1.0 to 1.10 within a week. Older games couldn't tell what was safe to skip, so saves gained a list to say so, then rules for what to keep and code for writing older versions. Each fix made sense alone. By the time the pile-up was noticed, it was too late to design it away.
+
+Format 2.0 named its features instead of counting them, but kept the rest.
+
+Two things cleared the way. CityLimits moved from C# to Swift, mainly for [Hudini](https://github.com/tonytins/Hudini), its interface library, with the old formats one more reason to go. Then a friend suggested XML for mods and scenarios. That was the first format here built on forward compatibility as it's meant to work, with lessons from many formats, HTML most of all: a reader ignores what it doesn't know and carries on with the rest. The city file followed.
+
+What it came down to: **compatibility comes from how a file is laid out, not from its version number.** [The city file](../city-file.md#newer-and-older-versions) has the rules that came of it.
+
+## What's here
+
+- [City saves, formats 1.0 to 2.0](./saves-2.0.md): the `.cl`, `.fcl`, and first `.ctyx` and `.ctyf` files. Formats 1.x are from before 0.5, and 2.0 from 0.5 until 0.6.301. Today's are in [The city file](../city-file.md).
+- [JSON scenarios, formats 1.0 to 3.0](./scenarios-3.0.md): today's are in [Scenarios](../scenarios.md).
+- [Changelog, 0.1 to 0.5](./changelog-0.5.md): the C# build. [The changelog](../../changelog.md) has 0.6 on.
+
+CityLimits reads 2.0 cities and 3.0 scenarios until 0.7. Anything older opens in 0.5, on the `legacy/csharp` branch, which saves it in the last of these formats. The schemas for all of them stay in [`docs/schemas/`](../schemas/README.md), where the files link to them.

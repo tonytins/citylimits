@@ -1,11 +1,18 @@
 # Scenarios
 
-> **Status:** a challenge is a [`.scn` file](#the-challenge-file), version 1, from 0.6.303, and a test script is XML, version 1, from 0.6.216: `Sources/CityLimitsCore/Scenarios/` and `citylimits scenario`, with `demo-town`, the built-in scenarios `bridges`, `rail`, `zones-and-bulldozer`, and `small-town`, and the challenges `first-town`, `smokestack`, `hard-times`, and `aftershock`; every one runs as a test. JSON scenarios, [format 3.0](#json-scenarios-format-30), are still read, until the network update, and no longer written. A challenge can be [played in the game](#playing-a-scenario). It follows the Micropolis baseline: tools are strokes, zones are 3 by 3, the bulldozer refunds nothing, and a tick is one phase of the simulation's 16-phase cycle.
-
 A scenario is a city set up from a file: a seed and a script of tool strokes, or a saved city, disasters that strike on set dates, what should be true along the way, and goals to meet by an end date. It serves two audiences with one format:
 
 - **Players** get a challenge: a starting city, maybe a disaster along the way, and goals to reach by a date. A scenario with goals is a challenge.
 - **Developers and agents** get a reproducible run. Because the simulation is deterministic, the same file gives the same city, tick for tick, on any machine. A bug that a scenario shows can be handed to someone else as a file, checked from the command line with no window, and kept as a test. Checks are for them: a scenario with only checks is a test.
+
+It comes in two files:
+
+| File | What it is | Made by |
+|---|---|---|
+| `.scn` | [A challenge](#the-challenge-file), with the city it starts from inside | the scenario editor |
+| `.xml` | [A test script](#the-xml-version-1), which grows its map from a seed or starts from a saved city | hand |
+
+Both hold the same XML. JSON scenarios from 0.5 (format 3.0) are still read, [until 0.7](#older-scenarios).
 
 A scenario run is read-only. It never writes `settings.json`, a save, or any other file; it reads only the saved city a scenario starts from. It reports through the log and, on request, a JSON report on stdout. It doesn't need a debugging protocol or a live connection to the game.
 
@@ -13,7 +20,7 @@ A scenario run is read-only. It never writes `settings.json`, a save, or any oth
 
 The start menu's Scenarios opens a list of the challenges a player can pick (`ScenarioWindow`, `ScenarioCatalog.challenges()`): the scenarios with goals in the game's own folder, then those in the player's own, `Documents/CityLimits/Scenarios`, which the game makes. A scenario with only checks is a test, for agents, and isn't listed; a draft from the editor, with neither goals nor checks yet, is listed to edit but can't be played until it has a goal. A file that can't be read is listed with why, and can't be played. Picking one shows its briefing, its description and its goals, beside a map of the city it starts with; Play, or a double-click, starts it.
 
-A played scenario is a city like any other, with its challenge (`Challenge`, kept by `CitySimulation.challenge`): a city made from a seed runs on the base game's definitions and the scenario's own, whatever mods are installed, and takes the scenario's name. Its actions are made on their dates, as a scripted town grows, and its events strike on theirs; its checks are left out of play. Disasters on their own follow the player's settings, as in any city; `disasters` decides them only in a run. The city panel shows the challenge, its end date, and each goal with what the city measures now. At the end date the goals are judged, and a notice says whether the challenge was won or lost, and which goals weren't met; the city plays on after, won or lost. Saving partway keeps the challenge, with what is still to come (`docs/saving.md`).
+A played scenario is a city like any other, with its challenge (`Challenge`, kept by `CitySimulation.challenge`): a city made from a seed runs on the base game's definitions and the scenario's own, whatever mods are installed, and takes the scenario's name. Its actions are made on their dates, as a scripted town grows, and its events strike on theirs; its checks are left out of play. Disasters on their own follow the player's settings, as in any city; `disasters` decides them only in a run. The city panel shows the challenge, its end date, and each goal with what the city measures now. At the end date the goals are judged, and a notice says whether the challenge was won or lost, and which goals weren't met; the city plays on after, won or lost. Saving partway keeps the challenge, with what is still to come.
 
 ## The built-in challenges
 
@@ -86,13 +93,9 @@ Underneath, the runner counts ticks from the scenario's start, and the report gi
 
 ## The challenge file
 
-A challenge is one file, `.scn`, with the city it starts from inside: a [city file](./saving.md#the-city-file) with these differences (`ChallengeFile` in `Sources/CityLimitsCore/Saving/`).
+A challenge is one file, `.scn`: the city it starts from, saved as any city is, with the XML below beside it. [City and challenge files](./city-file.md) specifies it. The city brings its own seed, map, money, and date, so the XML has no `seed`, `<map>`, `funds`, `start`, or `city`. Only art its `<definitions>` name stays outside, beside the file.
 
-- The signature is `89 53 43 4E 58 0D 0A 1A 0A`, with `SCNX` where a city has `CTYX`. Its version is its own, `1`.
-- It has a box more, `SCEN`, marked critical, whose one field is the challenge as XML, as [below](#the-file-version-1), up to 1 MiB.
-- It has no `CHAL` box: the challenge hasn't begun.
-
-The rest of the file is the city, so the XML can't have `seed`, `<map>`, `funds`, `start`, or `city`. Art its `<definitions>` name is still beside the file. A box a newer version added is kept when the editor saves the file, as a city's is. SimCity 2000's scenarios are `.scn` files too; one is refused, as not being CityLimits'.
+SimCity 2000's scenarios are `.scn` files too. One is refused, as not being CityLimits'.
 
 `citylimits convert` makes a scenario in XML or JSON into a challenge, with the city it starts from, whether saved or grown from its seed:
 
@@ -103,10 +106,9 @@ citylimits convert my-town.ctyf my-town.scn     # and back
 citylimits convert my-town.scn my-town.cty      # its city, for Micropolis
 ```
 
-## The file, version 1
+## The XML, version 1
 
-A test script is XML, with the seed its map grows from, and a challenge's `SCEN` box holds the same XML without it.
-
+This is a whole test script, the demo town:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -293,12 +295,6 @@ The file crosses a boundary, so it is checked before anything runs, and the firs
 
 `XMLTag` and `XMLFields` in `Sources/CityLimitsCore/Formats/XML.swift` do this, over Foundation's `XMLParser`.
 
-## JSON scenarios, format 3.0
-
-Scenarios were JSON up to 0.6.215, and a `.json` file of format 3.0 is still read, until the network update. It holds what the XML does under the same names, but for `<definitions>` and zone types, with these differences: `"format": "3.0"` for `version`; `"disaster"` for an event's `kind`; a check's subject as a field, `"tile": { "x", "y" }`, `"count": "Road"`, or neither for the funds, whose conditions are `fundsEquals`, `fundsAtLeast`, and `fundsAtMost`; and an unknown field refused. The editor opens one and saves it as XML.
-
-CityLimits 0.5 reads JSON only, so it can't run an XML scenario. Formats 1.x, which counted time in ticks, and 2.x are read by 0.5, whose editor saves them again as 3.0. Every JSON format keeps its schema in `docs/schemas/`, `scenario.v1.0.schema.json` to `scenario.v3.0.schema.json`.
-
 ## The schema
 
 `docs/schemas/scenario.v1.xsd` describes the file, and takes in `definitions.v1.xsd` for `<definitions>`. Name it as the example above does, and an editor such as VS Code with an XML extension checks the file and suggests its names as you write. From the command line, `xmllint --noout --schema docs/schemas/scenario.v1.xsd my-bug.xml` checks one. It is stricter than the game, so it catches a misspelling the game would ignore. It is written by hand: a change to the loader changes it too.
@@ -374,11 +370,13 @@ The default map size is `TileMap.defaultWidth` and `TileMap.defaultHeight` in `S
 
 ## What it is not
 
-- **Not a save format.** A `.scn` holds the city a challenge starts from, not one being played, which is saved as a city. Saves are described in `docs/saving.md`.
+- **Not a save format.** A `.scn` holds the city a challenge starts from, not one being played, which is saved as a city. See [Saving cities](./saving.md).
 - **Not a scripting language.** There are no loops, variables, or conditions. If a scenario needs one, write a test instead.
 - **Not live control.** A scenario runs to the end and reports. It doesn't accept commands while it runs.
 - **Not a Micropolis scenario.** The roadmap borrows the scenarios' names, and nothing else: their city files belong to their authors, and every CityLimits scenario is original work.
 
-## Settled questions
+## Older scenarios
 
-- Whether the report should list every tile an action touched, or only the totals. The totals stay the default, keeping the report small; a `--verbose` flag adds the tiles, as Tony Bark chose, in 0.5.100.
+Scenarios were JSON up to 0.6.215. CityLimits reads `.json` files of format 3.0 until 0.7, and doesn't write them: the editor saves one as a `.scn`, and `citylimits convert` makes a challenge of it. One can still start from a 2.0 city beside it, as 0.5 saved them. Formats 1.x and 2.x need 0.5, which saves them again as 3.0.
+
+[The archive](./archive/scenarios-3.0.md) describes them all. 0.5 reads JSON only, so it can't run an XML scenario or a `.scn`.

@@ -1,0 +1,785 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/city-file.v1.schema.json",
+  "title": "A CityLimits city or challenge, version 1, as JSON (.ctyf)",
+  "description": "What citylimits convert writes of a .ctyx or a .scn. docs/city-file.md explains every value. Each box's fields are in the order the binary file has them.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "A city or a challenge.",
+      "enum": ["ctyx", "scn"]
+    },
+    "version": { "const": 1 },
+    "histories": {
+      "description": "Micropolis' histories.",
+      "type": "object",
+      "properties": {
+        "residential": { "$ref": "#/$defs/history" },
+        "commercial": { "$ref": "#/$defs/history" },
+        "industrial": { "$ref": "#/$defs/history" },
+        "crime": { "$ref": "#/$defs/history" },
+        "pollution": { "$ref": "#/$defs/history" },
+        "money": { "$ref": "#/$defs/history" }
+      },
+      "required": ["residential", "commercial", "industrial", "crime", "pollution", "money"],
+      "additionalProperties": false
+    },
+    "settings": {
+      "description": "Micropolis' settings.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/word" },
+      "minItems": 120,
+      "maxItems": 120
+    },
+    "map": {
+      "description": "The tiles, by row from the north: each a Micropolis tile number and its flags.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": { "$ref": "#/$defs/word" },
+        "minItems": 120,
+        "maxItems": 120
+      },
+      "minItems": 100,
+      "maxItems": 100
+    },
+    "boxes": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          { "$ref": "#/$defs/boxSCEN" },
+          { "$ref": "#/$defs/boxCITY" },
+          { "$ref": "#/$defs/boxMODS" },
+          { "$ref": "#/$defs/boxBUDG" },
+          { "$ref": "#/$defs/boxORDN" },
+          { "$ref": "#/$defs/boxNBRS" },
+          { "$ref": "#/$defs/boxCHAL" },
+          { "$ref": "#/$defs/boxVHCL" },
+          { "$ref": "#/$defs/boxZTYP" },
+          { "$ref": "#/$defs/boxRSME" },
+          { "$ref": "#/$defs/unknownBox" }
+        ]
+      }
+    }
+  },
+  "required": ["format", "version", "histories", "settings", "map", "boxes"],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "format": { "const": "scn" }
+    }
+  },
+  "then": {
+    "properties": {
+      "boxes": {
+        "contains": {
+          "properties": {
+            "type": { "const": "SCEN" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "word": { "type": "integer", "minimum": 0, "maximum": 65535 },
+    "history": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/word" },
+      "minItems": 240,
+      "maxItems": 240
+    },
+    "boxSCEN": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "SCEN" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "scenario": { "$ref": "#/$defs/scenario" }
+      },
+      "required": ["type", "flags", "scenario"],
+      "additionalProperties": false
+    },
+    "boxCITY": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "CITY" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "city": { "$ref": "#/$defs/city" }
+      },
+      "required": ["type", "flags", "city"],
+      "additionalProperties": false
+    },
+    "boxMODS": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "MODS" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "mods": { "$ref": "#/$defs/mods" }
+      },
+      "required": ["type", "flags", "mods"],
+      "additionalProperties": false
+    },
+    "boxBUDG": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "BUDG" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "budget": { "$ref": "#/$defs/budget" }
+      },
+      "required": ["type", "flags", "budget"],
+      "additionalProperties": false
+    },
+    "boxORDN": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "ORDN" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "ordinances": { "$ref": "#/$defs/ordinances" }
+      },
+      "required": ["type", "flags", "ordinances"],
+      "additionalProperties": false
+    },
+    "boxNBRS": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "NBRS" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "neighbours": { "$ref": "#/$defs/neighbours" }
+      },
+      "required": ["type", "flags", "neighbours"],
+      "additionalProperties": false
+    },
+    "boxCHAL": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "CHAL" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "challenge": { "$ref": "#/$defs/challenge" }
+      },
+      "required": ["type", "flags", "challenge"],
+      "additionalProperties": false
+    },
+    "boxVHCL": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "VHCL" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "vehicles": { "$ref": "#/$defs/vehicles" }
+      },
+      "required": ["type", "flags", "vehicles"],
+      "additionalProperties": false
+    },
+    "boxZTYP": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "ZTYP" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "zoneTypes": { "$ref": "#/$defs/zoneTypes" }
+      },
+      "required": ["type", "flags", "zoneTypes"],
+      "additionalProperties": false
+    },
+    "boxRSME": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "RSME" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "resume": { "$ref": "#/$defs/resume" }
+      },
+      "required": ["type", "flags", "resume"],
+      "additionalProperties": false
+    },
+    "unknownBox": {
+      "description": "A box this schema doesn't know, or one its fields wouldn't bring back exactly, as its bytes.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{4}$"
+        },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "data": { "type": "string", "contentEncoding": "base64" }
+      },
+      "required": ["type", "flags", "data"],
+      "additionalProperties": false
+    },
+    "scenario": {
+      "description": "The challenge of a .scn.",
+      "type": "object",
+      "properties": {
+        "xml": { "description": "A scenario in XML, as scenario.v1.xsd describes it, up to 1 MiB.", "type": "string" }
+      },
+      "required": ["xml"],
+      "additionalProperties": false
+    },
+    "city": {
+      "description": "What the city is.",
+      "type": "object",
+      "properties": {
+        "name": { "description": "Up to 32 characters.", "type": "string", "minLength": 1 },
+        "seed": { "description": "What its map grew from.", "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+        "founded": { "description": "The year it was founded.", "type": "integer", "minimum": 1900, "maximum": 2147483647 }
+      },
+      "required": ["name", "seed", "founded"],
+      "additionalProperties": false
+    },
+    "mods": {
+      "description": "The mods it was played with.",
+      "type": "object",
+      "properties": {
+        "mods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "version": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["id", "name", "version"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["mods"],
+      "additionalProperties": false
+    },
+    "budget": {
+      "description": "The budget beyond the tax rate and the funding levels, which are in the settings.",
+      "type": "object",
+      "properties": {
+        "taxEffect": { "description": "The tax rate in force.", "type": "integer", "minimum": 0, "maximum": 20 },
+        "roadEffect": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "fireEffect": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "policeEffect": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "taxFund": { "description": "The year's taxes so far, at 48 times their worth.", "type": "integer", "minimum": 0 },
+        "roadFund": { "type": "integer", "minimum": 0 },
+        "fireFund": { "type": "integer", "minimum": 0 },
+        "policeFund": { "type": "integer", "minimum": 0 },
+        "cut": { "description": "Whether something went unpaid this year.", "type": "boolean" },
+        "lastYear": {
+          "description": "Last year's money.",
+          "type": ["object", "null"],
+          "properties": {
+            "taxRate": { "type": "integer", "minimum": 0, "maximum": 20 },
+            "taxIncome": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "roadRequest": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "roadFunded": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "fireRequest": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "fireFunded": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "policeRequest": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "policeFunded": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "cut": { "type": "boolean" }
+          },
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut"],
+          "additionalProperties": false
+        },
+        "estimated": {
+          "description": "The latest estimate of a full year.",
+          "type": ["object", "null"],
+          "properties": {
+            "taxRate": { "type": "integer", "minimum": 0, "maximum": 20 },
+            "taxIncome": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "roadRequest": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "roadFunded": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "fireRequest": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "fireFunded": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "policeRequest": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "policeFunded": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "cut": { "type": "boolean" }
+          },
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "cut", "lastYear", "estimated"],
+      "additionalProperties": false
+    },
+    "ordinances": {
+      "description": "The ordinances, and their money.",
+      "type": "object",
+      "properties": {
+        "enacted": {
+          "description": "The ids of those in force.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "incomeFund": { "type": "integer", "minimum": 0 },
+        "costFund": { "type": "integer", "minimum": 0 },
+        "lastYear": {
+          "description": "Income and cost.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+          "maxItems": 2
+        },
+        "estimated": {
+          "description": "Income and cost.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+          "maxItems": 2
+        }
+      },
+      "required": ["enacted", "incomeFund", "costFund", "lastYear", "estimated"],
+      "additionalProperties": false
+    },
+    "neighbours": {
+      "description": "The deals with the neighbouring cities.",
+      "type": "object",
+      "properties": {
+        "deals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "side": {
+                "enum": ["north", "east", "south", "west"],
+                "type": "string"
+              },
+              "kind": {
+                "enum": ["cityBuys", "citySells"],
+                "type": "string"
+              },
+              "power": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+              "money": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+              "endStep": { "type": "integer" }
+            },
+            "required": ["side", "kind", "power", "money", "endStep"],
+            "additionalProperties": false
+          },
+          "maxItems": 4
+        },
+        "offer": {
+          "description": "A deal waiting for an answer.",
+          "type": ["object", "null"],
+          "properties": {
+            "side": {
+              "enum": ["north", "east", "south", "west"],
+              "type": "string"
+            },
+            "kind": {
+              "enum": ["cityBuys", "citySells"],
+              "type": "string"
+            },
+            "power": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+            "money": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "years": { "type": "integer", "minimum": 1, "maximum": 100 },
+            "expiresStep": { "type": "integer" }
+          },
+          "required": ["side", "kind", "power", "money", "years", "expiresStep"],
+          "additionalProperties": false
+        },
+        "grudgeUntil": {
+          "description": "The step until which each neighbour won't deal: north, east, south, and west.",
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "incomeFund": { "type": "integer", "minimum": 0 },
+        "costFund": { "type": "integer", "minimum": 0 },
+        "lastYear": {
+          "description": "Income and cost.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+          "maxItems": 2
+        },
+        "estimated": {
+          "description": "Income and cost.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+          "maxItems": 2
+        }
+      },
+      "required": ["deals", "offer", "grudgeUntil", "incomeFund", "costFund", "lastYear", "estimated"],
+      "additionalProperties": false
+    },
+    "challenge": {
+      "description": "The challenge the city is being played as.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "endStep": { "description": "The step its goals are judged at.", "type": "integer", "minimum": 0 },
+        "won": {
+          "description": "Null until its goals are judged.",
+          "type": ["boolean", "null"]
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "measure": {
+                "type": "string",
+                "enum": ["Population", "Funds", "Pollution", "Crime", "Traffic"]
+              },
+              "atLeast": {
+                "type": ["integer", "null"],
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              "atMost": {
+                "type": ["integer", "null"],
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              "text": { "type": "string", "minLength": 1 }
+            },
+            "required": ["measure", "atLeast", "atMost", "text"],
+            "additionalProperties": false
+          }
+        },
+        "actions": {
+          "description": "The strokes still to come.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": { "type": "integer", "minimum": 0 },
+              "tool": {
+                "type": "string",
+                "enum": ["Road", "ZoneResidential", "ZoneCommercial", "ZoneIndustrial", "Bulldoze", "CoalPowerPlant", "NuclearPowerPlant", "PowerLine", "FireStation", "PoliceStation", "Park", "Rail", "Stadium", "Seaport", "Airport"]
+              },
+              "fromX": { "type": "integer", "minimum": -512, "maximum": 1023 },
+              "fromY": { "type": "integer", "minimum": -512, "maximum": 1023 },
+              "toX": { "type": "integer", "minimum": -512, "maximum": 1023 },
+              "toY": { "type": "integer", "minimum": -512, "maximum": 1023 },
+              "zoneType": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["step", "tool", "fromX", "fromY", "toX", "toY", "zoneType"],
+            "additionalProperties": false
+          }
+        },
+        "events": {
+          "description": "The disasters still to come.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": { "type": "integer", "minimum": 0 },
+              "disaster": {
+                "type": "string",
+                "enum": ["Fire", "Flood", "Earthquake", "Meltdown", "PlaneCrash", "Shipwreck", "Tornado", "Monster"]
+              }
+            },
+            "required": ["step", "disaster"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["name", "description", "endStep", "won", "goals", "actions", "events"],
+      "additionalProperties": false
+    },
+    "vehicles": {
+      "description": "The vehicles about, each empty when there is none.",
+      "type": "object",
+      "properties": {
+        "plane": {
+          "description": "x, y, frame, and where it's flying to.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+          "maxItems": 5
+        },
+        "helicopter": {
+          "description": "x, y, frame, where it's flying to, its airport, and the moves it has left.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+          "maxItems": 8
+        },
+        "ship": {
+          "description": "x, y, frame, the direction it's turning to, the one it came from, and its count to its next look around.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+          "maxItems": 6
+        }
+      },
+      "required": ["plane", "helicopter", "ship"],
+      "additionalProperties": false
+    },
+    "zoneTypes": {
+      "description": "The zones of a type a mod adds.",
+      "type": "object",
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "core": {
+                "type": "string",
+                "enum": ["residential", "commercial", "industrial"]
+              },
+              "zones": {
+                "description": "The x and y of each zone's centre in turn.",
+                "type": "array",
+                "items": { "type": "integer", "minimum": 0, "maximum": 119 }
+              }
+            },
+            "required": ["id", "core", "zones"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["types"],
+      "additionalProperties": false
+    },
+    "resume": {
+      "description": "Where the simulation had got to.",
+      "type": "object",
+      "properties": {
+        "random": {
+          "description": "The generator's state.",
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{16}$"
+        },
+        "phase": { "description": "The step within the count.", "type": "integer", "minimum": 0, "maximum": 15 },
+        "census": {
+          "type": "object",
+          "properties": {
+            "residential": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "commercial": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "industrial": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "residentPopulation": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "commercialPopulation": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "industrialPopulation": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+          },
+          "required": ["residential", "commercial", "industrial", "residentPopulation", "commercialPopulation", "industrialPopulation"],
+          "additionalProperties": false
+        },
+        "demand": {
+          "type": "object",
+          "properties": {
+            "residential": { "type": "integer", "minimum": -2000, "maximum": 2000 },
+            "commercial": { "type": "integer", "minimum": -1500, "maximum": 1500 },
+            "industrial": { "type": "integer", "minimum": -1500, "maximum": 1500 },
+            "taxablePopulation": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "residentialPull": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "commercialPull": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "industrialPull": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "taxPushApplied": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "jobsPerResident": { "type": "number" },
+            "workersPerJob": { "type": "number" },
+            "historyCount": { "type": "integer", "minimum": 0, "maximum": 240 },
+            "residentialHistory": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 240,
+              "maxItems": 240
+            },
+            "commercialHistory": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 240,
+              "maxItems": 240
+            },
+            "industrialHistory": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 240,
+              "maxItems": 240
+            }
+          },
+          "required": ["residential", "commercial", "industrial", "taxablePopulation", "residentialPull", "commercialPull", "industrialPull", "taxPushApplied", "jobsPerResident", "workersPerJob", "historyCount", "residentialHistory", "commercialHistory", "industrialHistory"],
+          "additionalProperties": false
+        },
+        "power": {
+          "type": "object",
+          "properties": {
+            "plants": {
+              "description": "The x and y of each plant in turn.",
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0, "maximum": 119 }
+            },
+            "powered": {
+              "description": "100 rows, 1 for a tile with power; empty before the first trace.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[01]{120}$"
+              },
+              "maxItems": 100
+            },
+            "coalPlants": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "nuclearPlants": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "zones": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "poweredBuildings": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "unpoweredBuildings": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "capacity": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "poweredTiles": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "brownedOut": { "type": "boolean" }
+          },
+          "required": ["plants", "powered", "coalPlants", "nuclearPlants", "zones", "poweredBuildings", "unpoweredBuildings", "capacity", "poweredTiles", "brownedOut"],
+          "additionalProperties": false
+        },
+        "services": {
+          "type": "object",
+          "properties": {
+            "fireStations": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "policeStations": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "fireRaw": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 195,
+              "maxItems": 195
+            },
+            "policeRaw": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 195,
+              "maxItems": 195
+            },
+            "fire": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 195,
+              "maxItems": 195
+            },
+            "police": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 195,
+              "maxItems": 195
+            }
+          },
+          "required": ["fireStations", "policeStations", "fireRaw", "policeRaw", "fire", "police"],
+          "additionalProperties": false
+        },
+        "community": {
+          "type": "object",
+          "properties": {
+            "hospitals": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "churches": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "hospitalNeed": { "type": "integer", "minimum": -1, "maximum": 1 },
+            "churchNeed": { "type": "integer", "minimum": -1, "maximum": 1 }
+          },
+          "required": ["hospitals", "churches", "hospitalNeed", "churchNeed"],
+          "additionalProperties": false
+        },
+        "cityMaps": {
+          "type": "object",
+          "properties": {
+            "centerX": { "type": "integer", "minimum": 0, "maximum": 120 },
+            "centerY": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "landValueAverage": { "type": "integer", "minimum": 0, "maximum": 250 },
+            "landValue": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 3000,
+              "maxItems": 3000
+            },
+            "density": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 3000,
+              "maxItems": 3000
+            },
+            "terrain": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 750,
+              "maxItems": 750
+            },
+            "commercialRate": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "minItems": 195,
+              "maxItems": 195
+            }
+          },
+          "required": ["centerX", "centerY", "landValueAverage", "landValue", "density", "terrain", "commercialRate"],
+          "additionalProperties": false
+        },
+        "cycle": {
+          "type": "object",
+          "properties": {
+            "roadTiles": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "budgetedRoadTiles": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "budgetedFireStations": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "budgetedPoliceStations": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+          },
+          "required": ["roadTiles", "budgetedRoadTiles", "budgetedFireStations", "budgetedPoliceStations"],
+          "additionalProperties": false
+        },
+        "traffic": {
+          "type": "object",
+          "properties": {
+            "density": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0, "maximum": 240 },
+              "minItems": 3000,
+              "maxItems": 3000
+            }
+          },
+          "required": ["density"],
+          "additionalProperties": false
+        },
+        "roadTraffic": {
+          "type": "object",
+          "properties": {
+            "average": { "type": "integer", "minimum": 0, "maximum": 576 }
+          },
+          "required": ["average"],
+          "additionalProperties": false
+        },
+        "rail": {
+          "type": "object",
+          "properties": {
+            "tiles": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "budgetedTiles": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+          },
+          "required": ["tiles", "budgetedTiles"],
+          "additionalProperties": false
+        },
+        "pollution": {
+          "type": "object",
+          "properties": {
+            "blocks": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0, "maximum": 255 },
+              "minItems": 3000,
+              "maxItems": 3000
+            },
+            "average": { "type": "integer", "minimum": 0, "maximum": 255 }
+          },
+          "required": ["blocks", "average"],
+          "additionalProperties": false
+        },
+        "crime": {
+          "type": "object",
+          "properties": {
+            "blocks": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0, "maximum": 250 },
+              "minItems": 3000,
+              "maxItems": 3000
+            },
+            "average": { "type": "integer", "minimum": 0, "maximum": 250 }
+          },
+          "required": ["blocks", "average"],
+          "additionalProperties": false
+        },
+        "facilities": {
+          "type": "object",
+          "properties": {
+            "stadiums": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "seaports": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "airports": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "residentialCapped": { "type": "boolean" },
+            "commercialCapped": { "type": "boolean" },
+            "industrialCapped": { "type": "boolean" }
+          },
+          "required": ["stadiums", "seaports", "airports", "residentialCapped", "commercialCapped", "industrialCapped"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["random", "phase", "census", "demand", "power", "services", "community", "cityMaps", "cycle", "traffic", "roadTraffic", "rail", "pollution", "crime", "facilities"],
+      "additionalProperties": false
+    }
+  }
+}

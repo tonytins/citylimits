@@ -1,0 +1,336 @@
+# City and challenge files, version 1
+
+This page specifies the two files CityLimits keeps a city in, closely enough to write a program that reads or makes one:
+
+- `.ctyx`, a city being played;
+- `.scn`, a challenge: a city, and what's asked of the player.
+
+Both are a Micropolis city with CityLimits' own parts after it. For where the files go and how the game treats them, see [Saving cities](./saving.md) and [Scenarios](./scenarios.md). `citylimits convert city.ctyx city.ctyf` writes either as [JSON](#as-json), which is the easy way to look into one.
+
+## Layout
+
+Every number is big-endian. Offsets are in bytes.
+
+| Offset | Bytes | What it is |
+|---:|---:|---|
+| 0 | 27,120 | [The Micropolis city](#the-micropolis-city), the same bytes a `.cty` has |
+| 27,120 | 9 | The signature: `89 43 54 59 58 0D 0A 1A 0A` for a city, `89 53 43 4E 58 0D 0A 1A 0A` for a challenge |
+| 27,129 | 2 | The version, `1`. Cities and challenges count theirs apart |
+| 27,131 | | [The boxes](#boxes), one after another |
+| the end, less 4 | 4 | The CRC-32 of every byte before it, as PNG and zip compute it |
+
+The signature is PNG's with `CTYX` or `SCNX` in the middle. The bytes around the name show when a file was sent as text and damaged.
+
+A file is at most 16 MiB. A reader checks the signature, then the version, then the checksum, and only then looks at the boxes. A file that fails anywhere is refused whole.
+
+## The Micropolis city
+
+13,560 words of 16 bits: six histories, 120 settings, and the map. It's the file's only record of what it holds; no box repeats it.
+
+### Histories
+
+Six lists of 240 words: residential, commercial, industrial, crime, pollution, and money. The first 120 of each are the last ten years by the month, the latest first, and the rest are for a longer graph.
+
+CityLimits keeps the months of the first three, and writes the rest as a new Micropolis city has them: 0, and 128 for money, which is no gain and no loss. Residential counts people in 160s, and commercial and industrial in the scan's units, also 160 people each.
+
+### Settings
+
+Words are signed, and a pair is a signed 32-bit number, the high word first. CityLimits writes 0 for any word not listed, and ignores it on reading.
+
+| Word | What it is | Read back |
+|---|---|---|
+| 2 | Residents, in 20s | only without a `RSME` box |
+| 3, 4 | People in commerce and in industry, in 160s | only without a `RSME` box |
+| 5, 6, 7 | Demand for residential (−2000 to 2000), commercial, and industrial zones (−1500 to 1500) | only without a `RSME` box |
+| 8–9 | The date, in 48ths of a year since January 1900 | yes |
+| 10, 13 | Average crime | no |
+| 11, 14 | Average pollution | no |
+| 12 | Average land value, 0 to 250 | only without a `RSME` box |
+| 50–51 | Money | yes |
+| 52–55 | Auto-bulldoze, auto-budget, auto-goto, and sound, each 1 | no |
+| 56 | The tax rate, 0 to 20 | yes |
+| 57 | Speed, 3 | no |
+| 58–59, 60–61, 62–63 | Police, fire, and road funding, as a fraction of 65,536 | yes |
+
+Real `.cty` files have leftovers in these words, so one out of range is put right rather than refused: a tax rate becomes 7%, funding becomes full, and demand and land value go to the nearest end of their range.
+
+### The map
+
+120 columns of 100 words, west to east, each from the north down, so the tile at `x`, `y` is word `x × 100 + y`. Other sizes aren't possible.
+
+The low 10 bits are the tile's number, which is also its drawing's place on the tile sheet. The high 6 are flags:
+
+| Bit | Flag | Set on |
+|---|---|---|
+| `8000` | Has power | The centre of a zone or building with power |
+| `4000` | Conducts | Power lines and their crossings, zones, and buildings |
+| `2000` | Burns | Anything built, other than over water, and trees |
+| `1000` | Clears | What the bulldozer clears a tile at a time: shores, trees, rubble, parks, lines, roads, rail, houses, and the centre of a zone, a hospital, or a church |
+| `0800` | Animated | Fire, traffic, the fountain, and the tile of a nuclear plant that swirls |
+| `0400` | Centre | The centre of a zone or building |
+
+CityLimits reads back the power flag and goes by the number for the rest. Micropolis goes by the flags, so a writer has to set them.
+
+| Numbers | What they are |
+|---|---|
+| 0–1 | Clear ground; CityLimits writes 0 |
+| 2–4 | Open water; CityLimits writes 2 |
+| 5–20 | Shores |
+| 21–36 | The edges of woods |
+| 37–39 | Woods; CityLimits writes 37 |
+| 40–43 | Parks with trees |
+| 44–47 | Rubble |
+| 48–51 | A flood, over clear ground; CityLimits writes 48 to 50 |
+| 52–55 | Radiation, over clear ground; CityLimits writes 52 |
+| 56–63 | Fire, over rubble |
+| 64–79 | Roads: 64 a bridge across, 65 a bridge down, 66–76 a road by the sides it joins, 77 a road across a power line, 78 a road down along one, 79 an open bridge |
+| 80–143 | The same 16 with light traffic, in four frames; CityLimits writes the first |
+| 144–207 | The same 16 with heavy traffic, in four frames; CityLimits writes the first |
+| 208–209 | A power line under water, down and across |
+| 210–220 | Power lines, by the sides they join |
+| 221–222 | Rail across and down over a power line |
+| 224–225 | A rail tunnel under water, across and down |
+| 226–236 | Rail, by the sides it joins |
+| 237–238 | Rail across and down over a road |
+| 240–248 | An empty residential zone |
+| 249–260 | A house, on an outer tile of an empty residential zone |
+| 261–404 | Residential buildings: 4 land-value classes of 4 levels |
+| 405–413, 414–422 | A hospital, a church |
+| 423–431 | An empty commercial zone |
+| 432–611 | Commercial buildings: 4 classes of 5 levels |
+| 612–620 | An empty industrial zone |
+| 621–692 | Industrial buildings: 2 classes of 4 levels |
+| 693–708 | A seaport, 4 by 4 |
+| 709–744 | An airport, 6 by 6 |
+| 745–760 | A coal plant, 4 by 4 |
+| 761–769, 770–778 | A fire station, a police station |
+| 779–794 | A stadium, 4 by 4 |
+| 795–810 | The same stadium with a game on; read as a stadium, and not written |
+| 811–826 | A nuclear plant, 4 by 4 |
+| 828–831, 948–951 | A raised bridge; read as a bridge, and not written |
+| 840–843 | A park with a fountain; CityLimits writes 840 |
+
+Roads, lines, and rail joining sides are numbered alike: straight across, straight down, the four corners, the four tees, and all four sides. `World/MicropolisTiles.swift` has every one. CityLimits works out which piece a road is from its neighbours, so a reader may too.
+
+A zone or building has its tiles in turn from its first number, across and then down. Its centre is the second tile of its second row, and has the centre flag. Buildings of one zone are 9 tiles each, all the levels of the lowest class first.
+
+- **A building has to fit.** Its centre decides what it is, and every other tile is the matching part of it, a hole in it, or, on an empty residential zone, a house. A hole is clear ground, rubble, or a hazard. A part without a centre, a building off the map's edge, or two that overlap, is refused, as is a number not listed here. (A plain `.cty` is [mended](./saving.md#micropolis-cities) instead, since some real ones are broken.)
+- **A zone type a mod adds** is written as its core zone, a hotel as commercial. The `ZTYP` box says which zones are more.
+- **No disaster is under way** in a file CityLimits writes, since a city isn't saved during one. Fire and floods have numbers for the sake of `.cty` files, which can hold them.
+
+## Boxes
+
+| Bytes | What it is |
+|---:|---|
+| 4 | The type, of capitals and digits in ASCII |
+| 1 | Flags. Bit 0 marks the box critical; a writer leaves the others 0 |
+| 4 | The length of the contents |
+| the length | The contents |
+
+Boxes can be in any order, with one of each type at most. They are the only list of what the file holds. CityLimits writes them in the order of this table, with any it doesn't know at the end.
+
+| Type | What it holds | Without it |
+|---|---|---|
+| [`SCEN`](#scen) | The challenge of a `.scn`, as XML. Critical | The file is refused as a challenge |
+| [`CITY`](#city) | Its name, its seed, and when it was founded | The file's name, seed 0, and 1900 |
+| [`MODS`](#mods) | The mods it was played with | None |
+| [`BUDG`](#budg) | The budget | A new city's |
+| [`ORDN`](#ordn) | The ordinances | None in force |
+| [`NBRS`](#nbrs) | The neighbours' deals | No deals |
+| [`CHAL`](#chal) | The challenge a city is being played as | Not a challenge |
+| [`VHCL`](#vhcl) | The plane, the helicopter, and the ship | None about |
+| [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
+| [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
+
+`MODS`, `CHAL`, `VHCL`, and `ZTYP` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, and a checksum after it is a whole `.ctyx`.
+
+### How fields are written
+
+A box's contents are its fields in order, with no names and no gaps.
+
+| Kind | Bytes |
+|---|---|
+| number | A zigzag varint: `n ≥ 0` as `2n` and `n < 0` as `−2n − 1`, then seven bits a byte, the lowest first, with the high bit set on every byte but the last. −1 is `01`, and 300 is `D8 04` |
+| yes or no | One byte, 1 or 0 |
+| text | The length of its UTF-8 in bytes as a number, then the bytes. A length of −1 is no text |
+| decimal | The 64 bits of an IEEE 754 double, as a number |
+| list | The count as a number, then the items |
+| group | A byte, 1 if it's there and 0 if not, then its fields if it is |
+| number?, yes or no? | One that may be missing: a byte, 1 or 0, then the value if it's there |
+
+Numbers fit 32 bits signed, or 64 where a table says so. The items of a list of groups are groups, each with its own leading byte.
+
+**Steps and dates.** A step is the smallest unit of the city's time. 16 make a count, which is the unit of the date at word 8, and 48 counts make a year of 768 steps. A step in a box is counted from January 1900.
+
+### SCEN
+
+Only in a `.scn`, and critical.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `xml` | text | The challenge, as a [scenario's XML](./scenarios.md#the-xml-version-1), up to 1 MiB |
+
+The rest of the file is the city it starts from, so the XML has no `seed`, `<map>`, `funds`, `start`, or `city`. A `.scn` has no `CHAL`, since nobody has begun it.
+
+### CITY
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `name` | text | 1 to 32 characters, none of them control characters |
+| `seed` | number | What its map grew from, and its neighbours are picked by |
+| `founded` | number | The year, from 1900 to the city's own |
+
+### MODS
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `mods` | list of groups | In the order they were applied: `id`, `name`, and `version`, each text. `version` may be missing |
+
+The mods' definitions aren't in the file. The city opens with the mods installed, and the game says when they differ.
+
+### BUDG
+
+The tax rate and the funding levels aren't here; the settings hold them.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `taxEffect` | number | The tax rate in force, 0 to 20. A change takes hold at the next count |
+| `roadEffect` | number | How well the roads are kept up, 0 to 32 |
+| `fireEffect`, `policeEffect` | numbers | How well each service is paid, 0 to 1000 |
+| `taxFund`, `roadFund`, `fireFund`, `policeFund` | 64-bit numbers | The year's money so far. Each count adds a whole year's worth, so a year ends at 48 times the real amount |
+| `cut` | yes or no | Whether something went unpaid this year |
+| `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers, then `cut`, yes or no. Missing in a city too young to have one |
+
+### ORDN
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `enacted` | list of text | The ids of the ordinances in force |
+| `incomeFund`, `costFund` | 64-bit numbers | What they've earned and cost this year, as `BUDG` counts it |
+| `lastYear`, `estimated` | lists of numbers | Income and cost. Empty when `BUDG` has no such year |
+
+### NBRS
+
+A side is `north`, `east`, `south`, or `west`. A kind is `cityBuys` or `citySells`.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `deals` | list of groups | One a side at most: `side` and `kind`, text; `power`, in tiles' worth; `money` a year; and `endStep`, the step it ends at, 64-bit |
+| `offer` | group | One waiting for an answer: `side`, `kind`, `power`, `money`, `years` (1 to 100), and `expiresStep`, 64-bit |
+| `grudgeUntil` | list of 64-bit numbers | Four, north, east, south, and west: the step until which that neighbour won't deal |
+| `incomeFund`, `costFund`, `lastYear`, `estimated` | as in `ORDN` | The deals' money |
+
+The neighbours' names and sizes come from the seed, and the roads to them from the map.
+
+### CHAL
+
+Only in a `.ctyx`.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `name` | text | The challenge's name, 1 to 80 characters |
+| `description` | text | May be missing |
+| `endStep` | 64-bit number | When the goals are judged |
+| `won` | yes or no? | Missing until then |
+| `goals` | list of groups | `measure`, text; `atLeast` and `atMost`, each a number?, one of them at least there; and `text`, how it reads |
+| `actions` | list of groups | The strokes still to come: `step`, 64-bit; `tool`, text; `fromX`, `fromY`, `toX`, and `toY`, each −512 to 1023; and `zoneType`, text, which may be missing |
+| `events` | list of groups | The disasters still to come: `step`, 64-bit, and `disaster`, text |
+
+`measure`, `tool`, and `disaster` are the names a [scenario](./scenarios.md#the-xml-version-1) has for them.
+
+### VHCL
+
+Lists of numbers, each empty when there is none about. Positions are in pixels, 16 to a tile, and directions are 1 to 8 from north, clockwise.
+
+| Field | Numbers |
+|---|---|
+| `plane` | x, y, its frame (a direction, or 9 to 11 taking off), then the x and y it's flying to |
+| `helicopter` | x, y, its direction, the x and y it's flying to, the x and y of its airport, then the moves it has left, up to 1500 |
+| `ship` | x, y, its direction, the direction it's turning to, the direction it came from (10 for none), then its count to its next look around, 0 to 9 |
+
+### ZTYP
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `types` | list of groups | `id`, text; `core`, text, its core zone: `residential`, `commercial`, or `industrial`; and `zones`, a list of numbers, the x and y of each zone's centre in turn |
+
+An entry counts only while its zone still stands on the same core zone. A version that doesn't know the box keeps it while its player bulldozes the zone, and the leftover does no harm. A type no installed mod has plays as its core zone, and stays in the file.
+
+### RSME
+
+Everything the simulation remembers from one step to the next that isn't elsewhere in the file. With it, a city runs on exactly as if it had never stopped. Every group is there.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `random` | text | The random generator's state, 16 hexadecimal digits. It's SplitMix64 |
+| `phase` | number | The step within the count, 0 to 15 |
+| `census` | group | This count's tally so far: `residential`, `commercial`, `industrial`; then last month's people: `residentPopulation`, `commercialPopulation`, `industrialPopulation` |
+| `demand` | group | `residential`, `commercial`, `industrial`, the demand itself; `taxablePopulation`; `residentialPull`, `commercialPull`, `industrialPull`, and `taxPushApplied`, what moved it last; `jobsPerResident` and `workersPerJob`, decimals; `historyCount`; then `residentialHistory`, `commercialHistory`, and `industrialHistory`, lists of 240, the latest first, of which the first `historyCount` are real |
+| `power` | group | `plants`, a list of x and y in turn; `powered`, a list of 100 rows of text, `1` for a tile with power and `0` for one without, or empty before the first trace; `coalPlants`, `nuclearPlants`, `zones`, `poweredBuildings`, `unpoweredBuildings`, `capacity`, and `poweredTiles`; then `brownedOut`, yes or no |
+| `services` | group | `fireStations` and `policeStations`; then `fireRaw`, `policeRaw`, `fire`, and `police`, lists of 195, the strength in each 8 by 8 block before and after it's spread |
+| `community` | group | `hospitals`, `churches`; then `hospitalNeed` and `churchNeed`, 1 for too few, 0, or −1 for too many |
+| `cityMaps` | group | `centerX` and `centerY`, the centre of the city; `landValueAverage`; then lists: `landValue` and `density`, 3,000 each, by 2 by 2 block; `terrain`, 750, by 4 by 4 block; and `commercialRate`, 195, by 8 by 8 block |
+| `cycle` | group | `roadTiles`, this count's; then `budgetedRoadTiles`, `budgetedFireStations`, and `budgetedPoliceStations`, the last whole count's |
+| `traffic` | group | `density`, a list of 3,000, by 2 by 2 block, 0 to 240 |
+| `roadTraffic` | group | `average`, the year's, 0 to 576 |
+| `rail` | group | `tiles`, this count's, and `budgetedTiles`, the last whole count's |
+| `pollution`, `crime` | groups | `blocks`, a list of 3,000, by 2 by 2 block, up to 255 for pollution and 250 for crime; then `average` |
+| `facilities` | group | `stadiums`, `seaports`, and `airports`, this count's; then `residentialCapped`, `commercialCapped`, and `industrialCapped`, yes or no, the demand held back for want of one |
+
+Lists of blocks go row by row from the north-west. Anything without a kind is a number.
+
+## Newer and older versions
+
+A reader meets a file from a later CityLimits in one of four ways:
+
+| In the file | What the reader does |
+|---|---|
+| A box it doesn't know | Keeps it byte for byte, flags and all, and writes it back on saving |
+| A critical box it doesn't know | Refuses the file, naming the box |
+| More fields at the end of a box it does know | Reads the ones it knows, and loses the rest on saving |
+| A later version number | Refuses the file |
+
+CityLimits tells the player about each when the city opens.
+
+To add something to the format:
+
+- **A field** goes at the end of a box, with the value a file without it is read as having (`added` in `BoxShape`). Only the box itself can grow, not a group or a list inside it, since nothing there says where an item ends.
+- **A box** is for something an older version can leave alone. Keep the rest of the file right without it: an older version will play the city, change its map, and write the box back as it was.
+- **A critical box** is for what an older version would get wrong rather than miss, as new kinds of tiles would be.
+- **The version** changes only when what's already there does. No box or field changes what another means.
+
+## As JSON
+
+`citylimits convert` writes a file of either kind as JSON, `.ctyf`, and makes the same file of it again, byte for byte:
+
+```sh
+citylimits convert Joffburg.ctyx Joffburg.ctyf
+citylimits convert Joffburg.ctyf Joffburg.ctyx
+```
+
+```json
+{
+  "format": "ctyx",
+  "version": 1,
+  "histories": { "residential": [ … ], "commercial": [ … ], "industrial": [ … ], "crime": [ … ], "pollution": [ … ], "money": [ … ] },
+  "settings": [ … ],
+  "map": [ [ … ], … ],
+  "boxes": [
+    { "type": "CITY", "flags": 0, "city": { "name": "Joffburg", "seed": 2000, "founded": 1900 } },
+    { "type": "ZZZZ", "flags": 0, "data": "AQID" }
+  ]
+}
+```
+
+- `format` is `"ctyx"` or `"scn"`.
+- The histories, the settings, and the map hold the words as they are, 0 to 65,535. The map is 100 rows of 120, turned from the file's columns.
+- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `mods`, `budget`, `ordinances`, `neighbours`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
+- A box that isn't known, or wouldn't come back the same from its fields, has its bytes as base64 in `data`.
+
+[`city-file.v1.schema.json`](./schemas/city-file.v1.schema.json) describes it, and is the machine-readable list of every box's fields. JSON changed by hand has to open as a city before it's made into one.
+
+## In the code
+
+In `Sources/CityLimitsCore/Saving/`: `CityContainer.swift` is the layout, `MicropolisBody.swift` the Micropolis city's words and `CityBody.swift` what they mean, `CityBoxes.swift` and `SaveShapes.swift` the boxes' fields, `CityFile.swift` and `ChallengeFile.swift` the two kinds of file, and `CityMirror.swift` the JSON. `World/MicropolisTiles.swift` is the table of tiles.
+
+`CityContainerTests`, `CityFileTests`, and `ChallengeFileTests` check the layout byte by byte, damage, files from newer versions, and that a saved city runs on in step with the one it was saved from. `CitySchemaTests` checks this page and the schema against the code's own list of fields.

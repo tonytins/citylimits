@@ -15,10 +15,10 @@ Use this checklist when reviewing a change to CityLimits. It is adapted from Hud
 - Does the behaviour match the stated intent, including empty, blank, and over-long input, the map's edges, and a city with no money?
 - **Stability:** Can anything in the change crash the game? Is every new failure reported to the player, with the game carrying on?
 - **Boundaries:** Are saves, scenarios, definitions, mouse positions, and tile indices validated before use? Are sizes checked before converting or slicing?
-- **Forward compatibility:** Can an older save or scenario still be read after a persistent format change? Are new fields or features described in `docs/saving.md` or `docs/scenarios.md`, and do older readers remain safe?
+- **Forward compatibility:** Can an older save or scenario still be read after a persistent format change? Are new fields or boxes described in `docs/city-file.md` and its schema, or in `docs/scenarios.md` and its XSD, and do older readers remain safe?
 - **Core:** Does `CityLimitsCore` still avoid raylib, the window, and the clock? Does everything random draw from the simulation's `SeededGenerator`?
 - **Command line:** Does a command keep its command-line, run-log, and exit-code behavior? Are failures reported as script output, without being confused with swift-log output?
-- **Saving:** Is new lasting state saved and restored as a feature, and described in `docs/saving.md`? Does a city loaded from a save made before the change still play?
+- **Saving:** Is new lasting state saved and restored, as a field with a default or a box of its own, and described in `docs/city-file.md`? Does a city loaded from a save made before the change still play?
 - **Sessions:** Does the change keep play and the editor apart, without a flag checked in shared code?
 - **Balance:** Does a rule change keep the city playable? Look for things that have become free or pointless, and numbers that can run away, go below zero, or overflow.
 - **Interface:** Does input stop at the top window, so a click on a window doesn't also reach the map? Does the screen work at the smallest window size and after a resize? Is the layout in UIScript where the format allows?

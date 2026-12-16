@@ -21,7 +21,7 @@ CityLimits has been written in Swift from 0.6. The [Swift port](#the-swift-port-
 | [Platform](#platform) | 8 | 0 | 2 | Swift 6.3, raylib-swift and Hudini from 0.6 (Raylib-cs 8.1.0 and .NET 10 to 0.5), data mods, versioned formats with schemas |
 | [The Swift port](#the-swift-port-06) | 10 | 1 | 0 | 117 Swift tests; the C# build's terrain, towns, scenarios, saves, and headless log matched |
 | [Reliability](#reliability) | 5 | 1 | 0 | 828 tests, all passing, CI green |
-| [Documentation](#documentation) | 3 | 0 | 2 | 3 of 5 documents exist |
+| [Documentation](#documentation) | 4 | 0 | 2 | 4 of 6 documents exist |
 | [Known issues](#known-issues) | | | | 1 open, 3 resolved |
 
 The game today opens a resizable window on a seeded map laid out as in Micropolis, with rivers, lakes, woods, and now and then an island, drawn from a tile sheet with smoothed shores and wood edges. The camera pans and zooms, the clock runs the city at Micropolis' pace, the tool palette shows the icon of each tool, the bar and its news ticker are in place along the bottom, and the tile under the mouse is highlighted and read out. The player can draw roads, zone land, and bulldoze, and the city charges for the work and refuses what it cannot pay for. Zones grow and decline with population, demand, and trips, as in Micropolis, and their buildings are drawn from the tiles' own state. Power, taxes, the budget, services, an overview map with its overlays, saving, and traffic on the roads and rail, pollution, crime, fire, floods, and earthquakes are in; the city score is still missing, and that is the point of the table: it is the contract the work has to meet.
@@ -62,7 +62,7 @@ swift run citylimits scenario demo-town --headless # exit code 0
 | PORT-7 | Saving is held off while a disaster is under way | done | `AutosaveTests.aFireHoldsSavingUntilItsOut`; on a virtual display on 2026-12-15, Aftershock's earthquake brought no word about saving; Ctrl+S and the menu's Save during the fires each opened a notice and saved nothing, and leaving said the city couldn't be saved until the disaster is over |
 | PORT-8 | The editor is a session of its own, not a mode | done | `EditorSession` beside `PlaySession`, over the shared `CityScreen`; `ScenarioEditTests` covers writing, editing, saving, and testing; on a virtual display a new scenario was edited, given a goal and a fire, saved, tested, and reset |
 | PORT-9 | Settings are shared with the C# build | done | `SettingsTests`: a `settings.json` the C# build wrote reads with its own `SaveOlderFormats` kept and written back |
-| PORT-10 | Every file format is described by a schema that matches the readers | partial | The schemas in `docs/schemas/` are 0.5's, generated from the C# readers; the formats are unchanged, but 0.6 neither generates them nor tests them against its readers |
+| PORT-10 | Every file format is described by a schema that matches the readers | partial | `city-file.v1.schema.json`, for cities and challenges, is held to the code's own fields by `CitySchemaTests`; on 2026-12-15 it passed 14 files, from a new town to the built-in challenges, and refused six broken ones. The XSD ones for scenarios and mods are written by hand: `ScenarioTests` checks that they accept the game's own files, not that they match the readers field by field. The JSON ones for 2.x and 3.0 are 0.5's, generated from the C# readers, and untested here |
 | PORT-11 | The C# projects are off `main` | done | Removed in 0.6 with their packaging, CI, and C# skills, which stay on `legacy/csharp`; `swift build` and `swift test` pass without them |
 
 ## Core
@@ -186,6 +186,7 @@ swift run citylimits scenario demo-town --headless # exit code 0
 | DOC-3 | A scorecard says what is true today, with evidence | done | This file, written 2026-10-20 |
 | DOC-4 | An architecture overview in `docs/` | missing | Not written yet; write it once the layout settles in New Dullsville |
 | DOC-5 | A README for a person who has not seen the project | missing | Not written yet |
+| DOC-6 | The city and challenge files are specified well enough to read without the code | done | `docs/city-file.md`, held to the code's fields by `CitySchemaTests`. On 2026-12-15 a reader in Python, written from the page and the schema alone, read three cities and `aftershock.scn` to the numbers `citylimits convert` gives, and every tile's flags were as the page says |
 
 ## Known issues
 

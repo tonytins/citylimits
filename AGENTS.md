@@ -10,7 +10,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | --- | --- |
 | Finding where something lives or understanding a subsystem | [Project structure](#project-structure), then [REVIEW.md](REVIEW.md) |
 | Building or verifying a change | [Build and test](#build-and-test) |
-| Save, scenario, definition, or format work | [docs/saving.md](docs/saving.md), [docs/scenarios.md](docs/scenarios.md), and [REVIEW.md](REVIEW.md) |
+| Save, scenario, definition, or format work | [docs/saving.md](docs/saving.md), [docs/city-file.md](docs/city-file.md), [docs/scenarios.md](docs/scenarios.md), and [REVIEW.md](REVIEW.md) |
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
@@ -90,7 +90,7 @@ Play, the scenario editor, and later network play are separate sessions over the
 - **The simulation is deterministic.** The same seed and the same actions make the same city. Pass the simulation's `SeededGenerator` to anything random, and never use the system generator or the clock in the simulation. The date may name a save file; it may not steer a city.
 - **Ticks are fixed size.** Game speed changes how many ticks run per frame, not how long a tick is.
 - **The map is the state.** A tile's kind, zone, and development live in the map, and the renderer reads them from there. Don't keep a second list of buildings beside it.
-- **New state goes in the save.** A field that lasts from one tick to the next is saved and restored, as a new feature in the save, with a line in `docs/saving.md`. The format's version only moves for a change older readers can't safely read.
+- **New state goes in the save.** A field that lasts from one tick to the next is saved and restored, as a field with a default or a box of its own, described in `docs/city-file.md` and its schema; a test fails until both have it. The format's version only moves for a change older readers can't safely read.
 - **Keep data in plain text.** Definitions, scenarios, and tuning live in XML where a mod can change them, not hard-coded. A change to what those files hold changes the XSD schemas in `docs/schemas/` too.
 
 ## Golden Rules
@@ -148,7 +148,7 @@ Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. Each milestone in a release takes a feature band (`0.6.1xx`, `0.6.2xx`, ...): set `GitVersion.txt` to the band in the commit that starts the milestone. A new release, such as `0.7.100`, needs Tony Bark's word. `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
 - `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed, with evidence, and add a revision-history line. Leave scope decisions to Tony Bark.
-- `docs/saving.md` and `docs/scenarios.md` when a format changes.
+- `docs/city-file.md`, `docs/scenarios.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and the changelog from before 0.6, and stays as it is.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.
