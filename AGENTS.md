@@ -66,7 +66,7 @@ Debug switches are environment variables, read through swift-configuration, for 
 
 Approved:
 
-- Tony Bark's packages: raylib-swift, Hudini, and GitVersion.
+- Tony Bark's packages: raylib-swift, Hudini, GitVersion, and swift-cst.
 - Apple's packages: swift-argument-parser, swift-log, and swift-configuration.
 - Micropolis and the code in the legacy branch remain source material and a compatibility reference, not runtime dependencies.
 

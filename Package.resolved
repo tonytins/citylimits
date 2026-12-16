@@ -1,5 +1,5 @@
 {
-  "originHash" : "3b2d2d113e525ed5d1f6f7ac55934c85399b9be6df5e4c80c912629631dc8ec4",
+  "originHash" : "47f2e0b979b6601388007efc50ce94db45010405370bd11f9ed80c05ed5081b1",
   "pins" : [
     {
       "identity" : "gitversion",
@@ -62,6 +62,15 @@
       "state" : {
         "revision" : "cd1d17ab39db8103d98114b67fe6ee63bb125c2e",
         "version" : "1.5.2"
+      }
+    },
+    {
+      "identity" : "swift-cst",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tonytins/swift-cst.git",
+      "state" : {
+        "revision" : "1483284faa9f6a4483a57e595fcf2ae7d44cf0b6",
+        "version" : "0.4.1"
       }
     },
     {

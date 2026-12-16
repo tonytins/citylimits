@@ -13,6 +13,7 @@ let package = Package(
         .package(url: "https://github.com/tonytins/raylib-swift", branch: "main"),
         .package(url: "https://github.com/tonytins/Hudini.git", branch: "main"),
         .package(url: "https://github.com/tonytins/GitVersion.git", from: "0.3.0"),
+        .package(url: "https://github.com/tonytins/swift-cst.git", from: "0.4.1"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.0"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.17.0"),
         .package(url: "https://github.com/apple/swift-configuration.git", from: "1.5.0"),
@@ -44,6 +45,7 @@ let package = Package(
                 .product(name: "Raylib", package: "raylib-swift"),
                 .product(name: "Hudini", package: "Hudini"),
                 .product(name: "GitVersion", package: "GitVersion"),
+                .product(name: "SwiftCST", package: "swift-cst"),
             ],
             resources: [
                 .copy("Resources/Assets"),
