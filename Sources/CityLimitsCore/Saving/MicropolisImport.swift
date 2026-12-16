@@ -31,8 +31,6 @@ public enum MicropolisImport {
     private static let histories = 6
     private static let miscLength = 120
     private static let mapOffset = (histories * historyLength + miscLength) * 2
-    private static let tileMask = 1023
-    private static let poweredFlag = 1 << 15
 
     // The settings block's numbers, by their place in it, as Micropolis writes them.
     private static let residentialPopulationAt = 2, commercialPopulationAt = 3, industrialPopulationAt = 4
@@ -40,45 +38,6 @@ public enum MicropolisImport {
     private static let cityTimeAt = 8, landValueAverageAt = 12, fundsAt = 50, taxAt = 56
     private static let policeFundingAt = 58, fireFundingAt = 60, roadFundingAt = 62
     private static let fullFundingFixed = 65536.0
-
-    // Micropolis' tile numbers, which CityLimits' tile sheet shares.
-    private static let roads = 64...207, roadDrawings = 16
-    private static let bridgeAcross = 64, bridgeDown = 65, roadAcrossPowerLine = 77, roadDownPowerLine = 78, openBridge = 79
-    private static let underwaterPowerLines = 208...209, powerLines = 208...220
-    private static let railAcrossPowerLine = 221, railDownPowerLine = 222, railAcrossRoad = 237, railDownRoad = 238
-    private static let tunnels = 224...225, rails = 224...238
-    private static let houses = 249...260
-    private static let drawbridges = 828...831, downDrawbridges = 948...951, fountains = 840...843
-
-    // Each building's drawings: its first tile, its size, its use, and for zones, how many levels
-    // and value classes they come in.
-    private struct Building {
-        var first: Int
-        var size: Int
-        var use: TileUse
-        var levels: Int
-        var valueClasses: Int
-    }
-
-    private static let buildings = [
-        Building(first: 240, size: 3, use: .residential, levels: 0, valueClasses: 1),
-        Building(first: 261, size: 3, use: .residential, levels: 4, valueClasses: 4),
-        Building(first: 405, size: 3, use: .hospital, levels: 0, valueClasses: 1),
-        Building(first: 414, size: 3, use: .church, levels: 0, valueClasses: 1),
-        Building(first: 423, size: 3, use: .commercial, levels: 0, valueClasses: 1),
-        Building(first: 432, size: 3, use: .commercial, levels: 5, valueClasses: 4),
-        Building(first: 612, size: 3, use: .industrial, levels: 0, valueClasses: 1),
-        Building(first: 621, size: 3, use: .industrial, levels: 4, valueClasses: 2),
-        Building(first: 693, size: 4, use: .seaport, levels: 0, valueClasses: 1),
-        Building(first: 709, size: 6, use: .airport, levels: 0, valueClasses: 1),
-        Building(first: 745, size: 4, use: .coalPowerPlant, levels: 0, valueClasses: 1),
-        Building(first: 761, size: 3, use: .fireStation, levels: 0, valueClasses: 1),
-        Building(first: 770, size: 3, use: .policeStation, levels: 0, valueClasses: 1),
-        Building(first: 779, size: 4, use: .stadium, levels: 0, valueClasses: 1),
-        // A stadium with a game on is drawn apart from an empty one, but is the same stadium.
-        Building(first: 795, size: 4, use: .stadium, levels: 0, valueClasses: 1),
-        Building(first: 811, size: 4, use: .nuclearPowerPlant, levels: 0, valueClasses: 1),
-    ]
 
     /// Imports a Micropolis city. `name` is the file's name, which becomes the city's.
     public static func read(_ given: [UInt8], name: String) throws(FormatError) -> LoadedCity {
@@ -104,91 +63,64 @@ public enum MicropolisImport {
         for x in 0..<width {
             for y in 0..<height { numbers[y * width + x] = word(bytes, mapOffset + (x * height + y) * 2) }
         }
-        var tiles = numbers.map { tile($0 & tileMask, &replaced) }
+        let meanings = numbers.map { MicropolisTiles.meaning(of: $0 & MicropolisTiles.numberMask) }
+        var tiles = meanings.map { tile($0, &replaced) }
         var covered = Array(repeating: false, count: width * height)
         for y in 0..<height {
-            for x in 0..<width { try stamp(numbers, x, y, &tiles, &covered) }
+            for x in 0..<width {
+                guard case .building(let center) = meanings[y * width + x], center.isCenter else { continue }
+                let powered = numbers[y * width + x] & MicropolisTiles.poweredFlag != 0
+                try stamp(center, powered: powered, meanings, x, y, &tiles, &covered)
+            }
         }
         // A building's tile with no centre to belong to is what's left of one, and becomes ground.
-        for index in tiles.indices where !covered[index] && building(at: numbers[index] & tileMask) != nil {
-            tiles[index] = .grass
-            replaced["part of a building with no centre", default: 0] += 1
+        for index in tiles.indices where !covered[index] {
+            switch meanings[index] {
+            case .building, .house: replaced["part of a building with no centre", default: 0] += 1
+            case .tile, .hazard, .unused: break
+            }
         }
         let map = TileMap(width: width, height: height, tiles: tiles)!
         try MapRows.checkFootprints(map)
         return map
     }
 
-    private static func tile(_ tile: Int, _ replaced: inout [String: Int]) -> TileState {
-        if roads.contains(tile) {
-            // The road's drawings repeat with each level of traffic.
-            switch roads.lowerBound + (tile - roads.lowerBound) % roadDrawings {
-            case bridgeAcross, bridgeDown, openBridge: return TileState(.water, .road)
-            case roadAcrossPowerLine: return TileState(.grass, .roadAcrossPowerLine)
-            case roadDownPowerLine: return TileState(.grass, .roadDownPowerLine)
-            default: return TileState(.grass, .road)
+    private static func tile(_ meaning: MicropolisTiles.Meaning, _ replaced: inout [String: Int]) -> TileState {
+        switch meaning {
+        case .tile(let state, _): return state
+        case .hazard(let hazard):
+            let name = switch hazard {
+            case .fire: "burning tile"
+            case .flood: "flooded tile"
+            case .radiation: "radioactive tile"
             }
-        }
-        func lost(_ what: String) -> TileState {
-            replaced[what, default: 0] += 1
+            replaced[name, default: 0] += 1
             return .grass
-        }
-        switch tile {
-        case ...1: return .grass
-        case ...20: return TileState(.water)
-        case ...39: return TileState(.trees)
-        case ...43: return TileState(.grass, .park)
-        case ...47: return TileState(.rubble)
-        case ...51: return lost("flooded tile")
-        case ...55: return lost("radioactive tile")
-        case ...63: return lost("burning tile")
-        case underwaterPowerLines: return TileState(.water, .powerLine)
-        case powerLines: return TileState(.grass, .powerLine)
-        case railAcrossPowerLine: return TileState(.grass, .railAcrossPowerLine)
-        case railDownPowerLine: return TileState(.grass, .railDownPowerLine)
-        case railAcrossRoad: return TileState(.grass, .railAcrossRoad)
-        case railDownRoad: return TileState(.grass, .railDownRoad)
-        case tunnels: return TileState(.water, .rail)
-        case rails: return TileState(.grass, .rail)
-        case drawbridges, downDrawbridges: return TileState(.water, .road)
-        case fountains: return TileState(.grass, .park)
         // A building's tiles are stamped from its centre; anything else, such as an animation, is ground.
-        default: return .grass
+        case .building, .house, .unused: return .grass
         }
     }
 
-    // Stamps the building whose centre this is, whole: a zone at the level and class its number
-    // says, with the houses on an empty residential zone's outer tiles.
-    private static func stamp(_ numbers: [Int], _ x: Int, _ y: Int, _ tiles: inout [TileState], _ covered: inout [Bool]) throws(FormatError) {
-        // A house belongs to the zone around it and is never a centre, though its number falls where one would.
-        let tile = numbers[y * width + x] & tileMask
-        guard !houses.contains(tile), let building = building(at: tile) else { return }
-        let parts = Footprint.parts(building.size)
-        let drawing = (tile - building.first) / parts
-        guard (tile - building.first) % parts == Footprint.centerPart(building.size) else { return }
-        let (development, valueClass) = building.levels == 0 ? (0, 0) : (drawing % building.levels + 1, drawing / building.levels)
-        let powered = numbers[y * width + x] & poweredFlag != 0
-        for part in 0..<parts {
-            let offset = Footprint.offsetFromCenter(part: part, size: building.size)
+    // Stamps the building with this centre, whole: a zone at the level and class its number says,
+    // with the houses on an empty residential zone's outer tiles.
+    private static func stamp(
+        _ center: MicropolisTiles.BuildingPart, powered: Bool, _ meanings: [MicropolisTiles.Meaning], _ x: Int, _ y: Int,
+        _ tiles: inout [TileState], _ covered: inout [Bool]
+    ) throws(FormatError) {
+        let size = center.use.footprint
+        for part in 0..<Footprint.parts(size) {
+            let offset = Footprint.offsetFromCenter(part: part, size: size)
             let (tileX, tileY) = (x + offset.dx, y + offset.dy)
             guard (0..<width).contains(tileX), (0..<height).contains(tileY) else {
                 throw FormatError("map at \(x), \(y): the building centred here runs off the map.")
             }
             let index = tileY * width + tileX
             covered[index] = true
-            let outer = numbers[index] & tileMask
-            let house = building.use == .residential && development == 0 && houses.contains(outer) ? outer - houses.lowerBound + 1 : 0
-            tiles[index] = TileState(.grass, building.use, development: development, zonePart: part, valueClass: valueClass, house: house, powered: powered)
+            var house = 0
+            if center.use == .residential, center.development == 0, case .house(let standing) = meanings[index] { house = standing }
+            tiles[index] = TileState(
+                .grass, center.use, development: center.development, zonePart: part, valueClass: center.valueClass, house: house, powered: powered)
         }
-    }
-
-    private static func building(at tile: Int) -> Building? {
-        for building in buildings {
-            let drawings = building.levels == 0 ? 1 : building.levels * building.valueClasses
-            if tile >= building.first && tile < building.first + drawings * Footprint.parts(building.size) { return building }
-        }
-        // A house stands on an empty residential zone's outer tile.
-        return houses.contains(tile) ? buildings[0] : nil
     }
 
     // A city made from the map, saved, and given the file's numbers, then loaded, so an import

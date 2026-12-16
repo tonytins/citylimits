@@ -1,3 +1,13 @@
+/// What can be on a tile besides what the map says is there. A tile holds one at a time.
+enum Hazard: CaseIterable, Sendable {
+    case fire
+    case flood
+    case radiation
+
+    /// What the map holds under it: rubble under a fire, and bare ground under the others.
+    var ground: TileState { self == .fire ? TileState(.rubble) : .grass }
+}
+
 /// One kind of hazard on the map: which tiles it is on. Fires, floods, and radiation each keep one,
 /// beside the map, since a burning tile's state is rubble and a flooded one's grass.
 public struct HazardLayer: Sendable {
@@ -70,6 +80,14 @@ public final class Hazards {
     public func isFlooded(_ x: Int, _ y: Int) -> Bool { floods.isOn(x, y) }
     public func isRadioactive(_ x: Int, _ y: Int) -> Bool { radiation.isOn(x, y) }
 
+    /// The hazard on a tile, or nil when there's none.
+    func hazard(_ x: Int, _ y: Int) -> Hazard? {
+        if isBurning(x, y) { return .fire }
+        if isFlooded(x, y) { return .flood }
+        if isRadioactive(x, y) { return .radiation }
+        return nil
+    }
+
     /// Whether a fire, a flood, or radiation is on a tile.
     public func isActive(_ x: Int, _ y: Int) -> Bool {
         isBurning(x, y) || isFlooded(x, y) || isRadioactive(x, y)
@@ -140,8 +158,10 @@ public final class Hazards {
         }
     }
 
+    // A tile holds one hazard, as in Micropolis, so fire on radioactive ground takes its place.
     private func setBurning(_ x: Int, _ y: Int) {
         map.setState(x, y, TileState(.rubble))
+        radiation.clear(x, y)
         fires.mark(x, y)
     }
 

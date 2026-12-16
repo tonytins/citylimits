@@ -67,7 +67,7 @@ final class CityView {
         city.roads.ensureCurrent(city.map)
         let steps = traffic.advance(Double(elapsed), speed: speed)
         for _ in 0..<steps { train.step(map: city.map, population: city.demand.taxablePopulation, random: &trainRandom) }
-        fireFrame = (fireFrame + steps) % TileAtlas.fireFrames
+        fireFrame = (fireFrame + steps) % MicropolisTiles.fireFrames
         var kept = 0
         for index in explosions.indices {
             explosions[index].steps += steps

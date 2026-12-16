@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Yokohama renumbered to 0.7, and Hakone's plan settled) · **Stage:** beta
+> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Hakone, phase 1: the map as Micropolis tile numbers) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -77,15 +77,15 @@ Next, in order:
 | Senri (0.5, long-term): Formats, specs, neighbours, and packaging | 90% | 2–6 | Every format is at its next major and can be written for 0.4, the base game is data in `common/`, with more of it as specs, power runs along roads, facilities influence the land around them, every window has a unified title bar, the city has ordinances and neighbours to deal with, and the game is packaged for Linux, Windows, and macOS; what else turns up before online play is left |
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
-| Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.ctyx` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 2.0 city save read until 0.7, but no longer written |
+| Hakone (0.6.3xx): City and scenario formats | 20% | 18–32 | The map is written and read as Micropolis tile numbers. Planned: `.ctyx` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 2.0 city save read until 0.7, but no longer written |
 | Yokohama (0.7): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
-| | **Total** | **≈ 23–43, Yokohama unestimated** | |
+| | **Total** | **≈ 20–38, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
 
 | Rank | Work | Milestone | Estimate (h) |
 |---|---|---|---|
-| 1 | Hakone, phases 1 to 5: the city and scenario formats at version 1 | Hakone | 21–37 |
+| 1 | Hakone, phases 2 to 5: the city and scenario formats at version 1 | Hakone | 18–32 |
 | 2 | Senri, N6: oversights, `--headless` only reading `common/` (the C# build, on `legacy/csharp`) | Senri | 2–6 |
 
 Every row of the alpha gate passes, and CityLimits is an alpha since 0.3.100, and a beta since 0.4.100.
@@ -331,7 +331,7 @@ Settled with Tony Bark on 2026-12-15, before the first phase:
 
 Phases:
 
-- [ ] Phase 1: the map as Micropolis tile numbers, from one table the renderer and the `.cty` importer share, written and read back with nothing lost, proved by a round-trip test over built cities; `GitVersion.txt` at 0.6.300.
+- [x] Phase 1: the map as Micropolis tile numbers, from one table the renderer and the `.cty` importer share, written and read back with nothing lost, proved by a round-trip test over built cities; `GitVersion.txt` at 0.6.300. The table is `MicropolisTiles`, and `MicropolisTilesTests` compares every tile, its traffic, and its hazard, over eight years of a port town, every disaster in a nuclear one, Bridgeport, and twenty generated maps. It found fire and radiation sharing a tile, which a number can't hold; fire now takes radiation's place, as in Micropolis.
 - [ ] Phase 2: the container: the signature, boxes and the critical flag, unknown boxes kept byte for byte, the checksum, and the JSON mirror.
 - [ ] Phase 3: `.ctyx` version 1, with `resume`, Export for Micropolis, with the flags Micropolis keeps beside each tile's number, and plain `.cty` opening as a city; Load Game and saving use it, and a 2.0 city opens and saves as version 1.
 - [ ] Phase 4: `.scn` version 1, the editor saving it and the built-in challenges converted; the 2.0 city save's writer removed.
@@ -370,6 +370,7 @@ Yokohama waits on Hakone, and on Tony Bark settling its design from the 2KNet ma
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-15 | minor | Hakone, phase 1: one table of Micropolis' tile numbers in the core, shared by the renderer, the `.cty` importer, and the new reading and writing of a whole map, which a round-trip test shows loses nothing but zone types. |
 | 2026-12-15 | minor | Tony Bark moved Yokohama to 0.7 and the next long-term line to 0.8, and settled Hakone's open points: 2.0 cities are read until 0.7 with the JSON scenarios that start from them, `.ctyf` leaves the game for the command line, the old schemas stay where 0.5's files link to them, and the older formats' pages and the changelog before 0.6 go to `docs/archive/`. |
 | 2026-12-15 | minor | Kobe, phase 5: the tourism example mod, a zone of hotels on commercial land, in the modding docs and run by the tests. Kobe is complete, and Hakone is next. |
 | 2026-12-15 | patch | Hakone's plan names its cities `.ctyx`, with `.ctyf` as their JSON debug mirror, in place of `.clc`, as Tony Bark chose. |

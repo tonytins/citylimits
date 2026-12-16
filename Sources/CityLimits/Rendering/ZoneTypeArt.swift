@@ -15,7 +15,7 @@ final class ZoneTypeArt {
 
     private let city: CitySimulation
     private(set) var sheet: Texture2D?
-    private var drawings: [String: TileAtlas.ZoneDrawings] = [:]
+    private var drawings: [String: MicropolisTiles.ZoneDrawings] = [:]
     private var icons: [String: Texture2D] = [:]
     private var selectedIcons: [String: Texture2D] = [:]
 
@@ -84,7 +84,7 @@ final class ZoneTypeArt {
                     ImageDraw(&packed, image, source, destination, .white)
                 }
             }
-            drawings[type.id] = TileAtlas.ZoneDrawings(
+            drawings[type.id] = MicropolisTiles.ZoneDrawings(
                 emptyZone: Self.firstIndex + first, firstBuilding: Self.firstIndex + first + ZoneLayout.parts,
                 levels: layout.levels, valueClasses: layout.valueClasses)
             UnloadImage(image)
@@ -116,13 +116,13 @@ final class ZoneTypeArt {
 
     /// The drawings of the zone type a zone's centre names, when it has its own and the
     /// definitions have it on that zone.
-    func drawings(forCenter center: TileState) -> TileAtlas.ZoneDrawings? {
+    func drawings(forCenter center: TileState) -> MicropolisTiles.ZoneDrawings? {
         guard center.zoneType > 0, !drawings.isEmpty, let id = city.map.zoneTypeID(center.zoneType) else { return nil }
         return drawings(forType: id, on: center.use)
     }
 
     /// The drawings of a zone type by id, when it has its own and is on that core zone.
-    func drawings(forType id: String, on use: TileUse) -> TileAtlas.ZoneDrawings? {
+    func drawings(forType id: String, on use: TileUse) -> MicropolisTiles.ZoneDrawings? {
         guard let found = drawings[id], city.definitions.zoneTypes[id]?.use == use else { return nil }
         return found
     }

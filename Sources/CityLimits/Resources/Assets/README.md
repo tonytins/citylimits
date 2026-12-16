@@ -39,7 +39,8 @@ sprites/obj6-0.png   the tornado; obj6-1 and obj6-2 the rest of its spin
 
 `tiles.png` holds 16 by 16 pixel tiles, sixteen across and sixty down. A tile
 is found by its index: the tile at index *n* is at column *n* mod 16 and row
-*n* divided by 16. `Rendering/TileAtlas.cs` holds the indices CityLimits uses:
+*n* divided by 16. `MicropolisTiles`, in the core's `World/`, holds the indices CityLimits uses,
+and `Rendering/TileAtlas.swift` the frames of what moves:
 
 | Ground | Tile index | What it looks like        |
 | ------ | ---------- | ------------------------- |
@@ -178,12 +179,12 @@ A zone or a station with no power blinks tile 827, a lightning bolt, over its ce
 
 A burning tile is drawn from tiles 56 to 63, the flames' eight frames, played
 in turn, each tile starting at a frame picked from where it is
-(`TileAtlas.FireIndexFor`). An explosion plays tiles 860 to 867, Micropolis'
+(`TileAtlas.fire`). An explosion plays tiles 860 to 867, Micropolis'
 drawings of a building blowing apart, over the building's centre. A
 flooded tile is drawn from tiles 48 to 50, the flood's three drawings,
-picked by where the tile is (`TileAtlas.FloodIndexFor`).
+picked by where the tile is (`MicropolisTiles.flood`).
 It is drawn over the map each frame, not into it, as radioactive ground
-is, tile 52 (`TileAtlas.RadiationTile`), Micropolis' drawing of it.
+is, tile 52 (`MicropolisTiles.radiation`), Micropolis' drawing of it.
 
 A park is one of tiles 40 to 43, four wooded drawings, or 840, a fountain
 (841 to 843 are its animation, not used yet), chosen from the tile's

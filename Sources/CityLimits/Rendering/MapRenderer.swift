@@ -138,8 +138,8 @@ final class MapRenderer {
                     drawSheet(TileAtlas.traffic(road: road, level, frame: trafficFrame), x, y)
                 }
                 guard anyHazard else { continue }
-                if hazards.isFlooded(x, y) { drawSheet(TileAtlas.flood(x, y), x, y, fallback: Palette.flood) }
-                if hazards.isRadioactive(x, y) { drawSheet(TileAtlas.radiation, x, y, fallback: Palette.radiation) }
+                if hazards.isFlooded(x, y) { drawSheet(MicropolisTiles.flood(x, y), x, y, fallback: Palette.flood) }
+                if hazards.isRadioactive(x, y) { drawSheet(MicropolisTiles.radiation, x, y, fallback: Palette.radiation) }
                 if hazards.isBurning(x, y) { drawSheet(TileAtlas.fire(x, y, frame: fireFrame), x, y, fallback: Palette.fire) }
             }
         }
@@ -233,7 +233,7 @@ final class MapRenderer {
     private func drawPlanned(_ plan: BuildPlan, _ x: Int, _ y: Int) {
         let state = plan.state(x, y)
         let zoneType = plan.zoneType.flatMap { zoneTypeArt?.drawings(forType: $0, on: state.use) }
-        let drawing = TileAtlas.index(
+        let drawing = MicropolisTiles.number(
             state, roads: plan.connections(.road, x, y), lines: plan.connections(.power, x, y), rails: plan.connections(.rail, x, y),
             ground: [], center: .grass, zoneType: zoneType, x: x, y: y)
         drawSheet(drawing, x, y, fallback: Palette.tile(state))
@@ -243,12 +243,8 @@ final class MapRenderer {
 
     private func index(of x: Int, _ y: Int) -> Int {
         let map = city.map
-        let state = map[x, y]
-        let center = map.centerState(x, y)
-        return TileAtlas.index(
-            state, roads: Network.road.connections(x, y, on: map), lines: Network.power.connections(x, y, on: map),
-            rails: Network.rail.connections(x, y, on: map), ground: map.terrainSides(x, y), center: center,
-            zoneType: state.isZoned ? zoneTypeArt?.drawings(forCenter: center) : nil, x: x, y: y)
+        let zoneType = map[x, y].isZoned ? zoneTypeArt?.drawings(forCenter: map.centerState(x, y)) : nil
+        return MicropolisTiles.number(on: map, x, y, zoneType: zoneType)
     }
 
     private func drawTile(_ x: Int, _ y: Int, left: Int, top: Int) {

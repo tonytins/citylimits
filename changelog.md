@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.6.300
+
+Hakone begins, the milestone that gives cities and scenarios file formats of their own, built on Micropolis'. This first step is groundwork, and your saves are written as before.
+
+- **Fire burns radiation away.** Radioactive ground that catches fire, as it can after a meltdown, is no longer radioactive, as in Micropolis. Before, it was both at once.
+
 ## 0.6.226
 
 - **The game has a new voice.** Messages, alerts, and windows are shorter and drier. The city says what's going on and leaves what to do about it to you: "The city has no fire station", "The air has developed a flavour".
