@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** patch (Yokohama, phase 3's step 4) · **Stage:** beta
+> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, the region planned) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -78,7 +78,7 @@ Next, in order:
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
-| Yokohama (0.7): Online play | 33% | unestimated | Phase 2 of 6: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
+| Yokohama (0.7): Online play | 25% | unestimated | Phase 2 of 8: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
 | | **Total** | **≈ 2–6, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -332,7 +332,7 @@ Phases:
 
 ### Yokohama: Online play
 
-Version 0.7: a region of two to four players, each with a city of their own, whose cities meet at their edges through the connections Senri's N5 brought. A region is hosted from the game, or by a server with no window that can stay up.
+Version 0.7: a region of two to four players, each with a city of their own, on land they share, whose cities meet at their edges through the connections Senri's N5 brought. A region is hosted from the game, or by a server with no window that can stay up.
 
 Settled with Tony Bark on 2026-12-16:
 
@@ -349,6 +349,15 @@ Settled with Tony Bark on 2026-12-16:
 - **Agents get a client of their own**, apart from the game, which takes no remote control. It watches first: it reads cities, budgets, and news, and can chat. Letting an agent play a city is left for later, as each host's choice.
 - **Packages**, approved by Tony Bark: Apple's swift-nio for networking and swift-crypto for the sealed lines. Each comes in a change of its own. swift-nio isn't known to support Windows yet, so that's checked before a Windows build is promised.
 
+Settled with Tony Bark on 2026-12-16, before phase 4:
+
+- **Four cities share one land**, as Tony Bark suggested. The generator that makes a city's map makes the region's, so rivers cross from one city to the next. Woods and lakes grow in number with the land, and a single city's map stays as it is. One quarter in a region may be dry, which is a reason to trade.
+- **Each city is still a simulation of its own**, and touches two others. Its two outer sides keep made-up neighbours, and a disaster stops at the border.
+- **A player has one city online, and may have all four offline.** An offline region is a hosted one with no port open, so every city in it runs on one clock.
+- **Older regions keep everything but their land.** Players, trust, and the region's identity carry over, with the date, the settings, and each city's name, mayor, taxes, funding, and ordinances. What was built, its people, its power deals, and its graphs start again, and a city with less than $20,000 is topped up to that.
+- **The tools go along the bottom in groups**: roads, zones, power, safety, parks, and ports, with Inspect and Bulldoze on their own.
+- **Claims that lapse and regions of more than four cities are dropped.** An election already replaces a mayor who's gone.
+
 Phases:
 
 - [x] Phase 1: commands. Everything a player does to a city, building, the budget, ordinances, deals, and its name, becomes one kind of checked command, with a log, replay, and the checksum. Offline play goes through it too, so there is one path and not two. The readers of 0.5's formats are removed: city saves 2.0, JSON scenarios 3.0, and JSON definitions 2.x. Done when a city replayed from its log matches the one that was played, on x86 and ARM alike. `CityCommand` is the command, `CitySimulation.perform` the one way in, and `CommandLog` the log; `CommandTests` replays a town's six years to the same city, from its founding and from a save, and holds its checksums to fixed numbers, which match on macOS and Linux on ARM and in an x86 build under Rosetta. The game doesn't write a log yet; the server will.
@@ -356,19 +365,23 @@ Phases:
 - [ ] Phase 3: joining. The server listens, with its connections sealed from the start, and runs by the clock. Network play is a session of its own beside play and the editor, joined by an invite. The game can host, with or without a city of the host's own, and players can chat. Done when a player can join mid-disaster, lose the connection, and come back to the same city.
   - [x] Step 1: the sealed line. Key pairs, invites, the handshake, and sealed lines, with no network yet, checked by recorded conversations, altered and downgraded ones among them. Adds swift-crypto. [Playing over a network](./network.md) describes it, and nobody outside the project has reviewed it.
   - [x] Step 2: the server listens. Connections, trusting a newcomer, running by the clock, and pausing when nobody's connected. A newcomer founds one city, which only their key can change, and gets its last save and the commands since. Adds swift-nio. [Playing over a network](./network.md) has the protocol, and `RegionClient` is the player's side for the game to use. A player written apart in Python, from that page, joined a built server and kept every command it was told of through 40 kills.
-  - [x] Step 3: playing over the network. Every window's change goes through one place that acts at once or asks the server, so a window needn't know which. A stroke shows as pending until the server takes it. A small window in the centre, Tony Bark's idea, shows how far connecting has come with a progress bar, and stays until the region is on the screen, so a connection that breaks on the way is seen to. If one breaks later, the city freezes while the game tries again. Visiting a city in phase 5 uses the same window. On screen a player is a mayor, as Tony Bark chose. `RegionSession` is the session and `RegionLink` the connection under it, which reconnects by itself.
+  - [x] Step 3: playing over the network. Every window's change goes through one place that acts at once or asks the server, so a window needn't know which. A stroke shows as pending until the server takes it. A small window in the centre, Tony Bark's idea, shows how far connecting has come with a progress bar, and stays until the region is on the screen, so a connection that breaks on the way is seen to. If one breaks later, the city freezes while the game tries again. Visiting a city in phase 4 uses the same window. On screen a player is a mayor, as Tony Bark chose. `RegionSession` is the session and `RegionLink` the connection under it, which reconnects by itself.
   - [x] Step 4: hosting from the game. The game runs the server inside itself, with a window to copy invites, let players in or remove them, and set the speed, the disasters, and whether the hybrid is required. The host can hand a city whose mayor is gone, or has lost their key, to another player, who is elected its mayor: the region hears of it in the news while it plays, as Tony Bark chose. Players chat in a window of their own, and the ticker carries what's said while it's closed. `HostSession` is the session, and `HostedRegion` the server on a thread of its own; a host who plays joins it as anyone does.
-  - [ ] Step 5: all of it together, two games and a server, and a guide to hosting. Players reach a host on a home network, through a forwarded port, or over a VPN; CityLimits runs no relay.
-- [ ] Phase 4: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
-- [ ] Phase 5: the region. A view of every city in it, each opened to visit; claiming a place, and claims that lapse after a time the host sets; regions that scale up to hold more cities, each on Micropolis' map size; and mods fetched from the server into a folder of their own, never the player's. Offline play can have a region too.
-- [ ] Phase 6: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
+  - [ ] Step 5, after phase 4, so the guide shows the region as it will be: all of it together, two games and a server, and a guide to hosting. Players reach a host on a home network, through a forwarded port, or over a VPN; CityLimits runs no relay.
+- [ ] Phase 4: the region. Its cities share one land, and a screen shows all of it.
+  - [ ] Step 1: the network in a package of its own, `citylimits-network`, for the server, the game, and the agent client alike, with no change in what it does.
+  - [ ] Step 2: shared land. A region grows one map from its seed, 240 by 200 tiles, and each quarter is a city's 120 by 100. A player founds a city by choosing a quarter. A region made before this moves to shared land when its host says so, with a copy of the old one kept.
+  - [ ] Step 3: the region view. All four quarters on one screen, each with its city, its mayor, and its people. An empty one can be founded, and a city visited. Offline play has regions too.
+- [ ] Phase 5: the interface. The tools are grouped along the bottom, the region is a click away, and the left side of the map is clear.
+- [ ] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
+- [ ] Phase 7: mods fetched from the server into a folder of their own, never the player's.
+- [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
 
 Left to settle as the phases reach them:
 
-- **Contracts beyond power**, such as Network Edition's fire, police, schools, and hospitals, where the game has the service. Phase 4.
-- **How claims count time**, since a region that pauses has both its own calendar and the real one. Phase 5.
+- **Contracts beyond power**, such as Network Edition's fire, police, schools, and hospitals, where the game has the service. Phase 6.
 
-The way of playing together comes from SimCity 2000 Network Edition, and claims and fetched mods from the SimCity 4 Multiplayer Project.
+The way of playing together comes from SimCity 2000 Network Edition, fetched mods from the SimCity 4 Multiplayer Project, and the region from SimCity 4 and SimCity (2013).
 
 ## Critical path
 
@@ -391,6 +404,7 @@ Yokohama's phases go in order, as each needs the one before. Commands and the se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Yokohama's region planned with Tony Bark, and its phases re-cut from six to eight: four cities on one land come before neighbours, the interface is reorganized, and fetched mods are a phase of their own. Claims that lapse and bigger regions are dropped. Yokohama is at 25%, two phases of eight; nothing was undone. |
 | 2026-12-16 | patch | Yokohama, phase 3's step 4: the game hosts a region, with or without a city of the host's own, players chat, and a city whose mayor is gone can elect another. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 3's step 3: the game joins a region, from an invite or from the regions it has been in, with a window that shows how far it has come and returns when the connection breaks. Players are mayors on screen, and Tony Bark settled that handing a city to another player is an election, in step 4. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 3's step 2: `citylimits-server --listen` takes players over sealed connections, asks the host about newcomers, and runs the clock while anyone's there. `RegionClient` is the player's side, with no window yet. Adds swift-nio. No milestone moves. |
