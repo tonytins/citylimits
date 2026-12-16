@@ -4,12 +4,21 @@
 public enum MicropolisTiles {
     /// A number takes the low 10 bits of a tile's word; the rest are flags.
     public static let numberMask = 1023
-    /// The flag for a tile with power.
+    /// The flag for a tile with power, the only one CityLimits reads back.
     static let poweredFlag = 1 << 15
+    // The flags Micropolis decides by, where CityLimits goes by the number alone: whether power
+    // runs through a tile, whether it burns, whether the bulldozer clears it, whether it's
+    // animated, and whether it's the centre of a zone or building.
+    static let conductsFlag = 1 << 14
+    static let burnsFlag = 1 << 13
+    static let clearsFlag = 1 << 12
+    static let animatedFlag = 1 << 11
+    static let centerFlag = 1 << 10
 
     private static let land = 0
     private static let water = 2
     private static let woods = 37
+    private static let firstShore = 5
     private static let shoreVariantOffset = 1
     private static let woodEdgeVariantOffset = 8
     private static let firstRubble = 44
@@ -252,6 +261,54 @@ public enum MicropolisTiles {
         return .tile(state, level)
     }
 
+    // MARK: Micropolis' flags
+
+    // The outer tile of a nuclear plant that Micropolis animates.
+    private static let nuclearSwirlPart = 9
+
+    /// The flags Micropolis keeps beside a tile's number, other than power, as its tools and its
+    /// simulation set them. It goes by them rather than the number to burn, clear, and power a
+    /// tile and to find a zone's centre.
+    static func flags(of number: Int) -> Int {
+        switch meaning(of: number) {
+        case .building(let piece): buildingFlags(piece)
+        case .house: conductsFlag | burnsFlag | clearsFlag
+        case .hazard(let hazard): hazard == .fire ? animatedFlag : 0
+        case .tile(let state, let level): tileFlags(state, number) | (level == .none ? 0 : animatedFlag)
+        case .unused: 0
+        }
+    }
+
+    private static func buildingFlags(_ piece: BuildingPart) -> Int {
+        var flags = conductsFlag | burnsFlag
+        if piece.isCenter {
+            flags |= centerFlag
+            // The zones, and the hospitals and churches that grow on them, can be cleared too.
+            if piece.use.isZone || piece.use.isCommunityBuilding { flags |= clearsFlag }
+        }
+        if piece.use == .nuclearPowerPlant && piece.part == nuclearSwirlPart { flags |= animatedFlag }
+        return flags
+    }
+
+    private static func tileFlags(_ state: TileState, _ number: Int) -> Int {
+        switch state.use {
+        case .powerLine, .railAcrossPowerLine, .railDownPowerLine, .roadAcrossPowerLine, .roadDownPowerLine:
+            return conductsFlag | clearsFlag | (state.kind == .water ? 0 : burnsFlag)
+        case .road, .rail, .railAcrossRoad, .railDownRoad:
+            return clearsFlag | (state.kind == .water ? 0 : burnsFlag)
+        case .park:
+            return clearsFlag | burnsFlag | (number >= fountain ? animatedFlag : 0)
+        default:
+            return switch state.kind {
+            case .grass: 0
+            // A shore can be cleared; open water can't.
+            case .water: number >= firstShore ? clearsFlag : 0
+            case .trees: clearsFlag | burnsFlag
+            case .rubble: clearsFlag
+            }
+        }
+    }
+
     // MARK: A whole map
 
     /// A map read from its words, with the traffic and the hazard on each tile, row by row.
@@ -262,8 +319,8 @@ public enum MicropolisTiles {
     }
 
     /// The map as Micropolis' words, row by row: each tile's number, with its traffic and its
-    /// hazard, and whether a building has power, on its centre. A zone is written as its core
-    /// zone; its zone type isn't in the words.
+    /// hazard, and its flags; whether a building has power is on its centre. A zone is written as
+    /// its core zone; its zone type isn't in the words.
     static func words(_ map: TileMap, _ hazards: Hazards, _ traffic: TrafficMap) -> [Int] {
         var words: [Int] = []
         words.reserveCapacity(map.width * map.height)
@@ -275,7 +332,7 @@ public enum MicropolisTiles {
                 case .radiation: radiation
                 case nil: Self.traffic(road: Self.number(on: map, x, y), traffic.level(x, y))
                 }
-                words.append(number | (map[x, y].powered ? poweredFlag : 0))
+                words.append(number | flags(of: number) | (map[x, y].powered ? poweredFlag : 0))
             }
         }
         return words
@@ -288,7 +345,8 @@ public enum MicropolisTiles {
             throw FormatError("map: a \(width) by \(height) map doesn't have \(words.count) tiles.")
         }
         let meanings = words.map { meaning(of: $0 & numberMask) }
-        let owners = try owners(meanings, width: width, height: height)
+        let (owners, problem) = owners(meanings, width: width, height: height)
+        if let problem { throw problem }
 
         var tiles: [TileState] = []
         tiles.reserveCapacity(words.count)
@@ -329,25 +387,64 @@ public enum MicropolisTiles {
         return Contents(map: TileMap(width: width, height: height, tiles: tiles)!, traffic: traffic, hazards: hazards)
     }
 
+    /// A map from Micropolis itself made fit for `read`, and how many tiles of broken buildings it
+    /// had, which become bare ground: parts with no centre, and a centre whose building runs off
+    /// the map or onto another, as a few of Micropolis' own cities have. Micropolis redraws a building's animated tiles
+    /// and the holes in it as it runs, so each tile of one is put back, other than rubble and
+    /// hazards, which are holes here too. Traffic is left out, since Micropolis counts it afresh.
+    static func repaired(_ given: [Int], width: Int, height: Int) -> (words: [Int], broken: Int) {
+        let meanings = given.map { meaning(of: $0 & numberMask) }
+        let (owners, _) = owners(meanings, width: width, height: height)
+        var words = given
+        var broken = 0
+        for index in words.indices {
+            let flags = given[index] & ~numberMask
+            if let owner = owners[index], case .building(let zone) = meanings[owner.center] {
+                switch meanings[index] {
+                case .hazard: continue
+                case .tile(let state, _) where state == TileState(.rubble): continue
+                case .house where zone.use == .residential && zone.development == 0: continue
+                default:
+                    let center = given[owner.center] & numberMask
+                    words[index] = center - Footprint.centerPart(zone.use.footprint) + owner.part | flags
+                }
+                continue
+            }
+            switch meanings[index] {
+            case .building, .house:
+                broken += 1
+                words[index] = land
+            case .unused: words[index] = land
+            case .tile(_, let level) where level != .none:
+                words[index] = quietRoads.lowerBound + (given[index] & numberMask - quietRoads.lowerBound) % quietRoads.count | flags
+            case .tile, .hazard: break
+            }
+        }
+        return (words, broken)
+    }
+
     // The building whose footprint covers each tile, by its centre's index, and which part of it
-    // the tile is.
-    private static func owners(_ meanings: [Meaning], width: Int, height: Int) throws(FormatError) -> [(center: Int, part: Int)?] {
+    // the tile is, with what is wrong with the first building that doesn't fit, which has none.
+    private static func owners(_ meanings: [Meaning], width: Int, height: Int) -> (owners: [(center: Int, part: Int)?], problem: FormatError?) {
         var owners = [(center: Int, part: Int)?](repeating: nil, count: meanings.count)
+        var problem: FormatError?
         for (index, meaning) in meanings.enumerated() {
             guard case .building(let piece) = meaning, piece.isCenter else { continue }
             let (x, y) = (index % width, index / width)
-            for part in 0..<Footprint.parts(piece.use.footprint) {
+            let tiles = (0..<Footprint.parts(piece.use.footprint)).map { part in
                 let offset = Footprint.offsetFromCenter(part: part, size: piece.use.footprint)
-                let (tileX, tileY) = (x + offset.dx, y + offset.dy)
-                guard (0..<width).contains(tileX), (0..<height).contains(tileY) else {
-                    throw FormatError("map at \(x), \(y): the \(piece.use) centred here runs off the map.")
-                }
-                guard owners[tileY * width + tileX] == nil else {
-                    throw FormatError("map at \(x), \(y): the \(piece.use) centred here overlaps another building.")
-                }
-                owners[tileY * width + tileX] = (index, part)
+                return (x: x + offset.dx, y: y + offset.dy)
             }
+            guard tiles.allSatisfy({ (0..<width).contains($0.x) && (0..<height).contains($0.y) }) else {
+                problem = problem ?? FormatError("map at \(x), \(y): the \(piece.use) centred here runs off the map.")
+                continue
+            }
+            guard tiles.allSatisfy({ owners[$0.y * width + $0.x] == nil }) else {
+                problem = problem ?? FormatError("map at \(x), \(y): the \(piece.use) centred here overlaps another building.")
+                continue
+            }
+            for (part, tile) in tiles.enumerated() { owners[tile.y * width + tile.x] = (index, part) }
         }
-        return owners
+        return (owners, problem)
     }
 }

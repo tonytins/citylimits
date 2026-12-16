@@ -29,6 +29,36 @@ struct MicropolisImportTests {
         }
     }
 
+    // A fire in a shop, smoke from a chimney, a road with traffic, a flooded tile, and buildings
+    // that can't stand: one on the map's edge, one over another, and a part with no centre.
+    @Test func aCityInTroubleOpensAsItIsWithItsBrokenBuildingsCleared() throws {
+        var map = Array(repeating: 0, count: 12000)
+        func put(_ x: Int, _ y: Int, _ number: Int) { map[y * 120 + x] = number }
+        for (dy, row) in [[441, 442, 443], [444, 445, 446], [447, 448, 449]].enumerated() {
+            for (dx, number) in row.enumerated() { put(10 + dx, 10 + dy, number) }
+        }
+        put(10, 10, 58)
+        put(12, 12, 45)
+        put(11, 10, 900)
+        put(20, 20, 82)
+        put(30, 30, 49)
+        put(0, 50, 427)
+        put(13, 11, 616)
+        put(40, 40, 423)
+        let empty = Array(repeating: Array(repeating: 0, count: 240), count: 6)
+        let loaded = try MicropolisImport.read(MicropolisBody(histories: empty, settings: Array(repeating: 0, count: 120), map: map).encoded(), name: "Trouble")
+        let city = loaded.city
+        #expect(loaded.notes == ["3 tiles of broken buildings became bare ground."])
+        #expect(city.hazards.isBurning(10, 10) && city.hazards.isFlooded(30, 30))
+        #expect(city.map[12, 12] == TileState(.rubble))
+        #expect(city.map[11, 11].use == .commercial && city.map[11, 11].development == 2)
+        #expect(city.map[11, 10] == TileState(.grass, .commercial, zonePart: 1))
+        #expect(city.map[20, 20] == TileState(.grass, .road) && city.traffic.level(20, 20) == .none)
+        for (x, y) in [(0, 50), (13, 11), (40, 40)] { #expect(city.map[x, y] == .grass) }
+        #expect(city.budget.roadFunding == CityBudget.fullFunding)
+        city.run(steps: 100)
+    }
+
     @Test func aBlankFileImportsAsBareGround() throws {
         let city = try MicropolisImport.read(Array(repeating: 0, count: MicropolisImport.fileBytes), name: "  ").city
         #expect(city.name == "Micropolis city")
@@ -49,6 +79,24 @@ final class Console {
 }
 
 struct CommandLineTests {
+    @Test func convertWritesAFileAndReplacesOneOnlyWhenTold() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let source = Fixtures.url("Bridgeport.cty").path, file = folder.appendingPathComponent("Bridgeport.ctyx").path
+            func convert(_ arguments: [String]) -> (Invocation, Console) {
+                let console = Console()
+                return (console.runner(folders: .beside(folder)).run(["convert"] + arguments), console)
+            }
+            let (done, console) = convert([source, file])
+            #expect(done == .exit(ExitCode.success) && console.error.isEmpty && console.output == ["Wrote \(file)"])
+            let city = try CityFiles.read(URL(fileURLWithPath: file)).city
+            #expect(city.name == "Bridgeport")
+            let (again, refused) = convert([source, file])
+            #expect(again == .exit(ExitCode.failure) && refused.error == ["error: \(file) is already there; --replace writes over it."])
+            #expect(convert([source, file, "--replace"]).0 == .exit(ExitCode.success))
+            #expect(convert([source, folder.appendingPathComponent("a.json").path]).0 == .exit(ExitCode.failure))
+        }
+    }
+
     private func run(_ arguments: String, in folder: URL = FileManager.default.temporaryDirectory) -> (Invocation, Console) {
         let console = Console()
         let invocation = console.runner(folders: .beside(folder)).run(arguments.split(separator: " ").map(String.init))
@@ -69,6 +117,9 @@ struct CommandLineTests {
         ("scenario Demo_Town --headless", .exit(ExitCode.usage)),
         ("scenario demo-town --file x.json --headless", .exit(ExitCode.usage)),
         ("scenario list --json", .exit(ExitCode.usage)),
+        ("convert a.ctyx", .exit(ExitCode.usage)),
+        ("convert a.ctyx b.cty --seed 5", .exit(ExitCode.usage)),
+        ("convert no-such-city.ctyx b.cty", .exit(ExitCode.failure)),
         ("scenario no-such-thing --headless", .exit(ExitCode.failure)),
         ("scenario demo-town --headless --ticks 10", .exit(ExitCode.usage)),
         ("--seed -5", .window(seed: -5)),

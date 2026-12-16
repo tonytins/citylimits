@@ -11,6 +11,8 @@ public struct GameFolders: Sendable {
     public var commonFolder: URL
     public var modsFolder: URL
     public var citiesFolder: URL
+    /// Where Export for Micropolis puts its cities, apart from the saved ones, so Load Game doesn't list them twice.
+    public var exportsFolder: URL
     public var scenariosFolder: URL
     public var isPortable: Bool
     /// Why the folders aren't where they'd usually be, if they aren't.
@@ -21,6 +23,7 @@ public struct GameFolders: Sendable {
         GameFolders(
             settingsFile: folder.appendingPathComponent(settingsFileName), commonFolder: folder.appendingPathComponent("common"),
             modsFolder: folder.appendingPathComponent("Mods"), citiesFolder: folder.appendingPathComponent("Cities"),
+            exportsFolder: folder.appendingPathComponent("Exports"),
             scenariosFolder: folder.appendingPathComponent("Scenarios"), isPortable: true, problem: problem)
     }
 
@@ -43,6 +46,7 @@ public struct GameFolders: Sendable {
             settingsFile: config.appendingPathComponent(folderName).appendingPathComponent(settingsFileName),
             commonFolder: config.appendingPathComponent(folderName).appendingPathComponent("common"),
             modsFolder: game.appendingPathComponent("Mods"), citiesFolder: game.appendingPathComponent("Cities"),
+            exportsFolder: game.appendingPathComponent("Exports"),
             scenariosFolder: game.appendingPathComponent("Scenarios"), isPortable: false)
     }
 

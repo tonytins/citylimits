@@ -3,6 +3,11 @@ import Foundation
 /// A city or challenge file as JSON, and back with nothing lost, for looking into one and for
 /// comparing two. It's for people working on CityLimits: the game neither lists nor saves it.
 enum CityMirror {
+    /// Whether a file's JSON is a mirror rather than a 2.0 city, whose format is a version.
+    static func isMirror(_ value: JSON) -> Bool {
+        CityContainer.Kind.allCases.contains { value.field("format") == .string($0.rawValue) }
+    }
+
     /// The file as JSON. A box in `shapes` is written as its fields; any other, or one its fields
     /// wouldn't bring back exactly, as its bytes in base64.
     static func json(_ file: CityContainer, shapes: [BoxShape]) throws(FormatError) -> JSON {

@@ -6,12 +6,14 @@ import Testing
 /// airport or seaport; `scriptedPort` adds both, so aircraft and ships fly and sail too.
 struct SimulationParityTests {
     /// A 64 by 64 town: a coal plant on a road, two more roads, rail, zones of each kind, two
-    /// stations, a park, and a line, on grass with a strip of water and a wood.
-    static func scriptedTown(nuclear: Bool = false, definitions: CityDefinitions = .base) -> CitySimulation {
-        var terrain = Array(repeating: TileKind.grass, count: 64 * 64)
-        for y in 40..<44 { for x in 0..<64 { terrain[y * 64 + x] = .water } }
-        for y in 50..<60 { for x in 40..<60 { terrain[y * 64 + x] = .trees } }
-        let city = CitySimulation(map: TileMap(width: 64, height: 64, terrain: terrain), seed: 2000, funds: 100_000, definitions: definitions)
+    /// stations, a park, and a line, on grass with a strip of water and a wood. With `fullSize`,
+    /// it's in the corner of a 120 by 100 map, the size a city file holds.
+    static func scriptedTown(nuclear: Bool = false, definitions: CityDefinitions = .base, fullSize: Bool = false) -> CitySimulation {
+        let (width, height) = fullSize ? (TileMap.defaultWidth, TileMap.defaultHeight) : (64, 64)
+        var terrain = Array(repeating: TileKind.grass, count: width * height)
+        for y in 40..<44 { for x in 0..<width { terrain[y * width + x] = .water } }
+        for y in 50..<60 { for x in 40..<60 { terrain[y * width + x] = .trees } }
+        let city = CitySimulation(map: TileMap(width: width, height: height, terrain: terrain), seed: 2000, funds: 100_000, definitions: definitions)
         func drag(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int) {
             var stroke = BuildStroke(action, x1, y1)
             stroke.drag(to: x2, y2)
@@ -108,8 +110,8 @@ struct SimulationParityTests {
 
     /// The town with a road along the water, a seaport and an airport on it, a power line to the
     /// east edge, and a road off it, so aircraft, ships, and neighbours all take part.
-    static func scriptedPort() -> CitySimulation {
-        let city = scriptedTown()
+    static func scriptedPort(fullSize: Bool = false) -> CitySimulation {
+        let city = scriptedTown(fullSize: fullSize)
         func drag(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int) {
             var stroke = BuildStroke(action, x1, y1)
             stroke.drag(to: x2, y2)

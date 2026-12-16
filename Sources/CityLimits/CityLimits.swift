@@ -115,6 +115,7 @@ struct CityLimits {
             cities: while true {
                 let session = PlaySession(
                     city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
+                    exportsFolder: folders.exportsFolder,
                     definitions: definitions)
                 for note in playing.notes { session.advise(note) }
                 while !WindowShouldClose() && session.leaving == nil {

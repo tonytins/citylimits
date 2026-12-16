@@ -201,14 +201,14 @@ final class NewCityWindow {
 @MainActor
 final class GameMenuWindow {
     enum Choice: String {
-        case save, load, settings, mainMenu, quit
+        case save, load, export, settings, mainMenu, quit
     }
 
     let frame: WindowFrame
     var onChoice: ((Choice) -> Void)?
 
     init() {
-        frame = WindowFrame(view: Interface.view("gamemenu", fallbackSize: Vector2(x: 220, y: 248)), title: gameText.string(MenuText.title))
+        frame = WindowFrame(view: Interface.view("gamemenu", fallbackSize: Vector2(x: 220, y: 282)), title: gameText.string(MenuText.title))
     }
 
     func open(in windows: WindowManager) {

@@ -24,6 +24,7 @@ final class PlaySession {
     private let load: LoadWindow
     private let settings: SettingsKeeper
     private let citiesFolder: URL
+    private let exportsFolder: URL
     private(set) var leaving: Leave?
 
     // The file Ctrl+S saves to, once the city has one, and the city as last saved, in the flat
@@ -36,13 +37,14 @@ final class PlaySession {
 
     /// Plays a city: a new one, or one opened from `file`, which is then the file Ctrl+S saves to.
     init(
-        city: CitySimulation, file: URL? = nil, assets: GameAssets, settings: SettingsKeeper, citiesFolder: URL,
+        city: CitySimulation, file: URL? = nil, assets: GameAssets, settings: SettingsKeeper, citiesFolder: URL, exportsFolder: URL,
         definitions: @escaping () -> CityDefinitions
     ) {
         screen = CityScreen(city: city, assets: assets, speed: settings.settings.speed)
         load = LoadWindow(folder: citiesFolder, definitions: definitions)
         self.settings = settings
         self.citiesFolder = citiesFolder
+        self.exportsFolder = exportsFolder
         screen.add(gameMenu.frame, dims: true)
         screen.add(settingsWindow.frame, dims: true)
         screen.add(load.frame, dims: true) { [unowned load] bounds in load.draw(in: bounds) }
@@ -104,16 +106,11 @@ final class PlaySession {
         switch choice {
         case .save: save(confirmed: false)
         case .load: load.open(in: screen.windows)
+        case .export: export(confirmed: false)
         case .settings: settingsWindow.open(settings.settings, in: screen.windows)
         case .mainMenu: leaveOrAsk(.toMenu)
         case .quit: leaveOrAsk(.quit)
         }
-    }
-
-    // A city saves in its own format: flat when it came from a flat file, and otherwise binary,
-    // a Micropolis city included.
-    private var saveExtension: String {
-        cityFile.map(CityFiles.isFlat) == true ? CityFiles.flatExtension : CityFiles.binaryExtension
     }
 
     private var hasUnsavedChanges: Bool { savedText == nil || CityFiles.flatText(city) != savedText }
@@ -122,12 +119,8 @@ final class PlaySession {
     /// city counting as its own; replacing another city's file of the same name asks first. While
     /// a disaster is under way, it doesn't save at all, and a notice says so.
     private func save(confirmed: Bool) {
-        guard !city.holdsSaving else {
-            screen.notice.show(
-                gameText.string(AlertText.notSavedTitle), gameText.string(AlertText.notSavedDuringDisaster), in: screen.windows)
-            return
-        }
-        guard let name = CityFiles.fileName(for: city.name, extension: saveExtension) else {
+        guard !noticeDisaster() else { return }
+        guard let name = CityFiles.fileName(for: city.name) else {
             screen.advise(gameText.string(AlertText.badFileName, city.name))
             return
         }
@@ -146,6 +139,50 @@ final class PlaySession {
             return
         }
         let text = CityFiles.flatText(city)
+        let kept: URL?
+        do throws(FormatError) {
+            kept = try CityFiles.write(city, to: file)
+        } catch {
+            warn(error.message)
+            screen.advise(error.message)
+            return
+        }
+        (cityFile, savedText, autosavedText) = (file, text, text)
+        if let kept {
+            gameLog.info("The 2.0 save \(name) replaced is kept as \(kept.path)")
+            screen.advise(gameText.string(AlertText.savedKeepingOld, city.name, name, CityFiles.oldSavesFolder))
+        } else {
+            screen.advise(gameText.string(AlertText.saved, city.name, name))
+        }
+    }
+
+    // Says a city isn't written while a disaster is under way. False when there's none.
+    private func noticeDisaster() -> Bool {
+        guard city.holdsSaving else { return false }
+        screen.notice.show(
+            gameText.string(AlertText.notSavedTitle), gameText.string(AlertText.notSavedDuringDisaster), in: screen.windows)
+        return true
+    }
+
+    /// Writes the city as Micropolis opens it, to the exports folder, asking before it replaces
+    /// one there. It isn't a save: the file leaves out what Micropolis has no place for.
+    /// A disaster holds it off as it does a save.
+    private func export(confirmed: Bool) {
+        guard !noticeDisaster() else { return }
+        guard let name = CityFiles.fileName(for: city.name, extension: MicropolisImport.fileExtension) else {
+            screen.advise(gameText.string(AlertText.badFileName, city.name))
+            return
+        }
+        let file = exportsFolder.appendingPathComponent(name)
+        if !confirmed, FileManager.default.fileExists(atPath: file.path) {
+            screen.confirm.ask(
+                gameText.string(AlertText.replaceExportTitle), gameText.string(AlertText.replaceExport, name),
+                yes: gameText.string(ButtonText.replace), no: gameText.string(ButtonText.cancel), in: screen.windows
+            ) { [unowned self] isYes in
+                if isYes { export(confirmed: true) }
+            }
+            return
+        }
         do throws(FormatError) {
             try CityFiles.write(city, to: file)
         } catch {
@@ -153,8 +190,8 @@ final class PlaySession {
             screen.advise(error.message)
             return
         }
-        (cityFile, savedText, autosavedText) = (file, text, text)
-        screen.advise(gameText.string(AlertText.saved, city.name, name))
+        gameLog.info("Exported \(city.name) to \(file.path)")
+        screen.advise(gameText.string(AlertText.exported, city.name, name))
     }
 
     // Counts play towards the next autosave, which waits out a disaster without a word: only a
@@ -173,7 +210,7 @@ final class PlaySession {
     private func autosaveNow(slots: Int) {
         let text = CityFiles.flatText(city)
         guard text != savedText, text != autosavedText else { return }
-        guard let file = Autosave.nextFile(in: citiesFolder, cityName: city.name, slots: slots, extension: saveExtension) else { return }
+        guard let file = Autosave.nextFile(in: citiesFolder, cityName: city.name, slots: slots) else { return }
         do throws(FormatError) {
             try CityFiles.write(city, to: file)
         } catch {

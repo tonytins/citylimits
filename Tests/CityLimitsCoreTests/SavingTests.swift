@@ -25,7 +25,7 @@ struct SavingTests {
 
     @Test func citiesAreWrittenUnderTheNewExtensionsAndTheOldStillOpen() throws {
         try Fixtures.withTemporaryFolder { folder in
-            let city = try CityFiles.read(Fixtures.url("port-town-0.5.cl")).city
+            let city = SimulationParityTests.scriptedPort(fullSize: true)
             for (new, old) in [("ctyx", "cl"), ("ctyf", "fcl")] {
                 let file = folder.appendingPathComponent("Port Town.\(new)")
                 try CityFiles.write(city, to: file)
@@ -118,7 +118,7 @@ struct SavingTests {
     @Test func aDamagedBinarySaveIsRefused() throws {
         let city = SimulationParityTests.scriptedTown()
         var bytes = CityFiles.binaryBytes(city)
-        #expect(throws: FormatError("The file isn't a binary CityLimits city: it doesn't start with CLCITY.")) {
+        #expect(throws: FormatError("The file isn't a CityLimits city, or it's damaged.")) {
             try CityFiles.read(binary: Array("NOTCITY!".utf8))
         }
         bytes[bytes.count / 2] ^= 0xFF
@@ -135,7 +135,7 @@ struct SavingTests {
 
     @Test func filesAreWrittenReadAndListed() throws {
         try Fixtures.withTemporaryFolder { folder in
-            let city = SimulationParityTests.scriptedTown()
+            let city = SimulationParityTests.scriptedTown(fullSize: true)
             city.rename("Riverton")
             city.run(steps: CityCalendar.stepsPerYear)
             let binary = folder.appendingPathComponent(CityFiles.fileName(for: city.name)!)

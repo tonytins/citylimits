@@ -1,5 +1,14 @@
 # CityLimits Changelog
 
+## 0.6.302
+
+Cities have a file format of their own: a Micropolis city, with CityLimits' parts after it.
+
+- **Cities are saved in a new format.** Cities from 0.5 and earlier 0.6 versions still open, but **those versions can't open a city saved by this one**. The first time you save over an older city, the old file is kept in `Old saves`, beside your cities. Autosaves are replaced without a copy.
+- **Export for Micropolis**, in the Escape menu, writes your city as a `.cty` file that Micropolis opens, in `Documents/CityLimits/Exports`. Micropolis has no ordinances, neighbours, or mods' zones, so those stay behind.
+- **Micropolis' cities arrive as they were left**, fires and floods included. A city with broken buildings used to be refused; now they become bare ground, and the game says how many tiles it cleared.
+- **`.ctyf` cities are saved as `.ctyx`.** The text format is now for debugging: `citylimits convert city.ctyx city.ctyf` writes one, and back again.
+
 ## 0.6.300
 
 Hakone begins, the milestone that gives cities and scenarios file formats of their own, built on Micropolis'. This first step is groundwork, and your saves are written as before.

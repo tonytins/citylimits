@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The menu Escape opens over a city, which waits paused behind it. -->
 <UIScript version="1">
-  <Window width="220" height="248"/>
+  <Window width="220" height="282"/>
 
   <String name="paused" table="3" index="1"/>
   <String name="resume" table="3" index="2"/>
   <String name="save" table="3" index="3"/>
   <String name="load" table="3" index="4"/>
+  <String name="export" table="3" index="16"/>
   <String name="settings" table="3" index="5"/>
   <String name="mainMenu" table="3" index="6"/>
   <String name="quit" table="3" index="7"/>
@@ -17,7 +18,8 @@
   <Button name="resume" x="14" y="38" width="192" height="28" string="resume"/>
   <Button name="save" x="14" y="72" width="192" height="28" string="save"/>
   <Button name="load" x="14" y="106" width="192" height="28" string="load"/>
-  <Button name="settings" x="14" y="140" width="192" height="28" string="settings"/>
-  <Button name="mainMenu" x="14" y="174" width="192" height="28" string="mainMenu"/>
-  <Button name="quit" x="14" y="208" width="192" height="28" string="quit"/>
+  <Button name="export" x="14" y="140" width="192" height="28" string="export"/>
+  <Button name="settings" x="14" y="174" width="192" height="28" string="settings"/>
+  <Button name="mainMenu" x="14" y="208" width="192" height="28" string="mainMenu"/>
+  <Button name="quit" x="14" y="242" width="192" height="28" string="quit"/>
 </UIScript>

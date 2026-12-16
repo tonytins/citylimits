@@ -154,6 +154,9 @@ public final class CitySimulation {
     /// The scenario the city is being played as, if any.
     public var challenge: Challenge?
 
+    /// The parts a newer version left in the city's file, written back as they are when it's saved.
+    var keptBoxes: [CityContainer.Box] = []
+
     /// Starts a city on a map. `startYear` is when its calendar begins.
     public init(map: TileMap, seed: Int32, funds: Int? = nil, definitions: CityDefinitions = .base, startYear: Int = CityCalendar.startYear) {
         precondition((CityCalendar.startYear...CityCalendar.latestStartYear).contains(startYear), "start year \(startYear) is out of range")

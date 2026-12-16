@@ -1,34 +1,130 @@
 # Saving cities
 
-CityLimits saves a city to a file and loads it back exactly: a loaded city runs on, step for step, as if it had never stopped. This page describes where saves go, how the game saves and loads them, and the two formats: the binary city format, `.ctyx`, the game's own save, and the flat city format, `.ctyf`, which a person or an agent can read and compare. Both hold exactly the same city. From 0.5 both are format 2.0. 0.6 reads and writes 2.0 only: a 1.x save, from 0.4 or before, opens in 0.5 (the C# build, on the `legacy/csharp` branch), which saves it again as 2.0.
+CityLimits saves a city to a file and loads it back exactly: a loaded city runs on, step for step, as if it had never stopped. This page describes where saves go, how the game saves and loads them, and the files themselves.
 
-Before 0.6.215 these files were named `.cl` and `.fcl`. What is inside is the same, and the old names still open, but the game never writes them: saving a city opened from one writes a `.ctyx` or a `.ctyf` file, and leaves the old file where it was. Versions before 0.6.215 look only for the old names, so a file has to be renamed to open there.
+| File | What it is | Opens | Saves |
+|---|---|---|---|
+| `.ctyx` | [A city](#the-city-file), version 1 | yes | yes |
+| `.cty` | [A Micropolis city](#micropolis-cities) | yes | by Export for Micropolis |
+| `.ctyf` | [A city as JSON](#a-city-as-json), for looking into | no | by `citylimits convert` |
+| `.ctyx`, `.cl`, `.ctyf`, `.fcl` | [A 2.0 save](#the-20-saves), from 0.5 or 0.6 before 0.6.302 | yes, until 0.7 | no |
+
+A save from 0.4 or before opens in 0.5 (the C# build, on the `legacy/csharp` branch), which saves it again as 2.0.
 
 ## Where saves go
 
-Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder beside the game when the game is portable (see `GameFolders` in `Sources/CityLimitsCore/Settings/`). A city is saved under its own name, such as `Joffburg.ctyx`; characters a file name can't hold become underscores (`CityFiles.fileName(for:)`). A city opened from a `.ctyf` file is saved back to one. There is no file dialog: the game lists the folder's cities itself, newest first.
+Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder beside the game when the game is portable (see `GameFolders` in `Sources/CityLimitsCore/Settings/`). A city is saved under its own name, such as `Joffburg.ctyx`; characters a file name can't hold become underscores (`CityFiles.fileName(for:)`). There is no file dialog: the game lists the folder's cities itself, newest first.
+
+0.5, and 0.6 before 0.6.302, can't open a version 1 city. So the first time a city is saved over a 2.0 save of the same name, that save is copied to an `Old saves` folder inside `Cities` first, and the news ticker says so. Load Game doesn't list the copies; move one back to `Cities` to open it. If the copy can't be made, the city isn't saved and the old file stays. A 2.0 save under another extension, `.cl`, `.fcl`, or `.ctyf`, isn't replaced at all: the city is saved as a `.ctyx` beside it. An old autosave is replaced without a copy, as the next autosave would replace it anyway.
 
 ## Saving and loading in the game
 
 - **Ctrl+S** saves the city under its name. Saving over the file it was opened from or last saved to is plain saving; replacing another city's file of the same name asks first.
-- **Ctrl+O**, or **Load Game** on the start menu, lists the saved cities of both formats with their date, population, money, and when they were saved, marking flat files. A click picks one and shows its stats beside a map of it; Open, Enter, or a second click opens it. Load Game is dimmed while there are none. A city that can't be read says why in the list.
+- **Ctrl+O**, or **Load Game** on the start menu, lists the saved cities with their date, population, money, and when they were saved, marking Micropolis cities and 2.0 flat files. A click picks one and shows its stats beside a map of it; Open, Enter, or a second click opens it. Load Game is dimmed while there are none. A city that can't be read says why in the list.
 - **Leaving a city** for the menu, for another city, or to quit asks first when the city has changes since it was last saved. A city has changes when its save would read differently from the last one.
 - **Opening a city** runs it on the base game, as `common/` holds it, with the mods installed now. A city played with other mods opens anyway, and the news ticker says so: `It was played with Cheap commerce 2.0, and opens with no mods, so it may play differently.` A city whose buildings the installed definitions can't hold, such as a level a mod added, is refused, naming the mods to install.
-- **No saving during a disaster.** While a disaster is under way, the city isn't saved: not by Ctrl+S, the Escape menu, or an autosave, since a save would keep the city mid-disaster. A disaster is under way while anything burns or is flooded, or while a monster or a tornado is on the map; radiation, which lasts decades, doesn't count. Trying to save opens a notice that says so; the disaster itself doesn't. An autosave that falls due waits until it's over, without a notice (`CitySimulation.holdsSaving`).
-- **No saves for 0.4.** 0.5's Save for 0.4 setting wrote cities as 1.10; 0.6 writes 2.0 only, and keeps the setting's value in `settings.json` for 0.5.
+- **No saving during a disaster.** While a disaster is under way, the city isn't saved: not by Ctrl+S, the Escape menu, or an autosave, since a save would keep the city mid-disaster. A disaster is under way while anything burns or is flooded, or while a monster or a tornado is on the map; radiation, which lasts decades, doesn't count. Trying to save opens a notice that says so; the disaster itself doesn't. An autosave that falls due waits until it's over, without a notice (`CitySimulation.holdsSaving`). Export for Micropolis waits too.
+- **Export for Micropolis**, in the Escape menu, writes the city as [Micropolis opens it](#micropolis-cities). It isn't a save.
+- **No saves for earlier versions.** 0.5's Save for 0.4 setting does nothing here; its value is kept in `settings.json` for 0.5.
 - A save is written to a temporary file first and then takes the file's place, so a failure partway leaves the save before it as it was.
 
 ## Autosave
 
-A city saves itself every 15 minutes of play, counting only time it runs: paused, or with a window holding it, the clock stops. An autosave sits beside the city's own file, in the same format, such as `Joffburg (autosave).ctyx`, or `Joffburg (autosave).ctyf` for a city saved as `.ctyf`, so a newer save's parts it keeps go into its autosaves too. It is skipped when the city is as it was last saved, by the player or by an autosave. The news ticker says when one is written.
+A city saves itself every 15 minutes of play, counting only time it runs: paused, or with a window holding it, the clock stops. An autosave sits beside the city's own file, such as `Joffburg (autosave).ctyx`, and holds all the city's own file would. It is skipped when the city is as it was last saved, by the player or by an autosave. The news ticker says when one is written.
 
 - **Off, one slot, or two.** The Game tab of the settings sets `AutosaveSlots` in `settings.json`: `1` by default, `0` for no autosaves, or `2`: with two, `Joffburg (autosave 2).ctyx` joins the first, and each autosave replaces the older of the two, so the one before is still there if the last went wrong. A version from before 0.3.109 reads `0` as out of range, warns, and keeps one.
 - **Opening one.** Load Game marks autosaves. Saving a city opened from its autosave goes to its own file, `Joffburg.ctyx`, without asking.
 - **It isn't the player saving.** Leaving a city still asks when it has changes since the player last saved it.
 - **It waits out a disaster.** One that falls due while saving is disabled is written once the disaster is over.
-- `Autosave` in `Sources/CityLimitsCore/Saving/` decides when one is due and where it goes; `AutosaveTests` covers both, and the hold.
+- `Autosave` in `Sources/CityLimitsCore/Saving/` decides when one is due and where it goes. No test covers it yet.
 
-## What a save holds
+## The city file
+
+A `.ctyx` file is a Micropolis city with CityLimits' own parts after it. Every number is big-endian.
+
+1. **The Micropolis city**, 27,120 bytes, exactly as a [`.cty`](#micropolis-cities) holds it. It is the city's only record of its map, its residential, commercial, and industrial history, its money, its date, its tax rate, and its road, fire, and police funding.
+2. **The signature**, the nine bytes `89 43 54 59 58 0D 0A 1A 0A`: `CTYX` in the middle of PNG's, which show when a file was damaged by being sent as text.
+3. **The version**, a 16-bit number: `1`.
+4. **Boxes**, one after another: a type of four capitals or digits, a byte of flags, the length of the contents in 32 bits, and the contents. Bit 0 of the flags marks a box as critical; the other bits are 0 until they mean something.
+5. **A checksum**, the CRC-32 of everything before it.
+
+The map is 120 by 100, the only size a city file holds. A test script can run a city of another size, which is refused if it's saved.
+
+### The boxes
+
+The boxes are the only list of what the file holds. They can be in any order, one of each type, and a city opens without any of them.
+
+| Type | Name | What it holds | Without it |
+|---|---|---|---|
+| `CITY` | `city` | The name, the seed, and the year it was founded | The file's name, seed 0, and 1900 |
+| `MODS` | `mods` | The mods it was played with, by id, name, and version, in order | None |
+| `BUDG` | `budget` | The funding's effects, the year's money set aside so far, last year, and the latest estimate | A new city's |
+| `ORDN` | `ordinances` | The ordinances in force, and their money | None in force |
+| `NBRS` | `neighbours` | The deals, an offer waiting, how long each neighbour holds a grudge, and the deals' money | No deals |
+| `CHAL` | `challenge` | The challenge: its goals, when they're judged, and the strokes and disasters still to come | Not a challenge |
+| `VHCL` | `vehicles` | The plane, the helicopter, and the ship | None about |
+| `ZTYP` | `zoneTypes` | The zones of a type a mod adds: each type's id, its core zone, and its zones' centres | Every zone is its core zone |
+| `RSME` | `resume` | Where the simulation had got to: its random numbers, its step in the 16-step cycle, and what it last worked out | Worked out again, as Micropolis does when it opens a city |
+
+`MODS`, `CHAL`, `VHCL`, and `ZTYP` are written only when the city has some. `CityBoxes` in `Sources/CityLimitsCore/Saving/` gives each box's fields in order. The contents hold them as 2.0's chunks do: whole numbers as variable-length zigzag integers, yes-or-no as a byte, text as UTF-8 after its length, a list after its count, and a group of fields after a byte saying whether it's there.
+
+No box holds a disaster, since a city [isn't saved during one](#saving-and-loading-in-the-game): a city file has no fire, flood, tornado, or monster. Radiation and the holes a disaster leaves in buildings are part of the map, and a challenge's disasters still to come are in `CHAL`.
+
+An entry in `ZTYP` counts only while its zone still stands on the same core zone. A version that doesn't know the box can keep it and bulldoze the zone, so an entry whose zone has gone is dropped.
+
+### A city from a newer version
+
+- **A box this version doesn't know** is kept as it is and written back when the city is saved. The news ticker says so.
+- **A critical box it doesn't know** refuses the city, naming the box: the city can't be read right without it.
+- **Fields added to the end of a box it does know** are skipped, and lost when the city is saved, which the news ticker also says. Only the box itself can gain fields, not the groups and lists inside it.
+- **A later version number** refuses the file. Adding a box or a field doesn't change the version.
+
+A file that is damaged, or holds a number the city can't have, is refused whole, saying what and where.
+
+## Micropolis cities
+
+CityLimits opens the city files of Micropolis and SimCity Classic, `.cty`. Put one in the `Cities` folder, and Load Game lists it as a Micropolis city. Ctrl+S then saves it as a CityLimits city, `<name>.ctyx`, and leaves the `.cty` as it was.
+
+**Export for Micropolis** writes the city to `Documents/CityLimits/Exports/<name>.cty`, or an `Exports` folder beside a portable game, asking before it replaces one. Micropolis opens only a file of exactly 27,120 bytes, so the export leaves out everything in the boxes, and a zone a mod adds becomes its core zone. Exported cities were opened and run for two years in Micropolis' own engine to check them.
+
+A `.cty` is 27,120 bytes, or 27,248 with the 128-byte header some editions of SimCity add, of 16-bit numbers:
+
+1. six histories of 240 numbers: residential, commercial, industrial, crime, pollution, and money. The first 120 are the last ten years by the month, the latest first;
+2. 120 settings. CityLimits reads the populations (2 to 4), demand (5 to 7), the date (8 and 9), the land value average (12), the money (50 and 51), the tax rate (56), and the police, fire, and road funding (58 to 63, each a fraction in 16.16);
+3. the 120 by 100 map, column by column. A tile's number is in the low 10 bits and its flags above: power, conducts, burns, can be bulldozed, animated, and a building's centre, from the highest down. CityLimits goes by the number and the power flag, and writes the rest for Micropolis, which goes by them.
+
+CityLimits keeps no crime, pollution, or money history, so those it writes are empty.
+
+Where a `.cty` differs from what CityLimits keeps:
+
+- **Fires, floods, and radiation** come in as they are. Micropolis saves during a disaster, so a `.cty` can open in the middle of one, and can't be saved until it's over. Its floods have stopped rising, as the file doesn't say how long they had left.
+- **A building** comes in whole from its centre. A part with no centre, and a building that runs off the map or onto another, become bare ground, and the news ticker says how many tiles did.
+- **The tax rate** goes back to 7% when it's outside 0 to 20, and the funding is always full, both as in Micropolis, which writes the funding levels and then ignores them.
+- **Traffic** is left to build up again.
+- **The seed** is made from the file's contents, so the same file always opens as the same city. It runs on the base game.
+
+## A city as JSON
+
+`citylimits convert` writes a city file as another kind, going by the extensions:
+
+```sh
+citylimits convert Joffburg.ctyx Joffburg.ctyf    # as JSON, to look into or compare
+citylimits convert Joffburg.ctyf Joffburg.ctyx    # and back
+citylimits convert Joffburg.ctyx Joffburg.cty     # for Micropolis
+citylimits convert Joffburg.cl Joffburg.ctyx      # a 2.0 save as a version 1 city
+```
+
+It doesn't write over a file unless given `--replace`. A `.cty` or a 2.0 save from the middle of a disaster isn't converted; open it in the game, and save it when the disaster is over. A `.ctyx` and its JSON hold the same file, byte for byte, boxes this version doesn't know included, as base64. JSON changed by hand has to open as a city before it's written as one.
+
+The JSON has `format` (`"ctyx"`), `version`, the `histories` by name, the `settings`, the `map` as rows of Micropolis words, and the `boxes`, each with its `type`, its `flags`, and its fields under its name. It's for people working on CityLimits: the game doesn't list it, and says what it is if asked to open it.
+
+A 2.0 save can be a `.ctyf` too. The two are told apart by `format`, which is `"2.0"` there.
+
+## The 2.0 saves
+
+The rest of this page describes the saves 0.5 wrote, and 0.6 before 0.6.302: the binary one, `.ctyx` or `.cl`, and the flat one, `.ctyf` or `.fcl`, which hold the same city. CityLimits reads them until 0.7. The scenario editor still saves its city as a flat one, beside the scenario. A 2.0 `.ctyx` starts with `CLCITY`, which tells it from a version 1 city.
+
+### What a 2.0 save holds
 
 Everything that affects the steps to come, so a save can be made at any step, even partway through the simulation's 16-step cycle or while the game is paused:
 
@@ -44,9 +140,9 @@ Everything that affects the steps to come, so a save can be made at any step, ev
 
 The road network is not saved; it is worked out again from the map.
 
-## The binary city format
+### The binary city format
 
-A `.ctyx` file follows the pattern of Micropolis' city files, big-endian numbers and the map as one 16-bit word a tile, column by column, but it holds CityLimits' own state. It doesn't open in Micropolis, and isn't meant to. At about 47 KB for a 120 by 100 city, it is around 60% the size of the same city as `.ctyf`.
+A 2.0 `.ctyx` file follows the pattern of Micropolis' city files, big-endian numbers and the map as one 16-bit word a tile, column by column, but it holds CityLimits' own state. It doesn't open in Micropolis, and isn't meant to. At about 47 KB for a 120 by 100 city, it is around 60% the size of the same city as `.ctyf`.
 
 - **The header:** the six bytes `CLCITY`, then the format's major version as a 16-bit number: `2`, or `1` for a 1.x file. The minor version is in the `VERS` chunk, so files from before minor versions, which have none, stay valid as 1.0.
 - **The chunks**, one after another to the end of the file: a four-letter tag, the payload's length as a 32-bit number, the payload, and a CRC-32 of the tag and the payload.
@@ -86,25 +182,7 @@ The other chunks hold their section of the save model field by field, in the ord
 
 A chunk this version doesn't know is skipped, and the game notes it in the log, so a later version can add one. A known chunk that is damaged, missing, or there twice refuses the whole file, since a city needs all of them to run on exactly.
 
-## Importing Micropolis cities
-
-CityLimits imports the city files of Micropolis and SimCity Classic, `.cty`, and never writes them. Drop a `.cty` file into the Cities folder and Load Game lists it as a Micropolis city; opening it imports it, and Ctrl+S then saves it as a CityLimits city, `<name>.ctyx`, asking first if one is already there. Leaving an imported city before saving it asks first.
-
-A `.cty` file is 27,120 bytes, or 27,248 with the 128-byte header some editions of SimCity add, of big-endian 16-bit numbers:
-
-1. six histories of 240 numbers: residential, commercial, industrial, crime, pollution, and money;
-2. a block of 120 numbers for the city's settings: its populations, its demand, the date, the land value average, the money, the tax rate, and the funding levels;
-3. the 120 by 100 map, a number a tile, column by column: a Micropolis tile number in the low 10 bits and flags above, power the highest.
-
-The import (`MicropolisImport` in `Sources/CityLimitsCore/Saving/`) reads the tiles with Micropolis' tile numbers, which Tony Bark approved for this and which the tile sheet uses too. Ground, water, trees, rubble, parks and fountains, roads at any level of traffic, bridges and drawbridges, power lines, and road-and-line crossings come in a tile at a time. Buildings come in from their centres, so each is whole: zones at the level and land-value class their drawing says, with an empty residential zone's houses, and plants, stations, hospitals, churches, seaports, airports, and stadiums; a stadium with a game on comes in as a stadium.
-
-**Rail comes in as rail,** its tunnels and its crossings with roads and power lines included.
-
-**What CityLimits doesn't have yet becomes bare ground:** burning, flooded, or radioactive tiles, as does what's left of a building with no centre. The import lists what it replaced; the game logs it, and the news ticker says so.
-
-Also carried over: the date, the money, the tax rate (back to 7% when it is outside 0 to 20, as Micropolis does), the funding levels, the populations, demand, the land value average, and the residential, commercial, and industrial history. A `.cty` file has no seed, so the import makes one from the file's contents: the same file always imports as the same city. An imported city runs on the base game's definitions, and its power is traced at once, as Micropolis does when it loads a city.
-
-## The flat city format
+### The flat city format
 
 A `.ctyf` file is one JSON object. Its fields are in `camelCase`, and arrays of numbers sit on one line each.
 
@@ -124,7 +202,7 @@ A `.ctyf` file is one JSON object. Its fields are in `camelCase`, and arrays of 
 | `traffic` and `roadTraffic`, `rail`, `pollution`, `crime`, `fire`, `flood`, `challenge`, `facilities`, `founding`, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces`, `zoneTypes`, `strokeTypes` | The features' sections, each from the version the table under Versions gives, `ordinances`, `connections`, `radiation`, `vehicles`, `menaces`, `zoneTypes`, and `strokeTypes` from 2.0 alone; a 2.0 save may leave any out |
 | `parts` | In format 1 only: the parts list, from 1.2 |
 
-### The map
+#### The map
 
 The map is written as rows of characters, one string per row, a layer for each part of a tile, so it can be read and compared:
 
@@ -134,7 +212,7 @@ The map is written as rows of characters, one string per row, a layer for each p
 
 What only some tiles hold is listed beside the layers: `buildings`, one entry for each building's centre with its `development`, `valueClass`, and `powered`; and `houses`, one for each house on a residential zone's outer tile.
 
-## Reading is strict
+### Reading is strict
 
 A save comes from outside the game, so loading checks all of it and refuses the file on the first problem, saying what and where, such as `map at 5, 3: '?' isn't a kind of ground.`:
 
@@ -145,7 +223,7 @@ A save comes from outside the game, so loading checks all of it and refuses the 
 
 A city that can't be loaded is never half loaded: the game keeps what it was doing and shows the reason.
 
-## Versions
+### Versions
 
 Each format has a version, major and minor, such as 2.0. From 2.0, a save names its features, as HTML does, rather than counting minor versions: new state comes as a new feature, a section in `.ctyf` and a chunk in `.ctyx`, named in the save's features list, and the version moves only for a change that breaks. A major version breaks with the one before.
 
@@ -171,40 +249,40 @@ Each format has a version, major and minor, such as 2.0. From 2.0, a save names 
 - **Growing a format.** New state goes in a new section or chunk, never a new field in an existing one, so a feature can be kept or left out whole.
 - **The flat format** writes its version as a string, `"2.0"`, so 1.10 can't read as 1.1; a whole number, as saves before minor versions wrote, reads as that major version's .0. Scenarios and mod definitions are versioned the same way.
 
-## Rail
+### Rail
 
 From format 1.4, rail is saved as a part of its own, `"rail"` in `.ctyf` and the `RAIL` chunk in `.ctyx`, apart from the map. The map holds what lies beneath the rail: clear ground or water under track or a tunnel, and the road or the power line at a crossing. The rail part holds, for each row of the map, a character a tile: `.` for none, `r` for track or a tunnel, and `a` or `d` for rail running across or down over the road or the line there; and the rail tiles the scan has counted and the budget last used. A version that doesn't know rail leaves the part out, as the parts list allows, and opens the city as if it had no rail, with its roads and lines whole. It can't keep the part, since it may build where the rail was, so the city it saves has no rail. Reading refuses rail where it can't be, such as track on a road or a crossing on clear ground, and says where.
 
-## Pollution and crime
+### Pollution and crime
 
 From format 1.5, the city's pollution and crime are saved as two parts, `"pollution"` and `"crime"` in `.ctyf` and the `POLL` and `CRIM` chunks in `.ctyx`. Each holds a number for every 2 by 2 block of the map, row by row (pollution from 0 to 255, crime from 0 to 250), and the average the city last worked out. Both are worked out again every cycle from the map, so they are ignorable and keepable: a version that doesn't know them opens the city without them, and one that kept them stale writes them back, which costs the newer game a cycle of land value worked out from old figures.
 
-## Fire
+### Fire
 
 From format 1.6, the city's fires are saved as a part of their own, `"fire"` in `.ctyf` and the `FIRE` chunk in `.ctyx`. When a tile burns, what stood there is lost, so the city holds rubble beneath the fire; an outer tile of a building that burns leaves the building standing with a hole. The part holds, for each row of the map, a character a tile: `.` for nothing, `f` for a fire, `x` for a hole fire left in a standing building, and `b` for a hole still burning.
 
 The map in the save holds every standing building whole: a hole is written as the building's own tile, with nothing on it, and the part says it is a hole. A version that doesn't know fire leaves the part out, as the parts list allows, and opens the city as if its fires had burned out and its buildings had been repaired, as Tony Bark chose; before 1.6, every version refuses a building that isn't whole, so a map with holes in it would have stopped older versions opening the city at all. It can't keep the part, since it may build where the fires were. Reading refuses a fire on anything but rubble, a hole that isn't an outer tile of a building, or any other character, and says where.
 
-## Floods
+### Floods
 
 From format 1.7, the city's floods are saved as a part of their own, `"flood"` in `.ctyf` and the `FLOD` chunk in `.ctyx`: for each row of the map, a character a tile, `.` for none and `w` for a tile under water, and how many more cycles the water spreads for, from 0 to 30. Beneath the water the map holds bare ground, what a flood leaves when it drains. A flooded hole in a building is written whole in the map, as any hole is, and marked `x` in the fire part, so a version that knows fire but not floods opens it as a hole, and one that knows neither opens the building whole. A version that doesn't know floods can't keep them, since it may build where the water was. Reading refuses a flood on anything but bare ground or a hole, or on a fire, and says where.
 
-## Challenges
+### Challenges
 
 From format 1.8, a city being played as a scenario's challenge saves it as a part of its own, `"challenge"` in `.ctyf` and the `CHAL` chunk in `.ctyx`, and a city that isn't one leaves the part out, so its save is just as before. The part holds the scenario's name and description, its goals, the step they are judged at, and the strokes and disasters still to come, each at its step, every step counted from January 1900 as the city's own are; and, once the goals are judged, whether it was won. A version that doesn't know challenges opens the city as a free one, and may keep the part as it was: when this version opens the city again, anything that fell due meanwhile is made at once, and goals whose step has passed are judged on the next step. Reading refuses a goal, a tool, or a disaster the game doesn't know, or a step out of range, and says where. The binary format holds a goal's missing least or most, and a challenge not yet judged, as a byte saying the value is there or not, then the value.
 
-## Stadiums, seaports, and airports
+### Stadiums, seaports, and airports
 
 From format 1.9, the city's stadiums, seaports, and airports are saved as a part of their own, `"facilities"` in `.ctyf` and the `FCLT` chunk in `.ctyx`, as rail is: the map holds the bare ground beneath each, and the part lists each one by its centre, with what it is (`Stadium`, `Seaport`, or `Airport`), whether it had power, and its holes, as part numbers counted across and then down. It also holds the counts of each the scan has made this cycle, and whether residential, commercial, and industrial demand are held back for want of one.
 
 A hole in one of these, from a fire, a flood, or an earthquake, is written in the map as what it is, rubble or bare ground, and in the fire and flood parts as a plain fire or flood, not as a hole, since the map holds no building there. So a version that doesn't know them leaves the part out, as the parts list allows, and opens the city as if they had never been built, with what was lost from them lying where it fell. It can't keep the part, since it may build where they stood. Reading refuses a use that isn't one of the three, a building that runs off the map or onto another, a tile under one that isn't bare ground (or rubble, at a hole), or a hole that isn't an outer part, and says where.
 
 
-## The founding year
+### The founding year
 
 From format 1.10, the year the city was founded is saved as a part of its own, `"founding"` in `.ctyf` and the `FNDG` chunk in `.ctyx`: `{ "year": 1906 }`. A city started in a later year, as a scenario may start one, counts its age from it. It only says how old the city is, so it is ignorable and keepable: a version that doesn't know it counts the age from 1900, as it always did, and writes the part back as it was. A city saved before 1.10 is counted from 1900. Reading refuses a year before 1900 or after the city's own date, and says so.
 
-## Ordinances
+### Ordinances
 
 The city's ordinances are a feature of format 2.0 with no version of its own, the first added since it began: `"ordinances"` in `.ctyf` and the `ORDN` chunk in `.ctyx`:
 
@@ -216,7 +294,7 @@ The city's ordinances are a feature of format 2.0 with no version of its own, th
 
 The feature is ignorable and keepable: a version that doesn't know it plays the city with no ordinances and may write the section back as it was, since enacting one changes nothing else that is saved; the year's ordinance money is then short by the months it played. A save for 0.4 leaves it out, and its parts list doesn't name it.
 
-## Neighbours
+### Neighbours
 
 The city's dealings with the cities beyond its edges are a feature of format 2.0, `"connections"` in `.ctyf` and the `CONN` chunk in `.ctyx`, the name 0.5.100 reserved:
 
@@ -235,13 +313,13 @@ The neighbours' names and sizes come from the city's seed, and what connects to 
 
 The feature is ignorable and keepable, as the ordinances are: a version that doesn't know it plays the city with no deals, so their power and money stop while it does, and writes the section back as it was. A save for 0.4 leaves it out.
 
-## Radiation
+### Radiation
 
 The radioactive ground a nuclear plant's meltdown leaves is a feature of format 2.0, `"radiation"` in `.ctyf` and the `RADN` chunk in `.ctyx`, saved as floods are: for each row of the map, a character a tile, `.` for none and `r` for radioactive ground. Beneath it the map holds bare ground, or, where the ground is a hole in a building, the building whole, the fire part marking the hole. A save without the section opens with none.
 
 It is ignorable but not keepable, as floods are: a version that doesn't know it opens the city as if the ground had decayed, and can't write it back, since it may build there. 0.5's save for 0.4 leaves it out. Reading refuses radiation on a fire, a flood, or anything but bare ground or a marked hole, and says where.
 
-## Vehicles
+### Vehicles
 
 The plane, the helicopter, and the ship under way, as Micropolis' sprites, are a feature of format 2.0, `"vehicles"` in `.ctyf` and the `VHCL` chunk in `.ctyx` (`Sprites/Vehicles.swift`). Each is a list of numbers, empty or left out when none is under way, its positions in pixels, 16 to a tile:
 
@@ -255,7 +333,7 @@ Micropolis' animation cycle, which says when each turns, comes from the city's s
 
 It is ignorable and keepable, as the ordinances are: a version that doesn't know it opens the city with nothing under way, and writes the section back as it was, since the vehicles leave nothing on the map until they come down. 0.5's save for 0.4 leaves it out. Reading refuses a list of the wrong length or a frame out of range, and says which.
 
-## Menaces
+### Menaces
 
 The tornado and the monster about, as Micropolis' sprites, are a feature of format 2.0, `"menaces"` in `.ctyf` and the `MNCE` chunk in `.ctyx` (`Sprites/Menaces.swift`), saved as the vehicles are: each a list of numbers, empty or left out when none is about, its positions in pixels.
 
@@ -266,7 +344,7 @@ The tornado and the monster about, as Micropolis' sprites, are a feature of form
 
 A save without the section opens with neither about. It is ignorable and keepable, as the vehicles are, for the same reason: they change nothing until they move. 0.5's save for 0.4 leaves it out. Reading refuses a list of the wrong length or a number out of range, and says which.
 
-## Zone types
+### Zone types
 
 The zone types a city's zones are, beyond residential, commercial, and industrial, are a feature of format 2.0, `"zoneTypes"` in `.ctyf` and the `ZTYP` chunk in `.ctyx`, written only when the city has a zone of a type, and then named in the features list:
 
@@ -290,7 +368,7 @@ A challenge may have strokes still to come that lay a zone type. They are a feat
 
 A scenario's own definitions aren't saved with the city. Reopened, a challenge runs on the base game and the installed mods, so a zone type only its scenario defines plays as its core zone.
 
-## Opening a newer save
+### Opening a newer save
 
 From 0.3.103, CityLimits can open a city a newer version saved, as PNG readers handle chunks they don't know.[^backports] From 2.0 the rule is simple, as Tony Bark chose: a section of a `.ctyf` save, or a chunk of a `.ctyx` one, that this version doesn't know is left out. The city opens without it, the news ticker says so, and saving leaves it out too; the newer version fills it in again, as it fills in any feature a save doesn't hold. A feature an older version couldn't safely leave out, such as one that puts new kinds of tiles on the map, comes with a new major version instead, which older versions refuse with a message. In `.ctyf`, something unknown that isn't a section of its own, such as `"cheats": true`, is refused like any unknown field.
 
@@ -312,12 +390,14 @@ A 1.x save lists its parts by the version that added them (`"parts"`, the `PART`
 
 ## Schemas
 
-`docs/schemas/` holds a JSON Schema for each format people and agents write or read: `city-save` for `.ctyf` saves, `scenario`, and the mod files `mod`, `zones`, `plants`, and `services`, with `definitions` for the base game's, one file a version, such as `city-save.v2.0.schema.json`. Scenarios and mod files are XML from 0.6.216, and their schemas are XSD: `scenario.v1.xsd`, `mod.v1.xsd`, and `definitions.v1.xsd`; the JSON ones stay for the files before. A schema describes a file's shape: its fields and their types, with no others. A file names its schema in `"$schema"`, which every loader accepts and ignores, and an editor such as VS Code then checks the file and suggests its fields. The game writes it into every `.ctyf` save, and an XML file's `xsi:noNamespaceSchemaLocation` into every scenario it saves. The XSD schemas are stricter than the game, which ignores an element or attribute it doesn't know.
+`docs/schemas/` holds a JSON Schema for each format people and agents write or read: `city-save` for 2.0 `.ctyf` saves, `scenario`, and the mod files `mod`, `zones`, `plants`, and `services`, with `definitions` for the base game's, one file a version, such as `city-save.v2.0.schema.json`. Scenarios and mod files are XML from 0.6.216, and their schemas are XSD: `scenario.v1.xsd`, `mod.v1.xsd`, and `definitions.v1.xsd`; the JSON ones stay for the files before. A schema describes a file's shape: its fields and their types, with no others. A file names its schema in `"$schema"`, which every loader accepts and ignores, and an editor such as VS Code then checks the file and suggests its fields. The scenario editor writes it into the 2.0 `.ctyf` city it saves, and an XML file's `xsi:noNamespaceSchemaLocation` into every scenario it saves. The XSD schemas are stricter than the game, which ignores an element or attribute it doesn't know.
 
-0.5's C# build generated the schemas from the code that read the files, and a test failed when a committed one no longer matched. 0.6 reads and writes the same formats, so the schemas still hold, but it doesn't generate them, and no test checks them against its readers yet. The game's own checks go further than a schema can, to ranges and the rules between fields, and decide what loads; the schemas are for people, editors, and agents.
+0.5's C# build generated the schemas from the code that read the files, and a test failed when a committed one no longer matched. 0.6 still reads those formats, so the schemas hold, but it doesn't generate them, and no test checks them against its readers yet. The game's own checks go further than a schema can, to ranges and the rules between fields, and decide what loads; the schemas are for people, editors, and agents.
 
 ## For contributors
 
-- `Sources/CityLimitsCore/Saving/` holds the formats: `CitySave.swift` captures a city as the flat file's JSON and restores one from it, `SaveShapes.swift` gives each section its shape and its binary encoding, `MapRows.swift` handles the map's rows, `CityFiles.swift` writes and reads either format by its extension, names the files, and lists a folder, and `MicropolisImport.swift` imports `.cty` files.
+- `Sources/CityLimitsCore/Saving/` holds the formats. `CityFile.swift` writes and opens a city file, from its Micropolis part (`CityBody`, over `MicropolisBody`) and its boxes (`CityBoxes`), in the container (`CityContainer`) that `CityMirror` shows as JSON. `World/MicropolisTiles.swift` is the one table of tile numbers and flags. `CityFiles.swift` reads and writes files by extension, names them, and lists a folder, and `MicropolisImport.swift` opens `.cty` files.
+- For the 2.0 saves, `CitySave.swift` captures a city as JSON and restores one from it, `SaveShapes.swift` gives each section its shape and its bytes, and `MapRows.swift` the map. A city file is laid over a new city's 2.0 sections and restored the same way, so both pass the same checks.
+- `CityFileTests` saves a busy port at several steps, opens it, and runs both in step, opens a city without each of its boxes, and checks newer parts, damage, old saves, and exports.
 - `Tests/CityLimitsCoreTests/Fixtures/` holds a port town saved by the C# build in both formats, and Bridgeport in Micropolis' format with its import as 0.5 made it. `SavingTests` reads each and runs them on in step with the C# build's numbers, so a change that stops an older save loading, or a loaded city drifting, is caught.
-- **New state goes in the save.** A field that lasts from one step to the next is captured and restored, as a new feature, or a loaded city drifts from the one that was saved. `SavingTests` saves a busy town at several steps, loads it, and runs both in step, comparing their saves as they go; it catches state left out of the save, as long as the state changes what the city does.
+- **New state goes in the save.** A field that lasts from one step to the next is captured and restored, as a field at the end of a box with a default (`added` in `BoxShape`) or as a box of its own, or a loaded city drifts from the one that was saved. `SavingTests` saves a busy town at several steps, loads it, and runs both in step, comparing their saves as they go; it catches state left out of the save, as long as the state changes what the city does.

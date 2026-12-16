@@ -4,7 +4,7 @@
 2.open ^Open^
 3.title ^Load a city^
 4.pick ^No city picked^
-5.micropolis ^Micropolis city, to import^
+5.micropolis ^Micropolis city^
 6.autosave ^autosave^
 7.flat ^flat file^
 8.city ^%s   %s   %s Pop^

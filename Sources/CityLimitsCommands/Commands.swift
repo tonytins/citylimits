@@ -18,9 +18,10 @@ struct RootCommand: ParsableCommand {
             citylimits scenario <id> --headless [--ticks <count>] [--json] [--verbose]
             citylimits scenario --file <path> --headless [--ticks <count>] [--json] [--verbose]
             citylimits scenario list
+            citylimits convert <from> <to> [--replace]
             """,
         discussion: exitCodes,
-        subcommands: [ScenarioCommand.self])
+        subcommands: [ScenarioCommand.self, ConvertCommand.self])
 
     @Flag(help: "Run with no window: grow a city from a seed and log it month by month, or run a scenario.")
     var headless = false
@@ -91,6 +92,36 @@ struct ScenarioCommand: ParsableCommand {
         // A scenario will open a window once it can; requiring the flag now means a script
         // written today never starts opening windows later.
         guard headless else { throw ValidationError("scenarios run only with --headless for now.") }
+    }
+}
+
+/// `citylimits convert`: write a city file as another kind, by extension.
+struct ConvertCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "convert",
+        abstract: "Write a city file as another kind.",
+        usage: "citylimits convert <from> <to> [--replace]",
+        discussion: """
+            The extensions say what each is: .ctyx a CityLimits city, .cty a Micropolis city, and \
+            .ctyf a CityLimits city as JSON, to look into or to compare. A city from 0.5, .cl or \
+            .fcl, can be converted too, but not written.
+
+            \(exitCodes)
+            """)
+
+    @Argument(help: ArgumentHelp("The city file to read.", valueName: "from"))
+    var source: String
+
+    @Argument(help: ArgumentHelp("The file to write.", valueName: "to"))
+    var destination: String
+
+    @Flag(help: "Replace the file to write if it's there.")
+    var replace = false
+
+    @ParentCommand var root: RootCommand
+
+    func validate() throws {
+        guard root.seed == nil, root.ticks == nil, !root.version else { throw ValidationError("'convert' takes no seed, ticks, or version.") }
     }
 }
 

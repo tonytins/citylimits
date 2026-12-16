@@ -27,7 +27,7 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 
 - Port what the game does, not how the C# did it. The C# threaded a scenario editor flag through the game loop and its menus; the Swift build doesn't.
 - The Swift build should play like the C# one, but it doesn't have to match it tick for tick. Where a match comes cheap, as with the random numbers, keep it.
-- It reads and writes city saves 2.0, as 0.5 does. Scenarios and definitions are XML, version 1; 0.5's JSON ones (scenarios 3.0, definitions 2.x) are still read, until the network update, but not written. Older formats are left to the C# build.
+- It writes city saves version 1, and still reads 0.5's, 2.0, until the network update; the scenario editor writes its cities in 2.0 until challenges move to `.scn`. Scenarios and definitions are XML, version 1; 0.5's JSON ones (scenarios 3.0, definitions 2.x) are still read, until the network update, but not written. Older formats are left to the C# build.
 - Linux is the only platform for now. raylib-swift hasn't been built on Windows yet.
 
 ## Build and test

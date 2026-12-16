@@ -31,11 +31,16 @@ public enum AlertText: String, TextKey {
     case unsavedDuringDisaster
     case unsaved
     case modsSkipped
+    case savedKeepingOld
+    case exported
+    case replaceExportTitle
+    case replaceExport
 
     public var variables: Int {
         switch self {
-        case .autosaveFailed, .badFileName, .replaceCity, .autosaved, .leaveForMenu, .leaveAndQuit, .modsSkipped: 1
-        case .challengeWon, .meetGoals, .saved, .leaveForCity: 2
+        case .autosaveFailed, .badFileName, .replaceCity, .autosaved, .leaveForMenu, .leaveAndQuit, .modsSkipped, .replaceExport: 1
+        case .challengeWon, .meetGoals, .saved, .leaveForCity, .exported: 2
+        case .savedKeepingOld: 3
         case .challengeLost: 5
         default: 0
         }
