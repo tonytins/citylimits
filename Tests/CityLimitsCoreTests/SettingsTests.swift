@@ -124,7 +124,9 @@ struct AutosaveTests {
             .first { city.hazards.canBurn($0.x, $0.y) })
         _ = city.hazards.ignite(spot.x, spot.y)
         #expect(city.holdsSaving)
+        #expect(city.disastersUnderWay == [.fireReported])
         city.hazards.putOut(spot.x, spot.y)
         #expect(!city.holdsSaving)
+        #expect(city.disastersUnderWay.isEmpty)
     }
 }

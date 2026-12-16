@@ -59,8 +59,5 @@ public struct Autosave: Sendable {
 extension CitySimulation {
     /// Whether saving is held off: while a disaster is under way, or anything burns, a save would
     /// keep the city mid-disaster, so neither the player nor the autosave saves until it's over.
-    /// A disaster is under way while there's a fire or a flood, or a monster or tornado on the map.
-    public var holdsSaving: Bool {
-        hazards.fires.count > 0 || hazards.floods.count > 0 || menaces.monster != nil || menaces.tornado != nil
-    }
+    public var holdsSaving: Bool { !disastersUnderWay.isEmpty }
 }

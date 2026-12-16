@@ -55,7 +55,9 @@ final class StatusBar {
         view.setText(gameText.string(StatusText.frameRate, GetFPS()), named: "rate")
 
         if let tickerBounds = bounds("ticker") {
-            ticker.update(speed == .paused ? 0 : elapsed, width: tickerBounds.width, startShare: 1.0 / 3)
+            ticker.update(
+                speed == .paused ? 0 : elapsed, width: tickerBounds.width, startShare: 1.0 / 3,
+                disasters: city.disastersUnderWay.map { NewsItem(gameText.string($0), kind: .disaster) })
         }
         guard takesInput else { return nil }
 

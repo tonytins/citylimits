@@ -7,6 +7,9 @@ import Raylib
 /// and advisories ahead of headlines, and when nothing is waiting a filler line keeps it running.
 /// Each line is drawn in its kind's colour; an ordinance's or a neighbour's, in blue, can be
 /// clicked.
+///
+/// A disaster takes the strip over: its lines go round in red until it's over, with only the
+/// game's notices between them, and then the news goes on from where it was.
 @MainActor
 final class NewsTicker {
     static let gameFontSize = 14
@@ -17,12 +20,15 @@ final class NewsTicker {
     private static let spacing: Float = 48
     private static let dotRadius: Float = 2
     // More lines than can ever fit across a screen at once, so the list never grows.
-    private static let mostShowing = 32
+    private static let mostShowing = 64
 
     private var queue = NewsQueue()
     /// Gives a line whenever nothing is waiting. Without one, the strip waits for news.
     var filler: (() -> NewsItem?)?
     private var showing: [(item: NewsItem, x: Float, width: Float)] = []
+    // The lines a disaster took the strip from, where they were, while it lasts.
+    private var heldBack: [(item: NewsItem, x: Float, width: Float)]?
+    private var disasterLine = 0
     private let fontSize: Int
 
     /// A ticker with text of the given size; the loading screen's is bigger than the game's.
@@ -34,16 +40,18 @@ final class NewsTicker {
     func post(_ item: NewsItem) { queue.post(item) }
 
     /// Queues a line from the game, such as a save or a warning, in yellow.
-    func advise(_ text: String) { queue.post(NewsItem(text, kind: .advisory)) }
+    func advise(_ text: String) { queue.post(NewsItem(text, kind: .notice)) }
 
     /// Moves the lines on by the time a frame took, across a strip `width` wide, and brings on the
     /// next line once the last is clear of the right edge. An empty ticker starts its first line
-    /// at `startShare` of the width, so the strip isn't bare.
-    func update(_ elapsed: Float, width: Float, startShare: Float = 1) {
+    /// at `startShare` of the width, so the strip isn't bare. `disasters` are the lines of the
+    /// disasters under way.
+    func update(_ elapsed: Float, width: Float, startShare: Float = 1, disasters: [NewsItem] = []) {
         // A long frame moves the lines on at most a screen, so a stall doesn't skip the news.
         let step = min(Self.speed * max(0, elapsed.isNaN ? 0 : elapsed), width)
         for index in showing.indices { showing[index].x -= step }
         showing.removeAll { $0.x + $0.width < 0 }
+        giveWay(to: disasters, width: width)
 
         while showing.count < Self.mostShowing {
             let x: Float
@@ -53,9 +61,31 @@ final class NewsTicker {
             } else {
                 x = width * min(max(startShare, 0), 1)
             }
-            guard let item = queue.next() ?? filler?() else { break }
+            guard let item = nextLine(disasters) else { break }
             showing.append((item, x, Float(Interface.theme.textWidth(of: item.text, size: fontSize))))
         }
+    }
+
+    // A disaster clears the strip of all but red lines; when it's over, the lines it cleared come
+    // back on behind the last of them.
+    private func giveWay(to disasters: [NewsItem], width: Float) {
+        if !disasters.isEmpty, heldBack == nil {
+            heldBack = showing.filter { $0.item.kind != .disaster }
+            showing.removeAll { $0.item.kind != .disaster }
+            disasterLine = 0
+        } else if disasters.isEmpty, let back = heldBack {
+            heldBack = nil
+            guard let first = back.first else { return }
+            let start = max(width, showing.last.map { $0.x + $0.width + Self.spacing } ?? width)
+            showing += back.map { ($0.item, $0.x - first.x + start, $0.width) }
+        }
+    }
+
+    private func nextLine(_ disasters: [NewsItem]) -> NewsItem? {
+        guard !disasters.isEmpty else { return queue.next() ?? filler?() }
+        if let urgent = queue.nextDuringDisaster() { return urgent }
+        defer { disasterLine += 1 }
+        return disasters[disasterLine % disasters.count]
     }
 
     /// Draws the strip in `bounds`, which runs the screen's width.
@@ -82,7 +112,7 @@ final class NewsTicker {
         switch kind {
         case .disaster: Palette.newsDisaster
         case .ordinance, .neighbour: Palette.newsOrdinance
-        case .advisory: Palette.newsAdvisory
+        case .advisory, .notice: Palette.newsAdvisory
         case .headline: Palette.newsHeadline
         }
     }

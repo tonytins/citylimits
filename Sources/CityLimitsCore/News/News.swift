@@ -2,6 +2,9 @@
 public enum NewsKind: Sendable {
     case headline
     case advisory
+    /// The game's own word to the player, such as that the city was saved, which a disaster
+    /// doesn't hold back.
+    case notice
     case disaster
     case ordinance
     case neighbour
@@ -10,7 +13,7 @@ public enum NewsKind: Sendable {
     var rank: Int {
         switch self {
         case .disaster: 2
-        case .advisory, .ordinance, .neighbour: 1
+        case .advisory, .notice, .ordinance, .neighbour: 1
         case .headline: 0
         }
     }
@@ -29,8 +32,8 @@ public struct NewsItem: Hashable, Sendable {
     }
 }
 
-/// The lines waiting for the ticker, most urgent first, at most 16. When it's full, a headline
-/// makes way, or failing one the oldest line.
+/// The lines waiting for the ticker, most urgent first, at most 16. When it's full, the oldest of
+/// the least urgent makes way.
 public struct NewsQueue: Sendable {
     public static let capacity = 16
 
@@ -45,7 +48,8 @@ public struct NewsQueue: Sendable {
     public mutating func post(_ item: NewsItem) {
         guard !item.text.trimmingWhitespace.isEmpty, !waiting.contains(item) else { return }
         if waiting.count == Self.capacity {
-            waiting.remove(at: waiting.firstIndex { $0.kind == .headline } ?? 0)
+            let least = waiting.map(\.kind.rank).min()
+            waiting.remove(at: waiting.firstIndex { $0.kind.rank == least } ?? 0)
         }
         let at = waiting.firstIndex { $0.kind.rank < item.kind.rank } ?? waiting.count
         waiting.insert(item, at: at)
@@ -53,6 +57,12 @@ public struct NewsQueue: Sendable {
 
     public mutating func next() -> NewsItem? {
         waiting.isEmpty ? nil : waiting.removeFirst()
+    }
+
+    /// The next line that goes out while a disaster holds the ticker: a disaster's, or a notice.
+    /// The rest keep their places.
+    public mutating func nextDuringDisaster() -> NewsItem? {
+        waiting.firstIndex { $0.kind == .disaster || $0.kind == .notice }.map { waiting.remove(at: $0) }
     }
 }
 

@@ -113,7 +113,7 @@ final class CityScreen {
     // MARK: What the city says
 
     // A disaster goes on the ticker in red the moment it starts, every time, since each one is
-    // news; the city's other messages go in yellow, unless one was said too lately. Ordinances
+    // news, and the ticker keeps at it while it lasts; the city's other messages go in yellow, unless one was said too lately. Ordinances
     // and neighbours have news of their own, in blue.
     private func hear(_ event: CityEvent) {
         view.show(event)
@@ -122,7 +122,7 @@ final class CityScreen {
         case .message(let message) where message.isDisaster:
             ticker.post(NewsItem(gameText.string(message), kind: .disaster))
         case .message(let message) where messages.shouldPass(message, cityTime: city.cityTime):
-            ticker.advise(gameText.string(message))
+            ticker.post(NewsItem(gameText.string(message), kind: .advisory))
         case .ordinance(let news):
             ticker.post(CityNews.ordinance(news, city: city.name))
         case .neighbour(let news):

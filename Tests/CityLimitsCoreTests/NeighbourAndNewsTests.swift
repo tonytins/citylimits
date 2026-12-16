@@ -92,6 +92,28 @@ struct NewsTests {
         #expect(texts.last == "One more")
     }
 
+    @Test func aDisasterHoldsBackAllButItsLinesAndTheGamesNotices() {
+        var queue = NewsQueue()
+        queue.post(NewsItem("Flavour", kind: .headline))
+        queue.post(NewsItem("Crime is up", kind: .advisory))
+        queue.post(NewsItem("Saved", kind: .notice))
+        queue.post(NewsItem("Fire!", kind: .disaster))
+        #expect(queue.nextDuringDisaster()?.text == "Fire!")
+        #expect(queue.nextDuringDisaster()?.text == "Saved")
+        #expect(queue.nextDuringDisaster() == nil)
+        #expect(queue.next()?.text == "Crime is up")
+        #expect(queue.next()?.text == "Flavour")
+    }
+
+    @Test func aFullQueueKeepsItsDisaster() {
+        var queue = NewsQueue()
+        queue.post(NewsItem("Fire!", kind: .disaster))
+        for index in 0..<NewsQueue.capacity { queue.post(NewsItem("Line \(index)", kind: .advisory)) }
+        #expect(queue.count == NewsQueue.capacity)
+        #expect(queue.next()?.text == "Fire!")
+        #expect(queue.next()?.text == "Line 1")
+    }
+
     @Test func theDeskMarksMilestonesAndTheNewYear() throws {
         let city = SimulationParityTests.scriptedTown()
         city.rename("Riverton")
