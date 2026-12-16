@@ -47,11 +47,14 @@ public final class RegionLink {
     private let definitions: CityDefinitions
 
     public private(set) var stage = Stage.connecting
-    /// The player's copy of their city, or nil while they have none. Another takes its place when the host sends it again.
+    /// The copy of the city that's open, the player's own or the one they visit, or nil while there's none. Another takes its place when the host sends it again.
     public private(set) var city: CitySimulation?
     /// The key exchange the connection uses.
     public private(set) var keyExchange: KeyExchange?
+    /// The player's own city, if they have one.
     public var cityID: String? { client?.cityID }
+    /// Whose city the player is visiting or on the way to. A visit goes on after a break.
+    public private(set) var visiting: RegionLand.Quarter?
     /// What the region's land grows from and what it's called, once the player is in.
     public var land: (seed: Int32, name: String)? { client?.land }
     /// The quarters of the land that have a city, and its name.
@@ -92,7 +95,7 @@ public final class RegionLink {
 
     /// Founds the player's city in a quarter nobody has.
     public func found(_ quarter: RegionLand.Quarter, name: String, then answer: @escaping (RegionClient.Answer?) -> Void) {
-        guard stage == .withoutCity, let client else { return answer(nil) }
+        guard isIn, let client, client.cityID == nil else { return answer(nil) }
         answers[client.found(quarter, name: name)] = answer
     }
 
@@ -100,8 +103,22 @@ public final class RegionLink {
     /// it, or is nil when the connection breaks first, and then the command may have been taken
     /// or not: the city that comes back shows which.
     public func request(_ command: CityCommand, then answer: @escaping (RegionClient.Answer?) -> Void) {
-        guard stage == .playing, let client else { return answer(nil) }
+        guard stage == .playing, visiting == nil, let client else { return answer(nil) }
         answers[client.request(command)] = answer
+    }
+
+    /// Goes to another player's city, to look at and not to change.
+    public func visit(_ quarter: RegionLand.Quarter) {
+        guard isIn else { return }
+        client?.visit(quarter)
+        follow()
+    }
+
+    /// Goes back to the player's own city, or to having none open.
+    public func endVisit() {
+        guard isIn else { return }
+        client?.endVisit()
+        follow()
     }
 
     /// Says something to everyone in the region. It comes back as news.
@@ -157,7 +174,7 @@ public final class RegionLink {
             do throws(FormatError) {
                 let client = try RegionClient(
                     identity, hostFingerprint: region.fingerprint, hostExchange: region.exchange, code: code, name: name, version: version,
-                    definitions: definitions, send: { pipe.send($0) })
+                    definitions: definitions, visiting: visiting, send: { pipe.send($0) })
                 client.onAnswer = { [weak self] number, answer in self?.answers.removeValue(forKey: number)?(answer) }
                 client.onNews = { [weak self] news in self?.onNews?(news) }
                 self.client = client
@@ -177,6 +194,7 @@ public final class RegionLink {
     // Brings the stage along with the client's.
     private func follow() {
         guard let client else { return }
+        if case .ended = client.stage {} else { visiting = client.visiting }
         switch client.stage {
         case .securing: stage = .securing
         case .waitingForTrust: stage = .waitingForTrust

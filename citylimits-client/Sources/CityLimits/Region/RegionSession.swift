@@ -42,7 +42,7 @@ final class RegionSession {
 
     private func leave(_ leave: RegionLeave) {
         // It may have been renamed since.
-        if let city = play.screen?.city { remember(city: city.name) }
+        if let city = play.ownCity { remember(city: city) }
         leaving = leave
     }
 

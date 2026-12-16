@@ -143,7 +143,7 @@ final class EditorSession {
         let old = screen
         old.unload()
         screen = CityScreen(city: opened, assets: assets, speed: .paused)
-        screen.look(as: old)
+        screen.look(as: old.look)
         attach()
         screen.advise(gameText.string(done, edit.scenario.name))
     }

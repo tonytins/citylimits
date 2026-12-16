@@ -71,9 +71,12 @@ public final class RegionClient {
     private var lines: SealedLines?
 
     public private(set) var stage = Stage.securing
-    /// The player's copy of their city, once it's here.
+    /// This copy of the city that's open, once it's here: the player's own, or the one they visit.
     public private(set) var city: CitySimulation?
+    /// The player's own city, if they have one.
     public private(set) var cityID: String?
+    /// Whose city the player is visiting, if it isn't their own that's open.
+    public private(set) var visiting: RegionLand.Quarter?
     public private(set) var speed = GameSpeed.paused
     /// What the region's land grows from and what it's called, once the player is in.
     public private(set) var land: (seed: Int32, name: String)?
@@ -93,14 +96,18 @@ public final class RegionClient {
     private var apart: Set<Int> = []
     // The city whose picture is coming in.
     private var lookingAt: (quarter: RegionLand.Quarter, people: Int, mayor: CitySight.Mayor?, picture: CityPicture)?
-    // The number of the last time the city was asked for.
+    // The number of the last time a city was asked for, or 0 once that doesn't matter any more.
     private var opening = 0
+    // Every time one was asked for that isn't answered yet, in order.
+    private var openings: [Int] = []
     // What the last command the city took came to, for the answer that follows it.
     private var lastResult = CommandResult.done
     private var heard = 0.0
     private var said = 0.0
     // The city that's on its way.
     private var arriving: (id: String, step: Int, save: Int, log: Int, data: Data)?
+    // Whether the one on its way isn't wanted any more.
+    private var isPassing = false
     // What's to happen to the city, in order, and how far it may run.
     private var pending: [(step: Int, what: Pending)] = []
     private var nextPending = 0
@@ -109,12 +116,14 @@ public final class RegionClient {
     private var catchingUp: (from: Int, to: Int)?
 
     /// Begins to join a host who's known by their fingerprint, with an invite's code the first time.
+    /// `visiting` is the city to go to first, for a player who comes back to a visit.
     public init(
         _ identity: Identity, hostFingerprint: String, hostExchange: KeyExchange, code: String?, name: String, version: String, definitions: CityDefinitions,
-        send: @escaping (String) -> Void
+        visiting: RegionLand.Quarter? = nil, send: @escaping (String) -> Void
     ) throws(FormatError) {
         handshake = try PlayerHandshake(identity, hostFingerprint: hostFingerprint, hostExchange: hostExchange)
         keyExchange = handshake.keyExchange
+        self.visiting = visiting
         (self.code, self.name, self.version, self.definitions, self.send) = (code, name, playingVersion(version), definitions, send)
     }
 
@@ -154,6 +163,23 @@ public final class RegionClient {
         let number = number()
         say(.found(number, quarter, name: name))
         return number
+    }
+
+    /// Goes to a city in the region that isn't the player's, to look at and not to change. The
+    /// player's own runs on at the host meanwhile.
+    public func visit(_ quarter: RegionLand.Quarter) {
+        guard quarter.rawValue != cityID, settled[quarter] != nil else { return }
+        visiting = quarter
+        open(quarter.rawValue)
+    }
+
+    /// Ends a visit, and goes to the player's own city if they have one.
+    public func endVisit() {
+        guard visiting != nil else { return }
+        visiting = nil
+        if let cityID { return open(cityID) }
+        say(.close)
+        (city, opening, stage) = (nil, 0, .withoutCity)
     }
 
     /// Asks the host for a command. The answer comes with the number returned.
@@ -241,12 +267,22 @@ public final class RegionClient {
                 sights[quarter] = CitySight(people: people, mayor: mayor, picture: picture)
                 lookingAt = nil
             }
-        case .welcome(let city):
-            if let city { open(city) } else { stage = .withoutCity }
-        case .founded(let city): open(city)
+        case .welcome(let own):
+            cityID = own
+            // One that comes later is for a city the player has been elected to.
+            let isComingIn = stage == .securing || stage == .waitingForTrust
+            if !isComingIn || visiting.map({ settled[$0] == nil || $0.rawValue == own }) == true { visiting = nil }
+            if let city = visiting?.rawValue ?? own { open(city) } else { stage = .withoutCity }
+        case .founded(let own):
+            (cityID, visiting) = (own, nil)
+            open(own)
         case .city(let id, let step, let save, let log):
-            guard id == cityID, (1...CitySaveFormat.maxBytes).contains(save), (1...Self.maxLogBytes).contains(log) else { throw FormatError("The host sent a city nobody asked for.") }
+            guard let number = openings.first, (1...CitySaveFormat.maxBytes).contains(save), (1...Self.maxLogBytes).contains(log) else { throw FormatError("The host sent a city nobody asked for.") }
             arriving = (id, step, save, log, Data())
+            // The player has gone on to another since.
+            isPassing = number != opening
+            guard isPassing || id == visiting?.rawValue ?? cityID else { throw FormatError("The host sent a city nobody asked for.") }
+            if isPassing { return }
             limit = step
             settlePending()
             stage = .receiving(0)
@@ -254,12 +290,21 @@ public final class RegionClient {
             guard let city = arriving, city.data.count + data.count <= city.save + city.log else { throw FormatError("The host sent more than it said it would.") }
             arriving!.data.append(data)
             let (count, total) = (arriving!.data.count, city.save + city.log)
+            if isPassing {
+                if count == total { arriving = nil }
+                return
+            }
             stage = .receiving(Double(count) / Double(total))
             if count == total { try openArrived() }
         case .took(let number) where apart.remove(number) != nil: onAnswer?(number, .city(.done))
+        case .took(let number) where openings.first == number: openings.removeFirst()
         // In line with the commands, so it's told once this copy has done what it answers.
         case .took(let number): pending.append((max(limit, pending.last?.step ?? 0), .answer(number)))
-        case .refused(opening, let reason): end(.failed("The host didn't send the city: \(reason)."))
+        case .refused(let number, let reason) where openings.first == number:
+            openings.removeFirst()
+            guard number == opening else { return }
+            // A visit that can't be made ends where the player was going to go anyway.
+            if visiting != nil { endVisit() } else { end(.failed("The host didn't send the city: \(reason).")) }
         case .refused(let number, let reason):
             apart.remove(number)
             onAnswer?(number, Self.answer(reason))
@@ -291,9 +336,9 @@ public final class RegionClient {
     }
 
     private func open(_ id: String) {
-        cityID = id
         stage = .receiving(0)
         opening = number()
+        openings.append(opening)
         say(.open(opening, city: id))
     }
 
@@ -360,7 +405,7 @@ public final class RegionClient {
     // The copy isn't the host's city any more. One that was fine gets the city again; one that
     // can't even follow a fresh copy of it never will.
     private func drift() {
-        guard catchingUp == nil, let cityID else { return end(.drifted) }
-        open(cityID)
+        guard catchingUp == nil, let id = visiting?.rawValue ?? cityID else { return end(.drifted) }
+        open(id)
     }
 }

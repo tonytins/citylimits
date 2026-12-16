@@ -292,6 +292,7 @@ public enum CityPanelText: String, TextKey {
     case roadLink
     case railLink
     case powerLink
+    case ordinancesNone
 
     public var variables: Int {
         switch self {
@@ -689,13 +690,17 @@ public enum RegionText: String, TextKey {
     case noMayor
     case backTo
     case mayorAway
+    case pickCity
+    case visiting
+    case visitingNews
+    case tripTitle
     case leave
 
     public var variables: Int {
         switch self {
         case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .mods, .otherReason, .notDone, .mayor, .nameLength,
             .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .waitingNews, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
-            .landTitle, .newLandTitle, .people, .backTo, .mayorAway: 1
+            .landTitle, .newLandTitle, .people, .backTo, .mayorAway, .visiting, .visitingNews: 1
         case .region, .unreachable, .version, .took, .back,
             .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway: 2
         default: 0

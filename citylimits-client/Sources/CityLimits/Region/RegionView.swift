@@ -19,6 +19,8 @@ final class RegionView {
     private var settled: [RegionLand.Quarter: String] = [:]
     private var sights: [RegionLand.Quarter: CitySight] = [:]
     private var own: RegionLand.Quarter?
+    // The city there's a screen of to go back to: the player's own, or the one they visit.
+    private var open: RegionLand.Quarter?
     private var canFound = false
     private var hovered: RegionLand.Quarter?
     // The bottom of the space the land has.
@@ -26,8 +28,10 @@ final class RegionView {
 
     /// Told which empty quarter a player without a city picked.
     var onPick: ((RegionLand.Quarter) -> Void)?
+    /// Told which city the player goes to.
+    var onVisit: ((RegionLand.Quarter) -> Void)?
     var onChat: (() -> Void)?
-    /// Told when the player goes back to their city, or leaves the region when they have none.
+    /// Told when the player goes back to the open city, or leaves the region when there's none.
     var onLeave: (() -> Void)?
 
     /// Shows the region as it was last heard of. A city that hasn't been seen yet is bare land.
@@ -71,19 +75,19 @@ final class RegionView {
         RegionLand.Quarter.allCases.first { CheckCollisionPointRec(point, LandPreview.bounds(of: $0, in: landBounds)) }
     }
 
-    /// Whether a click on a quarter does anything: the player's own opens, and an empty one is
+    /// Whether a click on a quarter does anything: any city opens, and an empty one is
     /// founded by whoever has no city.
-    private func isOpen(_ quarter: RegionLand.Quarter) -> Bool { quarter == own || (canFound && settled[quarter] == nil) }
+    private func isOpen(_ quarter: RegionLand.Quarter) -> Bool { canFound || settled[quarter] != nil }
 
     /// Answers the pointer. `isCovered` says that a window is over it, and
     /// `bottom` is where the space for the region ends.
-    func update(bottom: Float, own: RegionLand.Quarter?, canFound: Bool, takesInput: Bool, isCovered: Bool) {
-        (self.bottom, self.own, self.canFound) = (bottom, own, canFound)
+    func update(bottom: Float, own: RegionLand.Quarter?, open: RegionLand.Quarter?, canFound: Bool, takesInput: Bool, isCovered: Bool) {
+        (self.bottom, self.own, self.open, self.canFound) = (bottom, own, open, canFound)
         bar.setWindowSize(Vector2(x: screen.x, y: bar.windowSize.y))
-        let city = own.flatMap { settled[$0] }
+        let city = open.flatMap { settled[$0] }
         bar.setText(city.map { gameText.string(RegionText.backTo, $0) } ?? gameText.string(RegionText.leave), named: "leave")
         let isFull = settled.count == RegionLand.Quarter.allCases.count
-        bar.setText(canFound ? gameText.string(isFull ? RegionText.noQuarters : .pickQuarter) : "", named: "about")
+        bar.setText(gameText.string(!canFound ? RegionText.pickCity : isFull ? .noQuarters : .pickQuarter), named: "about")
         hovered = nil
         guard takesInput, !isCovered else { return }
         for case .pressed(let name) in bar.update(at: .zero) {
@@ -92,7 +96,7 @@ final class RegionView {
         guard let quarter = quarter(at: GetMousePosition()), isOpen(quarter) else { return }
         hovered = quarter
         guard IsMouseButtonPressed(.left) else { return }
-        if quarter == own { onLeave?() } else { onPick?(quarter) }
+        if settled[quarter] == nil { onPick?(quarter) } else { onVisit?(quarter) }
     }
 
     /// Draws the land's picture when it has changed. Call before `BeginDrawing`.

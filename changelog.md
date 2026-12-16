@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.7.126
+
+Drop in on the neighbours.
+
+- **Visit another mayor's city.** Click it in the region. Look around, inspect what's there, and read its news, its budget, and its ordinances. Only its mayor can change it.
+- **Your own city runs on while you're out**, with no disasters until you're back. Click it in the region to go home.
+
 ## 0.7.125
 
 See the whole region at once.

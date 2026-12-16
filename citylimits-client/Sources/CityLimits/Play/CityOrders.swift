@@ -9,6 +9,8 @@ final class CityOrders {
     typealias Answer = (CommandResult?) -> Void
 
     let city: CitySimulation
+    /// Whether the city can be changed at all. One that's only visited can't, so nothing offers to.
+    let canBeGiven: Bool
     private let carryOut: (CityCommand, @escaping Answer) -> Void
 
     /// Orders the city carries out at once.
@@ -18,7 +20,12 @@ final class CityOrders {
 
     /// Orders that `carryOut` takes somewhere else, and answers when it hears back.
     init(city: CitySimulation, carryOut: @escaping (CityCommand, @escaping Answer) -> Void) {
-        (self.city, self.carryOut) = (city, carryOut)
+        (self.city, self.carryOut, canBeGiven) = (city, carryOut, true)
+    }
+
+    /// None at all, for a city the player only looks at.
+    init(visiting city: CitySimulation) {
+        (self.city, carryOut, canBeGiven) = (city, { _, answer in answer(nil) }, false)
     }
 
     func give(_ command: CityCommand, then answer: @escaping Answer = { _ in }) { carryOut(command, answer) }

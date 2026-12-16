@@ -64,6 +64,7 @@ final class CityPanelWindow {
         self.orders = orders
         frame = WindowFrame(view: view)
         frame.allowsTitleEditing = true
+        view.setDisabled(!orders.canBeGiven, named: "cityName")
         frame.validateTitle = { name in
             CitySimulation.isValidName(name) ? nil : gameText.string(SharedText.cityNameLength, CitySimulation.maxNameLength)
         }
@@ -158,7 +159,7 @@ final class CityPanelWindow {
         let now = GetTime()
         let renamed = now - renamedAt < Self.noteSeconds
         view.setHidden(!renamed || tab != .city, named: "renamed")
-        view.setHidden(renamed || tab != .city, named: "renameNote")
+        view.setHidden(renamed || tab != .city || !orders.canBeGiven, named: "renameNote")
         view.setText(
             gameText.string(frame.isEditingTitle ? CityPanelText.renameKeys : .renameHint),
             named: "renameNote")
@@ -241,7 +242,7 @@ final class CityPanelWindow {
     /// Toggles the ordinance under a press, on the Ordinances tab. Call while it's the front
     /// window, after the window manager's update.
     func handleOrdinances(isFront: Bool) {
-        guard isFront, tab == .ordinances, IsMouseButtonPressed(.left), let row = ordinanceRow(at: GetMousePosition()) else { return }
+        guard orders.canBeGiven, isFront, tab == .ordinances, IsMouseButtonPressed(.left), let row = ordinanceRow(at: GetMousePosition()) else { return }
         let ordinance = city.ordinances.all[row]
         orders.give(.setOrdinance(ordinance.id, enacted: !city.ordinances.isEnacted(ordinance.id)))
     }
@@ -256,7 +257,7 @@ final class CityPanelWindow {
         let (income, cost) = city.ordinances.yearlyMoney(population: population)
         view.setText(
             city.ordinances.enacted.isEmpty
-                ? gameText.string(CityPanelText.ordinanceHint)
+                ? gameText.string(orders.canBeGiven ? CityPanelText.ordinanceHint : .ordinancesNone)
                 : gameText.string(CityPanelText.ordinanceMoney, Figures.money(income), Figures.money(cost), Figures.count(population)),
             named: "ordinanceNote")
     }
@@ -329,7 +330,7 @@ final class CityPanelWindow {
             }
             view.setHidden(deal == nil, named: "deal\(index)")
             view.setHidden(deal != nil, named: "links\(index)")
-            view.setHidden(deal == nil, named: "break\(index)")
+            view.setHidden(deal == nil || !orders.canBeGiven, named: "break\(index)")
         }
         if let offer = neighbours.offer {
             let until = CityCalendar.date(at: offer.expiresStep / CityCalendar.stepsPerCount)
@@ -337,6 +338,7 @@ final class CityPanelWindow {
         } else {
             view.setText(gameText.string(CityPanelText.noOffer), named: "offer")
         }
+        view.setHidden(!orders.canBeGiven, named: "offer")
         view.setDisabled(neighbours.offer == nil, named: "offer")
     }
 }

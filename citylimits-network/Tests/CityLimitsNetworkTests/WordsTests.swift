@@ -8,7 +8,7 @@ struct WordsTests {
     @Test func everyLineReadsBackAsItself() throws {
         let player: [PlayerLine] = [
             .join(version: "0.7.1", definitions: "ab", code: nil, name: "Ann of Porto"), .join(version: "0.7.1", definitions: "ab", code: "cd", name: "\u{301}x"),
-            .found(1, .southeast, name: "Port  Town"), .open(2, city: "port-town"), .command(3, .setTaxRate(9)), .command(4, .rename("A b")), .say(5, "Hi  there"), .look(6), .bye,
+            .found(1, .southeast, name: "Port  Town"), .open(2, city: "port-town"), .command(3, .setTaxRate(9)), .command(4, .rename("A b")), .say(5, "Hi  there"), .look(6), .close, .bye,
         ]
         for line in player { #expect(try PlayerLine(line: line.line) == line) }
         let refusals: [Refusal] = [
@@ -27,7 +27,7 @@ struct WordsTests {
     }
 
     @Test(arguments: [
-        "", " ", "dance", "join", "join 1 2", "found x northwest A", "found 1 north A", "found 1 2000 A", "found -1 northwest A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now", "say hello", "look", "look 1 2",
+        "", " ", "dance", "join", "join 1 2", "found x northwest A", "found 1 north A", "found 1 2000 A", "found -1 northwest A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now", "say hello", "look", "look 1 2", "close 1",
     ])
     func aPlayersBadLineIsRefused(line: String) {
         #expect(throws: FormatError.self) { try PlayerLine(line: line) }

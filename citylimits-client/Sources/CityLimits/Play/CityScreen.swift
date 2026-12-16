@@ -68,7 +68,7 @@ final class CityScreen {
         (self.city, self.orders, self.pace) = (city, orders, pace)
         zoneTypeArt = ZoneTypeArt(city: city)
         view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt)
-        palette = ToolPaletteView(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions)
+        palette = ToolPaletteView(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
         overview = OverviewMap(city: city)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
@@ -109,12 +109,20 @@ final class CityScreen {
         zoneTypeArt.unload()
     }
 
-    /// Looks at the map from where another screen does, with the same tool, as when this one
-    /// takes its place.
-    func look(as other: CityScreen) {
-        view.camera.zoom(to: other.view.camera.zoom)
-        view.camera.center(on: other.view.camera.centerPoint)
-        if let selected = other.palette.selected, palette.selected != selected { palette.toggle(selected) }
+    /// Where the map is looked at from, and with which tool.
+    struct Look {
+        fileprivate let zoom: Float
+        fileprivate let center: Vector2
+        fileprivate let tool: PaletteTool?
+    }
+
+    var look: Look { Look(zoom: view.camera.zoom, center: view.camera.centerPoint, tool: palette.selected) }
+
+    /// Looks at the map as another screen of the same city did, as when this one takes its place.
+    func look(as look: Look) {
+        view.camera.zoom(to: look.zoom)
+        view.camera.center(on: look.center)
+        if let tool = look.tool, palette.selected != tool { palette.toggle(tool) }
     }
 
     /// Puts a line from the game on the ticker, in yellow. With a link it can be clicked, which
@@ -146,7 +154,7 @@ final class CityScreen {
             ticker.post(CityNews.neighbour(news, city: city.name))
         case .yearSettled(let year):
             // A year that needs attention opens the budget by itself, unless a question is open.
-            if let reason = BudgetWindow.reason(for: year), !windows.hasModal {
+            if orders.canBeGiven, let reason = BudgetWindow.reason(for: year), !windows.hasModal {
                 view.cancelStroke()
                 budget.open(reason: reason, in: windows)
             }
@@ -323,7 +331,7 @@ final class CityScreen {
             if let link = item.link { onLink?(link) }
             return
         }
-        if item.kind == .neighbour, city.neighbours.offer != nil {
+        if item.kind == .neighbour, city.neighbours.offer != nil, orders.canBeGiven {
             view.cancelStroke()
             deal.open(in: windows)
         } else {

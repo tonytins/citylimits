@@ -116,6 +116,7 @@ final class BudgetWindow {
     init(orders: CityOrders) {
         self.orders = orders
         frame = WindowFrame(view: view, title: gameText.string(BudgetText.title))
+        for name in ["tax", "roads", "fire", "police"].flatMap({ ["\($0)Down", "\($0)Up"] }) { view.setHidden(!orders.canBeGiven, named: name) }
     }
 
     /// Opens the budget, with the reason it opened by itself, if it did.

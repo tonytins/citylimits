@@ -6,8 +6,8 @@ import Foundation
 /// newcomers, runs the clock while anyone's here, and sends each player what happens to their
 /// city. It knows nothing of sockets or of time passing by itself: it's handed lines and seconds.
 ///
-/// Nobody outside is believed about anything. A player is who their keys say, and changes only
-/// the city that's theirs.
+/// Nobody outside is believed about anything. A player is who their keys say. They may look
+/// at every city, and change only the one that's theirs.
 public final class RegionHost {
     /// What the host is told of.
     public enum Notice: Equatable, Sendable {
@@ -50,8 +50,8 @@ public final class RegionHost {
         var state: State
         var lines: SealedLines?
         var visitor: Visitor?
-        /// Whether they're sent what happens to their city.
-        var hasOpened = false
+        /// The city they're sent what happens to: their own, or one they visit.
+        var open: String?
         var stateSeconds = 0.0
         var heard = 0.0
         var said = 0.0
@@ -191,7 +191,7 @@ public final class RegionHost {
         for connection in connections.values where connection.isHere { say(.elected(player.name, city: city.name), to: connection) }
         if let connection = connections.values.first(where: { $0.isHere && $0.fingerprint == fingerprint }) {
             say(.welcome(city: id), to: connection)
-            try setDisasters(book.disasters, in: id)
+            try settleDisasters(for: connection)
         }
     }
 
@@ -208,12 +208,10 @@ public final class RegionHost {
     }
 
     /// Chooses which disasters may strike the cities whose players are here. One whose player is
-    /// away has none.
+    /// away, or visiting another, has none.
     public func set(disasters: Set<Disaster>) throws(FormatError) {
         try change { book throws(FormatError) in book.disasters = disasters }
-        for connection in connections.values where connection.isHere {
-            if let city = city(of: connection) { try setDisasters(disasters, in: city) }
-        }
+        for connection in connections.values where connection.isHere { try settleDisasters(for: connection) }
     }
 
     /// Chooses whether everyone needs the hybrid key exchange, and ends connections without it.
@@ -257,6 +255,12 @@ public final class RegionHost {
     private func setDisasters(_ disasters: Set<Disaster>, in id: String) throws(FormatError) {
         guard try region.city(id).city.randomDisasters != disasters else { return }
         _ = try perform(.setDisasters(disasters), in: id)
+    }
+
+    // A player's own city has the region's disasters unless they're visiting another.
+    private func settleDisasters(for connection: Connection) throws(FormatError) {
+        guard let own = city(of: connection) else { return }
+        try setDisasters(connection.open ?? own == own ? book.disasters : [], in: own)
     }
 
     // MARK: Connections
@@ -342,7 +346,7 @@ public final class RegionHost {
         for city in region.cities { say(.settled(city.quarter, name: city.city.name), to: connection) }
         say(.welcome(city: city), to: connection)
         onNotice(.joined(visitor))
-        if let city { carryOn { () throws(FormatError) in try setDisasters(book.disasters, in: city) } }
+        carryOn { () throws(FormatError) in try settleDisasters(for: connection) }
     }
 
     private func city(of connection: Connection) -> String? { book.players.first { $0.fingerprint == connection.fingerprint }?.city }
@@ -384,6 +388,7 @@ public final class RegionHost {
         case .command(let number, let command):
             guard spend(1, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
             guard let city = city(of: connection) else { return say(.refused(number, reason: "noCity"), to: connection) }
+            guard connection.open == city else { return say(.refused(number, reason: "notOpen"), to: connection) }
             if case .setDisasters = command { return say(.refused(number, reason: "hostOnly"), to: connection) }
             switch try perform(command, in: city) {
             case .built(let result) where !result.changed: say(.refused(number, reason: "\(result.reason)"), to: connection)
@@ -401,9 +406,13 @@ public final class RegionHost {
             }
         case .open(let number, let city):
             guard spend(Self.requestCost, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
-            guard city == self.city(of: connection) else { return say(.refused(number, reason: "notYours"), to: connection) }
+            guard region.cities.contains(where: { $0.id == city }) else { return say(.refused(number, reason: "noCity"), to: connection) }
+            connection.open = city
+            try settleDisasters(for: connection)
             try send(city, to: connection)
             say(.took(number), to: connection)
+        case .close:
+            connection.open = nil
         case .say(let number, let text):
             guard spend(Self.sayingCost, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
             guard let visitor = connection.visitor, let text = ChatText.trimmed(text) else { return say(.refused(number, reason: "unsayable"), to: connection) }
@@ -450,7 +459,9 @@ public final class RegionHost {
             try own(nil)
             throw error
         }
-        try setDisasters(book.disasters, in: id)
+        // What was open was someone else's, and theirs comes next.
+        connection.open = nil
+        try settleDisasters(for: connection)
         let city = try region.city(id)
         tellSettled(city)
         onNotice(.founded(visitor, city: id, named: city.city.name))
@@ -464,13 +475,12 @@ public final class RegionHost {
         for start in stride(from: 0, to: all.count, by: HostLine.dataBytes) {
             say(.data(all.subdata(in: start..<min(start + HostLine.dataBytes, all.count))), to: connection)
         }
-        connection.hasOpened = true
     }
 
     // MARK: Telling
 
     private func tell(_ line: HostLine, ofCity id: String) {
-        for connection in connections.values where connection.hasOpened && city(of: connection) == id { say(line, to: connection) }
+        for connection in connections.values where connection.open == id { say(line, to: connection) }
     }
 
     private func say(_ line: HostLine, to connection: Connection) { say(line.line, to: connection) }
@@ -496,7 +506,7 @@ public final class RegionHost {
             let steps = clock.advance(seconds * book.speed.multiplier)
             if steps > 0 {
                 try region.run(steps: steps)
-                for connection in connections.values where connection.hasOpened { say(.run(region.step), to: connection) }
+                for connection in connections.values where connection.open != nil { say(.run(region.step), to: connection) }
             }
         }
         if let failure = region.failure { throw failure }

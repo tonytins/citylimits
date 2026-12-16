@@ -3,7 +3,7 @@ import CityLimitsText
 import Raylib
 
 /// The tool palette in the top-left corner: Micropolis' icons in its rows, with a row for the zone
-/// types after the zones, and the name and price of the tool under the pointer, or the one held,
+/// types after the zones, or Inspect alone for a city that can't be built in, and the name and price of the tool under the pointer, or the one held,
 /// above them.
 @MainActor
 final class ToolPaletteView {
@@ -26,11 +26,11 @@ final class ToolPaletteView {
     /// The tool held, or nil for none.
     private(set) var selected: PaletteTool?
 
-    init(assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil, definitions: CityDefinitions) {
+    init(assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil, definitions: CityDefinitions, canBuild: Bool = true) {
         self.assets = assets
         self.zoneTypeArt = zoneTypeArt
         self.definitions = definitions
-        rows = PaletteTool.rows(definitions)
+        rows = canBuild ? PaletteTool.rows(definitions) : [[PaletteTool(.inspect)]]
         layOut()
     }
 

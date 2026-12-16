@@ -10,7 +10,11 @@ public enum PlayerLine: Equatable, Sendable {
     /// Always the first. The code is an invite's, or nil from a player the host already trusts.
     case join(version: String, definitions: String, code: String?, name: String)
     case found(Int, RegionLand.Quarter, name: String)
+    /// Any city in the region, in place of the one that was open. Only the player's own takes their
+    /// commands.
     case open(Int, city: String)
+    /// Has no city open from now on.
+    case close
     case command(Int, CityCommand)
     /// Something for everyone in the region to read.
     case say(Int, String)
@@ -23,6 +27,7 @@ public enum PlayerLine: Equatable, Sendable {
         case .join(let version, let definitions, let code, let name): "join \(version) \(definitions) \(code ?? "-") \(name)"
         case .found(let number, let quarter, let name): "found \(number) \(quarter.rawValue) \(name)"
         case .open(let number, let city): "open \(number) \(city)"
+        case .close: "close"
         case .command(let number, let command): "do \(number) \(command.line)"
         case .say(let number, let text): "say \(number) \(text)"
         case .look(let number): "look \(number)"
@@ -40,6 +45,7 @@ public enum PlayerLine: Equatable, Sendable {
         case "found":
             self = .found(try words.number(), try words.quarter(), name: words.rest)
         case "open": self = .open(try words.number(), city: words.rest)
+        case "close" where words.rest.isEmpty: self = .close
         case "do": self = .command(try words.number(), try CityCommand(line: words.rest))
         case "say": self = .say(try words.number(), words.rest)
         case "look":
