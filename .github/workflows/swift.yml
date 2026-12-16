@@ -28,9 +28,11 @@ jobs:
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev libgl1-mesa-dev
       - name: Test the core's package
         run: swift test --package-path citylimits-core
-      - run: swift build
-      - run: swift test
+      - name: Build the game
+        run: swift build --package-path citylimits-client
+      - name: Test the game's package
+        run: swift test --package-path citylimits-client
       - name: Run a city for a year with no window
-        run: swift run citylimits --headless --ticks 768
+        run: swift run --package-path citylimits-client citylimits --headless --ticks 768
       - name: Run the demo town
-        run: swift run citylimits scenario demo-town --headless
+        run: swift run --package-path citylimits-client citylimits scenario demo-town --headless

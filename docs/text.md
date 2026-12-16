@@ -22,7 +22,7 @@ Tables are Caret-Separated Text, read with [swift-cst](https://github.com/tonyti
 
 The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, and, in the population's milestone, `{count}`.
 
-Restart the game to see a change. In a build from source, run `swift build` first, which copies the tables.
+Restart the game to see a change. In a build from source, run `swift build --package-path citylimits-client` first, which copies the tables.
 
 Text that's missing shows as its table and name, such as `2.notSavedTitle`, or its table and number, such as `1#1`, in a `.uix` document, and the log says which. The game goes on without it.
 

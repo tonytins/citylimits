@@ -10,7 +10,7 @@ Tony Bark picked the look from four drawn side by side: a mix of the later SimCi
 - **The news strip** is black, so the colours of its lines stand out.
 - **The font** is Figtree, at 12, 14, 16, and 20 pixels.
 
-It's kept in `Sources/CityLimits/Resources/Interface/appearance.xml`, which every window reads: change a colour or a style there and it changes everywhere. The colours of what isn't a window, such as the map and the news, are in `Rendering/Palette.swift`.
+It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearance.xml`, which every window reads: change a colour or a style there and it changes everywhere. The colours of what isn't a window, such as the map and the news, are in `Rendering/Palette.swift`.
 
 ## The loading screen, the start menu, and the game
 

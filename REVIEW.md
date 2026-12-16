@@ -6,7 +6,7 @@ Use this checklist when reviewing a change to CityLimits. It is adapted from Hud
 
 - Read the change description and the relevant code, tests, and docs. If it names a roadmap milestone, check that it does what that entry says.
 - Identify what the player should see, or the problem the change addresses.
-- Check the available build, test, and CI results. Run `swift build`, `swift test`, and `swift test --package-path citylimits-core` when the change or its verification warrants it.
+- Check the available build, test, and CI results. Run `swift build --package-path citylimits-client` and both packages' tests when the change or its verification warrants it.
 - Run a headless city or focused scenario for simulation, save, scenario, or command-line behavior. Run the game for a screen or interaction change.
 - Run the visual check on a private virtual display when the graphical change cannot be checked on a desktop. Report checks that could not be run.
 

@@ -9,7 +9,7 @@ let package = Package(
         .executable(name: "citylimits", targets: ["CityLimits"]),
     ],
     dependencies: [
-        .package(path: "citylimits-core"),
+        .package(path: "../citylimits-core"),
         .package(url: "https://github.com/tonytins/raylib-swift", branch: "main"),
         .package(url: "https://github.com/tonytins/Hudini.git", branch: "main"),
         .package(url: "https://github.com/tonytins/GitVersion.git", from: "0.3.0"),

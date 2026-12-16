@@ -34,5 +34,5 @@ done
 iconutil --convert icns "$WORK/icon.iconset" --output "$WORK/icon.icns"
 
 # Only once all of them are drawn.
-cp "$WORK/logo.png" "$ROOT/Sources/CityLimits/Resources/Assets/logo.png"
+cp "$WORK/logo.png" "$ROOT/citylimits-client/Sources/CityLimits/Resources/Assets/logo.png"
 cp "$WORK/icon.ico" "$WORK/icon.icns" "$ROOT/"
