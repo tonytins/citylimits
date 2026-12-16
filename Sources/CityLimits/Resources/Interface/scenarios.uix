@@ -11,12 +11,12 @@
   <String name="back" table="1" index="2"/>
   <String name="play" table="6" index="4"/>
 
-  <List name="scenarios" x="12" y="12" width="378" height="330" selectable="true"/>
+  <List name="scenarios" x="12" y="12" width="378" height="330" style="list" selectable="true"/>
   <Text name="empty" x="20" y="22" width="350" height="12" style="small" string="empty"/>
   <Region name="preview" x="402" y="12" width="246" height="205"/>
   <TextArea name="briefing" x="402" y="226" width="246" height="120" readOnly="true"/>
-  <Button name="new" x="12" y="356" width="96" height="30" string="new"/>
-  <Button name="edit" x="116" y="356" width="96" height="30" string="edit"/>
-  <Button name="back" x="448" y="356" width="96" height="30" string="back"/>
-  <Button name="play" x="552" y="356" width="96" height="30" string="play"/>
+  <Button name="new" x="12" y="356" width="96" height="30" string="new" style="button"/>
+  <Button name="edit" x="116" y="356" width="96" height="30" string="edit" style="button"/>
+  <Button name="back" x="448" y="356" width="96" height="30" string="back" style="button"/>
+  <Button name="play" x="552" y="356" width="96" height="30" string="play" style="primary"/>
 </UIScript>

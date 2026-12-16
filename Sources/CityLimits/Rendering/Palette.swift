@@ -16,12 +16,16 @@ enum Palette {
     static let hover = rgb(255, 235, 120)
     static let error = rgb(232, 106, 96)
 
-    static let panel = rgb(22, 26, 32, 225)
-    static let bar = rgb(0, 0, 0)
-    static let speedLit = rgb(62, 110, 190)
-    static let speedResume = rgb(46, 70, 110)
-    static let speedUnlit = rgb(217, 217, 217)
-    static let helpButton = rgb(74, 138, 66)
+    /// Text on the theme's accent.
+    static let onAccent = rgb(255, 255, 255)
+    static let speedResume = rgb(74, 122, 156)
+    static let speedUnlit = rgb(122, 138, 164)
+    static let helpButton = rgb(46, 125, 50)
+
+    /// The demand meter's and chart's colours, darker than the zones' to show on a pale ground.
+    static let residentialDemand = rgb(46, 125, 50)
+    static let commercialDemand = rgb(31, 95, 191)
+    static let industrialDemand = rgb(138, 90, 0)
 
     static let residential = rgb(74, 138, 66)
     static let commercial = rgb(62, 110, 190)
@@ -30,11 +34,12 @@ enum Palette {
     static let hintBackground = rgb(250, 215, 80)
     static let hintText = rgb(0, 0, 0)
 
+    static let newsStrip = rgb(5, 7, 11)
     static let newsDot = rgb(150, 158, 170)
     static let newsHeadline = rgb(240, 240, 240)
     static let newsAdvisory = rgb(250, 210, 60)
-    static let newsDisaster = rgb(235, 70, 60)
-    static let newsOrdinance = rgb(110, 170, 250)
+    static let newsDisaster = rgb(255, 80, 70)
+    static let newsOrdinance = rgb(92, 200, 245)
 
     static let overviewPowered = rgb(240, 70, 50)
     static let overviewUnpowered = rgb(110, 120, 230)

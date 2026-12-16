@@ -31,7 +31,7 @@ enum Interface {
 
     /// What the windows and the game's own drawing take their colours, font, and text sizes from.
     static let theme: InterfaceTheme = {
-        let plain = InterfaceTheme(panel: Palette.rgb(26, 30, 38))
+        let plain = InterfaceTheme()
         guard let appearance else { return plain }
         for resource in appearance.fonts.values { _ = font(resource) }
         let loaded = fonts
@@ -77,6 +77,11 @@ enum Interface {
             let view = UIView(
                 script: script, theme: theme,
                 resolveString: { gameText.string(table: $0.table, index: $0.index) }, loadFont: font)
+            view.drawButton = { [unowned view] name, bounds, state in
+                guard state == .pressed, let style = script.control(named: name)?.style, style == "option" || style == "mode" else { return false }
+                drawChosen(view.text(named: name) ?? "", in: bounds, size: style == "mode" ? theme.textSizes.tooltip : theme.textSizes.body)
+                return true
+            }
             for missing in view.missingImages + view.missingStrings + view.missingFonts {
                 warn("Interface/\(name).uix refers to \(missing), which it doesn't have")
             }
@@ -85,6 +90,14 @@ enum Interface {
             warn("Interface/\(name).uix couldn't be read, so it's left out: \(error)")
             return UIView(script: empty(fallbackSize), theme: theme)
         }
+    }
+
+    // A style can't fill a chosen button differently, so the game draws the chosen one of a row.
+    private static func drawChosen(_ label: String, in bounds: Rectangle, size: Int) {
+        theme.fillRectangle(bounds, theme.accent)
+        theme.drawText(
+            label, x: Int(bounds.x + (bounds.width - Float(theme.textWidth(of: label, size: size))) / 2),
+            y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size, color: Palette.onAccent)
     }
 
     private static func empty(_ size: Vector2) -> UIScript {

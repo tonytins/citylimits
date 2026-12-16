@@ -7,6 +7,6 @@
   <String name="accept" table="13" index="2"/>
 
   <Text name="message" x="14" y="14" width="392" height="140"/>
-  <Button name="decline" x="206" y="162" width="96" height="26" string="decline"/>
-  <Button name="accept" x="310" y="162" width="96" height="26" string="accept"/>
+  <Button name="decline" x="206" y="162" width="96" height="26" string="decline" style="button"/>
+  <Button name="accept" x="310" y="162" width="96" height="26" string="accept" style="primary"/>
 </UIScript>

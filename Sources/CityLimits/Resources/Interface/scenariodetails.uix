@@ -110,6 +110,6 @@
 
   <Text name="note" x="14" y="397" width="752" height="12" style="small"/>
   <Text name="problem" x="14" y="397" width="752" height="12" style="smallWarning"/>
-  <Button name="cancel" x="562" y="430" width="96" height="28" string="cancel"/>
-  <Button name="apply" x="666" y="430" width="100" height="28" string="apply"/>
+  <Button name="cancel" x="562" y="430" width="96" height="28" string="cancel" style="button"/>
+  <Button name="apply" x="666" y="430" width="100" height="28" string="apply" style="primary"/>
 </UIScript>

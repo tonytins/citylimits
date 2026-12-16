@@ -233,7 +233,7 @@ final class DemandWindow {
         let content = WindowFrame.content(in: window)
         guard let chart = view.bounds(named: "chart", at: Vector2(x: content.x, y: content.y)) else { return }
         let demand = city.demand
-        DrawRectangleRec(chart, Interface.theme.inputBackground)
+        Interface.theme.fillRectangle(chart, Interface.theme.inputBackground)
         let middle = chart.y + chart.height / 2
         DrawLineV(Vector2(x: chart.x, y: middle), Vector2(x: chart.x + chart.width, y: middle), Interface.theme.border)
         let count = demand.historyCount
@@ -245,9 +245,9 @@ final class DemandWindow {
         // Three plain lines, oldest on the left, each against its own limit, so the middle is no
         // demand either way.
         let lines: [([Int], Int, Color)] = [
-            (demand.residentialHistory, CityDemand.residentialLimit, Palette.residential),
-            (demand.commercialHistory, CityDemand.businessLimit, Palette.commercial),
-            (demand.industrialHistory, CityDemand.businessLimit, Palette.industrial),
+            (demand.residentialHistory, CityDemand.residentialLimit, Palette.residentialDemand),
+            (demand.commercialHistory, CityDemand.businessLimit, Palette.commercialDemand),
+            (demand.industrialHistory, CityDemand.businessLimit, Palette.industrialDemand),
         ]
         let step = chart.width / Float(count - 1)
         for (history, limit, color) in lines {
@@ -262,6 +262,7 @@ final class DemandWindow {
                 previous = next
             }
         }
+        Interface.theme.outlineRectangle(chart, Interface.theme.border)
     }
 
     private static func span(_ updates: Int) -> String {

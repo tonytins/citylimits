@@ -42,5 +42,5 @@
   <Text name="lastYear" x="16" y="296" width="428" height="14" style="figure"/>
   <Text name="lastYearWarning" x="16" y="296" width="428" height="14" style="warning"/>
 
-  <Button name="continue" x="334" y="338" width="110" height="28" style="step" string="continue"/>
+  <Button name="continue" x="334" y="338" width="110" height="28" style="primary" string="continue"/>
 </UIScript>

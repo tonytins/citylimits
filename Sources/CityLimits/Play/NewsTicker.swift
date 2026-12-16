@@ -64,6 +64,9 @@ final class NewsTicker {
         let middle = bounds.y + bounds.height / 2
         for line in showing {
             Interface.theme.drawText(line.item.text, x: Int(bounds.x + line.x), y: textY, size: fontSize, color: Self.color(of: line.item.kind))
+            if line.item.link != nil {
+                DrawRectangleV(Vector2(x: bounds.x + line.x, y: Float(textY + fontSize)), Vector2(x: line.width, y: 1), Self.color(of: line.item.kind))
+            }
             DrawCircleV(Vector2(x: bounds.x + line.x + line.width + Self.spacing / 2, y: middle), Self.dotRadius, Palette.newsDot)
         }
     }

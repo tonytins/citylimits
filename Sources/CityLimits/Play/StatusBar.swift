@@ -86,7 +86,7 @@ final class StatusBar {
 
     func draw(city: CitySimulation, speed: GameSpeed, resumeSpeed: GameSpeed) {
         let origin = origin
-        DrawRectangleRec(Rectangle(x: 0, y: origin.y, width: Float(GetScreenWidth()), height: Self.height), Palette.bar)
+        drawBackground(top: origin.y)
         view.draw(at: origin) { name, bounds in
             switch name {
             case "pausePlay": Self.drawPausePlay(bounds, paused: speed == .paused)
@@ -99,14 +99,28 @@ final class StatusBar {
         }
     }
 
-    // Blue, as a lit speed is, so the button doubles as a sign the city is running.
+    // The bar shaded as a title bar is, its figures on pale insets, and the black news strip under it.
+    private func drawBackground(top: Float) {
+        let theme = Interface.theme
+        let stripTop = bounds("ticker")?.y ?? top + Self.height
+        DrawRectangleGradientV(0, Int(top), GetScreenWidth(), Int(stripTop - top), theme.titleBar, theme.titleBarBottom ?? theme.titleBar)
+        DrawRectangle(0, Int(top), GetScreenWidth(), 1, theme.border)
+        DrawRectangleRec(Rectangle(x: 0, y: stripTop, width: Float(GetScreenWidth()), height: top + Self.height - stripTop), Palette.newsStrip)
+        for name in ["date", "cityName", "demand", "funds", "population"] {
+            guard let figure = bounds(name) else { continue }
+            let inset = Rectangle(x: figure.x, y: top + 4, width: figure.width, height: 22)
+            theme.fillRectangle(inset, theme.inputBackground)
+        }
+    }
+
+    // The accent, as a lit speed is, so the button doubles as a sign the city is running.
     private static func drawPausePlay(_ bounds: Rectangle, paused: Bool) {
         let (cx, cy) = (bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
         if paused {
-            DrawTriangle(Vector2(x: cx - 5, y: cy - 7), Vector2(x: cx - 5, y: cy + 7), Vector2(x: cx + 7, y: cy), Palette.speedLit)
+            DrawTriangle(Vector2(x: cx - 5, y: cy - 7), Vector2(x: cx - 5, y: cy + 7), Vector2(x: cx + 7, y: cy), Interface.theme.accent)
         } else {
-            DrawRectangleRec(Rectangle(x: cx - 6, y: cy - 7, width: 4, height: 14), Palette.speedLit)
-            DrawRectangleRec(Rectangle(x: cx + 2, y: cy - 7, width: 4, height: 14), Palette.speedLit)
+            DrawRectangleRec(Rectangle(x: cx - 6, y: cy - 7, width: 4, height: 14), Interface.theme.accent)
+            DrawRectangleRec(Rectangle(x: cx + 2, y: cy - 7, width: 4, height: 14), Interface.theme.accent)
         }
     }
 
@@ -118,7 +132,7 @@ final class StatusBar {
         let cy = bounds.y + bounds.height / 2
         for (index, each) in speeds.enumerated() {
             let left = bounds.x + Float(index) * width
-            let color = each.rawValue <= shown.rawValue ? (speed == .paused ? Palette.speedResume : Palette.speedLit) : Palette.speedUnlit
+            let color = each.rawValue <= shown.rawValue ? (speed == .paused ? Palette.speedResume : Interface.theme.accent) : Palette.speedUnlit
             // raylib wants a triangle's corners anticlockwise.
             DrawTriangle(Vector2(x: left + 2, y: cy - 6), Vector2(x: left + 2, y: cy + 6), Vector2(x: left + width - 3, y: cy), color)
         }
@@ -130,9 +144,9 @@ final class StatusBar {
         let middle = bounds.y + bounds.height / 2
         DrawLineV(Vector2(x: bounds.x, y: middle), Vector2(x: bounds.x + bounds.width, y: middle), Interface.theme.secondaryText)
         let bars: [(Int, Int, Color)] = [
-            (demand.residential, CityDemand.residentialLimit, Palette.residential),
-            (demand.commercial, CityDemand.businessLimit, Palette.commercial),
-            (demand.industrial, CityDemand.businessLimit, Palette.industrial),
+            (demand.residential, CityDemand.residentialLimit, Palette.residentialDemand),
+            (demand.commercial, CityDemand.businessLimit, Palette.commercialDemand),
+            (demand.industrial, CityDemand.businessLimit, Palette.industrialDemand),
         ]
         for (index, (value, limit, color)) in bars.enumerated() {
             let length = (Float(min(max(value, -limit), limit)) / Float(limit) * bounds.height / 2).rounded()
@@ -141,13 +155,13 @@ final class StatusBar {
         }
     }
 
-    // A green circle with a dark question mark.
+    // A green circle with a white question mark.
     private static func drawHelp(_ bounds: Rectangle) {
         let radius = bounds.width / 2
         DrawCircleV(Vector2(x: bounds.x + radius, y: bounds.y + radius), radius, Palette.helpButton)
         let size = 14
         let x = Int(bounds.x + radius) - Interface.theme.textWidth(of: "?", size: size) / 2
         let y = Int(bounds.y + (bounds.height - Float(size)) / 2) + 1
-        Interface.theme.drawText("?", x: x, y: y, size: size, color: Palette.hintText)
+        Interface.theme.drawText("?", x: x, y: y, size: size, color: Palette.onAccent)
     }
 }

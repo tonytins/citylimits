@@ -3,12 +3,12 @@
      style to differ defines its own of the same name. The colours of the map, the news, and the
      bar's drawings are in Rendering/Palette.swift. -->
 <Appearance version="1">
-  <Theme accent="#F0BE5A" panel="#1A1E26" border="#48505C" inputBackground="#161A20"
-         text="#E4E8EE" secondaryText="#969EAA" titleBar="#262B34F5" selectedItem="#3A4250"
-         error="#E86A60"
+  <Theme accent="#0A527A" panel="#B7C5D8" border="#64799A" inputBackground="#EDF2F6"
+         text="#1B2C50" secondaryText="#34486B" titleBar="#CBD6E4" titleBarBottom="#ABBBD0"
+         selectedItem="#B5D3E6" overlay="#0A142880" error="#96101A"
          titleSize="16" bodySize="14" labelSize="14" buttonSize="14" inputSize="14"
          tooltipSize="12" problemSize="12" largeTitleSize="20"
-         fontSpacing="0"/>
+         cornerRadius="6" fontSpacing="0"/>
 
   <!-- Figtree, under the SIL Open Font License in fonts/OFL.txt. -->
   <Font name="figtree" path="fonts/Figtree-SemiBold.ttf" size="28"/>
@@ -17,36 +17,41 @@
   <Style name="figure" textColor="text" fontSize="body"/>
   <Style name="dim" textColor="secondaryText" fontSize="body"/>
   <Style name="accent" textColor="accent" fontSize="body"/>
-  <Style name="warning" textColor="#E86A60" fontSize="body"/>
+  <Style name="warning" textColor="#96101A" fontSize="body"/>
 
   <Style name="smallFigure" textColor="text" fontSize="caption"/>
   <Style name="small" textColor="secondaryText" fontSize="caption"/>
   <Style name="note" textColor="accent" fontSize="caption"/>
-  <Style name="smallWarning" textColor="#E86A60" fontSize="caption"/>
+  <Style name="smallWarning" textColor="#96101A" fontSize="caption"/>
 
   <Style name="largeFigure" textColor="text" fontSize="largeTitle"/>
-  <Style name="largeWarning" textColor="#E86A60" fontSize="largeTitle"/>
+  <Style name="largeWarning" textColor="#96101A" fontSize="largeTitle"/>
+
+  <Style name="list" backgroundColor="inputBackground"/>
 
   <!-- The zones' names, in their colours. -->
-  <Style name="residential" textColor="#4A8A42" fontSize="body"/>
-  <Style name="commercial" textColor="#3E6EBE" fontSize="body"/>
-  <Style name="industrial" textColor="#C69C3A" fontSize="body"/>
+  <Style name="residential" textColor="#14501A" fontSize="body"/>
+  <Style name="commercial" textColor="#123A80" fontSize="body"/>
+  <Style name="industrial" textColor="#5A3A00" fontSize="body"/>
 
-  <!-- Buttons. option and mode are one of a row, held down while chosen. -->
-  <Style name="option" textColor="secondaryText" selectedTextColor="accent" highlightedTextColor="text" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
-  <Style name="mode" textColor="secondaryText" selectedTextColor="accent" highlightedTextColor="text" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
+  <!-- Buttons. primary is a window's way on. option and mode are one of a row, held down while
+       chosen, and the game fills the one that is with the accent. -->
+  <Style name="button" textColor="text" highlightedTextColor="accent" selectedTextColor="accent" disabledTextColor="#6B7A93" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
+  <Style name="primary" textColor="#FFFFFF" highlightedTextColor="#C6DDEC" disabledTextColor="#9FB6C8" backgroundColor="accent" borderColor="accent" fontSize="body"/>
+  <Style name="option" textColor="text" selectedTextColor="#FFFFFF" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
+  <Style name="mode" textColor="text" selectedTextColor="#FFFFFF" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
   <Style name="pick" textColor="text" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
-  <Style name="step" textColor="accent" backgroundColor="border" borderColor="border" fontSize="body"/>
-  <Style name="break" textColor="text" highlightedTextColor="#E86A60" backgroundColor="border" borderColor="border" fontSize="body"/>
+  <Style name="step" textColor="accent" highlightedTextColor="text" backgroundColor="inputBackground" borderColor="border" fontSize="largeTitle"/>
+  <Style name="break" textColor="text" highlightedTextColor="#96101A" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
 
   <!-- Buttons that are only their words. -->
   <Style name="plain" textColor="secondaryText" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
-  <Style name="link" textColor="#6EAAFA" highlightedTextColor="accent" disabledTextColor="secondaryText" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
-  <Style name="smallAction" textColor="accent" highlightedTextColor="#FFFFFF" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
-  <Style name="remove" textColor="secondaryText" highlightedTextColor="#E86A60" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+  <Style name="link" textColor="accent" highlightedTextColor="text" disabledTextColor="secondaryText" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
+  <Style name="smallAction" textColor="accent" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
+  <Style name="remove" textColor="secondaryText" highlightedTextColor="#96101A" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
 
   <!-- The bar's figures, which are buttons. -->
   <Style name="barName" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
-  <Style name="barFunds" textColor="accent" highlightedTextColor="#FFFFFF" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
-  <Style name="barDebt" textColor="#E86A60" highlightedTextColor="#FFFFFF" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+  <Style name="barFunds" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+  <Style name="barDebt" textColor="#96101A" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
 </Appearance>

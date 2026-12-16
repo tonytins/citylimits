@@ -286,12 +286,12 @@ final class CityPanelWindow {
         for (index, ordinance) in city.ordinances.all.enumerated() {
             let row = Rectangle(x: region.x, y: region.y + Float(index) * Self.ordinanceRow, width: region.width, height: Self.ordinanceRow - 4)
             let enacted = city.ordinances.isEnacted(ordinance.id)
-            if enacted { DrawRectangleRec(row, theme.selectedItem) }
-            DrawRectangleLinesEx(row, 1, enacted ? theme.accent : index == hovered ? theme.secondaryText : theme.border)
+            theme.fillRectangle(row, enacted ? theme.accent : theme.inputBackground)
+            theme.outlineRectangle(row, enacted ? theme.accent : index == hovered ? theme.secondaryText : theme.border)
             let textY = Int(row.y + (row.height - 14) / 2)
-            theme.drawText(ordinance.name, x: Int(row.x) + 8, y: textY, size: 14, color: enacted ? theme.accent : theme.text)
+            theme.drawText(ordinance.name, x: Int(row.x) + 8, y: textY, size: 14, color: enacted ? Palette.onAccent : theme.text)
             let money = gameText.string(CityPanelText.moneyPerThousand, Self.signedMoney(ordinance.money))
-            theme.drawText(money, x: Int(row.x + row.width) - 8 - theme.textWidth(of: money, size: 12), y: textY + 2, size: 12, color: theme.secondaryText)
+            theme.drawText(money, x: Int(row.x + row.width) - 8 - theme.textWidth(of: money, size: 12), y: textY + 2, size: 12, color: enacted ? Palette.onAccent : theme.secondaryText)
         }
     }
 

@@ -85,7 +85,7 @@ final class ToolPaletteView {
     }
 
     func draw(pointer: Vector2) {
-        Interface.theme.fillRectangle(bounds, Palette.panel)
+        Interface.theme.fillRectangle(bounds, Interface.theme.panel)
         Interface.theme.outlineRectangle(bounds, Interface.theme.border)
         let (headerX, headerY) = (Int(bounds.x + Self.padding), Int(bounds.y + Self.padding))
         if let shown = tool(at: pointer) ?? selected {
