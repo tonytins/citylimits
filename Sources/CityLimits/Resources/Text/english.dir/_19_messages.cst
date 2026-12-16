@@ -1,0 +1,29 @@
+// What the city tells the player on the ticker, and the headless run writes in its log.
+
+1.needPower ^The city needs a power plant^
+2.blackouts ^Blackouts: many zones have no power^
+3.brownouts ^Brownouts: the power plants can't keep up, so build another^
+4.highTaxes ^Taxes are too high: people and businesses are leaving^
+5.roadsNeedFunding ^The roads need funding, or they will crumble^
+6.needFireStation ^The city needs a fire station^
+7.needPoliceStation ^The city needs a police station^
+8.fireNeedsFunding ^The fire department needs funding^
+9.policeNeedsFunding ^The police department needs funding^
+10.trafficJams ^Frequent traffic jams reported^
+11.needRail ^Inadequate rail system^
+12.highPollution ^Pollution very high^
+13.highCrime ^Crime very high^
+14.fireReported ^Fire reported!^
+15.explosionReported ^Explosion reported!^
+16.floodReported ^Flooding reported!^
+17.earthquakeReported ^Major earthquake reported!^
+18.needStadium ^Residents demand a stadium^
+19.needSeaport ^Industry requires a seaport^
+20.needAirport ^Commerce requires an airport^
+21.meltdownReported ^A nuclear meltdown has occurred at your power plant!^
+22.planeCrashReported ^A plane has crashed!^
+23.helicopterCrashReported ^A helicopter crashed!^
+24.shipwreckReported ^Shipwreck reported!^
+25.heavyTrafficReported ^Heavy traffic reported^
+26.tornadoReported ^Tornado reported!^
+27.monsterReported ^A monster has been sighted!^

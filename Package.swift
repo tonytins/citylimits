@@ -28,13 +28,14 @@ let package = Package(
         // The game's text, looked up in the tables of Resources/Text.
         .target(
             name: "CityLimitsText",
-            dependencies: [.product(name: "SwiftCST", package: "swift-cst")],
+            dependencies: ["CityLimitsCore", .product(name: "SwiftCST", package: "swift-cst")],
         ),
         // The command line, which tests run as a script does: everything that needs no window.
         .target(
             name: "CityLimitsCommands",
             dependencies: [
                 "CityLimitsCore",
+                "CityLimitsText",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "Logging", package: "swift-log"),
                 .product(name: "Configuration", package: "swift-configuration"),
@@ -64,7 +65,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CityLimitsCoreTests",
-            dependencies: ["CityLimitsCore", "CityLimitsCommands"],
+            dependencies: ["CityLimitsCore", "CityLimitsCommands", "CityLimitsText"],
             exclude: ["Fixtures"],
         ),
         .testTarget(

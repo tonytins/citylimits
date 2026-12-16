@@ -1,5 +1,6 @@
 import ArgumentParser
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 
 /// The game's exit codes, which scripts read.
@@ -31,13 +32,19 @@ public struct CommandLineRunner {
     public var folders: GameFolders
     /// The game's own scenarios.
     public var builtInScenarios: URL
+    /// The game's text, for what the city says in a run.
+    public var text: GameText
     public var output: (String) -> Void
     public var error: (String) -> Void
 
-    public init(version: String, folders: GameFolders, builtInScenarios: URL, output: @escaping (String) -> Void, error: @escaping (String) -> Void) {
+    public init(
+        version: String, folders: GameFolders, builtInScenarios: URL, text: GameText,
+        output: @escaping (String) -> Void, error: @escaping (String) -> Void
+    ) {
         self.version = version
         self.folders = folders
         self.builtInScenarios = builtInScenarios
+        self.text = text
         self.output = output
         self.error = error
     }
@@ -108,7 +115,7 @@ public struct CommandLineRunner {
         let log = RunLog(output)
         if let problem = folders.problem { log.warning(problem) }
         let loaded = folders.definitions(build: version)
-        for problem in loaded.problems { log.warning(problem) }
+        for problem in loaded.problems + text.problems { log.warning(problem) }
         if !loaded.definitions.mods.isEmpty { log.info("Mods applied, in order: \(loaded.definitions.mods.map(\.id).joined(separator: ", "))") }
 
         let city = CitySimulation(map: TerrainGenerator.generate(seed: seed), seed: seed, definitions: loaded.definitions)
@@ -124,7 +131,7 @@ public struct CommandLineRunner {
         city.onEvent = { event in
             switch event {
             case .message(let message) where messages.shouldPass(message, cityTime: city.cityTime):
-                log.warning("tick \(city.tickCount): \(message.text)")
+                log.warning("tick \(city.tickCount): \(text.string(message))")
             case .yearSettled(let year):
                 log.info("tick \(city.tickCount): the year's budget: taxes $\(year.taxIncome) at \(year.taxRate)%, roads $\(year.roadFunded), fire $\(year.fireFunded), police $\(year.policeFunded), cash flow $\(year.cashFlow)\(year.cut ? ", funding cut" : ""); traffic average \(city.traffic.average)")
             default:

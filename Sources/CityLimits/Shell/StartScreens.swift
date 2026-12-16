@@ -19,10 +19,11 @@ final class LoadingScreen {
 
     init(assets: GameAssets) {
         self.assets = assets
+        let lines = gameText.lines(HeadlineText.loading)
         phrases.filler = { [unowned self] in
-            let phrase = Headlines.loading[next % Headlines.loading.count]
-            next += 1
-            return NewsItem(phrase, kind: .headline)
+            guard !lines.isEmpty else { return nil }
+            defer { next += 1 }
+            return NewsItem(lines[next % lines.count], kind: .headline)
         }
     }
 

@@ -63,41 +63,48 @@ public struct NewsDesk {
     // A reactive line, once shown, rests for this many headlines before it can be news again.
     private static let reactiveRest = 12
 
-    private var resting = Array(repeating: 0, count: Headlines.reactive.count)
-    private var flavourBag = Array(Headlines.flavour.indices)
-    private var flavourNext = Headlines.flavour.count
+    private let headlines: Headlines
+    private var resting: [HeadlineOccasion: Int] = [:]
+    private var flavourBag: [Int]
+    private var flavourNext: Int
     private var milestonesPassed: Int
     private var newYearShown: Int
 
-    public init(city: CitySimulation) {
+    public init(city: CitySimulation, headlines: Headlines) {
+        self.headlines = headlines
+        flavourBag = Array(headlines.flavour.indices)
+        flavourNext = headlines.flavour.count
         milestonesPassed = Self.milestonesPassed(city.census.cityPopulation)
         newYearShown = city.date.year
     }
 
-    public mutating func next<Random: RandomNumberGenerator>(for city: CitySimulation, random: inout Random) -> NewsItem {
-        for index in resting.indices { resting[index] = max(0, resting[index] - 1) }
+    /// The next headline, or nil when there are no lines to write one from.
+    public mutating func next<Random: RandomNumberGenerator>(for city: CitySimulation, random: inout Random) -> NewsItem? {
+        resting = resting.mapValues { $0 - 1 }.filter { $0.value > 0 }
 
         let passed = Self.milestonesPassed(city.census.cityPopulation)
         if passed > milestonesPassed {
             milestonesPassed = passed
             let count = Self.grouped(Headlines.populationMilestones[passed - 1])
-            return headline(Headlines.populationMilestone.replacing("{count}", with: count), city)
+            return headline(headlines.populationMilestone.replacing("{count}", with: count), city)
         }
 
         let date = city.date
         if date.month == 1 && date.year > newYearShown {
             newYearShown = date.year
-            return headline(Headlines.newYear, city)
+            return headline(headlines.newYear, city)
         }
 
         if Bool.random(using: &random), let reactive = reactive(city, &random) { return reactive }
-        return headline(nextFlavour(&random), city)
+        return nextFlavour(&random).map { headline($0, city) }
     }
 
     // One of the lines whose state the city is in, and which hasn't been news lately.
     private mutating func reactive<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> NewsItem? {
-        let eligible = Headlines.reactive.indices.filter { resting[$0] == 0 && Headlines.reactive[$0].when(city) }
-        guard let pick = eligible.randomElement(using: &random), let line = Headlines.reactive[pick].lines.randomElement(using: &random) else {
+        let eligible = HeadlineOccasion.allCases.filter { occasion in
+            resting[occasion] == nil && headlines.reactive[occasion]?.isEmpty == false && occasion.holds(in: city)
+        }
+        guard let pick = eligible.randomElement(using: &random), let line = headlines.reactive[pick]?.randomElement(using: &random) else {
             return nil
         }
         resting[pick] = Self.reactiveRest
@@ -105,13 +112,14 @@ public struct NewsDesk {
     }
 
     // Every flavour line once, in a shuffled order, before any comes round again.
-    private mutating func nextFlavour<Random: RandomNumberGenerator>(_ random: inout Random) -> String {
+    private mutating func nextFlavour<Random: RandomNumberGenerator>(_ random: inout Random) -> String? {
+        guard !headlines.flavour.isEmpty else { return nil }
         if flavourNext >= flavourBag.count {
             flavourBag.shuffle(using: &random)
             flavourNext = 0
         }
         defer { flavourNext += 1 }
-        return Headlines.flavour[flavourBag[flavourNext]]
+        return headlines.flavour[flavourBag[flavourNext]]
     }
 
     private func headline(_ line: String, _ city: CitySimulation) -> NewsItem {

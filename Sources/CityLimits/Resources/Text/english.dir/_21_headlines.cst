@@ -1,0 +1,126 @@
+// The ticker's headlines, and the lines under the logo while the game loads.
+// Lines with the same name are a set the game picks from: add more, with a new number each.
+// {city} is the city's name, {year} the year, and {count} the population just reached.
+
+1.flavour ^{city} News Ticker: Moving Left Since It Was Switched On^
+2.flavour ^{city} News Ticker: All The News That Fits On One Line^
+3.flavour ^{city} News Ticker: Read It Before It Goes^
+4.flavour ^{city} News Ticker: Now With Fewer Typos Than Last Week^
+5.flavour ^{city} News Ticker: Faster Than A Newspaper, Slower Than Gossip^
+6.flavour ^{city} News Ticker: If You Missed It, It'll Be Back^
+7.flavour ^Local Man Wins Pie Contest, Loses Appetite^
+8.flavour ^Pigeons Elect New Leader; Statue Declines To Comment^
+9.flavour ^Library Fines Forgiven For Book Returned 40 Years Late^
+10.flavour ^Mayor's Cat Seen Napping In Council Chamber, Again^
+11.flavour ^Garden Club Feud Over Prize Marrow Enters Third Year^
+12.flavour ^Lost Dog Finds Owner, Who Had Also Been Lost^
+13.flavour ^Survey: 8 In 10 Residents Have Opinions About Survey^
+14.flavour ^Town Clock Fixed; Residents Unsure What To Complain About^
+15.flavour ^Bake Sale Raises Record Funds, Crumbs^
+16.flavour ^Local Choir Hits High Note, Window^
+17.flavour ^Squirrel Population Declares Park Its Own^
+18.flavour ^Ice Cream Truck Jingle Stuck In Heads Citywide^
+19.flavour ^Bus Arrives On Time; Passengers Suspicious^
+20.flavour ^Retired Postman Still Walks Route Out Of Habit^
+21.flavour ^Crossword Setter Admits 7 Down Had No Answer^
+22.flavour ^Weather Forecast Correct For Third Day Running^
+23.flavour ^Annual Duck Race Won By Duck^
+24.flavour ^Kite Festival Grounded By Lack Of Wind^
+25.flavour ^Hardware Store Runs Out Of Duct Tape; Repairs Halt^
+26.flavour ^Opinion: Pineapple On Pizza Divides {city} Households^
+27.flavour ^Barber Shop Quartet Splits Over Barber^
+28.flavour ^Lemonade Stand Turns Profit, Hires Younger Brother^
+29.flavour ^Marching Band Practice Marches Into River^
+30.flavour ^Local Inventor Patents Self-Buttering Toast^
+31.flavour ^Chess Club Match Ends In Polite Stalemate^
+32.flavour ^Goldfish Named Employee Of The Month At Pet Shop^
+33.flavour ^{city} Spelling Bee Won On The Word 'Bee'^
+34.flavour ^Night Owls And Early Birds Agree To Disagree^
+35.flavour ^Snail Race Results Expected Sometime Next Week^
+36.flavour ^Museum Unveils Painting, Promptly Hangs It Upside Down^
+37.flavour ^Park Bench Dedicated To 'Whoever Sat Here Most'^
+38.flavour ^Neighbourhood Watch Spots Neighbour, Watches^
+39.flavour ^Grandmother's Secret Recipe Turns Out To Be Store-Bought^
+40.flavour ^Pothole Named After Councillor Who Promised To Fix It^
+41.flavour ^Juggler Drops Act, Then Everything Else^
+42.flavour ^Library Adds Book On How To Return Library Books^
+43.flavour ^Free Concert In Park Draws Crowd, Mosquitoes^
+44.flavour ^Toddler Elected Honorary Mayor For A Day, Bans Naps^
+45.flavour ^Brass Band Plays On Through Rain, Rust^
+46.flavour ^Diner Introduces Breakfast For Dinner; Dinner Fans Outraged^
+47.flavour ^Mystery Of The Missing Garden Gnome Deepens^
+48.flavour ^Garden Gnome Returns With Postcards From Abroad^
+49.flavour ^Fishing Contest Won By Man Who Bought Fish^
+50.flavour ^Roundabout Proves Popular With Drivers Going Nowhere^
+51.flavour ^Ballroom Dance Night Steps On Few Toes^
+52.flavour ^Scientists Confirm Mondays Feel Longer^
+53.flavour ^Dentist Recommends Brushing, Shocking Nobody^
+54.flavour ^Bicycle Built For Two Ridden By Three^
+55.flavour ^Town Historian Discovers {city} Was Here All Along^
+56.flavour ^Shop Sign Misspelling Becomes Beloved Landmark^
+57.flavour ^Cat Show Judges Ignored By Every Contestant^
+58.flavour ^Lighthouse Keeper Retires Inland^
+59.flavour ^Carpenters Strike, Nail It^
+60.flavour ^Psychic Fair Cancelled Due To Unforeseen Circumstances^
+61.flavour ^Model Railway Club Announces Very Small Expansion^
+62.flavour ^Pancake Flipping Record Falls, Pancake Too^
+63.flavour ^Local Parrot Learns Weather Report, Gets Better Ratings^
+64.flavour ^Accordion Sales Up; Neighbours Down^
+65.populationMilestone ^{city} Tops {count} People; Welcome Signs Updated^
+66.newYear ^Happy New Year From {city}: Welcome To {year}^
+67.highTaxes ^Residents Grumble As Tax Bills Land On Doormats^
+68.highTaxes ^Tax Rate Tops Dinner Table Conversation In {city}^
+69.highTaxes ^Businesses Eye Neighbouring Towns As Taxes Bite^
+70.lowTaxes ^Low Taxes Draw Newcomers To {city}^
+71.lowTaxes ^Accountants Bored As Tax Season Passes In Minutes^
+72.housingShortage ^Housing Shortage: Families Queue For Every New Home^
+73.housingShortage ^Estate Agents Report Bidding Wars Over Garden Sheds^
+74.housingShortage ^Newcomers Sleep In Cars As {city} Runs Out Of Homes^
+75.emptyHomes ^For Sale Signs Outnumber Lawn Gnomes In {city}^
+76.emptyHomes ^Landlords Offer Free Pizza To Fill Empty Flats^
+77.shopsWanted ^Shoppers Travel Out Of Town For Basic Groceries^
+78.shopsWanted ^Entrepreneurs Look For Space To Open Shops In {city}^
+79.jobsWanted ^Factories Seek Land As Workers Wait For Jobs^
+80.jobsWanted ^Job Hunters Outnumber Jobs, Say Unemployment Office Staff^
+81.inTheRed ^City Hall Checks Sofa Cushions As Treasury Runs Dry^
+82.inTheRed ^{city} In The Red; Accountants Reach For Red Pens^
+83.fundsLow ^Treasury Running Low, Council Cancels Biscuits At Meetings^
+84.fullTreasury ^Treasury Overflows; Mayor Considers Gold-Plated Benches^
+85.heavyTraffic ^Commuters Swap Recipes While Stuck In Traffic^
+86.heavyTraffic ^Rush Hour Now Lasts Most Of The Day, Drivers Say^
+87.heavyTraffic ^Car Horn Symphony Performed Nightly On {city} Roads^
+88.unpowered ^Residents Read By Candlelight As Power Fails To Reach Homes^
+89.unpowered ^Candle Makers Report Record Sales In {city}^
+90.nuclearPower ^Nuclear Plant Workers Glow With Pride^
+91.fireStation ^Firefighters Rescue Cat From Tree; Cat Unimpressed^
+92.firesOutOfReach ^Fire Chief Warns Whole Neighbourhoods Are Beyond Reach Of An Engine^
+93.firesOutOfReach ^Residents Ask Why The Nearest Fire Station Is A Bus Ride Away^
+94.fireFundingCut ^Firefighters Say Budget Cuts Leave Engines Short Of Crews^
+95.fireFundingCut ^Fire Station Holds Bake Sale To Pay For New Hoses^
+96.homesByWoods ^Homeowners By The Woods Worry About Stray Sparks^
+97.homesByWoods ^Fire Chief Urges {city} To Clear Brush Away From Homes^
+98.policeStation ^Police Recover Stolen Bicycle, Return It With Fresh Air In Tyres^
+99.emptyCity ^Population Of {city}: Tumbleweeds, Mostly^
+100.emptyCity ^Town Planners Gaze At Empty Fields, Dream Big^
+101.winter ^Snow Day Declared; Snowball Fights Break Out Downtown^
+102.winter ^Hot Chocolate Stands Do Brisk Winter Trade^
+103.summer ^Heatwave Melts Ice Cream Faster Than It Can Be Eaten^
+104.summer ^Summer Fair Opens; Candyfloss Shortage Feared^
+105.loading ^Reticulating splines^
+106.loading ^Zoning the zoning board^
+107.loading ^Untangling power lines^
+108.loading ^Teaching pigeons the bus routes^
+109.loading ^Counting the potholes twice^
+110.loading ^Laying the first brick^
+111.loading ^Arguing about where the park goes^
+112.loading ^Polishing the town hall clock^
+113.loading ^Painting lines on the roads^
+114.loading ^Persuading the river to stay put^
+115.loading ^Rounding up the traffic^
+116.loading ^Warming up the power plant^
+117.loading ^Filing the planning permission^
+118.loading ^Measuring the land value with a ruler^
+119.loading ^Waking the night shift^
+120.loading ^Inflating the tax forms^
+121.loading ^Planting trees, then moving them^
+122.loading ^Hiring a very patient mayor^

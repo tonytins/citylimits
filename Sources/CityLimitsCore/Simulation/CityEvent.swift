@@ -1,5 +1,6 @@
-/// Something the city tells the player, as Micropolis' messages do.
-public enum CityMessage: CaseIterable, Sendable {
+/// Something the city tells the player, as Micropolis' messages do. Its raw value names its words
+/// in the game's text.
+public enum CityMessage: String, CaseIterable, Sendable {
     case needPower
     case blackouts
     case brownouts

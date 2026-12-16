@@ -1,3 +1,4 @@
+import CityLimitsText
 import Foundation
 import Testing
 
@@ -53,7 +54,7 @@ struct ZoneTypeTests {
             grown += 1
             let population = city.definitions.zone(of: centre, on: city.map).population(on: city.map, centerX: hotel.x, centerY: hotel.y)
             #expect(population == centre.development * 10)
-            #expect(city.map.describe(hotel.x, hotel.y, definitions: city.definitions).hasPrefix("Hotel zone - level \(centre.development) of 5"))
+            #expect(GameText.english.readout(hotel.x, hotel.y, on: city.map, definitions: city.definitions).hasPrefix("Hotel zone - level \(centre.development) of 5"))
         }
         #expect(grown > 0, "no hotel grew in three years")
     }

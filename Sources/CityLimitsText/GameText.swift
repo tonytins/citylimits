@@ -1,3 +1,4 @@
+import CityLimitsCore
 import Foundation
 import SwiftCST
 
@@ -10,6 +11,7 @@ public struct GameText: Sendable {
         ScenarioText.self, ScenarioDetailsText.self, SettingsText.self, HelpText.self, BudgetText.self,
         DemandText.self, CityPanelText.self, DealText.self, StatusText.self, SharedText.self,
         ToolText.self, EditorText.self,
+        TileText.self, CityMessage.self, NewsText.self, HeadlineText.self, HeadlineOccasion.self,
     ]
 
     private let directory: CSTDirectory
@@ -55,6 +57,11 @@ public struct GameText: Sendable {
         return CST.format(value, with: variables)
     }
 
+    /// Every text named `key`, in the table's order, for a set the game picks from.
+    public func lines<Key: TextKey>(_ key: Key) -> [String] {
+        Self.values(key, in: directory.table(for: Key.table)).map { CST.format($0, with: []) }
+    }
+
     /// The text a UIScript document asks for by its table and number, or nil when there's none.
     public func string(table: String, index: Int) -> String? {
         Int(table).flatMap { directory.table(for: $0) }?.value(forKey: index).map { CST.format($0, with: []) }
@@ -76,12 +83,17 @@ public struct GameText: Sendable {
 
     private static func check<Key: TextKey>(_ keys: Key.Type, in directory: CSTDirectory) -> [String] {
         guard let table = directory.table(for: Key.table) else { return ["Text table \(Key.table) is missing"] }
-        return Key.allCases.compactMap { key in
-            guard let value = table.value(forKey: key.rawValue) else { return "Text table \(Key.table) has no \(key.rawValue)" }
-            let found = placeholders(in: value)
-            return found == key.variables
-                ? nil : "Text table \(Key.table), \(key.rawValue): \(found) placeholders, where the game fills \(key.variables)"
+        return Key.allCases.flatMap { key in
+            let values = values(key, in: table)
+            guard !values.isEmpty else { return ["Text table \(Key.table) has no \(key.rawValue)"] }
+            return values.map(placeholders).filter { $0 != key.variables }.map { found in
+                "Text table \(Key.table), \(key.rawValue): \(found) placeholders, where the game fills \(key.variables)"
+            }
         }
+    }
+
+    private static func values<Key: TextKey>(_ key: Key, in table: CSTTable?) -> [String] {
+        table?.entries.filter { $0.name == key.rawValue }.compactMap(\.value) ?? []
     }
 
     // How many placeholders swift-cst finds in a value, by counting the marks it puts in them.

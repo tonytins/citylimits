@@ -491,3 +491,92 @@ public enum EditorText: String, TextKey {
         }
     }
 }
+
+/// What the pointer says of the tile under it.
+public enum TileText: String, TextKey {
+    public static let table = 18
+
+    case grass
+    case water
+    case trees
+    case rubble
+    case road
+    case bridge
+    case rail
+    case railTunnel
+    case powerLine
+    case powerLineUnderWater
+    case roadAndPowerLine
+    case railAndRoad
+    case railAndPowerLine
+    case woods
+    case fountain
+    case hospital
+    case church
+    case building
+    case zoneLevel
+    case zoneWithHouse
+    case zoneWithHouses
+    case zoneEmpty
+    case noPower
+    case burning
+    case flooded
+    case radioactive
+    case damagedZone
+    case damagedBuilding
+    case aResidentialZone
+    case aCommercialZone
+    case anIndustrialZone
+    case aCoalPowerPlant
+    case aNuclearPowerPlant
+    case aFireStation
+    case aPoliceStation
+    case aHospital
+    case aChurch
+    case aStadium
+    case aSeaport
+    case anAirport
+
+    public var variables: Int {
+        switch self {
+        case .building, .zoneWithHouse, .zoneEmpty, .noPower, .damagedZone, .damagedBuilding: 1
+        case .zoneWithHouses: 2
+        case .zoneLevel: 4
+        default: 0
+        }
+    }
+}
+
+/// The ticker's news of ordinances and of deals with the neighbours.
+public enum NewsText: String, TextKey {
+    public static let table = 20
+
+    case petition
+    case enacted
+    case repealed
+    case offerToSell
+    case offerToBuy
+    case dealSigned
+    case dealDeclined
+    case offerLapsed
+    case dealEnded
+    case dealBroken
+
+    public var variables: Int {
+        switch self {
+        case .offerLapsed: 1
+        case .petition, .enacted, .repealed, .dealSigned, .dealDeclined, .dealEnded, .dealBroken: 2
+        case .offerToSell, .offerToBuy: 4
+        }
+    }
+}
+
+/// The ticker's headlines that aren't for an occasion, and the lines under the logo while the game loads.
+public enum HeadlineText: String, TextKey {
+    public static let table = 21
+
+    case flavour
+    case populationMilestone
+    case newYear
+    case loading
+}

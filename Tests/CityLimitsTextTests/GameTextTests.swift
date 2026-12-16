@@ -57,6 +57,16 @@ struct GameTextTests {
         #expect(text.string(AlertText.saved, "Senri", "a", "b") == "2.saved takes 2, given 3")
     }
 
+    @Test func aSetIsEveryLineWithItsName() {
+        let table = CSTTable("1.loading ^Waking up^\n2.flavour ^{city} Wins^\n3.loading ^100%% ready^\n4.loading ^%s^")
+        let text = GameText(directory: CSTDirectory(tables: [21: table]))
+        #expect(text.lines(HeadlineText.loading) == ["Waking up", "100% ready", "%s"])
+        #expect(text.lines(HeadlineText.newYear) == [])
+        #expect(text.headlines.flavour == ["{city} Wins"])
+        #expect(text.problems.contains("Text table 21, loading: 1 placeholders, where the game fills 0"))
+        #expect(text.problems.contains("Text table 21 has no winter"))
+    }
+
     @Test func missingTextShowsItsNameAndIsReported() {
         let text = text("1.notSavedTitle ^Not saved^")
         #expect(text.string(AlertText.notSavedDuringDisaster) == "2.notSavedDuringDisaster")

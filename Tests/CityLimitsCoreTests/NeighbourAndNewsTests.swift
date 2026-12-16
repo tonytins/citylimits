@@ -1,3 +1,4 @@
+import CityLimitsText
 import Testing
 
 @testable import CityLimitsCore
@@ -91,19 +92,26 @@ struct NewsTests {
         #expect(texts.last == "One more")
     }
 
-    @Test func theDeskMarksMilestonesAndTheNewYear() {
+    @Test func theDeskMarksMilestonesAndTheNewYear() throws {
         let city = SimulationParityTests.scriptedTown()
         city.rename("Riverton")
-        var desk = NewsDesk(city: city)
+        var desk = NewsDesk(city: city, headlines: GameText.english.headlines)
         var random = SeededGenerator(seed: 5)
         city.census.cityPopulation = 1200
-        #expect(desk.next(for: city, random: &random).text == "Riverton Tops 1,000 People; Welcome Signs Updated")
+        #expect(desk.next(for: city, random: &random)?.text == "Riverton Tops 1,000 People; Welcome Signs Updated")
         city.run(steps: CityCalendar.stepsPerYear)
-        #expect(desk.next(for: city, random: &random).text == "Happy New Year From Riverton: Welcome To 1901")
+        #expect(desk.next(for: city, random: &random)?.text == "Happy New Year From Riverton: Welcome To 1901")
         for _ in 0..<200 {
-            let text = desk.next(for: city, random: &random).text
+            let text = try #require(desk.next(for: city, random: &random)?.text)
             #expect(!text.contains("{city}") && !text.contains("{year}"))
         }
+    }
+
+    @Test func aDeskWithNoLinesHasNoNews() {
+        let city = SimulationParityTests.scriptedTown()
+        var desk = NewsDesk(city: city, headlines: Headlines(flavour: [], populationMilestone: "", newYear: "", reactive: [.winter: []]))
+        var random = SeededGenerator(seed: 5)
+        for _ in 0..<50 { #expect(desk.next(for: city, random: &random) == nil) }
     }
 
     @Test func numbersAreGroupedByThousands() {

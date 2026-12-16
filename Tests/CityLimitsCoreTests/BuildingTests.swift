@@ -1,3 +1,4 @@
+import CityLimitsText
 import Testing
 
 @testable import CityLimitsCore
@@ -250,9 +251,52 @@ struct TileInfoTests {
         let city = TestCity()
         city.builder.apply(.zoneResidential, 4, 4)
         let definitions = CityDefinitions.base
-        #expect(city.map.describe(0, 0, definitions: definitions) == "Grass - ready to build on")
-        #expect(city.map.describe(3, 3, definitions: definitions) == "Residential zone - not developed yet, no power")
-        #expect(TileUse.coalPowerPlant.shortName == "coal plant")
-        #expect(TileUse.residential.shortName == "residential")
+        #expect(GameText.english.readout(0, 0, on: city.map, definitions: definitions) == "Grass - ready to build on")
+        #expect(GameText.english.readout(3, 3, on: city.map, definitions: definitions) == "Residential zone - not developed yet, no power")
+    }
+
+    @Test func everyKindOfTileHasItsWords() {
+        var readouts: Set<String> = []
+        Self.forEveryKindOfTile { map, hazards, x, y in
+            let readout = GameText.english.readout(x, y, on: map, definitions: .base, hazards: hazards)
+            // A text that's missing, or filled with the wrong number of variables, names its table.
+            #expect(!readout.hasPrefix("18.") && !readout.contains(" 18."), "\(map[x, y]): \(readout)")
+            readouts.insert(readout)
+        }
+        #expect(readouts.contains("Damaged - part of a police station, repaired in time once it is clear ground"))
+        #expect(readouts.contains("Commercial zone - level 2 of 5, population 2"))
+        #expect(readouts.contains("Power line - laid under water"))
+        #expect(readouts.contains { $0.hasPrefix("Radioactive") } && readouts.contains { $0.hasPrefix("Flooded") })
+    }
+
+    /// Each use on each ground, whole, grown, powered, damaged, on fire, under water, and
+    /// radioactive.
+    static func forEveryKindOfTile(_ body: (TileMap, Hazards, _ x: Int, _ y: Int) -> Void) {
+        for use in TileUse.allCases {
+            for kind in TileKind.allCases {
+                for (development, powered) in [(0, false), (0, true), (2, false), (2, true)] {
+                    for houses in 0...2 {
+                        let map = TileMap(width: 12, height: 12, terrain: Array(repeating: kind, count: 144))
+                        for part in 0..<Footprint.parts(use.footprint) {
+                            let (dx, dy) = Footprint.offsetFromCenter(part: part, size: use.footprint)
+                            map.setState(4 + dx, 4 + dy, TileState(
+                                kind, use, development: development, zonePart: part, house: part < houses ? 1 : 0, powered: powered))
+                        }
+                        let hazards = Hazards(map: map)
+                        body(map, hazards, 4, 4)
+                        body(map, hazards, 5, 5)
+                        map.setState(5, 5, TileState(.rubble))
+                        body(map, hazards, 5, 5)
+                        hazards.contaminate(9, 9)
+                        body(map, hazards, 9, 9)
+                        hazards.flood(10, 10)
+                        body(map, hazards, 10, 10)
+                        hazards.ignite(5, 5)
+                        hazards.ignite(4, 4)
+                        body(map, hazards, 4, 4)
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,0 +1,12 @@
+// The ticker's news of ordinances and of deals with the neighbours.
+
+1.petition ^Petition in %s: residents ask for %s^
+2.enacted ^%s enacted in %s^
+3.repealed ^%s repealed in %s^
+4.offerToSell ^%s offers to sell %s %s power for %s a year^
+5.offerToBuy ^%s offers to buy %s of %s's spare power for %s a year^
+6.dealSigned ^%s signs a power deal with %s^
+7.dealDeclined ^%s turns down %s's offer^
+8.offerLapsed ^%s's offer lapses unanswered^
+9.dealEnded ^%s's power deal with %s comes to its end^
+10.dealBroken ^%s breaks its power deal with %s^

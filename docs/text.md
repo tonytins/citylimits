@@ -1,6 +1,6 @@
 # Game text
 
-The words the game shows are moving out of the code and into tables, where they can be read and edited on their own. The windows' and the tools' words are there now; the news, the city's messages, and what's said of a tile are still in Swift.
+The words the game shows are kept in tables, apart from the code, where they can be read and edited on their own.
 
 The tables are in [`Sources/CityLimits/Resources/Text/english.dir`](../Sources/CityLimits/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
 
@@ -19,6 +19,8 @@ Tables are Caret-Separated Text, read with [swift-cst](https://github.com/tonyti
 - The number and the name before it are how the game finds the text. Change neither, and don't use a number twice.
 - `%s` is filled in by the game, such as with a city's name. Keep as many as you found, in the same order: they're filled from first to last, so they can't be swapped round yet.
 - A percent sign is written `%%`.
+
+The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, and, in the population's milestone, `{count}`.
 
 Restart the game to see a change. In a build from source, run `swift build` first, which copies the tables.
 
@@ -41,4 +43,8 @@ gameText.string(AlertText.notSavedTitle)
 
 A text with placeholders says how many in its key's `variables`. Given another number, the game shows what's wrong in place of the text, such as `2.saved takes 2, given 1`. `CityLimitsTextTests` checks that every key has its text, with that many placeholders, and that every document's text exists.
 
-Logs, the command line's output, and what's wrong with a file stay in the code. A mod's or a scenario's own names and descriptions stay in its files.
+`gameText.lines` gives every line of a set. What the city itself says, its messages and the occasions for a headline, is found by the core's own names for it, in `Sources/CityLimitsText/CityText.swift`; the core holds no words for them. A new message or occasion needs its lines in the table, and the tests say so if it has none.
+
+A headless run's log tells the city's messages in the same words as the ticker.
+
+Logs, the rest of the command line's output, and what's wrong with a file stay in the code. A mod's or a scenario's own names and descriptions stay in its files.

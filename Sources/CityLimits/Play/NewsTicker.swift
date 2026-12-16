@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Raylib
 
 /// The news ticker, after Tony Bark's mock-up in `docs/design`: a strip of news that scrolls from
@@ -20,7 +21,7 @@ final class NewsTicker {
 
     private var queue = NewsQueue()
     /// Gives a line whenever nothing is waiting. Without one, the strip waits for news.
-    var filler: (() -> NewsItem)?
+    var filler: (() -> NewsItem?)?
     private var showing: [(item: NewsItem, x: Float, width: Float)] = []
     private let fontSize: Int
 
@@ -85,13 +86,13 @@ final class NewsTicker {
 }
 
 /// What the ticker says about the city's ordinances and its neighbours.
-enum NewsText {
+enum CityNews {
     static func ordinance(_ news: OrdinanceNews, city: String) -> NewsItem {
         let name = news.ordinance.name
         let text = switch news.kind {
-        case .petition: "Petition in \(city): residents ask for \(name)"
-        case .enacted: "\(name) enacted in \(city)"
-        case .repealed: "\(name) repealed in \(city)"
+        case .petition: gameText.string(NewsText.petition, city, name)
+        case .enacted: gameText.string(NewsText.enacted, name, city)
+        case .repealed: gameText.string(NewsText.repealed, name, city)
         }
         return NewsItem(text, kind: .ordinance, link: news.ordinance.id)
     }
@@ -100,13 +101,13 @@ enum NewsText {
         let name = news.neighbour.name
         let (power, money) = (Figures.count(news.power), Figures.money(news.money))
         let text = switch (news.kind, news.deal) {
-        case (.offer, .cityBuys): "\(name) offers to sell \(city) \(power) power for \(money) a year"
-        case (.offer, .citySells): "\(name) offers to buy \(power) of \(city)'s spare power for \(money) a year"
-        case (.accepted, _): "\(city) signs a power deal with \(name)"
-        case (.declined, _): "\(city) turns down \(name)'s offer"
-        case (.lapsed, _): "\(name)'s offer lapses unanswered"
-        case (.ended, _): "\(city)'s power deal with \(name) comes to its end"
-        case (.broken, _): "\(city) breaks its power deal with \(name)"
+        case (.offer, .cityBuys): gameText.string(NewsText.offerToSell, name, city, power, money)
+        case (.offer, .citySells): gameText.string(NewsText.offerToBuy, name, power, city, money)
+        case (.accepted, _): gameText.string(NewsText.dealSigned, city, name)
+        case (.declined, _): gameText.string(NewsText.dealDeclined, city, name)
+        case (.lapsed, _): gameText.string(NewsText.offerLapsed, name)
+        case (.ended, _): gameText.string(NewsText.dealEnded, city, name)
+        case (.broken, _): gameText.string(NewsText.dealBroken, city, name)
         }
         return NewsItem(text, kind: .neighbour, link: news.neighbour.side.name)
     }

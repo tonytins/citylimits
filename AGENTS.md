@@ -15,7 +15,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
 - `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes.
-- `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of `Sources/CityLimits/Resources/Text`, described in [docs/text.md](docs/text.md).
+- `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of `Sources/CityLimits/Resources/Text`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
 - `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run and the scenario command, which need no window, and the debug switches, read through swift-configuration.
 - `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that both sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
 - `Tests/CityLimitsCoreTests` covers the core and the command line, and `Tests/CityLimitsTextTests` the text and its tables.
@@ -76,7 +76,7 @@ Anything else needs Tony Bark's approval and must build on Linux with the pinned
 ## Interface
 
 - Write as much of a screen as possible in UIScript (`.uix`). Code owns what the format can't describe, such as text that comes from the city.
-- New text a player reads goes in the `.cst` tables, not in Swift or a `.uix` document. Text that's still there moves over as the tables grow.
+- New text a player reads goes in the `.cst` tables, not in Swift or a `.uix` document.
 - Each window is its own type with its own handler, run by Hudini's `WindowManager`. A window shared by more than one session, such as a confirmation, is told what to do with its answer rather than checking which session it's in.
 - Keep a control specific to this game in this repository. When Hudini is missing something reusable, work around it here and raise it with Hudini rather than patching a copy.
 

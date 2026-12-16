@@ -15,6 +15,7 @@ struct CityLimits {
         let scenarios = Bundle.module.url(forResource: "Scenarios", withExtension: nil) ?? programFolder.appendingPathComponent("Scenarios")
         let runner = CommandLineRunner(
             version: GitVersion.version, folders: GameFolders.detect(programFolder: programFolder), builtInScenarios: scenarios,
+            text: gameText,
             output: { print($0) },
             error: { FileHandle.standardError.write(Data(($0 + "\n").utf8)) })
 

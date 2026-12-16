@@ -112,11 +112,6 @@ public struct CityDefinitions: Hashable, Sendable {
         ordinances.first { $0.id == id }
     }
 
-    /// The name a player sees for what is on a tile.
-    public func name(of use: TileUse) -> String {
-        zones[use]?.name ?? plants[use]?.name ?? services[use]?.name ?? facilities[use]?.name ?? use.displayName
-    }
-
     /// What a tool costs before clearing the ground, as the palette shows it.
     public func cost(of action: BuildAction) -> Int {
         switch action {

@@ -1,4 +1,5 @@
 import CityLimitsCommands
+import CityLimitsText
 import Foundation
 import Logging
 import Testing
@@ -42,7 +43,7 @@ final class Console {
 
     func runner(folders: GameFolders) -> CommandLineRunner {
         CommandLineRunner(
-            version: "0.6.100-test", folders: folders, builtInScenarios: ScenarioTests.builtIn,
+            version: "0.6.100-test", folders: folders, builtInScenarios: ScenarioTests.builtIn, text: .english,
             output: { self.output.append($0) }, error: { self.error.append($0) })
     }
 }

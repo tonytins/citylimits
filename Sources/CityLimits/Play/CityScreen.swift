@@ -65,7 +65,7 @@ final class CityScreen {
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(city: city)
         deal = DealWindow(city: city)
-        newsDesk = NewsDesk(city: city)
+        newsDesk = NewsDesk(city: city, headlines: gameText.headlines)
         setSpeed(speed)
         dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
@@ -120,13 +120,13 @@ final class CityScreen {
         let ticker = status.ticker
         switch event {
         case .message(let message) where message.isDisaster:
-            ticker.post(NewsItem(message.text, kind: .disaster))
+            ticker.post(NewsItem(gameText.string(message), kind: .disaster))
         case .message(let message) where messages.shouldPass(message, cityTime: city.cityTime):
-            ticker.advise(message.text)
+            ticker.advise(gameText.string(message))
         case .ordinance(let news):
-            ticker.post(NewsText.ordinance(news, city: city.name))
+            ticker.post(CityNews.ordinance(news, city: city.name))
         case .neighbour(let news):
-            ticker.post(NewsText.neighbour(news, city: city.name))
+            ticker.post(CityNews.neighbour(news, city: city.name))
         case .yearSettled(let year):
             // A year that needs attention opens the budget by itself, unless a question is open.
             if let reason = BudgetWindow.reason(for: year), !windows.hasModal {
@@ -349,7 +349,7 @@ final class CityScreen {
         } else if palette.selected?.tool == .inspect, let hover {
             PointerHint.draw(
                 at: pointer, gameText.string(ToolText.tile, hover.x, hover.y),
-                city.map.describe(hover.x, hover.y, definitions: city.definitions, hazards: city.hazards), bottom: mapBottom)
+                gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards), bottom: mapBottom)
         }
         windows.drawTooltip()
         EndDrawing()
