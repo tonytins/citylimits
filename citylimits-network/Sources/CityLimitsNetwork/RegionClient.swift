@@ -75,10 +75,12 @@ public final class RegionClient {
     public private(set) var city: CitySimulation?
     public private(set) var cityID: String?
     public private(set) var speed = GameSpeed.paused
-    /// What the region's land grows from, once the player is in.
-    public private(set) var landSeed: Int32?
+    /// What the region's land grows from and what it's called, once the player is in.
+    public private(set) var land: (seed: Int32, name: String)?
     /// The quarters of the land that have a city, and its name.
     public private(set) var settled: [RegionLand.Quarter: String] = [:]
+    /// How each city looked when `look` last asked.
+    public private(set) var sights: [RegionLand.Quarter: CitySight] = [:]
     public let keyExchange: KeyExchange
     /// Told what became of a request. For one that was taken, that's once this copy of the city
     /// has done it too.
@@ -87,8 +89,10 @@ public final class RegionClient {
     public var onNews: ((News) -> Void)?
 
     private var lastNumber = 0
-    // What was said and not answered yet. No city has to do it before it's done.
-    private var saying: Set<Int> = []
+    // What was asked that the player's own city has no part in, and that isn't answered yet.
+    private var apart: Set<Int> = []
+    // The city whose picture is coming in.
+    private var lookingAt: (quarter: RegionLand.Quarter, people: Int, mayor: CitySight.Mayor?, picture: CityPicture)?
     // The number of the last time the city was asked for.
     private var opening = 0
     // What the last command the city took came to, for the answer that follows it.
@@ -165,8 +169,18 @@ public final class RegionClient {
     @discardableResult
     public func chat(_ text: String) -> Int {
         let number = number()
-        saying.insert(number)
+        apart.insert(number)
         say(.say(number, text))
+        return number
+    }
+
+    /// Asks how every city in the region looks just now, for `sights`. The answer comes with the
+    /// number returned, once they're all here.
+    @discardableResult
+    public func look() -> Int {
+        let number = number()
+        apart.insert(number)
+        say(.look(number))
         return number
     }
 
@@ -217,8 +231,16 @@ public final class RegionClient {
         switch line {
         case .wait: stage = .waitingForTrust
         case .no(let refusal): end(.refused(refusal))
-        case .land(let seed): landSeed = seed
+        case .land(let seed, let name): land = (seed, name)
         case .settled(let quarter, let name): settled[quarter] = name
+        case .sight(let quarter, let people, let mayor): lookingAt = (quarter, people, mayor, CityPicture())
+        case .picture(let data):
+            guard lookingAt != nil else { throw FormatError("The host sent a picture of no city.") }
+            try lookingAt!.picture.add(data)
+            if let (quarter, people, mayor, picture) = lookingAt, picture.isWhole {
+                sights[quarter] = CitySight(people: people, mayor: mayor, picture: picture)
+                lookingAt = nil
+            }
         case .welcome(let city):
             if let city { open(city) } else { stage = .withoutCity }
         case .founded(let city): open(city)
@@ -234,12 +256,12 @@ public final class RegionClient {
             let (count, total) = (arriving!.data.count, city.save + city.log)
             stage = .receiving(Double(count) / Double(total))
             if count == total { try openArrived() }
-        case .took(let number) where saying.remove(number) != nil: onAnswer?(number, .city(.done))
+        case .took(let number) where apart.remove(number) != nil: onAnswer?(number, .city(.done))
         // In line with the commands, so it's told once this copy has done what it answers.
         case .took(let number): pending.append((max(limit, pending.last?.step ?? 0), .answer(number)))
         case .refused(opening, let reason): end(.failed("The host didn't send the city: \(reason)."))
         case .refused(let number, let reason):
-            saying.remove(number)
+            apart.remove(number)
             onAnswer?(number, Self.answer(reason))
         // Nothing of the old city's matters between asking for it again and its coming.
         case .at(let step, let command): pending.append((step, .command(command)))

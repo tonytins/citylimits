@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.7.125
+
+See the whole region at once.
+
+- **The region view.** All four cities on their one land, with what's built there, their mayors, and their people. Pick The region from the menu over your city, and click your city to go back. Your city's bar and its news stay along the bottom while you look.
+- **A green edge means a mayor is here** right now. Mayors who aren't are marked as away.
+- **Found your city on the region itself.** Click an empty quarter and name it. You can chat before you've founded one, too.
+
 ## 0.7.123
 
 The cities of a region share one land.

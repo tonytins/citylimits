@@ -14,6 +14,8 @@ public enum PlayerLine: Equatable, Sendable {
     case command(Int, CityCommand)
     /// Something for everyone in the region to read.
     case say(Int, String)
+    /// Asks how every city looks just now.
+    case look(Int)
     case bye
 
     public var line: String {
@@ -23,6 +25,7 @@ public enum PlayerLine: Equatable, Sendable {
         case .open(let number, let city): "open \(number) \(city)"
         case .command(let number, let command): "do \(number) \(command.line)"
         case .say(let number, let text): "say \(number) \(text)"
+        case .look(let number): "look \(number)"
         case .bye: "bye"
         }
     }
@@ -39,6 +42,9 @@ public enum PlayerLine: Equatable, Sendable {
         case "open": self = .open(try words.number(), city: words.rest)
         case "do": self = .command(try words.number(), try CityCommand(line: words.rest))
         case "say": self = .say(try words.number(), words.rest)
+        case "look":
+            self = .look(try words.number())
+            guard words.rest.isEmpty else { throw Words.problem }
         case "bye" where words.rest.isEmpty: self = .bye
         default: throw Words.problem
         }
@@ -49,11 +55,15 @@ public enum PlayerLine: Equatable, Sendable {
 public enum HostLine: Equatable, Sendable {
     /// The host is being asked whether to trust the player.
     case wait
-    /// The seed the region's land grows from, which comes before `welcome`.
-    case land(seed: Int32)
+    /// The seed the region's land grows from and the region's name, which come before `welcome`.
+    case land(seed: Int32, name: String)
     /// A quarter of the land has a city, by this name. It comes for each before `welcome`, and
     /// again when there's a new one or a new name.
     case settled(RegionLand.Quarter, name: String)
+    /// A city someone looked at: its people, and its mayor, if it has one. What stands on it
+    /// follows as `picture`, until there's a byte for every tile.
+    case sight(RegionLand.Quarter, people: Int, mayor: CitySight.Mayor?)
+    case picture(Data)
     /// The player is in, with their city, if they've founded one.
     case welcome(city: String?)
     /// Ends the connection. It may also come before the seal, as a hint nothing vouches for.
@@ -80,14 +90,16 @@ public enum HostLine: Equatable, Sendable {
     /// The host gave a city to another player. Both are names to show.
     case elected(String, city: String)
 
-    /// The most bytes a `data` line carries, in whole base64.
+    /// The most bytes a `data` or `picture` line carries, in whole base64.
     public static let dataBytes = 6138
 
     public var line: String {
         switch self {
         case .wait: "wait"
-        case .land(let seed): "land \(seed)"
+        case .land(let seed, let name): "land \(seed) \(name)"
         case .settled(let quarter, let name): "settled \(quarter.rawValue) \(name)"
+        case .sight(let quarter, let people, let mayor): "sight \(quarter.rawValue) \(people) \(mayor.map { "\($0.isHere ? "here" : "away") \($0.name)" } ?? "none")"
+        case .picture(let data): "picture \(data.base64EncodedString())"
         case .welcome(let city): "welcome \(city ?? "-")"
         case .no(let refusal): "no \(refusal.text)"
         case .founded(let city): "founded \(city)"
@@ -111,12 +123,22 @@ public enum HostLine: Equatable, Sendable {
         switch words.next() {
         case "wait": self = .wait
         case "land":
-            self = .land(seed: Int32(try words.number(in: Int(Int32.min)...Int(Int32.max))))
-            guard words.rest.isEmpty else { throw Words.problem }
+            let seed = Int32(try words.number(in: Int(Int32.min)...Int(Int32.max)))
+            guard CitySimulation.isValidName(words.rest) else { throw Words.problem }
+            self = .land(seed: seed, name: words.rest)
         case "settled":
             let quarter = try words.quarter()
             guard CitySimulation.isValidName(words.rest) else { throw Words.problem }
             self = .settled(quarter, name: words.rest)
+        case "sight":
+            let (quarter, people, state, name) = (try words.quarter(), try words.number(), words.next(), words.rest)
+            switch state {
+            case "none" where name.isEmpty: self = .sight(quarter, people: people, mayor: nil)
+            case "here" where CitySimulation.isValidName(name), "away" where CitySimulation.isValidName(name):
+                self = .sight(quarter, people: people, mayor: .init(name: name, isHere: state == "here"))
+            default: throw Words.problem
+            }
+        case "picture": self = .picture(try words.data())
         case "welcome":
             let city = words.rest
             guard city == "-" || SpecFormat.isValidId(city) else { throw Words.problem }
@@ -129,9 +151,7 @@ public enum HostLine: Equatable, Sendable {
             let city = words.next()
             guard SpecFormat.isValidId(city) else { throw Words.problem }
             self = .city(city, step: try words.number(), save: try words.number(), log: try words.number())
-        case "data":
-            guard let data = Data(base64Encoded: words.rest) else { throw Words.problem }
-            self = .data(data)
+        case "data": self = .data(try words.data())
         case "took": self = .took(try words.number())
         case "refused": self = .refused(try words.number(), reason: words.rest)
         case "at": self = .at(try words.number(), try CityCommand(line: words.rest))
@@ -246,6 +266,11 @@ private struct Words {
         guard let name = String(bytes), name.utf8.count == count, left.dropFirst(count).first == UInt8(ascii: " "), CitySimulation.isValidName(name) else { throw Self.problem }
         left = left.dropFirst(count + 1)
         return name
+    }
+
+    func data() throws(FormatError) -> Data {
+        guard let data = Data(base64Encoded: rest) else { throw Self.problem }
+        return data
     }
 
     mutating func quarter() throws(FormatError) -> RegionLand.Quarter {

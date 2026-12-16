@@ -268,7 +268,26 @@ final class CityScreen {
             overview.update(camera: view.camera, tileSize: Float(MapRenderer.tileSize))
             if IsMouseButtonPressed(.left), let icon = minimizedIcon(at: pointer) { windows.restore(icon) }
         }
-        let action = status.update(city: city, name: barName, speed: speed, elapsed: elapsed, takesInput: takesPointer)
+        if let action = status.update(city: city, name: barName, speed: speed, elapsed: elapsed, takesInput: takesPointer) { carryOut(action) }
+
+        if view.stroke != nil || !isOverWindow { handleStroke(pointer) }
+    }
+
+    /// Keeps the bar and its news going while something else has the rest of the screen, and
+    /// returns a click on it that `carryOut` needs the city on the screen for.
+    func updateBar(_ elapsed: Float, takesInput: Bool) -> StatusBar.Action? {
+        let action = status.update(city: city, name: barName, speed: speed, elapsed: elapsed, takesInput: takesInput)
+        switch action {
+        case .pausePlay, .speed: if let action { carryOut(action) }
+        default: return action
+        }
+        return nil
+    }
+
+    func drawBar() { status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed) }
+
+    /// Does what a click on the bar asks for.
+    func carryOut(_ action: StatusBar.Action) {
         switch action {
         case .pausePlay: pace.choose(speed == .paused ? pace.resumeSpeed : .paused)
         case .speed(let chosen): pace.choose(chosen)
@@ -277,10 +296,7 @@ final class CityScreen {
         case .help: help.toggle(in: windows)
         case .cityName: openCityPanel(.city)
         case .link(let item): openLink(item)
-        case nil: break
         }
-
-        if view.stroke != nil || !isOverWindow { handleStroke(pointer) }
     }
 
     /// Runs the city for the frame's time, and moves the animations on.
@@ -358,7 +374,7 @@ final class CityScreen {
         view.drawMap(hover: hover)
         palette.draw(pointer: pointer)
         overview.draw(camera: view.camera, tileSize: Float(MapRenderer.tileSize))
-        status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
+        drawBar()
         drawMinimizedIcons(pointer)
         drawWindows()
 

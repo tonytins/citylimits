@@ -338,7 +338,7 @@ public final class RegionHost {
         connection.state = .here
         let city = city(of: connection)
         say(.speed(book.speed), to: connection)
-        say(.land(seed: region.land.seed), to: connection)
+        say(.land(seed: region.land.seed, name: region.name), to: connection)
         for city in region.cities { say(.settled(city.quarter, name: city.city.name), to: connection) }
         say(.welcome(city: city), to: connection)
         onNotice(.joined(visitor))
@@ -410,8 +410,19 @@ public final class RegionHost {
             for other in connections.values where other.isHere { say(.said(by: visitor.name, text), to: other) }
             say(.took(number), to: connection)
             onNotice(.said(visitor, text))
+        case .look(let number):
+            guard spend(Self.requestCost, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
+            for city in region.cities { show(city, to: connection) }
+            say(.took(number), to: connection)
         case .bye: break
         }
+    }
+
+    // What anyone in the region may see of a city.
+    private func show(_ city: RegionCity, to connection: Connection) {
+        let mayor = players.first { $0.city == city.id }.map { CitySight.Mayor(name: $0.name, isHere: $0.state == .here) }
+        say(.sight(city.quarter, people: max(0, city.city.census.cityPopulation), mayor: mayor), to: connection)
+        for part in CityPicture(of: city.city.map).parts { say(.picture(part), to: connection) }
     }
 
     private func spend(_ cost: Double, _ connection: Connection) -> Bool {

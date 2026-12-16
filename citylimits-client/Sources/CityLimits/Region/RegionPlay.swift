@@ -21,6 +21,8 @@ final class RegionPlay {
     // breaks on the way in is seen to.
     private static let arrivalSeconds: Float = 1
     private static let chatLink = "chat"
+    // How often the region view asks how the cities look.
+    private static let lookSeconds: Float = 5
 
     private let name: String
     private let region: KnownRegion
@@ -34,13 +36,17 @@ final class RegionPlay {
     private var link: RegionLink
     private(set) var screen: CityScreen?
     private let progress = ProgressWindow()
-    private let founding = QuarterWindow()
+    private let founding = FoundWindow()
+    private let regionView = RegionView()
     private let notice = NoticeWindow()
     // The name of the city asked for, until the host has answered.
     private var foundingName: String?
     // Whether the player came in with no city, so the one they get is new to them.
     private var isNewToOffice = false
     private var arrivalLeft: Float = 0
+    /// Whether the region is on the screen, and not the player's city, which goes on meanwhile.
+    private(set) var isShowingRegion = false
+    private var untilLook: Float = 0
     // What happened before there was a ticker to put it on.
     private var waitingNews: [(text: String, link: String?)] = []
 
@@ -57,7 +63,7 @@ final class RegionPlay {
     /// Told when a line on the ticker with a session's own link is clicked.
     var onLink: ((String) -> Void)?
 
-    var windows: WindowManager { screen?.windows ?? splash.manager }
+    var windows: WindowManager { isShowingRegion ? splash.manager : screen?.windows ?? splash.manager }
     var keyExchange: KeyExchange? { link.keyExchange }
 
     init(
@@ -68,7 +74,6 @@ final class RegionPlay {
         connect = { RegionLink(region, identity, code: code, name: name, version: version, definitions: definitions) }
         link = connect()
         hear()
-        splash.add(founding.frame) { [unowned founding] bounds in founding.draw(in: bounds) }
         progress.onLeave = { [unowned self] in onLeave?() }
         progress.onTryAgain = { [unowned self] in
             windows.close(progress.frame)
@@ -76,15 +81,61 @@ final class RegionPlay {
             hear()
         }
         founding.onStart = { [unowned self] name, quarter in found(name, in: quarter) }
-        founding.onBack = { [unowned self] in onLeave?() }
+        regionView.onPick = { [unowned self] quarter in founding.open(for: quarter, in: windows) }
+        regionView.onChat = { [unowned self] in openChat() }
+        regionView.onLeave = { [unowned self] in if screen == nil { onLeave?() } else { show(region: false) } }
     }
 
     /// Lets go of the region, and releases what it drew with. Call before `CloseWindow`.
     func unload() {
         link.leave()
         for frame in [progress.frame, founding.frame, notice.frame, chat.frame] { splash.manager.close(frame) }
-        founding.unload()
+        regionView.unload()
         screen?.unload()
+    }
+
+    // MARK: The region
+
+    func showRegion() { show(region: true) }
+
+    // Each has windows of its own, and what's said goes along from one to the other.
+    private func show(region: Bool) {
+        guard region != isShowingRegion else { return }
+        let wasTalking = windows.isOpen(chat.frame)
+        for frame in [chat.frame, progress.frame, founding.frame] { windows.close(frame) }
+        screen?.view.cancelStroke()
+        isShowingRegion = region
+        untilLook = 0
+        if wasTalking { chat.open(in: windows) }
+    }
+
+    private func updateRegion(_ elapsed: Float) {
+        untilLook = max(0, untilLook - elapsed)
+        if untilLook == 0, link.look() { untilLook = Self.lookSeconds }
+        if let land = link.land { regionView.show(land.name, seed: land.seed, settled: link.settled, sights: link.sights) }
+        // Escape closes the window in front, and then goes back to the city.
+        let (wasTyping, front) = (chat.isTyping, windows.frontWindow)
+        windows.update()
+        if windows.isOpen(founding.frame) { founding.refresh() }
+        let own = link.cityID.flatMap(RegionLand.Quarter.init(rawValue:))
+        let isCovered = windows.contains(GetMousePosition())
+        let bottom = screen?.status.origin.y ?? Float(GetScreenHeight())
+        regionView.update(bottom: bottom, own: own, canFound: link.stage == .withoutCity && foundingName == nil, takesInput: !windows.hasModal, isCovered: isCovered)
+        // What the city's bar opens is over the city.
+        if isShowingRegion, let screen, let action = screen.updateBar(elapsed, takesInput: !windows.hasModal && !isCovered) {
+            show(region: false)
+            screen.carryOut(action)
+        }
+        guard isShowingRegion else { return }
+        if !wasTyping, !windows.hasModal, IsKeyPressed(.t) { openChat() }
+        guard IsKeyPressed(.escape) else { return }
+        if let front {
+            if front !== progress.frame { windows.close(front) }
+        } else if screen != nil {
+            show(region: false)
+        } else {
+            onEscape?()
+        }
     }
 
     // MARK: Founding
@@ -141,9 +192,13 @@ final class RegionPlay {
         link.update(Double(elapsed))
         showCity()
         showProgress(elapsed)
+        if isShowingRegion {
+            updateRegion(elapsed)
+            screen?.run(elapsed)
+            return
+        }
         guard let screen else {
             splash.manager.update()
-            if splash.manager.isOpen(founding.frame), let seed = link.landSeed { founding.refresh(seed: seed, settled: link.settled) }
             if IsKeyPressed(.escape) { onLeave?() }
             return
         }
@@ -165,7 +220,16 @@ final class RegionPlay {
     // Puts the city on the screen, or the copy the host sent in place of it, looked at from the
     // same spot.
     private func showCity() {
-        guard let city = link.city, city !== screen?.city else { return }
+        guard let city = link.city else {
+            // It was given to someone else while the player was away.
+            if let screen {
+                show(region: true)
+                screen.unload()
+                self.screen = nil
+            }
+            return
+        }
+        guard city !== screen?.city else { return }
         let old = screen
         let orders = CityOrders(city: city) { [unowned self] command, answer in order(command, then: answer) }
         let opened = CityScreen(orders: orders, pace: HostPace(link: link) { [unowned self] speed in onSpeed?(speed) }, assets: assets)
@@ -174,8 +238,11 @@ final class RegionPlay {
         opened.onEscape = { [unowned self] in onEscape?() }
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
         opened.cityPanel.mayor = name
-        let wasTalking = windows.isOpen(chat.frame)
-        splash.manager.close(founding.frame)
+        // A player who was looking at the region goes to a city that's new to them, and stays
+        // where they are for one that's only sent again.
+        if old == nil { show(region: false) }
+        let wasTalking = !isShowingRegion && windows.isOpen(chat.frame)
+        if old == nil { for frame in splash.manager.windows { splash.manager.close(frame) } }
         screen = opened
         arrivalLeft = Self.arrivalSeconds
         onScreen?(opened)
@@ -197,7 +264,7 @@ final class RegionPlay {
             windows.close(progress.frame)
             return
         }
-        if splash.manager.isOpen(founding.frame) { splash.manager.close(founding.frame) }
+        windows.close(founding.frame)
         if link.stage == .playing { arrivalLeft -= elapsed }
         // What was open over the city waits behind, and an unanswered stroke is dropped.
         if !windows.isOpen(progress.frame) { screen?.view.cancelStroke() }
@@ -219,9 +286,7 @@ final class RegionPlay {
             if let foundingName { return .progress(gameText.string(RegionText.founding, foundingName), detail: "", share: 0.35) }
             isNewToOffice = true
             onLetIn?(nil)
-            if !windows.isOpen(founding.frame), !windows.isOpen(notice.frame) {
-                founding.open(in: windows)
-            }
+            show(region: true)
             return nil
         case .receiving(let share): return step(.receiving, 0.4 + 0.3 * share)
         case .catchingUp(let share): return step(.catchingUp, 0.7 + 0.3 * share)
@@ -247,7 +312,17 @@ final class RegionPlay {
     }
 
     func draw() {
-        if let screen { screen.draw() } else { splash.draw() }
+        if isShowingRegion {
+            regionView.refresh()
+            splash.draw { [self] in
+                regionView.draw()
+                screen?.drawBar()
+            }
+        } else if let screen {
+            screen.draw()
+        } else {
+            splash.draw()
+        }
     }
 }
 

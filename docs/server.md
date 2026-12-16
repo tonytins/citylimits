@@ -97,7 +97,7 @@ A player gets in with an invite, and only once you trust them:
 
 Events come between the answers, one a line. `waiting`, `joined`, `left`, `founded`, and `said` each have `player`, `name`, `address`, and `keyExchange`. `founded` has the `city` too, and `said` the `text`, which the server doesn't keep. Only the fingerprint says who someone is: the name is what they call themselves.
 
-A player founds one city, in a quarter that has none, and only their key can change it. While they're away it runs on with the others, with no disasters. A region has room for four cities and four players.
+Players see the whole region from above, under the name of its folder. A player founds one city, in a quarter that has none, and only their key can change it. While they're away it runs on with the others, with no disasters. A region has room for four cities and four players.
 
 The port is open to whatever network the computer is on. To reach it from outside your home, forward the port on your router or use a VPN.
 

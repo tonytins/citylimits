@@ -166,13 +166,13 @@ struct RegionHostTests {
     @Test func everyoneKnowsTheLandAndWhoseQuartersAreTaken() throws {
         let table = try table()
         let guest = try table.settled(ann)
-        #expect(guest.client.landSeed == 2000 && guest.client.settled == [.northwest: "Port Town"])
+        #expect(guest.client.land?.seed == 2000 && guest.client.land?.name == "region" && guest.client.settled == [.northwest: "Port Town"])
         let other = try table.connect(bob, table.invite(), name: "Bob")
         // Who's still waiting is told nothing.
-        #expect(other.client.landSeed == nil && other.client.settled.isEmpty)
+        #expect(other.client.land == nil && other.client.settled.isEmpty)
         try table.host.trust(fingerprint(bob))
         table.settle()
-        #expect(other.client.landSeed == 2000 && other.client.settled == [.northwest: "Port Town"])
+        #expect(other.client.land?.seed == 2000 && other.client.settled == [.northwest: "Port Town"])
 
         let taken = other.client.found(.northwest, name: "Hill Town")
         table.settle()
@@ -184,6 +184,38 @@ struct RegionHostTests {
         // Each has their own part of the one land.
         let land = RegionLand(seed: 2000)
         #expect(other.client.city?.map[0, 0] == land.map[120, 100] && guest.client.city?.map[119, 99] == land.map[119, 99])
+    }
+
+    @Test func aPlayerSeesEveryCityFromAbove() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let other = try table.settled(bob, name: "Bob", city: "Hill Town", in: .southeast)
+        #expect(guest.client.sights.isEmpty)
+        // Nothing but the ground is under this, wherever it is on the land.
+        let map = try table.region.city("southeast").city.map
+        let place = try #require((0..<map.height).flatMap { y in (0..<map.width).map { ($0, y) } }.first { map[$0.0, $0.1] == .grass })
+        other.client.request(try command("build Road \(place.0) \(place.1) \(place.0) \(place.1)"))
+        table.settle()
+        let looking = guest.client.look()
+        table.settle()
+        #expect(guest.answers[looking] == "taken" && guest.client.sights.count == 2)
+        let sight = try #require(guest.client.sights[.southeast])
+        #expect(sight.mayor == .init(name: "Bob", isHere: true) && sight.people == 0 && sight.picture == CityPicture(of: map) && sight.picture[place.0, place.1].use == .road)
+        #expect(guest.client.sights[.northwest]?.mayor?.name == "Ann")
+        table.drop(other)
+        guest.client.look()
+        table.settle()
+        #expect(guest.client.sights[.southeast]?.mayor == .init(name: "Bob", isHere: false))
+        // One whose mayor is gone stays, with nobody's name on it.
+        try table.host.remove(fingerprint(bob))
+        guest.client.look()
+        table.settle()
+        #expect(guest.client.sights[.southeast]?.mayor == nil && guest.client.settled[.southeast] == "Hill Town")
+        // Asking over and over is held back, as for anything else.
+        let last = (0..<8).map { _ in guest.client.look() }.last!
+        table.settle()
+        #expect(guest.answers[last] == "tooFast")
+        #expect(try table.isAlike(guest))
     }
 
     @Test func aPlayerComesBackToTheCityAsItIsNow() throws {
@@ -294,7 +326,7 @@ struct RegionHostTests {
         table.host.receive(try lines.seal("join 0.7.1 \(CityDefinitions.base.checksum().hex) - Bob"), from: 50)
         table.host.receive(try lines.seal("open 1 northwest"), from: 50)
         let heard = try said.dropFirst(2).map { line in try HostLine(line: lines.open(line)) }
-        #expect(heard == [.speed(.normal), .land(seed: 2000), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(city: "southeast"), .refused(1, reason: "notYours")])
+        #expect(heard == [.speed(.normal), .land(seed: 2000, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(city: "southeast"), .refused(1, reason: "notYours")])
     }
 
     @Test func aChangedLineEndsTheConnectionAndNothingElse() throws {

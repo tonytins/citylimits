@@ -22,6 +22,8 @@ enum Palette {
     static let onAccent = rgb(255, 255, 255)
     static let speedResume = rgb(74, 122, 156)
     static let speedUnlit = rgb(122, 138, 164)
+    /// Around the city of a mayor who's in the region now, bright against the woods.
+    static let here = rgb(130, 235, 90)
     static let helpButton = rgb(46, 125, 50)
 
     /// The demand meter's and chart's colours, darker than the zones' to show on a pale ground.

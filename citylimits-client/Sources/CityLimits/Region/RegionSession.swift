@@ -21,11 +21,12 @@ final class RegionSession {
         chat.onSay = { [unowned play] text, answer in play.say(text, then: answer) }
         play.onLeave = { [unowned self] in leaving = .toMenu }
         play.onSpeed = { [unowned play] _ in play.advise(gameText.string(RegionText.hostSetsSpeed)) }
-        play.onEscape = { [unowned self] in menu.open(keyExchange: play.keyExchange, in: play.windows) }
+        play.onEscape = { [unowned self] in menu.open(isOverRegion: play.isShowingRegion, keyExchange: play.keyExchange, in: play.windows) }
         play.onScreen = { [unowned self] screen in screen.add(menu.frame, dims: true) }
         play.onLetIn = { [unowned self] city in remember(city: city) }
         menu.onChoice = { [unowned self] choice in
             switch choice {
+            case .region: play.showRegion()
             case .chat: play.openChat()
             case .leave: leave(.toMenu)
             case .quit: leave(.quit)

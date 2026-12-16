@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Founding a city in the quarter that was picked in the region view: its name. -->
+<UIScript version="1">
+  <Window width="300" height="124"/>
+
+  <String name="nameLabel" table="4" index="1"/>
+  <String name="back" table="1" index="2"/>
+  <String name="start" table="4" index="4"/>
+
+  <Text name="nameLabel" x="14" y="11" width="272" height="12" style="small" string="nameLabel"/>
+  <TextField name="name" x="14" y="26" width="272" height="28" maximumLength="32"/>
+  <Text name="problem" x="14" y="61" width="272" height="12" style="smallWarning"/>
+  <Button name="back" x="86" y="84" width="96" height="28" string="back" style="button"/>
+  <Button name="start" x="190" y="84" width="96" height="28" string="start" style="primary"/>
+</UIScript>

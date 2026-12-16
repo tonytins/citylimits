@@ -677,18 +677,25 @@ public enum RegionText: String, TextKey {
     case rowVacant
     case rowMayorAway
     case electCost
-    case needsQuarter
+    case pickQuarter
     case noQuarters
     case landTitle
     case landAbout
     case newLandTitle
     case newLandAbout
+    case people
+    case emptyQuarter
+    case foundHere
+    case noMayor
+    case backTo
+    case mayorAway
+    case leave
 
     public var variables: Int {
         switch self {
         case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .mods, .otherReason, .notDone, .mayor, .nameLength,
             .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .waitingNews, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
-            .landTitle, .newLandTitle: 1
+            .landTitle, .newLandTitle, .people, .backTo, .mayorAway: 1
         case .region, .unreachable, .version, .took, .back,
             .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway: 2
         default: 0

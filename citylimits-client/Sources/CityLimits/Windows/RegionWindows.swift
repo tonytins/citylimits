@@ -250,7 +250,7 @@ final class RegionMenuWindow {
     enum Choice: String {
         /// What the host decides, which only their menu has.
         case desk
-        case chat, leave, quit
+        case region, chat, leave, quit
     }
 
     let frame: WindowFrame
@@ -258,12 +258,13 @@ final class RegionMenuWindow {
     var onChoice: ((Choice) -> Void)?
 
     init(document: String = "regionmenu") {
-        view = Interface.view(document, fallbackSize: Vector2(x: 220, y: 190))
+        view = Interface.view(document, fallbackSize: Vector2(x: 220, y: 224))
         frame = WindowFrame(view: view, title: gameText.string(RegionText.menuTitle))
     }
 
-    /// Opens it, saying how the connection is sealed.
-    func open(keyExchange: KeyExchange?, in windows: WindowManager) {
+    /// Opens it, saying how the connection is sealed. From the region view there's no region to go to.
+    func open(isOverRegion: Bool, keyExchange: KeyExchange?, in windows: WindowManager) {
+        view.setDisabled(isOverRegion, named: "region")
         let sealed = keyExchange.map { gameText.string($0 == .hybrid ? RegionText.sealedHybrid : RegionText.sealedClassical) }
         view.setText(sealed ?? "", named: "sealed")
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in

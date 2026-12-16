@@ -121,11 +121,19 @@
 125.electNow ^Elect^
 
 // The land a region's cities share.
-130.quarterLabel ^Pick a quarter of the region's land^
-131.needsQuarter ^Pick a quarter for the city^
+131.pickQuarter ^Pick an empty quarter for your city^
 132.noQuarters ^Every quarter has a city. The host can have you elected to one^
 133.landTitle ^The land of %s^
 134.seedLabel ^Seed, which the land grows from^
 135.landAbout ^Up to four cities share this land, a quarter each. Rivers run on from one to the next.^
 136.newLandTitle ^New land for %s^
 137.newLandAbout ^The cities here come from before a region had one land. They move to this one with their names, mayors, funds, taxes, and ordinances, but nothing that was built. The region as it was is kept beside it.^
+
+// The region view.
+140.theRegion ^The region^
+141.people ^%s people in all^
+142.emptyQuarter ^Empty^
+143.foundHere ^Found a city here^
+144.noMayor ^No mayor^
+145.backTo ^Back to %s^
+146.mayorAway ^Mayor %s, away^

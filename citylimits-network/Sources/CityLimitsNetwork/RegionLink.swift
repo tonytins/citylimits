@@ -47,15 +47,17 @@ public final class RegionLink {
     private let definitions: CityDefinitions
 
     public private(set) var stage = Stage.connecting
-    /// The player's copy of their city. Another takes its place when the host sends it again.
+    /// The player's copy of their city, or nil while they have none. Another takes its place when the host sends it again.
     public private(set) var city: CitySimulation?
     /// The key exchange the connection uses.
     public private(set) var keyExchange: KeyExchange?
     public var cityID: String? { client?.cityID }
-    /// What the region's land grows from, once the player is in.
-    public var landSeed: Int32? { client?.landSeed }
+    /// What the region's land grows from and what it's called, once the player is in.
+    public var land: (seed: Int32, name: String)? { client?.land }
     /// The quarters of the land that have a city, and its name.
     public var settled: [RegionLand.Quarter: String] { client?.settled ?? [:] }
+    /// How each city looked when `look` last asked.
+    public var sights: [RegionLand.Quarter: CitySight] { client?.sights ?? [:] }
     /// The host's speed, or paused while there's no host to hear it from.
     public var speed: GameSpeed { stage == .playing ? client?.speed ?? .paused : .paused }
 
@@ -104,12 +106,25 @@ public final class RegionLink {
 
     /// Says something to everyone in the region. It comes back as news.
     public func chat(_ text: String, then answer: @escaping (RegionClient.Answer?) -> Void) {
-        switch stage {
-        case .withoutCity, .receiving, .catchingUp, .playing: break
-        default: return answer(nil)
-        }
-        guard let client else { return answer(nil) }
+        guard isIn, let client else { return answer(nil) }
         answers[client.chat(text)] = answer
+    }
+
+    /// Whether the host has let the player in and can be asked things now.
+    private var isIn: Bool {
+        switch stage {
+        case .withoutCity, .receiving, .catchingUp, .playing: true
+        default: false
+        }
+    }
+
+    /// Asks how every city in the region looks just now, for `sights`. False when there's no host
+    /// to ask.
+    @discardableResult
+    public func look() -> Bool {
+        guard isIn, let client else { return false }
+        client.look()
+        return true
     }
 
     public func leave() {
@@ -165,7 +180,7 @@ public final class RegionLink {
         switch client.stage {
         case .securing: stage = .securing
         case .waitingForTrust: stage = .waitingForTrust
-        case .withoutCity: (stage, hasBeenLetIn) = (.withoutCity, true)
+        case .withoutCity: (stage, hasBeenLetIn, city) = (.withoutCity, true, nil)
         case .receiving(let share): (stage, hasBeenLetIn) = (.receiving(share), true)
         case .catchingUp(let share): (stage, hasBeenLetIn) = (.catchingUp(share), true)
         case .playing: (stage, hasBeenLetIn, city, tries) = (.playing, true, client.city, 0)

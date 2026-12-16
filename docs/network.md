@@ -87,6 +87,7 @@ The player says:
 | `open <number> <city>` | Asks for a city, and for what happens to it from then on |
 | `do <number> <command>` | Asks for one of [the commands](./server.md#lines) |
 | `say <number> <text>` | Says something to everyone in the region: one line, of 1 to 200 characters and at most 800 bytes |
+| `look <number>` | Asks how every city in the region looks just now |
 | `bye` | Leaves |
 
 The numbers are the player's own, and come back in the answer.
@@ -96,8 +97,10 @@ The host says:
 | Line | |
 |---|---|
 | `wait` | The host is being asked whether to trust the player |
-| `land <seed>` | What the region's land grows from, as each side grows it for itself. It comes before `welcome`. |
+| `land <seed> <region's name>` | What the region's land grows from, as each side grows it for itself, and what the region is called. It comes before `welcome`. |
 | `settled <quarter> <city's name>` | That quarter has a city, by that name. One comes for each before `welcome`, and again for a city that's new or renamed. |
+| `sight <quarter> <people> <here, away, or none> <mayor's name>` | How a city looks, one for each after a `look`: its population, and whether its mayor is in the region. With `none`, no name follows. |
+| `picture <base64>` | What stands on that city, a byte for each of its 12,000 tiles, row by row from the north-west, up to 6,138 in a line. 0 to 3 are grass, water, trees, and rubble with nothing built there. From 4 on it's what is built, in the order `TileUse` lists them after `none`. |
 | `welcome <city or ->` | The player is in. A city goes by its quarter. The city is their own, if they've founded it. |
 | `speed <paused, normal, fast, or superFast>` | How fast the clock goes |
 | `founded <city>` | The player's city is there |
@@ -136,8 +139,9 @@ A later version may have others, so a reason a player doesn't know still ends th
 
 - A stranger without an invite that works is told only that, and not the version or the mods.
 - A code belongs to the first player to use it. They can come back with it while they wait, and nobody else can.
+- Everyone in the region may see each city from above, with its name, its people, and its mayor, and none of what its mayor knows, such as its funds.
 - A player opens and changes only the city that's theirs, which they founded or were given. Which disasters may strike is the host's to set.
-- One player can ask for about 20 commands a second, and a burst of 60. Founding or opening a city, or saying something, counts as ten. Past that the answer is `refused <number> tooFast`.
+- One player can ask for about 20 commands a second, and a burst of 60. Founding, opening, or looking at cities, or saying something, counts as ten. Past that the answer is `refused <number> tooFast`.
 - What's said goes to the players who are in, not to those still waiting. A name in it is only what its player calls themselves.
 - At most 32 are connected, 8 of them waiting for up to 10 minutes. The handshake has 10 seconds.
 

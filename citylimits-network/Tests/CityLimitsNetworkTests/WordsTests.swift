@@ -8,14 +8,14 @@ struct WordsTests {
     @Test func everyLineReadsBackAsItself() throws {
         let player: [PlayerLine] = [
             .join(version: "0.7.1", definitions: "ab", code: nil, name: "Ann of Porto"), .join(version: "0.7.1", definitions: "ab", code: "cd", name: "\u{301}x"),
-            .found(1, .southeast, name: "Port  Town"), .open(2, city: "port-town"), .command(3, .setTaxRate(9)), .command(4, .rename("A b")), .say(5, "Hi  there"), .bye,
+            .found(1, .southeast, name: "Port  Town"), .open(2, city: "port-town"), .command(3, .setTaxRate(9)), .command(4, .rename("A b")), .say(5, "Hi  there"), .look(6), .bye,
         ]
         for line in player { #expect(try PlayerLine(line: line.line) == line) }
         let refusals: [Refusal] = [
             .version("0.7.1"), .mods("Hotels 2, Trams "), .hybrid, .invite, .name, .busy, .denied, .removed, .replaced, .silent, .garbled, .closing,
         ]
         let host: [HostLine] = [
-            .wait, .land(seed: -5), .settled(.northwest, name: "Port  Town"), .welcome(city: nil), .welcome(city: "port-town"), .founded(city: "port-town"), .city("port-town", step: 5, save: 6, log: 7), .data(Data([0, 255])),
+            .wait, .land(seed: -5, name: "The  Valley"), .sight(.southeast, people: 12_345, mayor: .init(name: "Ann Lee", isHere: true)), .sight(.southwest, people: 1, mayor: .init(name: "Bob", isHere: false)), .sight(.northeast, people: 0, mayor: nil), .picture(Data([3, 4])), .settled(.northwest, name: "Port  Town"), .welcome(city: nil), .welcome(city: "port-town"), .founded(city: "port-town"), .city("port-town", step: 5, save: 6, log: 7), .data(Data([0, 255])),
             .took(1), .refused(2, reason: "noFunds"), .at(3, .declineOffer), .check(4, 5), .run(6), .speed(.superFast), .said(by: "Ann of  Porto", "hi 3 you"),
             .said(by: "\u{301}é", "\u{301}"), .announced("Back soon"), .elected("Ann Lee", city: "Port Town"),
         ] + refusals.map(HostLine.no)
@@ -27,17 +27,36 @@ struct WordsTests {
     }
 
     @Test(arguments: [
-        "", " ", "dance", "join", "join 1 2", "found x northwest A", "found 1 north A", "found 1 2000 A", "found -1 northwest A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now", "say hello",
+        "", " ", "dance", "join", "join 1 2", "found x northwest A", "found 1 north A", "found 1 2000 A", "found -1 northwest A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now", "say hello", "look", "look 1 2",
     ])
     func aPlayersBadLineIsRefused(line: String) {
         #expect(throws: FormatError.self) { try PlayerLine(line: line) }
     }
 
     @Test(arguments: [
-        "", "dance", "land", "land 99999999999", "land 5 x", "settled north A", "settled northwest", "welcome", "welcome Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
+        "", "dance", "land", "land 99999999999", "land 5", "land 5  ", "sight northwest", "sight north 5 Ann", "sight northwest -1 here Ann", "sight northwest 5 Ann", "sight northwest 5 here", "sight northwest 5 none Ann", "picture !", "settled north A", "settled northwest", "welcome", "welcome Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
         "check 1 12", "check 1 +123456789abcdef", "run -1", "speed warp", "said 3 Ann", "said 3 Ann ", "said 9 Ann hi", "said 2 Ann hi", "said 0  hi", "announced ", "elected 3 Ann ",
     ])
     func aHostsBadLineIsRefused(line: String) {
         #expect(throws: FormatError.self) { try HostLine(line: line) }
+    }
+}
+
+struct CitySightTests {
+    @Test func aPictureTellsWhatStandsOnEveryTileAndNoMore() throws {
+        let map = TileMap(width: TileMap.defaultWidth, height: TileMap.defaultHeight, terrain: (0..<CityPicture.bytes).map { TileKind.allCases[$0 % 4] })
+        for use in TileUse.allCases where use != .none { map.setState(use.rawValue, 1, TileState(.trees, use)) }
+        var picture = CityPicture()
+        for part in CityPicture(of: map).parts {
+            #expect(HostLine.picture(part).line.utf8.count <= SealedLines.maxBytes && !picture.isWhole)
+            try picture.add(part)
+        }
+        #expect(picture.isWhole && picture == CityPicture(of: map))
+        for x in 0..<TileMap.defaultWidth {
+            for y in 0..<TileMap.defaultHeight { #expect(picture[x, y].use == map[x, y].use && (map[x, y].use != .none || picture[x, y].kind == map[x, y].kind)) }
+        }
+        #expect(throws: FormatError.self) { try picture.add([0]) }
+        var bad = CityPicture()
+        #expect(throws: FormatError.self) { try bad.add([UInt8(TileKind.allCases.count + TileUse.allCases.count - 1)]) }
     }
 }

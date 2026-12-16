@@ -38,6 +38,12 @@ public final class Region {
     /// The step every city is at, counted from 1900.
     public internal(set) var step: Int
 
+    /// What the region is called: its folder's name, as far as it can be a name.
+    public var name: String {
+        let name = String(folder.lastPathComponent.prefix(CitySimulation.maxNameLength)).trimmingCharacters(in: .whitespacesAndNewlines)
+        return CitySimulation.isValidName(name) ? name : "Region"
+    }
+
     let definitions: CityDefinitions
     private let warn: (String) -> Void
     private let lock: FolderLock
