@@ -17,14 +17,15 @@ City Limits is a re-imagining of SimCity Classic that brings modern city buildin
 CityLimits is written in Swift 6 with [raylib-swift](https://github.com/tonytins/raylib-swift) and [Hudini](https://github.com/tonytins/Hudini). For now it builds on Linux, with Swift 6.3 or later and the packages raylib needs for a window (X11 or Wayland, and OpenGL).
 
 ```sh
-swift run --package-path citylimits-client  # build the game and play
-swift test --package-path citylimits-core   # run the core's tests, where most of them are
-swift test --package-path citylimits-client # run the game's
-swift test --package-path citylimits-server # run the server's
-packaging/linux/package.sh                  # build an AppImage and a .tar.gz into dist/release
+swift run --package-path citylimits-client   # build the game and play
+swift test --package-path citylimits-core    # run the core's tests, where most of them are
+swift test --package-path citylimits-client  # run the game's
+swift test --package-path citylimits-network # run the network's
+swift test --package-path citylimits-server  # run the server's
+packaging/linux/package.sh                   # build an AppImage and a .tar.gz into dist/release
 ```
 
-The game is the package in `citylimits-client/`. The simulation, the game's text, and the command line are one of their own, in `citylimits-core/`, and need no window. `swift run --package-path citylimits-client citylimits --help` shows the command line: headless runs, scenarios, and converting cities. `citylimits-server/` is [the server](docs/server.md) for online play. The game runs one itself from Host Region, and joins one from Join Region.
+The game is the package in `citylimits-client/`. The simulation, the game's text, and the command line are one of their own, in `citylimits-core/`, and need no window. `swift run --package-path citylimits-client citylimits --help` shows the command line: headless runs, scenarios, and converting cities. `citylimits-server/` is [the server](docs/server.md) for online play. The game runs one itself from Host Region, and joins one from Join Region. `citylimits-network/` is [what both ends of a connection share](docs/network.md).
 
 [packaging/](packaging/README.md) says what the packages hold and which systems they run on.
 

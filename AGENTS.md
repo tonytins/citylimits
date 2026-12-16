@@ -15,7 +15,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | The server, a region's folder, or the network | [docs/server.md](docs/server.md), [docs/network.md](docs/network.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
-CityLimits is three Swift packages side by side: `citylimits-core/`, which needs no window, and `citylimits-client/`, the game, and `citylimits-server/`, the server for online play, which each depend on the core by path. The agent client will be a package beside them. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
+CityLimits is four Swift packages side by side, each depending by path on those before it: `citylimits-core/`, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-server/`, the server for online play; and `citylimits-client/`, the game, which hosts with the server. The agent client will be a package beside them, over the core and the network alone. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
 
 In `citylimits-core/`:
 
@@ -29,12 +29,16 @@ In `citylimits-client/`:
 - `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that the sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions, with `Region/RegionSession.swift` for joining a region over a network and `Region/HostSession.swift` for hosting one, which share `Region/RegionPlay.swift`, a player's own city in it; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
 - `Tests/CityLimitsTests` reads the interface documents as the game does.
 
+In `citylimits-network/`:
+
+- `Sources/CityLimitsNetwork` holds what both ends of a connection share: identities, invites, the handshake, sealed lines, the protocol inside them, and the connections that carry them, with the player's side, `RegionClient`, and `RegionLink`, which keeps it connected for the game. It's described in [docs/network.md](docs/network.md).
+- `Tests/CityLimitsNetworkTests` covers it, with conversations recorded in `Conversations/`.
+
 In `citylimits-server/`:
 
 - `Sources/CityLimitsServer` holds a region of cities, the folder it's kept in, the lines of JSON that drive it, and the host who lets players in, described in [docs/server.md](docs/server.md). It's a library, and `HostedRegion` is how the game hosts with it.
-- `Sources/CityLimitsNetwork` holds what both ends of a connection share: identities, invites, the handshake, sealed lines, the protocol inside them, and the connections that carry them, with the player's side, `RegionClient`, and `RegionLink`, which keeps it connected for the game. It's described in [docs/network.md](docs/network.md).
 - `Sources/Main` is the program, `citylimits-server`.
-- `Tests/CityLimitsServerTests` covers the region, the host and its players, and the program, a region stopped at every point among them, and `Tests/CityLimitsNetworkTests` the network, with conversations recorded in `Conversations/`.
+- `Tests/CityLimitsServerTests` covers the region, the host and its players, and the program, a region stopped at every point among them.
 
 At the root:
 
@@ -55,6 +59,7 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 swift build --package-path citylimits-client # the game and the core; must build with no new warnings
 swift test --package-path citylimits-core    # the core's tests, nearly all of them
 swift test --package-path citylimits-client  # the game's own tests
+swift test --package-path citylimits-network # the network's
 swift test --package-path citylimits-server  # the server's
 swift run --package-path citylimits-client   # open the window and look at it
 ```
@@ -67,7 +72,7 @@ swift run citylimits scenario list                 # the built-in scenarios
 swift run citylimits scenario demo-town --headless # run one; --json for its report, --file for your own
 ```
 
-The build must finish without new warnings, and every package's tests must pass; the game's and the server's don't include the core's. Each package has a `Package.resolved`: keep a dependency they share at the same version in all of them. Passing tests do not prove the game works.
+The build must finish without new warnings, and every package's tests must pass; none includes another's. Each package has a `Package.resolved`: keep a dependency they share at the same version in all of them. Passing tests do not prove the game works.
 
 - Run the headless city or a focused scenario when a change affects simulation, saves, scenarios, or command-line behavior.
 - Run the game when a change affects what it does or how it responds. Passing tests do not show that a screen works.

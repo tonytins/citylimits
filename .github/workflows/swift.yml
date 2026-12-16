@@ -32,6 +32,8 @@ jobs:
         run: swift build --package-path citylimits-client
       - name: Test the game's package
         run: swift test --package-path citylimits-client
+      - name: Test the network's package
+        run: swift test --package-path citylimits-network
       - name: Build the server
         run: swift build --package-path citylimits-server
       - name: Test the server's package
