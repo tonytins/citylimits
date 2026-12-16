@@ -24,14 +24,14 @@ struct TransportTests {
 
     private func connect(_ address: String = "localhost") throws -> (near: LinePipe, nearBox: Inbox<LineEvent>, far: LinePipe, farBox: Inbox<LineEvent>) {
         let (nearBox, farBox) = (Inbox<LineEvent>(), Inbox<LineEvent>())
-        let listener = try LineListener(port: 0, isLocal: address == "localhost") { farBox.put($0) }
+        let listener = try LineListener(port: 0) { farBox.put($0) }
         defer { listener.stop() }
         LineDialer.connect(to: address, port: listener.port) { nearBox.put($0) }
         guard case .opened(let near) = next(nearBox), case .opened(let far) = next(farBox) else { throw FormatError("no connection") }
         return (near, nearBox, far, farBox)
     }
 
-    // This computer alone is listened for over IPv6, and over IPv4 on a system without it.
+    // A name is tried over IPv6 and IPv4, whichever the system has for it.
     @Test(arguments: ["localhost", "127.0.0.1"])
     func linesArriveWholeAndInOrder(address: String) throws {
         let (near, nearBox, far, farBox) = try connect(address)
@@ -70,8 +70,8 @@ struct TransportTests {
     }
 
     @Test func aPortInUseOrNobodyThereIsSaid() throws {
-        let listener = try LineListener(port: 0, isLocal: true) { _ in }
-        #expect(throws: FormatError("Port \(listener.port) is already in use.")) { try LineListener(port: listener.port, isLocal: true) { _ in } }
+        let listener = try LineListener(port: 0) { _ in }
+        #expect(throws: FormatError("Port \(listener.port) is already in use.")) { try LineListener(port: listener.port) { _ in } }
         listener.stop()
         let box = Inbox<LineEvent>()
         LineDialer.connect(to: "nobody.invalid", port: 1) { box.put($0) }

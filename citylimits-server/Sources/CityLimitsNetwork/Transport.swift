@@ -58,8 +58,8 @@ public final class LineListener: Sendable {
     /// The port it listens on, which is one the system chose if 0 was asked for.
     public let port: Int
 
-    /// Listens for the whole network, or with `isLocal` for this computer alone.
-    public init(port: Int, isLocal: Bool = false, onEvent: @escaping @Sendable (LineEvent) -> Void) throws(FormatError) {
+    /// Listens for the whole network.
+    public init(port: Int, onEvent: @escaping @Sendable (LineEvent) -> Void) throws(FormatError) {
         let ids = ManagedCounter()
         let bootstrap = ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton)
             .serverChannelOption(.socketOption(.so_reuseaddr), value: 1)
@@ -69,10 +69,10 @@ public final class LineListener: Sendable {
             .childChannelInitializer { channel in channel.addLineHandlers(id: ids.next(), onEvent) }
         do {
             do {
-                channel = try bootstrap.bind(host: isLocal ? "::1" : "::", port: port).wait()
+                channel = try bootstrap.bind(host: "::", port: port).wait()
             } catch where (error as? IOError)?.errnoCode != EADDRINUSE {
                 // A system without IPv6.
-                channel = try bootstrap.bind(host: isLocal ? "127.0.0.1" : "0.0.0.0", port: port).wait()
+                channel = try bootstrap.bind(host: "0.0.0.0", port: port).wait()
             }
         } catch {
             throw FormatError((error as? IOError)?.errnoCode == EADDRINUSE ? "Port \(port) is already in use." : "Port \(port) can't be listened on: \(error)")
