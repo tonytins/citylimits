@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The bar along the screen's bottom, after Tony Bark's mock-up in docs/design, with the news
+<!-- The bar, a panel pinned to the screen's bottom, after Tony Bark's mock-up in docs/design, with the news
      ticker under it. It stretches to the screen's width. The game draws the pause button, the
      speed arrows, the demand meter, the help button, and the ticker into their regions, and
      answers clicks on them. -->
 <UIScript version="1">
-  <Window width="1024" height="54" minWidth="760" minHeight="54"/>
+  <Panel width="1024" height="54" minWidth="760" minHeight="54" edge="bottom"/>
 
   <Region name="pausePlay" x="10" y="4" width="22" height="22"/>
   <Text name="date" x="40" y="8" width="66" height="14" style="figure" alignment="center"/>

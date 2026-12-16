@@ -32,7 +32,11 @@ final class StatusBar {
         view = Interface.view("status", fallbackSize: Vector2(x: 1024, y: Self.height))
     }
 
-    var origin: Vector2 { Vector2(x: 0, y: Float(GetScreenHeight()) - Self.height) }
+    // Where its document pins it. Without the document, the bar is left empty along the bottom.
+    var origin: Vector2 {
+        let screen = Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight()))
+        return view.panelOrigin(onScreen: screen) ?? Vector2(x: 0, y: screen.y - Self.height)
+    }
 
     func contains(_ point: Vector2) -> Bool { point.y >= origin.y }
 
