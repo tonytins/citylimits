@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.6.219
+
+- **No more save alert when a disaster strikes.** The game now says it can't save only when you try to, in a window rather than on the news ticker. Leaving a city mid-disaster no longer suggests Ctrl+S, which wouldn't work.
+
 ## 0.6.218
 
 - **An example mod.** [Tourism](docs/modding/examples/tourism/README.md) adds a zone of hotels with buildings and a palette button of their own. Copy it into your `Mods` folder to play with it, or change it to make your own. It completes Kobe.

@@ -32,7 +32,6 @@ final class PlaySession {
     private var autosavedText: String?
     private var autosave = Autosave()
     private var autosaveDue = false
-    private var wasHoldingSaves = false
 
     /// Plays a city: a new one, or one opened from `file`, which is then the file Ctrl+S saves to.
     init(
@@ -120,10 +119,10 @@ final class PlaySession {
 
     /// Saves the city under its name. Saving over its own file is plain saving, an autosave's
     /// city counting as its own; replacing another city's file of the same name asks first. While
-    /// a disaster is under way, it doesn't save at all.
+    /// a disaster is under way, it doesn't save at all, and a notice says so.
     private func save(confirmed: Bool) {
         guard !city.holdsSaving else {
-            screen.advise("Saving disabled")
+            screen.notice.show("Not saved", "You can't save during a disaster. Try again once it's over.", in: screen.windows)
             return
         }
         guard let name = CityFiles.fileName(for: city.name, extension: saveExtension) else {
@@ -156,16 +155,13 @@ final class PlaySession {
         screen.advise("Saved \(city.name) to \(name)")
     }
 
-    // Counts play towards the next autosave, which waits out a disaster, and says once when a
-    // disaster stops saving.
+    // Counts play towards the next autosave, which waits out a disaster without a word: only a
+    // player who tries to save is told that saving is held off.
     private func keepSaving(_ elapsed: Float) {
-        let holding = city.holdsSaving
-        if holding, !wasHoldingSaves { screen.advise("Saving disabled") }
-        wasHoldingSaves = holding
         let slots = settings.settings.autosaveSlots
         guard slots > 0 else { return }
         if autosave.advance(Double(elapsed), running: screen.speed != .paused && !screen.windows.hasModal) { autosaveDue = true }
-        guard autosaveDue, !holding else { return }
+        guard autosaveDue, !city.holdsSaving else { return }
         autosaveDue = false
         autosaveNow(slots: slots)
     }
@@ -198,8 +194,9 @@ final class PlaySession {
         case .quit: "and quit"
         case .open(let loaded, _): "for \(loaded.city.name)"
         }
+        let saving = city.holdsSaving ? "You can't save until the disaster is over." : "Ctrl+S saves it first."
         screen.confirm.ask(
-            "Leave \(city.name) \(whereTo)?", "It has changes since it was last saved. Ctrl+S saves it first.", yes: "Leave", no: "Stay",
+            "Leave \(city.name) \(whereTo)?", "It has changes since it was last saved. \(saving)", yes: "Leave", no: "Stay",
             in: screen.windows
         ) { [unowned self] isYes in
             if isYes { leaving = leave }
