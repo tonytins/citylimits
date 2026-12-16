@@ -263,6 +263,35 @@ public enum JSON: Equatable, Sendable {
         return out
     }
 
+    /// The value as JSON on one line, with no line break, for programs that read a line at a time.
+    public func line() -> String {
+        var out = ""
+        writeLine(into: &out)
+        return out
+    }
+
+    private func writeLine(into out: inout String) {
+        switch self {
+        case .array(let items):
+            out.append("[")
+            for (index, item) in items.enumerated() {
+                if index > 0 { out.append(",") }
+                item.writeLine(into: &out)
+            }
+            out.append("]")
+        case .object(let fields):
+            out.append("{")
+            for (index, field) in fields.enumerated() {
+                if index > 0 { out.append(",") }
+                Self.quote(field.key, into: &out)
+                out.append(":")
+                field.value.writeLine(into: &out)
+            }
+            out.append("}")
+        case .null, .bool, .number, .string: write(into: &out, indent: 0)
+        }
+    }
+
     private func write(into out: inout String, indent: Int) {
         switch self {
         case .null: out.append("null")

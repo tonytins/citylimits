@@ -68,13 +68,16 @@ extension CommandLog {
     /// The log as text: a header, the step and checksum it began at, then an entry a line.
     public func text() -> String {
         var lines = [Self.header, "\(startStep) checksum \(startChecksum.hex)"]
-        for (step, entry) in entries {
-            switch entry {
-            case .command(let command): lines.append("\(step) \(command.line)")
-            case .checksum(let checksum): lines.append("\(step) checksum \(checksum.hex)")
-            }
-        }
+        for (step, entry) in entries { lines.append(Self.line(entry, at: step)) }
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// An entry as its line, without the line break, for adding to a log already in a file.
+    public static func line(_ entry: Entry, at step: Int) -> String {
+        switch entry {
+        case .command(let command): "\(step) \(command.line)"
+        case .checksum(let checksum): "\(step) checksum \(checksum.hex)"
+        }
     }
 
     /// Reads a log from its text.
@@ -143,8 +146,8 @@ private struct FNV1a {
 }
 
 extension UInt64 {
-    /// Its 16 hexadecimal digits.
-    var hex: String {
+    /// Its 16 hexadecimal digits, as a checksum is written.
+    public var hex: String {
         let digits = String(self, radix: 16)
         return String(repeating: "0", count: 16 - digits.count) + digits
     }

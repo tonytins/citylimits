@@ -14,6 +14,7 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 
 - [Saving cities](./saving.md): where cities are saved, autosave, saving held off during a disaster, opening Micropolis' cities and exporting to it, and what happens to older and newer cities.
 - [The city file](./city-file.md): the format of `.ctyx` cities and `.scn` challenges, byte by byte, for reading or writing one yourself.
+- [The server](./server.md): a region of cities with no window, driven by lines of JSON, and the folder it's kept in. Nobody can join one yet.
 - [Schemas](./schemas/README.md): for editors such as VS Code to check a file as it is written.
 - [Archive](./archive/README.md): the formats before these, and the changelog before 0.6.
 

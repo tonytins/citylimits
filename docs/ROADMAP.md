@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, phase 1) · **Stage:** beta
+> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, phase 2) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -78,7 +78,7 @@ Next, in order:
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
-| Yokohama (0.7): Online play | 17% | unestimated | Phase 1 of 6: everything a player does is a checked command, which can be logged and replayed. Nothing is online yet. A region where each player has a city of their own, hosted from the game or by a server with no window |
+| Yokohama (0.7): Online play | 33% | unestimated | Phase 2 of 6: everything a player does is a checked command, and a server runs a region of cities and keeps it through being stopped. Nobody can join one yet. A region where each player has a city of their own, hosted from the game or by a server with no window |
 | | **Total** | **≈ 2–6, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -345,22 +345,21 @@ Settled with Tony Bark on 2026-12-16:
 - **The protocol follows VentureOS' `vdb`**: lines of text with size limits, a hello that lists features, `ok` or `error` and a reason, a newcomer the host chooses to trust, sealed lines, and recorded conversations the tests replay. Where `vdb` has one connection that asks and is answered, a region has several, and the server also sends without being asked.
 - **Trust starts with an invite, and needs no certificates.** The host and each player have a long-term key pair, and only the public halves are sent. The host gives a player a line to paste, with the address, the fingerprint of the host's key, and a code that works once. The host still clicks Trust, and after that each side remembers the other's key. This replaces `vdb`'s pairing, which sends a computer's secret once in plain text.
 - **Connections are sealed with a hybrid key exchange where the system has one.** X-Wing pairs X25519 with the lattice-based ML-KEM-768, so traffic recorded today should stay closed while either holds. Both the long-term keys and a fresh pair for each connection go into it, so a key stolen later doesn't open earlier sessions. The lines are then sealed with ChaCha20-Poly1305, as `vdb`'s are. The handshake follows the Noise protocol's design, and has a version name of its own, since X-Wing is still a draft.
-- **A Mac older than macOS 26 uses X25519 alone**, through the same handshake, since Apple's CryptoKit has no X-Wing there. The packages still run from macOS 15. X25519 alone is used only when one side has nothing better: the invite says what the host can do, both sides check that the offers they saw are the ones that were sent, and a pair that has used the hybrid never drops back by itself. The game shows which one a connection uses.
+- **A Mac older than macOS 26 uses X25519 alone**, through the same handshake, since Apple's CryptoKit has no X-Wing there. The packages still run from macOS 15. X25519 alone is used only when one side has nothing better: the invite says what the host can do, both sides check that the offers they saw are the ones that were sent, and a pair that has used the hybrid never drops back by itself. The game shows which one a connection uses. A host can insist on the hybrid, which is off at first: players receive the same commands and chat, so one player on X25519 alone leaves a recording open to a future quantum computer.
 - **Agents get a client of their own**, apart from the game, which takes no remote control. It watches first: it reads cities, budgets, and news, and can chat. Letting an agent play a city is left for later, as each host's choice.
 - **Packages**, approved by Tony Bark: Apple's swift-nio for networking and swift-crypto for the sealed lines. Each comes in a change of its own. swift-nio isn't known to support Windows yet, so that's checked before a Windows build is promised.
 
 Phases:
 
 - [x] Phase 1: commands. Everything a player does to a city, building, the budget, ordinances, deals, and its name, becomes one kind of checked command, with a log, replay, and the checksum. Offline play goes through it too, so there is one path and not two. The readers of 0.5's formats are removed: city saves 2.0, JSON scenarios 3.0, and JSON definitions 2.x. Done when a city replayed from its log matches the one that was played, on x86 and ARM alike. `CityCommand` is the command, `CitySimulation.perform` the one way in, and `CommandLog` the log; `CommandTests` replays a town's six years to the same city, from its founding and from a save, and holds its checksums to fixed numbers, which match on macOS and Linux on ARM and in an x86 build under Rosetta. The game doesn't write a log yet; the server will.
-- [ ] Phase 2: the server. It runs a region with no window, keeps each city's last save and log, and comes back from being stopped at any point. A host or a test drives it with JSON lines, and can compare two runs by their checksums. It only takes connections from its own computer until phase 3 seals them.
-- [ ] Phase 3: joining. Network play is a session of its own beside play and the editor, joined by address. The game can host, choosing who to trust, the speed, the disasters, and who to remove, and players can chat. Done when a player can join mid-disaster, lose the connection, and come back to the same city.
+- [x] Phase 2: the server. It runs a region with no window, keeps each city's last save and log, and comes back from being stopped at any point. A host or a test drives it with JSON lines, and can compare two runs by their checksums. [The server](./server.md) describes it. It's `citylimits-server/`, a library the game can host with and a program over it. `RegionTests` opens regions stopped at every point, and a built server killed over and over came out the same as one left alone. It opens no network port, since an unsealed one would let anything on the computer drive it, so swift-nio waits for phase 3. So does running by the clock: with nobody to connect, a region would always be paused.
+- [ ] Phase 3: joining. The server listens, with its connections sealed from the start, and runs by the clock. Network play is a session of its own beside play and the editor, joined by address. The game can host, choosing who to trust, the speed, the disasters, and who to remove, and players can chat. Done when a player can join mid-disaster, lose the connection, and come back to the same city.
 - [ ] Phase 4: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
 - [ ] Phase 5: the region. A view of every city in it, each opened to visit; claiming a place, and claims that lapse after a time the host sets; regions that scale up to hold more cities, each on Micropolis' map size; and mods fetched from the server into a folder of their own, never the player's. Offline play can have a region too.
 - [ ] Phase 6: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
 
 Left to settle as the phases reach them:
 
-- **Whether a host can insist on the hybrid.** Players receive the same commands and chat, so one player on X25519 alone leaves a recording of what they receive open to a future quantum computer. Phase 3.
 - **Contracts beyond power**, such as Network Edition's fire, police, schools, and hospitals, where the game has the service. Phase 4.
 - **How claims count time**, since a region that pauses has both its own calendar and the real one. Phase 5.
 
@@ -372,7 +371,7 @@ The engine, the alpha gate, and the beta's scenarios, their editor, and its firs
 
 Hakone came before Yokohama, since online play sends and keeps cities, and they should be in the formats that stay. It is done. Senri has only its oversights left, in the C# build.
 
-Yokohama's phases go in order, as each needs the one before. The first, commands, is done, and the server is next.
+Yokohama's phases go in order, as each needs the one before. Commands and the server are done, and joining is next.
 
 ## Risks most likely to push estimates up
 
@@ -387,6 +386,7 @@ Yokohama's phases go in order, as each needs the one before. The first, commands
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Yokohama, phase 2: `citylimits-server` runs a region of up to four cities with no window, driven by JSON lines, and comes back from being killed with every command it answered. Its network port and swift-nio move to phase 3, so there's never an unsealed one. Tony Bark settled that a host can insist on the hybrid key exchange, off at first. Yokohama is at 33%, two phases of six. |
 | 2026-12-16 | minor | Trust for online play, settled with Tony Bark: an invite with the host's fingerprint and a code that works once, keys remembered in place of certificates, and a hybrid of X25519 and ML-KEM-768, with X25519 alone for Macs older than macOS 26. The server stays on its own computer until phase 3 seals its connections. No milestone moves. |
 | 2026-12-16 | minor | The repository holds packages side by side, as Tony Bark chose before the server starts: the core in `citylimits-core/`, with the text tables, the built-in scenarios, and the command line, and the game in `citylimits-client/`. The server and the agent client get packages when their phases begin. No milestone moves. |
 | 2026-12-16 | minor | Yokohama, phase 1: every change a player makes goes through one checked command, offline too, with a log, replay, and a checksum that comes out the same on ARM and x86. The readers of 0.5's formats are gone, and an old file is refused by name. Yokohama is at 17%, a phase of six. |

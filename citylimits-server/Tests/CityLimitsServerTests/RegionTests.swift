@@ -1,0 +1,266 @@
+import CityLimitsCore
+import Foundation
+import Testing
+
+@testable import CityLimitsServer
+
+/// A folder of a test's own, removed after it.
+final class TemporaryFolder {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-server-\(UUID().uuidString)")
+
+    init() throws { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
+
+    deinit { try? FileManager.default.removeItem(at: url) }
+
+    /// The region's folder copied as it is now, which is what a server killed now would leave.
+    func copy(of region: Region) throws -> URL {
+        let copy = url.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.copyItem(at: region.folder, to: copy)
+        return copy
+    }
+}
+
+private final class Warnings {
+    var lines: [String] = []
+}
+
+private func open(_ folder: URL, _ warnings: Warnings = Warnings()) throws(FormatError) -> Region {
+    try Region(opening: folder, definitions: .base, warn: { warnings.lines.append($0) })
+}
+
+private func checksums(_ region: Region) -> [String] { region.cities.map { "\($0.id) \($0.city.tickCount) \($0.city.checksum().hex)" } }
+
+struct RegionTests {
+    private let temporary = try! TemporaryFolder()
+
+    private func twoCities(year: Int = 1900) throws -> Region {
+        let folder = temporary.url.appendingPathComponent("region")
+        try Region.create(at: folder, year: year)
+        let region = try open(folder)
+        try region.found("port-town", name: "Port Town", seed: 2000)
+        try region.found("hill-town", name: "Hill Town", seed: 7)
+        return region
+    }
+
+    private func files(_ folder: URL, _ id: String) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent("cities/\(id)").path).sorted()
+    }
+
+    private func command(_ line: String) throws -> CityCommand { try CityCommand(line: line) }
+
+    @Test func aRegionOpensAsItWasWhereverItStopped() throws {
+        let region = try twoCities(year: 1950)
+        // Through the yearly saves, with commands between and at the same step.
+        let script: [(steps: Int, id: String, line: String)] = [
+            (0, "port-town", "tax 9"), (5, "hill-town", "disasters Fire"), (0, "port-town", "funding 90 80 70"), (700, "port-town", "rename Porto"),
+            (64, "hill-town", "tax 3"), (900, "hill-town", "disasters none"), (31, "port-town", "tax 4"),
+        ]
+        for (steps, id, line) in script {
+            try region.run(steps: steps)
+            #expect(try region.perform(command(line), in: id).wasTaken)
+            let warnings = Warnings()
+            let reopened = try open(temporary.copy(of: region), warnings)
+            #expect(checksums(reopened) == checksums(region))
+            #expect(reopened.cities.map(\.city.randomDisasters) == region.cities.map(\.city.randomDisasters))
+            #expect(reopened.step == region.step && warnings.lines.isEmpty)
+        }
+        // It goes on the same way too.
+        let reopened = try open(temporary.copy(of: region))
+        for twin in [region, reopened] { try twin.run(steps: 200) }
+        #expect(checksums(reopened) == checksums(region))
+        #expect(try files(region.folder, "port-town") == ["3.ctyx", "3.log"])
+    }
+
+    @Test func aLineCutShortIsLeftOutAndTheLogGoesOn() throws {
+        let region = try twoCities()
+        try region.run(steps: 100)
+        let folder = try temporary.copy(of: region)
+        let log = folder.appendingPathComponent("cities/port-town/1.log")
+        let handle = try FileHandle(forUpdating: log)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data("100 tax 1".utf8))
+        try handle.close()
+        do {
+            let reopened = try open(folder)
+            #expect(checksums(reopened) == checksums(region))
+            #expect(try reopened.perform(command("tax 2"), in: "port-town").wasTaken)
+        }
+        #expect(try open(folder).city("port-town").city.budget.taxRate == 2)
+    }
+
+    @Test func stoppingDuringASaveLeavesAPairToOpen() throws {
+        let region = try twoCities()
+        try region.run(steps: 100)
+        // Between the new log and its save: the old pair is the city.
+        let before = try temporary.copy(of: region)
+        try Data("half a l".utf8).write(to: before.appendingPathComponent("cities/port-town/2.log"))
+        #expect(try checksums(open(before)) == checksums(region))
+        // Between the save and clearing the old pair away: the new one is.
+        let old = try temporary.copy(of: region).appendingPathComponent("cities/port-town")
+        #expect(try region.save() == [])
+        let after = try temporary.copy(of: region)
+        for name in ["1.ctyx", "1.log"] {
+            try FileManager.default.copyItem(at: old.appendingPathComponent(name), to: after.appendingPathComponent("cities/port-town/\(name)"))
+        }
+        #expect(try checksums(open(after)) == checksums(region))
+        #expect(try files(after, "port-town") == ["2.ctyx", "2.log"])
+    }
+
+    @Test func aFoundingCutShortIsNoCity() throws {
+        let region = try twoCities()
+        let folder = try temporary.copy(of: region)
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("cities/port-town/1.ctyx"))
+        let warnings = Warnings()
+        let reopened = try open(folder, warnings)
+        #expect(reopened.cities.map(\.id) == ["hill-town"] && warnings.lines.count == 1)
+        try reopened.found("port-town", name: "Port Town", seed: 2000)
+        #expect(checksums(reopened) == checksums(region))
+    }
+
+    /// A kill can leave one city's log further along than another's.
+    @Test func citiesCatchUpToTheOneFurthestAlong() throws {
+        let region = try twoCities()
+        let early = try temporary.copy(of: region)
+        try region.run(steps: 130)
+        let folder = try temporary.copy(of: region)
+        let log = folder.appendingPathComponent("cities/port-town/1.log")
+        try FileManager.default.removeItem(at: log)
+        try FileManager.default.copyItem(at: early.appendingPathComponent("cities/port-town/1.log"), to: log)
+        #expect(try checksums(open(folder)) == checksums(region))
+    }
+
+    @Test func aCityInADisasterIsKeptByItsLog() throws {
+        let region = try twoCities()
+        var months = 0
+        while !region.cities.contains(where: { $0.city.holdsSaving }), months < 1500 {
+            try region.run(steps: CityCalendar.stepsPerMonth)
+            months += 1
+        }
+        let struck = region.cities.filter { $0.city.holdsSaving }.map(\.id)
+        try #require(!struck.isEmpty, "no disaster struck either city")
+        #expect(try region.save() == struck)
+        #expect(try checksums(open(temporary.copy(of: region))) == checksums(region))
+    }
+
+    @Test func aLogThatCannotBeReplayedStopsTheRegionOpening() throws {
+        let region = try twoCities()
+        try region.run(steps: 100)
+        let folder = try temporary.copy(of: region)
+        let log = folder.appendingPathComponent("cities/port-town/1.log")
+        let text = try String(contentsOf: log, encoding: .utf8)
+        // A checksum another version's city would have had.
+        try (text + "100 checksum 0123456789abcdef\n").write(to: log, atomically: true, encoding: .utf8)
+        let thrown = #expect(throws: FormatError.self) { try open(folder) }
+        #expect(thrown?.message.contains("port-town/1.log can't be replayed") == true)
+        // Its remedy: the save opens alone, and the city catches up.
+        try FileManager.default.removeItem(at: log)
+        let warnings = Warnings()
+        #expect(try checksums(open(folder, warnings)) == checksums(region))
+        #expect(warnings.lines.count == 1)
+    }
+
+    @Test func aFolderThatIsNoRegionIsRefused() throws {
+        #expect(throws: FormatError.self) { try open(temporary.url) }
+        let file = temporary.url.appendingPathComponent("region.json")
+        for text in [
+            "", "[]", #"{"format":"other","version":1,"year":1900}"#, #"{"format":"citylimits-region","version":2,"year":1900}"#,
+            #"{"format":"citylimits-region","version":1,"year":-1}"#, #"{"format":"citylimits-region","version":1}"#,
+        ] {
+            try text.write(to: file, atomically: true, encoding: .utf8)
+            #expect(throws: FormatError.self, "\(text)") { try open(temporary.url) }
+        }
+        // A later version may say more.
+        try #"{"format":"citylimits-region","version":1,"year":1920,"motto":"Hi"}"#.write(to: file, atomically: true, encoding: .utf8)
+        #expect(try open(temporary.url).year == 1920)
+        #expect(throws: FormatError.self) { try Region.create(at: temporary.url) }
+    }
+
+    @Test func aRegionOpensInOneServerAtATime() throws {
+        var region: Region? = try twoCities()
+        let folder = region!.folder
+        #expect(throws: FormatError("Another server has the region open.")) { try open(folder) }
+        region = nil
+        #expect(try open(folder).cities.count == 2)
+    }
+
+    @Test func aCityFoundedLaterIsOnTheSameClock() throws {
+        let region = try twoCities()
+        try region.run(steps: 1000)
+        try region.found("new-town", name: "New Town", seed: 3)
+        let city = try region.city("new-town").city
+        #expect(city.tickCount == region.step && city.foundedYear == 1901)
+        #expect(city.treasury.funds == CityDefinitions.base.economy.startingFunds)
+        #expect(city.randomDisasters == Set(Disaster.allCases))
+        #expect(try checksums(open(temporary.copy(of: region))) == checksums(region))
+    }
+}
+
+struct ServerRunnerTests {
+    private let temporary = try! TemporaryFolder()
+
+    private func run(_ arguments: [String], _ lines: [String] = []) -> (code: Int32, output: [String], error: [String]) {
+        var (output, error): ([String], [String]) = ([], [])
+        var waiting = lines[...]
+        let runner = ServerRunner(
+            version: "test", definitions: { (.base, []) }, input: { waiting.popFirst() }, output: { output.append($0) }, error: { error.append($0) })
+        let code = runner.run(arguments)
+        return (code, output, error)
+    }
+
+    private static let script = [
+        #"{"do":"found","city":"port-town","name":"Port Town","seed":2000}"#, "",
+        #"{"do":"command","city":"port-town","command":"tax 9"}"#, #"{"do":"run","steps":800}"#,
+        #"{"do":"save"}"#, #"{"do":"status"}"#, #"{"do":"stop"}"#, #"{"do":"status"}"#,
+    ]
+
+    @Test func twoRunsOfAScriptAnswerAlike() throws {
+        let folders = ["a", "b"].map { temporary.url.appendingPathComponent($0).path }
+        let runs = folders.map { run([$0, "--new", "--year", "1920"], Self.script) }
+        #expect(runs[0].code == 0 && runs[0].error.isEmpty)
+        #expect(runs[0].output == runs[1].output)
+        #expect(Array(runs[0].output.prefix(4)) == [
+            #"{"ok":true,"step":15360,"date":"1920-01"}"#, #"{"ok":true,"taken":true}"#,
+            #"{"ok":true,"step":16160,"date":"1921-01"}"#, #"{"ok":true,"unsaved":[]}"#,
+        ])
+        // Stopped by 'stop', so the last line is never read.
+        #expect(runs[0].output.count == 6)
+        let again = run([folders[0]], [#"{"do":"status"}"#])
+        #expect(again.code == 0 && again.output == [runs[0].output[4]])
+    }
+
+    @Test func aBadLineIsAnsweredWithWhyAndChangesNothing() throws {
+        let folder = temporary.url.appendingPathComponent("region").path
+        let bad = [
+            "tax 9", "[]", "{}", #"{"do":"dance"}"#, #"{"do":"run"}"#, #"{"do":"run","steps":-1}"#, #"{"do":"run","steps":100001}"#,
+            #"{"do":"run","steps":1,"fast":true}"#, #"{"do":"found","city":"../x","name":"X","seed":1}"#,
+            #"{"do":"found","city":"x","name":"","seed":1}"#, #"{"do":"found","city":"x","name":"X","seed":99999999999}"#,
+            #"{"do":"found","city":"port-town","name":"X","seed":1}"#, #"{"do":"command","city":"x","command":"tax 9"}"#,
+            #"{"do":"command","city":"port-town","command":"cheat"}"#, String(repeating: " ", count: 9000) + "{}",
+        ]
+        let status = #"{"do":"status"}"#
+        let result = run([folder, "--new"], [Self.script[0], status] + bad + [status])
+        #expect(result.code == 0)
+        for (line, answer) in zip(bad, result.output.dropFirst(2)) { #expect(answer.hasPrefix(#"{"ok":false,"error":""#), "\(line): \(answer)") }
+        #expect(result.output.last == result.output[1])
+        // A command the city won't take is answered, as it's no mistake in the line.
+        #expect(run([folder], [#"{"do":"command","city":"port-town","command":"tax 99"}"#]).output == [#"{"ok":true,"taken":false,"reason":"taxRateOutOfRange"}"#])
+    }
+
+    @Test func aRegionTakesFourCitiesAndRunsOnlyWithSome() {
+        let found = (1...5).map { #"{"do":"found","city":"c\#($0)","name":"C","seed":\#($0)}"# }
+        let result = run([temporary.url.appendingPathComponent("region").path, "--new"], [#"{"do":"run","steps":1}"#] + found)
+        #expect(result.output.map { $0.hasPrefix(#"{"ok":true"#) } == [false, true, true, true, true, false])
+    }
+
+    @Test(arguments: [[], ["a", "b"], ["a", "--year", "1920"], ["a", "--new", "--year", "1"], ["a", "--port", "1"]])
+    func aWrongCommandLineIsRefused(arguments: [String]) {
+        let result = run(arguments)
+        #expect(result.code == 2 && result.output.isEmpty && !result.error.isEmpty)
+    }
+
+    @Test func versionAndHelpAndAMissingRegion() {
+        #expect(run(["--version"]).output == ["CityLimits Server test"])
+        #expect(run(["--help"]).code == 0)
+        #expect(run([temporary.url.appendingPathComponent("none").path]).code == 1)
+    }
+}

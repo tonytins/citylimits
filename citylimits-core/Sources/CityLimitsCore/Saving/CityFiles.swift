@@ -189,12 +189,17 @@ public enum CityFiles {
     }
 
     /// Writes bytes to a temporary file beside `file`, which then takes its place in one step, so
-    /// a failure leaves what was there before. The folder is made if it's missing.
+    /// a failure leaves what was there before, a power cut's included. The folder is made if it's
+    /// missing.
     public static func replace(_ file: URL, with bytes: [UInt8]) throws(FormatError) {
         let temporary = file.appendingPathExtension("tmp")
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(bytes).write(to: temporary)
+            // On the disk before it takes the file's place, or a power cut could leave it empty.
+            let handle = try FileHandle(forUpdating: temporary)
+            defer { try? handle.close() }
+            try handle.synchronize()
             // rename replaces the file in one step; FileManager's replaceItemAt fails on Linux.
             guard rename(temporary.path, file.path) == 0 else {
                 throw FormatError(String(cString: strerror(errno)))

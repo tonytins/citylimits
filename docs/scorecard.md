@@ -19,7 +19,8 @@ CityLimits has been written in Swift from 0.6. The [Swift port](#the-swift-port-
 | [Environment](#land-value-pollution-and-disasters) | 5 | 0 | 0 | land value from distance, terrain, pollution, and crime; pollution 50 an industry tile and 100 a coal plant tile; fire, floods, and earthquakes, a disaster 1 cycle in 481 |
 | [Interface](#player-interface) | 3 | 2 | 1 | 16 tools with icons, the bar along the bottom, a news ticker, a help window, the demand panel, the budget panel, the overview map, a loading screen and start menu |
 | [Platform](#platform) | 8 | 0 | 2 | Swift 6.3, raylib-swift and Hudini from 0.6 (Raylib-cs 8.1.0 and .NET 10 to 0.5), data mods, versioned formats with schemas |
-| [The Swift port](#the-swift-port-06) | 13 | 1 | 0 | 229 Swift tests in two packages; the C# build's terrain, towns, scenarios, saves, and headless log matched |
+| [Online play](#online-play-07) | 1 | 0 | 0 | 15 server tests; a region killed 19 to 24 times a run came out the same |
+| [The Swift port](#the-swift-port-06) | 13 | 1 | 0 | 229 Swift tests in the core's and the game's packages; the C# build's terrain, towns, scenarios, saves, and headless log matched |
 | [Reliability](#reliability) | 5 | 1 | 0 | 828 tests, all passing, CI green |
 | [Documentation](#documentation) | 4 | 0 | 2 | 4 of 6 documents exist |
 | [Known issues](#known-issues) | | | | 1 open, 3 resolved |
@@ -39,6 +40,12 @@ xvfb-run -a dotnet run --project CityLimits               # on a private display
 ```
 
 The game was run on a virtual display and the window was captured and measured: the map area holds the atlas colours, the three zone types are drawn in their own colours, and every zoned tile carries a building of 15 by 15 pixels, the top development level, with the dark outline around it. The palette shows the bulldozer picked out, and the notice line in the status bar carries the refusal for the bulldozer's last click, which had nothing to clear. The headless mode needs no display at all, so the simulation can be checked on a machine with no screen, and it builds a small demo town first so there is something to grow.
+
+## Online play, 0.7
+
+| Id | Target | Status | Evidence |
+|---|---|---|---|
+| NET-1 | A region runs with no window and comes back from being stopped at any point | done | `RegionTests`: copies of a region's folder taken after every step of a script, between a save's two files, and with a line cut short all open as the same cities. On 2026-12-16 the built server ran 3 cities for 13 years and 351 commands, killed with `kill -9` at random 19 to 24 times a run, and matched a run left alone each time, with the same checksums on macOS and Linux, both on ARM. With no room to write, it stopped with exit code 1 and opened again. A power cut wasn't tried |
 
 ## The Swift port, 0.6
 

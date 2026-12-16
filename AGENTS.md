@@ -12,9 +12,10 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Building or verifying a change | [Build and test](#build-and-test) |
 | Save, scenario, definition, or format work | [docs/saving.md](docs/saving.md), [docs/city-file.md](docs/city-file.md), [docs/scenarios.md](docs/scenarios.md), and [REVIEW.md](REVIEW.md) |
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
+| The server, or a region's folder | [docs/server.md](docs/server.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
-CityLimits is two Swift packages side by side: `citylimits-core/`, which needs no window, and `citylimits-client/`, the game, which depends on the core by path. The server and the agent client will be packages beside them. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
+CityLimits is three Swift packages side by side: `citylimits-core/`, which needs no window, and `citylimits-client/`, the game, and `citylimits-server/`, the server for online play, which each depend on the core by path. The agent client will be a package beside them. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
 
 In `citylimits-core/`:
 
@@ -27,6 +28,12 @@ In `citylimits-client/`:
 
 - `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that both sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
 - `Tests/CityLimitsTests` reads the interface documents as the game does.
+
+In `citylimits-server/`:
+
+- `Sources/CityLimitsServer` holds a region of cities, the folder it's kept in, and the lines of JSON that drive it, described in [docs/server.md](docs/server.md). It's a library, so the game can host with it.
+- `Sources/Main` is the program, `citylimits-server`.
+- `Tests/CityLimitsServerTests` covers both, a region stopped at every point among them.
 
 At the root:
 
@@ -47,6 +54,7 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 swift build --package-path citylimits-client # the game and the core; must build with no new warnings
 swift test --package-path citylimits-core    # the core's tests, nearly all of them
 swift test --package-path citylimits-client  # the game's own tests
+swift test --package-path citylimits-server  # the server's
 swift run --package-path citylimits-client   # open the window and look at it
 ```
 
@@ -58,7 +66,7 @@ swift run citylimits scenario list                 # the built-in scenarios
 swift run citylimits scenario demo-town --headless # run one; --json for its report, --file for your own
 ```
 
-The build must finish without new warnings, and both packages' tests must pass; the game's don't include the core's. Each package has a `Package.resolved`: keep a dependency they share at the same version in both. Passing tests do not prove the game works.
+The build must finish without new warnings, and every package's tests must pass; the game's and the server's don't include the core's. Each package has a `Package.resolved`: keep a dependency they share at the same version in all of them. Passing tests do not prove the game works.
 
 - Run the headless city or a focused scenario when a change affects simulation, saves, scenarios, or command-line behavior.
 - Run the game when a change affects what it does or how it responds. Passing tests do not show that a screen works.
@@ -167,7 +175,7 @@ Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. Each milestone in a release takes a feature band (`0.6.1xx`, `0.6.2xx`, ...): set `GitVersion.txt` to the band in the commit that starts the milestone. A new release, such as `0.7.100`, needs Tony Bark's word. `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
 - `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed, with evidence, and add a revision-history line. Leave scope decisions to Tony Bark.
-- `docs/city-file.md`, `docs/scenarios.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and the changelog from before 0.6, and stays as it is.
+- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and the changelog from before 0.6, and stays as it is.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.
