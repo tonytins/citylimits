@@ -45,6 +45,7 @@ public final class RegionLink {
     private let name: String
     private let version: String
     private let definitions: CityDefinitions
+    private let dial: LineDialer.Dial
 
     public private(set) var stage = Stage.connecting
     /// The copy of the city that's open, the player's own or the one they visit, or nil while there's none. Another takes its place when the host sends it again.
@@ -75,9 +76,13 @@ public final class RegionLink {
     private var untilNextTry = 0.0
     private var answers: [Int: (RegionClient.Answer?) -> Void] = [:]
 
-    /// Begins to connect. `code` is the invite's, for the first time.
-    public init(_ region: KnownRegion, _ identity: Identity, code: String?, name: String, version: String, definitions: CityDefinitions) {
+    /// Begins to connect. `code` is the invite's, for the first time. `dial` makes the connection,
+    /// to a region in this program; without it, it's made to the region's address.
+    public init(
+        _ region: KnownRegion, _ identity: Identity, code: String?, name: String, version: String, definitions: CityDefinitions, dial: LineDialer.Dial? = nil
+    ) {
         (self.region, self.identity, self.code, self.name, self.version, self.definitions) = (region, identity, code, name, version, definitions)
+        self.dial = dial ?? { LineDialer.connect(to: region.address, port: region.port, onEvent: $0) }
         connect()
     }
 
@@ -88,7 +93,7 @@ public final class RegionLink {
         // An inbox of its own, so nothing the last connection still says is heard in this one.
         let inbox = Inbox<LineEvent>()
         self.inbox = inbox
-        LineDialer.connect(to: region.address, port: region.port) { inbox.put($0) }
+        dial { inbox.put($0) }
     }
 
     // MARK: What the player asks

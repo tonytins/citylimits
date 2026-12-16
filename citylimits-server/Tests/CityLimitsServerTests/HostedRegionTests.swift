@@ -10,12 +10,12 @@ import Testing
 struct HostedRegionTests {
     private let temporary = try! TemporaryFolder()
 
-    private func host(_ name: String = "region", _ start: HostedRegion.Start = .new(seed: 2000), port: Int = 0) -> HostedRegion {
+    private func host(_ name: String = "region", _ start: HostedRegion.Start = .new(seed: 2000), port: Int? = 0) -> HostedRegion {
         HostedRegion(.init(temporary.url.appendingPathComponent(name), start), port: port, version: "0.7.1", definitions: .base)
     }
 
     private func link(_ identity: Identity, to standing: HostedRegion.Standing, name: String, code: String? = nil) -> RegionLink {
-        let region = KnownRegion(address: "localhost", port: standing.port, host: standing.host)
+        let region = KnownRegion(address: "localhost", port: standing.port ?? 0, host: standing.host)
         return RegionLink(region, identity, code: code, name: name, version: "0.7.1", definitions: .base)
     }
 
@@ -55,7 +55,7 @@ struct HostedRegionTests {
         own.found(.northwest, name: "Port Town") { _ in }
         #expect(run(region, own) { own.stage == .playing })
 
-        let invite = try ask(region) { host throws(FormatError) in try host.invite(address: "localhost", port: standing.port) }
+        let invite = try ask(region) { host throws(FormatError) in try host.invite(address: "localhost", port: standing.port ?? 0) }
         let guest = link(theirs, to: standing, name: "Bob", code: invite.code)
         let them = theirs.publicIdentity.fingerprint
         #expect(run(region, own, guest) { region.standing?.players.last?.state == .waiting && guest.stage == .waitingForTrust })
@@ -81,10 +81,48 @@ struct HostedRegionTests {
         #expect(again.waitUntilClosed(seconds: 20))
     }
 
+    @Test func aPlayerHasEveryCityOfARegionWithNoPort() throws {
+        let region = host(port: nil)
+        #expect(run(region) { region.standing != nil })
+        let (standing, mine) = (try #require(region.standing), try Identity.make())
+        #expect(standing.port == nil)
+        let me = mine.publicIdentity.fingerprint
+        try ask(region) { host throws(FormatError) in try host.admit(me, name: "Ann") }
+        let own = RegionLink(
+            KnownRegion(address: "localhost", port: 0, host: standing.host), mine, code: nil, name: "Ann", version: "0.7.1", definitions: .base, dial: region.dial)
+        #expect(run(region, own) { own.stage == .withoutCity })
+
+        for (quarter, name) in [(RegionLand.Quarter.northwest, "Port Town"), (.southeast, "Hill Town")] {
+            let moved = try ask(region) { host throws(FormatError) in
+                try host.found(quarter, name: name)
+                return try host.move(me, to: quarter.rawValue)
+            }
+            #expect(moved && run(region, own) { own.stage == .playing && own.city?.name == name })
+            var answer: RegionClient.Answer?
+            own.request(.setTaxRate(quarter.number + 3)) { answer = $0 }
+            #expect(run(region, own) { answer != nil } && answer == .city(.done))
+        }
+        #expect(try ask(region) { host throws(FormatError) in try host.move(me, to: "northwest") })
+        #expect(run(region, own) { own.stage == .playing && own.city?.name == "Port Town" } && own.city?.budget.taxRate == 3)
+
+        // A connection that breaks is made again the same way.
+        own.pipe?.close()
+        #expect(run(region, own) { own.stage == .broken } && run(region, own) { own.stage == .playing })
+
+        // The clock waits while it's held, and goes on after.
+        try ask(region) { host throws(FormatError) in host.isHeld = true }
+        let held = try ask(region) { host throws(FormatError) in host.region.step }
+        Thread.sleep(forTimeInterval: 0.5)
+        #expect(try ask(region) { host throws(FormatError) in host.region.step } == held)
+        try ask(region) { host throws(FormatError) in host.isHeld = false }
+        #expect(run(region, own) { own.city.map { $0.tickCount > held } == true })
+        #expect(region.waitUntilClosed(seconds: 20))
+    }
+
     @Test func aRegionThatCannotOpenSaysWhy() throws {
         let first = host()
         #expect(run(first) { first.standing != nil })
-        let port = try #require(first.standing).port
+        let port = try #require(first.standing?.port)
         func reason(_ region: HostedRegion) -> String? {
             #expect(run(region) { if case .closed = region.stage { true } else { false } })
             if case .closed(let problem) = region.stage { return problem?.message }

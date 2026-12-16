@@ -14,7 +14,8 @@ final class HostSession {
     private static let closingSeconds = 15.0
     private static let deskLink = "desk"
 
-    private let request: HostRequest
+    private let region: OwnRegion
+    private let port: Int
     private let identity: Identity
     private let assets: GameAssets
     private let version: String
@@ -41,10 +42,10 @@ final class HostSession {
     private var me: String { identity.publicIdentity.fingerprint }
     private var windows: WindowManager { play?.windows ?? splash.manager }
 
-    init(_ request: HostRequest, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions) {
-        (self.request, self.identity, self.assets, self.version, self.definitions) = (request, identity, assets, version, definitions)
-        hosted = Self.open(request, version, definitions)
-        desk = HostDeskWindow(name: request.regionName, port: request.port, me: identity.publicIdentity.fingerprint)
+    init(_ region: OwnRegion, port: Int, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions) {
+        (self.region, self.port, self.identity, self.assets, self.version, self.definitions) = (region, port, identity, assets, version, definitions)
+        hosted = region.open(port: port, version: version, definitions: definitions)
+        desk = HostDeskWindow(name: region.regionName, port: port, me: identity.publicIdentity.fingerprint)
         hear()
         chat.onSay = { [unowned self] text, answer in say(text, then: answer) }
         desk.onChoice = { [unowned self] choice in carryOut(choice) }
@@ -61,26 +62,16 @@ final class HostSession {
             case .chat: play?.openChat()
             case .leave: askToClose(.toMenu)
             case .quit: askToClose(.quit)
+            case .save, .settings: break
             }
         }
-        gameLog.info("Hosting \(request.regionName) on port \(request.port)")
-    }
-
-    private static func open(_ request: HostRequest, _ version: String, _ definitions: CityDefinitions) -> HostedRegion {
-        // Made or moved once, so trying again opens it.
-        let folder = request.place.folder
-        let isDone = switch request.place.start {
-        case .asItIs: true
-        case .new: Region.folders(in: folder.deletingLastPathComponent()).contains { $0.lastPathComponent == request.regionName }
-        case .newLand: !Region.needsNewLand(folder)
-        }
-        return HostedRegion(isDone ? .init(folder, .asItIs) : request.place, port: request.port, version: version, definitions: definitions)
+        gameLog.info("Hosting \(region.regionName) on port \(port)")
     }
 
     private func tryAgain() {
         splash.manager.close(progress.frame)
         closing = nil
-        hosted = Self.open(request, version, definitions)
+        hosted = region.open(port: port, version: version, definitions: definitions)
         hear()
     }
 
@@ -152,7 +143,7 @@ final class HostSession {
         case .disasters(let isOn): ask { host throws(FormatError) in try host.set(disasters: isOn ? Set(Disaster.allCases) : []) }
         case .requiresHybrid(let isOn): ask { host throws(FormatError) in try host.set(requiresHybrid: isOn) }
         case .play:
-            let (me, name) = (me, request.name)
+            let (me, name) = (me, region.name)
             ask { host throws(FormatError) in try host.admit(me, name: name) } then: { [unowned self] in startPlaying() }
         case .chat:
             guard let play else { return chat.open(in: windows) }
@@ -187,7 +178,7 @@ final class HostSession {
         guard play == nil, closing == nil, let standing = hosted.standing else { return }
         for frame in splash.manager.windows { splash.manager.close(frame) }
         let own = RegionPlay(
-            KnownRegion(address: "localhost", port: standing.port, host: standing.host), code: nil, name: request.name, identity: identity, assets: assets,
+            KnownRegion(address: "localhost", port: port, host: standing.host), code: nil, name: region.name, identity: identity, assets: assets,
             version: version, definitions: definitions, splash: splash, chat: chat)
         own.onLeave = { [unowned self] in isDonePlaying = true }
         own.onSpeed = { [unowned self] speed in set(speed: speed) }
@@ -231,7 +222,7 @@ final class HostSession {
     func update() {
         hosted.update()
         switch hosted.stage {
-        case .opening: progress.show(.progress(gameText.string(RegionText.opening, request.regionName), detail: "", share: 0.5), in: splash.manager)
+        case .opening: progress.show(.progress(gameText.string(RegionText.opening, region.regionName), detail: "", share: 0.5), in: splash.manager)
         case .open(let standing):
             if closing == nil { follow(standing) } else { progress.show(.progress(gameText.string(RegionText.saving), detail: "", share: 0.8), in: splash.manager) }
         case .closed(nil): leaving = closing ?? .toMenu

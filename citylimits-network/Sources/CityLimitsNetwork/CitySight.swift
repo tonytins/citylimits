@@ -17,6 +17,8 @@ public struct CitySight: Equatable, Sendable {
     /// Nil when it has none.
     public let mayor: Mayor?
     public let picture: CityPicture
+
+    public init(people: Int, mayor: Mayor?, picture: CityPicture) { (self.people, self.mayor, self.picture) = (people, mayor, picture) }
 }
 
 /// What stands on each tile of a city, a byte a tile, row by row: its ground where nothing is

@@ -140,9 +140,22 @@ struct CityLimits {
                 }
                 guard leave == .toMenu else { break menus }
                 continue menus
-            case .hostRegion(let request):
+            case .playRegion(let region):
                 let leave = playInRegion { identity in
-                    let session = HostSession(request, identity: identity, assets: assets, version: GitVersion.version, definitions: definitions())
+                    let session = SoloSession(
+                        region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: definitions())
+                    while !WindowShouldClose() && session.leaving == nil {
+                        session.update()
+                        session.draw()
+                    }
+                    defer { session.unload() }
+                    return session.leaving
+                }
+                guard leave == .toMenu else { break menus }
+                continue menus
+            case .hostRegion(let region, let port):
+                let leave = playInRegion { identity in
+                    let session = HostSession(region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: definitions())
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
                         session.draw()

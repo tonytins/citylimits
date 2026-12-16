@@ -17,7 +17,8 @@ public final class HostedRegion {
 
     /// How the region is, as of a moment ago.
     public struct Standing: Equatable, Sendable {
-        public let port: Int
+        /// The port it's open on, or nil when nobody outside this program can reach it.
+        public let port: Int?
         public let host: PublicIdentity
         public let players: [RegionHost.Player]
         public let cities: [City]
@@ -57,6 +58,8 @@ public final class HostedRegion {
         let notices = Inbox<RegionHost.Notice>()
         let warnings = Inbox<String>()
         let hasClosed = DispatchSemaphore(value: 0)
+        // How many players have connected without the port.
+        let dialed = Mutex(0)
     }
 
     private let shared = Shared()
@@ -71,8 +74,9 @@ public final class HostedRegion {
     public var stage: Stage { shared.stage.withLock { $0 } }
     public var standing: Standing? { if case .open(let standing) = stage { standing } else { nil } }
 
-    /// Begins to open a region to players on a port, or on any that's free for 0.
-    public init(_ place: Place, port: Int, version: String, definitions: CityDefinitions) {
+    /// Begins to open a region to players on a port, or on any that's free for 0. With no port it's
+    /// only for players in this program, who reach it with `dial`.
+    public init(_ place: Place, port: Int?, version: String, definitions: CityDefinitions) {
         Thread.detachNewThread { [shared] in
             var problem: FormatError?
             do throws(FormatError) {
@@ -87,7 +91,7 @@ public final class HostedRegion {
 
     deinit { shared.toDo.put(.stop) }
 
-    private nonisolated static func host(_ place: Place, port: Int, version: String, definitions: CityDefinitions, _ shared: Shared) throws(FormatError) {
+    private nonisolated static func host(_ place: Place, port: Int?, version: String, definitions: CityDefinitions, _ shared: Shared) throws(FormatError) {
         let warn = { (text: String) in shared.warnings.put(text) }
         switch place.start {
         case .asItIs: break
@@ -109,9 +113,20 @@ public final class HostedRegion {
         let host = server.host
         let players = host.players
         return Standing(
-            port: server.listener.port, host: host.identity.publicIdentity, players: players,
+            port: server.port, host: host.identity.publicIdentity, players: players,
             cities: host.region.cities.map { city in City(id: city.id, name: city.city.name, mayor: players.first { $0.city == city.id }?.fingerprint) },
             speed: host.speed, disasters: host.disasters, requiresHybrid: host.requiresHybrid)
+    }
+
+    /// Connects a player in this program to a region with no port, for a `RegionLink` to use.
+    public var dial: LineDialer.Dial {
+        { [shared] onEvent in
+            let id = shared.dialed.withLock { count in
+                count += 1
+                return count
+            }
+            LinePair.connect(id: id, host: { shared.toDo.put(.network($0)) }, player: onEvent)
+        }
     }
 
     // MARK: What the host does

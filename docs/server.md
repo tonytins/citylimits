@@ -103,11 +103,20 @@ The port is open to whatever network the computer is on. To reach it from outsid
 
 ## Hosting from the game
 
-Host Region on the start menu opens a region, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
+Regions on the start menu lists your regions, and makes new ones. Pick one and **Host** to open it, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
 
 One window has what the host decides: an invite to copy, who may come in, who leaves, who is elected mayor of a city whose own isn't there, the speed, the disasters, and whether the hybrid is required. **Play here too** gives the host a city of their own, under the same rules as anyone's. The region is open for as long as the game is hosting it, and closing it saves every city.
 
 The address in the window is this computer's on its own network. Change it to the one players reach you by if they aren't on it.
+
+## Playing a region alone
+
+**Play**, in the same window, opens a region with no port, so nothing outside the game can reach it. Every city in it is yours: click one in the region to play it, or an empty quarter to found another. The clock waits while a menu or another window holds the screen. All its cities run on that one clock, and only the one you're in has disasters, which are the ones chosen in Settings. What you do is kept as you do it, so there's nothing to lose by not saving.
+
+A region is the same either way, so one played alone can be hosted later, and the other way round:
+
+- Hosting it, you're mayor of the city you played last. The others have no mayor, and you can elect players to them.
+- Playing a region you've hosted, the other mayors' cities stay theirs, and you can visit them. A city with no mayor is yours to play.
 
 ## The region's folder
 

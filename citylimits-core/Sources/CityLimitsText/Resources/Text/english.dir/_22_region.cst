@@ -141,3 +141,11 @@
 148.visiting ^Visiting %s^
 149.visitingNews ^Looking around %s. Only its mayor can change it^
 150.tripTitle ^On the way^
+
+// Playing a region alone.
+160.regionsTitle ^Regions^
+161.play ^Play^
+162.playAbout ^Play has every city to yourself. Host lets other mayors in.^
+163.pickOrFound ^Pick a city to play, or an empty quarter to found one^
+164.pickToPlay ^Pick a city to play^
+165.regionSaved ^Every city in %s is saved^

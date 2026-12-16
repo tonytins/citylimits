@@ -11,10 +11,20 @@ enum RegionLeave {
     case quit
 }
 
+/// What's different for a player who has a region to themselves, where every city may be theirs.
+struct SoloRegion {
+    let name: String
+    /// Founds a city and makes the player its mayor, then tells why it couldn't, or nil.
+    let found: (RegionLand.Quarter, _ name: String, _ then: @escaping (String?) -> Void) -> Void
+    /// Makes the player mayor of a city, or says false when it has another.
+    let move: (RegionLand.Quarter, _ then: @escaping (Bool) -> Void) -> Void
+    let save: () -> Void
+}
+
 /// A player in a region, from connecting to leaving: their own city, the others they visit, and the
-/// region around them. The host has the cities and the clock, and the open one here is a copy, so there's nothing here to save or to open, and the
-/// host answers every order. The sessions that join a region and that host one each own one; the
-/// city's screen is the one play and the editor share.
+/// region around them. The host has the cities and the clock, and the open one here is a copy, so
+/// there's nothing here to save or to open, and the host answers every order. The sessions that
+/// join a region, host one, and play one alone each own one; the city's screen is the one play and the editor share.
 @MainActor
 final class RegionPlay {
     // How long the progress window stays over the city once it's there, so a connection that
@@ -30,15 +40,17 @@ final class RegionPlay {
     private let assets: GameAssets
     private let version: String
     private let splash: SplashWindows
-    private let chat: ChatWindow
+    // None where there's nobody to talk to.
+    private let chat: ChatWindow?
+    private let solo: SoloRegion?
     private let connect: () -> RegionLink
 
     private var link: RegionLink
     private(set) var screen: CityScreen?
     // Whose city the screen is of.
     private var shown: RegionLand.Quarter?
-    // Where the player left their own city, to come back to from a visit.
-    private var lookHome: CityScreen.Look?
+    // Where the player left each city they've been to, to come back to.
+    private var looks: [RegionLand.Quarter: CityScreen.Look] = [:]
     private let progress = ProgressWindow()
     private let founding = FoundWindow()
     private let regionView = RegionView()
@@ -81,12 +93,16 @@ final class RegionPlay {
         }
     }
 
+    // What the city on its way is called, for one that takes another's place.
+    private var destination: String? { isTravelling ? (link.visiting ?? own).flatMap { link.settled[$0] } : nil }
+
     init(
         _ region: KnownRegion, code: String?, name: String, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions,
-        splash: SplashWindows, chat: ChatWindow
+        splash: SplashWindows, chat: ChatWindow?, dial: LineDialer.Dial? = nil, solo: SoloRegion? = nil
     ) {
-        (self.region, self.name, self.identity, self.assets, self.version, self.splash, self.chat) = (region, name, identity, assets, version, splash, chat)
-        connect = { RegionLink(region, identity, code: code, name: name, version: version, definitions: definitions) }
+        (self.region, self.name, self.identity, self.assets, self.version) = (region, name, identity, assets, version)
+        (self.splash, self.chat, self.solo) = (splash, chat, solo)
+        connect = { RegionLink(region, identity, code: code, name: name, version: version, definitions: definitions, dial: dial) }
         link = connect()
         hear()
         progress.onLeave = { [unowned self] in if isTravelling, link.visiting != nil { endVisit() } else { onLeave?() } }
@@ -98,14 +114,15 @@ final class RegionPlay {
         founding.onStart = { [unowned self] name, quarter in found(name, in: quarter) }
         regionView.onPick = { [unowned self] quarter in founding.open(for: quarter, in: windows) }
         regionView.onVisit = { [unowned self] quarter in go(to: quarter) }
-        regionView.onChat = { [unowned self] in openChat() }
+        regionView.onChat = chat.map { _ in { [unowned self] in openChat() } }
+        if solo != nil { (regionView.noMayor, progress.title, progress.stoppedTitle) = (nil, .menuTitle, .notHostedTitle) }
         regionView.onLeave = { [unowned self] in if screen == nil { onLeave?() } else { show(region: false) } }
     }
 
     /// Lets go of the region, and releases what it drew with. Call before `CloseWindow`.
     func unload() {
         link.leave()
-        for frame in [progress.frame, founding.frame, notice.frame, chat.frame] { splash.manager.close(frame) }
+        for frame in [progress.frame, founding.frame, notice.frame, chat?.frame].compactMap(\.self) { splash.manager.close(frame) }
         regionView.unload()
         screen?.unload()
     }
@@ -117,13 +134,15 @@ final class RegionPlay {
     // Each has windows of its own, and what's said goes along from one to the other.
     private func show(region: Bool) {
         guard region != isShowingRegion else { return }
-        let wasTalking = windows.isOpen(chat.frame)
-        for frame in [chat.frame, progress.frame, founding.frame] { windows.close(frame) }
+        let wasTalking = isTalking
+        for frame in [chat?.frame, progress.frame, founding.frame].compactMap(\.self) { windows.close(frame) }
         screen?.view.cancelStroke()
         isShowingRegion = region
         untilLook = 0
-        if wasTalking { chat.open(in: windows) }
+        if wasTalking { chat?.open(in: windows) }
     }
+
+    private var isTalking: Bool { chat.map { windows.isOpen($0.frame) } ?? false }
 
     // What's on the screen stays there until the other city has come.
     private func go(to quarter: RegionLand.Quarter) {
@@ -131,6 +150,8 @@ final class RegionPlay {
             show(region: false)
         } else if quarter == own {
             endVisit()
+        } else if let solo {
+            solo.move(quarter) { [weak self] isTheirs in if !isTheirs { self?.link.visit(quarter) } }
         } else {
             link.visit(quarter)
         }
@@ -145,14 +166,14 @@ final class RegionPlay {
     private func updateRegion(_ elapsed: Float) {
         untilLook = max(0, untilLook - elapsed)
         if untilLook == 0, link.look() { untilLook = Self.lookSeconds }
-        if let land = link.land { regionView.show(land.name, seed: land.seed, settled: link.settled, sights: link.sights) }
+        if let land = link.land { regionView.show(land.name, seed: land.seed, settled: link.settled, sights: sights) }
         // Escape closes the window in front, and then goes back to the city.
-        let (wasTyping, front) = (chat.isTyping, windows.frontWindow)
+        let (wasTyping, front) = (chat?.isTyping == true, windows.frontWindow)
         windows.update()
         if windows.isOpen(founding.frame) { founding.refresh() }
         let isCovered = windows.contains(GetMousePosition())
         let bottom = screen?.status.origin.y ?? Float(GetScreenHeight())
-        regionView.update(bottom: bottom, own: own, open: shown, canFound: canFound, takesInput: !windows.hasModal, isCovered: isCovered)
+        regionView.update(bottom: bottom, own: own, open: shown, canFound: canFound, about: gameText.string(about), takesInput: !windows.hasModal, isCovered: isCovered)
         // What the city's bar opens is over the city.
         if isShowingRegion, let screen, let action = screen.updateBar(elapsed, takesInput: !windows.hasModal && !isCovered) {
             show(region: false)
@@ -172,11 +193,36 @@ final class RegionPlay {
 
     // MARK: Founding
 
+    // How the cities look. A player alone needn't be told that their own is theirs.
+    private var sights: [RegionLand.Quarter: CitySight] {
+        var sights = link.sights
+        if solo != nil, let own, let sight = sights[own] { sights[own] = CitySight(people: sight.people, mayor: nil, picture: sight.picture) }
+        return sights
+    }
+
+    // What the region view says a click does.
+    private var about: RegionText {
+        let isFull = link.settled.count == RegionLand.Quarter.allCases.count
+        if solo != nil { return isFull ? .pickToPlay : link.settled.isEmpty ? .pickQuarter : .pickOrFound }
+        return !canFound ? .pickCity : isFull ? .noQuarters : .pickQuarter
+    }
+
     // Someone without a city may be visiting one.
-    private var canFound: Bool { own == nil && foundingName == nil && (link.stage == .withoutCity || link.stage == .playing) }
+    private var canFound: Bool { (own == nil || solo != nil) && foundingName == nil && (link.stage == .withoutCity || link.stage == .playing) }
 
     private func found(_ name: String, in quarter: RegionLand.Quarter) {
         foundingName = name
+        if let solo {
+            let wasNew = isNewToOffice
+            isNewToOffice = true
+            return solo.found(quarter, name) { [weak self] problem in
+                guard let self else { return }
+                foundingName = nil
+                guard let problem else { return }
+                isNewToOffice = wasNew
+                notice.show(gameText.string(RegionText.notFounded), problem, in: windows)
+            }
+        }
         link.found(quarter, name: name) { [weak self] answer in
             guard let self else { return }
             foundingName = nil
@@ -211,6 +257,7 @@ final class RegionPlay {
     }
 
     private func hearSaid(_ line: String) {
+        guard let chat else { return }
         chat.add(line)
         if !windows.isOpen(chat.frame) || windows.isMinimized(chat.frame) { advise(line, link: Self.chatLink) }
     }
@@ -242,7 +289,7 @@ final class RegionPlay {
         screen.handleInput(elapsed)
         if screen.takesKeys {
             let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
-            if control, IsKeyPressed(.s) { screen.advise(gameText.string(RegionText.hostKeepsCity)) }
+            if control, IsKeyPressed(.s) { if let solo { solo.save() } else { screen.advise(gameText.string(RegionText.hostKeepsCity)) } }
             if control, IsKeyPressed(.o) { screen.advise(gameText.string(RegionText.hostOpensCities)) }
             if !control, IsKeyPressed(.t) { openChat() }
         }
@@ -250,6 +297,7 @@ final class RegionPlay {
     }
 
     func openChat() {
+        guard let chat else { return }
         screen?.view.cancelStroke()
         chat.open(in: windows)
     }
@@ -271,32 +319,32 @@ final class RegionPlay {
         let old = screen
         let visiting = link.visiting
         let isSame = old != nil && shown == visiting ?? own
-        if let old, shown == own { lookHome = old.look }
+        if let old, let shown { looks[shown] = old.look }
         let orders = visiting == nil ? CityOrders(city: city) { [unowned self] command, answer in order(command, then: answer) } : CityOrders(visiting: city)
-        let opened = CityScreen(orders: orders, pace: HostPace(link: link) { [unowned self] speed in onSpeed?(speed) }, assets: assets)
+        let opened = CityScreen(orders: orders, pace: HostPace(link: link, waitsForWindows: solo != nil) { [unowned self] speed in onSpeed?(speed) }, assets: assets)
         opened.add(progress.frame, dims: true, closesWithEscape: false)
-        opened.isTyping = { [unowned self] in chat.isTyping }
+        opened.isTyping = { [unowned self] in chat?.isTyping == true }
         opened.onEscape = { [unowned self] in onEscape?() }
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
         opened.cityPanel.mayor = visiting == nil ? name : visiting.flatMap { link.sights[$0]?.mayor?.name } ?? (isSame ? old?.cityPanel.mayor : nil)
         // A player who was looking at the region goes to the city that has come, and stays where
         // they are for one that's only sent again.
         if !isSame { show(region: false) }
-        let wasTalking = !isShowingRegion && windows.isOpen(chat.frame)
+        let wasTalking = !isShowingRegion && isTalking
         if !isSame { for frame in splash.manager.windows { splash.manager.close(frame) } }
         (screen, shown) = (opened, visiting ?? own)
         // The way from one city to another is short, and nobody's news.
-        arrivalLeft = old == nil || isSame ? Self.arrivalSeconds : 0
+        arrivalLeft = solo == nil && (old == nil || isSame) ? Self.arrivalSeconds : 0
         onScreen?(opened)
         if visiting == nil { onLetIn?(city.name) }
-        if let look = isSame ? old?.look : visiting == nil ? lookHome : nil { opened.look(as: look) }
+        if let look = shown.flatMap({ looks[$0] }) { opened.look(as: look) }
         old?.unload()
         if !isSame {
             opened.advise(visiting == nil ? gameText.string(isNewToOffice ? RegionText.took : .back, name, city.name) : gameText.string(RegionText.visitingNews, city.name))
             if visiting == nil { isNewToOffice = false }
             gameLog.info("\(visiting == nil ? "Playing" : "Visiting") \(city.name) in the region, over the \(link.keyExchange?.rawValue ?? "unknown") key exchange")
         }
-        if wasTalking { chat.open(in: windows) }
+        if wasTalking { chat?.open(in: windows) }
         for news in waitingNews { opened.advise(news.text, link: news.link) }
         waitingNews = []
     }
@@ -325,17 +373,21 @@ final class RegionPlay {
         if let foundingName, link.stage == .withoutCity || link.stage == .playing {
             return .progress(gameText.string(RegionText.founding, foundingName), detail: "", share: 0.35)
         }
+        // There's nobody to look for or to be let in by.
+        if let solo, let share = link.stage.share {
+            return .progress(gameText.string(RegionText.opening, destination ?? solo.name), detail: "", share: share)
+        }
         switch link.stage {
-        case .connecting: return .progress(gameText.string(RegionText.connecting, region.address), detail: step(.broken, 0).detail, share: 0.05)
-        case .securing: return step(.securing, 0.15)
-        case .waitingForTrust: return .progress(gameText.string(RegionText.waitingForTrust, name), detail: gameText.string(RegionText.yourKey, identity.publicIdentity.shortKey), share: 0.25)
+        case .connecting: return .progress(gameText.string(RegionText.connecting, region.address), detail: step(.broken, 0).detail, share: link.stage.share ?? 0)
+        case .securing: return step(.securing, link.stage.share ?? 0)
+        case .waitingForTrust: return .progress(gameText.string(RegionText.waitingForTrust, name), detail: gameText.string(RegionText.yourKey, identity.publicIdentity.shortKey), share: link.stage.share ?? 0)
         case .withoutCity:
             isNewToOffice = true
             onLetIn?(nil)
             show(region: true)
             return nil
-        case .receiving(let share): return step(.receiving, 0.4 + 0.3 * share)
-        case .catchingUp(let share): return step(.catchingUp, 0.7 + 0.3 * share)
+        case .receiving: return step(.receiving, link.stage.share ?? 0)
+        case .catchingUp: return step(.catchingUp, link.stage.share ?? 0)
         case .playing: return arrivalLeft > 0 ? .progress(gameText.string(RegionText.arrived, name), detail: "", share: 1) : nil
         case .broken: return step(.broken, 0)
         case .ended(.left): return nil
@@ -372,21 +424,34 @@ final class RegionPlay {
     }
 }
 
+extension RegionLink.Stage {
+    /// How far along the way to a city this is, from 0 to 1, or nil when it isn't on the way.
+    fileprivate var share: Double? {
+        switch self {
+        case .connecting: 0.05
+        case .securing: 0.15
+        case .waitingForTrust: 0.25
+        case .receiving(let share): 0.4 + 0.3 * share
+        case .catchingUp(let share): 0.7 + 0.3 * share
+        case .withoutCity, .playing, .broken, .ended: nil
+        }
+    }
+}
+
 extension ProgressWindow.Showing {
     fileprivate var detail: String { if case .progress(_, let detail, _) = self { detail } else { "" } }
 }
 
-/// The host's clock, which a window doesn't stop. Only the host
-/// sets it, so what to do when it's asked for is the session's. `RegionLink` runs the
+/// The host's clock, which a window doesn't stop unless the player is alone. Only the host sets it, so what to do when it's asked for is the session's. `RegionLink` runs the
 /// city as the host says, so there's nothing left to do here each frame.
 @MainActor
 final class HostPace: CityPace {
     private let link: RegionLink
     private let onAsked: (GameSpeed) -> Void
-    let waitsForWindows = false
+    let waitsForWindows: Bool
 
-    init(link: RegionLink, onAsked: @escaping (GameSpeed) -> Void) {
-        (self.link, self.onAsked) = (link, onAsked)
+    init(link: RegionLink, waitsForWindows: Bool, onAsked: @escaping (GameSpeed) -> Void) {
+        (self.link, self.waitsForWindows, self.onAsked) = (link, waitsForWindows, onAsked)
     }
 
     var speed: GameSpeed { link.speed }

@@ -57,7 +57,7 @@ final class LoadingScreen {
 }
 
 /// The start menu: the logo, which glides up from where the loading screen left it, and New Game,
-/// Load Game, Scenarios, Join Region, Host Region, Settings, and Quit under it. Its windows open over it.
+/// Load Game, Scenarios, Regions, Join Region, Settings, and Quit under it. Its windows open over it.
 @MainActor
 final class StartMenu {
     enum Choice {
@@ -65,13 +65,14 @@ final class StartMenu {
         case loadCity(LoadedCity, file: URL)
         case playChallenge(CitySimulation)
         case editScenario(ScenarioEdit, city: CitySimulation)
+        case playRegion(OwnRegion)
+        case hostRegion(OwnRegion, port: Int)
         case joinRegion(JoinRequest)
-        case hostRegion(HostRequest)
         case quit
     }
 
     private enum Item: CaseIterable {
-        case newGame, loadGame, scenarios, joinRegion, hostRegion, settings, quit
+        case newGame, loadGame, scenarios, regions, joinRegion, settings, quit
 
         var title: String {
             switch self {
@@ -79,7 +80,7 @@ final class StartMenu {
             case .loadGame: gameText.string(MenuText.loadGame)
             case .scenarios: gameText.string(MenuText.scenarios)
             case .joinRegion: gameText.string(MenuText.joinRegion)
-            case .hostRegion: gameText.string(MenuText.hostRegion)
+            case .regions: gameText.string(MenuText.regions)
             case .settings: gameText.string(MenuText.settings)
             case .quit: gameText.string(MenuText.quit)
             }
@@ -102,7 +103,7 @@ final class StartMenu {
     private let load: LoadWindow
     private let scenarios: ScenarioWindow
     private let join: JoinWindow
-    private let host: HostRegionWindow
+    private let ownRegions: RegionsWindow
     private var glide: Float = 0
     private var commandLineSeed: Int32?
     private var choice: Choice?
@@ -116,9 +117,10 @@ final class StartMenu {
         self.load = load
         self.scenarios = scenarios
         join = JoinWindow(regions: regions)
-        host = HostRegionWindow(regions: regions, folder: regionsFolder)
+        ownRegions = RegionsWindow(regions: regions, folder: regionsFolder)
         join.onJoin = { [unowned self] request in choice = .joinRegion(request) }
-        host.onHost = { [unowned self] request in choice = .hostRegion(request) }
+        ownRegions.onPlay = { [unowned self] region in choice = .playRegion(region) }
+        ownRegions.onHost = { [unowned self] region, port in choice = .hostRegion(region, port: port) }
         newCity.onStart = { [unowned self] name, seed in choice = .newCity(name: name, seed: seed) }
         load.onOpen = { [unowned self] loaded, file in choice = .loadCity(loaded, file: file) }
         scenarios.onPlay = { [unowned self] city in choice = .playChallenge(city) }
@@ -157,7 +159,7 @@ final class StartMenu {
         newScenario.unload()
         newCity.unload()
         load.unload()
-        host.land.unload()
+        ownRegions.land.unload()
         scenarios.unload()
     }
 
@@ -189,8 +191,8 @@ final class StartMenu {
         if windows.isOpen(newScenario.frame) { newScenario.refresh() }
         if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: windows) }
         if windows.isOpen(join.frame) { join.refresh() }
-        if windows.isOpen(host.frame) { host.refresh() }
-        if windows.isOpen(host.land.frame) { host.land.refresh() }
+        if windows.isOpen(ownRegions.frame) { ownRegions.refresh() }
+        if windows.isOpen(ownRegions.land.frame) { ownRegions.land.refresh() }
         load.refresh()
         scenarios.refresh()
         if IsKeyPressed(.escape), let front = windows.frontWindow {
@@ -205,7 +207,7 @@ final class StartMenu {
         case .loadGame: load.open(in: windows)
         case .scenarios: scenarios.open(in: windows)
         case .joinRegion: join.open(in: windows)
-        case .hostRegion: host.open(in: windows)
+        case .regions: ownRegions.open(in: windows)
         }
     }
 
@@ -262,8 +264,8 @@ final class StartMenu {
                 newCity.draw(in: bounds)
             } else if frame === newScenario.frame {
                 newScenario.draw(in: bounds)
-            } else if frame === host.land.frame {
-                host.land.draw(in: bounds)
+            } else if frame === ownRegions.land.frame {
+                ownRegions.land.draw(in: bounds)
             } else if frame === load.frame {
                 load.draw(in: bounds)
             } else if frame === scenarios.frame {

@@ -30,7 +30,9 @@ final class RegionView {
     var onPick: ((RegionLand.Quarter) -> Void)?
     /// Told which city the player goes to.
     var onVisit: ((RegionLand.Quarter) -> Void)?
-    var onChat: (() -> Void)?
+    var onChat: (() -> Void)? { didSet { bar.setHidden(onChat == nil, named: "chat") } }
+    /// What a city with no mayor says of it, if anything.
+    var noMayor: String? = gameText.string(RegionText.noMayor)
     /// Told when the player goes back to the open city, or leaves the region when there's none.
     var onLeave: (() -> Void)?
 
@@ -79,15 +81,14 @@ final class RegionView {
     /// founded by whoever has no city.
     private func isOpen(_ quarter: RegionLand.Quarter) -> Bool { canFound || settled[quarter] != nil }
 
-    /// Answers the pointer. `isCovered` says that a window is over it, and
+    /// Answers the pointer. `about` says what a click does, `isCovered` that a window is over it, and
     /// `bottom` is where the space for the region ends.
-    func update(bottom: Float, own: RegionLand.Quarter?, open: RegionLand.Quarter?, canFound: Bool, takesInput: Bool, isCovered: Bool) {
+    func update(bottom: Float, own: RegionLand.Quarter?, open: RegionLand.Quarter?, canFound: Bool, about: String, takesInput: Bool, isCovered: Bool) {
         (self.bottom, self.own, self.open, self.canFound) = (bottom, own, open, canFound)
         bar.setWindowSize(Vector2(x: screen.x, y: bar.windowSize.y))
         let city = open.flatMap { settled[$0] }
         bar.setText(city.map { gameText.string(RegionText.backTo, $0) } ?? gameText.string(RegionText.leave), named: "leave")
-        let isFull = settled.count == RegionLand.Quarter.allCases.count
-        bar.setText(gameText.string(!canFound ? RegionText.pickCity : isFull ? .noQuarters : .pickQuarter), named: "about")
+        bar.setText(about, named: "about")
         hovered = nil
         guard takesInput, !isCovered else { return }
         for case .pressed(let name) in bar.update(at: .zero) {
@@ -128,7 +129,7 @@ final class RegionView {
             lines.append((name, Self.nameSize, quarter == own ? theme.accent : theme.text))
             // Until the host has said how it looks, only its name is known.
             if let sight = sights[quarter] {
-                lines.append((mayorLine(sight.mayor), Self.lineSize, theme.text))
+                if let mayor = mayorLine(sight.mayor) { lines.append((mayor, Self.lineSize, theme.text)) }
                 lines.append((gameText.string(SharedText.population, Figures.count(sight.people)), Self.lineSize, theme.secondaryText))
             }
         } else {
@@ -150,8 +151,8 @@ final class RegionView {
         }
     }
 
-    private func mayorLine(_ mayor: CitySight.Mayor?) -> String {
-        mayor.map { gameText.string($0.isHere ? RegionText.mayor : .mayorAway, $0.name) } ?? gameText.string(RegionText.noMayor)
+    private func mayorLine(_ mayor: CitySight.Mayor?) -> String? {
+        mayor.map { gameText.string($0.isHere ? RegionText.mayor : .mayorAway, $0.name) } ?? noMayor
     }
 
     // A long name is cut short rather than run into the next quarter.

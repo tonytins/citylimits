@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.7.127
+
+A whole region to yourself.
+
+- **Play a region alone.** Pick Regions on the start menu, name one, and press Play. All four cities can be yours: found them on the region, and click one to play it. They all run on one clock, which waits while you have a menu open, and only the city you're in has disasters.
+- **Host it later.** The same region can be opened to other mayors with Host, and you can elect them to the cities you aren't playing. One you've hosted can be played alone, too, with the other mayors' cities left as they are.
+- **Regions** takes the place of Host Region on the start menu.
+
 ## 0.7.126
 
 Drop in on the neighbours.

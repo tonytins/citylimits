@@ -53,7 +53,7 @@ public enum MenuText: String, TextKey {
     public static let table = 3
 
     case joinRegion
-    case hostRegion
+    case regions
     case settings
     case quit
     case editing
@@ -694,13 +694,17 @@ public enum RegionText: String, TextKey {
     case visiting
     case visitingNews
     case tripTitle
+    case regionsTitle
+    case pickOrFound
+    case pickToPlay
+    case regionSaved
     case leave
 
     public var variables: Int {
         switch self {
         case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .mods, .otherReason, .notDone, .mayor, .nameLength,
             .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .waitingNews, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
-            .landTitle, .newLandTitle, .people, .backTo, .mayorAway, .visiting, .visitingNews: 1
+            .landTitle, .newLandTitle, .people, .backTo, .mayorAway, .visiting, .visitingNews, .regionSaved: 1
         case .region, .unreachable, .version, .took, .back,
             .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway: 2
         default: 0

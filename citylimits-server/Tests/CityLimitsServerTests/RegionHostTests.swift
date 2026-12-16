@@ -536,6 +536,37 @@ struct RegionHostTests {
         #expect(back.client.cityID == "northeast")
     }
 
+    @Test func aPlayerMovesBetweenCitiesNobodyElseHas() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let other = try table.settled(bob, name: "Bob", city: "Hill Town", in: .southeast)
+        try table.host.found(.northeast, name: "New Port")
+        func disasters(_ id: String) throws -> Set<Disaster> { try table.region.city(id).city.randomDisasters }
+
+        #expect(try table.host.move(fingerprint(ann), to: "northeast"))
+        table.settle()
+        #expect(guest.client.cityID == "northeast" && guest.client.city?.name == "New Port")
+        #expect(try table.isAlike(guest))
+        // The city they left waits for them without disasters.
+        #expect(try disasters("northwest").isEmpty && disasters("northeast") == table.host.disasters)
+        #expect(table.host.players.map(\.city) == ["northeast", "southeast"])
+
+        // Another mayor's city stays theirs, here or away.
+        #expect(try !table.host.move(fingerprint(ann), to: "southeast"))
+        table.drop(other)
+        #expect(try !table.host.move(fingerprint(ann), to: "southeast"))
+        #expect(throws: FormatError.self) { try table.host.move(fingerprint(ann), to: "southwest") }
+        #expect(throws: FormatError.self) { try table.host.move(fingerprint(.make()), to: "northwest") }
+
+        // Going home from a visit to a city they can have ends the visit.
+        guest.client.visit(.southeast)
+        table.settle()
+        #expect(try table.host.move(fingerprint(ann), to: "northwest"))
+        table.settle()
+        #expect(guest.client.visiting == nil && guest.client.city?.name == "Port Town")
+        #expect(try table.isAlike(guest) && disasters("northwest") == table.host.disasters)
+    }
+
     @Test func aCityCanElectSomeoneWhoIsAwayOrReplaceOneWhoWasRemoved() throws {
         let table = try table()
         try table.settled(ann)

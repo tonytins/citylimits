@@ -6,7 +6,7 @@ public struct RegionConsole {
     static let maxLineBytes = 8192
 
     private let region: Region
-    // Who's connected, when the region listens, and the port it listens on.
+    // Who's connected, when the region has players, and the port it listens on, or 0 without one.
     private let host: RegionHost?
     private let port: Int
     /// Whether it was asked to stop.

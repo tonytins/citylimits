@@ -93,6 +93,9 @@ public final class RegionHost {
     private var book: HostBook
     private var clock = GameClock()
     private var connections: [Int: Connection] = [:]
+    /// Whether the clock waits, whatever its speed, as while a player who's alone has a menu open.
+    /// It isn't kept.
+    public var isHeld = false
 
     /// Opens a region to players. Its identity and what the host decides are kept in the region's
     /// folder, so players find the same host wherever the folder goes.
@@ -195,6 +198,25 @@ public final class RegionHost {
         }
     }
 
+    /// Makes a player the mayor of another city in place of the one they have, which is left with
+    /// none. It's how a player who has a region to themselves goes from city to city. False when
+    /// the city has another mayor, and then nothing changes.
+    public func move(_ fingerprint: String, to id: String) throws(FormatError) -> Bool {
+        _ = try region.city(id)
+        guard let player = book.players.first(where: { $0.fingerprint == fingerprint }) else { throw FormatError("There's no player with that fingerprint.") }
+        guard !book.players.contains(where: { $0.city == id && $0.fingerprint != fingerprint }) else { return false }
+        guard player.city != id else { return true }
+        try change { book throws(FormatError) in
+            for index in book.players.indices where book.players[index].fingerprint == fingerprint { book.players[index].city = id }
+        }
+        if let left = player.city { try setDisasters([], in: left) }
+        if let connection = connections.values.first(where: { $0.isHere && $0.fingerprint == fingerprint }) {
+            say(.welcome(city: id), to: connection)
+            try settleDisasters(for: connection)
+        }
+        return true
+    }
+
     /// Says something to everyone here, as the host.
     public func announce(_ text: String) throws(FormatError) {
         guard let text = ChatText.trimmed(text) else { throw FormatError("What's said is 1 to \(ChatText.maxLength) characters, on one line.") }
@@ -232,8 +254,8 @@ public final class RegionHost {
         return result
     }
 
-    /// Founds a city nobody has yet, for the host to have someone elected to.
-    func found(_ quarter: RegionLand.Quarter, name: String) throws(FormatError) {
+    /// Founds a city nobody has yet, for the host to have someone elected or moved to.
+    public func found(_ quarter: RegionLand.Quarter, name: String) throws(FormatError) {
         try region.found(quarter, name: name)
         try setDisasters([], in: quarter.rawValue)
         tellSettled(try region.city(quarter.rawValue))
@@ -502,7 +524,7 @@ public final class RegionHost {
     public func advance(_ seconds: Double) throws(FormatError) {
         if let failure = region.failure { throw failure }
         for connection in Array(connections.values) { watch(connection, seconds) }
-        if connections.values.contains(where: \.isHere), !region.cities.isEmpty {
+        if !isHeld, connections.values.contains(where: \.isHere), !region.cities.isEmpty {
             let steps = clock.advance(seconds * book.speed.multiplier)
             if steps > 0 {
                 try region.run(steps: steps)
