@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: swift:6.3-noble
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # GitVersion counts the commits since GitVersion.txt changed, so it needs the history.
           fetch-depth: 0
