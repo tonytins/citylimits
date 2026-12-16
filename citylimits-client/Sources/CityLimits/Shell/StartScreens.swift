@@ -157,6 +157,7 @@ final class StartMenu {
         newScenario.unload()
         newCity.unload()
         load.unload()
+        host.land.unload()
         scenarios.unload()
     }
 
@@ -189,6 +190,7 @@ final class StartMenu {
         if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: windows) }
         if windows.isOpen(join.frame) { join.refresh() }
         if windows.isOpen(host.frame) { host.refresh() }
+        if windows.isOpen(host.land.frame) { host.land.refresh() }
         load.refresh()
         scenarios.refresh()
         if IsKeyPressed(.escape), let front = windows.frontWindow {
@@ -260,6 +262,8 @@ final class StartMenu {
                 newCity.draw(in: bounds)
             } else if frame === newScenario.frame {
                 newScenario.draw(in: bounds)
+            } else if frame === host.land.frame {
+                host.land.draw(in: bounds)
             } else if frame === load.frame {
                 load.draw(in: bounds)
             } else if frame === scenarios.frame {

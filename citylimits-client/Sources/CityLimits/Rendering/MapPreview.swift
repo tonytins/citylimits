@@ -42,6 +42,8 @@ final class MapPreview {
                 note = gameText.string(SharedText.mapNotDrawn)
                 return
             }
+            // Drawn at another size, it keeps its thin rivers.
+            SetTextureFilter(made.texture, .bilinear)
             texture = made
         }
         guard let texture else { return }

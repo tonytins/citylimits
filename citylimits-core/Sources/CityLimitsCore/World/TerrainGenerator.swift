@@ -26,6 +26,11 @@ public enum TerrainGenerator {
     ]
 
     public static func generate(seed: Int32, width: Int = TileMap.defaultWidth, height: Int = TileMap.defaultHeight) -> TileMap {
+        generate(seed: seed, width: width, height: height, sharedBy: 1)
+    }
+
+    /// `cities` is how many share the land, as it has lakes and woods for each of them.
+    static func generate(seed: Int32, width: Int, height: Int, sharedBy cities: Int) -> TileMap {
         var land = Land(width: width, height: height)
         var random = SeededGenerator(seed: seed)
 
@@ -35,10 +40,10 @@ public enum TerrainGenerator {
             let startX = between(&random, riverMarginX, width - riverMarginX, width)
             let startY = between(&random, riverMarginY, height - riverMarginY - 1, height)
             layRivers(&land, &random, startX, startY)
-            layLakes(&land, &random)
+            layLakes(&land, &random, sharedBy: cities)
         }
 
-        plantWoods(&land, &random)
+        plantWoods(&land, &random, sharedBy: cities)
         return TileMap(width: width, height: height, terrain: land.tiles)
     }
 
@@ -113,8 +118,8 @@ public enum TerrainGenerator {
         return heading
     }
 
-    private static func layLakes(_ land: inout Land, _ random: inout SeededGenerator) {
-        let lakes = random.next(in: 0..<(mostLakes + 1))
+    private static func layLakes(_ land: inout Land, _ random: inout SeededGenerator, sharedBy cities: Int) {
+        let lakes = random.next(in: 0..<(mostLakes + 1)) * cities
         for _ in 0..<lakes {
             let x = between(&random, lakeMargin, land.width - lakeMargin - 1, land.width)
             let y = between(&random, lakeMargin, land.height - lakeMargin, land.height)
@@ -129,8 +134,8 @@ public enum TerrainGenerator {
     }
 
     // Each wood is a random walk that plants trees on the clear land it crosses.
-    private static func plantWoods(_ land: inout Land, _ random: inout SeededGenerator) {
-        let woods = random.next(in: fewestWoods..<(fewestWoods + moreWoods + 1))
+    private static func plantWoods(_ land: inout Land, _ random: inout SeededGenerator, sharedBy cities: Int) {
+        let woods = random.next(in: fewestWoods..<(fewestWoods + moreWoods + 1)) * cities
         for _ in 0..<woods {
             var x = random.next(in: 0..<land.width)
             var y = random.next(in: 0..<land.height)

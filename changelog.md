@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.7.123
+
+The cities of a region share one land.
+
+- **A region is one map, four cities big.** Rivers run on from one city into the next. Pick the land when you make a region, or keep pressing Generate until you like it.
+- **Found your city in a quarter of it.** The window shows the region's land, and who already has what.
+- **Regions you've already made move to new land.** The game asks first. Your mayors, their cities' names, and their funds, taxes, and ordinances go with you, and a poor city is topped up to $20,000. What was built doesn't, so the old region is kept beside the new one.
+
 ## 0.7.120
 
 Host a region yourself, and talk to the mayors in it.

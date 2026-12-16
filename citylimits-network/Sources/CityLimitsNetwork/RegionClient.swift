@@ -75,6 +75,10 @@ public final class RegionClient {
     public private(set) var city: CitySimulation?
     public private(set) var cityID: String?
     public private(set) var speed = GameSpeed.paused
+    /// What the region's land grows from, once the player is in.
+    public private(set) var landSeed: Int32?
+    /// The quarters of the land that have a city, and its name.
+    public private(set) var settled: [RegionLand.Quarter: String] = [:]
     public let keyExchange: KeyExchange
     /// Told what became of a request. For one that was taken, that's once this copy of the city
     /// has done it too.
@@ -140,11 +144,11 @@ public final class RegionClient {
         return lastNumber
     }
 
-    /// Founds the player's city. The answer comes with the number returned.
+    /// Founds the player's city in a quarter nobody has. The answer comes with the number returned.
     @discardableResult
-    public func found(name: String, seed: Int32) -> Int {
+    public func found(_ quarter: RegionLand.Quarter, name: String) -> Int {
         let number = number()
-        say(.found(number, seed: seed, name: name))
+        say(.found(number, quarter, name: name))
         return number
     }
 
@@ -213,6 +217,8 @@ public final class RegionClient {
         switch line {
         case .wait: stage = .waitingForTrust
         case .no(let refusal): end(.refused(refusal))
+        case .land(let seed): landSeed = seed
+        case .settled(let quarter, let name): settled[quarter] = name
         case .welcome(let city):
             if let city { open(city) } else { stage = .withoutCity }
         case .founded(let city): open(city)

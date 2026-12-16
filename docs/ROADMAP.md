@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, the region planned) · **Stage:** beta
+> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, the region's shared land) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -370,7 +370,7 @@ Phases:
   - [ ] Step 5, after phase 4, so the guide shows the region as it will be: all of it together, two games and a server, and a guide to hosting. Players reach a host on a home network, through a forwarded port, or over a VPN; CityLimits runs no relay.
 - [ ] Phase 4: the region. Its cities share one land, and a screen shows all of it.
   - [x] Step 1: the network in a package of its own, `citylimits-network`, for the server, the game, and the agent client alike, with no change in what it does.
-  - [ ] Step 2: shared land. A region grows one map from its seed, 240 by 200 tiles, and each quarter is a city's 120 by 100. A player founds a city by choosing a quarter. A region made before this moves to shared land when its host says so, with a copy of the old one kept.
+  - [x] Step 2: shared land. A region grows one map from its seed, 240 by 200 tiles, and each quarter is a city's 120 by 100. A player founds a city by choosing a quarter. A region made before this moves to shared land when its host says so, with a copy of the old one kept. `RegionLand` is the land, and `RegionMove` takes an older region to it. A city goes by its quarter, so a region has nothing more to keep than its seed. `RegionMoveTests` moves a version 1 region, and one that a 0.7.122 server made moved on the server and in the game.
   - [ ] Step 3: the region view. All four quarters on one screen, each with its city, its mayor, and its people. An empty one can be founded, and a city visited. Offline play has regions too.
 - [ ] Phase 5: the interface. The tools are grouped along the bottom, the region is a click away, and the left side of the map is clear.
 - [ ] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
@@ -404,6 +404,7 @@ Yokohama's phases go in order, as each needs the one before. Commands and the se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Yokohama, phase 4's step 2: a region's cities share one land, grown from one seed, and a player founds a city by choosing a quarter. Regions made before move to new land when their host says so, and `region.json` goes to version 2. Phase 4 is two steps of three; no milestone moves. |
 | 2026-12-16 | minor | Yokohama's region planned with Tony Bark, and its phases re-cut from six to eight: four cities on one land come before neighbours, the interface is reorganized, and fetched mods are a phase of their own. Claims that lapse and bigger regions are dropped. Yokohama is at 25%, two phases of eight; nothing was undone. |
 | 2026-12-16 | patch | Yokohama, phase 3's step 4: the game hosts a region, with or without a city of the host's own, players chat, and a city whose mayor is gone can elect another. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 3's step 3: the game joins a region, from an invite or from the regions it has been in, with a window that shows how far it has come and returns when the connection breaks. Players are mayors on screen, and Tony Bark settled that handing a city to another player is an election, in step 4. No milestone moves. |

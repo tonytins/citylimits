@@ -41,9 +41,11 @@ public struct RegionConsole {
         case "found":
             let id = try fields.requiredString("city")
             let name = try fields.requiredString("name")
-            let seed = try fields.requiredInt("seed", in: Int(Int32.min)...Int(Int32.max))
             try fields.finish(noun: noun)
-            try region.found(id, name: name, seed: Int32(seed))
+            guard let quarter = RegionLand.Quarter(rawValue: id) else {
+                throw FormatError("city: '\(id)' isn't a quarter, which is \(RegionLand.Quarter.allCases.map(\.rawValue).joined(separator: ", ")).")
+            }
+            if let host { try host.found(quarter, name: name) } else { try region.found(quarter, name: name) }
             return time
         case "command":
             let id = try fields.requiredString("city")
@@ -68,7 +70,7 @@ public struct RegionConsole {
             return [("unsaved", .array(try region.save().map(JSON.string)))]
         case "status":
             try fields.finish(noun: noun)
-            return time + [("definitions", .string(region.definitions.checksum().hex)), ("cities", .array(region.cities.map(status)))]
+            return time + [("seed", .int(Int(region.land.seed))), ("definitions", .string(region.definitions.checksum().hex)), ("cities", .array(region.cities.map(status)))]
         case "invite":
             let host = try listening()
             let address = try fields.requiredString("address")

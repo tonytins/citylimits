@@ -27,6 +27,8 @@ final class HostRegionWindow {
     private let folder: URL
     private var folders: [URL] = []
     private var picked: URL?
+    /// Where a region that needs land gets its seed.
+    let land = LandWindow()
     var onHost: ((HostRequest) -> Void)?
 
     init(regions: RegionsKeeper, folder: URL) {
@@ -62,35 +64,47 @@ final class HostRegionWindow {
     }
 
     private enum Reading {
-        case ready(HostRequest)
+        case ready(Wanted)
         case notYet(String)
+    }
+
+    private struct Wanted {
+        let folder: URL
+        let isNew: Bool
+        let port: Int
+        let name: String
     }
 
     private func read() -> Reading {
         func field(_ name: String) -> String { (view.text(named: name) ?? "").trimmingCharacters(in: .whitespaces) }
         let (name, new) = (field("name"), field("new"))
         guard CitySimulation.isValidName(name) else { return .notYet(gameText.string(RegionText.nameLength, CitySimulation.maxNameLength)) }
-        let place: HostedRegion.Place
+        let (place, isNew): (URL, Bool)
         if !new.isEmpty {
             // A folder is named by the rules a city's file is.
             guard let file = CityFiles.fileName(for: new) else { return .notYet(gameText.string(RegionText.needsRegion)) }
             let wanted = folder.appendingPathComponent((file as NSString).deletingPathExtension)
             guard !FileManager.default.fileExists(atPath: wanted.path) else { return .notYet(gameText.string(RegionText.regionExists, new)) }
-            place = .init(wanted, isNew: true)
+            (place, isNew) = (wanted, true)
         } else if let picked {
-            place = .init(picked, isNew: false)
+            (place, isNew) = (picked, false)
         } else {
             return .notYet(gameText.string(RegionText.needsRegion))
         }
         guard let port = Int(field("port")), (1...65535).contains(port) else { return .notYet(gameText.string(RegionText.badPort)) }
-        return .ready(HostRequest(place: place, port: port, name: name))
+        return .ready(Wanted(folder: place, isNew: isNew, port: port, name: name))
     }
 
     private func host(in windows: WindowManager) {
-        guard case .ready(let request) = read() else { return }
-        windows.close(frame)
-        regions.change { $0.name = request.name }
-        onHost?(request)
+        guard case .ready(let wanted) = read() else { return }
+        let start = { [unowned self, unowned windows] (start: HostedRegion.Start) in
+            windows.close(frame)
+            regions.change { $0.name = wanted.name }
+            onHost?(HostRequest(place: .init(wanted.folder, start), port: wanted.port, name: wanted.name))
+        }
+        let isOld = !wanted.isNew && Region.needsNewLand(wanted.folder)
+        guard wanted.isNew || isOld else { return start(.asItIs) }
+        land.open(for: wanted.folder.lastPathComponent, isMoving: isOld, in: windows) { seed in start(isOld ? .newLand(seed: seed) : .new(seed: seed)) }
     }
 
     /// Says what's still missing. Call each frame while it's open.

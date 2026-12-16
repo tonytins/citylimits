@@ -7,7 +7,7 @@ struct ServerCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "citylimits-server",
         abstract: "Runs a region of cities with no window.",
-        usage: "citylimits-server <folder> [--new [--year <year>]] [--listen <port>]",
+        usage: "citylimits-server <folder> [--new [--year <year>] | --new-land] [--seed <seed>] [--listen <port>]",
         discussion: """
             It reads a line of JSON at a time, such as {"do":"status"}, and answers each with one; \
             docs/server.md lists them. Warnings go to stderr. It stops at {"do":"stop"} or the end \
@@ -28,6 +28,12 @@ struct ServerCommand: ParsableCommand {
     @Option(help: ArgumentHelp("The year a new region begins in (default \(CityCalendar.startYear)).", valueName: "year"))
     var year: Int?
 
+    @Flag(help: "Move a region from before cities shared a land to new land, and keep the old one beside it.")
+    var newLand = false
+
+    @Option(help: ArgumentHelp("What the land grows from, with --new or --new-land (default any).", valueName: "seed"))
+    var seed: Int32?
+
     @Option(help: ArgumentHelp("Let players join on a port. 0 takes any that's free, and says which.", valueName: "port"))
     var listen: Int?
 
@@ -38,6 +44,8 @@ struct ServerCommand: ParsableCommand {
         if version { return }
         guard folder != nil else { throw ValidationError("name the region's folder.") }
         guard new || year == nil else { throw ValidationError("--year only applies with --new.") }
+        guard !new || !newLand else { throw ValidationError("--new and --new-land don't go together.") }
+        guard new || newLand || seed == nil else { throw ValidationError("--seed only applies with --new or --new-land.") }
         if let listen, !(0...65535).contains(listen) { throw ValidationError("--listen needs a port from 0 to 65535, not \(listen).") }
         let years = CityCalendar.startYear...CityCalendar.latestStartYear
         if let year, !years.contains(year) { throw ValidationError("--year needs a year from \(years.lowerBound) to \(years.upperBound), not \(year).") }
@@ -83,7 +91,15 @@ public struct ServerRunner {
         do throws(FormatError) {
             let (definitions, problems) = definitions()
             problems.forEach(warn)
-            if command.new { try Region.create(at: folder, year: command.year ?? CityCalendar.startYear) }
+            let seed = command.seed ?? Int32.random(in: 0...Int32.max)
+            if command.new { try Region.create(at: folder, year: command.year ?? CityCalendar.startYear, seed: seed) }
+            if command.newLand {
+                let old = try Region.moveToNewLand(folder, seed: seed, definitions: definitions, warn: warn)
+                error("The region is on new land. The old one is kept in \(old.path).")
+            } else if Region.needsNewLand(folder) {
+                throw FormatError(
+                    "The region is from before cities shared a land. Open it with --new-land to move it: its players and settings carry over, and each city's name, funds, taxes, and ordinances, but nothing that was built. The old region is kept beside it.")
+            }
             let region = try Region(opening: folder, definitions: definitions, warn: warn)
             if let port = command.listen {
                 let server = try RegionServer(region, port: port, version: version, output: output, warn: warn) { notice in output(notice.json.line()) }

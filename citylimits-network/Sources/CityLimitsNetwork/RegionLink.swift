@@ -52,6 +52,10 @@ public final class RegionLink {
     /// The key exchange the connection uses.
     public private(set) var keyExchange: KeyExchange?
     public var cityID: String? { client?.cityID }
+    /// What the region's land grows from, once the player is in.
+    public var landSeed: Int32? { client?.landSeed }
+    /// The quarters of the land that have a city, and its name.
+    public var settled: [RegionLand.Quarter: String] { client?.settled ?? [:] }
     /// The host's speed, or paused while there's no host to hear it from.
     public var speed: GameSpeed { stage == .playing ? client?.speed ?? .paused : .paused }
 
@@ -84,10 +88,10 @@ public final class RegionLink {
 
     // MARK: What the player asks
 
-    /// Founds the player's city.
-    public func found(name: String, seed: Int32, then answer: @escaping (RegionClient.Answer?) -> Void) {
+    /// Founds the player's city in a quarter nobody has.
+    public func found(_ quarter: RegionLand.Quarter, name: String, then answer: @escaping (RegionClient.Answer?) -> Void) {
         guard stage == .withoutCity, let client else { return answer(nil) }
-        answers[client.found(name: name, seed: seed)] = answer
+        answers[client.found(quarter, name: name)] = answer
     }
 
     /// Asks the host for a command. The answer comes once the player's copy of the city has taken

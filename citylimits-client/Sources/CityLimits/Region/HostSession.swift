@@ -66,9 +66,14 @@ final class HostSession {
     }
 
     private static func open(_ request: HostRequest, _ version: String, _ definitions: CityDefinitions) -> HostedRegion {
-        // Made once, so trying again opens it.
-        let isThere = Region.folders(in: request.place.folder.deletingLastPathComponent()).contains { $0.lastPathComponent == request.regionName }
-        return HostedRegion(.init(request.place.folder, isNew: request.place.isNew && !isThere), port: request.port, version: version, definitions: definitions)
+        // Made or moved once, so trying again opens it.
+        let folder = request.place.folder
+        let isDone = switch request.place.start {
+        case .asItIs: true
+        case .new: Region.folders(in: folder.deletingLastPathComponent()).contains { $0.lastPathComponent == request.regionName }
+        case .newLand: !Region.needsNewLand(folder)
+        }
+        return HostedRegion(isDone ? .init(folder, .asItIs) : request.place, port: request.port, version: version, definitions: definitions)
     }
 
     private func tryAgain() {
@@ -94,8 +99,7 @@ final class HostSession {
             case .waiting(let visitor): play?.advise(gameText.string(RegionText.waitingNews, visitor.name), link: Self.deskLink)
             case .joined(let visitor) where visitor.fingerprint != me: play?.advise(gameText.string(RegionText.arrivedNews, visitor.name))
             case .left(let visitor) where visitor.fingerprint != me: play?.advise(gameText.string(RegionText.leftNews, visitor.name))
-            case .founded(let visitor, let id) where visitor.fingerprint != me:
-                let name = hosted.standing?.cities.first { $0.id == id }?.name ?? id
+            case .founded(let visitor, _, let name) where visitor.fingerprint != me:
                 play?.advise(gameText.string(RegionText.foundedNews, visitor.name, name))
             // A host who plays hears it as a mayor does.
             case .said(let visitor, let text) where play == nil:

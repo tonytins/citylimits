@@ -33,12 +33,21 @@ public final class HostedRegion {
         case closed(FormatError?)
     }
 
-    /// Where a region is kept, and whether to make it first.
+    /// What to do with a region's folder before it opens.
+    public enum Start: Equatable, Sendable {
+        case asItIs
+        /// Makes the region, on the land a seed grows.
+        case new(seed: Int32)
+        /// Moves a region from before cities shared a land, as `Region.moveToNewLand` does.
+        case newLand(seed: Int32)
+    }
+
+    /// Where a region is kept.
     public struct Place: Sendable {
         public let folder: URL
-        public let isNew: Bool
+        public let start: Start
 
-        public init(_ folder: URL, isNew: Bool) { (self.folder, self.isNew) = (folder, isNew) }
+        public init(_ folder: URL, _ start: Start) { (self.folder, self.start) = (folder, start) }
     }
 
     // What the two threads share.
@@ -79,8 +88,12 @@ public final class HostedRegion {
     deinit { shared.toDo.put(.stop) }
 
     private nonisolated static func host(_ place: Place, port: Int, version: String, definitions: CityDefinitions, _ shared: Shared) throws(FormatError) {
-        if place.isNew { try Region.create(at: place.folder) }
         let warn = { (text: String) in shared.warnings.put(text) }
+        switch place.start {
+        case .asItIs: break
+        case .new(let seed): try Region.create(at: place.folder, seed: seed)
+        case .newLand(let seed): try Region.moveToNewLand(place.folder, seed: seed, definitions: definitions, warn: warn)
+        }
         let region = try Region(opening: place.folder, definitions: definitions, warn: warn)
         let server = try RegionServer(region, port: port, version: version, inbox: shared.toDo, warn: warn) { shared.notices.put($0) }
         let show = {

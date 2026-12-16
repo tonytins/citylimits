@@ -1,6 +1,6 @@
 # The server
 
-`citylimits-server` runs a region: up to four cities on one clock, with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play), which is still being built: players join from the game, which can also [host a region itself](#hosting-from-the-game). A script, or a person typing, drives it with lines of JSON.
+`citylimits-server` runs a region: up to four cities that share one land and one clock, with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play), which is still being built: players join from the game, which can also [host a region itself](#hosting-from-the-game). A script, or a person typing, drives it with lines of JSON.
 
 From the repository's root:
 
@@ -10,7 +10,26 @@ swift run --package-path citylimits-server citylimits-server my-region         #
 swift run --package-path citylimits-server citylimits-server my-region --listen 4321   # open it to players
 ```
 
-`--year` sets the year a new region begins in, 1900 unless you say otherwise. The cities run on the same game data and mods as the game does on that computer.
+`--year` sets the year a new region begins in, 1900 unless you say otherwise, and `--seed` what its land grows from, any unless you say. The cities run on the same game data and mods as the game does on that computer.
+
+## The land
+
+A region has one map, 240 by 200 tiles, grown from its seed as a city's is. Each city has a quarter of it, the usual 120 by 100: `northwest`, `northeast`, `southwest`, or `southeast`, which is also the city's id. A river that leaves one city's map runs on into the next. A quarter can be dry, or mostly sea on an island.
+
+Each city is still run on its own: a disaster stops at its border, and its neighbours are made up.
+
+### Regions from before 0.7.123
+
+Their cities each had land of their own, which can't be put side by side, so they need new land to open. The game asks first, with the land to choose, and the server waits to be told:
+
+```sh
+citylimits-server my-region --new-land              # or with --seed, for land you've picked
+```
+
+- **Carried over:** the region's date, its identity, players, invites, and settings, and each city's name, mayor, funds, taxes, funding, and ordinances. A city with less money than a new one starts with gets that much. Nobody needs a new invite.
+- **Started again:** the land and everything built on it, with its people, power deals, and graphs.
+
+The cities fill the quarters in the order of their old ids. The old region isn't changed: it's kept beside the new one as `my-region (old land)`, and still opens in the CityLimits it was played with. Don't host both at once, as they have the same identity.
 
 ## Lines
 
@@ -18,11 +37,11 @@ Each line in is a JSON object that asks for one thing with `do`, and gets one li
 
 | Line | Does | Answer besides `ok` |
 |---|---|---|
-| `{"do":"found","city":"port-town","name":"Port Town","seed":2000}` | Founds a city on the land that seed makes. `city` is its id: lowercase letters, digits, and single hyphens. | `step`, `date` |
-| `{"do":"command","city":"port-town","command":"tax 9"}` | Has a city do what a player can, at the step the clock is at. | `taken`, then `cost` for something built, or the `reason` it wasn't taken |
+| `{"do":"found","city":"northwest","name":"Port Town"}` | Founds a city in a quarter that has none. | `step`, `date` |
+| `{"do":"command","city":"northwest","command":"tax 9"}` | Has a city do what a player can, at the step the clock is at. | `taken`, then `cost` for something built, or the `reason` it wasn't taken |
 | `{"do":"run","steps":768}` | Runs every city, up to 100,000 steps. A month is 64 steps, and a year 768. | `step`, `date` |
 | `{"do":"save"}` | Saves every city that isn't in a disaster. | `unsaved`, the ids of the cities that weren't |
-| `{"do":"status"}` | Tells how the region is. | `step`, `date`, `definitions`, a checksum of the game data and mods it runs on, and `cities`, each with `city`, `name`, `population`, `funds`, `disaster`, `savedStep`, and `checksum` |
+| `{"do":"status"}` | Tells how the region is. | `step`, `date`, the land's `seed`, `definitions`, a checksum of the game data and mods it runs on, and `cities`, each with `city`, `name`, `population`, `funds`, `disaster`, `savedStep`, and `checksum` |
 | `{"do":"stop"}` | Saves and stops. Without `--listen`, the end of the input does too. | |
 
 `"ok":false` comes with an `error`, and the server goes on. A command the city refuses, such as a road with no money for it, is still `"ok":true`, with `"taken":false`.
@@ -45,8 +64,8 @@ The commands are:
 A checksum covers everything about a city, and the same lines make the same cities on any computer. So to see whether two builds, or two computers, play alike, give both the same script and compare what they print:
 
 ```sh
-citylimits-server /tmp/a --new < script.jsonl > a.txt
-citylimits-server /tmp/b --new < script.jsonl > b.txt
+citylimits-server /tmp/a --new --seed 2000 < script.jsonl > a.txt
+citylimits-server /tmp/b --new --seed 2000 < script.jsonl > b.txt
 diff a.txt b.txt
 ```
 
@@ -72,13 +91,13 @@ A player gets in with an invite, and only once you trust them:
 | `{"do":"players"}` | Lists who's trusted or waiting. | `players`, each with `player`, the fingerprint, `name`, `state`, which is `here`, `away`, or `waiting`, and `city` |
 | `{"do":"trust","player":"<fingerprint>"}` | Lets someone who's waiting in. | |
 | `{"do":"remove","player":"<fingerprint>"}` | Turns away someone who's waiting, or stops trusting a player. Their city stays, with nobody to play it. | |
-| `{"do":"elect","player":"<fingerprint>","city":"port-town"}` | Gives a city to another player, who must have none, as when its own has gone or lost their key. Not while its player is there. Everyone in the region hears that they've been elected its mayor. | |
+| `{"do":"elect","player":"<fingerprint>","city":"northwest"}` | Gives a city to another player, who must have none, as when its own has gone or lost their key. Not while its player is there. Everyone in the region hears that they've been elected its mayor. | |
 | `{"do":"say","text":"Back in five"}` | Says something to everyone there, as the host. | |
 | `{"do":"set","speed":"fast"}` | Sets any of `speed` (`paused`, `normal`, `fast`, or `superFast`), `disasters` (as the command writes them, such as `"none"` or `"Fire Flood"`), and `requiresHybrid`, which turns away a Mac older than macOS 26. | All three, as they now are |
 
 Events come between the answers, one a line. `waiting`, `joined`, `left`, `founded`, and `said` each have `player`, `name`, `address`, and `keyExchange`. `founded` has the `city` too, and `said` the `text`, which the server doesn't keep. Only the fingerprint says who someone is: the name is what they call themselves.
 
-A player founds one city, and only their key can change it. While they're away it runs on with the others, with no disasters. A region has room for four cities and four players.
+A player founds one city, in a quarter that has none, and only their key can change it. While they're away it runs on with the others, with no disasters. A region has room for four cities and four players.
 
 The port is open to whatever network the computer is on. To reach it from outside your home, forward the port on your router or use a VPN.
 
@@ -94,12 +113,12 @@ The address in the window is this computer's on its own network. Change it to th
 
 ```
 my-region/
-  region.json              what the folder is, and the year the region began in
+  region.json              what the folder is, the year the region began in, and its land's seed
   lock                     keeps a second server out
   identity.json            who the host is, once the region has listened
   host.json                the host's settings, who they trust, and the invites not used yet
-  cities/port-town/3.ctyx  the city's last save
-  cities/port-town/3.log   what happened to it since
+  cities/northwest/3.ctyx  the city's last save
+  cities/northwest/3.log   what happened to it since
 ```
 
 **Keep `identity.json` to yourself.** Whoever has it can pass for your region, so leave it out of a copy you share. Without it the region is a new host to your players, who then need new invites.
@@ -116,6 +135,8 @@ citylimits-log 1
 15424 checksum 30b2cffa2422146a
 ```
 
+`region.json` is at version 2. Version 1 had no seed, and a folder for each city under an id of its own.
+
 A command is in the log, on the disk, before it's answered. Opening a region opens each city's last save and plays its log again, so a server that's killed comes back with every command it answered. At most it loses the last steps it ran since a command or a month's end, and running them again gives the same city. A player who was there comes back to a clock that's up to a month behind, with everything they did still done. If cities' logs end at different steps, the ones behind catch up.
 
 ### When something goes wrong
@@ -130,4 +151,4 @@ The exit codes are 0 for done, 1 when the region couldn't be opened or kept, and
 
 ## In the code
 
-`citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.
+`citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `RegionMove` what takes an older one to new land, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.

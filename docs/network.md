@@ -83,7 +83,7 @@ The player says:
 | Line | |
 |---|---|
 | `join <version> <definitions> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`, and `definitions` a checksum of the game's data and mods, as 16 hexadecimal digits. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
-| `found <number> <seed> <name>` | Founds the player's city, on the land that seed makes |
+| `found <number> <quarter> <name>` | Founds the player's city in a quarter of [the region's land](./server.md#the-land) that has none: `northwest`, `northeast`, `southwest`, or `southeast` |
 | `open <number> <city>` | Asks for a city, and for what happens to it from then on |
 | `do <number> <command>` | Asks for one of [the commands](./server.md#lines) |
 | `say <number> <text>` | Says something to everyone in the region: one line, of 1 to 200 characters and at most 800 bytes |
@@ -96,9 +96,11 @@ The host says:
 | Line | |
 |---|---|
 | `wait` | The host is being asked whether to trust the player |
-| `welcome <city or ->` | The player is in. The city is their own, if they've founded it. |
+| `land <seed>` | What the region's land grows from, as each side grows it for itself. It comes before `welcome`. |
+| `settled <quarter> <city's name>` | That quarter has a city, by that name. One comes for each before `welcome`, and again for a city that's new or renamed. |
+| `welcome <city or ->` | The player is in. A city goes by its quarter. The city is their own, if they've founded it. |
 | `speed <paused, normal, fast, or superFast>` | How fast the clock goes |
-| `founded <city>` | The player's city is there, under that id |
+| `founded <city>` | The player's city is there |
 | `city <city> <step> <save bytes> <log bytes>` | A city that was asked for, at the step it's at. Its last save and its log follow. |
 | `data <base64>` | The next of those bytes, up to 6,138 of them |
 | `took <number>` | What was asked is done |

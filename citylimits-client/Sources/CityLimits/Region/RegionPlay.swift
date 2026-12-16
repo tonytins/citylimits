@@ -34,7 +34,7 @@ final class RegionPlay {
     private var link: RegionLink
     private(set) var screen: CityScreen?
     private let progress = ProgressWindow()
-    private let founding = NewCityWindow()
+    private let founding = QuarterWindow()
     private let notice = NoticeWindow()
     // The name of the city asked for, until the host has answered.
     private var foundingName: String?
@@ -75,7 +75,7 @@ final class RegionPlay {
             link = connect()
             hear()
         }
-        founding.onStart = { [unowned self] name, seed in found(name, seed: seed ?? Int32.random(in: 0...Int32.max)) }
+        founding.onStart = { [unowned self] name, quarter in found(name, in: quarter) }
         founding.onBack = { [unowned self] in onLeave?() }
     }
 
@@ -89,9 +89,9 @@ final class RegionPlay {
 
     // MARK: Founding
 
-    private func found(_ name: String, seed: Int32) {
+    private func found(_ name: String, in quarter: RegionLand.Quarter) {
         foundingName = name
-        link.found(name: name, seed: seed) { [weak self] answer in
+        link.found(quarter, name: name) { [weak self] answer in
             guard let self else { return }
             foundingName = nil
             if case .refused(let reason) = answer, link.stage == .withoutCity {
@@ -143,7 +143,7 @@ final class RegionPlay {
         showProgress(elapsed)
         guard let screen else {
             splash.manager.update()
-            if splash.manager.isOpen(founding.frame) { founding.refresh() }
+            if splash.manager.isOpen(founding.frame), let seed = link.landSeed { founding.refresh(seed: seed, settled: link.settled) }
             if IsKeyPressed(.escape) { onLeave?() }
             return
         }
@@ -220,7 +220,7 @@ final class RegionPlay {
             isNewToOffice = true
             onLetIn?(nil)
             if !windows.isOpen(founding.frame), !windows.isOpen(notice.frame) {
-                founding.open(title: gameText.string(RegionText.foundTitle), seed: nil, in: windows)
+                founding.open(in: windows)
             }
             return nil
         case .receiving(let share): return step(.receiving, 0.4 + 0.3 * share)

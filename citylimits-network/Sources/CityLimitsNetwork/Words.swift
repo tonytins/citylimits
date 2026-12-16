@@ -9,7 +9,7 @@ public func playingVersion(_ version: String) -> String { String(version.prefix 
 public enum PlayerLine: Equatable, Sendable {
     /// Always the first. The code is an invite's, or nil from a player the host already trusts.
     case join(version: String, definitions: String, code: String?, name: String)
-    case found(Int, seed: Int32, name: String)
+    case found(Int, RegionLand.Quarter, name: String)
     case open(Int, city: String)
     case command(Int, CityCommand)
     /// Something for everyone in the region to read.
@@ -19,7 +19,7 @@ public enum PlayerLine: Equatable, Sendable {
     public var line: String {
         switch self {
         case .join(let version, let definitions, let code, let name): "join \(version) \(definitions) \(code ?? "-") \(name)"
-        case .found(let number, let seed, let name): "found \(number) \(seed) \(name)"
+        case .found(let number, let quarter, let name): "found \(number) \(quarter.rawValue) \(name)"
         case .open(let number, let city): "open \(number) \(city)"
         case .command(let number, let command): "do \(number) \(command.line)"
         case .say(let number, let text): "say \(number) \(text)"
@@ -35,8 +35,7 @@ public enum PlayerLine: Equatable, Sendable {
             guard !version.isEmpty, !definitions.isEmpty, !code.isEmpty else { throw Words.problem }
             self = .join(version: version, definitions: definitions, code: code == "-" ? nil : code, name: words.rest)
         case "found":
-            let (number, seed) = (try words.number(), try words.number(in: Int(Int32.min)...Int(Int32.max)))
-            self = .found(number, seed: Int32(seed), name: words.rest)
+            self = .found(try words.number(), try words.quarter(), name: words.rest)
         case "open": self = .open(try words.number(), city: words.rest)
         case "do": self = .command(try words.number(), try CityCommand(line: words.rest))
         case "say": self = .say(try words.number(), words.rest)
@@ -50,6 +49,11 @@ public enum PlayerLine: Equatable, Sendable {
 public enum HostLine: Equatable, Sendable {
     /// The host is being asked whether to trust the player.
     case wait
+    /// The seed the region's land grows from, which comes before `welcome`.
+    case land(seed: Int32)
+    /// A quarter of the land has a city, by this name. It comes for each before `welcome`, and
+    /// again when there's a new one or a new name.
+    case settled(RegionLand.Quarter, name: String)
     /// The player is in, with their city, if they've founded one.
     case welcome(city: String?)
     /// Ends the connection. It may also come before the seal, as a hint nothing vouches for.
@@ -82,6 +86,8 @@ public enum HostLine: Equatable, Sendable {
     public var line: String {
         switch self {
         case .wait: "wait"
+        case .land(let seed): "land \(seed)"
+        case .settled(let quarter, let name): "settled \(quarter.rawValue) \(name)"
         case .welcome(let city): "welcome \(city ?? "-")"
         case .no(let refusal): "no \(refusal.text)"
         case .founded(let city): "founded \(city)"
@@ -104,6 +110,13 @@ public enum HostLine: Equatable, Sendable {
         var words = Words(line)
         switch words.next() {
         case "wait": self = .wait
+        case "land":
+            self = .land(seed: Int32(try words.number(in: Int(Int32.min)...Int(Int32.max))))
+            guard words.rest.isEmpty else { throw Words.problem }
+        case "settled":
+            let quarter = try words.quarter()
+            guard CitySimulation.isValidName(words.rest) else { throw Words.problem }
+            self = .settled(quarter, name: words.rest)
         case "welcome":
             let city = words.rest
             guard city == "-" || SpecFormat.isValidId(city) else { throw Words.problem }
@@ -233,6 +246,11 @@ private struct Words {
         guard let name = String(bytes), name.utf8.count == count, left.dropFirst(count).first == UInt8(ascii: " "), CitySimulation.isValidName(name) else { throw Self.problem }
         left = left.dropFirst(count + 1)
         return name
+    }
+
+    mutating func quarter() throws(FormatError) -> RegionLand.Quarter {
+        guard let quarter = RegionLand.Quarter(rawValue: next()) else { throw Self.problem }
+        return quarter
     }
 
     mutating func number(in range: ClosedRange<Int> = 0...Int(Int32.max)) throws(FormatError) -> Int {

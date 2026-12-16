@@ -10,8 +10,8 @@ import Testing
 struct HostedRegionTests {
     private let temporary = try! TemporaryFolder()
 
-    private func host(_ name: String = "region", isNew: Bool = true, port: Int = 0) -> HostedRegion {
-        HostedRegion(.init(temporary.url.appendingPathComponent(name), isNew: isNew), port: port, version: "0.7.1", definitions: .base)
+    private func host(_ name: String = "region", _ start: HostedRegion.Start = .new(seed: 2000), port: Int = 0) -> HostedRegion {
+        HostedRegion(.init(temporary.url.appendingPathComponent(name), start), port: port, version: "0.7.1", definitions: .base)
     }
 
     private func link(_ identity: Identity, to standing: HostedRegion.Standing, name: String, code: String? = nil) -> RegionLink {
@@ -52,7 +52,7 @@ struct HostedRegionTests {
         try ask(region) { host throws(FormatError) in try host.admit(me, name: "Ann") }
         let own = link(mine, to: standing, name: "Ann")
         #expect(run(region, own) { own.stage == .withoutCity })
-        own.found(name: "Port Town", seed: 2000) { _ in }
+        own.found(.northwest, name: "Port Town") { _ in }
         #expect(run(region, own) { own.stage == .playing })
 
         let invite = try ask(region) { host throws(FormatError) in try host.invite(address: "localhost", port: standing.port) }
@@ -65,17 +65,17 @@ struct HostedRegionTests {
         guest.onNews = { heard.append($0) }
         own.chat("Welcome") { _ in }
         #expect(run(region, own, guest) { heard == [.said(by: "Ann", "Welcome")] })
-        #expect(region.standing?.cities == [.init(id: "port-town", name: "Port Town", mayor: me)])
+        #expect(region.standing?.cities == [.init(id: "northwest", name: "Port Town", mayor: me)])
         #expect(run(region, own, guest) { notices.count == 5 })
 
         // What the region won't do is said, and changes nothing.
-        #expect(throws: FormatError.self) { try ask(region) { host throws(FormatError) in try host.elect(them, mayorOf: "port-town") } }
+        #expect(throws: FormatError.self) { try ask(region) { host throws(FormatError) in try host.elect(them, mayorOf: "northwest") } }
         region.close()
         #expect(run(region, own, guest) { region.stage == .closed(nil) && own.stage == .ended(.refused(.closing)) })
         #expect(region.waitUntilClosed(seconds: 1))
 
         // It opens again as it was.
-        let again = host(isNew: false)
+        let again = host("region", .asItIs)
         #expect(run(again) { again.standing != nil })
         #expect(again.standing?.cities.map(\.name) == ["Port Town"] && again.standing?.players.map(\.name) == ["Ann", "Bob"])
         #expect(again.waitUntilClosed(seconds: 20))
@@ -90,9 +90,9 @@ struct HostedRegionTests {
             if case .closed(let problem) = region.stage { return problem?.message }
             return nil
         }
-        #expect(reason(host(isNew: false)) == "Another server has the region open.")
+        #expect(reason(host("region", .asItIs)) == "Another server has the region open.")
         #expect(reason(host("other", port: port)) == "Port \(port) is already in use.")
-        #expect(reason(host("nothing", isNew: false))?.hasPrefix("There's no region at") == true)
+        #expect(reason(host("nothing", .asItIs))?.hasPrefix("There's no region at") == true)
         #expect(first.waitUntilClosed(seconds: 20))
     }
 

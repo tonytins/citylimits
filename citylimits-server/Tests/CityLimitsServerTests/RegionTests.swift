@@ -36,10 +36,10 @@ struct RegionTests {
 
     private func twoCities(year: Int = 1900) throws -> Region {
         let folder = temporary.url.appendingPathComponent("region")
-        try Region.create(at: folder, year: year)
+        try Region.create(at: folder, year: year, seed: 2000)
         let region = try open(folder)
-        try region.found("port-town", name: "Port Town", seed: 2000)
-        try region.found("hill-town", name: "Hill Town", seed: 7)
+        try region.found(.northwest, name: "Port Town")
+        try region.found(.southeast, name: "Hill Town")
         return region
     }
 
@@ -53,8 +53,8 @@ struct RegionTests {
         let region = try twoCities(year: 1950)
         // Through the yearly saves, with commands between and at the same step.
         let script: [(steps: Int, id: String, line: String)] = [
-            (0, "port-town", "tax 9"), (5, "hill-town", "disasters Fire"), (0, "port-town", "funding 90 80 70"), (700, "port-town", "rename Porto"),
-            (64, "hill-town", "tax 3"), (900, "hill-town", "disasters none"), (31, "port-town", "tax 4"),
+            (0, "northwest", "tax 9"), (5, "southeast", "disasters Fire"), (0, "northwest", "funding 90 80 70"), (700, "northwest", "rename Porto"),
+            (64, "southeast", "tax 3"), (900, "southeast", "disasters none"), (31, "northwest", "tax 4"),
         ]
         for (steps, id, line) in script {
             try region.run(steps: steps)
@@ -69,7 +69,7 @@ struct RegionTests {
         let reopened = try open(temporary.copy(of: region))
         for twin in [region, reopened] { try twin.run(steps: 200) }
         #expect(checksums(reopened) == checksums(region))
-        #expect(try files(region.folder, "port-town") == ["3.ctyx", "3.log"])
+        #expect(try files(region.folder, "northwest") == ["3.ctyx", "3.log"])
     }
 
     @Test func aLineCutShortIsLeftOutAndTheLogGoesOn() throws {
@@ -77,7 +77,7 @@ struct RegionTests {
         try region.run(steps: 100)
         try region.mark()
         let folder = try temporary.copy(of: region)
-        let log = folder.appendingPathComponent("cities/port-town/1.log")
+        let log = folder.appendingPathComponent("cities/northwest/1.log")
         let handle = try FileHandle(forUpdating: log)
         try handle.seekToEnd()
         try handle.write(contentsOf: Data("100 tax 1".utf8))
@@ -85,9 +85,9 @@ struct RegionTests {
         do {
             let reopened = try open(folder)
             #expect(checksums(reopened) == checksums(region))
-            #expect(try reopened.perform(command("tax 2"), in: "port-town").wasTaken)
+            #expect(try reopened.perform(command("tax 2"), in: "northwest").wasTaken)
         }
-        #expect(try open(folder).city("port-town").city.budget.taxRate == 2)
+        #expect(try open(folder).city("northwest").city.budget.taxRate == 2)
     }
 
     @Test func stoppingDuringASaveLeavesAPairToOpen() throws {
@@ -96,27 +96,27 @@ struct RegionTests {
         try region.mark()
         // Between the new log and its save: the old pair is the city.
         let before = try temporary.copy(of: region)
-        try Data("half a l".utf8).write(to: before.appendingPathComponent("cities/port-town/2.log"))
+        try Data("half a l".utf8).write(to: before.appendingPathComponent("cities/northwest/2.log"))
         #expect(try checksums(open(before)) == checksums(region))
         // Between the save and clearing the old pair away: the new one is.
-        let old = try temporary.copy(of: region).appendingPathComponent("cities/port-town")
+        let old = try temporary.copy(of: region).appendingPathComponent("cities/northwest")
         #expect(try region.save() == [])
         let after = try temporary.copy(of: region)
         for name in ["1.ctyx", "1.log"] {
-            try FileManager.default.copyItem(at: old.appendingPathComponent(name), to: after.appendingPathComponent("cities/port-town/\(name)"))
+            try FileManager.default.copyItem(at: old.appendingPathComponent(name), to: after.appendingPathComponent("cities/northwest/\(name)"))
         }
         #expect(try checksums(open(after)) == checksums(region))
-        #expect(try files(after, "port-town") == ["2.ctyx", "2.log"])
+        #expect(try files(after, "northwest") == ["2.ctyx", "2.log"])
     }
 
     @Test func aFoundingCutShortIsNoCity() throws {
         let region = try twoCities()
         let folder = try temporary.copy(of: region)
-        try FileManager.default.removeItem(at: folder.appendingPathComponent("cities/port-town/1.ctyx"))
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("cities/northwest/1.ctyx"))
         let warnings = Warnings()
         let reopened = try open(folder, warnings)
-        #expect(reopened.cities.map(\.id) == ["hill-town"] && warnings.lines.count == 1)
-        try reopened.found("port-town", name: "Port Town", seed: 2000)
+        #expect(reopened.cities.map(\.id) == ["southeast"] && warnings.lines.count == 1)
+        try reopened.found(.northwest, name: "Port Town")
         #expect(checksums(reopened) == checksums(region))
     }
 
@@ -127,9 +127,9 @@ struct RegionTests {
         try region.run(steps: 130)
         try region.mark()
         let folder = try temporary.copy(of: region)
-        let log = folder.appendingPathComponent("cities/port-town/1.log")
+        let log = folder.appendingPathComponent("cities/northwest/1.log")
         try FileManager.default.removeItem(at: log)
-        try FileManager.default.copyItem(at: early.appendingPathComponent("cities/port-town/1.log"), to: log)
+        try FileManager.default.copyItem(at: early.appendingPathComponent("cities/northwest/1.log"), to: log)
         #expect(try checksums(open(folder)) == checksums(region))
     }
 
@@ -151,12 +151,12 @@ struct RegionTests {
         try region.run(steps: 100)
         try region.mark()
         let folder = try temporary.copy(of: region)
-        let log = folder.appendingPathComponent("cities/port-town/1.log")
+        let log = folder.appendingPathComponent("cities/northwest/1.log")
         let text = try String(contentsOf: log, encoding: .utf8)
         // A checksum another version's city would have had.
         try (text + "100 checksum 0123456789abcdef\n").write(to: log, atomically: true, encoding: .utf8)
         let thrown = #expect(throws: FormatError.self) { try open(folder) }
-        #expect(thrown?.message.contains("port-town/1.log can't be replayed") == true)
+        #expect(thrown?.message.contains("northwest/1.log can't be replayed") == true)
         // Its remedy: the save opens alone, and the city catches up.
         try FileManager.default.removeItem(at: log)
         let warnings = Warnings()
@@ -168,16 +168,18 @@ struct RegionTests {
         #expect(throws: FormatError.self) { try open(temporary.url) }
         let file = temporary.url.appendingPathComponent("region.json")
         for text in [
-            "", "[]", #"{"format":"other","version":1,"year":1900}"#, #"{"format":"citylimits-region","version":2,"year":1900}"#,
-            #"{"format":"citylimits-region","version":1,"year":-1}"#, #"{"format":"citylimits-region","version":1}"#,
+            "", "[]", #"{"format":"other","version":1,"year":1900}"#, #"{"format":"citylimits-region","version":3,"year":1900,"seed":1}"#,
+            #"{"format":"citylimits-region","version":2,"year":-1,"seed":1}"#, #"{"format":"citylimits-region","version":2,"year":1900}"#,
+            #"{"format":"citylimits-region","version":2,"year":1900,"seed":2147483648}"#, #"{"format":"citylimits-region","version":1,"year":1900}"#,
         ] {
             try text.write(to: file, atomically: true, encoding: .utf8)
             #expect(throws: FormatError.self, "\(text)") { try open(temporary.url) }
         }
         // A later version may say more.
-        try #"{"format":"citylimits-region","version":1,"year":1920,"motto":"Hi"}"#.write(to: file, atomically: true, encoding: .utf8)
-        #expect(try open(temporary.url).year == 1920)
-        #expect(throws: FormatError.self) { try Region.create(at: temporary.url) }
+        try #"{"format":"citylimits-region","version":2,"year":1920,"seed":-5,"motto":"Hi"}"#.write(to: file, atomically: true, encoding: .utf8)
+        let region = try open(temporary.url)
+        #expect(region.year == 1920 && region.land.seed == -5)
+        #expect(throws: FormatError.self) { try Region.create(at: temporary.url, seed: 1) }
     }
 
     @Test func aRegionOpensInOneServerAtATime() throws {
@@ -192,8 +194,8 @@ struct RegionTests {
         let region = try twoCities()
         try region.run(steps: 1000)
         try region.mark()
-        try region.found("new-town", name: "New Town", seed: 3)
-        let city = try region.city("new-town").city
+        try region.found(.northeast, name: "New Town")
+        let city = try region.city("northeast").city
         #expect(city.tickCount == region.step && city.foundedYear == 1901)
         #expect(city.treasury.funds == CityDefinitions.base.economy.startingFunds)
         #expect(city.randomDisasters == Set(Disaster.allCases))
@@ -214,14 +216,14 @@ struct ServerRunnerTests {
     }
 
     private static let script = [
-        #"{"do":"found","city":"port-town","name":"Port Town","seed":2000}"#, "",
-        #"{"do":"command","city":"port-town","command":"tax 9"}"#, #"{"do":"run","steps":800}"#,
+        #"{"do":"found","city":"northwest","name":"Port Town"}"#, "",
+        #"{"do":"command","city":"northwest","command":"tax 9"}"#, #"{"do":"run","steps":800}"#,
         #"{"do":"save"}"#, #"{"do":"status"}"#, #"{"do":"stop"}"#, #"{"do":"status"}"#,
     ]
 
     @Test func twoRunsOfAScriptAnswerAlike() throws {
         let folders = ["a", "b"].map { temporary.url.appendingPathComponent($0).path }
-        let runs = folders.map { run([$0, "--new", "--year", "1920"], Self.script) }
+        let runs = folders.map { run([$0, "--new", "--year", "1920", "--seed", "2000"], Self.script) }
         #expect(runs[0].code == 0 && runs[0].error.isEmpty)
         #expect(runs[0].output == runs[1].output)
         #expect(Array(runs[0].output.prefix(4)) == [
@@ -238,10 +240,10 @@ struct ServerRunnerTests {
         let folder = temporary.url.appendingPathComponent("region").path
         let bad = [
             "tax 9", "[]", "{}", #"{"do":"dance"}"#, #"{"do":"run"}"#, #"{"do":"run","steps":-1}"#, #"{"do":"run","steps":100001}"#,
-            #"{"do":"run","steps":1,"fast":true}"#, #"{"do":"found","city":"../x","name":"X","seed":1}"#,
-            #"{"do":"found","city":"x","name":"","seed":1}"#, #"{"do":"found","city":"x","name":"X","seed":99999999999}"#,
-            #"{"do":"found","city":"port-town","name":"X","seed":1}"#, #"{"do":"command","city":"x","command":"tax 9"}"#,
-            #"{"do":"command","city":"port-town","command":"cheat"}"#, String(repeating: " ", count: 9000) + "{}",
+            #"{"do":"run","steps":1,"fast":true}"#, #"{"do":"found","city":"../x","name":"X"}"#,
+            #"{"do":"found","city":"northeast","name":""}"#, #"{"do":"found","city":"northeast","name":"X","seed":5}"#,
+            #"{"do":"found","city":"northwest","name":"X"}"#, #"{"do":"command","city":"x","command":"tax 9"}"#,
+            #"{"do":"command","city":"northwest","command":"cheat"}"#, String(repeating: " ", count: 9000) + "{}",
         ]
         let status = #"{"do":"status"}"#
         let result = run([folder, "--new"], [Self.script[0], status] + bad + [status])
@@ -249,16 +251,16 @@ struct ServerRunnerTests {
         for (line, answer) in zip(bad, result.output.dropFirst(2)) { #expect(answer.hasPrefix(#"{"ok":false,"error":""#), "\(line): \(answer)") }
         #expect(result.output.last == result.output[1])
         // A command the city won't take is answered, as it's no mistake in the line.
-        #expect(run([folder], [#"{"do":"command","city":"port-town","command":"tax 99"}"#]).output == [#"{"ok":true,"taken":false,"reason":"taxRateOutOfRange"}"#])
+        #expect(run([folder], [#"{"do":"command","city":"northwest","command":"tax 99"}"#]).output == [#"{"ok":true,"taken":false,"reason":"taxRateOutOfRange"}"#])
     }
 
     @Test func aRegionTakesFourCitiesAndRunsOnlyWithSome() {
-        let found = (1...5).map { #"{"do":"found","city":"c\#($0)","name":"C","seed":\#($0)}"# }
+        let found = (RegionLand.Quarter.allCases.map(\.rawValue) + ["northwest"]).map { #"{"do":"found","city":"\#($0)","name":"C"}"# }
         let result = run([temporary.url.appendingPathComponent("region").path, "--new"], [#"{"do":"run","steps":1}"#] + found)
         #expect(result.output.map { $0.hasPrefix(#"{"ok":true"#) } == [false, true, true, true, true, false])
     }
 
-    @Test(arguments: [[], ["a", "b"], ["a", "--year", "1920"], ["a", "--new", "--year", "1"], ["a", "--port", "1"]])
+    @Test(arguments: [[], ["a", "b"], ["a", "--year", "1920"], ["a", "--new", "--year", "1"], ["a", "--port", "1"], ["a", "--seed", "1"], ["a", "--new", "--new-land"], ["a", "--new", "--seed", "x"]])
     func aWrongCommandLineIsRefused(arguments: [String]) {
         let result = run(arguments)
         #expect(result.code == 2 && result.output.isEmpty && !result.error.isEmpty)

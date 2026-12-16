@@ -15,7 +15,7 @@ public final class RegionHost {
         case waiting(Visitor)
         case joined(Visitor)
         case left(Visitor)
-        case founded(Visitor, city: String)
+        case founded(Visitor, city: String, named: String)
         case said(Visitor, String)
     }
 
@@ -68,6 +68,7 @@ public final class RegionHost {
         var fingerprint: String? { visitor?.fingerprint }
     }
 
+    static let identityName = "identity.json"
     static let maxConnections = 32
     static let maxWaiting = 8
     static let handshakeSeconds = 10.0
@@ -99,7 +100,7 @@ public final class RegionHost {
         _ region: Region, version: String, warn: @escaping (String) -> Void, onNotice: @escaping (Notice) -> Void
     ) throws(FormatError) {
         (self.region, self.version, self.warn, self.onNotice) = (region, playingVersion(version), warn, onNotice)
-        identity = try Identity.load(orMakeAt: region.folder.appendingPathComponent("identity.json"))
+        identity = try Identity.load(orMakeAt: region.folder.appendingPathComponent(Self.identityName))
         definitions = region.definitions.checksum().hex
         mods = String(region.definitions.mods.map { "\($0.name) \($0.version ?? "")" }.joined(separator: ", ").prefix(1000))
         book = try HostBook.open(in: region.folder)
@@ -226,8 +227,22 @@ public final class RegionHost {
     /// Has a city do something, and tells whoever has it open.
     public func perform(_ command: CityCommand, in id: String) throws(FormatError) -> CommandResult {
         let result = try region.perform(command, in: id)
-        if result.wasTaken { tell(.at(region.step, command), ofCity: id) }
+        if result.wasTaken {
+            tell(.at(region.step, command), ofCity: id)
+            if case .rename = command { tellSettled(try region.city(id)) }
+        }
         return result
+    }
+
+    /// Founds a city nobody has yet, for the host to have someone elected to.
+    func found(_ quarter: RegionLand.Quarter, name: String) throws(FormatError) {
+        try region.found(quarter, name: name)
+        try setDisasters([], in: quarter.rawValue)
+        tellSettled(try region.city(quarter.rawValue))
+    }
+
+    private func tellSettled(_ city: RegionCity) {
+        for connection in connections.values where connection.isHere { say(.settled(city.quarter, name: city.city.name), to: connection) }
     }
 
     // The change counts once it's on the disk.
@@ -323,6 +338,8 @@ public final class RegionHost {
         connection.state = .here
         let city = city(of: connection)
         say(.speed(book.speed), to: connection)
+        say(.land(seed: region.land.seed), to: connection)
+        for city in region.cities { say(.settled(city.quarter, name: city.city.name), to: connection) }
         say(.welcome(city: city), to: connection)
         onNotice(.joined(visitor))
         if let city { carryOn { () throws(FormatError) in try setDisasters(book.disasters, in: city) } }
@@ -373,10 +390,10 @@ public final class RegionHost {
             case .refused(let reason): say(.refused(number, reason: "\(reason)"), to: connection)
             case .done, .built: say(.took(number), to: connection)
             }
-        case .found(let number, let seed, let name):
+        case .found(let number, let quarter, let name):
             guard spend(Self.requestCost, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
             do throws(FormatError) {
-                let city = try found(name, seed, for: connection)
+                let city = try found(quarter, name, for: connection)
                 say(.founded(city: city), to: connection)
                 say(.took(number), to: connection)
             } catch {
@@ -403,10 +420,12 @@ public final class RegionHost {
         return true
     }
 
-    private func found(_ name: String, _ seed: Int32, for connection: Connection) throws(FormatError) -> String {
+    private func found(_ quarter: RegionLand.Quarter, _ name: String, for connection: Connection) throws(FormatError) -> String {
         guard let visitor = connection.visitor, city(of: connection) == nil else { throw FormatError("You already have a city here.") }
         guard CitySimulation.isValidName(name) else { throw FormatError("A city's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.") }
-        let id = region.freeID(for: name)
+        let id = quarter.rawValue
+        // Checked before it's written down as theirs, as another player may be its mayor.
+        guard !region.cities.contains(where: { $0.quarter == quarter }) else { throw FormatError("Someone already has that quarter.") }
         func own(_ city: String?) throws(FormatError) {
             try change { book throws(FormatError) in
                 for index in book.players.indices where book.players[index].fingerprint == visitor.fingerprint { book.players[index].city = city }
@@ -415,13 +434,15 @@ public final class RegionHost {
         // Whose it is comes first, so one that's founded is never left with nobody.
         try own(id)
         do throws(FormatError) {
-            try region.found(id, name: name, seed: seed)
+            try region.found(quarter, name: name)
         } catch {
             try own(nil)
             throw error
         }
         try setDisasters(book.disasters, in: id)
-        onNotice(.founded(visitor, city: id))
+        let city = try region.city(id)
+        tellSettled(city)
+        onNotice(.founded(visitor, city: id, named: city.city.name))
         return id
     }
 

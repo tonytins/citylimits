@@ -70,7 +70,7 @@ struct ListeningTests {
         try #require(run(link) { link.stage == .waitingForTrust })
         _ = try program.ask(#"{"do":"trust","player":"\#(identity.publicIdentity.fingerprint)"}"#)
         try #require(run(link) { link.stage == .withoutCity })
-        link.found(name: "Port Town", seed: 2000) { _ in }
+        link.found(.northwest, name: "Port Town") { _ in }
         try #require(run(link) { link.stage == .playing })
         return (program, link, invite.port)
     }
@@ -90,7 +90,7 @@ struct ListeningTests {
         #expect(waiting == identity.publicIdentity.fingerprint)
         #expect(try program.ask(#"{"do":"trust","player":"\#(waiting)"}"#) == #"{"ok":true}"#)
         #expect(run(link) { link.stage == .withoutCity })
-        link.found(name: "Port Town", seed: 2000) { _ in }
+        link.found(.northwest, name: "Port Town") { _ in }
         #expect(run(link) { link.stage == .playing })
         #expect(try program.ask(#"{"do":"set","speed":"superFast"}"#) == #"{"ok":true,"speed":"superFast","disasters":"Fire Flood Earthquake Meltdown PlaneCrash Shipwreck Tornado Monster","requiresHybrid":false}"#)
         // The answer comes with the city already changed.
@@ -102,7 +102,7 @@ struct ListeningTests {
         #expect(run(link) { (link.city?.tickCount ?? 0) > start + 200 && taxWhenAnswered != nil && refusal != nil })
         #expect(taxWhenAnswered == 9 && refusal == .city(.refused(.taxRateOutOfRange)))
         #expect(link.stage == .playing && link.speed == .superFast)
-        #expect(try program.ask(#"{"do":"players"}"#).contains(#""name":"Ann","state":"here","city":"port-town"}"#))
+        #expect(try program.ask(#"{"do":"players"}"#).contains(#""name":"Ann","state":"here","city":"northwest"}"#))
 
         // The end of the input isn't the end of the program, and stopping tells who's there.
         #expect(try program.ask(#"{"do":"stop"}"#) == #"{"ok":true}"#)
