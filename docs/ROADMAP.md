@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Kobe complete: the tourism example mod) · **Stage:** beta
+> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Yokohama renumbered to 0.7, and Hakone's plan settled) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -15,12 +15,13 @@ Each minor version is a line, and some lines are kept for the long term, in the 
 | Line | Milestones | Kind | What it is |
 |---|---|---|---|
 | 0.3 | the alpha | kept | The alpha, with backports on `release/0.3.100` to `release/0.3.102` |
-| 0.4 | Happy Isle, Kyoto | current | The beta: scenarios to play and their editor. It stays playable after 0.5 |
-| 0.5 | Senri | long-term | Every format moves to a new major version, the base game becomes data a mod can change, and the game is packaged for each platform. It reads and writes the old formats and the new, the old chosen in the settings; every line after reads the old for good |
-| 0.6 | Yokohama | | Online play, after SimCity 2000 Network Edition. Its new state arrives as features in the 0.5 formats, so 0.5 can open its cities single-player. It still writes the old formats, chosen on the command line |
-| 0.7 | unnamed | long-term | The next long-term line. It drops the writers of the formats 0.4 reads, and keeps reading them |
+| 0.4 | Happy Isle, Kyoto | kept | The beta: scenarios to play and their editor. It stays playable after 0.5 |
+| 0.5 | Senri | long-term | The last C# build, on `legacy/csharp`. Every format moves to a new major version, the base game becomes data a mod can change, and the game is packaged for each platform. It reads and writes 0.4's formats and its own, 0.4's chosen in the settings |
+| 0.6 | the port to Swift, Kobe, Hakone | current | The game in Swift, zone types as data, definitions and scenarios in XML, and the city and scenario formats at version 1. It opens 0.5's cities, scenarios, and mods, and writes only its own formats |
+| 0.7 | Yokohama | | Online play, after SimCity 2000 Network Edition. It drops the readers of 0.5's formats |
+| 0.8 | unnamed | long-term | The next long-term line |
 
-0.6 began as the port from C# to Swift, as Tony Bark chose on 2026-11-12, before online play: it reads and writes the 0.5 formats only, so the old writers this table gives 0.6 are left to 0.5. Where Yokohama falls now is Tony Bark's to settle.
+0.6 began as the port from C# to Swift, as Tony Bark chose on 2026-11-12, before online play. On 2026-12-15 Tony Bark moved Yokohama to 0.7, and the next long-term line to 0.8.
 
 A long-term line is kept on its own branch, such as `release/0.5`, while the next one is built. A fix there is an ordinary patch: GitInfo counts it up, as 0.5.1xx, with no fourth number, unlike the 0.3 backports.
 
@@ -56,7 +57,7 @@ Next, in order:
    - N4, ordinances after SimCity 3000: city-wide rules the player turns on and off at any time, each earning or costing money and nudging the city, with the ones the city needs asked for on the ticker. Done.
    - N5, neighbours after SimCity 3000: connections at the map's edges, and deals offered as SimCity 3000 offers them, in what the game already has. After N4, whose clickable ticker and panel the deals reuse. Done.
    - N6, oversights found on the way.
-2. **Yokohama, 0.6**, online play: the server first, bringing online neighbours and the region view, settled when it starts.
+2. **Yokohama, 0.7**, online play: the server first, bringing online neighbours and the region view, settled when it starts, after Hakone.
 
 ## Milestones
 
@@ -76,8 +77,8 @@ Next, in order:
 | Senri (0.5, long-term): Formats, specs, neighbours, and packaging | 90% | 2–6 | Every format is at its next major and can be written for 0.4, the base game is data in `common/`, with more of it as specs, power runs along roads, facilities influence the land around them, every window has a unified title bar, the city has ordinances and neighbours to deal with, and the game is packaged for Linux, Windows, and macOS; what else turns up before online play is left |
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
-| Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.ctyx` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 2.0 city save's reader removed |
-| Yokohama (0.6): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
+| Hakone (0.6.3xx): City and scenario formats | 0% | 21–37 | Planned: `.ctyx` cities and `.scn` challenges at version 1, each a Micropolis `.cty` body with a CityLimits trailer; the 2.0 city save read until 0.7, but no longer written |
+| Yokohama (0.7): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
 | | **Total** | **≈ 23–43, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -303,7 +304,7 @@ What the C# formats got wrong, which Hakone is built to avoid:
 
 Settled with Tony Bark on 2026-11-19:
 
-- **Cities are `.ctyx`**, the name the 2.0 saves took in 0.6.215, as Tony Bark chose; the signature below tells the two apart, and a 2.0 one is refused with a message. A file is the 27,120-byte body of a Micropolis `.cty`, the map as Micropolis tile numbers with its histories, money, time, tax, and funding, followed by a CityLimits trailer. The body is the authoritative map, so CityLimits writes and reads its tiles as Micropolis numbers exactly; fires, floods, and radiation are part of the tiles, as in Micropolis. Maps are Micropolis' 120 by 100.
+- **Cities are `.ctyx`**, the name the 2.0 saves took in 0.6.215, as Tony Bark chose; the signature below tells the two apart. A file is the 27,120-byte body of a Micropolis `.cty`, the map as Micropolis tile numbers with its histories, money, time, tax, and funding, followed by a CityLimits trailer. The body is the authoritative map, so CityLimits writes and reads its tiles as Micropolis numbers exactly; fires, floods, and radiation are part of the tiles, as in Micropolis. Maps are Micropolis' 120 by 100.
 - **The trailer** is the signature `\x89CLC\r\n\x1a\n`, the version, 1, then boxes, each with a type, a flags byte (bit 0: critical), and a length, then one checksum over the whole file. There is no list of parts: the boxes are the list. A box may gain fields at its end, each with a default, and an older reader reads those it knows and skips the rest by the box's length. Only an addition that changes meaning, such as one an older reader would get wrong rather than lose, is a box marked critical.
 - **Older readers** skip an unknown box that isn't critical and write it back byte for byte, and refuse a file with an unknown critical box, naming it. An addition that describes the map's tiles is critical, so kept data can't go stale against a changed map.
 - **The boxes** hold what Micropolis has no place for: the name and the seed, the founding year, the mods, a challenge, ordinances, neighbours and their deals, the budget beyond the three funding levels, the facilities' demand caps, vehicles and menaces, and `resume`.
@@ -311,9 +312,9 @@ Settled with Tony Bark on 2026-11-19:
 - **Micropolis** refuses any file that isn't exactly 27,120 bytes, so a `.ctyx` doesn't open there; Export for Micropolis writes the body alone as a `.cty`. A plain `.cty` opens in CityLimits as a city with no boxes.
 - **Challenges are `.scn`**, the same container with the signature `\x89CLS\r\n\x1a\n` and its own version, 1: a city with a critical `scenario` box holding the challenge as XML. One file a challenge, its city inside. SimCity 2000's scenarios share the extension, and the signature tells them apart.
 - **Test scripts and mod definitions stay text**, in XML from Kobe: the seed-and-strokes runs agents and the tests use, and the files mods change. Both start again at version 1, with optional parts that have defaults and a `requires` attribute for an extension an older reader must not skip.
-- **A JSON mirror** of `.ctyx` and `.scn`, `.ctyf` for a city, is for debugging only: the body's fields and an object per box, with an unknown box kept as base64.
+- **A JSON mirror** of `.ctyx` and `.scn`, `.ctyf` for a city, is for debugging only: the body's fields and an object per box, with an unknown box kept as base64. The game neither lists nor saves it; a command converts a city to it and back. A 2.0 `.ctyf` still opens in the game, and saves as a `.ctyx`.
 - **`settings.json` stays as it is**, shared with the C# build, and may move to TOML later.
-- **The 0.5 formats**: city saves 2.0 are no longer read. JSON scenarios 3.0 and definitions 2.x are read until the network update, as Tony Bark chose on 2026-12-15. The built-in challenges and the tests' fixtures are converted once.
+- **The 0.5 formats**: city saves 2.0, JSON scenarios 3.0, and definitions 2.x are read until 0.7, the network update, and never written, as Tony Bark chose on 2026-12-15. A scenario, JSON or XML, can start from a 2.0 city, so the readers go together. The built-in challenges are converted once.
 - **Packages**, approved by Tony Bark: swift-argument-parser for the command line, swift-log, and swift-configuration for debug switches, brought in by Kobe's phase 0.
 
 Settled with Tony Bark on 2026-11-19, after the plan:
@@ -322,17 +323,23 @@ Settled with Tony Bark on 2026-11-19, after the plan:
 - **The checksum** is CRC-32, over the whole file.
 - **A second map layer.** The body holds each zone as its core zone, a hotel as commercial, so an exported `.cty` still makes sense, and a box beside it lists the zones whose type differs from their core zone's. After Kobe, that fallback is the design rather than a misreading, so the box isn't critical: an older CityLimits, or one without the zone's mod, plays the zone as its core zone and keeps the box. An entry applies only while its zone is still there, of the same core zone, so one left by a version that bulldozed the zone is dropped. Kobe's tourist test mod tests it.
 
+Settled with Tony Bark on 2026-12-15, before the first phase:
+
+- **Other map sizes.** A `.ctyx` or a `.scn` holds 120 by 100 only. A test script's map can still be 16 to 512 a side, since it is grown from a seed and never saved; saving a city of another size is refused with a message.
+- **Fields an older reader doesn't know**, at the end of a box it does, are lost when it saves the city, so it says so when the city opens.
+- **The old schemas stay in `docs/schemas/`**, where the files 0.5 writes link to them. Only the old formats' pages move to `docs/archive/`.
+
 Phases:
 
-- [ ] Phase 1: the map as Micropolis tile numbers, written and read back with nothing lost, proved by a round-trip test over built cities; `GitVersion.txt` at 0.6.300.
+- [ ] Phase 1: the map as Micropolis tile numbers, from one table the renderer and the `.cty` importer share, written and read back with nothing lost, proved by a round-trip test over built cities; `GitVersion.txt` at 0.6.300.
 - [ ] Phase 2: the container: the signature, boxes and the critical flag, unknown boxes kept byte for byte, the checksum, and the JSON mirror.
-- [ ] Phase 3: `.ctyx` version 1, with `resume`, Export for Micropolis, and plain `.cty` opening as a city; Load Game and saving use it.
-- [ ] Phase 4: `.scn` version 1, the editor saving it and the built-in challenges converted; the 2.0 city save's reader, the features list, and the minor versions removed.
-- [ ] Phase 5: `saving.md`, `scenarios.md`, a written spec of `.ctyx` and `.scn`, and their schemas.
+- [ ] Phase 3: `.ctyx` version 1, with `resume`, Export for Micropolis, with the flags Micropolis keeps beside each tile's number, and plain `.cty` opening as a city; Load Game and saving use it, and a 2.0 city opens and saves as version 1.
+- [ ] Phase 4: `.scn` version 1, the editor saving it and the built-in challenges converted; the 2.0 city save's writer removed.
+- [ ] Phase 5: a written spec of `.ctyx` and `.scn`, with their schemas; `saving.md` and `scenarios.md` rewritten in their own terms; and a `docs/archive/` with the older formats' pages and the changelog before 0.6.
 
 ### Yokohama: Online play
 
-Version 0.6: a region of cities, after SimCity 2000 Network Edition's way of playing together and the region of SimCity (2013) and Cities: Skylines, as Tony Bark set it out. Each player keeps a city of their own, and neighbouring cities meet at their edges through the connections Senri's N5 brings. The server comes first, and online neighbours with it. This is a draft, settled when the milestone starts.
+Version 0.7: a region of cities, after SimCity 2000 Network Edition's way of playing together and the region of SimCity (2013) and Cities: Skylines, as Tony Bark set it out. Each player keeps a city of their own, and neighbouring cities meet at their edges through the connections Senri's N5 brings. The server comes first, and online neighbours with it. This is a draft, settled when the milestone starts.
 
 - [ ] `CityLimits.Server`: cities run headless on a host, taking strokes, steps, queries, and saves as JSON lines and answering in kind, with a digest of each city every so many steps, so two runs can be compared and a client that drifts is caught. SimsCraft's oracles are the starting point, since they are proven. Bots may drive the server, never the client.
 - [ ] Online neighbours: other players' cities as the neighbours at a city's edges, with the deals N5 makes between them.
@@ -340,15 +347,15 @@ Version 0.6: a region of cities, after SimCity 2000 Network Edition's way of pla
 - [ ] Regions that scale up to hold more cities, the map sizes goal that came from Happy Isle, repurposed by Tony Bark. A city keeps Micropolis' map size, which is already big at SimCity Classic's scale.
 - [ ] Hosting and joining over a network, clients sending their strokes; the library or protocol is Tony Bark's to approve.
 - [ ] The host's controls: speed, disasters, saving and loading, and the players; and chat.
-- [ ] The formats for 0.4 written from the command line rather than the settings.
+- [ ] The readers of 0.5's formats removed: city saves 2.0, JSON scenarios 3.0, and JSON definitions 2.x.
 
 ## Critical path
 
 The engine, the alpha gate, and the beta's scenarios, their editor, and its first challenges are done, and 0.4 with them.
 
-Senri's N1, done, settled the formats 0.5 keeps for the long term and 0.6 builds online play on; every spec after it costs a feature name, not a format version. With N5, neighbours, done, Senri has only its oversights left. N1's dual writing lasts through 0.6 and comes out in 0.7, so it stays thin: one save model, written two ways.
+Hakone comes before Yokohama, since online play sends and keeps cities, and they should be in the formats that stay. Senri has only its oversights left, in the C# build.
 
-Yokohama waits on Senri, and on Tony Bark settling its design from the 2KNet manual.
+Yokohama waits on Hakone, and on Tony Bark settling its design from the 2KNet manual.
 
 ## Risks most likely to push estimates up
 
@@ -363,6 +370,7 @@ Yokohama waits on Senri, and on Tony Bark settling its design from the 2KNet man
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-15 | minor | Tony Bark moved Yokohama to 0.7 and the next long-term line to 0.8, and settled Hakone's open points: 2.0 cities are read until 0.7 with the JSON scenarios that start from them, `.ctyf` leaves the game for the command line, the old schemas stay where 0.5's files link to them, and the older formats' pages and the changelog before 0.6 go to `docs/archive/`. |
 | 2026-12-15 | minor | Kobe, phase 5: the tourism example mod, a zone of hotels on commercial land, in the modding docs and run by the tests. Kobe is complete, and Hakone is next. |
 | 2026-12-15 | patch | Hakone's plan names its cities `.ctyx`, with `.ctyf` as their JSON debug mirror, in place of `.clc`, as Tony Bark chose. |
 | 2026-12-15 | minor | Kobe, phase 4: definitions and scenarios in XML, version 1, with XSD schemas; mods add zone types, and a scenario can hold definitions of its own. Tony Bark settled the format, and that the JSON ones are read until the network update, which Hakone's plan now says. Kobe is 83% done. |
