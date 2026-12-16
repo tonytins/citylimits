@@ -12,7 +12,8 @@ on:
 jobs:
   linux:
     runs-on: ubuntu-24.04
-    container: swift:6.3-noble
+    # The official image, from Amazon's mirror, as Docker Hub turns some of GitHub's runners away.
+    container: public.ecr.aws/docker/library/swift:6.3-noble
     steps:
       - uses: actions/checkout@v7
         with:
