@@ -27,9 +27,10 @@ public final class LinePipe: Sendable {
     /// The other side's address, for the host to see.
     public let address: String
     private let channel: any Channel
+    private let handler: NIOLoopBound<LineHandler>
 
-    init(id: Int, channel: any Channel) {
-        (self.id, self.channel) = (id, channel)
+    fileprivate init(id: Int, channel: any Channel, handler: NIOLoopBound<LineHandler>) {
+        (self.id, self.channel, self.handler) = (id, channel, handler)
         address = channel.remoteAddress?.ipAddress ?? "unknown"
     }
 
@@ -44,10 +45,19 @@ public final class LinePipe: Sendable {
 
     public func readMore() { channel.read() }
 
-    /// Closes once what was sent has gone, or after a few seconds if it won't go.
+    /// Closes once what was sent has arrived, or after a few seconds if it won't. Nothing the
+    /// other side still says is heard, but it's read: a connection closed with something unread
+    /// in it takes what was sent last down with it.
     public func close() {
-        let channel = channel
-        channel.writeAndFlush(channel.allocator.buffer(capacity: 0)).whenComplete { _ in channel.close(promise: nil) }
+        let (channel, handler) = (channel, handler)
+        channel.eventLoop.execute {
+            handler.value.isClosing = true
+            channel.writeAndFlush(channel.allocator.buffer(capacity: 0)).whenComplete { _ in
+                // The other side closes when it reads the end, and this side with it.
+                channel.close(mode: .output, promise: nil)
+                channel.setOption(.autoRead, value: true).whenFailure { _ in channel.close(promise: nil) }
+            }
+        }
         channel.eventLoop.scheduleTask(in: .seconds(Self.closingSeconds)) { channel.close(promise: nil) }
     }
 }
@@ -142,14 +152,18 @@ private final class LineHandler: ChannelInboundHandler {
 
     private let id: Int
     private let onEvent: @Sendable (LineEvent) -> Void
+    /// Whether this side has said all it will, and hears no more.
+    var isClosing = false
 
     init(id: Int, _ onEvent: @escaping @Sendable (LineEvent) -> Void) {
         (self.id, self.onEvent) = (id, onEvent)
     }
 
-    func channelActive(context: ChannelHandlerContext) { onEvent(.opened(LinePipe(id: id, channel: context.channel))) }
-    func channelRead(context: ChannelHandlerContext, data: NIOAny) { onEvent(.line(id, unwrapInboundIn(data))) }
-    func channelReadComplete(context: ChannelHandlerContext) { onEvent(.readAll(id)) }
+    func channelActive(context: ChannelHandlerContext) {
+        onEvent(.opened(LinePipe(id: id, channel: context.channel, handler: NIOLoopBound(self, eventLoop: context.eventLoop))))
+    }
+    func channelRead(context: ChannelHandlerContext, data: NIOAny) { if !isClosing { onEvent(.line(id, unwrapInboundIn(data))) } }
+    func channelReadComplete(context: ChannelHandlerContext) { if !isClosing { onEvent(.readAll(id)) } }
     func channelInactive(context: ChannelHandlerContext) { onEvent(.closed(id)) }
     func errorCaught(context: ChannelHandlerContext, error: any Error) { context.close(promise: nil) }
 }

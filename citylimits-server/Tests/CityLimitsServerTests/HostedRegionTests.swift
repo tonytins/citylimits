@@ -19,8 +19,8 @@ struct HostedRegionTests {
         return RegionLink(region, identity, code: code, name: name, version: "0.7.1", definitions: .base)
     }
 
-    /// Runs them as a game does, frame after frame, until something is so. It keeps its thread,
-    /// since a task that sleeps may wake long after players who say nothing are given up on.
+    /// Runs them as a game does, frame after frame, until something is so. Players left out
+    /// of it say nothing, and the region gives up on them in 30 seconds.
     private func run(_ region: HostedRegion, _ links: RegionLink..., until isSo: () -> Bool) -> Bool {
         let end = ContinuousClock.now + .seconds(60)
         while !isSo(), .now < end {
@@ -66,7 +66,7 @@ struct HostedRegionTests {
         own.chat("Welcome") { _ in }
         #expect(run(region, own, guest) { heard == [.said(by: "Ann", "Welcome")] })
         #expect(region.standing?.cities == [.init(id: "port-town", name: "Port Town", mayor: me)])
-        #expect(run(region) { notices.count == 6 })
+        #expect(run(region, own, guest) { notices.count == 5 })
 
         // What the region won't do is said, and changes nothing.
         #expect(throws: FormatError.self) { try ask(region) { host throws(FormatError) in try host.elect(them, mayorOf: "port-town") } }

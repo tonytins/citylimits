@@ -61,6 +61,20 @@ struct TransportTests {
         Issue.record("the connection didn't close")
     }
 
+    /// Someone told goodbye while they're still talking hears it, rather than a broken connection.
+    @Test func aGoodbyeIsHeardOverWhatWasntRead() throws {
+        for _ in 0..<50 {
+            let (near, nearBox, far, farBox) = try connect()
+            for _ in 0..<20 { near.send("still talking") }
+            #expect(next(farBox, seconds: 0.005) == nil)
+            far.send("goodbye")
+            far.close()
+            near.send("and more")
+            #expect(lines(nearBox, near, count: 1) == ["goodbye"])
+            near.close()
+        }
+    }
+
     /// Lines nobody asks for stay in the network, not in memory.
     @Test func nothingIsReadUntilItsAskedFor() throws {
         let (near, _, far, farBox) = try connect()
