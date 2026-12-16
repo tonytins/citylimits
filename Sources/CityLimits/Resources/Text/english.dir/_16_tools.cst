@@ -37,7 +37,7 @@
 35.airportShort ^Air^
 36.price ^$%s^
 37.free ^free^
-38.previewNoMoney ^$%s - not enough money^
+38.previewNoMoney ^$%s, more than the city has^
 39.runsOff ^Runs off the map^
 40.nothingToDo ^Nothing to do here^
 41.previewFree ^Free^
@@ -60,14 +60,14 @@
 58.builtSeaport ^Built a seaport %s^
 59.builtAirport ^Built an airport %s^
 60.zoned ^Zoned %s %s^
-61.alreadyDone ^The land is already like that^
-62.nothingToClear ^There was nothing to clear^
+61.alreadyDone ^Already done^
+62.nothingToClear ^Nothing to clear^
 63.partOfAZone ^Bulldoze its centre to clear it^
-64.onFire ^It's on fire: wait for it to burn out^
-65.flooded ^It's under water: wait for it to drain^
-66.radioactive ^It's radioactive: nothing can be built there for years^
-67.notEnoughMoney ^Not enough money, it costs $%s^
-68.cannotBuildHere ^That ground cannot be built on^
+64.onFire ^It's on fire^
+65.flooded ^It's under water^
+66.radioactive ^It's radioactive, and will be for years^
+67.notEnoughMoney ^The city can't afford the $%s^
+68.cannotBuildHere ^Nothing can be built on that ground^
 69.offTheMap ^That runs off the map^
 70.refused ^The work was refused^
 71.zoneTypeMissing ^That zone type isn't installed^

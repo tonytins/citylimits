@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Help, a window that stays open beside the map and can be minimized. Keys says what each key
-     and press does (a heading has no action); Editing says how a scenario is made. -->
+     and press does (a heading has no action); City says how the ground, the buildings, and the
+     neighbours work; Editing says how a scenario is made. -->
 <UIScript version="1">
   <Window width="520" height="420"/>
 
   <ToolbarItem name="keysTab" title="Keys"/>
+  <ToolbarItem name="cityTab" title="City"/>
   <ToolbarItem name="editingTab" title="Editing"/>
 
   <String name="keysHeading" table="9" index="1"/>
@@ -46,6 +48,7 @@
   <String name="windowsControl" table="9" index="37"/>
   <String name="windows" table="9" index="38"/>
   <String name="editingGuide" table="9" index="39"/>
+  <String name="cityGuide" table="9" index="41"/>
 
   <Style name="heading" textColor="#F0BE5A" fontSize="14"/>
   <Style name="key" textColor="#E4E8EE" fontSize="14"/>
@@ -89,5 +92,6 @@
   <Text name="action18" x="142" y="372" width="366" height="14" style="action" string="funds"/>
   <Text name="key19" x="12" y="392" width="130" height="14" style="key" string="windowsControl"/>
   <Text name="action19" x="142" y="392" width="366" height="14" style="action" string="windows"/>
+  <TextArea name="city" x="12" y="12" width="496" height="396" readOnly="true" string="cityGuide"/>
   <TextArea name="editing" x="12" y="12" width="496" height="396" readOnly="true" string="editingGuide"/>
 </UIScript>

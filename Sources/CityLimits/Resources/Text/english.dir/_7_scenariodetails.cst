@@ -20,15 +20,15 @@
 18.eventTimesLabel ^times^
 19.apply ^Apply^
 20.title ^Scenario^
-21.hint ^Blank repeat fields strike once; a blank week is the month's first. Nothing changes until Apply.^
+21.hint ^A disaster with no repeat strikes once; a blank week is the month's first.^
 22.startSet ^%s, set by its city^
-23.tooMany ^Only the first %s goals and disasters can be edited here; Apply would drop the rest.^
-24.badStart ^Starts: needs a year, such as 1900.^
-25.badEnds ^Ends: needs a month, written as 1910-01.^
-26.badFunds ^Funds: needs a sum of money, such as 20000.^
-27.badGoal ^Goal %s: at least and at most need whole numbers, or nothing.^
-28.badDisaster ^Disaster %s: needs a month, written as 1906-07, and a week from 1 to 4, or nothing for the first.^
-29.badRepeat ^Disaster %s: a repeat needs both its weeks and its times, or neither, to strike once.^
+23.tooMany ^Only the first %s goals and disasters can be edited here. Apply drops the rest.^
+24.badStart ^Starts: not a year, such as 1900.^
+25.badEnds ^Ends: not a month, such as 1910-01.^
+26.badFunds ^Funds: not a sum of money, such as 20000.^
+27.badGoal ^Goal %s: at least and at most take whole numbers, or nothing.^
+28.badDisaster ^Disaster %s: not a month, such as 1906-07, and a week from 1 to 4.^
+29.badRepeat ^Disaster %s: a repeat takes both its weeks and its times.^
 30.mostRows ^%s at most^
 31.populationMeasure ^Population^
 32.fundsMeasure ^Funds^

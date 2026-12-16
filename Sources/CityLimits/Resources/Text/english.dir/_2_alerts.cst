@@ -1,21 +1,21 @@
 // What the game tells the player in a notice, a question, or a line on the ticker.
 
 1.notSavedTitle ^Not saved^
-2.notSavedDuringDisaster ^You can't save during a disaster. Try again once it's over.^
+2.notSavedDuringDisaster ^The city can't be saved during a disaster.^
 3.challengeWonTitle ^Challenge won!^
 4.challengeLostTitle ^Challenge lost^
-5.challengeWon ^%s: every goal was met by %s. The city is yours to play on.^
-6.challengeLost ^%s: by %s, %s of %s goals weren't met: %s. The city is yours to play on.^
+5.challengeWon ^%s: every goal met by %s. The city is yours to keep.^
+6.challengeLost ^%s: by %s, %s of %s goals were missed: %s. The city is yours to keep.^
 7.autosaveFailed ^Autosave failed: %s^
-8.meetGoals ^%s: meet its goals by %s; the city panel lists them^
-9.badFileName ^%s can't be a file's name; rename the city first^
+8.meetGoals ^%s: goals due by %s^
+9.badFileName ^%s can't be used as a file's name^
 10.replaceCityTitle ^Replace a saved city?^
-11.replaceCity ^%s already holds a saved city, and saving would replace it.^
+11.replaceCity ^%s already holds a saved city.^
 12.saved ^Saved %s to %s^
 13.autosaved ^Autosaved %s^
 14.leaveForMenu ^Leave %s for the menu?^
 15.leaveAndQuit ^Leave %s and quit?^
 16.leaveForCity ^Leave %s for %s?^
-17.unsavedDuringDisaster ^It has changes since it was last saved. You can't save until the disaster is over.^
-18.unsaved ^It has changes since it was last saved. Ctrl+S saves it first.^
-19.modsSkipped ^%s mods were skipped; the log says why^
+17.unsavedDuringDisaster ^Changes since the last save will be lost. The city can't be saved until the disaster is over.^
+18.unsaved ^Changes since the last save will be lost.^
+19.modsSkipped ^Mods skipped: %s. The log says why^

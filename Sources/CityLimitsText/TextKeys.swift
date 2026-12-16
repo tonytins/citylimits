@@ -280,7 +280,7 @@ public enum CityPanelText: String, TextKey {
     case sellsPower
     case buysPower
     case offer
-    case connectHint
+    case noOffer
     case roadLink
     case railLink
     case powerLink
@@ -513,7 +513,6 @@ public enum TileText: String, TextKey {
     case fountain
     case hospital
     case church
-    case building
     case zoneLevel
     case zoneWithHouse
     case zoneWithHouses
@@ -522,8 +521,7 @@ public enum TileText: String, TextKey {
     case burning
     case flooded
     case radioactive
-    case damagedZone
-    case damagedBuilding
+    case damaged
     case aResidentialZone
     case aCommercialZone
     case anIndustrialZone
@@ -539,7 +537,7 @@ public enum TileText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .building, .zoneWithHouse, .zoneEmpty, .noPower, .damagedZone, .damagedBuilding: 1
+        case .zoneWithHouse, .zoneEmpty, .noPower, .damaged: 1
         case .zoneWithHouses: 2
         case .zoneLevel: 4
         default: 0

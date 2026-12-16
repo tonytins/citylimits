@@ -1,9 +1,9 @@
 // Load Game: the saved cities.
 
-1.empty ^No saved cities yet: press Ctrl+S in a city to save it.^
+1.empty ^No saved cities yet.^
 2.open ^Open^
 3.title ^Load a city^
-4.pick ^Pick a city to see it^
+4.pick ^No city picked^
 5.micropolis ^Micropolis city, to import^
 6.autosave ^autosave^
 7.flat ^flat file^

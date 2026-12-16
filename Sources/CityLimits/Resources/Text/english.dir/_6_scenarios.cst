@@ -1,12 +1,12 @@
 // Scenarios: the challenges, and the scenarios to edit.
 
-1.empty ^No challenges were found.^
+1.empty ^No challenges found.^
 2.new ^New^
 3.edit ^Edit^
 4.play ^Play^
 5.title ^Scenarios^
-6.pick ^Pick a challenge to see it^
-7.pickToRead ^Pick a challenge to read what it asks of you.^
+6.pick ^No challenge picked^
+7.pickToRead ^Pick a challenge to read its briefing.^
 8.cannotPlay ^%s: can't be played^
 9.oneGoal ^1 goal^
 10.goals ^%s goals^
@@ -16,8 +16,8 @@
 14.cannotPlayBecause ^This file can't be played: %s^
 15.noMapCity ^No map: its city can't be read^
 16.goalsBy ^By %s:^
-17.draftBriefing ^A draft, with no goals yet: Edit it to add some.^
+17.draftBriefing ^A draft, with no goals yet.^
 18.newTitle ^New scenario^
 19.newName ^New Scenario^
-20.couldNotOpen ^The scenario couldn't open it^
-21.couldNotStart ^The scenario couldn't start it^
+20.couldNotOpen ^The scenario couldn't be opened^
+21.couldNotStart ^The scenario couldn't be started^

@@ -2,11 +2,11 @@
 
 1.decline ^Decline^
 2.accept ^Accept^
-3.message ^%s, a city of %s to the %s, sends word. %s The deal would run %s years, while the power line to %s stands. Breaking it would cost a year's money, and %s wouldn't deal again for %s years. The offer stands until %s.^
+3.message ^%s, a city of %s to the %s, has written to city hall. %s The deal runs %s years, while the power line to %s stands. Breaking it costs a year's money, and %s won't deal again for %s years. The offer stands until %s.^
 4.title ^A deal from %s^
 5.offerToSell ^%s offers to sell %s %s tiles of power, for %s a year.^
 6.offerToBuy ^%s offers to buy %s tiles of %s's spare power, for %s a year.^
 7.breakTitle ^Break the deal with %s?^
-8.breakCost ^It costs %s now, a year of the deal's money, and %s won't deal again for %s years.^
+8.breakCost ^It costs %s, a year of the deal's money, and %s won't deal again for %s years.^
 9.breakDeal ^Break^
 10.keepDeal ^Keep^

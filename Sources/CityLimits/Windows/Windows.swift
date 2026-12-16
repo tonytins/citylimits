@@ -309,9 +309,9 @@ final class HelpWindow {
     }
 
     private func show(_ tab: String) {
-        view.setSelected(tab == "keysTab", named: "keysTab")
-        view.setSelected(tab == "editingTab", named: "editingTab")
+        for name in ["keysTab", "cityTab", "editingTab"] { view.setSelected(tab == name, named: name) }
         for name in keyControls { view.setHidden(tab != "keysTab", named: name) }
+        view.setHidden(tab != "cityTab", named: "city")
         view.setHidden(tab != "editingTab", named: "editing")
     }
 

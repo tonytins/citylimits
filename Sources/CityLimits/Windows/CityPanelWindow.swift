@@ -329,7 +329,7 @@ final class CityPanelWindow {
             let until = CityCalendar.date(at: offer.expiresStep / CityCalendar.stepsPerCount)
             view.setText(gameText.string(CityPanelText.offer, neighbours.neighbour(offer.side).name, until), named: "offer")
         } else {
-            view.setText(gameText.string(CityPanelText.connectHint), named: "offer")
+            view.setText(gameText.string(CityPanelText.noOffer), named: "offer")
         }
         view.setDisabled(neighbours.offer == nil, named: "offer")
     }

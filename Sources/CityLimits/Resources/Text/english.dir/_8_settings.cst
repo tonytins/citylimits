@@ -16,15 +16,15 @@
 14.tornadoesLabel ^Tornadoes^
 15.monstersLabel ^Monsters^
 16.title ^Settings^
-17.fullscreenAbout ^Fill the screen, without borders, from the next time the game starts.^
-18.disastersAbout ^Whether disasters happen on their own; the Disasters tab picks which.^
-19.firesAbout ^Fires break out now and then; a fire already burning spreads either way.^
-20.floodsAbout ^Rivers and lakes now and then rise over the land beside them.^
-21.earthquakesAbout ^The ground shakes, wrecking buildings and starting fires of its own.^
-22.meltdownsAbout ^A nuclear plant can melt down, leaving radioactive ground for decades.^
-23.airCrashesAbout ^A plane can come down near the airport.^
-24.shipwrecksAbout ^A ship can run aground off the seaport.^
-25.tornadoesAbout ^A tornado can touch down and tear across the city.^
-26.monstersAbout ^A monster can come out of the water, drawn to pollution.^
+17.fullscreenAbout ^Fills the screen, from the next time the game starts.^
+18.disastersAbout ^Whether disasters happen on their own.^
+19.firesAbout ^Fires break out now and then. One already burning still spreads.^
+20.floodsAbout ^Rivers and lakes drop in uninvited.^
+21.earthquakesAbout ^The ground shakes, and buildings come down.^
+22.meltdownsAbout ^Nuclear plants melt down. The ground takes decades to get over it.^
+23.airCrashesAbout ^Planes come down near the airport.^
+24.shipwrecksAbout ^Ships run aground off the seaport.^
+25.tornadoesAbout ^Tornadoes tour the city.^
+26.monstersAbout ^Something large comes out of the water, drawn to pollution.^
 27.autosaveAbout ^Every 15 minutes of play, beside the city's own file.^
-28.disastersOff ^Disasters is off on the Game tab, so none of these happen.^
+28.disastersOff ^Disasters are off on the Game tab.^

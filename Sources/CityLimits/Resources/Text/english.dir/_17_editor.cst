@@ -2,17 +2,17 @@
 
 1.didReset ^%s: reset the test^
 2.didStartOver ^%s: started over^
-3.opened ^Editing %s: building is free, and playing tests it; Escape's menu goes back^
+3.opened ^Editing %s: building is free, and playing tests it^
 4.testingBar ^Testing %s^
 5.editingBar ^Editing %s^
-6.noOtherCity ^No other city opens while a scenario is edited^
-7.testBegan ^Testing %s: Escape's menu resets it^
+6.noOtherCity ^No other city can be opened while a scenario is edited^
+7.testBegan ^Testing %s^
 8.resetTitle ^Reset the test?^
-9.resetWarning ^The city goes back to how it was when you pressed play: the test, and everything built during it, are undone.^
+9.resetWarning ^The city goes back to how it was before the test. Everything built since is undone.^
 10.reset ^Reset^
 11.startOverTitle ^Start %s over?^
-12.startOverWarning ^Its city opens again as the scenario has it, and every change since is undone.^
+12.startOverWarning ^The city opens as the scenario has it. Every change since is undone.^
 13.startOver ^Start over^
-14.notWhileTesting ^A scenario can't be saved while it's tested: reset it first.^
+14.notWhileTesting ^A scenario can't be saved while it's tested. Reset it first.^
 15.replaceTitle ^Replace a saved scenario?^
-16.replace ^%s already holds a scenario, and saving would replace it and its city.^
+16.replace ^%s already holds a scenario. Saving replaces it and its city.^

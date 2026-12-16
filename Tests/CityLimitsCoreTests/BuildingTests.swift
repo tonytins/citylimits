@@ -251,8 +251,8 @@ struct TileInfoTests {
         let city = TestCity()
         city.builder.apply(.zoneResidential, 4, 4)
         let definitions = CityDefinitions.base
-        #expect(GameText.english.readout(0, 0, on: city.map, definitions: definitions) == "Grass - ready to build on")
-        #expect(GameText.english.readout(3, 3, on: city.map, definitions: definitions) == "Residential zone - not developed yet, no power")
+        #expect(GameText.english.readout(0, 0, on: city.map, definitions: definitions) == "Grass")
+        #expect(GameText.english.readout(3, 3, on: city.map, definitions: definitions) == "Residential zone - undeveloped, no power")
     }
 
     @Test func everyKindOfTileHasItsWords() {
@@ -263,9 +263,9 @@ struct TileInfoTests {
             #expect(!readout.hasPrefix("18.") && !readout.contains(" 18."), "\(map[x, y]): \(readout)")
             readouts.insert(readout)
         }
-        #expect(readouts.contains("Damaged - part of a police station, repaired in time once it is clear ground"))
+        #expect(readouts.contains("Damaged - part of a police station"))
         #expect(readouts.contains("Commercial zone - level 2 of 5, population 2"))
-        #expect(readouts.contains("Power line - laid under water"))
+        #expect(readouts.contains("Power line - under water"))
         #expect(readouts.contains { $0.hasPrefix("Radioactive") } && readouts.contains { $0.hasPrefix("Flooded") })
     }
 

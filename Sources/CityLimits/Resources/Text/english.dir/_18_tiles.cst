@@ -1,42 +1,40 @@
 // What the pointer says of the tile under it.
 
-1.grass ^Grass - ready to build on^
-2.water ^Water - only a bridge, a tunnel, or a power line can cross it^
-3.trees ^Trees - cleared for $1 a tile when built on^
-4.rubble ^Rubble - cleared for $1 a tile when built on^
-5.road ^Road - carries traffic^
-6.bridge ^Road - a bridge, carries traffic^
-7.rail ^Rail - carries trips^
-8.railTunnel ^Rail - a tunnel, carries trips under water^
-9.powerLine ^Power line - strung on poles^
-10.powerLineUnderWater ^Power line - laid under water^
-11.roadAndPowerLine ^Road and power line - carries traffic across the line^
-12.railAndRoad ^Rail and road - a level crossing, carries trips both ways^
-13.railAndPowerLine ^Rail and power line - carries trips under the line^
-14.woods ^Park - woods that make the land around them worth more^
-15.fountain ^Park - a fountain^
-16.hospital ^Hospital - the city built it on a residential zone^
-17.church ^Church - the city built it on a residential zone^
-18.building ^%s - bulldoze its centre to clear it^
-19.zoneLevel ^%s - level %s of %s, population %s^
-20.zoneWithHouse ^%s - 1 house^
-21.zoneWithHouses ^%s - %s houses^
-22.zoneEmpty ^%s - not developed yet^
-23.noPower ^%s, no power^
-24.burning ^On fire - it burns out to rubble, sooner near a fire station^
-25.flooded ^Flooded - the water drains to bare ground in time^
-26.radioactive ^Radioactive - nothing can be built here until it decays, which can take decades^
-27.damagedZone ^Damaged - part of %s, rebuilt as it grows^
-28.damagedBuilding ^Damaged - part of %s, repaired in time once it is clear ground^
-29.aResidentialZone ^a residential zone^
-30.aCommercialZone ^a commercial zone^
-31.anIndustrialZone ^a industrial zone^
-32.aCoalPowerPlant ^a coal power plant^
-33.aNuclearPowerPlant ^a nuclear power plant^
-34.aFireStation ^a fire station^
-35.aPoliceStation ^a police station^
-36.aHospital ^a hospital^
-37.aChurch ^a church^
-38.aStadium ^a stadium^
-39.aSeaport ^a seaport^
-40.anAirport ^a airport^
+1.grass ^Grass^
+2.water ^Water^
+3.trees ^Trees^
+4.rubble ^Rubble^
+5.road ^Road^
+6.bridge ^Bridge^
+7.rail ^Rail^
+8.railTunnel ^Rail tunnel^
+9.powerLine ^Power line^
+10.powerLineUnderWater ^Power line - under water^
+11.roadAndPowerLine ^Road and power line^
+12.railAndRoad ^Level crossing^
+13.railAndPowerLine ^Rail and power line^
+14.woods ^Park - woods^
+15.fountain ^Park - fountain^
+16.hospital ^Hospital^
+17.church ^Church^
+18.zoneLevel ^%s - level %s of %s, population %s^
+19.zoneWithHouse ^%s - 1 house^
+20.zoneWithHouses ^%s - %s houses^
+21.zoneEmpty ^%s - undeveloped^
+22.noPower ^%s, no power^
+23.burning ^On fire^
+24.flooded ^Flooded^
+25.radioactive ^Radioactive^
+26.damaged ^Damaged - part of %s^
+27.aResidentialZone ^a residential zone^
+28.aCommercialZone ^a commercial zone^
+29.anIndustrialZone ^an industrial zone^
+30.aCoalPowerPlant ^a coal power plant^
+31.aNuclearPowerPlant ^a nuclear power plant^
+32.aFireStation ^a fire station^
+33.aPoliceStation ^a police station^
+34.aHospital ^a hospital^
+35.aChurch ^a church^
+36.aStadium ^a stadium^
+37.aSeaport ^a seaport^
+38.anAirport ^an airport^

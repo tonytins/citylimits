@@ -4,7 +4,7 @@
 2.pulls ^Last move from the economy: R %s, C %s, I %s^
 3.taxes ^Taxes at %s%% push every demand by %s^
 4.ratios ^Jobs per resident %s   Workers per job %s^
-5.chartWaiting ^The chart starts after the next update^
+5.chartWaiting ^No history yet^
 6.underAMonth ^Under a month of history^
 7.lastMonth ^The last month^
 8.lastMonths ^The last %s months^

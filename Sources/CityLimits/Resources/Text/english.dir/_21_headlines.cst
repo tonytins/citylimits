@@ -93,12 +93,12 @@
 89.unpowered ^Candle Makers Report Record Sales In {city}^
 90.nuclearPower ^Nuclear Plant Workers Glow With Pride^
 91.fireStation ^Firefighters Rescue Cat From Tree; Cat Unimpressed^
-92.firesOutOfReach ^Fire Chief Warns Whole Neighbourhoods Are Beyond Reach Of An Engine^
-93.firesOutOfReach ^Residents Ask Why The Nearest Fire Station Is A Bus Ride Away^
-94.fireFundingCut ^Firefighters Say Budget Cuts Leave Engines Short Of Crews^
+92.firesOutOfReach ^Fire Drill In Outer Neighbourhoods Ends Before Engine Arrives^
+93.firesOutOfReach ^Nearest Fire Station Is A Bus Ride Away, Say Residents On Bus^
+94.fireFundingCut ^Fire Engine Sets Off With Crew Of One, Who Also Drives^
 95.fireFundingCut ^Fire Station Holds Bake Sale To Pay For New Hoses^
-96.homesByWoods ^Homeowners By The Woods Worry About Stray Sparks^
-97.homesByWoods ^Fire Chief Urges {city} To Clear Brush Away From Homes^
+96.homesByWoods ^Barbecue By The Woods Attended Mostly By Firefighters^
+97.homesByWoods ^Brush Reaches Back Doors; Homeowners Blame Garden Gnomes^
 98.policeStation ^Police Recover Stolen Bicycle, Return It With Fresh Air In Tyres^
 99.emptyCity ^Population Of {city}: Tumbleweeds, Mostly^
 100.emptyCity ^Town Planners Gaze At Empty Fields, Dream Big^
@@ -124,3 +124,6 @@
 120.loading ^Inflating the tax forms^
 121.loading ^Planting trees, then moving them^
 122.loading ^Hiring a very patient mayor^
+123.flavour ^Council Forms Committee To Count Committees^
+124.flavour ^Suggestion Box Full; Second Box Suggested^
+125.flavour ^Traffic Light Turns Green, Nobody Ready^

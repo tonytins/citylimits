@@ -18,15 +18,14 @@ extension GameText {
             reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.allCases.map { ($0, lines($0)) }))
     }
 
-    /// A line for the tile readout: what is on a tile and what the player can do with it.
+    /// A line for the tile readout: what is on a tile and how it's doing.
     public func readout(_ x: Int, _ y: Int, on map: TileMap, definitions: CityDefinitions, hazards: Hazards? = nil) -> String {
         if let hazards {
             if hazards.isBurning(x, y) { return string(TileText.burning) }
             if hazards.isFlooded(x, y) { return string(TileText.flooded) }
             if hazards.isRadioactive(x, y) { return string(TileText.radioactive) }
             if let owner = hazards.holeOwner(x, y) {
-                let use = map[owner.x, owner.y].use
-                if let part = part(of: use) { return string(use.isZone ? TileText.damagedZone : .damagedBuilding, string(part)) }
+                if let part = part(of: map[owner.x, owner.y].use) { return string(TileText.damaged, string(part)) }
             }
         }
 
@@ -42,9 +41,9 @@ extension GameText {
         case .park: return string(Parks.isWooded(x, y) ? TileText.woods : .fountain)
         case .hospital: return string(TileText.hospital)
         case .church: return string(TileText.church)
-        case .coalPowerPlant, .nuclearPowerPlant: return string(TileText.building, definitions.plant(state.use).name)
-        case .fireStation, .policeStation: return string(TileText.building, definitions.service(state.use).name)
-        case .stadium, .seaport, .airport: return string(TileText.building, definitions.facility(state.use).name)
+        case .coalPowerPlant, .nuclearPowerPlant: return definitions.plant(state.use).name
+        case .fireStation, .policeStation: return definitions.service(state.use).name
+        case .stadium, .seaport, .airport: return definitions.facility(state.use).name
         case .residential, .commercial, .industrial: return zone(x, y, on: map, definitions: definitions)
         }
     }

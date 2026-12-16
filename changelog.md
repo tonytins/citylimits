@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.6.226
+
+- **The game has a new voice.** Messages, alerts, and windows are shorter and drier. The city says what's going on and leaves what to do about it to you: "The city has no fire station", "The air has developed a flavour".
+- **Pointing at a tile says what's there, and no more.** What can be built on, what crosses water, and how damage is repaired are on a new City tab in Help.
+- **New headlines**, and the ticker's hints of fire risk are now told as news.
+
+For scripts and agents: a headless run's log tells the city's messages in the new words. All the game's text is now in `.cst` tables; see [Game text](docs/text.md).
+
 ## 0.6.219
 
 - **No more save alert when a disaster strikes.** The game now says it can't save only when you try to, in a window rather than on the news ticker. Leaving a city mid-disaster no longer suggests Ctrl+S, which wouldn't work.
