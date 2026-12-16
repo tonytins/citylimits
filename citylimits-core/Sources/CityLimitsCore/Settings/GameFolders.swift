@@ -20,6 +20,8 @@ public struct GameFolders: Sendable {
 
     /// Who the player is to the hosts of regions. It's secret, and can't be made again.
     public var identityFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("identity.json") }
+    /// The regions the player hosts, a folder each.
+    public var regionsFolder: URL { citiesFolder.deletingLastPathComponent().appendingPathComponent("Regions") }
     /// The regions the player has been let into.
     public var regionsFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("regions.json") }
 

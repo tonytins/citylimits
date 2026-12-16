@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The menu Escape opens over a city in a region. The region goes on behind it. -->
 <UIScript version="1">
-  <Window width="220" height="142"/>
+  <Window width="220" height="176"/>
 
   <String name="resume" table="3" index="2"/>
+  <String name="chat" table="22" index="61"/>
   <String name="leave" table="22" index="46"/>
   <String name="quit" table="3" index="7"/>
 
   <Button name="resume" x="14" y="12" width="192" height="28" string="resume" style="primary"/>
-  <Button name="leave" x="14" y="46" width="192" height="28" string="leave" style="button"/>
-  <Button name="quit" x="14" y="80" width="192" height="28" string="quit" style="button"/>
-  <Text name="sealed" x="14" y="118" width="192" height="12" style="small" alignment="center"/>
+  <Button name="chat" x="14" y="46" width="192" height="28" string="chat" style="button"/>
+  <Button name="leave" x="14" y="80" width="192" height="28" string="leave" style="button"/>
+  <Button name="quit" x="14" y="114" width="192" height="28" string="quit" style="button"/>
+  <Text name="sealed" x="14" y="152" width="192" height="12" style="small" alignment="center"/>
 </UIScript>

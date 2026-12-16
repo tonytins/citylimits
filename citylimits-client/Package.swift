@@ -25,6 +25,7 @@ let package = Package(
                 .product(name: "CityLimitsCommands", package: "citylimits-core"),
                 .product(name: "CityLimitsText", package: "citylimits-core"),
                 .product(name: "CityLimitsNetwork", package: "citylimits-server"),
+                .product(name: "CityLimitsServer", package: "citylimits-server"),
                 .product(name: "Logging", package: "swift-log"),
                 .product(name: "Raylib", package: "raylib-swift"),
                 .product(name: "Hudini", package: "Hudini"),

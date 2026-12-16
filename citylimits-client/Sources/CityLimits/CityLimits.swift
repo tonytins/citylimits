@@ -75,8 +75,24 @@ struct CityLimits {
             assets: assets, version: GitVersion.version, settings: settings,
             load: LoadWindow(folder: folders.citiesFolder, definitions: definitions),
             // The game's own challenges, then the player's.
-            scenarios: ScenarioWindow(folders: [builtInScenarios, folders.scenariosFolder]), scenariosFolder: folders.scenariosFolder, regions: regions)
+            scenarios: ScenarioWindow(folders: [builtInScenarios, folders.scenariosFolder]), scenariosFolder: folders.scenariosFolder, regions: regions,
+            regionsFolder: folders.regionsFolder)
         menu.show(fromLoading: true, seed: seed)
+        // Both need to know who the player is first, and show the menu again afterwards.
+        func playInRegion(_ play: (Identity) -> RegionLeave?) -> RegionLeave? {
+            let identity: Identity
+            do throws(FormatError) {
+                identity = try Identity.load(orMakeAt: folders.identityFile)
+            } catch {
+                warn(error.message)
+                menu.show(fromLoading: false, seed: seed)
+                menu.tell(gameText.string(RegionText.stoppedTitle), error.message)
+                return .toMenu
+            }
+            let leave = play(identity)
+            if leave == .toMenu { menu.show(fromLoading: false, seed: seed) }
+            return leave
+        }
         menus: while !WindowShouldClose() {
             var playing: (city: CitySimulation, file: URL?, notes: [String])
             switch menu.run() {
@@ -112,25 +128,29 @@ struct CityLimits {
                 menu.show(fromLoading: false, seed: seed)
                 continue menus
             case .joinRegion(let request):
-                let identity: Identity
-                do throws(FormatError) {
-                    identity = try Identity.load(orMakeAt: folders.identityFile)
-                } catch {
-                    warn(error.message)
-                    menu.show(fromLoading: false, seed: seed)
-                    menu.tell(gameText.string(RegionText.stoppedTitle), error.message)
-                    continue menus
+                let leave = playInRegion { identity in
+                    let session = RegionSession(
+                        request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, definitions: definitions())
+                    while !WindowShouldClose() && session.leaving == nil {
+                        session.update()
+                        session.draw()
+                    }
+                    defer { session.unload() }
+                    return session.leaving
                 }
-                let session = RegionSession(
-                    request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, definitions: definitions())
-                while !WindowShouldClose() && session.leaving == nil {
-                    session.update()
-                    session.draw()
-                }
-                let leave = session.leaving
-                session.unload()
                 guard leave == .toMenu else { break menus }
-                menu.show(fromLoading: false, seed: seed)
+                continue menus
+            case .hostRegion(let request):
+                let leave = playInRegion { identity in
+                    let session = HostSession(request, identity: identity, assets: assets, version: GitVersion.version, definitions: definitions())
+                    while !WindowShouldClose() && session.leaving == nil {
+                        session.update()
+                        session.draw()
+                    }
+                    defer { session.unload() }
+                    return session.leaving
+                }
+                guard leave == .toMenu else { break menus }
                 continue menus
             }
 

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What the host of a region decides: who's in it, and how it runs. -->
+<UIScript version="1">
+  <Window width="480" height="412"/>
+
+  <String name="addressLabel" table="22" index="82"/>
+  <String name="portLabel" table="22" index="73"/>
+  <String name="invite" table="22" index="83"/>
+  <String name="mayorsLabel" table="22" index="86"/>
+  <String name="letIn" table="22" index="93"/>
+  <String name="remove" table="22" index="94"/>
+  <String name="elect" table="22" index="95"/>
+  <String name="speedLabel" table="22" index="96"/>
+  <String name="paused" table="22" index="97"/>
+  <String name="normal" table="22" index="98"/>
+  <String name="fast" table="22" index="99"/>
+  <String name="superFast" table="22" index="100"/>
+  <String name="disastersLabel" table="22" index="101"/>
+  <String name="hybridLabel" table="22" index="102"/>
+  <String name="hybridAbout" table="22" index="103"/>
+  <String name="off" table="22" index="104"/>
+  <String name="on" table="22" index="105"/>
+  <String name="play" table="22" index="106"/>
+  <String name="chat" table="22" index="61"/>
+  <String name="close" table="22" index="107"/>
+
+  <Text name="addressLabel" x="14" y="11" width="240" height="12" style="small" string="addressLabel"/>
+  <TextField name="address" x="14" y="26" width="240" height="28" maximumLength="253"/>
+  <Text name="portLabel" x="262" y="11" width="68" height="12" style="small" string="portLabel"/>
+  <TextField name="port" x="262" y="26" width="68" height="28" maximumLength="5"/>
+  <Button name="invite" x="338" y="26" width="128" height="28" string="invite" style="primary"/>
+  <Text name="note" x="14" y="62" width="452" height="12" style="note"/>
+  <Text name="problem" x="14" y="62" width="452" height="12" style="smallWarning"/>
+
+  <Text name="mayorsLabel" x="14" y="85" width="452" height="12" style="small" string="mayorsLabel"/>
+  <List name="mayors" x="14" y="100" width="452" height="110" style="list" selectable="true"/>
+  <Text name="key" x="14" y="225" width="196" height="12" style="small"/>
+  <Button name="letIn" x="214" y="218" width="64" height="26" string="letIn" style="button"/>
+  <Button name="remove" x="284" y="218" width="72" height="26" string="remove" style="button"/>
+  <Button name="elect" x="362" y="218" width="104" height="26" string="elect" style="button"/>
+
+  <Text name="speedLabel" x="14" y="268" width="160" height="14" style="figure" string="speedLabel"/>
+  <Button name="speed0" x="178" y="262" width="69" height="26" style="option" string="paused"/>
+  <Button name="speed1" x="251" y="262" width="69" height="26" style="option" string="normal"/>
+  <Button name="speed2" x="324" y="262" width="69" height="26" style="option" string="fast"/>
+  <Button name="speed3" x="397" y="262" width="69" height="26" style="option" string="superFast"/>
+  <Text name="disastersLabel" x="14" y="300" width="160" height="14" style="figure" string="disastersLabel"/>
+  <Button name="disasters0" x="178" y="294" width="69" height="26" style="option" string="off"/>
+  <Button name="disasters1" x="251" y="294" width="69" height="26" style="option" string="on"/>
+  <Text name="hybridLabel" x="14" y="332" width="162" height="14" style="figure" string="hybridLabel"/>
+  <Button name="hybrid0" x="178" y="326" width="69" height="26" style="option" string="off"/>
+  <Button name="hybrid1" x="251" y="326" width="69" height="26" style="option" string="on"/>
+  <Text name="hybridAbout" x="328" y="327" width="138" height="28" style="small"/>
+
+  <Button name="play" x="14" y="372" width="128" height="28" string="play" style="primary"/>
+  <Button name="chat" x="246" y="372" width="72" height="28" string="chat" style="button"/>
+  <Button name="close" x="326" y="372" width="140" height="28" string="close" style="button"/>
+</UIScript>

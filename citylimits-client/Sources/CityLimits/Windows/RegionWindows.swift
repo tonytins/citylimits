@@ -150,6 +150,10 @@ final class ProgressWindow {
     private var shown: Showing?
     /// Whether it's over a city the player is in already, which its words depend on.
     var isOverCity = false
+    /// The titles on the way, and once it has stopped.
+    var (title, stoppedTitle) = (RegionText.progressTitle, RegionText.stoppedTitle)
+    /// Whether there's a way out but to wait.
+    var canLeave = true { didSet { view.setHidden(!canLeave, named: "leave") } }
     var onLeave: (() -> Void)?
     var onTryAgain: (() -> Void)?
 
@@ -165,13 +169,13 @@ final class ProgressWindow {
             var isStopped = false
             switch showing {
             case .progress(let message, let detail, let share):
-                frame.title = isOverCity ? gameText.string(RegionText.menuTitle) : gameText.string(RegionText.progressTitle)
+                frame.title = gameText.string(isOverCity ? RegionText.menuTitle : title)
                 view.setText(message, named: "message")
                 view.setText(detail, named: "detail")
                 view.setValue(Float(share), named: "bar")
             case .stopped(let reason):
                 isStopped = true
-                frame.title = gameText.string(RegionText.stoppedTitle)
+                frame.title = gameText.string(stoppedTitle)
                 view.setWrapped(reason, named: "problem")
             }
             for name in ["message", "detail", "bar"] { view.setHidden(isStopped, named: name) }
@@ -179,9 +183,7 @@ final class ProgressWindow {
             view.setText(gameText.string(isStopped ? ButtonText.back : isOverCity ? .leave : .cancel), named: "leave")
         }
         guard !windows.isOpen(frame) else { return }
-        let size = view.windowSize
-        let middle = Vector2(x: (Float(GetScreenWidth()) - size.x) / 2, y: (Float(GetScreenHeight()) - size.y) / 2)
-        windows.open(frame, at: middle, modal: true, dimsBehind: true) { [unowned self] event in
+        windows.open(frame, at: view.middleOfScreen, modal: true, dimsBehind: true) { [unowned self] event in
             switch event {
             case .view(.pressed(control: "leave")): onLeave?()
             case .view(.pressed(control: "tryAgain")): onTryAgain?()
@@ -191,18 +193,72 @@ final class ProgressWindow {
     }
 }
 
+/// What the region's mayors say to each other. What's said while it's open is only in here; the
+/// session puts the rest on the ticker.
+@MainActor
+final class ChatWindow {
+    private static let maxLines = 200
+
+    let frame: WindowFrame
+    private let view = Interface.view("chat", fallbackSize: Vector2(x: 380, y: 246))
+    private var lines: [String] = []
+    /// Says something, then tells why it wasn't said, or nil when it was.
+    var onSay: ((String, _ then: @escaping (String?) -> Void) -> Void)?
+
+    init() { frame = WindowFrame(view: view, title: gameText.string(RegionText.chatTitle)) }
+
+    /// Whether the player is typing in it, so the keys aren't the city's.
+    var isTyping: Bool { view.textField(named: "text")?.isFocused == true }
+
+    func add(_ line: String) {
+        lines.append(line)
+        if lines.count > Self.maxLines { lines.removeFirst() }
+        view.setWrapped(lines.joined(separator: "\n"), named: "lines", fontSize: Interface.theme.textSizes.input)
+    }
+
+    func open(in windows: WindowManager) {
+        view.setText("", named: "problem")
+        windows.open(frame) { [unowned self, unowned windows] event in
+            switch event {
+            case .view(.submitted(control: "text", let text)): say(text)
+            case .closeRequested: close(in: windows)
+            default: closeOrMinimize(event, frame, in: windows)
+            }
+        }
+        view.textField(named: "text")?.setFocused(true)
+    }
+
+    func close(in windows: WindowManager) {
+        view.clearFocus()
+        windows.close(frame)
+    }
+
+    private func say(_ text: String) {
+        view.setText("", named: "problem")
+        onSay?(text) { [weak self] problem in
+            guard let self, let problem else { return }
+            view.setText(problem, named: "problem")
+            // It's there to be said again, unless something else has been begun.
+            if view.text(named: "text")?.isEmpty == true { view.setText(text, named: "text") }
+        }
+    }
+}
+
 /// The menu Escape opens over a city in a region. What each choice does is the session's.
 @MainActor
 final class RegionMenuWindow {
     enum Choice: String {
-        case leave, quit
+        /// What the host decides, which only their menu has.
+        case desk
+        case chat, leave, quit
     }
 
     let frame: WindowFrame
-    private let view = Interface.view("regionmenu", fallbackSize: Vector2(x: 220, y: 142))
+    private let view: UIView
     var onChoice: ((Choice) -> Void)?
 
-    init() {
+    init(document: String = "regionmenu") {
+        view = Interface.view(document, fallbackSize: Vector2(x: 220, y: 190))
         frame = WindowFrame(view: view, title: gameText.string(RegionText.menuTitle))
     }
 
@@ -222,6 +278,16 @@ final class RegionMenuWindow {
                 break
             }
         }
+    }
+}
+
+extension PublicIdentity {
+    /// The start of the fingerprint, for two people to read to each other.
+    var shortKey: String { Self.shortKey(fingerprint) }
+
+    static func shortKey(_ fingerprint: String) -> String {
+        let start = Array(fingerprint.prefix(16))
+        return stride(from: 0, to: start.count, by: 4).map { String(start[$0..<min($0 + 4, start.count)]) }.joined(separator: " ")
     }
 }
 

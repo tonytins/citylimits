@@ -4,6 +4,11 @@ import Hudini
 import Raylib
 
 extension UIView {
+    /// Where its window starts to sit in the middle of the screen.
+    var middleOfScreen: Vector2 {
+        Vector2(x: (Float(GetScreenWidth()) - windowSize.x) / 2, y: (Float(GetScreenHeight()) - windowSize.y) / 2)
+    }
+
     /// Shows `text` in the control called `name`, or in its red twin, `name` + "Warning", hiding
     /// the other, since a document's colours are fixed by its styles.
     func show(_ text: String, named name: String, warning: Bool) {

@@ -28,8 +28,8 @@ let package = Package(
                 .product(name: "NIOPosix", package: "swift-nio"),
             ],
         ),
-        // A region of cities, the folder it's kept in, and the lines that drive it. The game will
-        // host a region with it too.
+        // A region of cities, the folder it's kept in, and the lines that drive it. The game hosts
+        // a region with it too.
         .target(
             name: "CityLimitsServer",
             dependencies: [

@@ -52,3 +52,70 @@
 50.nameLength ^A mayor's name needs 1 to %s characters^
 51.sealedHybrid ^Sealed with X25519 and ML-KEM-768^
 52.sealedClassical ^Sealed with X25519 alone^
+53.yourKey ^Your key is %s^
+54.chatTitle ^Region chat^
+55.said ^Mayor %s: %s^
+56.hostSaid ^The host: %s^
+57.unsayable ^That can't be said. It takes 1 to %s characters^
+58.saidTooFast ^Too much at once. That wasn't said^
+59.notSaid ^The connection broke. That may not have been said^
+60.elected ^Mayor %s is elected in %s^
+61.chat ^Chat^
+62.sayPlaceholder ^Say something to the region^
+
+// Hosting a region.
+70.hostTitle ^Host a region^
+71.regionsLabel ^Your regions^
+72.newLabel ^Or a new one, named^
+73.portLabel ^Port^
+74.host ^Host^
+75.needsRegion ^Pick a region, or name a new one^
+76.regionExists ^There's already a region called %s^
+77.badPort ^A port is a number from 1 to 65535^
+78.opening ^Opening %s^
+79.saving ^Saving the region^
+80.notHostedTitle ^The region isn't open^
+81.deskTitle ^%s, on port %s^
+82.addressLabel ^Where mayors reach you^
+83.invite ^Copy an invite^
+84.inviteAbout ^Each invite lets one person in, once you've agreed^
+85.inviteCopied ^Copied. It's for one person^
+86.mayorsLabel ^Mayors^
+87.rowWaiting ^%s wants to come in^
+88.rowHere ^%s, %s^
+89.rowAway ^%s, %s, away^
+90.rowYou ^%s, %s, you^
+91.noCity ^no city yet^
+92.key ^Key %s^
+93.letIn ^Let in^
+94.remove ^Remove^
+95.elect ^Elect mayor...^
+96.speedLabel ^Speed^
+97.paused ^Paused^
+98.normal ^Normal^
+99.fast ^Fast^
+100.superFast ^Fastest^
+101.disastersLabel ^Disasters^
+102.hybridLabel ^Only the stronger seal^
+103.hybridAbout ^Turns away Macs older than macOS 26^
+104.off ^Off^
+105.on ^On^
+106.playToo ^Play here too^
+107.closeRegion ^Close the region^
+108.mayorsAndInvites ^Mayors and invites^
+109.waitingNews ^%s wants to come into the region^
+110.arrivedNews ^Mayor %s is in the region^
+111.leftNews ^Mayor %s has left the region^
+112.foundedNews ^Mayor %s founds %s^
+113.closeTitle ^Close the region?^
+114.closeCost ^%s is playing here. Their city is kept, and stands still until you host again.^
+115.closeCostMany ^%s mayors are playing here. Their cities are kept, and stand still until you host again.^
+116.removeTitle ^Remove %s?^
+117.removeCost ^They'd need a new invite to come back, and %s is left with no mayor.^
+118.removeCostNoCity ^They'd need a new invite to come back.^
+120.electTitle ^Elect %s^
+121.electLabel ^Mayor of which city?^
+122.rowVacant ^%s, with no mayor^
+123.rowMayorAway ^%s, whose mayor %s is away^
+124.electCost ^%s loses the city, and can found another^
+125.electNow ^Elect^

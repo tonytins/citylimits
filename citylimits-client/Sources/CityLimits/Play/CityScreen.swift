@@ -53,6 +53,8 @@ final class CityScreen {
     var onEscape: (() -> Void)?
     /// Told when Escape closes a window, so a session can act on it, as settings are saved.
     var onClosedByEscape: ((WindowFrame) -> Void)?
+    /// Told when a line the session put on the ticker is clicked, with the link it gave.
+    var onLink: ((String) -> Void)?
     /// Told whether the player may type in a window, so Escape leaves the window alone.
     var isTyping: () -> Bool = { false }
 
@@ -115,8 +117,9 @@ final class CityScreen {
         if let selected = other.palette.selected, palette.selected != selected { palette.toggle(selected) }
     }
 
-    /// Puts a line from the game on the ticker, in yellow.
-    func advise(_ text: String) { status.ticker.advise(text) }
+    /// Puts a line from the game on the ticker, in yellow. With a link it can be clicked, which
+    /// `onLink` hears of.
+    func advise(_ text: String, link: String? = nil) { status.ticker.post(NewsItem(text, kind: .notice, link: link)) }
 
     // The city's speed as it runs now, which a window may hold still.
     private var shownSpeed: GameSpeed { pace.waitsForWindows && windows.hasModal ? .paused : speed }
@@ -221,7 +224,7 @@ final class CityScreen {
                 windows.close(front)
                 onClosedByEscape?(front)
             }
-            _ = status.update(city: city, name: barName, speed: speed, elapsed: 0, takesInput: false)
+            _ = status.update(city: city, name: barName, speed: speed, elapsed: pace.waitsForWindows ? 0 : elapsed, takesInput: false)
             return
         }
 
@@ -230,8 +233,10 @@ final class CityScreen {
 
         // Held Control keeps the letters from panning the map, for the sessions' Ctrl keys.
         let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
+        // Nor do letters typed in a window that leaves the city be.
+        let isTyping = isTyping()
         var pan = Vector2.zero
-        if !control {
+        if !control, !isTyping {
             if IsKeyDown(.a) || IsKeyDown(.left) { pan.x -= 1 }
             if IsKeyDown(.d) || IsKeyDown(.right) { pan.x += 1 }
             if IsKeyDown(.w) || IsKeyDown(.up) { pan.y -= 1 }
@@ -239,9 +244,12 @@ final class CityScreen {
         }
         if pan != .zero { view.pan(pan, elapsed: elapsed) }
 
-        if IsKeyPressed(.space) { pace.choose(speed == .paused ? pace.resumeSpeed : .paused) }
-        if IsKeyPressed(.comma) { pace.choose(GameSpeed(rawValue: max(speed.rawValue - 1, 0)) ?? .paused) }
-        if IsKeyPressed(.period) { pace.choose(GameSpeed(rawValue: min(speed.rawValue + 1, GameSpeed.superFast.rawValue)) ?? .superFast) }
+        if !isTyping {
+            if IsKeyPressed(.space) { pace.choose(speed == .paused ? pace.resumeSpeed : .paused) }
+            if IsKeyPressed(.comma) { pace.choose(GameSpeed(rawValue: max(speed.rawValue - 1, 0)) ?? .paused) }
+            if IsKeyPressed(.period) { pace.choose(GameSpeed(rawValue: min(speed.rawValue + 1, GameSpeed.superFast.rawValue)) ?? .superFast) }
+            if !control, IsKeyPressed(.b) { openBudget() }
+        }
         if IsKeyPressed(.escape) {
             if view.stroke != nil {
                 view.cancelStroke()
@@ -251,7 +259,6 @@ final class CityScreen {
                 onEscape?()
             }
         }
-        if !control, IsKeyPressed(.b) { openBudget() }
         if IsKeyPressed(.f1) { help.toggle(in: windows) }
 
         // The HUD takes the pointer only between strokes and off the windows, so a drag across it
@@ -295,6 +302,11 @@ final class CityScreen {
     // A blue line on the ticker opens what it's about: a neighbour's offer while it stands, or
     // else the city's neighbours, or its ordinances.
     private func openLink(_ item: NewsItem) {
+        if item.kind == .notice {
+            view.cancelStroke()
+            if let link = item.link { onLink?(link) }
+            return
+        }
         if item.kind == .neighbour, city.neighbours.offer != nil {
             view.cancelStroke()
             deal.open(in: windows)

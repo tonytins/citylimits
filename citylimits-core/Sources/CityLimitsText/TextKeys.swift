@@ -53,6 +53,7 @@ public enum MenuText: String, TextKey {
     public static let table = 3
 
     case joinRegion
+    case hostRegion
     case settings
     case quit
     case editing
@@ -635,11 +636,54 @@ public enum RegionText: String, TextKey {
     case nameLength
     case sealedHybrid
     case sealedClassical
+    case yourKey
+    case chatTitle
+    case said
+    case hostSaid
+    case unsayable
+    case saidTooFast
+    case notSaid
+    case elected
+    case hostTitle
+    case needsRegion
+    case regionExists
+    case badPort
+    case opening
+    case saving
+    case notHostedTitle
+    case deskTitle
+    case inviteAbout
+    case inviteCopied
+    case rowWaiting
+    case rowHere
+    case rowAway
+    case rowYou
+    case noCity
+    case key
+    case hybridAbout
+    case waitingNews
+    case arrivedNews
+    case leftNews
+    case foundedNews
+    case closeTitle
+    case closeCost
+    case closeCostMany
+    case removeTitle
+    case removeCost
+    case removeCostNoCity
+    case remove
+    case closeRegion
+    case electTitle
+    case rowVacant
+    case rowMayorAway
+    case electCost
 
     public var variables: Int {
         switch self {
-        case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .mods, .otherReason, .notDone, .mayor, .nameLength: 1
-        case .region, .unreachable, .version, .took, .back: 2
+        case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .mods, .otherReason, .notDone, .mayor, .nameLength,
+            .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .waitingNews, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost: 1
+        case .region, .unreachable, .version, .took, .back,
+            .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway: 2
         default: 0
         }
     }

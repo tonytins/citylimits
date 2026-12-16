@@ -54,6 +54,14 @@ public final class Region {
         try CityFiles.replace(file, with: Array(contents.text().utf8))
     }
 
+    /// The folders of the regions kept in a folder, in the order of their names.
+    public static func folders(in folder: URL) -> [URL] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.map(folder.appendingPathComponent).filter {
+            FileManager.default.fileExists(atPath: $0.appendingPathComponent(fileName).path)
+        }
+    }
+
     /// Opens a region, with its cities as they were when it stopped. `warn` hears what its host
     /// should know, such as a mod that's missing.
     public init(opening folder: URL, definitions: CityDefinitions, warn: @escaping (String) -> Void) throws(FormatError) {

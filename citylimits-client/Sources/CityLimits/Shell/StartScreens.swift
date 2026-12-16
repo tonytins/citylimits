@@ -57,7 +57,7 @@ final class LoadingScreen {
 }
 
 /// The start menu: the logo, which glides up from where the loading screen left it, and New Game,
-/// Load Game, Scenarios, Join Region, Settings, and Quit under it. Its windows open over it.
+/// Load Game, Scenarios, Join Region, Host Region, Settings, and Quit under it. Its windows open over it.
 @MainActor
 final class StartMenu {
     enum Choice {
@@ -66,11 +66,12 @@ final class StartMenu {
         case playChallenge(CitySimulation)
         case editScenario(ScenarioEdit, city: CitySimulation)
         case joinRegion(JoinRequest)
+        case hostRegion(HostRequest)
         case quit
     }
 
     private enum Item: CaseIterable {
-        case newGame, loadGame, scenarios, joinRegion, settings, quit
+        case newGame, loadGame, scenarios, joinRegion, hostRegion, settings, quit
 
         var title: String {
             switch self {
@@ -78,6 +79,7 @@ final class StartMenu {
             case .loadGame: gameText.string(MenuText.loadGame)
             case .scenarios: gameText.string(MenuText.scenarios)
             case .joinRegion: gameText.string(MenuText.joinRegion)
+            case .hostRegion: gameText.string(MenuText.hostRegion)
             case .settings: gameText.string(MenuText.settings)
             case .quit: gameText.string(MenuText.quit)
             }
@@ -100,12 +102,13 @@ final class StartMenu {
     private let load: LoadWindow
     private let scenarios: ScenarioWindow
     private let join: JoinWindow
+    private let host: HostRegionWindow
     private var glide: Float = 0
     private var commandLineSeed: Int32?
     private var choice: Choice?
 
     /// A menu that loads cities from `load` and lists challenges from `scenarios`.
-    init(assets: GameAssets, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper) {
+    init(assets: GameAssets, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper, regionsFolder: URL) {
         self.assets = assets
         self.scenariosFolder = scenariosFolder
         self.version = version
@@ -113,7 +116,9 @@ final class StartMenu {
         self.load = load
         self.scenarios = scenarios
         join = JoinWindow(regions: regions)
+        host = HostRegionWindow(regions: regions, folder: regionsFolder)
         join.onJoin = { [unowned self] request in choice = .joinRegion(request) }
+        host.onHost = { [unowned self] request in choice = .hostRegion(request) }
         newCity.onStart = { [unowned self] name, seed in choice = .newCity(name: name, seed: seed) }
         load.onOpen = { [unowned self] loaded, file in choice = .loadCity(loaded, file: file) }
         scenarios.onPlay = { [unowned self] city in choice = .playChallenge(city) }
@@ -183,6 +188,7 @@ final class StartMenu {
         if windows.isOpen(newScenario.frame) { newScenario.refresh() }
         if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: windows) }
         if windows.isOpen(join.frame) { join.refresh() }
+        if windows.isOpen(host.frame) { host.refresh() }
         load.refresh()
         scenarios.refresh()
         if IsKeyPressed(.escape), let front = windows.frontWindow {
@@ -197,6 +203,7 @@ final class StartMenu {
         case .loadGame: load.open(in: windows)
         case .scenarios: scenarios.open(in: windows)
         case .joinRegion: join.open(in: windows)
+        case .hostRegion: host.open(in: windows)
         }
     }
 

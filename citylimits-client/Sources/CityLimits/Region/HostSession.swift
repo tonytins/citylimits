@@ -1,0 +1,272 @@
+import CityLimitsCore
+import CityLimitsNetwork
+import CityLimitsServer
+import CityLimitsText
+import Foundation
+import Hudini
+import Raylib
+
+/// Hosting a region, with or without a city of the host's own. The region runs on a thread of its
+/// own, and the host's city joins it as any other mayor's does.
+@MainActor
+final class HostSession {
+    // What a program that's ending gives the region to save and let everyone go.
+    private static let closingSeconds = 15.0
+    private static let deskLink = "desk"
+
+    private let request: HostRequest
+    private let identity: Identity
+    private let assets: GameAssets
+    private let version: String
+    private let definitions: CityDefinitions
+    private(set) var leaving: RegionLeave?
+
+    private var hosted: HostedRegion
+    private var play: RegionPlay?
+    private let splash = SplashWindows()
+    private let chat = ChatWindow()
+    private let progress = ProgressWindow()
+    private let desk: HostDeskWindow
+    private let elect = ElectWindow()
+    private let confirm = ConfirmWindow()
+    private let notice = NoticeWindow()
+    private let menu = RegionMenuWindow(document: "hostmenu")
+    // Set once the host has chosen to close the region.
+    private var closing: RegionLeave?
+    // Set when the host has left their city, which is put away once the frame is done with it.
+    private var isDonePlaying = false
+    // The host's own city, as of the last frame.
+    private var ownCity: String?
+
+    private var me: String { identity.publicIdentity.fingerprint }
+    private var windows: WindowManager { play?.windows ?? splash.manager }
+
+    init(_ request: HostRequest, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions) {
+        (self.request, self.identity, self.assets, self.version, self.definitions) = (request, identity, assets, version, definitions)
+        hosted = Self.open(request, version, definitions)
+        desk = HostDeskWindow(name: request.regionName, port: request.port, me: identity.publicIdentity.fingerprint)
+        hear()
+        chat.onSay = { [unowned self] text, answer in say(text, then: answer) }
+        desk.onChoice = { [unowned self] choice in carryOut(choice) }
+        desk.onClose = { [unowned self] in if play == nil { askToClose(.toMenu) } else { windows.close(desk.frame) } }
+        (progress.title, progress.stoppedTitle) = (.hostTitle, .notHostedTitle)
+        progress.onLeave = { [unowned self] in
+            if case .closed = hosted.stage { leaving = closing ?? .toMenu } else { close(.toMenu) }
+        }
+        progress.onTryAgain = { [unowned self] in tryAgain() }
+        menu.onChoice = { [unowned self] choice in
+            switch choice {
+            case .desk: desk.open(isAlone: false, in: windows)
+            case .chat: play?.openChat()
+            case .leave: askToClose(.toMenu)
+            case .quit: askToClose(.quit)
+            }
+        }
+        gameLog.info("Hosting \(request.regionName) on port \(request.port)")
+    }
+
+    private static func open(_ request: HostRequest, _ version: String, _ definitions: CityDefinitions) -> HostedRegion {
+        // Made once, so trying again opens it.
+        let isThere = Region.folders(in: request.place.folder.deletingLastPathComponent()).contains { $0.lastPathComponent == request.regionName }
+        return HostedRegion(.init(request.place.folder, isNew: request.place.isNew && !isThere), port: request.port, version: version, definitions: definitions)
+    }
+
+    private func tryAgain() {
+        splash.manager.close(progress.frame)
+        closing = nil
+        hosted = Self.open(request, version, definitions)
+        hear()
+    }
+
+    /// Closes the region if it isn't yet, waiting for it to be saved, and releases what the
+    /// session drew with. Call before `CloseWindow`.
+    func unload() {
+        stopPlaying()
+        if !hosted.waitUntilClosed(seconds: Self.closingSeconds) { warn("The region took too long to close. It opens again from its last save and its log.") }
+    }
+
+    // MARK: What happens in the region
+
+    private func hear() {
+        hosted.onWarning = { text in warn(text) }
+        hosted.onNotice = { [unowned self] notice in
+            switch notice {
+            case .waiting(let visitor): play?.advise(gameText.string(RegionText.waitingNews, visitor.name), link: Self.deskLink)
+            case .joined(let visitor) where visitor.fingerprint != me: play?.advise(gameText.string(RegionText.arrivedNews, visitor.name))
+            case .left(let visitor) where visitor.fingerprint != me: play?.advise(gameText.string(RegionText.leftNews, visitor.name))
+            case .founded(let visitor, let id) where visitor.fingerprint != me:
+                let name = hosted.standing?.cities.first { $0.id == id }?.name ?? id
+                play?.advise(gameText.string(RegionText.foundedNews, visitor.name, name))
+            // A host who plays hears it as a mayor does.
+            case .said(let visitor, let text) where play == nil:
+                let line = gameText.string(RegionText.said, visitor.name, text)
+                chat.add(line)
+                if !windows.isOpen(chat.frame) { desk.say(line) }
+            default: break
+            }
+        }
+    }
+
+    private func say(_ text: String, then answer: @escaping (String?) -> Void) {
+        if let play { return play.say(text, then: answer) }
+        hosted.ask { host throws(FormatError) in try host.announce(text) } then: { [weak self] result in
+            switch result {
+            case .success:
+                self?.chat.add(gameText.string(RegionText.hostSaid, text))
+                answer(nil)
+            case .failure: answer(gameText.string(RegionText.unsayable, ChatText.maxLength))
+            }
+        }
+    }
+
+    // MARK: What the host decides
+
+    private func carryOut(_ choice: HostDeskWindow.Choice) {
+        switch choice {
+        case .invite(let address, let port):
+            ask { host throws(FormatError) in try host.invite(address: address, port: port).text } then: { [unowned self] invite in
+                SetClipboardText(invite)
+                desk.say(gameText.string(RegionText.inviteCopied))
+            }
+        case .letIn(let player): ask { host throws(FormatError) in try host.trust(player.fingerprint) }
+        case .remove(let player):
+            // Someone who was never let in loses nothing.
+            guard player.state != .waiting else { return remove(player) }
+            let city = player.city.flatMap { id in hosted.standing?.cities.first { $0.id == id }?.name }
+            confirm.ask(
+                gameText.string(RegionText.removeTitle, player.name),
+                city.map { gameText.string(RegionText.removeCost, $0) } ?? gameText.string(RegionText.removeCostNoCity),
+                yes: gameText.string(RegionText.remove), no: gameText.string(ButtonText.cancel), in: windows
+            ) { [unowned self] isYes in if isYes { remove(player) } }
+        case .elect(let player):
+            guard let standing = hosted.standing else { return }
+            elect.open(for: player, standing, in: windows) { [unowned self] city in
+                ask { host throws(FormatError) in try host.elect(player.fingerprint, mayorOf: city.id) }
+            }
+        case .speed(let speed): set(speed: speed)
+        case .disasters(let isOn): ask { host throws(FormatError) in try host.set(disasters: isOn ? Set(Disaster.allCases) : []) }
+        case .requiresHybrid(let isOn): ask { host throws(FormatError) in try host.set(requiresHybrid: isOn) }
+        case .play:
+            let (me, name) = (me, request.name)
+            ask { host throws(FormatError) in try host.admit(me, name: name) } then: { [unowned self] in startPlaying() }
+        case .chat:
+            guard let play else { return chat.open(in: windows) }
+            windows.close(desk.frame)
+            play.openChat()
+        case .close: askToClose(.toMenu)
+        }
+    }
+
+    private func set(speed: GameSpeed) { ask { host throws(FormatError) in try host.set(speed: speed) } }
+    private func remove(_ player: RegionHost.Player) { ask { host throws(FormatError) in try host.remove(player.fingerprint) } }
+
+    // Asks the region for something. What's wrong, if anything, is said where the host asked.
+    private func ask<Value: Sendable>(
+        _ work: @escaping @Sendable (RegionHost) throws(FormatError) -> Value, then done: @escaping (Value) -> Void = { (_: Value) in }
+    ) {
+        desk.say("")
+        hosted.ask(work) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(let value): done(value)
+            case .failure(let problem):
+                desk.say(problem.message, isProblem: true)
+                if !windows.isOpen(desk.frame) { play?.advise(problem.message) }
+            }
+        }
+    }
+
+    // MARK: The host's own city
+
+    private func startPlaying() {
+        guard play == nil, closing == nil, let standing = hosted.standing else { return }
+        for frame in splash.manager.windows { splash.manager.close(frame) }
+        let own = RegionPlay(
+            KnownRegion(address: "localhost", port: standing.port, host: standing.host), code: nil, name: request.name, identity: identity, assets: assets,
+            version: version, definitions: definitions, splash: splash, chat: chat)
+        own.onLeave = { [unowned self] in isDonePlaying = true }
+        own.onSpeed = { [unowned self] speed in set(speed: speed) }
+        own.onEscape = { [unowned self] in menu.open(keyExchange: play?.keyExchange, in: windows) }
+        own.onLink = { [unowned self] link in if link == Self.deskLink { desk.open(isAlone: false, in: windows) } }
+        own.onScreen = { [unowned self] screen in
+            for frame in [menu.frame, desk.frame, elect.frame, notice.frame] { screen.add(frame, dims: true) }
+            screen.add(confirm.frame, dims: true, closesWithEscape: false)
+        }
+        play = own
+    }
+
+    private func stopPlaying() {
+        play?.unload()
+        (play, isDonePlaying) = (nil, false)
+    }
+
+    // MARK: Closing
+
+    private func askToClose(_ leave: RegionLeave) {
+        let others = hosted.standing?.players.filter { $0.state == .here && $0.fingerprint != me } ?? []
+        guard let first = others.first else { return close(leave) }
+        confirm.ask(
+            gameText.string(RegionText.closeTitle),
+            others.count == 1 ? gameText.string(RegionText.closeCost, first.name) : gameText.string(RegionText.closeCostMany, others.count),
+            yes: gameText.string(RegionText.closeRegion), no: gameText.string(ButtonText.cancel), in: windows
+        ) { [unowned self] isYes in if isYes { close(leave) } }
+    }
+
+    private func close(_ leave: RegionLeave) {
+        isDonePlaying = true
+        for frame in splash.manager.windows { splash.manager.close(frame) }
+        closing = leave
+        // It can't be hurried once it's being saved.
+        progress.canLeave = false
+        hosted.close()
+    }
+
+    // MARK: Each frame
+
+    func update() {
+        hosted.update()
+        switch hosted.stage {
+        case .opening: progress.show(.progress(gameText.string(RegionText.opening, request.regionName), detail: "", share: 0.5), in: splash.manager)
+        case .open(let standing):
+            if closing == nil { follow(standing) } else { progress.show(.progress(gameText.string(RegionText.saving), detail: "", share: 0.8), in: splash.manager) }
+        case .closed(nil): leaving = closing ?? .toMenu
+        case .closed(let problem?): showClosed(problem)
+        }
+        if let play {
+            play.update()
+            if isDonePlaying { stopPlaying() }
+            return
+        }
+        splash.manager.update()
+        guard IsKeyPressed(.escape), let front = splash.manager.frontWindow else { return }
+        if front === desk.frame {
+            askToClose(.toMenu)
+        } else if front === chat.frame {
+            chat.close(in: splash.manager)
+        } else if front !== confirm.frame, front !== progress.frame {
+            splash.manager.close(front)
+        }
+    }
+
+    // The region stopped by itself, or never opened.
+    private func showClosed(_ problem: FormatError) {
+        stopPlaying()
+        for frame in splash.manager.windows where frame !== progress.frame { splash.manager.close(frame) }
+        progress.canLeave = true
+        progress.show(.stopped(problem.message), in: splash.manager)
+    }
+
+    private func follow(_ standing: HostedRegion.Standing) {
+        splash.manager.close(progress.frame)
+        desk.show(standing)
+        // The host goes to their city when there's one: at first, and when they're elected to it.
+        let city = standing.players.first { $0.fingerprint == me }?.city
+        if city != nil, city != ownCity { startPlaying() }
+        ownCity = city
+        if play == nil, !splash.manager.isOpen(desk.frame) { desk.open(isAlone: true, in: splash.manager) }
+    }
+
+    func draw() {
+        if let play { play.draw() } else { splash.draw() }
+    }
+}

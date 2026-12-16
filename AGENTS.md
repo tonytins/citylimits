@@ -26,12 +26,12 @@ In `citylimits-core/`:
 
 In `citylimits-client/`:
 
-- `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that the sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions, with `Region/RegionSession.swift` for a city in a region over a network; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
+- `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that the sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions, with `Region/RegionSession.swift` for joining a region over a network and `Region/HostSession.swift` for hosting one, which share `Region/RegionPlay.swift`, a player's own city in it; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
 - `Tests/CityLimitsTests` reads the interface documents as the game does.
 
 In `citylimits-server/`:
 
-- `Sources/CityLimitsServer` holds a region of cities, the folder it's kept in, the lines of JSON that drive it, and the host who lets players in, described in [docs/server.md](docs/server.md). It's a library, so the game can host with it.
+- `Sources/CityLimitsServer` holds a region of cities, the folder it's kept in, the lines of JSON that drive it, and the host who lets players in, described in [docs/server.md](docs/server.md). It's a library, and `HostedRegion` is how the game hosts with it.
 - `Sources/CityLimitsNetwork` holds what both ends of a connection share: identities, invites, the handshake, sealed lines, the protocol inside them, and the connections that carry them, with the player's side, `RegionClient`, and `RegionLink`, which keeps it connected for the game. It's described in [docs/network.md](docs/network.md).
 - `Sources/Main` is the program, `citylimits-server`.
 - `Tests/CityLimitsServerTests` covers the region, the host and its players, and the program, a region stopped at every point among them, and `Tests/CityLimitsNetworkTests` the network, with conversations recorded in `Conversations/`.

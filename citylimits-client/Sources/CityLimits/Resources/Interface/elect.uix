@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Giving a city whose mayor isn't here to another player, who's elected its mayor. -->
+<UIScript version="1">
+  <Window width="380" height="214"/>
+
+  <String name="electLabel" table="22" index="121"/>
+  <String name="cancel" table="1" index="3"/>
+  <String name="elect" table="22" index="125"/>
+
+  <Text name="electLabel" x="14" y="11" width="352" height="12" style="small" string="electLabel"/>
+  <List name="cities" x="14" y="26" width="352" height="100" style="list" selectable="true"/>
+  <Text name="cost" x="14" y="136" width="352" height="28" style="smallWarning"/>
+  <Button name="cancel" x="166" y="174" width="96" height="28" string="cancel" style="button"/>
+  <Button name="elect" x="270" y="174" width="96" height="28" string="elect" style="primary"/>
+</UIScript>

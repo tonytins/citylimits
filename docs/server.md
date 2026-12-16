@@ -1,6 +1,6 @@
 # The server
 
-`citylimits-server` runs a region: up to four cities on one clock, with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play), which is still being built: the game can join a server, but can't host a region itself yet. A script, or a person typing, drives it with lines of JSON.
+`citylimits-server` runs a region: up to four cities on one clock, with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play), which is still being built: players join from the game, which can also [host a region itself](#hosting-from-the-game). A script, or a person typing, drives it with lines of JSON.
 
 From the repository's root:
 
@@ -82,6 +82,14 @@ A player founds one city, and only their key can change it. While they're away i
 
 The port is open to whatever network the computer is on. To reach it from outside your home, forward the port on your router or use a VPN.
 
+## Hosting from the game
+
+Host Region on the start menu opens a region, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
+
+One window has what the host decides: an invite to copy, who may come in, who leaves, who is elected mayor of a city whose own isn't there, the speed, the disasters, and whether the hybrid is required. **Play here too** gives the host a city of their own, under the same rules as anyone's. The region is open for as long as the game is hosting it, and closing it saves every city.
+
+The address in the window is this computer's on its own network. Change it to the one players reach you by if they aren't on it.
+
 ## The region's folder
 
 ```
@@ -122,4 +130,4 @@ The exit codes are 0 for done, 1 when the region couldn't be opened or kept, and
 
 ## In the code
 
-`citylimits-server/Sources/CityLimitsServer/` is a library, which the game will use to host: `Region` is the cities and the clock, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.
+`citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.

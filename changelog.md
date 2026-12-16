@@ -1,5 +1,15 @@
 # CityLimits Changelog
 
+## 0.7.120
+
+Host a region yourself, and talk to the mayors in it.
+
+- **Host Region**, on the start menu. Name a region, copy an invite, and send it to a friend. You decide who comes in, the speed, and whether there are disasters. Play a city of your own in it, or only keep the doors open. Closing the region saves every city, and it opens again from the same menu.
+- **Chat.** Press T, or pick Chat from the menu. What's said shows on the ticker while the window is closed.
+- **Elections.** When a city's mayor has gone, or lost the key that showed who they were, the host can have another mayor elected to it. The whole region reads of it in the news.
+- **The news keeps moving** behind a window while you play in a region.
+- **You're told when a host closes the region** or removes you. Sometimes the game only said the connection broke, and kept trying.
+
 ## 0.7.114
 
 Play a city in somebody else's region. Regions are run by [the server](docs/server.md) for now; hosting from the game comes later.
