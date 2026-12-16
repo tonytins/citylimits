@@ -257,11 +257,11 @@ struct ZoneTypeTests {
         }
 
         // Without the mod they are commercial zones; saved there and opened with it, hotels again.
-        let without = try CityFiles.read(binary: OldSaves.binaryBytes(city), definitions: .base)
+        let without = try CityFiles.restore(snapshot: CityFiles.snapshot(city), definitions: .base)
         #expect(without.notes.count == 2 && without.notes[0].hasPrefix("It was played with "))
         #expect(without.notes.last?.hasPrefix("Its 'hotel' zones play as commercial zones") == true)
         without.city.run(steps: CityCalendar.stepsPerYear)
-        let again = try CityFiles.read(binary: OldSaves.binaryBytes(without.city), definitions: definitions)
+        let again = try CityFiles.restore(snapshot: CityFiles.snapshot(without.city), definitions: definitions)
         // It names the mod again, and says nothing of the hotels.
         #expect(again.notes.count == 1 && !again.notes[0].contains("hotel"))
         for x in hotels { #expect(again.city.definitions.zone(of: again.city.map[x, 12], on: again.city.map) == hotel) }
@@ -269,36 +269,34 @@ struct ZoneTypeTests {
 
     // MARK: Saving
 
-    @Test func zoneTypesSurviveASaveInBothFormats() throws {
+    @Test func zoneTypesSurviveASnapshot() throws {
         let (city, hotels) = Self.hotelTown()
         city.run(steps: CityCalendar.stepsPerYear)
-        let text = CityFiles.flatText(city)
+        let text = CityFiles.snapshot(city)
         #expect(text.contains(#""zoneTypes""#))
-        for loaded in [try CityFiles.read(flat: text, definitions: Self.withHotels), try CityFiles.read(binary: OldSaves.binaryBytes(city), definitions: Self.withHotels)] {
-            #expect(loaded.notes.isEmpty)
-            #expect(loaded.city.map.zoneTypeIDs == ["hotel"])
-            for hotel in hotels { #expect(loaded.city.map[hotel.x, hotel.y].zoneType == 1) }
-            #expect(CityFiles.flatText(loaded.city) == text)
-        }
+        let loaded = try CityFiles.restore(snapshot: text, definitions: Self.withHotels)
+        #expect(loaded.notes.isEmpty)
+        #expect(loaded.city.map.zoneTypeIDs == ["hotel"])
+        for hotel in hotels { #expect(loaded.city.map[hotel.x, hotel.y].zoneType == 1) }
+        #expect(CityFiles.snapshot(loaded.city) == text)
     }
 
-    @Test func aCityWithoutZoneTypesSavesNoneAndNamesNone() throws {
+    @Test func aCityWithoutZoneTypesSavesNone() throws {
         let city = SimulationParityTests.scriptedTown()
         // A type the map names but no zone is doesn't make it into the save.
         _ = city.map.zoneTypeNumber(for: "hotel")
-        let save = try JSON.parse(CityFiles.flatText(city))
+        let save = try JSON.parse(CityFiles.snapshot(city))
         guard case .object(let fields) = save else { Issue.record("not an object"); return }
         #expect(!fields.contains { $0.key == "zoneTypes" })
-        #expect(fields.first { $0.key == "features" }?.value == .array(CitySaveFormat.featureNames.map(JSON.string)))
     }
 
     @Test func aMissingZoneTypePlaysAsItsCoreZoneAndComesBack() throws {
         let (city, hotels) = Self.hotelTown()
         city.run(steps: CityCalendar.stepsPerYear)
-        let text = CityFiles.flatText(city)
+        let text = CityFiles.snapshot(city)
 
         // Opened without the type, the hotels are commercial zones that still name it.
-        let without = try CityFiles.read(flat: text, definitions: .base)
+        let without = try CityFiles.restore(snapshot: text, definitions: .base)
         #expect(without.notes == [
             "Its 'hotel' zones play as commercial zones, since no mod installed adds that type to them. They keep it, for when one does.",
         ])
@@ -308,7 +306,7 @@ struct ZoneTypeTests {
         without.city.run(steps: 100)
 
         // Saved and opened again with the type, they are hotels once more.
-        let again = try CityFiles.read(flat: CityFiles.flatText(without.city), definitions: Self.withHotels)
+        let again = try CityFiles.restore(snapshot: CityFiles.snapshot(without.city), definitions: Self.withHotels)
         #expect(again.notes.isEmpty)
         let back = again.city.map[hotels[0].x, hotels[0].y]
         #expect(again.city.definitions.zone(of: back, on: again.city.map) == Self.hotel)
@@ -322,7 +320,7 @@ struct ZoneTypeTests {
         var definitions = CityDefinitions.base
         try definitions.addZoneType(industrialHotel)
         let (city, hotels) = Self.hotelTown()
-        let loaded = try CityFiles.read(flat: CityFiles.flatText(city), definitions: definitions)
+        let loaded = try CityFiles.restore(snapshot: CityFiles.snapshot(city), definitions: definitions)
         #expect(loaded.notes.count == 1)
         let centre = loaded.city.map[hotels[0].x, hotels[0].y]
         #expect(loaded.city.definitions.zone(of: centre, on: loaded.city.map) == CityDefinitions.base.zone(.commercial))
@@ -340,8 +338,8 @@ struct ZoneTypeTests {
     ])
     func aBadZoneTypesSectionIsRefusedSayingWhere(types: String, message: String) throws {
         let city = SimulationParityTests.scriptedTown()
-        guard case .object(var fields) = try JSON.parse(CityFiles.flatText(city)) else { Issue.record("not an object"); return }
+        guard case .object(var fields) = try JSON.parse(CityFiles.snapshot(city)) else { Issue.record("not an object"); return }
         fields.append(("zoneTypes", .object([("types", try JSON.parse(types))])))
-        #expect(throws: FormatError(message)) { try CityFiles.read(flat: JSON.object(fields).text(), definitions: Self.withHotels) }
+        #expect(throws: FormatError(message)) { try CityFiles.restore(snapshot: JSON.object(fields).text(), definitions: Self.withHotels) }
     }
 }

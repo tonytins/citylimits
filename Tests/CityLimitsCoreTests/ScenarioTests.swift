@@ -39,10 +39,10 @@ struct ScenarioTests {
         city.onEvent = { if case .challengeFinished(let won, let goals) = $0 { finished = (won, goals) } }
 
         city.run(steps: scenario.ticks / 2)
-        let saved = try CityFiles.read(binary: OldSaves.binaryBytes(city)).city
+        let saved = try CityFiles.read(bytes: CityFiles.bytes(city)).city
         #expect(saved.challenge?.name == "First Town")
         #expect(saved.challenge?.endStep == city.challenge?.endStep)
-        #expect(CityFiles.flatText(saved) == CityFiles.flatText(city))
+        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
 
         city.run(steps: scenario.ticks / 2 + 1)
         #expect(finished?.won == false)
@@ -55,51 +55,12 @@ struct ScenarioTests {
 
         // The loaded city reaches the same end.
         saved.run(steps: scenario.ticks / 2 + 1 + 100)
-        #expect(CityFiles.flatText(saved) == CityFiles.flatText(city))
+        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
     }
 
     @Test func challengesAreListedAndTestsAreNot() {
         let listed = Self.catalog.challenges().compactMap { $0.scenario?.name }
         #expect(listed.sorted() == ["Aftershock", "First Town", "Hard Times", "Smokestack"])
-    }
-
-    private static func scenario(_ fields: String) -> String {
-        #"{ "format": "3.0", "name": "Test", "seed": 1, "ends": "1901-01"\#(fields) }"#
-    }
-
-    @Test(arguments: [
-        (#"{ "format": "2.2", "name": "Old", "seed": 1, "ends": "1901-01" }"#,
-         "format: this is format 2.2; this version of CityLimits reads 3.x. A scenario from 0.4 can be opened in 0.5's editor and saved again there."),
-        (scenario(#", "cheats": true"#), "cheats: is not a field a scenario has."),
-        (scenario(#", "actions": [ { "at": "1902-01", "tool": "Road", "from": { "x": 1, "y": 1 } } ]"#),
-         "actions[0].at: 1902-01 is outside the scenario, which runs from 1900-01 to 1901-01."),
-        (scenario(#", "actions": [ { "at": "1900-01", "tool": "Highway", "from": { "x": 1, "y": 1 } } ]"#),
-         "actions[0].tool: 'Highway' is not one of Road, ZoneResidential, ZoneCommercial, ZoneIndustrial, Bulldoze, CoalPowerPlant, NuclearPowerPlant, PowerLine, FireStation, PoliceStation, Park, Rail, Stadium, Seaport, Airport."),
-        (scenario(#", "actions": [ { "at": "1900-01", "tool": "Road", "from": { "x": 5000, "y": 1 } } ]"#),
-         "actions[0].from.x: needs a number from -512 to 1023, not 5000."),
-        (scenario(#", "actions": [ { "at": "1900-01", "tool": "Road", "from": { "x": 1, "y": 1 }, "expect": "Built:OffTheMap" } ]"#),
-         "actions[0].expect: a stroke that was built has no reason, so 'Built:OffTheMap' can never be met."),
-        (scenario(#", "checks": [ { "at": "1900-01", "tile": { "x": 500, "y": 1 }, "use": "Road" } ]"#),
-         "checks[0].tile: (500, 1) is outside the 120 by 100 map."),
-        (scenario(#", "checks": [ { "at": "1900-01", "count": "Road", "fundsEquals": 5 } ]"#),
-         "checks[0]: a count check takes only equals, atLeast, or atMost."),
-        (scenario(#", "checks": [ { "at": "1900-01", "week": 5, "fundsEquals": 5 } ]"#),
-         "checks[0].week: needs a number from 1 to 4, not 5."),
-        (scenario(#", "goals": [ { "measure": "Population", "atLeast": 10, "atMost": 5 } ]"#),
-         "goals[0]: atLeast 10 is more than atMost 5, so it can never be met."),
-        (scenario(#", "events": [ { "at": "1900-06", "disaster": "Fire", "repeat": { "weeks": 10, "times": 10 } } ]"#),
-         "events[0].repeat: striking 10 times, 10 weeks apart, runs past the scenario's end, 1901-01."),
-        (scenario(#", "city": "town.fcl""#), "seed: a scenario that starts from a saved city takes its seed, map, money, and date from the city, so it can't also have seed."),
-    ])
-    func aBadScenarioIsRefusedSayingWhere(text: String, message: String) {
-        #expect(throws: FormatError(message)) { try ScenarioLoader.parse(json: text) }
-    }
-
-    // The built-in scenarios as JSON, format 3.0, as they were before XML.
-    @Test(arguments: ["demo-town", "bridges", "rail", "small-town", "zones-and-bulldozer"])
-    func aScenarioReadsTheSameFromItsJSON(id: String) throws {
-        let json = try ScenarioLoader.load(Fixtures.url("scenarios-3.0/\(id).json"))
-        #expect(try json == Self.catalog.load(id))
     }
 
     private static func xml(_ entries: String, _ attributes: String = "") -> String {
@@ -121,6 +82,10 @@ struct ScenarioTests {
         (#"<goals><goal measure="Population" atLeast="10" atMost="5"/></goals>"#, "line 2, <goal>: atLeast 10 is more than atMost 5, so it can never be met."),
         (#"<events><disaster at="1900-06" kind="Fire"><repeat weeks="10" times="10"/></disaster></events>"#,
          "line 2, <repeat>: striking 10 times, 10 weeks apart, runs past the scenario's end, 1901-01."),
+        (#"<actions><stroke at="1900-01" tool="Highway"><from x="1" y="1"/></stroke></actions>"#,
+         "line 2, <stroke> tool: 'Highway' is not one of Road, ZoneResidential, ZoneCommercial, ZoneIndustrial, Bulldoze, CoalPowerPlant, NuclearPowerPlant, PowerLine, FireStation, PoliceStation, Park, Rail, Stadium, Seaport, Airport."),
+        (#"<actions><stroke at="1900-01" tool="Road" expect="Built:OffTheMap"><from x="1" y="1"/></stroke></actions>"#,
+         "line 2, <stroke> expect: a stroke that was built has no reason, so 'Built:OffTheMap' can never be met."),
         (#"<definitions><zone id="farm"/></definitions>"#, "line 2, <zone> id: 'farm' is not one of residential, commercial, industrial."),
     ])
     func badScenarioXMLIsRefusedSayingWhere(entries: String, message: String) {
@@ -162,35 +127,31 @@ struct ScenarioTests {
         let scenario = try ScenarioLoader.parse(Self.hotels)
         let city = try CitySimulation.begin(scenario)
         city.run(steps: 1)
-        for saved in [
-            try CityFiles.read(binary: OldSaves.binaryBytes(city), definitions: scenario.definitions).city,
-            try CityFiles.read(flat: CityFiles.flatText(city), definitions: scenario.definitions).city,
-        ] {
-            #expect(saved.challenge?.actions.map(\.action.zoneType) == ["hotel", nil])
-            #expect(CityFiles.flatText(saved) == CityFiles.flatText(city))
-        }
+        let saved = try CityFiles.restore(snapshot: CityFiles.snapshot(city), definitions: scenario.definitions).city
+        #expect(saved.challenge?.actions.map(\.action.zoneType) == ["hotel", nil])
+        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
         city.run(steps: 2 * CityCalendar.countsPerMonth * CityCalendar.stepsPerCount)
         #expect(city.map[40, 48].zoneType == 1)
-        #expect(!CityFiles.flatText(city).contains("strokeTypes"))
+        #expect(city.challenge?.actions.isEmpty == true)
     }
 
     @Test func theCatalogReadsTheNewestKindOfAScenario() throws {
         try Fixtures.withTemporaryFolder { folder in
-            let json = scenarioJSON
-            try json.write(to: folder.appendingPathComponent("both.json"), atomically: true, encoding: .utf8)
-            try json.write(to: folder.appendingPathComponent("old.json"), atomically: true, encoding: .utf8)
+            // JSON, as 0.5 wrote, is listed only where nothing newer has the name, to say it can't be read.
+            for name in ["both", "old"] { try Data("{}".utf8).write(to: folder.appendingPathComponent("\(name).json")) }
             try Self.xml("").write(to: folder.appendingPathComponent("both.xml"), atomically: true, encoding: .utf8)
             try FileManager.default.copyItem(at: Self.builtIn.appendingPathComponent("first-town.scn"), to: folder.appendingPathComponent("all.scn"))
             for type in ["json", "xml"] { try Data().write(to: folder.appendingPathComponent("all.\(type)")) }
             let catalog = ScenarioCatalog(folders: [folder])
             #expect(catalog.ids() == ["demo-town", "all", "both", "old"])
             #expect(try catalog.load("all").name == "First Town")
-            #expect(try catalog.load("both").name == "Test" && catalog.load("old").name == "Old one")
+            #expect(try catalog.load("both").name == "Test")
+            let refusal = "It's a JSON scenario from 0.5, which CityLimits doesn't read any more. 0.6 can save it as a .scn with 'citylimits convert'."
+            #expect(throws: FormatError(refusal)) { try catalog.load("old") }
+            #expect(catalog.challenges().last?.problem == refusal)
             #expect(catalog.challenges().map(\.file.lastPathComponent) == ["all.scn", "both.xml", "old.json"])
         }
     }
-
-    private var scenarioJSON: String { #"{ "format": "3.0", "name": "Old one", "seed": 1, "ends": "1901-01" }"# }
 
     // The schemas accept what the game writes and ships; needs xmllint, which macOS has and Linux may not.
     @Test(.enabled(if: FileManager.default.isExecutableFile(atPath: "/usr/bin/xmllint")))
@@ -232,9 +193,9 @@ struct ScenarioTests {
 
     @Test func aScenarioCantReadACityOutsideItsFolder() throws {
         try Fixtures.withTemporaryFolder { folder in
-            let file = folder.appendingPathComponent("escape.json")
-            try #"{ "format": "3.0", "name": "Escape", "city": "../elsewhere.fcl", "ends": "1901-01" }"#.write(to: file, atomically: true, encoding: .utf8)
-            #expect(throws: FormatError("city: '../elsewhere.fcl' needs to be a file beside the scenario, or in a folder beside it.")) {
+            let file = folder.appendingPathComponent("escape.xml")
+            try #"<scenario version="1" name="Escape" city="../elsewhere.ctyx" ends="1901-01"/>"#.write(to: file, atomically: true, encoding: .utf8)
+            #expect(throws: FormatError("line 1, <scenario> city: '../elsewhere.ctyx' needs to be a file beside the scenario, or in a folder beside it.")) {
                 try ScenarioLoader.load(file)
             }
         }

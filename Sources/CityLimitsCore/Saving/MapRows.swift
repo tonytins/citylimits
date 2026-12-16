@@ -1,6 +1,5 @@
-/// How a save holds the map: as rows of characters, a layer for each part of a tile, in the flat
-/// format, and as one 16-bit word a tile, column by column, in the binary format. Rail and
-/// stadiums, seaports, and airports are saved in parts of their own, so the map holds what lies
+/// How a city taken whole holds its map: as rows of characters, a layer for each part of a tile.
+/// Rail and stadiums, seaports, and airports are saved in parts of their own, so the map holds what lies
 /// beneath them; a hole in a standing building is written whole, and the fire part marks it.
 enum MapRows {
     static let maxSide = 1024
@@ -14,15 +13,6 @@ enum MapRows {
     ]
     private static let groundOf = Dictionary(uniqueKeysWithValues: groundChars.map { ($1, $0) })
     private static let useOf = Dictionary(uniqueKeysWithValues: useChars.map { ($1, $0) })
-
-    // A tile's word: bits 0 and 1 the ground, 2 to 5 the use, 6 to 9 the footprint part, 10 power,
-    // and 11 to 15 a building centre's level (11 to 13) and land-value class (14 and 15), or a
-    // house tile's house.
-    static let useShift = 2
-    static let partShift = 6
-    static let poweredBit = 1 << 10
-    static let extraShift = 11
-    static let classShift = 14
 
     /// What a tile holds once rail and the facilities are set aside, as the map part saves it.
     static func beneath(_ state: TileState) -> TileState {
@@ -52,8 +42,6 @@ enum MapRows {
         guard let owner = hazards.holeOwner(x, y) else { return false }
         return map[owner.x, owner.y].use.isFacility
     }
-
-    // MARK: The flat layers
 
     static func encode(_ map: TileMap, _ hazards: Hazards) -> JSON {
         let tiles = wholeTiles(map, hazards)
@@ -178,56 +166,6 @@ enum MapRows {
                 }
             }
         }
-    }
-
-    // MARK: The binary words
-
-    /// Reads the binary map into the same layers the flat format holds, so both are checked alike.
-    static func decodeWords(_ bytes: ArraySlice<UInt8>) throws(FormatError) -> JSON {
-        guard bytes.count >= 4 else { throw FormatError("MAP: is too short to hold the map's size.") }
-        let start = bytes.startIndex
-        let width = readUInt16(bytes, start), height = readUInt16(bytes, start + 2)
-        guard (1...maxSide).contains(width), (1...maxSide).contains(height) else {
-            throw FormatError("map: a \(width) by \(height) map is out of range; each side is 1 to \(maxSide).")
-        }
-        guard bytes.count == 4 + width * height * 2 else {
-            throw FormatError("MAP: a \(width) by \(height) map needs \(4 + width * height * 2) bytes, not \(bytes.count).")
-        }
-        var ground = Array(repeating: Array(repeating: Character("."), count: width), count: height)
-        var use = ground, part = ground
-        var buildings: [JSON] = [], houses: [JSON] = []
-        var offset = start + 4
-        for x in 0..<width {
-            for y in 0..<height {
-                let word = readUInt16(bytes, offset)
-                offset += 2
-                guard let kind = TileKind(rawValue: word & 0b11), let tileUse = TileUse(rawValue: (word >> useShift) & 0b1111),
-                    let groundChar = groundChars[kind], let useChar = useChars[tileUse]
-                else {
-                    throw FormatError("map at \(x), \(y): the tile's word, \(word), holds a ground or a use there isn't.")
-                }
-                let size = tileUse.footprint
-                let tilePart = (word >> partShift) & 0b1111
-                let extra = word >> extraShift
-                ground[y][x] = groundChar
-                use[y][x] = useChar
-                part[y][x] = size > 1 ? Character(String(tilePart, radix: 16)) : noPart
-                if size > 1 && tilePart == Footprint.centerPart(size) {
-                    buildings.append(.object([
-                        ("x", .int(x)), ("y", .int(y)), ("development", .int(extra & 0b111)),
-                        ("valueClass", .int(extra >> (classShift - extraShift))), ("powered", .bool(word & poweredBit != 0)),
-                    ]))
-                } else if extra != 0 {
-                    houses.append(.object([("x", .int(x)), ("y", .int(y)), ("house", .int(extra))]))
-                }
-            }
-        }
-        // The flat format lists buildings and houses row by row; reading doesn't care about order.
-        return .object([
-            ("width", .int(width)), ("height", .int(height)), ("ground", .array(ground.map { .string(String($0)) })),
-            ("use", .array(use.map { .string(String($0)) })), ("part", .array(part.map { .string(String($0)) })),
-            ("buildings", .array(buildings)), ("houses", .array(houses)),
-        ])
     }
 
     static func appendUInt16(_ value: Int, to bytes: inout [UInt8]) {

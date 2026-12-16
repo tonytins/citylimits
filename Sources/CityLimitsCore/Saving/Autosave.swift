@@ -24,7 +24,7 @@ public struct Autosave: Sendable {
 
     /// An autosave's file name: the city's own, marked as its first or second autosave. Returns nil
     /// for a name a city can't have, or a slot that doesn't exist.
-    public static func fileName(for cityName: String, slot: Int, extension: String = CityFiles.binaryExtension) -> String? {
+    public static func fileName(for cityName: String, slot: Int, extension: String = CityFiles.fileExtension) -> String? {
         guard GameSettings.autosaveSlotCounts.contains(slot), slot >= 1,
             let own = CityFiles.fileName(for: cityName, extension: `extension`)
         else { return nil }
@@ -33,7 +33,7 @@ public struct Autosave: Sendable {
     }
 
     /// The slot the next autosave goes in: the first that's free, or else the oldest.
-    public static func nextFile(in folder: URL, cityName: String, slots: Int, extension: String = CityFiles.binaryExtension) -> URL? {
+    public static func nextFile(in folder: URL, cityName: String, slots: Int, extension: String = CityFiles.fileExtension) -> URL? {
         let files = (1...max(1, min(slots, GameSettings.autosaveSlotCounts.upperBound))).compactMap { slot in
             fileName(for: cityName, slot: slot, extension: `extension`).map { folder.appendingPathComponent($0) }
         }

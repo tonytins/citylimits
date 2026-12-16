@@ -18,28 +18,6 @@ struct ChallengeFileTests {
             CityContainer(.challenge, body: original.body, boxes: [box] + original.boxes.filter { $0.type != "SCEN" }), file: file)
     }
 
-    // The same challenge as 0.5 had it: JSON, with a 2.0 city beside it. Both run on alike.
-    @Test func aBuiltInChallengeIsTheOneItWasMadeFrom() throws {
-        let old = try ScenarioLoader.load(Fixtures.url("scenarios-3.0/aftershock.json"))
-        var new = try ScenarioLoader.load(Self.file)
-        #expect(new.cityFile == Self.file)
-        new.cityFile = old.cityFile
-        #expect(new == old)
-
-        new.cityFile = Self.file
-        let cities = [try CitySimulation.begin(old), try CitySimulation.begin(new)]
-        for _ in 0..<3 {
-            #expect(CityFiles.flatText(cities[0]) == CityFiles.flatText(cities[1]))
-            for city in cities { city.run(steps: CityCalendar.stepsPerYear) }
-        }
-    }
-
-    @Test func aChallengeFromASeedHasTheCityItWouldGrow() throws {
-        let old = try ScenarioLoader.load(Fixtures.url("scenarios-3.0/first-town.json"))
-        let new = try ScenarioLoader.load(ScenarioTests.builtIn.appendingPathComponent("first-town.scn"))
-        #expect(CityFiles.flatText(try CitySimulation.begin(new)) == CityFiles.flatText(try CitySimulation.begin(old)))
-    }
-
     // Its own definitions, strokes, and checks go with it.
     @Test func aChallengeKeepsAllItsXMLHolds() throws {
         let scenario = try ScenarioLoader.parse(ScenarioTests.hotels)
@@ -94,7 +72,7 @@ struct ChallengeFileTests {
         }
         // A challenge's part makes no sense in a city, which refuses it as it would any critical one.
         let confused = try CityContainer(.city, body: original.body, boxes: original.boxes)
-        #expect(throws: FormatError.self) { try CityFiles.read(binary: confused.encoded()) }
+        #expect(throws: FormatError.self) { try CityFiles.read(bytes: confused.encoded()) }
     }
 
     @Test func aNewerVersionsPartsAreKeptByTheEditor() throws {
@@ -110,18 +88,18 @@ struct ChallengeFileTests {
         }
     }
 
-    // An older scenario saved by the editor becomes a .scn, its own files left as they were.
-    @Test func theEditorSavesAnOldScenarioAsAChallenge() throws {
+    // A test script saved by the editor becomes a .scn, its own files left as they were.
+    @Test func theEditorSavesATestScriptAsAChallenge() throws {
         try Fixtures.withTemporaryFolder { folder in
-            for name in ["aftershock.json", "aftershock.ctyf"] {
-                try FileManager.default.copyItem(at: Fixtures.url("scenarios-3.0/\(name)"), to: folder.appendingPathComponent(name))
-            }
-            let edit = try ScenarioEdit.open(folder.appendingPathComponent("aftershock.json"), saveFolder: folder)
+            try CityFiles.write(SimulationParityTests.scriptedPort(fullSize: true), to: folder.appendingPathComponent("port.ctyx"))
+            try #"<scenario version="1" name="Port" city="port.ctyx" ends="1901-01"><goals><goal measure="Population" atLeast="10"/></goals></scenario>"#
+                .write(to: folder.appendingPathComponent("script.xml"), atomically: true, encoding: .utf8)
+            let edit = try ScenarioEdit.open(folder.appendingPathComponent("script.xml"), saveFolder: folder)
             let city = try edit.openCity()
             #expect(!edit.hasChanges(city))
             try edit.save(city)
             #expect(!edit.hasChanges(city))
-            #expect(try Set(FileManager.default.contentsOfDirectory(atPath: folder.path)) == ["aftershock.json", "aftershock.ctyf", "Aftershock.scn"])
+            #expect(try Set(FileManager.default.contentsOfDirectory(atPath: folder.path)) == ["script.xml", "port.ctyx", "Port.scn"])
             #expect(try ScenarioEdit.open(edit.file, saveFolder: folder).scenario.goals == edit.scenario.goals)
         }
     }

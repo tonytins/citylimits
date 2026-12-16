@@ -7,14 +7,12 @@ import Testing
 @testable import CityLimitsCore
 
 struct MicropolisImportTests {
-    // Bridgeport, a city Tony Bark built, in Micropolis' format. The C# build imported it as
-    // Bridgeport-imported-0.5.fcl, and a year on it was at step 3888 with these funds, people, and map.
+    // Bridgeport, a city Tony Bark built, in Micropolis' format. The C# build imported it
+    // too, and a year on it was at step 3888 with these funds, people, and map.
     @Test func bridgeportImportsAsItDidInTheCSharpBuild() throws {
         let imported = try CityFiles.read(Fixtures.url("Bridgeport.cty"))
         #expect(imported.notes.isEmpty)
         let city = imported.city
-        let fromCSharp = try CityFiles.read(Fixtures.url("Bridgeport-imported-0.5.fcl")).city
-        #expect(CityFiles.flatText(city) == CityFiles.flatText(fromCSharp))
         city.run(steps: CityCalendar.stepsPerYear)
         #expect(city.name == "Bridgeport")
         #expect(city.tickCount == 3888)
@@ -169,8 +167,8 @@ struct CommandLineTests {
 
     @Test func aFailedCheckExitsWithThree() throws {
         try Fixtures.withTemporaryFolder { folder in
-            let file = folder.appendingPathComponent("wrong.json")
-            try #"{ "format": "3.0", "name": "Wrong", "seed": 1, "ends": "1900-02", "checks": [ { "at": "1900-02", "fundsEquals": 1 } ] }"#
+            let file = folder.appendingPathComponent("wrong.xml")
+            try #"<scenario version="1" name="Wrong" seed="1" ends="1900-02"><checks><funds at="1900-02" equals="1"/></checks></scenario>"#
                 .write(to: file, atomically: true, encoding: .utf8)
             let (invocation, console) = run("scenario --file \(file.path) --headless")
             #expect(invocation == .exit(ExitCode.checksFailed))

@@ -7,7 +7,7 @@ The city saves CityLimits wrote up to 0.5, and in 0.6 before 0.6.302. There were
 | Binary | `.cl` | `.ctyx` |
 | Flat, as JSON | `.fcl` | `.ctyf` |
 
-CityLimits opens 2.0 saves until 0.7, and writes neither kind. Open one in the game and save it, or run `citylimits convert`, to have it as a [version 1 city](../city-file.md). A save of format 1 opens in 0.5, on the `legacy/csharp` branch, which saves it again as 2.0.
+0.6 is the last version to open 2.0 saves, and CityLimits writes neither kind. Open one in 0.6 and save it, or run its `citylimits convert`, to have it as a [version 1 city](../city-file.md). A save of format 1 opens in 0.5, on the `legacy/csharp` branch, which saves it again as 2.0.
 
 A 2.0 `.ctyx` starts with the six bytes `CLCITY`, and a version 1 city has `89 43 54 59 58 0D 0A 1A 0A` at byte 27,120. A 2.0 `.ctyf` has `"format": "2.0"`, and a version 1 city's JSON has `"format": "ctyx"`.
 

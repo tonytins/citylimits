@@ -264,4 +264,4 @@ A file with a `DOCTYPE`, or in an encoding other than UTF-8, is refused.
 
 ## Older files
 
-Spec files in JSON, such as `zones.json` with `"format": "2.2"`, are still read in a mod with a `mod.json`, and will be until online play arrives. They hold what they did in 0.5, and nothing newer, so no zone types. Their field names are the XML ones, so converting a file is mostly moving its values into attributes. Their schemas stay in [`docs/schemas/`](../schemas/).
+Spec files in JSON, such as `zones.json` with `"format": "2.2"`, were read up to 0.6. Their field names are the XML ones, so converting a file is mostly moving its values into attributes. Their schemas stay in [`docs/schemas/`](../schemas/).

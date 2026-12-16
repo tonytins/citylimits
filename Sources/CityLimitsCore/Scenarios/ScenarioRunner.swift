@@ -391,32 +391,11 @@ public final class Challenge {
                 .object([
                     ("step", .int(entry.step)), ("tool", .string(entry.action.tool.fileName)), ("fromX", .int(entry.action.fromX)),
                     ("fromY", .int(entry.action.fromY)), ("toX", .int(entry.action.toX)), ("toY", .int(entry.action.toY)),
+                    ("zoneType", entry.action.zoneType.map(JSON.string) ?? .null),
                 ])
             })),
             ("events", .array(events.map { .object([("step", .int($0.step)), ("disaster", .string($0.disaster.fileName))]) })),
         ])
-    }
-
-    /// The zone types the strokes still to come lay, by each stroke's place in `actions`, or nil
-    /// when none does. They're a part of their own, since a version that doesn't know it can lay
-    /// the strokes as their core zones.
-    func captureStrokeTypes() -> JSON? {
-        let strokes: [JSON] = actions.enumerated().compactMap { index, entry in
-            entry.action.zoneType.map { .object([("action", .int(index)), ("id", .string($0))]) }
-        }
-        return strokes.isEmpty ? nil : .object([("strokes", .array(strokes))])
-    }
-
-    func restoreStrokeTypes(_ fields: inout JSONFields) throws(FormatError) {
-        for var stroke in try fields.entries("strokes", of: "stroke") ?? [] {
-            let index = try stroke.requiredInt("action", in: 0...max(0, actions.count - 1))
-            let id = try stroke.requiredString("id")
-            guard actions.indices.contains(index), actions[index].action.tool.laysZones else {
-                throw FormatError("\(stroke.at("action")): stroke \(index) isn't one that lays zones.")
-            }
-            actions[index].action.zoneType = id
-            try stroke.finish(noun: "a stroke's zone type has")
-        }
     }
 
     static func restore(_ fields: inout JSONFields) throws(FormatError) -> Challenge {
@@ -443,10 +422,14 @@ public final class Challenge {
             let tool = try BuildAction.named(try action.requiredString("tool"), at: action.at("tool"))
             let step = try action.requiredInt("step", in: 0...Int.max)
             let coordinates = ScenarioLoader.coordinates
-            let made = ScenarioAction(
+            var made = ScenarioAction(
                 index: index, tick: 0, tool: tool, fromX: try action.requiredInt("fromX", in: coordinates),
                 fromY: try action.requiredInt("fromY", in: coordinates), toX: try action.requiredInt("toX", in: coordinates),
                 toY: try action.requiredInt("toY", in: coordinates))
+            if let type = try action.string("zoneType") {
+                guard tool.laysZones else { throw FormatError("\(action.at("zoneType")): only a zone tool lays a zone type, not \(tool.fileName).") }
+                made.zoneType = type
+            }
             try action.finish(noun: "an action has")
             actions.append((step, made))
         }

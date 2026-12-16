@@ -22,4 +22,4 @@ What it came down to: **compatibility comes from how a file is laid out, not fro
 - [JSON scenarios, formats 1.0 to 3.0](./scenarios-3.0.md): today's are in [Scenarios](../scenarios.md).
 - [Changelog, 0.1 to 0.5](./changelog-0.5.md): the C# build. [The changelog](../../changelog.md) has 0.6 on.
 
-CityLimits reads 2.0 cities and 3.0 scenarios until 0.7. Anything older opens in 0.5, on the `legacy/csharp` branch, which saves it in the last of these formats. The schemas for all of them stay in [`docs/schemas/`](../schemas/README.md), where the files link to them.
+0.6 is the last version to read 2.0 cities and 3.0 scenarios, and saves them in today's formats. Anything older opens in 0.5, on the `legacy/csharp` branch, which saves it in the last of these formats. The schemas for all of them stay in [`docs/schemas/`](../schemas/README.md), where the files link to them.

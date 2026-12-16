@@ -57,10 +57,10 @@ final class LoadWindow {
     }
 
     private static func line(_ city: SavedCitySummary) -> String {
+        guard !city.isOld else { return "\(city.name)   \(gameText.string(LoadText.old))" }
         let kind: String? = switch city.file.pathExtension.lowercased() {
         case MicropolisImport.fileExtension: gameText.string(LoadText.micropolis)
         case _ where Autosave.isAutosave(city.file): gameText.string(LoadText.autosave)
-        case _ where CityFiles.isFlat(city.file): gameText.string(LoadText.flat)
         default: nil
         }
         let line = gameText.string(LoadText.city, city.name, Figures.month(city.date), Figures.count(city.population))

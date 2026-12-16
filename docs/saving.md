@@ -8,18 +8,18 @@ CityLimits saves a city to a file and loads it back exactly: a loaded city runs 
 | `.scn` | [A challenge](./scenarios.md#the-challenge-file), with the city it starts from inside | from Scenarios | by the scenario editor |
 | `.cty` | [A Micropolis city](#micropolis-cities) | yes | by Export for Micropolis |
 | `.ctyf` | [A city as JSON](#a-city-as-json), for looking into | no | by `citylimits convert` |
-| `.ctyx`, `.cl`, `.ctyf`, `.fcl` | [A 2.0 save](#older-saves), from 0.5 or 0.6 before 0.6.302 | yes, until 0.7 | no |
+| `.ctyx`, `.cl`, `.ctyf`, `.fcl` | [A 2.0 save](#older-saves), from 0.5 or 0.6 before 0.6.302 | no, only in 0.6 | no |
 
 ## Where saves go
 
 Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder beside the game when the game is portable (see `GameFolders` in `Sources/CityLimitsCore/Settings/`). A city is saved under its own name, such as `Joffburg.ctyx`; characters a file name can't hold become underscores (`CityFiles.fileName(for:)`). There is no file dialog: the game lists the folder's cities itself, newest first.
 
-0.5, and 0.6 before 0.6.302, can't open a version 1 city. So the first time a city is saved over a 2.0 save of the same name, that save is copied to an `Old saves` folder inside `Cities` first, and the news ticker says so. Load Game doesn't list the copies; move one back to `Cities` to open it. If the copy can't be made, the city isn't saved and the old file stays. A 2.0 save under another extension, `.cl`, `.fcl`, or `.ctyf`, isn't replaced at all: the city is saved as a `.ctyx` beside it. An old autosave is replaced without a copy, as the next autosave would replace it anyway.
+CityLimits can't open [a 2.0 save](#older-saves), so it doesn't write over one either: the first time a city is saved to a name one has, that save is copied to an `Old saves` folder inside `Cities` first, and the news ticker says so. Load Game doesn't list the copies. If the copy can't be made, the city isn't saved and the old file stays. A 2.0 save under another extension, `.cl`, `.fcl`, or `.ctyf`, isn't replaced at all: the city is saved as a `.ctyx` beside it. An old autosave is replaced without a copy, as the next autosave would replace it anyway.
 
 ## Saving and loading in the game
 
 - **Ctrl+S** saves the city under its name. Saving over the file it was opened from or last saved to is plain saving; replacing another city's file of the same name asks first.
-- **Ctrl+O**, or **Load Game** on the start menu, lists the saved cities with their date, population, money, and when they were saved, marking Micropolis cities and 2.0 flat files. A click picks one and shows its stats beside a map of it; Open, Enter, or a second click opens it. Load Game is dimmed while there are none. A city that can't be read says why in the list.
+- **Ctrl+O**, or **Load Game** on the start menu, lists the saved cities with their date, population, money, and when they were saved, marking Micropolis cities and those too old to open. A click picks one and shows its stats beside a map of it; Open, Enter, or a second click opens it. Load Game is dimmed while there are none. A city that can't be read says why in the list.
 - **Leaving a city** for the menu, for another city, or to quit asks first when the city has changes since it was last saved. A city has changes when its save would read differently from the last one.
 - **Opening a city** runs it on the base game, as `common/` holds it, with the mods installed now. A city played with other mods opens anyway, and the news ticker says so: `It was played with Cheap commerce 2.0, and opens with no mods, so it may play differently.` A city whose buildings the installed definitions can't hold, such as a level a mod added, is refused, naming the mods to install.
 - **No saving during a disaster.** While a disaster is under way, the city isn't saved: not by Ctrl+S, the Escape menu, or an autosave, since a save would keep the city mid-disaster. A disaster is under way while anything burns or is flooded, or while a monster or a tornado is on the map; radiation, which lasts decades, doesn't count. Trying to save opens a notice that says so; the disaster itself doesn't. An autosave that falls due waits until it's over, without a notice (`CitySimulation.holdsSaving`). Export for Micropolis waits too.
@@ -67,16 +67,15 @@ Where a `.cty` differs from what CityLimits keeps:
 citylimits convert Joffburg.ctyx Joffburg.ctyf    # as JSON, to look into or compare
 citylimits convert Joffburg.ctyf Joffburg.ctyx    # and back
 citylimits convert Joffburg.ctyx Joffburg.cty     # for Micropolis
-citylimits convert Joffburg.cl Joffburg.ctyx      # a 2.0 save as a version 1 city
 ```
 
-It doesn't write over a file unless given `--replace`. A `.cty` or a 2.0 save from the middle of a disaster isn't converted; open it in the game, and save it when the disaster is over. A `.ctyx` and its JSON hold the same file, byte for byte. A [challenge](./scenarios.md#the-challenge-file) converts the same way. JSON changed by hand has to open as a city before it's written as one.
+It doesn't write over a file unless given `--replace`. A `.cty` from the middle of a disaster isn't converted; open it in the game, and save it when the disaster is over. A `.ctyx` and its JSON hold the same file, byte for byte. A [challenge](./scenarios.md#the-challenge-file) converts the same way. JSON changed by hand has to open as a city before it's written as one.
 
 It's for people working on CityLimits: the game doesn't list it, and says what it is if asked to open it. [The city file](./city-file.md#as-json) says what's in it.
 
 ## Older saves
 
-A 2.0 save, from 0.5 or from 0.6 before 0.6.302, opens as any city does, and saves as a version 1 city. That lasts until 0.7. `citylimits convert old.cl new.ctyx` does it without the game. A save from 0.4 or before opens in 0.5, the C# build on the `legacy/csharp` branch, which saves it again as 2.0.
+A 2.0 save, from 0.5 or from 0.6 before 0.6.302, doesn't open from 0.7 on. Load Game lists it as too old to open, and picking it says why. Open it in 0.6 and save it there, or run 0.6's `citylimits convert old.cl new.ctyx`, and it's a version 1 city. A save from 0.4 or before opens in 0.5, the C# build on the `legacy/csharp` branch, which saves it again as 2.0.
 
 The old formats are described in [the archive](./archive/saves-2.0.md).
 
@@ -90,4 +89,4 @@ The old formats are described in [the archive](./archive/saves-2.0.md).
 2. Add it to [the city file's page](./city-file.md) and to [its schema](./schemas/city-file.v1.schema.json). `CitySchemaTests` fails until both have it.
 3. Have a test save a city that uses it, open it, and run both. `CityFileTests` does so with a busy port at several steps, and catches what's left out as long as it changes what the city does.
 
-A city file is laid over a new city's 2.0 sections (`CitySave.swift`) and restored as a 2.0 save is, so both pass the same checks. `Tests/CityLimitsCoreTests/Fixtures/` holds cities from the C# build, which `SavingTests` opens and runs to the C# build's numbers.
+A city file is laid over the sections of a new city (`CitySave.swift`), and the whole is checked as it's restored. The same sections as text are a city's snapshot (`CityFiles.snapshot(_:)`), which tells whether it has changed since it was saved, and puts it back after the editor's test.

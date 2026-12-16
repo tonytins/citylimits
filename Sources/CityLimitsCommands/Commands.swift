@@ -104,8 +104,8 @@ struct ConvertCommand: ParsableCommand {
         discussion: """
             The extensions say what each is: .ctyx a CityLimits city, .scn a challenge, .cty a \
             Micropolis city, and .ctyf a city or a challenge as JSON, to look into or to compare. \
-            A city from 0.5, .cl or .fcl, can be converted too, but not written, and so can a \
-            scenario in XML or JSON, which becomes a challenge with the city it starts from.
+            A scenario in XML can be converted too, and becomes a challenge with the city it \
+            starts from.
 
             \(exitCodes)
             """)

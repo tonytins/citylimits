@@ -27,8 +27,8 @@ final class PlaySession {
     private let exportsFolder: URL
     private(set) var leaving: Leave?
 
-    // The file Ctrl+S saves to, once the city has one, and the city as last saved, in the flat
-    // format, which later saves and leaving are compared with whichever format the file is in.
+    // The file Ctrl+S saves to, once the city has one, and the city as last saved, as a
+    // snapshot, which later saves and leaving are compared with.
     private var cityFile: URL?
     private var savedText: String?
     private var autosavedText: String?
@@ -61,7 +61,7 @@ final class PlaySession {
         settings.settings.apply(to: city)
         if let file {
             cityFile = file
-            savedText = CityFiles.flatText(city)
+            savedText = CityFiles.snapshot(city)
             autosavedText = savedText
         }
         if let challenge = city.challenge, challenge.won == nil {
@@ -113,7 +113,7 @@ final class PlaySession {
         }
     }
 
-    private var hasUnsavedChanges: Bool { savedText == nil || CityFiles.flatText(city) != savedText }
+    private var hasUnsavedChanges: Bool { savedText == nil || CityFiles.snapshot(city) != savedText }
 
     /// Saves the city under its name. Saving over its own file is plain saving, an autosave's
     /// city counting as its own; replacing another city's file of the same name asks first. While
@@ -138,7 +138,7 @@ final class PlaySession {
             }
             return
         }
-        let text = CityFiles.flatText(city)
+        let text = CityFiles.snapshot(city)
         let kept: URL?
         do throws(FormatError) {
             kept = try CityFiles.write(city, to: file)
@@ -208,7 +208,7 @@ final class PlaySession {
     // An autosave is a save beside the city's own, written only when the city has changed since it
     // was last saved either way. It doesn't count as the player saving, so leaving still asks.
     private func autosaveNow(slots: Int) {
-        let text = CityFiles.flatText(city)
+        let text = CityFiles.snapshot(city)
         guard text != savedText, text != autosavedText else { return }
         guard let file = Autosave.nextFile(in: citiesFolder, cityName: city.name, slots: slots) else { return }
         do throws(FormatError) {

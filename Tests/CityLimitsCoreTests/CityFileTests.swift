@@ -4,10 +4,10 @@ import Testing
 @testable import CityLimitsCore
 
 /// Cities in their own file, `.ctyx` version 1: what a save keeps, what one without a part opens
-/// as, and what is done with the parts of a newer version and with the saves of an older one.
+/// as, and what is done with the parts of a newer version and with a save too old to open.
 struct CityFileTests {
     private static func reopened(_ city: CitySimulation, definitions: CityDefinitions = .base) throws -> LoadedCity {
-        try CityFiles.read(binary: CityFiles.bytes(city), definitions: definitions)
+        try CityFiles.read(bytes: CityFiles.bytes(city), definitions: definitions)
     }
 
     // The same city with some of its file's boxes left out, changed, or added.
@@ -17,7 +17,7 @@ struct CityFileTests {
     }
 
     private static func open(_ file: CityContainer, fileName: String = "Nowhere", definitions: CityDefinitions = .base) throws -> LoadedCity {
-        try CityFiles.read(binary: file.encoded(), fileName: fileName, definitions: definitions)
+        try CityFiles.read(bytes: file.encoded(), fileName: fileName, definitions: definitions)
     }
 
     // MARK: Saving and opening
@@ -30,7 +30,7 @@ struct CityFileTests {
         let loaded = try Self.reopened(original)
         #expect(loaded.notes.isEmpty)
         for _ in 0..<8 {
-            #expect(CityFiles.flatText(loaded.city) == CityFiles.flatText(original))
+            #expect(CityFiles.snapshot(loaded.city) == CityFiles.snapshot(original))
             #expect(try CityFiles.bytes(loaded.city) == CityFiles.bytes(original))
             for city in [original, loaded.city] { city.run(steps: CityCalendar.stepsPerYear / 8) }
         }
@@ -42,7 +42,7 @@ struct CityFileTests {
     @Test func aCityInRuinsComesBackTileForTile() throws {
         let city = SimulationParityTests.scriptedTown(nuclear: true, fullSize: true)
         city.run(steps: 2 * CityCalendar.stepsPerYear)
-        // A hole that has gone back to bare ground, which a 2.0 save turns to rubble.
+        // A hole that has gone back to bare ground, which a snapshot turns to rubble.
         city.hazards.contaminate(7, 7)
         city.hazards.decay(7, 7)
         #expect(city.hazards.isHole(7, 7) && city.map[7, 7] == .grass)
@@ -88,9 +88,9 @@ struct CityFileTests {
         city.run(steps: 1)
         let saved = try Self.reopened(city, definitions: scenario.definitions).city
         #expect(saved.challenge?.actions.map(\.action.zoneType) == ["hotel", nil])
-        #expect(CityFiles.flatText(saved) == CityFiles.flatText(city))
+        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
         for each in [city, saved] { each.run(steps: 2 * CityCalendar.stepsPerYear) }
-        #expect(CityFiles.flatText(saved) == CityFiles.flatText(city))
+        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
     }
 
     @Test func aCityOfAnotherSizeIsntSaved() {
@@ -182,10 +182,10 @@ struct CityFileTests {
         #expect(city.map[10, 10].zoneType == 1)
         let with = try Self.reopened(city, definitions: ZoneTypeTests.withHotels)
         #expect(with.notes.isEmpty)
-        #expect(CityFiles.flatText(with.city) == CityFiles.flatText(city))
+        #expect(CityFiles.snapshot(with.city) == CityFiles.snapshot(city))
         let without = try Self.reopened(city)
         #expect(without.notes.count == 1 && without.notes[0].hasPrefix("Its 'hotel' zones play as commercial zones"))
-        #expect(CityFiles.flatText(try Self.reopened(without.city, definitions: ZoneTypeTests.withHotels).city) == CityFiles.flatText(city))
+        #expect(CityFiles.snapshot(try Self.reopened(without.city, definitions: ZoneTypeTests.withHotels).city) == CityFiles.snapshot(city))
     }
 
     // As when a version that doesn't know zone types bulldozes one hotel and builds an industrial
@@ -209,10 +209,10 @@ struct CityFileTests {
         for at in stride(from: 0, to: bytes.count, by: 997) {
             var damaged = bytes
             damaged[at] ^= 0x55
-            #expect(throws: FormatError.self) { try CityFiles.read(binary: damaged) }
+            #expect(throws: FormatError.self) { try CityFiles.read(bytes: damaged) }
         }
         for count in [0, 5, 6, 7, MicropolisBody.bytes, MicropolisBody.bytes + 9, bytes.count - 1] {
-            #expect(throws: FormatError.self) { try CityFiles.read(binary: Array(bytes.prefix(count))) }
+            #expect(throws: FormatError.self) { try CityFiles.read(bytes: Array(bytes.prefix(count))) }
         }
     }
 

@@ -89,7 +89,7 @@ Every mod needs one. It names the mod; the changes go in the other files.
 
 ### Mods written in JSON
 
-Mods made for earlier versions, with a `mod.json` and files such as `zones.json`, still work, and will until online play arrives. They can't add zone types, and a field they misspell is still refused. A folder with a `mod.xml` is read as XML alone, so a mod can keep its JSON files beside it for CityLimits 0.5.
+Mods made for 0.5, with a `mod.json` and files such as `zones.json`, stopped working in 0.7. The game skips one and says why. To bring one up to date, [move its values into XML](./tuning.md#older-files). JSON files beside a `mod.xml` are left alone, so a mod can keep them for CityLimits 0.5.
 
 ## How mods are applied
 

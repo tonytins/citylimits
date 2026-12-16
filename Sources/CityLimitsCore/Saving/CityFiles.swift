@@ -9,31 +9,29 @@ public struct SavedCitySummary: Hashable, Sendable {
     public var population: Int
     public var funds: Int
     public var saved: Date
+    /// Whether it's a save from 0.5 or early 0.6, listed by its file's name alone, since it can't
+    /// be opened.
+    public var isOld = false
 }
 
 /// The city files, by extension. `.ctyx` is the city file, a Micropolis city with CityLimits'
-/// parts after it, and the one the game saves. `.cty` is the Micropolis city alone. The 2.0 saves
-/// of 0.5 and earlier 0.6 are read too: a `.ctyx` or a `.cl` that starts with `CLCITY`, and the
-/// same as JSON in a `.ctyf` or a `.fcl`. A challenge's city is in its `.scn`.
+/// parts after it, and the one the game saves. `.cty` is the Micropolis city alone, and `.ctyf`
+/// either's JSON mirror, which isn't opened. A challenge's city is in its `.scn`.
+///
+/// The 2.0 saves of 0.5 and early 0.6 aren't read any more, but they're known for what they are:
+/// a `.ctyx` or a `.cl` that starts with `CLCITY`, and a `.fcl` or a `.ctyf` that isn't a mirror.
 public enum CityFiles {
-    public static let flatExtension = "ctyf"
-    public static let binaryExtension = "ctyx"
-    /// The extensions before, still read but never written.
-    public static let oldFlatExtension = "fcl"
-    public static let oldBinaryExtension = "cl"
+    public static let fileExtension = "ctyx"
+    public static let mirrorExtension = "ctyf"
+    private static let oldExtensions = ["cl", "fcl"]
     public static let maxListed = 200
     /// The folder beside a city's file that keeps a 2.0 save when the city is saved over it. Load
     /// Game doesn't look in it.
     public static let oldSavesFolder = "Old saves"
 
-    /// Whether a file is named as a flat city, under the new extension or the old.
-    public static func isFlat(_ file: URL) -> Bool { [flatExtension, oldFlatExtension].contains(file.pathExtension.lowercased()) }
-
-    /// Whether a file is named as a binary city, under the new extension or the old.
-    public static func isBinary(_ file: URL) -> Bool { [binaryExtension, oldBinaryExtension].contains(file.pathExtension.lowercased()) }
-
-    private static let magic = Array("CLCITY".utf8)
-    private static let chunkOverhead = 12
+    private static let oldMagic = Array("CLCITY".utf8)
+    private static let oldSave = FormatError(
+        "It was saved by 0.5 or an early 0.6, in a format CityLimits doesn't read any more. Open it in 0.6 and save it there, and it opens here.")
 
     // MARK: Writing
 
@@ -44,9 +42,14 @@ public enum CityFiles {
     /// The city as Micropolis opens it, and as `.cty` files hold it.
     public static func micropolisBytes(_ city: CitySimulation) throws(FormatError) -> [UInt8] { try CityBody.body(of: city).encoded() }
 
-    /// Everything the city is, as text, at any size, and laid out as a flat 2.0 save. No file is
-    /// written as it: it tells whether a city has changed, and puts one back after a test.
-    public static func flatText(_ city: CitySimulation) -> String { city.capture().text() }
+    /// Everything the city is, as text, at any size. No file is written as it: it tells whether a
+    /// city has changed, and puts one back after a test.
+    public static func snapshot(_ city: CitySimulation) -> String { city.capture().text() }
+
+    /// The city a snapshot was taken of.
+    public static func restore(snapshot: String, definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
+        try CitySimulation.restore(JSON.parse(snapshot), definitions: definitions)
+    }
 
     static func appendUInt32(_ value: UInt32, to bytes: inout [UInt8]) {
         for shift in stride(from: 24, through: 0, by: -8) { bytes.append(UInt8(truncatingIfNeeded: value >> UInt32(shift))) }
@@ -58,119 +61,22 @@ public enum CityFiles {
 
     // MARK: Reading
 
-    /// Reads a flat 2.0 save.
-    public static func read(flat text: String, definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
-        guard !text.trimmingWhitespace.isEmpty else { throw FormatError("The file is empty.") }
-        guard text.utf8.count <= CitySaveFormat.maxBytes else { throw tooBig }
-        let value: JSON
-        do throws(FormatError) {
-            value = try JSON.parse(text)
-        } catch {
-            throw FormatError("The file isn't a city CityLimits can read: \(error.message)")
-        }
-        guard !CityMirror.isMirror(value) else {
-            throw FormatError("The file is a city file as JSON, for looking into. 'citylimits convert' makes it a city again.")
-        }
-        return try CitySimulation.restore(value, definitions: definitions)
-    }
-
     static var tooBig: FormatError {
         FormatError("The file is bigger than \(CitySaveFormat.maxBytes / (1024 * 1024)) MB, so it isn't a city CityLimits saved.")
     }
 
-    /// Reads a city from its file, or from a binary 2.0 save, telling them apart by how they
-    /// start. `fileName` is the city's name if the file holds none.
-    public static func read(binary bytes: [UInt8], fileName: String = "", definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
-        guard isOldSave(bytes) else {
-            return try CitySimulation.open(CityContainer.read(bytes, as: .city), fileName: fileName, definitions: definitions)
-        }
-        let (save, notes) = try sections(binary: bytes)
-        let loaded = try CitySimulation.restore(save, definitions: definitions)
-        return LoadedCity(city: loaded.city, notes: notes + loaded.notes)
+    /// Reads a city from its file. `fileName` is the city's name if the file holds none.
+    public static func read(bytes: [UInt8], fileName: String = "", definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
+        try CitySimulation.open(CityContainer.read(bytes, as: .city), fileName: fileName, definitions: definitions)
     }
 
-    /// Whether these are a binary 2.0 save's bytes, or their start.
-    static func isOldSave(_ bytes: [UInt8]) -> Bool { bytes.starts(with: magic) }
-
-    // The binary file's chunks as a save model, with a note for each chunk it left out.
-    private static func sections(binary bytes: [UInt8]) throws(FormatError) -> (JSON, [String]) {
-        guard bytes.count <= CitySaveFormat.maxBytes else { throw tooBig }
-        guard isOldSave(bytes), bytes.count >= magic.count + 2 else { throw FormatError("The file ends too soon.") }
-        let major = MapRows.readUInt16(bytes[...], magic.count)
-        guard major == CitySaveFormat.version.major else {
-            throw FormatError("format: this is format \(major).x; this version of CityLimits reads \(CitySaveFormat.version.major).x. A city from 0.4 or before can be opened in 0.5 and saved again there.")
-        }
-
-        var chunks: [String: ArraySlice<UInt8>] = [:]
-        var unknown: [String] = []
-        var position = magic.count + 2
-        while position < bytes.count {
-            guard bytes.count - position >= chunkOverhead else {
-                throw FormatError("The file ends partway through a chunk, at byte \(position).")
-            }
-            let tagBytes = bytes[position..<(position + 4)]
-            let tag = String(decoding: tagBytes, as: UTF8.self)
-            let name = tag.trimmingWhitespace
-            let length = Int(readUInt32(bytes, position + 4))
-            guard length <= bytes.count - position - chunkOverhead else {
-                throw FormatError("\(name): says it is \(length) bytes, more than the file has left.")
-            }
-            let payload = bytes[(position + 8)..<(position + 8 + length)]
-            guard CRC32.compute(payload, continuing: CRC32.compute(tagBytes)) == readUInt32(bytes, position + 8 + length) else {
-                throw FormatError("\(name): is damaged: its checksum doesn't match.")
-            }
-            position += chunkOverhead + length
-            let known = ["VERS", "FEAT", "CITY", "MODS", "MAP "] + SaveShapes.core.map(\.chunk) + SaveShapes.features.map(\.chunk)
-            guard known.contains(tag) else {
-                guard !unknown.contains(tag) else { throw FormatError("\(name): the file holds it twice.") }
-                unknown.append(tag)
-                continue
-            }
-            guard chunks.updateValue(payload, forKey: tag) == nil else { throw FormatError("\(name): the file holds it twice.") }
-        }
-
-        if let version = chunks["VERS"] {
-            guard version.count == 2 else { throw FormatError("VERS: needs the minor version as one 16-bit number.") }
-        }
-        for tag in ["CITY", "MODS", "MAP "] + SaveShapes.core.map(\.chunk) where chunks[tag] == nil {
-            throw FormatError("\(tag.trimmingWhitespace): the file is missing it.")
-        }
-
-        // An unknown chunk is a newer version's feature, named in the features list if it's there.
-        var notes: [String] = []
-        if !unknown.isEmpty {
-            var names: [String: String] = [:]
-            if let list = chunks["FEAT"], case .object(let fields) = try SectionCodec.decode(list, SaveShapes.featureList, chunk: "FEAT"),
-                case .array(let entries)? = fields.first?.value
-            {
-                for case .object(let entry) in entries {
-                    if case .string(let feature)? = entry.first(where: { $0.key == "name" })?.value,
-                        case .string(let chunk)? = entry.first(where: { $0.key == "chunk" })?.value
-                    {
-                        names[chunk] = feature
-                    }
-                }
-            }
-            notes.append("A newer CityLimits saved this city with parts this version doesn't use.")
-            notes += unknown.map { "Its \(names[$0] ?? $0.trimmingWhitespace) part is left out, and is left out when you save it." }
-        }
-
-        guard case .object(let head) = try SectionCodec.decode(chunks["CITY"]!, SaveShapes.city, chunk: "CITY"),
-            case .object(let mods) = try SectionCodec.decode(chunks["MODS"]!, SaveShapes.mods, chunk: "MODS")
-        else { throw FormatError("CITY: is damaged.") }
-        var fields: [(key: String, value: JSON)] = [("format", .string("\(major).0"))]
-        fields += head
-        fields += mods
-        fields.append(("map", try MapRows.decodeWords(chunks["MAP "]!)))
-        for part in SaveShapes.core {
-            fields.append((part.name, try SectionCodec.decode(chunks[part.chunk]!, part.shape, chunk: part.chunk)))
-        }
-        for part in SaveShapes.features {
-            if let payload = chunks[part.chunk] {
-                fields.append((part.name, try SectionCodec.decode(payload, part.shape, chunk: part.chunk)))
-            }
-        }
-        return (.object(fields), notes)
+    // Whether a city's file is a 2.0 save, by how it starts, or, for JSON, by its not being a mirror.
+    private static func isOldSave(_ file: URL, _ bytes: [UInt8]) -> Bool {
+        let type = file.pathExtension.lowercased()
+        if oldExtensions.contains(type) { return true }
+        if type == fileExtension { return bytes.starts(with: oldMagic) }
+        guard type == mirrorExtension, let value = try? JSON.parse(String(decoding: bytes, as: UTF8.self)) else { return false }
+        return !CityMirror.isMirror(value)
     }
 
     // MARK: Files
@@ -178,9 +84,11 @@ public enum CityFiles {
     /// Reads a city from a file, by its extension.
     public static func read(_ file: URL, definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
         let bytes = try readBytes(file)
+        guard !isOldSave(file, bytes) else { throw oldSave }
         switch file.pathExtension.lowercased() {
-        case binaryExtension, oldBinaryExtension: return try read(binary: bytes, fileName: file.deletingPathExtension().lastPathComponent, definitions: definitions)
-        case flatExtension, oldFlatExtension: return try read(flat: String(decoding: bytes, as: UTF8.self), definitions: definitions)
+        case fileExtension: return try read(bytes: bytes, fileName: file.deletingPathExtension().lastPathComponent, definitions: definitions)
+        case mirrorExtension:
+            throw FormatError("The file is a city file as JSON, for looking into. 'citylimits convert' makes it a city again.")
         case ChallengeFile.fileExtension:
             return try CitySimulation.open(CityContainer.read(bytes, as: .challenge), fileName: file.deletingPathExtension().lastPathComponent, definitions: definitions)
         case MicropolisImport.fileExtension: return try MicropolisImport.read(bytes, name: file.deletingPathExtension().lastPathComponent)
@@ -190,17 +98,17 @@ public enum CityFiles {
 
     /// Writes a city to a file in the format its extension names. It's written to a temporary
     /// file first, which then takes the file's place, so a failure leaves the save before it.
-    /// A 2.0 save it takes the place of is first copied to `Old saves`, and the copy returned,
-    /// since 0.5 can't open the new one; an autosave's isn't, as the next would replace it anyway.
+    /// A 2.0 save it takes the place of, which only an older version can open, is first copied to
+    /// `Old saves`, and the copy returned; an autosave's isn't, as the next would replace it anyway.
     @discardableResult
     public static func write(_ city: CitySimulation, to file: URL) throws(FormatError) -> URL? {
         let data: [UInt8]
         switch file.pathExtension.lowercased() {
-        case binaryExtension: data = try bytes(city)
+        case fileExtension: data = try bytes(city)
         case MicropolisImport.fileExtension: data = try micropolisBytes(city)
         default: throw FormatError("\(file.lastPathComponent) isn't a city file.")
         }
-        let kept = file.pathExtension.lowercased() == binaryExtension && !Autosave.isAutosave(file) ? try keepOldSave(file) : nil
+        let kept = file.pathExtension.lowercased() == fileExtension && !Autosave.isAutosave(file) ? try keepOldSave(file) : nil
         try replace(file, with: data)
         return kept
     }
@@ -211,9 +119,9 @@ public enum CityFiles {
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         do {
             let handle = try FileHandle(forReadingFrom: file)
-            let start = try handle.read(upToCount: magic.count)
+            let start = try handle.read(upToCount: oldMagic.count)
             try handle.close()
-            guard let start, isOldSave(Array(start)) else { return nil }
+            guard let start, start.starts(with: oldMagic) else { return nil }
             let folder = file.deletingLastPathComponent().appendingPathComponent(oldSavesFolder)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let stem = file.deletingPathExtension().lastPathComponent
@@ -232,18 +140,17 @@ public enum CityFiles {
 
     /// Writes a city or a challenge file as another kind, by the extension of each: a `.ctyx` or a
     /// `.scn`, the JSON mirror of either as a `.ctyf`, or a `.cty`. A `.ctyx`, a `.scn`, or a
-    /// mirror is converted as it is, with the parts this version doesn't know; a 2.0 save or a
-    /// `.cty` is opened and saved, and an XML or a JSON scenario with the city it starts from.
-    /// Returns what there is to say about it. `file` is replaced if it's there, a 2.0 save as
-    /// `write` replaces one.
+    /// mirror is converted as it is, with the parts this version doesn't know; a `.cty` is opened
+    /// and saved, and a scenario in XML with the city it starts from. Returns what there is to say
+    /// about it. `file` is replaced if it's there, a 2.0 save as `write` replaces one.
     public static func convert(_ source: URL, to file: URL, definitions: CityDefinitions = .base) throws(FormatError) -> [String] {
         let kind = file.pathExtension.lowercased()
-        guard [binaryExtension, ChallengeFile.fileExtension, flatExtension, MicropolisImport.fileExtension].contains(kind) else {
-            throw FormatError("\(file.lastPathComponent): a file is converted to a .\(binaryExtension), a .\(ChallengeFile.fileExtension), a .\(flatExtension), or a .\(MicropolisImport.fileExtension).")
+        guard [fileExtension, ChallengeFile.fileExtension, mirrorExtension, MicropolisImport.fileExtension].contains(kind) else {
+            throw FormatError("\(file.lastPathComponent): a file is converted to a .\(fileExtension), a .\(ChallengeFile.fileExtension), a .\(mirrorExtension), or a .\(MicropolisImport.fileExtension).")
         }
         let (container, notes) = try container(source, definitions)
         switch kind {
-        case flatExtension:
+        case mirrorExtension:
             try replace(file, with: Array(CityMirror.json(container, shapes: CityBoxes.shapes(of: container.kind)).text().utf8))
         case MicropolisImport.fileExtension:
             try replace(file, with: container.body.encoded())
@@ -272,9 +179,10 @@ public enum CityFiles {
         }
         let data = try readBytes(source)
         if type == ChallengeFile.fileExtension { return (try CityContainer.read(data, as: .challenge), []) }
-        if isBinary(source), !isOldSave(data) { return (try CityContainer.read(data, as: .city), []) }
-        if isFlat(source), let value = try? JSON.parse(String(decoding: data, as: UTF8.self)), CityMirror.isMirror(value) {
-            return (try CityMirror.file(value, shapes: CityBoxes.shapes(of: .challenge)), [])
+        guard !isOldSave(source, data) else { throw oldSave }
+        if type == fileExtension { return (try CityContainer.read(data, as: .city), []) }
+        if type == mirrorExtension {
+            return (try CityMirror.file(JSON.parse(String(decoding: data, as: UTF8.self)), shapes: CityBoxes.shapes(of: .challenge)), [])
         }
         let loaded = try read(source, definitions: definitions)
         return (try loaded.city.file(), loaded.notes)
@@ -315,7 +223,7 @@ public enum CityFiles {
 
     /// The file a city is saved under: its name, with characters a file name can't hold as
     /// underscores. Returns nil for a name a city can't have.
-    public static func fileName(for cityName: String, extension: String = binaryExtension) -> String? {
+    public static func fileName(for cityName: String, extension: String = fileExtension) -> String? {
         guard CitySimulation.isValidName(cityName) else { return nil }
         let invalid = Set("<>:\"/\\|?*")
         var safe = String(cityName.trimmingWhitespace.map { invalid.contains($0) || $0.isASCII && $0.asciiValue! < 0x20 ? "_" : $0 })
@@ -329,13 +237,13 @@ public enum CityFiles {
     }
 
     /// The cities in a folder, newest first, as the Load Game list shows them. A file that can't
-    /// be read isn't listed.
+    /// be read isn't listed, unless it's an old save, which a player would miss.
     public static func list(_ folder: URL) -> [SavedCitySummary] {
         guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else {
             return []
         }
         let cities = files
-            .filter { isFlat($0) || isBinary($0) || $0.pathExtension.lowercased() == MicropolisImport.fileExtension }
+            .filter { ([fileExtension, mirrorExtension, MicropolisImport.fileExtension] + oldExtensions).contains($0.pathExtension.lowercased()) }
             .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
             .sorted { $0.1 > $1.1 }
             .prefix(maxListed)
@@ -360,22 +268,18 @@ public enum CityFiles {
 
     private static func summary(_ file: URL, _ bytes: [UInt8], saved: Date) throws(FormatError) -> SavedCitySummary {
         let fileName = file.deletingPathExtension().lastPathComponent
+        guard !isOldSave(file, bytes) else {
+            return SavedCitySummary(file: file, name: fileName, date: CityCalendar.date(at: 0), population: 0, funds: 0, saved: saved, isOld: true)
+        }
         if file.pathExtension.lowercased() == MicropolisImport.fileExtension {
             // An import is listed by what it would open as, which means importing it.
             let city = try MicropolisImport.read(bytes, name: fileName).city
             return SavedCitySummary(file: file, name: city.name, date: city.date, population: city.census.cityPopulation, funds: city.treasury.funds, saved: saved)
         }
-        if isBinary(file), !isOldSave(bytes) {
-            let found = try CitySimulation.summary(CityContainer.read(bytes, as: .city), fileName: fileName)
-            return SavedCitySummary(file: file, name: found.name, date: CityCalendar.date(at: found.cityTime), population: found.population, funds: found.funds, saved: saved)
+        guard file.pathExtension.lowercased() == fileExtension else {
+            throw FormatError("it's a city file as JSON, for looking into.")
         }
-        let save = isBinary(file) ? try sections(binary: bytes).0 : try JSON.parse(String(decoding: bytes, as: UTF8.self))
-        var fields = try JSONFields(save, at: "")
-        let name = try fields.requiredString("name")
-        let cityTime = try fields.requiredInt("cityTime", in: 0...Int.max), funds = try fields.requiredInt("funds")
-        var census = try fields.object("census")
-        var population = 0
-        for key in ["residentPopulation", "commercialPopulation", "industrialPopulation"] { population += try census?.int(key, in: 0...CitySaveFormat.int32Max) ?? 0 }
-        return SavedCitySummary(file: file, name: name, date: CityCalendar.date(at: cityTime), population: population, funds: funds, saved: saved)
+        let found = try CitySimulation.summary(CityContainer.read(bytes, as: .city), fileName: fileName)
+        return SavedCitySummary(file: file, name: found.name, date: CityCalendar.date(at: found.cityTime), population: found.population, funds: found.funds, saved: saved)
     }
 }

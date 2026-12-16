@@ -12,15 +12,10 @@ public struct SpecFile: Hashable, Sendable {
 }
 
 /// The spec files that change a city's definitions, as mods and the base game's `common/` folder
-/// hold them: XML, `definitions` version 1, or JSON, format 2.x, which is read until the network
-/// update but no longer written. Each file lists only what it changes, and is checked whole before
-/// anything is used.
+/// hold them: XML, `definitions` version 1. Each file lists only what it changes, and is checked
+/// whole before anything is used.
 public enum SpecFormat {
-    /// The JSON format's version.
-    public static let version = FormatVersion(2, 2)
     public static let maxFileBytes = 1024 * 1024
-    /// The JSON files, each named for what it holds. An XML file may have any name.
-    public static let fileNames = ["zones.json", "power.json", "services.json", "facilities.json", "infrastructure.json", "economy.json", "ordinances.json"]
 
     public static let maxStrength = 1000
     public static let maxReach = 8
@@ -30,14 +25,7 @@ public enum SpecFormat {
     public static let maxInfluence = 255
     public static let maxOrdinanceMoney = 1000
     static let maxNameLength = 80
-    static let maxVersionLength = 32
     static let maxDescriptionLength = 500
-
-    // From 2.1, facilities have influences, and roads and rail say whether they carry power;
-    // from 2.2, ordinances.
-    static let influencesSince = FormatVersion(2, 1)
-    static let carriesPowerSince = FormatVersion(2, 1)
-    static let ordinancesSince = FormatVersion(2, 2)
 
     static let zoneIds: KeyValuePairs<String, TileUse> = ["residential": .residential, "commercial": .commercial, "industrial": .industrial]
     static let plantIds: KeyValuePairs<String, TileUse> = ["coal": .coalPowerPlant, "nuclear": .nuclearPowerPlant]
@@ -98,72 +86,45 @@ extension CityDefinitions {
         guard file.text.utf8.count <= SpecFormat.maxFileBytes else {
             throw FormatError("the file is \(file.text.utf8.count) bytes; the most is \(SpecFormat.maxFileBytes).")
         }
-        if file.name.lowercased().hasSuffix(".xml") {
-            let ignored = IgnoredParts()
-            var root = try XMLFields.root(XMLTag.parse(file.text), "definitions", ignored: ignored)
-            try apply(&root, folder: folder)
-            ignored.log(folder.map { "\($0.lastPathComponent)/\(file.name)" } ?? file.name)
-        } else {
-            try applyJSON(file)
-        }
+        let ignored = IgnoredParts()
+        var root = try XMLFields.root(XMLTag.parse(file.text), "definitions", ignored: ignored)
+        try apply(&root, folder: folder)
+        ignored.log(folder.map { "\($0.lastPathComponent)/\(file.name)" } ?? file.name)
     }
 
     /// Applies a `<definitions>` element: a mod's file, or the one inside a scenario.
     mutating func apply(_ root: inout XMLFields, folder: URL?) throws(FormatError) {
-        let version = SpecFormat.version
         try applyZones(root.elements("zone"))
         // After the zones, so a zone type takes its core zone's values as this file leaves them.
         try applyZoneTypes(root.elements("zoneType"), folder: folder)
         try applyPlants(root.elements("plant"))
         try applyServices(root.elements("service"))
-        try applyFacilities(root.elements("facility"), version)
-        try applyInfrastructure(root.elements("infrastructure"), version)
+        try applyFacilities(root.elements("facility"))
+        try applyInfrastructure(root.elements("infrastructure"))
         try applyOrdinances(root.elements("ordinance"))
         if var economy = try root.object("economy") {
             try applyEconomy(&economy)
-            try economy.finish(noun: "")
+            economy.finish()
         }
-        try root.finish(noun: "")
-    }
-
-    private mutating func applyJSON(_ file: SpecFile) throws(FormatError) {
-        var fields = try JSONFields(JSON.parse(file.text), at: "")
-        let version = try FormatVersion.read(&fields, reader: SpecFormat.version)
-        let kind = file.name.split(separator: "/").last.map { $0.lowercased() } ?? ""
-        switch kind {
-        case "zones.json": try applyZones(fields.entries("zones", of: "zone") ?? [])
-        case "power.json": try applyPlants(fields.entries("plants", of: "plant") ?? [])
-        case "services.json": try applyServices(fields.entries("services", of: "service") ?? [])
-        case "facilities.json": try applyFacilities(fields.entries("facilities", of: "facility") ?? [], version)
-        case "infrastructure.json": try applyInfrastructure(fields.entries("infrastructure", of: "infrastructure") ?? [], version)
-        case "economy.json": try applyEconomy(&fields)
-        case "ordinances.json":
-            guard version >= SpecFormat.ordinancesSince else {
-                throw FormatError("is from format \(SpecFormat.ordinancesSince); this file is \(version).")
-            }
-            try applyOrdinances(fields.entries("ordinances", of: "ordinance") ?? [])
-        default:
-            throw FormatError("isn't a spec file; spec files are \(SpecFormat.fileNames.joined(separator: ", ")).")
-        }
-        try fields.finish(noun: "definitions have")
+        root.finish()
     }
 
     // Each entry names what it changes by id, once a file.
-    private static func each<F: FieldSource, Key: Hashable>(
-        _ entries: [F], ids: (inout F) throws(FormatError) -> Key, change: (inout F, Key) throws(FormatError) -> Void
+    private static func each<Key: Hashable>(
+        _ entries: [XMLFields], ids: (inout XMLFields) throws(FormatError) -> Key, change: (inout XMLFields, Key) throws(FormatError) -> Void
     ) throws(FormatError) {
         var seen = Set<Key>()
         for var entry in entries {
             let key = try ids(&entry)
             guard seen.insert(key).inserted else {
-                throw FormatError("\(entry.at("id")): '\((try? entry.string("id")) ?? "")' is defined twice.")
+                throw FormatError("\(entry.at("id")): '\(entry.string("id") ?? "")' is defined twice.")
             }
             try change(&entry, key)
-            try entry.finish(noun: "definitions have")
+            entry.finish()
         }
     }
 
-    private static func use<F: FieldSource>(_ entry: inout F, in ids: KeyValuePairs<String, TileUse>) throws(FormatError) -> TileUse {
+    private static func use(_ entry: inout XMLFields, in ids: KeyValuePairs<String, TileUse>) throws(FormatError) -> TileUse {
         let id = try entry.requiredString("id")
         guard let use = ids.first(where: { $0.key == id })?.value else {
             throw FormatError("\(entry.at("id")): '\(id)' is not one of \(ids.map(\.key).joined(separator: ", ")).")
@@ -171,8 +132,8 @@ extension CityDefinitions {
         return use
     }
 
-    private static func name<F: FieldSource>(_ entry: inout F) throws(FormatError) -> String? {
-        guard let text = try entry.string("name") else { return nil }
+    private static func name(_ entry: inout XMLFields) throws(FormatError) -> String? {
+        guard let text = entry.string("name") else { return nil }
         let name = text.trimmingWhitespace
         guard (1...SpecFormat.maxNameLength).contains(name.count) else {
             throw FormatError("\(entry.at("name")): needs 1 to \(SpecFormat.maxNameLength) characters, not \(name.count).")
@@ -180,21 +141,21 @@ extension CityDefinitions {
         return name
     }
 
-    private static func price<F: FieldSource>(_ entry: inout F, _ key: String = "price") throws(FormatError) -> Int? {
+    private static func price(_ entry: inout XMLFields, _ key: String = "price") throws(FormatError) -> Int? {
         try entry.int(key, in: 0...SpecFormat.maxPrice)
     }
 
-    private mutating func applyZones<F: FieldSource>(_ entries: [F]) throws(FormatError) {
+    private mutating func applyZones(_ entries: [XMLFields]) throws(FormatError) {
         var zones = self.zones
-        try Self.each(entries, ids: { (entry: inout F) throws(FormatError) in try Self.use(&entry, in: SpecFormat.zoneIds) }) {
-            (entry: inout F, use: TileUse) throws(FormatError) in
+        try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) in try Self.use(&entry, in: SpecFormat.zoneIds) }) {
+            (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             try Self.change(&zones[use]!, &entry)
         }
         self.zones = zones
     }
 
     // A zone or a zone type's name and numbers, each changed only when the entry gives it.
-    private static func change<F: FieldSource>(_ zone: inout ZoneSpec, _ entry: inout F) throws(FormatError) {
+    private static func change(_ zone: inout ZoneSpec, _ entry: inout XMLFields) throws(FormatError) {
         if entry.has("valueClasses") {
             throw FormatError("\(entry.at("valueClasses")): a mod can't change it, because each class needs its own drawings.")
         }
@@ -214,7 +175,7 @@ extension CityDefinitions {
             }
             zone.houses = houses
         }
-        if let trips = try entry.strings("trips") {
+        if let trips = entry.strings("trips") {
             // A trip has to be looking for something: one to three different kinds of zone.
             guard !trips.isEmpty else { throw FormatError("\(entry.at("trips")): needs at least one kind of zone to go to.") }
             var uses: [TileUse] = []
@@ -258,7 +219,7 @@ extension CityDefinitions {
                 guard type.selectedIcon == nil || type.icon != nil else {
                     throw FormatError("\(art.at("selectedIcon")): needs an icon to go with it.")
                 }
-                try art.finish(noun: "")
+                art.finish()
             }
             types.append(type)
         }
@@ -276,10 +237,10 @@ extension CityDefinitions {
         return file.path
     }
 
-    private mutating func applyPlants<F: FieldSource>(_ entries: [F]) throws(FormatError) {
+    private mutating func applyPlants(_ entries: [XMLFields]) throws(FormatError) {
         var plants = self.plants
-        try Self.each(entries, ids: { (entry: inout F) throws(FormatError) in try Self.use(&entry, in: SpecFormat.plantIds) }) {
-            (entry: inout F, use: TileUse) throws(FormatError) in
+        try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) in try Self.use(&entry, in: SpecFormat.plantIds) }) {
+            (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             if let name = try Self.name(&entry) { plants[use]!.name = name }
             if let price = try Self.price(&entry) { plants[use]!.price = price }
             if let capacity = try entry.int("capacity", in: 1...SpecFormat.maxCapacity) { plants[use]!.capacity = capacity }
@@ -287,10 +248,10 @@ extension CityDefinitions {
         self.plants = plants
     }
 
-    private mutating func applyServices<F: FieldSource>(_ entries: [F]) throws(FormatError) {
+    private mutating func applyServices(_ entries: [XMLFields]) throws(FormatError) {
         var services = self.services
-        try Self.each(entries, ids: { (entry: inout F) throws(FormatError) in try Self.use(&entry, in: SpecFormat.serviceIds) }) {
-            (entry: inout F, use: TileUse) throws(FormatError) in
+        try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) in try Self.use(&entry, in: SpecFormat.serviceIds) }) {
+            (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             if let name = try Self.name(&entry) { services[use]!.name = name }
             if let price = try Self.price(&entry) { services[use]!.price = price }
             if let upkeep = try Self.price(&entry, "upkeep") { services[use]!.upkeep = upkeep }
@@ -300,20 +261,16 @@ extension CityDefinitions {
         self.services = services
     }
 
-    private mutating func applyFacilities<F: FieldSource>(_ entries: [F], _ version: FormatVersion) throws(FormatError) {
+    private mutating func applyFacilities(_ entries: [XMLFields]) throws(FormatError) {
         var facilities = self.facilities
-        try Self.each(entries, ids: { (entry: inout F) throws(FormatError) in try Self.use(&entry, in: SpecFormat.facilityIds) }) {
-            (entry: inout F, use: TileUse) throws(FormatError) in
+        try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) in try Self.use(&entry, in: SpecFormat.facilityIds) }) {
+            (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             if let name = try Self.name(&entry) { facilities[use]!.name = name }
             if let price = try Self.price(&entry) { facilities[use]!.price = price }
             if let cap = try entry.int("demandCap", in: 0...SpecFormat.maxPopulation) { facilities[use]!.demandCap = cap }
             if let pollution = try entry.int("pollution", in: 0...CityMaps.mostPollution) { facilities[use]!.pollution = pollution }
             if let items = try entry.entries("influences", of: "influence") {
                 // A facility's influences replace its own whole; an empty list clears them.
-                let at = entry.at("influences")
-                guard version >= SpecFormat.influencesSince else {
-                    throw FormatError("\(at): is from format \(SpecFormat.influencesSince); this file is \(version).")
-                }
                 var influences: [InfluenceSpec] = []
                 for var influence in items {
                     let name = try influence.requiredString("effect")
@@ -325,7 +282,7 @@ extension CityDefinitions {
                     }
                     let strength = try influence.requiredInt("strength", in: -SpecFormat.maxInfluence...SpecFormat.maxInfluence)
                     let reach = try influence.requiredInt("reach", in: 0...SpecFormat.maxReach)
-                    try influence.finish(noun: "definitions have")
+                    influence.finish()
                     influences.append(InfluenceSpec(effect: effect, strength: strength, reach: reach))
                 }
                 facilities[use]!.influences = influences
@@ -334,15 +291,15 @@ extension CityDefinitions {
         self.facilities = facilities
     }
 
-    private mutating func applyInfrastructure<F: FieldSource>(_ entries: [F], _ version: FormatVersion) throws(FormatError) {
+    private mutating func applyInfrastructure(_ entries: [XMLFields]) throws(FormatError) {
         var infrastructure = self.infrastructure
-        try Self.each(entries, ids: { (entry: inout F) throws(FormatError) -> String in
+        try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) -> String in
             let id = try entry.requiredString("id")
             guard SpecFormat.infrastructureIds.contains(id) else {
                 throw FormatError("\(entry.at("id")): '\(id)' is not one of \(SpecFormat.infrastructureIds.joined(separator: ", ")).")
             }
             return id
-        }) { (entry: inout F, id: String) throws(FormatError) in
+        }) { (entry: inout XMLFields, id: String) throws(FormatError) in
             let price = try Self.price(&entry)
             let carries = try entry.bool("carriesPower")
             guard price != nil || carries != nil else {
@@ -362,9 +319,6 @@ extension CityDefinitions {
                 }
             }
             if let carries {
-                guard version >= SpecFormat.carriesPowerSince else {
-                    throw FormatError("\(entry.at("carriesPower")): is from format \(SpecFormat.carriesPowerSince); this file is \(version).")
-                }
                 switch id {
                 case "road": infrastructure.roadCarriesPower = carries
                 case "rail": infrastructure.railCarriesPower = carries
@@ -375,21 +329,21 @@ extension CityDefinitions {
         self.infrastructure = infrastructure
     }
 
-    private mutating func applyEconomy<F: FieldSource>(_ fields: inout F) throws(FormatError) {
+    private mutating func applyEconomy(_ fields: inout XMLFields) throws(FormatError) {
         if let funds = try fields.int("startingFunds", in: 0...SpecFormat.maxPrice) { economy.startingFunds = funds }
         if let rate = try fields.int("taxRate", in: 0...CityBudget.maxTaxRate) { economy.taxRate = rate }
     }
 
-    private mutating func applyOrdinances<F: FieldSource>(_ entries: [F]) throws(FormatError) {
+    private mutating func applyOrdinances(_ entries: [XMLFields]) throws(FormatError) {
         var ordinances = self.ordinances
         let known = CityDefinitions.base.ordinances.map(\.id)
-        try Self.each(entries, ids: { (entry: inout F) throws(FormatError) -> String in
+        try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) -> String in
             let id = try entry.requiredString("id")
             guard known.contains(id) else {
                 throw FormatError("\(entry.at("id")): '\(id)' is not one of \(known.joined(separator: ", ")).")
             }
             return id
-        }) { (entry: inout F, id: String) throws(FormatError) in
+        }) { (entry: inout XMLFields, id: String) throws(FormatError) in
             let index = ordinances.firstIndex { $0.id == id }!
             if let name = try Self.name(&entry) { ordinances[index].name = name }
             if let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney) {
@@ -399,15 +353,13 @@ extension CityDefinitions {
                 // Given effects replace the ordinance's whole.
                 var effects: [OrdinanceEffect: Int] = [:]
                 for var each in items {
-                    // `<effect on="crime">` reads better than `<effect effect="crime">`.
-                    let key = each is XMLFields ? "on" : "effect"
-                    let name = try each.requiredString(key)
+                    let name = try each.requiredString("on")
                     guard let effect = SpecFormat.ordinanceEffects.first(where: { $0.key == name })?.value else {
-                        throw FormatError("\(each.at(key)): '\(name)' is not one of \(SpecFormat.ordinanceEffects.map(\.key).joined(separator: ", ")).")
+                        throw FormatError("\(each.at("on")): '\(name)' is not one of \(SpecFormat.ordinanceEffects.map(\.key).joined(separator: ", ")).")
                     }
-                    guard effects[effect] == nil else { throw FormatError("\(each.at(key)): '\(name)' is given twice.") }
+                    guard effects[effect] == nil else { throw FormatError("\(each.at("on")): '\(name)' is given twice.") }
                     effects[effect] = try each.requiredInt("amount", in: SpecFormat.range(of: effect))
-                    try each.finish(noun: "definitions have")
+                    each.finish()
                 }
                 ordinances[index].effects = effects
             }
@@ -500,6 +452,4 @@ extension URL {
 /// Where the formats' schemas are published, for a file to name its own.
 public enum SchemaLinks {
     public static let base = "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/"
-
-    public static func url(for name: String, version: FormatVersion) -> String { "\(base)\(name).v\(version).schema.json" }
 }

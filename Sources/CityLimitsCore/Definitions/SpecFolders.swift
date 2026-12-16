@@ -1,33 +1,15 @@
 import Foundation
 
-/// A mod's `mod.xml`, or the `mod.json` of one made before XML: who the mod is.
+/// A mod's `mod.xml`: who the mod is.
 public struct ModManifest: Hashable, Sendable {
     public var id: String
     public var name: String
-    public var version: String?
     public var description: String?
 
     /// Reads a mod's `mod.xml`, which must name the folder it's in.
     public static func read(xml text: String, folder: String) throws(FormatError) -> ModManifest {
         let ignored = IgnoredParts()
         var fields = try XMLFields.root(XMLTag.parse(text), "mod", ignored: ignored)
-        let manifest = try read(&fields, folder: folder, version: nil)
-        ignored.log("\(folder)/\(SpecFolders.manifest)")
-        return manifest
-    }
-
-    /// Reads a mod's `mod.json`, which must name the folder it's in.
-    public static func read(json text: String, folder: String) throws(FormatError) -> ModManifest {
-        var fields = try JSONFields(JSON.parse(text), at: "")
-        _ = try FormatVersion.read(&fields, reader: SpecFormat.version)
-        let version = try fields.string("version")?.trimmingWhitespace
-        if let version, !(1...SpecFormat.maxVersionLength).contains(version.count) {
-            throw FormatError("version: needs 1 to \(SpecFormat.maxVersionLength) characters, not \(version.count).")
-        }
-        return try read(&fields, folder: folder, version: version)
-    }
-
-    private static func read<F: FieldSource>(_ fields: inout F, folder: String, version: String?) throws(FormatError) -> ModManifest {
         let id = try fields.requiredString("id")
         guard SpecFormat.isValidId(id), id == folder else {
             throw FormatError("\(fields.at("id")): '\(id)' must be the mod's folder name, '\(folder)', in lowercase letters, digits, and single hyphens.")
@@ -40,8 +22,9 @@ public struct ModManifest: Hashable, Sendable {
         if let description, description.count > SpecFormat.maxDescriptionLength {
             throw FormatError("\(fields.at("description")): needs at most \(SpecFormat.maxDescriptionLength) characters, not \(description.count).")
         }
-        try fields.finish(noun: "mod.json has")
-        return ModManifest(id: id, name: name, version: version, description: description)
+        fields.finish()
+        ignored.log("\(folder)/\(SpecFolders.manifest)")
+        return ModManifest(id: id, name: name, description: description)
     }
 }
 
@@ -51,12 +34,14 @@ public enum SpecFolders {
     public static let maxFiles = 64
     public static let maxDepth = 8
     public static let manifest = "mod.xml"
-    public static let oldManifest = "mod.json"
+    /// What 0.5's mods had in its place, and the files 0.5 kept in `common/`.
+    static let oldManifest = "mod.json"
+    private static let oldBaseFiles = ["zones.json", "power.json", "services.json", "facilities.json", "infrastructure.json", "economy.json", "ordinances.json"]
     public static let versionStamp = "version.txt"
 
     /// A folder's spec files, however deep, by their paths within it, in path order: every `.xml`
-    /// file but the mod's own `mod.xml`, or, with `json`, the JSON files named for what they hold.
-    public static func read(_ folder: URL, json: Bool = false) throws(FormatError) -> [SpecFile] {
+    /// file but the mod's own `mod.xml`.
+    public static func read(_ folder: URL) throws(FormatError) -> [SpecFile] {
         var paths: [String] = []
         func walk(_ directory: URL, _ relative: String, depth: Int) throws(FormatError) {
             guard depth <= maxDepth else { return }
@@ -71,7 +56,7 @@ public enum SpecFolders {
                 let path = relative.isEmpty ? name : "\(relative)/\(name)"
                 if (try? entry.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
                     try walk(entry, path, depth: depth + 1)
-                } else if json ? SpecFormat.fileNames.contains(name.lowercased()) : isXML(name) && path != manifest {
+                } else if isXML(name) && path != manifest {
                     paths.append(path)
                     guard paths.count <= maxFiles else { throw FormatError("it holds more than \(maxFiles) spec files.") }
                 }
@@ -107,8 +92,7 @@ public enum SpecFolders {
     }
 
     /// Applies every valid mod in a folder, in id order, on top of `start`. A mod with any problem
-    /// is skipped whole, and the problems say which and why. A mod with a `mod.xml` is read as XML
-    /// alone, so one can keep its JSON files beside it for older versions.
+    /// is skipped whole, and the problems say which and why.
     public static func loadMods(_ folder: URL, onto start: CityDefinitions) -> (definitions: CityDefinitions, problems: [String]) {
         var definitions = start
         var problems: [String] = []
@@ -130,7 +114,7 @@ public enum SpecFolders {
             do throws(FormatError) {
                 let (info, files) = try readMod(mod)
                 var applied = try definitions.applying(files, folder: mod)
-                applied.mods.append(AppliedMod(id: info.id, name: info.name, version: info.version))
+                applied.mods.append(AppliedMod(id: info.id, name: info.name, version: nil))
                 definitions = applied
             } catch {
                 problems.append("The mod '\(name)' was skipped: \(error.message)")
@@ -141,19 +125,21 @@ public enum SpecFolders {
 
     private static func readMod(_ mod: URL) throws(FormatError) -> (ModManifest, [SpecFile]) {
         let name = mod.lastPathComponent
-        for (file, json) in [(manifest, false), (oldManifest, true)] {
-            let url = mod.appendingPathComponent(file)
-            guard FileManager.default.fileExists(atPath: url.path) else { continue }
-            let text = try readBounded(url)
-            let info: ModManifest
-            do throws(FormatError) {
-                info = json ? try ModManifest.read(json: text, folder: name) : try ModManifest.read(xml: text, folder: name)
-            } catch {
-                throw FormatError("\(file): \(error.message)")
+        let url = mod.appendingPathComponent(manifest)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            guard !FileManager.default.fileExists(atPath: mod.appendingPathComponent(oldManifest).path) else {
+                throw FormatError("it's a JSON mod from 0.5, which CityLimits doesn't read any more. A mod is XML now, with a \(manifest).")
             }
-            return (info, try read(mod, json: json))
+            throw FormatError("it has no \(manifest).")
         }
-        throw FormatError("it has no \(manifest).")
+        let text = try readBounded(url)
+        let info: ModManifest
+        do throws(FormatError) {
+            info = try ModManifest.read(xml: text, folder: name)
+        } catch {
+            throw FormatError("\(manifest): \(error.message)")
+        }
+        return (info, try read(mod))
     }
 
     /// Writes the base game's spec files into `common/`, once for each build, by the stamp in
@@ -168,7 +154,7 @@ public enum SpecFolders {
                 try file.text.write(to: folder.appendingPathComponent(file.name), atomically: true, encoding: .utf8)
             }
             // The JSON files of the versions before would only repeat the XML ones.
-            for name in SpecFormat.fileNames {
+            for name in oldBaseFiles {
                 let old = folder.appendingPathComponent(name)
                 if FileManager.default.fileExists(atPath: old.path) { try FileManager.default.removeItem(at: old) }
             }
@@ -184,8 +170,7 @@ public enum SpecFolders {
     /// whole folder, and the game plays with its own numbers.
     public static func loadBase(_ folder: URL) -> (definitions: CityDefinitions, problem: String?) {
         do throws(FormatError) {
-            let files = try read(folder)
-            return (try CityDefinitions.base.applying(files.isEmpty ? try read(folder, json: true) : files, folder: folder), nil)
+            return (try CityDefinitions.base.applying(try read(folder), folder: folder), nil)
         } catch {
             return (.base, "The base game's files in '\(folder.path)' were skipped: \(error.message)")
         }

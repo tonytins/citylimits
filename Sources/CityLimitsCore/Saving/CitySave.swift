@@ -1,21 +1,9 @@
-/// The city save format, 2.0: everything a city needs to carry on exactly where it was, so a city
-/// saved at any step, paused or not, loads and runs on step for step as if it had never stopped.
-/// The flat format writes it as JSON; the binary format writes the same sections as chunks.
+/// What a city is made of, in sections: everything it needs to carry on exactly where it was, so a
+/// city taken at any step, paused or not, runs on step for step as if it had never stopped. The
+/// city file is written from it and read through it, and a snapshot is all of it as text.
 public enum CitySaveFormat {
-    public static let version = FormatVersion(2, 0)
     public static let maxBytes = 16 * 1024 * 1024
     static let int32Max = Int(Int32.max)
-
-    /// The features this version writes in every save, by name. A city with zone types names
-    /// `zoneTypes` too, and a challenge with strokes still to lay some, `strokeTypes`; a challenge
-    /// itself isn't named.
-    static var featureNames: [String] {
-        var names: [String] = []
-        for feature in SaveShapes.features where !SaveShapes.whenPresent.contains(feature.name) && !names.contains(feature.feature) {
-            names.append(feature.feature)
-        }
-        return names
-    }
 }
 
 /// A city read from a save, with what the player should be told about it.
@@ -28,15 +16,10 @@ public struct LoadedCity {
 extension CitySimulation {
     // MARK: Capture
 
-    /// The city as a save: the whole model, as the flat format writes it.
+    /// The whole city.
     func capture() -> JSON {
         let zoneTypes = captureZoneTypes()
-        let strokeTypes = challenge?.captureStrokeTypes()
-        let features = CitySaveFormat.featureNames + (zoneTypes == nil ? [] : ["zoneTypes"]) + (strokeTypes == nil ? [] : ["strokeTypes"])
         var fields: [(key: String, value: JSON)] = [
-            ("$schema", .string(SchemaLinks.url(for: "city-save", version: CitySaveFormat.version))),
-            ("format", .string(CitySaveFormat.version.description)),
-            ("features", .array(features.map(JSON.string))),
             ("name", .string(name)), ("seed", .int(Int(seed))), ("random", .string(Self.hex(random.state))),
             ("tick", .int(tickCount)), ("cityTime", .int(cityTime)), ("funds", .int(treasury.funds)),
             ("mods", .array(definitions.mods.map { mod in
@@ -106,7 +89,6 @@ extension CitySimulation {
         // Only a city being played as a challenge has one.
         if let challenge { fields.append(("challenge", challenge.capture())) }
         if let zoneTypes { fields.append(("zoneTypes", zoneTypes)) }
-        if let strokeTypes { fields.append(("strokeTypes", strokeTypes)) }
         return .object(fields)
     }
 
@@ -269,28 +251,6 @@ extension CitySimulation {
         var fields = try JSONFields(save, at: "")
         var notes: [String] = []
 
-        guard let version = FormatVersion(try fields.required("format")) else { throw FormatError("format: needs a version such as \"2.0\".") }
-        guard version.major == CitySaveFormat.version.major else {
-            throw FormatError("format: this is format \(version); this version of CityLimits reads \(CitySaveFormat.version.major).x. A city from 0.4 or before can be opened in 0.5 and saved again there.")
-        }
-        _ = try fields.strings("features")
-
-        // A section this version doesn't know is a newer version's feature, left out here and
-        // when the city is saved; anything else unknown is refused.
-        let known = Set(["$schema", "format", "features", "name", "seed", "random", "tick", "cityTime", "funds", "mods", "map"]
-            + SaveShapes.core.map(\.name) + SaveShapes.features.map(\.name))
-        var leftOut: [String] = []
-        for key in fields.keys where !known.contains(key) {
-            guard case .object = try fields.required(key) else {
-                throw FormatError("\(key): is not a field a save has, nor a part a newer version added.")
-            }
-            leftOut.append(key)
-        }
-        if !leftOut.isEmpty {
-            notes.append("A newer CityLimits saved this city with parts this version doesn't use.")
-            notes += leftOut.map { "Its \($0) part is left out, and is left out when you save it." }
-        }
-
         let name = try fields.requiredString("name")
         guard isValidName(name) else { throw FormatError("name: needs 1 to \(maxNameLength) characters and no control characters.") }
         let seed = Int32(try fields.requiredInt("seed", in: Int(Int32.min)...Int(Int32.max)))
@@ -320,7 +280,7 @@ extension CitySimulation {
         }
 
         let map = try MapRows.decode(try fields.required("map"))
-        var section = try Sections(&fields, width: map.width, height: map.height)
+        var section = try Sections(&fields)
         try section.rail.applyRail(to: map)
         if var zoneTypes = section.zoneTypes {
             notes += try zoneTypes.applyZoneTypes(to: map, definitions)
@@ -366,11 +326,6 @@ extension CitySimulation {
             city.challenge = try Challenge.restore(&challenge)
             try challenge.finish(noun: "a challenge has")
         }
-        if var strokeTypes = section.strokeTypes {
-            guard let challenge = city.challenge else { throw FormatError("strokeTypes: needs a challenge, whose strokes they are.") }
-            try challenge.restoreStrokeTypes(&strokeTypes)
-            try strokeTypes.finish(noun: "the save's strokeTypes has")
-        }
         try section.finish()
         try fields.finish(noun: "a save has")
         return LoadedCity(city: city, notes: notes)
@@ -394,27 +349,19 @@ extension CitySimulation {
     }
 }
 
-/// The sections of a save being read, each filled in as the version that added it would fill it
-/// when the save leaves it out.
+/// The sections of a city being read. The last two are there only when the city has them.
 private struct Sections {
     var budget, census, demand, power, services, community, cityMaps, cycle: JSONFields
     var traffic, roadTraffic, rail, pollution, crime, fire, flood, facilities, founding: JSONFields
     var ordinances, connections, radiation, vehicles, menaces: JSONFields
     var challenge: JSONFields?
     var zoneTypes: JSONFields?
-    var strokeTypes: JSONFields?
 
-    init(_ save: inout JSONFields, width: Int, height: Int) throws(FormatError) {
+    init(_ save: inout JSONFields) throws(FormatError) {
         func core(_ name: String) throws(FormatError) -> JSONFields {
             guard let section = try save.object(name) else { throw FormatError("\(name): missing.") }
             return section
         }
-        func feature(_ name: String, _ filled: JSON) throws(FormatError) -> JSONFields {
-            if let section = try save.object(name) { return section }
-            return try JSONFields(filled, at: name)
-        }
-        let blank = JSON.array(Array(repeating: .string(String(repeating: ".", count: width)), count: height))
-        let blocks = JSON.array(Array(repeating: .int(0), count: ((width + 1) / 2) * ((height + 1) / 2)))
         budget = try core("budget")
         census = try core("census")
         demand = try core("demand")
@@ -423,30 +370,22 @@ private struct Sections {
         community = try core("community")
         cityMaps = try core("cityMaps")
         cycle = try core("cycle")
-        traffic = try feature("traffic", .object([("density", blocks)]))
-        roadTraffic = try feature("roadTraffic", .object([
-            ("levels", .array(Array(repeating: .string(String(repeating: "0", count: width)), count: height))), ("average", .int(0)),
-        ]))
-        rail = try feature("rail", .object([("track", blank), ("tiles", .int(0)), ("budgetedTiles", .int(0))]))
-        pollution = try feature("pollution", .object([("blocks", blocks), ("average", .int(0))]))
-        crime = try feature("crime", .object([("blocks", blocks), ("average", .int(0))]))
-        fire = try feature("fire", .object([("tiles", blank)]))
-        flood = try feature("flood", .object([("tiles", blank), ("cyclesLeft", .int(0))]))
-        facilities = try feature("facilities", .object([
-            ("stadiums", .int(0)), ("seaports", .int(0)), ("airports", .int(0)), ("residentialCapped", .bool(false)),
-            ("commercialCapped", .bool(false)), ("industrialCapped", .bool(false)), ("buildings", .array([])),
-        ]))
-        founding = try feature("founding", .object([("year", .int(CityCalendar.startYear))]))
-        ordinances = try feature("ordinances", .object([("enacted", .array([])), ("incomeFund", .int(0)), ("costFund", .int(0))]))
-        connections = try feature("connections", .object([
-            ("deals", .array([])), ("grudgeUntil", .array([.int(0), .int(0), .int(0), .int(0)])),
-        ]))
-        radiation = try feature("radiation", .object([("tiles", blank)]))
-        vehicles = try feature("vehicles", .object([]))
-        menaces = try feature("menaces", .object([]))
+        traffic = try core("traffic")
+        roadTraffic = try core("roadTraffic")
+        rail = try core("rail")
+        pollution = try core("pollution")
+        crime = try core("crime")
+        fire = try core("fire")
+        flood = try core("flood")
+        facilities = try core("facilities")
+        founding = try core("founding")
+        ordinances = try core("ordinances")
+        connections = try core("connections")
+        radiation = try core("radiation")
+        vehicles = try core("vehicles")
+        menaces = try core("menaces")
         challenge = try save.object("challenge")
         zoneTypes = try save.object("zoneTypes")
-        strokeTypes = try save.object("strokeTypes")
     }
 
     func finish() throws(FormatError) {

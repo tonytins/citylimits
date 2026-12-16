@@ -12,7 +12,7 @@ It comes in two files:
 | `.scn` | [A challenge](#the-challenge-file), with the city it starts from inside | the scenario editor |
 | `.xml` | [A test script](#the-xml-version-1), which grows its map from a seed or starts from a saved city | hand |
 
-Both hold the same XML. JSON scenarios from 0.5 (format 3.0) are still read, [until 0.7](#older-scenarios).
+Both hold the same XML. JSON scenarios from 0.5 [are read only by 0.6](#older-scenarios).
 
 A scenario run is read-only. It never writes `settings.json`, a save, or any other file; it reads only the saved city a scenario starts from. It reports through the log and, on request, a JSON report on stdout. It doesn't need a debugging protocol or a live connection to the game.
 
@@ -64,7 +64,7 @@ citylimits scenario demo-town --headless --verbose      # every tile each action
 
 Scenarios run only with the global `--headless` flag, and a run without it is refused, so a script written today keeps its meaning once a scenario can open in a window. `scenario list` opens no window, so it doesn't need the flag.
 
-Built-in scenarios are the files in `Sources/CityLimits/Resources/Scenarios/`, copied into the game's resources, plus `demo-town`, which is defined in code, where it can't go missing, as the town this document's examples describe. A file scenario's id is its file name without `.scn`, `.xml`, or `.json`; with more than one, the first of those is read. A scenario that can't be read says why and runs nothing, with exit code 1; nothing ever runs in its place. An id may contain only lowercase letters, digits, and hyphens, so an id can never name a path outside that folder.
+Built-in scenarios are the files in `Sources/CityLimits/Resources/Scenarios/`, copied into the game's resources, plus `demo-town`, which is defined in code, where it can't go missing, as the town this document's examples describe. A file scenario's id is its file name without `.scn` or `.xml`; with both, the `.scn` is read. A scenario that can't be read says why and runs nothing, with exit code 1; nothing ever runs in its place. An id may contain only lowercase letters, digits, and hyphens, so an id can never name a path outside that folder.
 
 ### Exit codes
 
@@ -97,7 +97,7 @@ A challenge is one file, `.scn`: the city it starts from, saved as any city is, 
 
 SimCity 2000's scenarios are `.scn` files too. One is refused, as not being CityLimits'.
 
-`citylimits convert` makes a scenario in XML or JSON into a challenge, with the city it starts from, whether saved or grown from its seed:
+`citylimits convert` makes a scenario in XML into a challenge, with the city it starts from, whether saved or grown from its seed:
 
 ```sh
 citylimits convert my-town.xml my-town.scn      # a challenge of it
@@ -186,7 +186,7 @@ Every element is optional, and they may come in any order.
 
 ### Starting from a saved city
 
-`city="riverton.ctyf"` starts an XML or a JSON scenario from a city saved as a `.ctyx`, or as a 2.0 `.ctyf`, beside the scenario file, or in a folder beside it; a path that leaves the scenario's folder is refused. The city brings its own seed, map, money, and date, so `seed`, `<map>`, `funds`, and `start` are refused beside it, and every date counts from the city's own. The city is opened when the scenario is read, so a city that can't be opened is refused then, with the reason, and again afresh each time the scenario runs. Only a scenario read from a file can start from a city; one given as text alone, as `demo-town` is, can't.
+`city="riverton.ctyx"` starts an XML scenario from a city saved beside the scenario file, or in a folder beside it; a path that leaves the scenario's folder is refused. The city brings its own seed, map, money, and date, so `seed`, `<map>`, `funds`, and `start` are refused beside it, and every date counts from the city's own. The city is opened when the scenario is read, so a city that can't be opened is refused then, with the reason, and again afresh each time the scenario runs. Only a scenario read from a file can start from a city; one given as text alone, as `demo-town` is, can't.
 
 ### Its own definitions
 
@@ -377,6 +377,6 @@ The default map size is `TileMap.defaultWidth` and `TileMap.defaultHeight` in `S
 
 ## Older scenarios
 
-Scenarios were JSON up to 0.6.215. CityLimits reads `.json` files of format 3.0 until 0.7, and doesn't write them: the editor saves one as a `.scn`, and `citylimits convert` makes a challenge of it. One can still start from a 2.0 city beside it, as 0.5 saved them. Formats 1.x and 2.x need 0.5, which saves them again as 3.0.
+Scenarios were JSON up to 0.6.215. From 0.7, CityLimits doesn't read them: the Scenarios window lists one with the reason. 0.6 reads format 3.0, and its editor and `citylimits convert` save one as a `.scn`. Formats 1.x and 2.x need 0.5, which saves them again as 3.0.
 
 [The archive](./archive/scenarios-3.0.md) describes them all. 0.5 reads JSON only, so it can't run an XML scenario or a `.scn`.

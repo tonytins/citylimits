@@ -1,8 +1,8 @@
 # JSON scenarios, formats 1.0 to 3.0
 
-Scenarios were JSON files until 0.6.216. CityLimits reads format 3.0 until 0.7, and doesn't write it; formats 1.x and 2.x need 0.5, on the `legacy/csharp` branch, which saves them again as 3.0. [Scenarios](../scenarios.md) describes the files that replaced them, `.scn` challenges and XML test scripts.
+Scenarios were JSON files until 0.6.216. 0.6 is the last version to read format 3.0, and doesn't write it; formats 1.x and 2.x need 0.5, on the `legacy/csharp` branch, which saves them again as 3.0. [Scenarios](../scenarios.md) describes the files that replaced them, `.scn` challenges and XML test scripts.
 
-`citylimits convert my-town.json my-town.scn` makes a challenge of one. The game's editor opens one too, and saves it as a `.scn`.
+In 0.6, `citylimits convert my-town.json my-town.scn` makes a challenge of one, and the game's editor opens one and saves it as a `.scn`.
 
 The rest of this page is as 0.5 described the format, so the code it names is the C# build's. Its examples say `"2.0"`, which 0.5 reads; for 0.6 that has to be `"3.0"`, and nothing else in them changes.
 

@@ -11,9 +11,7 @@ enum CityBoxes {
     static let ordinances = BoxShape("ORDN", "ordinances", fields: SaveShapes.ordinances)
     static let neighbours = BoxShape("NBRS", "neighbours", fields: SaveShapes.connections)
     /// The challenge it's played as.
-    static let challenge = BoxShape("CHAL", "challenge", fields: SaveShapes.challenge.map { name, shape in
-        name == "actions" ? (name, .list(.object(action))) : (name, shape)
-    })
+    static let challenge = BoxShape("CHAL", "challenge", fields: SaveShapes.challenge)
     static let vehicles = BoxShape("VHCL", "vehicles", fields: SaveShapes.vehicles)
     /// The zones of a type beyond their core zone, which the map holds them as, each type with
     /// its zones' centres as x and y in turn.
@@ -34,10 +32,6 @@ enum CityBoxes {
 
     /// The boxes each kind of file can hold.
     static func shapes(of kind: CityContainer.Kind) -> [BoxShape] { kind == .city ? all : [scenario] + all }
-
-    private static let action: [(String, Shape)] = [
-        ("step", .int64), ("tool", .string), ("fromX", .int32), ("fromY", .int32), ("toX", .int32), ("toY", .int32), ("zoneType", .string),
-    ]
 
     static let bodyBudget: Set<String> = ["taxRate", "roadFunding", "fireFunding", "policeFunding"]
 

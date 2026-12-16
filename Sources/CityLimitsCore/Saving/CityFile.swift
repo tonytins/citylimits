@@ -12,7 +12,7 @@ extension CitySimulation {
         boxes.append(try CityBoxes.budget.box(save.field("budget").fields(of: CityBoxes.budget.fields)))
         boxes.append(try Self.box(CityBoxes.ordinances, save.field("ordinances")))
         boxes.append(try Self.box(CityBoxes.neighbours, save.field("connections")))
-        if challenge != nil { boxes.append(try CityBoxes.challenge.box(Self.withZoneTypes(save.field("challenge"), save.field("strokeTypes")))) }
+        if challenge != nil { boxes.append(try Self.box(CityBoxes.challenge, save.field("challenge"))) }
         if vehicles.plane != nil || vehicles.helicopter != nil || vehicles.ship != nil {
             boxes.append(try Self.box(CityBoxes.vehicles, save.field("vehicles")))
         }
@@ -57,18 +57,6 @@ extension CitySimulation {
         }))])
     }
 
-    // A challenge's strokes with the zone type each lays, which the 2.0 format kept apart.
-    private static func withZoneTypes(_ challenge: JSON, _ strokeTypes: JSON) -> JSON {
-        guard case .array(let actions) = challenge.field("actions") else { return challenge }
-        var types: [JSON] = Array(repeating: .null, count: actions.count)
-        if case .array(let strokes) = strokeTypes.field("strokes") {
-            for stroke in strokes {
-                if case .number(let text) = stroke.field("action"), let index = Int(text), types.indices.contains(index) { types[index] = stroke.field("id") }
-            }
-        }
-        return challenge.setting("actions", to: .array(zip(actions, types).map { $0.setting("zoneType", to: $1) }))
-    }
-
     // MARK: Reading
 
     /// Opens a city from its file, refusing it whole on the first problem. A part it doesn't have
@@ -90,9 +78,7 @@ extension CitySimulation {
             if let value = contents.values[box] { save = save.setting(section, to: save.field(section).merging(value)) }
         }
         if let challenge = contents.values["challenge"] {
-            let (plain, strokeTypes) = withoutZoneTypes(challenge)
-            save = save.setting("challenge", to: plain)
-            if let strokeTypes { save = save.setting("strokeTypes", to: strokeTypes) }
+            save = save.setting("challenge", to: challenge)
         }
         if let types = try contents.values["zoneTypes"].flatMap({ value throws(FormatError) in try standing(value, on: tiles.map) }) {
             save = save.setting("zoneTypes", to: types)
@@ -196,18 +182,5 @@ extension CitySimulation {
         }
         guard !order.isEmpty else { return nil }
         return .object([("types", .array(order.map { .object([("id", .string($0)), ("zones", .array(zones[$0] ?? []))]) }))])
-    }
-
-    // A challenge's strokes and the zone types they lay apart, as the 2.0 format has them.
-    private static func withoutZoneTypes(_ challenge: JSON) -> (challenge: JSON, strokeTypes: JSON?) {
-        guard case .array(let actions) = challenge.field("actions") else { return (challenge, nil) }
-        var plain: [JSON] = [], types: [JSON] = []
-        for (index, action) in actions.enumerated() {
-            guard case .object(let fields) = action else { continue }
-            plain.append(.object(fields.filter { $0.key != "zoneType" }))
-            let id = action.field("zoneType")
-            if id != .null { types.append(.object([("action", .int(index)), ("id", id)])) }
-        }
-        return (challenge.setting("actions", to: .array(plain)), types.isEmpty ? nil : .object([("strokes", .array(types))]))
     }
 }

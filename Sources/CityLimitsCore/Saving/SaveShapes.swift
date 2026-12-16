@@ -1,8 +1,7 @@
-/// The shape of a section of a save: its fields in order and the kind of each. One shape drives
-/// both formats: the flat format writes a section as JSON, and the binary format writes the same
-/// fields in this order, as the C# build's reflection over its save model did.
+/// The shape of a section of a city: its fields in order and the kind of each. A box writes its
+/// fields in this order, and the JSON mirror writes the same ones by name.
 ///
-/// In binary, whole numbers are zigzag varints (seven bits a byte), a yes or no a byte, text its
+/// In a box, whole numbers are zigzag varints (seven bits a byte), a yes or no a byte, text its
 /// UTF-8 length then its bytes (-1 for none), a list its count then its items, a nested section a
 /// byte saying it's there (1) or missing (0) then its fields, and a number that may be missing the
 /// same byte then the number.
@@ -22,14 +21,10 @@ indirect enum Shape: Sendable {
     case optional(Shape)
 }
 
-/// The shapes of every section of a 2.0 save, as the C# build's save model declares them.
+/// The shapes of the sections the boxes are made from.
 enum SaveShapes {
-    static let city: [(String, Shape)] = [
-        ("name", .string), ("seed", .int32), ("random", .string), ("tick", .int64), ("cityTime", .int64), ("funds", .int32),
-    ]
     static let mod: [(String, Shape)] = [("id", .string), ("name", .string), ("version", .string)]
     static let mods: [(String, Shape)] = [("mods", .list(.object(mod)))]
-    static let featureList: [(String, Shape)] = [("features", .list(.object([("name", .string), ("chunk", .string)])))]
 
     static let budgetYear: [(String, Shape)] = [
         ("taxRate", .int32), ("taxIncome", .int32), ("roadRequest", .int32), ("roadFunded", .int32),
@@ -92,39 +87,21 @@ enum SaveShapes {
     ]
     static let vehicles: [(String, Shape)] = [("plane", .ints), ("helicopter", .ints), ("ship", .ints)]
     static let menaces: [(String, Shape)] = [("tornado", .ints), ("monster", .ints)]
-    static let zoneTypes: [(String, Shape)] = [("types", .list(.object([("id", .string), ("zones", .ints)])))]
     static let goal: [(String, Shape)] = [
         ("measure", .string), ("atLeast", .optional(.int32)), ("atMost", .optional(.int32)), ("text", .string),
     ]
     static let challenge: [(String, Shape)] = [
         ("name", .string), ("description", .string), ("endStep", .int64), ("won", .optional(.bool)),
         ("goals", .list(.object(goal))),
-        ("actions", .list(.object([("step", .int64), ("tool", .string), ("fromX", .int32), ("fromY", .int32), ("toX", .int32), ("toY", .int32)]))),
+        ("actions", .list(.object([("step", .int64), ("tool", .string), ("fromX", .int32), ("fromY", .int32), ("toX", .int32), ("toY", .int32), ("zoneType", .string)]))),
         ("events", .list(.object([("step", .int64), ("disaster", .string)]))),
     ]
 
-    static let strokeTypes: [(String, Shape)] = [("strokes", .list(.object([("action", .int32), ("id", .string)])))]
-
-    /// The core sections every save has, with their chunk tags, in the order both formats write them.
-    static let core: [(name: String, chunk: String, shape: [(String, Shape)])] = [
-        ("budget", "BUDG", budget), ("census", "CENS", census), ("demand", "DEMD", demand), ("power", "POWR", power),
-        ("services", "SERV", services), ("community", "COMM", community), ("cityMaps", "CMAP", cityMaps), ("cycle", "CYCL", cycle),
+    /// The sections the simulation needs to carry on, in the order they're written.
+    static let core: [(name: String, shape: [(String, Shape)])] = [
+        ("budget", budget), ("census", census), ("demand", demand), ("power", power),
+        ("services", services), ("community", community), ("cityMaps", cityMaps), ("cycle", cycle),
     ]
-
-    /// The features: sections a save may leave out, filled in as the version that added them would.
-    /// `roadTraffic` is part of the traffic feature.
-    static let features: [(name: String, feature: String, chunk: String, shape: [(String, Shape)])] = [
-        ("traffic", "traffic", "TRAF", traffic), ("roadTraffic", "traffic", "RTRF", roadTraffic), ("rail", "rail", "RAIL", rail),
-        ("pollution", "pollution", "POLL", blockMap), ("crime", "crime", "CRIM", blockMap), ("fire", "fire", "FIRE", tiles),
-        ("flood", "flood", "FLOD", flood), ("facilities", "facilities", "FCLT", facilities), ("founding", "founding", "FNDG", founding),
-        ("ordinances", "ordinances", "ORDN", ordinances), ("connections", "connections", "CONN", connections),
-        ("radiation", "radiation", "RADN", tiles), ("vehicles", "vehicles", "VHCL", vehicles), ("menaces", "menaces", "MNCE", menaces),
-        ("challenge", "challenge", "CHAL", challenge), ("zoneTypes", "zoneTypes", "ZTYP", zoneTypes),
-        ("strokeTypes", "strokeTypes", "STYP", strokeTypes),
-    ]
-
-    /// The features a save holds only when the city has them, rather than every time.
-    static let whenPresent: Set<String> = ["challenge", "zoneTypes", "strokeTypes"]
 }
 
 /// Writes and reads a section's fields as bytes, by its shape.
@@ -133,13 +110,6 @@ enum SectionCodec {
         var bytes: [UInt8] = []
         writeFields(value, shape, into: &bytes)
         return bytes
-    }
-
-    static func decode(_ bytes: ArraySlice<UInt8>, _ shape: [(String, Shape)], chunk: String) throws(FormatError) -> JSON {
-        var reader = Reader(bytes: bytes, chunk: chunk)
-        let value = try reader.fields(shape)
-        guard reader.atEnd else { throw FormatError("\(chunk): has bytes left over after its last field.") }
-        return value
     }
 
     /// Reads a section that may end early, before any of its `added` fields, or go on past the
@@ -345,7 +315,7 @@ enum SectionCodec {
     }
 }
 
-/// The CRC-32 a binary save's chunks carry, as PNG's.
+/// The CRC-32 a city file ends with, as PNG's chunks do.
 enum CRC32 {
     private static let table: [UInt32] = (0..<256).map { index in
         var value = UInt32(index)

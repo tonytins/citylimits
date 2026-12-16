@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.7.100
+
+Yokohama begins, the milestone that brings online play. This first step clears out the old file formats.
+
+- **Cities, scenarios, and mods from 0.5 don't open any more.** Nor do cities saved by 0.6 before 0.6.302. Open them in 0.6 and save them there, and they open here. A 0.5 mod has to be [moved to XML](docs/modding/tuning.md#older-files).
+- **Nothing goes missing without a word.** Load Game still lists an old city, marked too old to open, and says what to do about it. An old scenario or mod is named with the reason too. Saving over an old city still keeps the old file in `Old saves`.
+
 ## 0.6.311
 
 The interface has a new look, after the later SimCity games.

@@ -184,7 +184,7 @@ final class IgnoredParts {
 
 /// Reads an XML element's attributes and the elements inside it by name and type, saying where a
 /// problem is by its line.
-struct XMLFields: FieldSource {
+struct XMLFields {
     let tag: XMLTag
     private let ignored: IgnoredParts
     private var used = Set<String>()
@@ -209,7 +209,7 @@ struct XMLFields: FieldSource {
         guard version == Self.version else {
             throw FormatError("\(fields.at("version")): this is version \(version); this version of CityLimits reads \(Self.version).")
         }
-        let unknown = (try fields.strings("requires") ?? []).filter { !extensions.contains($0) }
+        let unknown = (fields.strings("requires") ?? []).filter { !extensions.contains($0) }
         guard unknown.isEmpty else {
             throw FormatError("\(fields.at("requires")): it needs \(unknown.joined(separator: ", ")), which this version of CityLimits doesn't have.")
         }
@@ -257,33 +257,37 @@ struct XMLFields: FieldSource {
     }
 
     /// Words with spaces between them, as XSD writes a list.
-    mutating func strings(_ key: String) throws(FormatError) -> [String]? {
+    mutating func strings(_ key: String) -> [String]? {
         string(key)?.split(whereSeparator: \.isWhitespace).map(String.init)
     }
 
     mutating func ints(_ key: String, in range: ClosedRange<Int>) throws(FormatError) -> [Int]? {
-        guard let texts = try strings(key) else { return nil }
+        guard let texts = strings(key) else { return nil }
         var numbers: [Int] = []
         for text in texts { numbers.append(try JSONFields.check(Self.int(text[...], at: at(key)), in: range, at: at(key))) }
         return numbers
     }
 
+    /// Longer words: the text of an element inside this one.
     mutating func prose(_ key: String) throws(FormatError) -> String? {
         guard let element = try object(key) else { return nil }
-        try element.finish(noun: "")
+        element.finish()
         return element.tag.text
     }
 
+    /// The element of a name inside this one, which may be there once.
     mutating func object(_ key: String) throws(FormatError) -> XMLFields? {
         let found = elements(key)
         guard found.count <= 1 else { throw FormatError("\(found[1].path): is given twice.") }
         return found.first
     }
 
+    /// The elements named `element` inside the one named for their list. Nil when the list isn't
+    /// there, which isn't the same as an empty one.
     mutating func entries(_ list: String, of element: String) throws(FormatError) -> [XMLFields]? {
         guard var wrapper = try object(list) else { return nil }
         let items = wrapper.elements(element)
-        try wrapper.finish(noun: "")
+        wrapper.finish()
         return items
     }
 
@@ -298,7 +302,7 @@ struct XMLFields: FieldSource {
 
     /// Notes each attribute and element nobody asked for. A name with a prefix belongs to another
     /// vocabulary, such as a schema's location, and isn't CityLimits' to mention.
-    func finish(noun: String) throws(FormatError) {
+    func finish() {
         for attribute in tag.attributes where !used.contains(attribute.name) && !attribute.name.contains(":") && attribute.name != "xmlns" {
             ignored.add("\(path): '\(attribute.name)' isn't something this version knows, so it's ignored.")
         }
