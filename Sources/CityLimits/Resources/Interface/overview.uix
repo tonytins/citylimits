@@ -15,8 +15,6 @@
   <String name="pollutionMap" table="14" index="8"/>
   <String name="crimeMap" table="14" index="9"/>
 
-  <Style name="mode" textColor="#969EAA" selectedTextColor="#F0BE5A" highlightedTextColor="#E4E8EE" backgroundColor="#161A20" borderColor="#48505C" fontSize="10"/>
-
   <Region name="map" x="6" y="6" width="240" height="200"/>
   <Button name="city" x="6" y="214" width="58" height="18" style="mode" string="cityMap"/>
   <Button name="power" x="66" y="214" width="58" height="18" style="mode" string="powerMap"/>

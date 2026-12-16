@@ -51,11 +51,11 @@ final class ToolPaletteView {
 
     // The panel is as wide as its widest row of buttons, or its widest header.
     private func layOut() {
-        var widest = Float(MeasureText(gameText.string(ToolText.pickOne), Self.fontSize))
+        var widest = Float(Interface.theme.textWidth(of: gameText.string(ToolText.pickOne), size: Self.fontSize))
         for row in rows {
             widest = max(widest, rowWidth(row))
             for tool in row {
-                widest = max(widest, Float(MeasureText(tool.name, Self.fontSize)), Float(MeasureText(tool.price(definitions), Self.fontSize)))
+                widest = max(widest, Float(Interface.theme.textWidth(of: tool.name, size: Self.fontSize)), Float(Interface.theme.textWidth(of: tool.price(definitions), size: Self.fontSize)))
             }
         }
         var y = Self.top + Self.padding + 2 * Self.lineHeight + Self.padding
@@ -85,15 +85,15 @@ final class ToolPaletteView {
     }
 
     func draw(pointer: Vector2) {
-        DrawRectangleRec(bounds, Palette.panel)
-        DrawRectangleLinesEx(bounds, 1, Palette.panelBorder)
+        Interface.theme.fillRectangle(bounds, Palette.panel)
+        Interface.theme.outlineRectangle(bounds, Interface.theme.border)
         let (headerX, headerY) = (Int(bounds.x + Self.padding), Int(bounds.y + Self.padding))
         if let shown = tool(at: pointer) ?? selected {
-            DrawText(shown.name, headerX, headerY, Self.fontSize, Palette.text)
-            DrawText(shown.price(definitions), headerX, headerY + Int(Self.lineHeight), Self.fontSize, Palette.textDim)
+            Interface.theme.drawText(shown.name, x: headerX, y: headerY, size: Self.fontSize, color: Interface.theme.text)
+            Interface.theme.drawText(shown.price(definitions), x: headerX, y: headerY + Int(Self.lineHeight), size: Self.fontSize, color: Interface.theme.secondaryText)
         } else {
-            DrawText(gameText.string(ToolText.noTool), headerX, headerY, Self.fontSize, Palette.text)
-            DrawText(gameText.string(ToolText.pickOne), headerX, headerY + Int(Self.lineHeight), Self.fontSize, Palette.textDim)
+            Interface.theme.drawText(gameText.string(ToolText.noTool), x: headerX, y: headerY, size: Self.fontSize, color: Interface.theme.text)
+            Interface.theme.drawText(gameText.string(ToolText.pickOne), x: headerX, y: headerY + Int(Self.lineHeight), size: Self.fontSize, color: Interface.theme.secondaryText)
         }
         for (tool, button) in buttons {
             // The held tool shows its highlighted icon, as Micropolis' pressed button does.
@@ -103,9 +103,9 @@ final class ToolPaletteView {
                 if !own, let badge = tool.badge { drawBadge(badge, on: button) }
             } else {
                 // A missing icon keeps the tool's label, so the button still says what it is.
-                DrawRectangleLinesEx(button, 1, Palette.textDim)
-                DrawText(tool.shortName, Int(button.x) + 3, Int(button.y) + 3, 10, Palette.textDim)
-                if isSelected { DrawRectangleLinesEx(button, 2, Palette.accent) }
+                DrawRectangleLinesEx(button, 1, Interface.theme.secondaryText)
+                Interface.theme.drawText(tool.shortName, x: Int(button.x) + 3, y: Int(button.y) + 3, size: 10, color: Interface.theme.secondaryText)
+                if isSelected { DrawRectangleLinesEx(button, 2, Interface.theme.accent) }
             }
         }
     }
@@ -117,8 +117,8 @@ final class ToolPaletteView {
             width: Self.badgeSize, height: Self.badgeSize)
         DrawRectangleRec(box, Palette.hintBackground)
         DrawRectangleLinesEx(box, 1, Palette.hintText)
-        let textX = Int(box.x) + (Int(Self.badgeSize) - MeasureText(letter, Self.badgeFontSize)) / 2 + 1
-        DrawText(letter, textX, Int(box.y) + 1, Self.badgeFontSize, Palette.hintText)
+        let textX = Int(box.x) + (Int(Self.badgeSize) - Interface.theme.textWidth(of: letter, size: Self.badgeFontSize)) / 2 + 1
+        Interface.theme.drawText(letter, x: textX, y: Int(box.y) + 1, size: Self.badgeFontSize, color: Palette.hintText)
     }
 }
 
@@ -134,14 +134,14 @@ enum PointerHint {
     static func draw(at pointer: Vector2, _ text: String, _ second: String? = nil, bottom: Int) {
         guard !text.isEmpty else { return }
         let lines: Int = second == nil ? 1 : 2
-        let textWidth = max(MeasureText(text, fontSize), second.map { MeasureText($0, fontSize) } ?? 0)
+        let textWidth = max(Interface.theme.textWidth(of: text, size: fontSize), second.map { Interface.theme.textWidth(of: $0, size: fontSize) } ?? 0)
         let (width, height) = (textWidth + padding * 2, lines * line + margin * 2)
         var (x, y) = (Int(pointer.x) + 16, Int(pointer.y) + 16)
         if x + width > GetScreenWidth() { x = Int(pointer.x) - 8 - width }
         if y + height > bottom { y = Int(pointer.y) - 8 - height }
         DrawRectangle(x, y, width, height, Palette.hintBackground)
         let textY = y + margin + (line - fontSize) / 2
-        DrawText(text, x + padding, textY, fontSize, Palette.hintText)
-        if let second { DrawText(second, x + padding, textY + line, fontSize, Palette.hintText) }
+        Interface.theme.drawText(text, x: x + padding, y: textY, size: fontSize, color: Palette.hintText)
+        if let second { Interface.theme.drawText(second, x: x + padding, y: textY + line, size: fontSize, color: Palette.hintText) }
     }
 }

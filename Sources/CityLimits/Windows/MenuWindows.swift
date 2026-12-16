@@ -107,7 +107,7 @@ final class SettingsWindow {
                     .contains { view.bounds(named: $0, at: origin).map { CheckCollisionPointRec(pointer, $0) } ?? false }
         }
         let note = !settings.disasters && tab == "disastersTab" ? gameText.string(SettingsText.disastersOff) : ""
-        view.setWrapped(hovered?.about ?? note, named: "about")
+        view.setWrapped(hovered?.about ?? note, named: "about", fontSize: Interface.theme.textSizes.tooltip)
     }
 }
 

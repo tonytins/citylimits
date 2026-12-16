@@ -128,7 +128,7 @@ final class StatusBar {
     // kind and falls below it when it wants less, as far as its limit allows.
     private static func drawDemand(_ bounds: Rectangle, _ demand: CityDemand) {
         let middle = bounds.y + bounds.height / 2
-        DrawLineV(Vector2(x: bounds.x, y: middle), Vector2(x: bounds.x + bounds.width, y: middle), Palette.textDim)
+        DrawLineV(Vector2(x: bounds.x, y: middle), Vector2(x: bounds.x + bounds.width, y: middle), Interface.theme.secondaryText)
         let bars: [(Int, Int, Color)] = [
             (demand.residential, CityDemand.residentialLimit, Palette.residential),
             (demand.commercial, CityDemand.businessLimit, Palette.commercial),
@@ -146,8 +146,8 @@ final class StatusBar {
         let radius = bounds.width / 2
         DrawCircleV(Vector2(x: bounds.x + radius, y: bounds.y + radius), radius, Palette.helpButton)
         let size = 14
-        let x = Int(bounds.x + radius) - MeasureText("?", size) / 2
+        let x = Int(bounds.x + radius) - Interface.theme.textWidth(of: "?", size: size) / 2
         let y = Int(bounds.y + (bounds.height - Float(size)) / 2) + 1
-        DrawText("?", x, y, size, Palette.hintText)
+        Interface.theme.drawText("?", x: x, y: y, size: size, color: Palette.hintText)
     }
 }

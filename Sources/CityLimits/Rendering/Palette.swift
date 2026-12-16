@@ -1,23 +1,22 @@
 import CityLimitsCore
 import Raylib
 
-/// Every colour the game draws with, in one place. The flat tile colours are only for a missing
-/// tile sheet.
+/// The colours of the map, the news, the bar's drawings, and the start screens, in one place. The
+/// windows' are in `Resources/Interface/appearance.xml`, as `Interface.theme`. The flat tile
+/// colours are only for a missing tile sheet.
 enum Palette {
     static func rgb(_ r: UInt8, _ g: UInt8, _ b: UInt8, _ a: UInt8 = 255) -> Color { Color(r: r, g: g, b: b, a: a) }
 
     static let background = rgb(12, 14, 18)
     static let splash = rgb(78, 95, 187)
+    static let splashText = rgb(228, 232, 238)
+    static let splashTextDim = rgb(150, 158, 170)
+    static let splashTextHover = rgb(240, 190, 90)
     static let grid = rgb(255, 255, 255, 28)
     static let hover = rgb(255, 235, 120)
     static let error = rgb(232, 106, 96)
-    static let accent = rgb(240, 190, 90)
 
     static let panel = rgb(22, 26, 32, 225)
-    static let panelBorder = rgb(72, 80, 92)
-    static let titleBar = rgb(38, 43, 52, 245)
-    static let text = rgb(228, 232, 238)
-    static let textDim = rgb(150, 158, 170)
     static let bar = rgb(0, 0, 0)
     static let speedLit = rgb(62, 110, 190)
     static let speedResume = rgb(46, 70, 110)
@@ -31,6 +30,7 @@ enum Palette {
     static let hintBackground = rgb(250, 215, 80)
     static let hintText = rgb(0, 0, 0)
 
+    static let newsDot = rgb(150, 158, 170)
     static let newsHeadline = rgb(240, 240, 240)
     static let newsAdvisory = rgb(250, 210, 60)
     static let newsDisaster = rgb(235, 70, 60)

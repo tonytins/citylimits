@@ -50,48 +50,44 @@
   <String name="editingGuide" table="9" index="39"/>
   <String name="cityGuide" table="9" index="41"/>
 
-  <Style name="heading" textColor="#F0BE5A" fontSize="14"/>
-  <Style name="key" textColor="#E4E8EE" fontSize="14"/>
-  <Style name="action" textColor="#969EAA" fontSize="14"/>
-
-  <Text name="row0" x="12" y="12" width="496" height="14" style="heading" string="keysHeading"/>
-  <Text name="key1" x="12" y="32" width="130" height="14" style="key" string="moveControl"/>
-  <Text name="action1" x="142" y="32" width="366" height="14" style="action" string="move"/>
-  <Text name="key2" x="12" y="52" width="130" height="14" style="key" string="pauseControl"/>
-  <Text name="action2" x="142" y="52" width="366" height="14" style="action" string="pause"/>
-  <Text name="key3" x="12" y="72" width="130" height="14" style="key" string="speedControl"/>
-  <Text name="action3" x="142" y="72" width="366" height="14" style="action" string="speed"/>
-  <Text name="key4" x="12" y="92" width="130" height="14" style="key" string="budgetControl"/>
-  <Text name="action4" x="142" y="92" width="366" height="14" style="action" string="budget"/>
-  <Text name="key5" x="12" y="112" width="130" height="14" style="key" string="saveControl"/>
-  <Text name="action5" x="142" y="112" width="366" height="14" style="action" string="save"/>
-  <Text name="key6" x="12" y="132" width="130" height="14" style="key" string="loadControl"/>
-  <Text name="action6" x="142" y="132" width="366" height="14" style="action" string="load"/>
-  <Text name="key7" x="12" y="152" width="130" height="14" style="key" string="helpControl"/>
-  <Text name="action7" x="142" y="152" width="366" height="14" style="action" string="help"/>
-  <Text name="key8" x="12" y="172" width="130" height="14" style="key" string="escapeControl"/>
-  <Text name="action8" x="142" y="172" width="366" height="14" style="action" string="escape"/>
-  <Text name="row9" x="12" y="192" width="496" height="14" style="heading" string="mouseHeading"/>
-  <Text name="key10" x="12" y="212" width="130" height="14" style="key" string="toolControl"/>
-  <Text name="action10" x="142" y="212" width="366" height="14" style="action" string="tool"/>
-  <Text name="key11" x="12" y="232" width="130" height="14" style="key" string="buildControl"/>
-  <Text name="action11" x="142" y="232" width="366" height="14" style="action" string="build"/>
-  <Text name="key12" x="12" y="252" width="130" height="14" style="key" string="inspectControl"/>
-  <Text name="action12" x="142" y="252" width="366" height="14" style="action" string="inspect"/>
-  <Text name="key13" x="12" y="272" width="130" height="14" style="key" string="zoomControl"/>
-  <Text name="action13" x="142" y="272" width="366" height="14" style="action" string="zoom"/>
-  <Text name="key14" x="12" y="292" width="130" height="14" style="key" string="overviewControl"/>
-  <Text name="action14" x="142" y="292" width="366" height="14" style="action" string="overview"/>
-  <Text name="key15" x="12" y="312" width="130" height="14" style="key" string="cityPanelControl"/>
-  <Text name="action15" x="142" y="312" width="366" height="14" style="action" string="cityPanel"/>
-  <Text name="key16" x="12" y="332" width="130" height="14" style="key" string="newsControl"/>
-  <Text name="action16" x="142" y="332" width="366" height="14" style="action" string="news"/>
-  <Text name="key17" x="12" y="352" width="130" height="14" style="key" string="demandControl"/>
-  <Text name="action17" x="142" y="352" width="366" height="14" style="action" string="demand"/>
-  <Text name="key18" x="12" y="372" width="130" height="14" style="key" string="fundsControl"/>
-  <Text name="action18" x="142" y="372" width="366" height="14" style="action" string="funds"/>
-  <Text name="key19" x="12" y="392" width="130" height="14" style="key" string="windowsControl"/>
-  <Text name="action19" x="142" y="392" width="366" height="14" style="action" string="windows"/>
+  <Text name="row0" x="12" y="12" width="496" height="14" style="accent" string="keysHeading"/>
+  <Text name="key1" x="12" y="32" width="130" height="14" style="figure" string="moveControl"/>
+  <Text name="action1" x="142" y="32" width="366" height="14" style="dim" string="move"/>
+  <Text name="key2" x="12" y="52" width="130" height="14" style="figure" string="pauseControl"/>
+  <Text name="action2" x="142" y="52" width="366" height="14" style="dim" string="pause"/>
+  <Text name="key3" x="12" y="72" width="130" height="14" style="figure" string="speedControl"/>
+  <Text name="action3" x="142" y="72" width="366" height="14" style="dim" string="speed"/>
+  <Text name="key4" x="12" y="92" width="130" height="14" style="figure" string="budgetControl"/>
+  <Text name="action4" x="142" y="92" width="366" height="14" style="dim" string="budget"/>
+  <Text name="key5" x="12" y="112" width="130" height="14" style="figure" string="saveControl"/>
+  <Text name="action5" x="142" y="112" width="366" height="14" style="dim" string="save"/>
+  <Text name="key6" x="12" y="132" width="130" height="14" style="figure" string="loadControl"/>
+  <Text name="action6" x="142" y="132" width="366" height="14" style="dim" string="load"/>
+  <Text name="key7" x="12" y="152" width="130" height="14" style="figure" string="helpControl"/>
+  <Text name="action7" x="142" y="152" width="366" height="14" style="dim" string="help"/>
+  <Text name="key8" x="12" y="172" width="130" height="14" style="figure" string="escapeControl"/>
+  <Text name="action8" x="142" y="172" width="366" height="14" style="dim" string="escape"/>
+  <Text name="row9" x="12" y="192" width="496" height="14" style="accent" string="mouseHeading"/>
+  <Text name="key10" x="12" y="212" width="130" height="14" style="figure" string="toolControl"/>
+  <Text name="action10" x="142" y="212" width="366" height="14" style="dim" string="tool"/>
+  <Text name="key11" x="12" y="232" width="130" height="14" style="figure" string="buildControl"/>
+  <Text name="action11" x="142" y="232" width="366" height="14" style="dim" string="build"/>
+  <Text name="key12" x="12" y="252" width="130" height="14" style="figure" string="inspectControl"/>
+  <Text name="action12" x="142" y="252" width="366" height="14" style="dim" string="inspect"/>
+  <Text name="key13" x="12" y="272" width="130" height="14" style="figure" string="zoomControl"/>
+  <Text name="action13" x="142" y="272" width="366" height="14" style="dim" string="zoom"/>
+  <Text name="key14" x="12" y="292" width="130" height="14" style="figure" string="overviewControl"/>
+  <Text name="action14" x="142" y="292" width="366" height="14" style="dim" string="overview"/>
+  <Text name="key15" x="12" y="312" width="130" height="14" style="figure" string="cityPanelControl"/>
+  <Text name="action15" x="142" y="312" width="366" height="14" style="dim" string="cityPanel"/>
+  <Text name="key16" x="12" y="332" width="130" height="14" style="figure" string="newsControl"/>
+  <Text name="action16" x="142" y="332" width="366" height="14" style="dim" string="news"/>
+  <Text name="key17" x="12" y="352" width="130" height="14" style="figure" string="demandControl"/>
+  <Text name="action17" x="142" y="352" width="366" height="14" style="dim" string="demand"/>
+  <Text name="key18" x="12" y="372" width="130" height="14" style="figure" string="fundsControl"/>
+  <Text name="action18" x="142" y="372" width="366" height="14" style="dim" string="funds"/>
+  <Text name="key19" x="12" y="392" width="130" height="14" style="figure" string="windowsControl"/>
+  <Text name="action19" x="142" y="392" width="366" height="14" style="dim" string="windows"/>
   <TextArea name="city" x="12" y="12" width="496" height="396" readOnly="true" string="cityGuide"/>
   <TextArea name="editing" x="12" y="12" width="496" height="396" readOnly="true" string="editingGuide"/>
 </UIScript>

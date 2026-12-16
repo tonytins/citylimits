@@ -1,4 +1,5 @@
 import Foundation
+import Hudini
 import SwiftCST
 import Testing
 
@@ -37,6 +38,24 @@ struct GameTextTests {
             }
         }
         #expect(asked > 0)
+    }
+
+    // Every window is read with the appearance, so a mistake in it leaves them all out of the game.
+    @Test func theAppearanceReadsAndSoDoesEveryWindowWithIt() throws {
+        let interface = Self.resources.appendingPathComponent("Interface")
+        let appearance = try Appearance(contentsOf: interface.appendingPathComponent("appearance.xml"))
+        #expect(appearance.ignoredAttributes.isEmpty)
+        #expect(!appearance.fonts.isEmpty)
+        for font in appearance.fonts.values {
+            #expect(FileManager.default.fileExists(atPath: interface.appendingPathComponent(font.path).path), "\(font.path) is missing")
+        }
+
+        let documents = try FileManager.default.contentsOfDirectory(at: interface, includingPropertiesForKeys: nil)
+        for document in documents where document.pathExtension == "uix" {
+            #expect(throws: Never.self, "\(document.lastPathComponent)") {
+                _ = try UIScript(contentsOf: document, appearance: appearance)
+            }
+        }
     }
 
     @Test func textIsFoundByNameAndByNumber() {

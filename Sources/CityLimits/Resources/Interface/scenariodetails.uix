@@ -26,34 +26,25 @@
   <String name="cancel" table="1" index="3"/>
   <String name="apply" table="7" index="19"/>
 
-  <Style name="label" textColor="#969EAA" fontSize="10"/>
-  <Style name="heading" textColor="#E4E8EE" fontSize="14"/>
-  <Style name="set" textColor="#969EAA" fontSize="14"/>
-  <Style name="problem" textColor="#E86A60" fontSize="10"/>
-  <Style name="note" textColor="#969EAA" fontSize="10"/>
-  <Style name="pick" textColor="#E4E8EE" highlightedTextColor="#F0BE5A" backgroundColor="#161A20" borderColor="#48505C" fontSize="12"/>
-  <Style name="small" textColor="#F0BE5A" highlightedTextColor="#FFFFFF" backgroundColor="#00000000" borderColor="#00000000" fontSize="12"/>
-  <Style name="remove" textColor="#969EAA" highlightedTextColor="#E86A60" backgroundColor="#00000000" borderColor="#00000000" fontSize="14"/>
-
-  <Text name="nameLabel" x="14" y="10" width="236" height="10" style="label" string="nameLabel"/>
+  <Text name="nameLabel" x="14" y="9" width="236" height="12" style="small" string="nameLabel"/>
   <TextField name="name" x="14" y="22" width="236" height="26" maximumLength="80"/>
-  <Text name="startLabel" x="14" y="58" width="236" height="10" style="label" string="startLabel"/>
+  <Text name="startLabel" x="14" y="57" width="236" height="12" style="small" string="startLabel"/>
   <TextField name="start" x="14" y="70" width="110" height="26" maximumLength="4"/>
-  <Text name="startSet" x="14" y="76" width="236" height="14" style="set"/>
-  <Text name="endsLabel" x="14" y="106" width="236" height="10" style="label" string="endsLabel"/>
+  <Text name="startSet" x="14" y="76" width="236" height="14" style="dim"/>
+  <Text name="endsLabel" x="14" y="105" width="236" height="12" style="small" string="endsLabel"/>
   <TextField name="ends" x="14" y="118" width="110" height="26" maximumLength="7"/>
-  <Text name="fundsLabel" x="14" y="154" width="236" height="10" style="label" string="fundsLabel"/>
+  <Text name="fundsLabel" x="14" y="153" width="236" height="12" style="small" string="fundsLabel"/>
   <TextField name="funds" x="14" y="166" width="110" height="26" maximumLength="7"/>
-  <Text name="fundsSet" x="14" y="172" width="236" height="14" style="set" string="fundsSet"/>
-  <Text name="descriptionLabel" x="14" y="202" width="236" height="10" style="label" string="descriptionLabel"/>
+  <Text name="fundsSet" x="14" y="172" width="236" height="14" style="dim" string="fundsSet"/>
+  <Text name="descriptionLabel" x="14" y="201" width="236" height="12" style="small" string="descriptionLabel"/>
   <TextArea name="description" x="14" y="214" width="236" height="170" maximumLength="500"/>
 
-  <Text name="goalsHeading" x="266" y="10" width="200" height="14" style="heading" string="goalsHeading"/>
-  <Button name="addGoal" x="660" y="6" width="100" height="22" style="small" string="add"/>
-  <Text name="goalMeasureLabel" x="266" y="32" width="100" height="10" style="label" string="goalMeasureLabel"/>
-  <Text name="goalLeastLabel" x="372" y="32" width="80" height="10" style="label" string="goalLeastLabel"/>
-  <Text name="goalMostLabel" x="458" y="32" width="80" height="10" style="label" string="goalMostLabel"/>
-  <Text name="goalTextLabel" x="544" y="32" width="200" height="10" style="label" string="goalTextLabel"/>
+  <Text name="goalsHeading" x="266" y="10" width="200" height="14" style="figure" string="goalsHeading"/>
+  <Button name="addGoal" x="660" y="6" width="100" height="22" style="smallAction" string="add"/>
+  <Text name="goalMeasureLabel" x="266" y="31" width="100" height="12" style="small" string="goalMeasureLabel"/>
+  <Text name="goalLeastLabel" x="372" y="31" width="80" height="12" style="small" string="goalLeastLabel"/>
+  <Text name="goalMostLabel" x="458" y="31" width="80" height="12" style="small" string="goalMostLabel"/>
+  <Text name="goalTextLabel" x="544" y="31" width="200" height="12" style="small" string="goalTextLabel"/>
   <Button name="goalMeasure0" x="266" y="44" width="100" height="24" style="pick"/>
   <TextField name="goalLeast0" x="372" y="44" width="80" height="24" maximumLength="11"/>
   <TextField name="goalMost0" x="458" y="44" width="80" height="24" maximumLength="11"/>
@@ -79,13 +70,13 @@
   <TextField name="goalMost4" x="458" y="164" width="80" height="24" maximumLength="11"/>
   <TextField name="goalText4" x="544" y="164" width="196" height="24" maximumLength="120"/>
   <Button name="goalRemove4" x="744" y="164" width="22" height="24" style="remove" text="x"/>
-  <Text name="eventsHeading" x="266" y="206" width="200" height="14" style="heading" string="eventsHeading"/>
-  <Button name="addEvent" x="660" y="202" width="100" height="22" style="small" string="add"/>
-  <Text name="eventAtLabel" x="266" y="228" width="80" height="10" style="label" string="eventAtLabel"/>
-  <Text name="eventWeekLabel" x="350" y="228" width="40" height="10" style="label" string="eventWeekLabel"/>
-  <Text name="eventDisasterLabel" x="394" y="228" width="110" height="10" style="label" string="eventDisasterLabel"/>
-  <Text name="eventEveryLabel" x="510" y="228" width="110" height="10" style="label" string="eventEveryLabel"/>
-  <Text name="eventTimesLabel" x="626" y="228" width="80" height="10" style="label" string="eventTimesLabel"/>
+  <Text name="eventsHeading" x="266" y="206" width="200" height="14" style="figure" string="eventsHeading"/>
+  <Button name="addEvent" x="660" y="202" width="100" height="22" style="smallAction" string="add"/>
+  <Text name="eventAtLabel" x="266" y="227" width="80" height="12" style="small" string="eventAtLabel"/>
+  <Text name="eventWeekLabel" x="350" y="227" width="40" height="12" style="small" string="eventWeekLabel"/>
+  <Text name="eventDisasterLabel" x="394" y="227" width="110" height="12" style="small" string="eventDisasterLabel"/>
+  <Text name="eventEveryLabel" x="510" y="227" width="110" height="12" style="small" string="eventEveryLabel"/>
+  <Text name="eventTimesLabel" x="626" y="227" width="80" height="12" style="small" string="eventTimesLabel"/>
   <TextField name="eventAt0" x="266" y="240" width="80" height="24" maximumLength="7"/>
   <TextField name="eventWeek0" x="350" y="240" width="40" height="24" maximumLength="1"/>
   <Button name="eventDisaster0" x="394" y="240" width="110" height="24" style="pick"/>
@@ -117,8 +108,8 @@
   <TextField name="eventTimes4" x="626" y="360" width="80" height="24" maximumLength="4"/>
   <Button name="eventRemove4" x="744" y="360" width="22" height="24" style="remove" text="x"/>
 
-  <Text name="note" x="14" y="398" width="752" height="10" style="note"/>
-  <Text name="problem" x="14" y="398" width="752" height="10" style="problem"/>
+  <Text name="note" x="14" y="397" width="752" height="12" style="small"/>
+  <Text name="problem" x="14" y="397" width="752" height="12" style="smallWarning"/>
   <Button name="cancel" x="562" y="430" width="96" height="28" string="cancel"/>
   <Button name="apply" x="666" y="430" width="100" height="28" string="apply"/>
 </UIScript>

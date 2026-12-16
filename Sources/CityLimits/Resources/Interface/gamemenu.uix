@@ -12,8 +12,6 @@
   <String name="mainMenu" table="3" index="6"/>
   <String name="quit" table="3" index="7"/>
 
-  <Style name="dim" textColor="#969EAA" fontSize="14"/>
-
   <Text name="paused" x="14" y="12" width="192" height="14" style="dim" string="paused"/>
   <Button name="resume" x="14" y="38" width="192" height="28" string="resume"/>
   <Button name="save" x="14" y="72" width="192" height="28" string="save"/>

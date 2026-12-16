@@ -54,7 +54,7 @@ final class NewsTicker {
                 x = width * min(max(startShare, 0), 1)
             }
             guard let item = queue.next() ?? filler?() else { break }
-            showing.append((item, x, Float(MeasureText(item.text, fontSize))))
+            showing.append((item, x, Float(Interface.theme.textWidth(of: item.text, size: fontSize))))
         }
     }
 
@@ -63,8 +63,8 @@ final class NewsTicker {
         let textY = Int(bounds.y + (bounds.height - Float(fontSize)) / 2)
         let middle = bounds.y + bounds.height / 2
         for line in showing {
-            DrawText(line.item.text, Int(bounds.x + line.x), textY, fontSize, Self.color(of: line.item.kind))
-            DrawCircleV(Vector2(x: bounds.x + line.x + line.width + Self.spacing / 2, y: middle), Self.dotRadius, Palette.textDim)
+            Interface.theme.drawText(line.item.text, x: Int(bounds.x + line.x), y: textY, size: fontSize, color: Self.color(of: line.item.kind))
+            DrawCircleV(Vector2(x: bounds.x + line.x + line.width + Self.spacing / 2, y: middle), Self.dotRadius, Palette.newsDot)
         }
     }
 

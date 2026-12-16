@@ -10,16 +10,9 @@
   <String name="lastYearLabel" table="10" index="3"/>
   <String name="continue" table="10" index="4"/>
 
-  <Style name="dim" textColor="#969EAA" fontSize="14"/>
-  <Style name="figure" textColor="#E4E8EE" fontSize="14"/>
-  <Style name="warning" textColor="#E86A60" fontSize="14"/>
-  <Style name="funds" textColor="#E4E8EE" fontSize="20"/>
-  <Style name="debt" textColor="#E86A60" fontSize="20"/>
-  <Style name="step" textColor="#F0BE5A" backgroundColor="#48505C" borderColor="#48505C" fontSize="14"/>
-
   <Text name="fundsLabel" x="16" y="14" width="100" height="14" style="dim" string="fundsLabel"/>
-  <Text name="funds" x="200" y="10" width="244" height="20" style="funds" alignment="right"/>
-  <Text name="fundsWarning" x="200" y="10" width="244" height="20" style="debt" alignment="right"/>
+  <Text name="funds" x="200" y="10" width="244" height="20" style="largeFigure" alignment="right"/>
+  <Text name="fundsWarning" x="200" y="10" width="244" height="20" style="largeWarning" alignment="right"/>
   <Text name="reason" x="16" y="38" width="428" height="14" style="warning"/>
 
   <Text name="thisYear" x="16" y="62" width="428" height="14" style="dim" string="thisYear"/>

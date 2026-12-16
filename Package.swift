@@ -70,7 +70,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CityLimitsTextTests",
-            dependencies: ["CityLimitsText", .product(name: "SwiftCST", package: "swift-cst")],
+            dependencies: ["CityLimitsText", .product(name: "Hudini", package: "Hudini"), .product(name: "SwiftCST", package: "swift-cst")],
         ),
     ],
     swiftLanguageModes: [.v6],

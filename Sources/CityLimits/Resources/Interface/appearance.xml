@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The look every window shares: the theme, the font, and the text styles. A window that needs a
+     style to differ defines its own of the same name. The colours of the map, the news, and the
+     bar's drawings are in Rendering/Palette.swift. -->
+<Appearance version="1">
+  <Theme accent="#F0BE5A" panel="#1A1E26" border="#48505C" inputBackground="#161A20"
+         text="#E4E8EE" secondaryText="#969EAA" titleBar="#262B34F5" selectedItem="#3A4250"
+         error="#E86A60"
+         titleSize="16" bodySize="14" labelSize="14" buttonSize="14" inputSize="14"
+         tooltipSize="12" problemSize="12" largeTitleSize="20"
+         fontSpacing="0"/>
+
+  <!-- Figtree, under the SIL Open Font License in fonts/OFL.txt. -->
+  <Font name="figtree" path="fonts/Figtree-SemiBold.ttf" size="28"/>
+  <Fonts default="figtree"/>
+
+  <Style name="figure" textColor="text" fontSize="body"/>
+  <Style name="dim" textColor="secondaryText" fontSize="body"/>
+  <Style name="accent" textColor="accent" fontSize="body"/>
+  <Style name="warning" textColor="#E86A60" fontSize="body"/>
+
+  <Style name="smallFigure" textColor="text" fontSize="caption"/>
+  <Style name="small" textColor="secondaryText" fontSize="caption"/>
+  <Style name="note" textColor="accent" fontSize="caption"/>
+  <Style name="smallWarning" textColor="#E86A60" fontSize="caption"/>
+
+  <Style name="largeFigure" textColor="text" fontSize="largeTitle"/>
+  <Style name="largeWarning" textColor="#E86A60" fontSize="largeTitle"/>
+
+  <!-- The zones' names, in their colours. -->
+  <Style name="residential" textColor="#4A8A42" fontSize="body"/>
+  <Style name="commercial" textColor="#3E6EBE" fontSize="body"/>
+  <Style name="industrial" textColor="#C69C3A" fontSize="body"/>
+
+  <!-- Buttons. option and mode are one of a row, held down while chosen. -->
+  <Style name="option" textColor="secondaryText" selectedTextColor="accent" highlightedTextColor="text" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
+  <Style name="mode" textColor="secondaryText" selectedTextColor="accent" highlightedTextColor="text" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
+  <Style name="pick" textColor="text" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
+  <Style name="step" textColor="accent" backgroundColor="border" borderColor="border" fontSize="body"/>
+  <Style name="break" textColor="text" highlightedTextColor="#E86A60" backgroundColor="border" borderColor="border" fontSize="body"/>
+
+  <!-- Buttons that are only their words. -->
+  <Style name="plain" textColor="secondaryText" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
+  <Style name="link" textColor="#6EAAFA" highlightedTextColor="accent" disabledTextColor="secondaryText" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
+  <Style name="smallAction" textColor="accent" highlightedTextColor="#FFFFFF" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
+  <Style name="remove" textColor="secondaryText" highlightedTextColor="#E86A60" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+
+  <!-- The bar's figures, which are buttons. -->
+  <Style name="barName" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+  <Style name="barFunds" textColor="accent" highlightedTextColor="#FFFFFF" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+  <Style name="barDebt" textColor="#E86A60" highlightedTextColor="#FFFFFF" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+</Appearance>

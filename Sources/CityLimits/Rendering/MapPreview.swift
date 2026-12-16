@@ -58,11 +58,11 @@ final class MapPreview {
 
     /// Draws the map as big as fits `bounds`, keeping its shape, or the note in its place.
     func draw(in bounds: Rectangle) {
-        DrawRectangleRec(bounds, Palette.bar)
+        DrawRectangleRec(bounds, Interface.theme.inputBackground)
         guard note == nil, let texture else {
             let line = note ?? ""
-            let width = Float(MeasureText(line, 12))
-            DrawText(line, Int(bounds.x + (bounds.width - width) / 2), Int(bounds.y + bounds.height / 2 - 6), 12, Palette.textDim)
+            let width = Float(Interface.theme.textWidth(of: line, size: 12))
+            Interface.theme.drawText(line, x: Int(bounds.x + (bounds.width - width) / 2), y: Int(bounds.y + bounds.height / 2 - 6), size: 12, color: Interface.theme.secondaryText)
             return
         }
         let (width, height) = (Float(texture.texture.width), Float(texture.texture.height))

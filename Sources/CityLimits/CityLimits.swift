@@ -145,6 +145,7 @@ struct CityLimits {
         settings.save()
         menu.unload()
         assets.unload()
+        Interface.unload()
         CloseWindow()
     }
 }

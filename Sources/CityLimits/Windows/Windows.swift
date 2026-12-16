@@ -19,7 +19,7 @@ extension UIView {
         let width = Int(bounds(named: name, at: .zero)?.width ?? 300)
         let size = fontSize ?? theme.textSizes.body
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false).flatMap { line in
-            line.isEmpty ? [""] : TextWrapper.lines(for: String(line), fontSize: size, maximumWidth: width)
+            line.isEmpty ? [""] : theme.wrappedLines(for: String(line), size: size, maximumWidth: width)
         }
         setText(lines.joined(separator: "\n"), named: name)
     }
@@ -233,13 +233,13 @@ final class DemandWindow {
         let content = WindowFrame.content(in: window)
         guard let chart = view.bounds(named: "chart", at: Vector2(x: content.x, y: content.y)) else { return }
         let demand = city.demand
-        DrawRectangleRec(chart, Palette.bar)
+        DrawRectangleRec(chart, Interface.theme.inputBackground)
         let middle = chart.y + chart.height / 2
-        DrawLineV(Vector2(x: chart.x, y: middle), Vector2(x: chart.x + chart.width, y: middle), Palette.panelBorder)
+        DrawLineV(Vector2(x: chart.x, y: middle), Vector2(x: chart.x + chart.width, y: middle), Interface.theme.border)
         let count = demand.historyCount
         guard count >= 2 else {
             let waiting = gameText.string(DemandText.chartWaiting)
-            DrawText(waiting, Int(chart.x + (chart.width - Float(MeasureText(waiting, 10))) / 2), Int(middle) - 14, 10, Palette.textDim)
+            Interface.theme.drawText(waiting, x: Int(chart.x + (chart.width - Float(Interface.theme.textWidth(of: waiting, size: 12))) / 2), y: Int(middle) - 14, size: 12, color: Interface.theme.secondaryText)
             return
         }
         // Three plain lines, oldest on the left, each against its own limit, so the middle is no

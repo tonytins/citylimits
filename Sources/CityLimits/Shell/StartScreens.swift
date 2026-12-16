@@ -218,7 +218,7 @@ final class StartMenu {
     private func bounds(of item: Item) -> Rectangle {
         let index = Float(Item.allCases.firstIndex(of: item) ?? 0)
         let top = Float(GetScreenHeight()) / 6 + logoSize.y + 24 + index * Self.itemSpacing
-        let width = Float(MeasureText(item.title, Self.fontSize))
+        let width = Float(Interface.theme.textWidth(of: item.title, size: Self.fontSize))
         return Rectangle(x: (Float(GetScreenWidth()) - width) / 2, y: top, width: width, height: Float(Self.fontSize))
     }
 
@@ -230,11 +230,11 @@ final class StartMenu {
         let hovered = windows.hasModal ? nil : item(at: pointer)
         for item in Item.allCases {
             let bounds = bounds(of: item)
-            let color = !isEnabled(item) ? Palette.textDim : item == hovered ? Palette.accent : Palette.text
-            DrawText(item.title, Int(bounds.x), Int(bounds.y), Self.fontSize, color)
+            let color = !isEnabled(item) ? Palette.splashTextDim : item == hovered ? Palette.splashTextHover : Palette.splashText
+            Interface.theme.drawText(item.title, x: Int(bounds.x), y: Int(bounds.y), size: Self.fontSize, color: color)
         }
-        let size = 10
-        DrawText(version, GetScreenWidth() - MeasureText(version, size) - 16, GetScreenHeight() - size - 16, size, Palette.text)
+        let size = 12
+        Interface.theme.drawText(version, x: GetScreenWidth() - Interface.theme.textWidth(of: version, size: size) - 16, y: GetScreenHeight() - size - 16, size: size, color: Palette.splashText)
 
         for frame in windows.windows where !windows.isMinimized(frame) {
             guard let bounds = windows.bounds(of: frame) else { continue }

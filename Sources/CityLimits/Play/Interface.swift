@@ -5,24 +5,79 @@ import Hudini
 import Logging
 import Raylib
 
-/// The game's UIScript documents, in `Resources/Interface`.
+/// The game's UIScript documents, in `Resources/Interface`, and the look they share, which
+/// `appearance.xml` beside them sets. Used once the window is open, since the look has a font.
 @MainActor
 enum Interface {
-    /// Hudini's standard colours, which the game's own match, with opaque panels so windows that
-    /// overlap don't show through each other or the map.
-    static let theme = InterfaceTheme(panel: Palette.rgb(26, 30, 38))
+    // Letters, accents, and the punctuation a name or a mod's text may hold. raylib loads only
+    // ASCII unless told.
+    private static let characters: [Int32] = [0x20...0x7E, 0xA0...0x17F, 0x2013...0x2026, 0x20AC...0x20AC].flatMap { Array($0) }
+
+    private static var fonts: [UIScript.FontResource: Font] = [:]
+
+    // One that can't be read is reported, and leaves Hudini's own look. The windows need its
+    // styles, so they're left out too.
+    private static let appearance: Appearance? = {
+        do {
+            guard let url = file("appearance.xml") else { throw CocoaError(.fileNoSuchFile) }
+            let appearance = try Appearance(contentsOf: url)
+            for attribute in appearance.ignoredAttributes { warn("Interface/appearance.xml has \(attribute), which isn't known") }
+            return appearance
+        } catch {
+            warn("Interface/appearance.xml couldn't be read, so the game's windows can't be shown: \(error)")
+            return nil
+        }
+    }()
+
+    /// What the windows and the game's own drawing take their colours, font, and text sizes from.
+    static let theme: InterfaceTheme = {
+        let plain = InterfaceTheme(panel: Palette.rgb(26, 30, 38))
+        guard let appearance else { return plain }
+        for resource in appearance.fonts.values { _ = font(resource) }
+        let loaded = fonts
+        return plain.withAppearance(appearance, mode: nil) { loaded[$0] }
+    }()
+
+    private static func file(_ path: String) -> URL? {
+        let url = Bundle.module.resourceURL?.appendingPathComponent("Interface").appendingPathComponent(path)
+        return url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+    }
+
+    // A font that's missing or can't be loaded is reported, and raylib's own stands in.
+    private static func font(_ resource: UIScript.FontResource) -> Font? {
+        if let loaded = fonts[resource] { return loaded }
+        guard let url = file(resource.path) else {
+            warn("Interface/\(resource.path) is missing, so raylib's font stands in")
+            return nil
+        }
+        var font = LoadFontEx(url.path, resource.size, characters, characters.count)
+        guard IsFontValid(font), font.texture.id != GetFontDefault().texture.id else {
+            warn("Interface/\(resource.path) couldn't be loaded, so raylib's font stands in")
+            return nil
+        }
+        // Text is drawn smaller than the font is loaded, where thin strokes drop out without these.
+        GenTextureMipmaps(&font.texture)
+        SetTextureFilter(font.texture, .trilinear)
+        fonts[resource] = font
+        return font
+    }
+
+    /// Releases the fonts. Call before `CloseWindow`, after the last thing is drawn.
+    static func unload() {
+        for font in fonts.values { UnloadFont(font) }
+        fonts.removeAll()
+    }
 
     /// The view of a document. A document that's missing or can't be read is reported, and an
     /// empty one of the given size stands in, so the game goes on without that part of the screen.
     static func view(_ name: String, fallbackSize: Vector2) -> UIView {
         do {
-            guard let url = Bundle.module.url(forResource: name, withExtension: "uix", subdirectory: "Interface") else {
-                throw CocoaError(.fileNoSuchFile)
-            }
+            guard let url = file("\(name).uix") else { throw CocoaError(.fileNoSuchFile) }
+            let script = if let appearance { try UIScript(contentsOf: url, appearance: appearance) } else { try UIScript(contentsOf: url) }
             let view = UIView(
-                script: try UIScript(contentsOf: url), theme: theme,
-                resolveString: { gameText.string(table: $0.table, index: $0.index) })
-            for missing in view.missingImages + view.missingStrings {
+                script: script, theme: theme,
+                resolveString: { gameText.string(table: $0.table, index: $0.index) }, loadFont: font)
+            for missing in view.missingImages + view.missingStrings + view.missingFonts {
                 warn("Interface/\(name).uix refers to \(missing), which it doesn't have")
             }
             return view

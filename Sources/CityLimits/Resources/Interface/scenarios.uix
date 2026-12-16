@@ -11,11 +11,8 @@
   <String name="back" table="1" index="2"/>
   <String name="play" table="6" index="4"/>
 
-  <Style name="dim" textColor="#969EAA" fontSize="12"/>
-  <Style name="figure" textColor="#E4E8EE" fontSize="12"/>
-
   <List name="scenarios" x="12" y="12" width="378" height="330" selectable="true"/>
-  <Text name="empty" x="20" y="22" width="350" height="12" style="dim" string="empty"/>
+  <Text name="empty" x="20" y="22" width="350" height="12" style="small" string="empty"/>
   <Region name="preview" x="402" y="12" width="246" height="205"/>
   <TextArea name="briefing" x="402" y="226" width="246" height="120" readOnly="true"/>
   <Button name="new" x="12" y="356" width="96" height="30" string="new"/>

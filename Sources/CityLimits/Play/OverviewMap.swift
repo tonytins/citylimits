@@ -88,7 +88,7 @@ final class OverviewMap {
 
     func draw(camera: ViewportCamera, tileSize: Float) {
         Interface.theme.fillRectangle(panel, Palette.panel)
-        Interface.theme.outlineRectangle(panel, Palette.panelBorder)
+        Interface.theme.outlineRectangle(panel, Interface.theme.border)
         view.draw(at: origin) { [self] name, _ in
             guard name == "map" else { return }
             let map = mapBounds()

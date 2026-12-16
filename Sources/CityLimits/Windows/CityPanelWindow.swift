@@ -126,7 +126,7 @@ final class CityPanelWindow {
             // The rows run as far as the city's ordinances go, mods' included, with the note under them.
             let rows = Float(city.ordinances.all.count) * Self.ordinanceRow
             view.setBounds(Rectangle(x: 12, y: 8, width: Self.narrowWidth - 24, height: rows), named: "ordinances")
-            view.setBounds(Rectangle(x: 12, y: 8 + rows + 8, width: Self.narrowWidth - 24, height: 10), named: "ordinanceNote")
+            view.setBounds(Rectangle(x: 12, y: 8 + rows + 8, width: Self.narrowWidth - 24, height: 12), named: "ordinanceNote")
             view.setWindowSize(Vector2(x: Self.narrowWidth, y: 8 + rows + 30))
         case .neighbours:
             view.setWindowSize(Vector2(x: Self.narrowWidth, y: Self.neighboursHeight))
@@ -287,11 +287,11 @@ final class CityPanelWindow {
             let row = Rectangle(x: region.x, y: region.y + Float(index) * Self.ordinanceRow, width: region.width, height: Self.ordinanceRow - 4)
             let enacted = city.ordinances.isEnacted(ordinance.id)
             if enacted { DrawRectangleRec(row, theme.selectedItem) }
-            DrawRectangleLinesEx(row, 1, enacted ? Palette.accent : index == hovered ? Palette.textDim : Palette.panelBorder)
+            DrawRectangleLinesEx(row, 1, enacted ? theme.accent : index == hovered ? theme.secondaryText : theme.border)
             let textY = Int(row.y + (row.height - 14) / 2)
-            DrawText(ordinance.name, Int(row.x) + 8, textY, 14, enacted ? Palette.accent : Palette.text)
+            theme.drawText(ordinance.name, x: Int(row.x) + 8, y: textY, size: 14, color: enacted ? theme.accent : theme.text)
             let money = gameText.string(CityPanelText.moneyPerThousand, Self.signedMoney(ordinance.money))
-            DrawText(money, Int(row.x + row.width) - 8 - MeasureText(money, 12), textY + 2, 12, Palette.textDim)
+            theme.drawText(money, x: Int(row.x + row.width) - 8 - theme.textWidth(of: money, size: 12), y: textY + 2, size: 12, color: theme.secondaryText)
         }
     }
 

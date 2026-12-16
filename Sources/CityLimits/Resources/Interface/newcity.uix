@@ -11,17 +11,13 @@
   <String name="start" table="4" index="4"/>
   <String name="anySeed" table="4" index="5"/>
 
-  <Style name="label" textColor="#969EAA" fontSize="10"/>
-  <Style name="note" textColor="#969EAA" fontSize="10"/>
-  <Style name="warning" textColor="#E86A60" fontSize="10"/>
-
-  <Text name="nameLabel" x="14" y="12" width="392" height="10" style="label" string="nameLabel"/>
+  <Text name="nameLabel" x="14" y="11" width="392" height="12" style="small" string="nameLabel"/>
   <TextField name="name" x="14" y="26" width="392" height="28" maximumLength="32"/>
-  <Text name="seedLabel" x="14" y="66" width="392" height="10" style="label" string="seedLabel"/>
+  <Text name="seedLabel" x="14" y="65" width="392" height="12" style="small" string="seedLabel"/>
   <TextField name="seed" x="14" y="80" width="280" height="28" maximumLength="11" placeholderString="anySeed"/>
   <Button name="generate" x="302" y="80" width="104" height="28" string="generate"/>
   <Region name="preview" x="90" y="120" width="240" height="200"/>
-  <Text name="problem" x="14" y="326" width="392" height="10" style="warning"/>
+  <Text name="problem" x="14" y="325" width="392" height="12" style="smallWarning"/>
   <Button name="back" x="206" y="348" width="96" height="28" string="back"/>
   <Button name="start" x="310" y="348" width="96" height="28" string="start"/>
 </UIScript>
