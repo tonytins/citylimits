@@ -55,6 +55,9 @@ public final class RegionLink {
     /// The host's speed, or paused while there's no host to hear it from.
     public var speed: GameSpeed { stage == .playing ? client?.speed ?? .paused : .paused }
 
+    /// Told what happens in the region.
+    public var onNews: ((RegionClient.News) -> Void)?
+
     private var inbox = Inbox<LineEvent>()
     private(set) var pipe: LinePipe?
     private var client: RegionClient?
@@ -95,6 +98,16 @@ public final class RegionLink {
         answers[client.request(command)] = answer
     }
 
+    /// Says something to everyone in the region. It comes back as news.
+    public func chat(_ text: String, then answer: @escaping (RegionClient.Answer?) -> Void) {
+        switch stage {
+        case .withoutCity, .receiving, .catchingUp, .playing: break
+        default: return answer(nil)
+        }
+        guard let client else { return answer(nil) }
+        answers[client.chat(text)] = answer
+    }
+
     public func leave() {
         client?.leave()
         end(.left)
@@ -127,6 +140,7 @@ public final class RegionLink {
                     identity, hostFingerprint: region.fingerprint, hostExchange: region.exchange, code: code, name: name, version: version,
                     definitions: definitions, send: { pipe.send($0) })
                 client.onAnswer = { [weak self] number, answer in self?.answers.removeValue(forKey: number)?(answer) }
+                client.onNews = { [weak self] news in self?.onNews?(news) }
                 self.client = client
                 keyExchange = client.keyExchange
                 client.start()

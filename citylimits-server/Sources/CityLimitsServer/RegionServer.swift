@@ -93,6 +93,7 @@ extension RegionHost.Notice {
         case .joined(let visitor): Self.json("joined", visitor)
         case .left(let visitor): Self.json("left", visitor)
         case .founded(let visitor, let city): Self.json("founded", visitor, [("city", .string(city))])
+        case .said(let visitor, let text): Self.json("said", visitor, [("text", .string(text))])
         }
     }
 

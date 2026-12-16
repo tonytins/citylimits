@@ -86,6 +86,7 @@ The player says:
 | `found <number> <seed> <name>` | Founds the player's city, on the land that seed makes |
 | `open <number> <city>` | Asks for a city, and for what happens to it from then on |
 | `do <number> <command>` | Asks for one of [the commands](./server.md#lines) |
+| `say <number> <text>` | Says something to everyone in the region: one line, of 1 to 200 characters and at most 800 bytes |
 | `bye` | Leaves |
 
 The numbers are the player's own, and come back in the answer.
@@ -105,6 +106,9 @@ The host says:
 | `at <step> <command>` | The open city took a command at that step |
 | `check <step> <checksum>` | The open city's checksum at that step, once a month |
 | `run <step>` | The clock has come to that step, and the city with it |
+| `said <length> <name> <text>` | A player said that, this one included. The length is the name's, in bytes, as a name may have spaces. |
+| `announced <text>` | The host said that |
+| `elected <length> <name> <city's name>` | The host gave that city to that player. If it's this one, a `welcome` with the city follows. |
 | `no <reason>` | Ends the connection |
 
 A command's `at` comes before its `took`. A player runs the city up to the last `run`, and does each `at` and `check` once the copy is at its step, in the order they came. A joining player does the same with the log, which is written as [the server keeps it](./server.md#the-regions-folder). If a checksum differs, the player opens the city again. If a fresh copy can't follow its own log, the two computers don't play alike, and the player leaves.
@@ -130,8 +134,9 @@ A later version may have others, so a reason a player doesn't know still ends th
 
 - A stranger without an invite that works is told only that, and not the version or the mods.
 - A code belongs to the first player to use it. They can come back with it while they wait, and nobody else can.
-- A player opens and changes only the city they founded. Which disasters may strike is the host's to set.
-- One player can ask for about 20 commands a second, and a burst of 60. Founding or opening a city counts as ten. Past that the answer is `refused <number> tooFast`.
+- A player opens and changes only the city that's theirs, which they founded or were given. Which disasters may strike is the host's to set.
+- One player can ask for about 20 commands a second, and a burst of 60. Founding or opening a city, or saying something, counts as ten. Past that the answer is `refused <number> tooFast`.
+- What's said goes to the players who are in, not to those still waiting. A name in it is only what its player calls themselves.
 - At most 32 are connected, 8 of them waiting for up to 10 minutes. The handshake has 10 seconds.
 
 ## Recorded conversations

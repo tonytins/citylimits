@@ -7,7 +7,7 @@ import Foundation
 /// city. It knows nothing of sockets or of time passing by itself: it's handed lines and seconds.
 ///
 /// Nobody outside is believed about anything. A player is who their keys say, and changes only
-/// the city they founded.
+/// the city that's theirs.
 public final class RegionHost {
     /// What the host is told of.
     public enum Notice: Equatable, Sendable {
@@ -16,6 +16,7 @@ public final class RegionHost {
         case joined(Visitor)
         case left(Visitor)
         case founded(Visitor, city: String)
+        case said(Visitor, String)
     }
 
     /// Someone who has proved who they are. The name is what they call themselves.
@@ -78,6 +79,8 @@ public final class RegionHost {
     static let maxAllowance = 60.0
     // For a city to found or to send, which is more work than a command.
     private static let requestCost = 10.0
+    // Two lines a second, after a few at once.
+    private static let sayingCost = 10.0
 
     public let region: Region
     public let identity: Identity
@@ -157,6 +160,33 @@ public final class RegionHost {
         }
         if let connection { end(connection, player == nil ? .denied : .removed) }
         if let city = player?.city { try setDisasters([], in: city) }
+    }
+
+    /// Gives a city to another player, who's elected its mayor, as when the one who founded it is
+    /// gone or has lost their key. Everyone here hears of it.
+    public func elect(_ fingerprint: String, mayorOf id: String) throws(FormatError) {
+        let city = try region.city(id).city
+        guard let player = book.players.first(where: { $0.fingerprint == fingerprint }) else { throw FormatError("There's no player with that fingerprint.") }
+        guard player.city == nil else { throw FormatError("\(player.name) already has a city.") }
+        let mayor = players.first { $0.city == id }
+        if let mayor, mayor.state == .here { throw FormatError("\(mayor.name) is here, and is \(city.name)'s mayor.") }
+        try change { book throws(FormatError) in
+            for index in book.players.indices {
+                if book.players[index].city == id { book.players[index].city = nil }
+                if book.players[index].fingerprint == fingerprint { book.players[index].city = id }
+            }
+        }
+        for connection in connections.values where connection.isHere { say(.elected(player.name, city: city.name), to: connection) }
+        if let connection = connections.values.first(where: { $0.isHere && $0.fingerprint == fingerprint }) {
+            say(.welcome(city: id), to: connection)
+            try setDisasters(book.disasters, in: id)
+        }
+    }
+
+    /// Says something to everyone here, as the host.
+    public func announce(_ text: String) throws(FormatError) {
+        guard let text = ChatText.trimmed(text) else { throw FormatError("What's said is 1 to \(ChatText.maxLength) characters, on one line.") }
+        for connection in connections.values where connection.isHere { say(.announced(text), to: connection) }
     }
 
     public func set(speed: GameSpeed) throws(FormatError) {
@@ -346,6 +376,12 @@ public final class RegionHost {
             guard city == self.city(of: connection) else { return say(.refused(number, reason: "notYours"), to: connection) }
             try send(city, to: connection)
             say(.took(number), to: connection)
+        case .say(let number, let text):
+            guard spend(Self.sayingCost, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
+            guard let visitor = connection.visitor, let text = ChatText.trimmed(text) else { return say(.refused(number, reason: "unsayable"), to: connection) }
+            for other in connections.values where other.isHere { say(.said(by: visitor.name, text), to: other) }
+            say(.took(number), to: connection)
+            onNotice(.said(visitor, text))
         case .bye: break
         }
     }

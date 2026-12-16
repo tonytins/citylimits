@@ -72,9 +72,11 @@ A player gets in with an invite, and only once you trust them:
 | `{"do":"players"}` | Lists who's trusted or waiting. | `players`, each with `player`, the fingerprint, `name`, `state`, which is `here`, `away`, or `waiting`, and `city` |
 | `{"do":"trust","player":"<fingerprint>"}` | Lets someone who's waiting in. | |
 | `{"do":"remove","player":"<fingerprint>"}` | Turns away someone who's waiting, or stops trusting a player. Their city stays, with nobody to play it. | |
+| `{"do":"elect","player":"<fingerprint>","city":"port-town"}` | Gives a city to another player, who must have none, as when its own has gone or lost their key. Not while its player is there. Everyone in the region hears that they've been elected its mayor. | |
+| `{"do":"say","text":"Back in five"}` | Says something to everyone there, as the host. | |
 | `{"do":"set","speed":"fast"}` | Sets any of `speed` (`paused`, `normal`, `fast`, or `superFast`), `disasters` (as the command writes them, such as `"none"` or `"Fire Flood"`), and `requiresHybrid`, which turns away a Mac older than macOS 26. | All three, as they now are |
 
-Events come between the answers, one a line. `waiting`, `joined`, `left`, and `founded` each have `player`, `name`, `address`, and `keyExchange`, and `founded` has `city`. Only the fingerprint says who someone is: the name is what they call themselves.
+Events come between the answers, one a line. `waiting`, `joined`, `left`, `founded`, and `said` each have `player`, `name`, `address`, and `keyExchange`. `founded` has the `city` too, and `said` the `text`, which the server doesn't keep. Only the fingerprint says who someone is: the name is what they call themselves.
 
 A player founds one city, and only their key can change it. While they're away it runs on with the others, with no disasters. A region has room for four cities and four players.
 

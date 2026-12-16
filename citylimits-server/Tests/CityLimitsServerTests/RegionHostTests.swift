@@ -14,6 +14,7 @@ private final class Table {
         var toClient: [String] = []
         var isOpen = true
         var answers: [Int: String] = [:]
+        var news: [RegionClient.News] = []
         /// Changes a line the host sent on its way.
         var onTheWay: (String) -> String = { $0 }
 
@@ -24,6 +25,7 @@ private final class Table {
                 identity, hostFingerprint: invite.fingerprint, hostExchange: invite.exchange, code: knowsCode ? invite.code : nil, name: name, version: version,
                 definitions: definitions, send: { send($0) })
             send = { [unowned self] in toHost.append($0) }
+            client.onNews = { [unowned self] in news.append($0) }
             client.onAnswer = { [unowned self] number, answer in
                 answers[number] = switch answer {
                 case .city(.refused(let reason)): "\(reason)"
@@ -80,6 +82,12 @@ private final class Table {
         for guest in guests { while guest.client.run(steps: 1000) > 0 {} }
     }
 
+    /// Who joined last under a name.
+    func visitor(_ name: String) -> RegionHost.Visitor? {
+        for case .joined(let visitor) in notices.reversed() where visitor.name == name { return visitor }
+        return nil
+    }
+
     func drop(_ guest: Guest) {
         guest.isOpen = false
         guest.client.connectionClosed()
@@ -96,6 +104,7 @@ private final class Table {
     }
 
     /// A player who's trusted and has founded a city.
+    @discardableResult
     func settled(_ identity: Identity, name: String = "Ann", city: String = "Port Town", seed: Int32 = 2000) throws -> Guest {
         let guest = try connect(identity, invite(), name: name)
         try host.trust(identity.publicIdentity.fingerprint)
@@ -360,6 +369,89 @@ struct RegionHostTests {
         back.client.found(name: "Port Town", seed: 3)
         table.settle()
         #expect(back.client.cityID == "port-town-2")
+    }
+
+    @Test func aCityWhoseMayorIsGoneElectsAnother() throws {
+        let table = try table()
+        let (first, second) = (try table.settled(ann), try table.connect(bob, table.invite(), name: "Bob the Second"))
+        try table.host.trust(fingerprint(bob))
+        table.settle()
+        func elect(_ who: Identity, _ city: String = "port-town") throws { try table.host.elect(fingerprint(who), mayorOf: city) }
+        // Not while the mayor's here, and nobody has two cities.
+        #expect(throws: FormatError("Ann is here, and is Port Town's mayor.")) { try elect(bob) }
+        #expect(throws: FormatError("Ann already has a city.")) { try elect(ann) }
+        #expect(throws: FormatError.self) { try elect(bob, "nowhere") }
+        #expect(throws: FormatError.self) { try elect(.make()) }
+        #expect(second.client.stage == .withoutCity && second.news.isEmpty)
+
+        table.drop(first)
+        #expect(try table.region.city("port-town").city.randomDisasters.isEmpty)
+        try elect(bob)
+        table.settle()
+        #expect(second.news == [.elected("Bob the Second", city: "Port Town")])
+        #expect(second.client.stage == .playing && second.client.cityID == "port-town")
+        #expect(try table.region.city("port-town").city.randomDisasters == table.host.disasters)
+        let number = second.client.request(.setTaxRate(3))
+        try table.wait(1)
+        #expect(second.answers[number] == "taken")
+        #expect(try table.isAlike(second))
+        // The one before is still trusted, and may found another.
+        let back = try table.connect(ann, table.invite(), knowsCode: false)
+        #expect(back.client.stage == .withoutCity)
+        back.client.found(name: "New Port", seed: 3)
+        table.settle()
+        #expect(back.client.cityID == "new-port")
+    }
+
+    @Test func aCityCanElectSomeoneWhoIsAwayOrReplaceOneWhoWasRemoved() throws {
+        let table = try table()
+        try table.settled(ann)
+        let guest = try table.connect(bob, table.invite(), name: "Bob")
+        try table.host.trust(fingerprint(bob))
+        table.settle()
+        table.drop(guest)
+        try table.host.remove(fingerprint(ann))
+        try table.host.elect(fingerprint(bob), mayorOf: "port-town")
+        #expect(try table.region.city("port-town").city.randomDisasters.isEmpty)
+        let back = try table.connect(bob, table.invite(), name: "Bob", knowsCode: false)
+        #expect(back.client.stage == .playing && back.client.cityID == "port-town")
+        // It's kept in the region's folder.
+        #expect(try HostBook.open(in: table.region.folder).players.map(\.city) == ["port-town"])
+    }
+
+    @Test func whatIsSaidReachesEveryoneInTheRegionAndNobodyElse() throws {
+        let table = try table()
+        let (mayor, newcomer) = (try table.settled(ann, name: "Ann Lee"), try table.connect(bob, table.invite(), name: "Bob"))
+        let first = mayor.client.chat(" Bonjour, à tous  les maires ")
+        table.settle()
+        #expect(mayor.news == [.said(by: "Ann Lee", "Bonjour, à tous  les maires")] && mayor.answers[first] == "taken")
+        #expect(newcomer.news.isEmpty && newcomer.client.stage == .waitingForTrust)
+        #expect(table.notices.last == .said(try #require(table.visitor("Ann Lee")), "Bonjour, à tous  les maires"))
+        try table.host.trust(fingerprint(bob))
+        table.settle()
+        // With no city yet, they still talk and hear.
+        let second = newcomer.client.chat("hello")
+        try table.host.announce("Back in five")
+        table.settle()
+        #expect(newcomer.answers[second] == "taken")
+        #expect(newcomer.news == [.announced("Back in five"), .said(by: "Bob", "hello")] || newcomer.news == [.said(by: "Bob", "hello"), .announced("Back in five")])
+        #expect(mayor.news.count == 3)
+    }
+
+    @Test func whatCannotBeSaidIsNotPassedOn() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        for text in [" ", "a\u{7}b", "a\u{2028}b", String(repeating: "x", count: 201), "e" + String(repeating: "\u{301}", count: 500)] {
+            let number = guest.client.chat(text)
+            table.settle()
+            #expect(guest.answers[number] == "unsayable", "\(text.prefix(5))")
+            #expect(throws: FormatError.self) { try table.host.announce(text) }
+            try table.wait(1)
+        }
+        let numbers = (0..<20).map { guest.client.chat("\($0)") }
+        table.settle()
+        let passed = numbers.filter { guest.answers[$0] == "taken" }.count
+        #expect((1...6).contains(passed) && guest.news.count == passed && guest.client.stage == .playing)
     }
 
     @Test func aFloodOfRequestsIsCutToAPace() throws {

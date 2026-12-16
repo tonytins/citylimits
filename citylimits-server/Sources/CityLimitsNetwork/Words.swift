@@ -12,6 +12,8 @@ public enum PlayerLine: Equatable, Sendable {
     case found(Int, seed: Int32, name: String)
     case open(Int, city: String)
     case command(Int, CityCommand)
+    /// Something for everyone in the region to read.
+    case say(Int, String)
     case bye
 
     public var line: String {
@@ -20,6 +22,7 @@ public enum PlayerLine: Equatable, Sendable {
         case .found(let number, let seed, let name): "found \(number) \(seed) \(name)"
         case .open(let number, let city): "open \(number) \(city)"
         case .command(let number, let command): "do \(number) \(command.line)"
+        case .say(let number, let text): "say \(number) \(text)"
         case .bye: "bye"
         }
     }
@@ -36,6 +39,7 @@ public enum PlayerLine: Equatable, Sendable {
             self = .found(number, seed: Int32(seed), name: words.rest)
         case "open": self = .open(try words.number(), city: words.rest)
         case "do": self = .command(try words.number(), try CityCommand(line: words.rest))
+        case "say": self = .say(try words.number(), words.rest)
         case "bye" where words.rest.isEmpty: self = .bye
         default: throw Words.problem
         }
@@ -65,6 +69,12 @@ public enum HostLine: Equatable, Sendable {
     /// The clock has come to a step, and every city with it.
     case run(Int)
     case speed(GameSpeed)
+    /// What a player said, under the name they go by.
+    case said(by: String, String)
+    /// What the host said to everyone.
+    case announced(String)
+    /// The host gave a city to another player. Both are names to show.
+    case elected(String, city: String)
 
     /// The most bytes a `data` line carries, in whole base64.
     public static let dataBytes = 6138
@@ -83,6 +93,10 @@ public enum HostLine: Equatable, Sendable {
         case .check(let step, let checksum): "check \(step) \(checksum.hex)"
         case .run(let step): "run \(step)"
         case .speed(let speed): "speed \(speed)"
+        // A name may have spaces in it, so its length says where it ends.
+        case .said(let name, let text): "said \(name.utf8.count) \(name) \(text)"
+        case .announced(let text): "announced \(text)"
+        case .elected(let name, let city): "elected \(name.utf8.count) \(name) \(city)"
         }
     }
 
@@ -116,8 +130,33 @@ public enum HostLine: Equatable, Sendable {
         case "speed":
             guard let speed = GameSpeed.allCases.first(where: { "\($0)" == words.rest }) else { throw Words.problem }
             self = .speed(speed)
+        case "said": self = .said(by: try words.name(), try ChatText.checked(words.rest))
+        case "announced": self = .announced(try ChatText.checked(words.rest))
+        case "elected":
+            let name = try words.name()
+            guard CitySimulation.isValidName(words.rest) else { throw Words.problem }
+            self = .elected(name, city: words.rest)
         default: throw Words.problem
         }
+    }
+}
+
+/// What may be said in a region: a line of text, short enough to read on the ticker.
+public enum ChatText {
+    public static let maxLength = 200
+    // A character can be made of any number of marks.
+    private static let maxBytes = 800
+
+    /// The text without the space around it, or nil when it can't be said.
+    public static func trimmed(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isPlain = !trimmed.unicodeScalars.contains { $0.properties.generalCategory == .control || $0.properties.generalCategory == .lineSeparator || $0.properties.generalCategory == .paragraphSeparator }
+        return !trimmed.isEmpty && trimmed.count <= maxLength && trimmed.utf8.count <= maxBytes && isPlain ? trimmed : nil
+    }
+
+    static func checked(_ text: String) throws(FormatError) -> String {
+        guard trimmed(text) == text else { throw Words.problem }
+        return text
     }
 }
 
@@ -185,6 +224,15 @@ private struct Words {
         let word = left.prefix { $0 != UInt8(ascii: " ") }
         left = left[word.endIndex...].dropFirst()
         return String(Substring(word))
+    }
+
+    /// A name that comes after its length in bytes.
+    mutating func name() throws(FormatError) -> String {
+        let count = try number()
+        let bytes = left.prefix(count)
+        guard let name = String(bytes), name.utf8.count == count, left.dropFirst(count).first == UInt8(ascii: " "), CitySimulation.isValidName(name) else { throw Self.problem }
+        left = left.dropFirst(count + 1)
+        return name
     }
 
     mutating func number(in range: ClosedRange<Int> = 0...Int(Int32.max)) throws(FormatError) -> Int {

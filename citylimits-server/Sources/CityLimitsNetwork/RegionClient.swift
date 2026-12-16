@@ -41,6 +41,14 @@ public final class RegionClient {
         case refused(String)
     }
 
+    /// What happens in the region that a player hears of.
+    public enum News: Equatable, Sendable {
+        case said(by: String, String)
+        /// From the host.
+        case announced(String)
+        case elected(String, city: String)
+    }
+
     private enum Pending {
         case answer(Int)
         case command(CityCommand)
@@ -72,7 +80,11 @@ public final class RegionClient {
     /// has done it too.
     public var onAnswer: ((_ number: Int, _ answer: Answer) -> Void)?
 
+    public var onNews: ((News) -> Void)?
+
     private var lastNumber = 0
+    // What was said and not answered yet. No city has to do it before it's done.
+    private var saying: Set<Int> = []
     // The number of the last time the city was asked for.
     private var opening = 0
     // What the last command the city took came to, for the answer that follows it.
@@ -144,6 +156,16 @@ public final class RegionClient {
         return number
     }
 
+    /// Says something to everyone in the region, which comes back as news once the host has passed
+    /// it on. The answer comes with the number returned.
+    @discardableResult
+    public func chat(_ text: String) -> Int {
+        let number = number()
+        saying.insert(number)
+        say(.say(number, text))
+        return number
+    }
+
     /// Leaves the region.
     public func leave() {
         say(.bye)
@@ -206,15 +228,21 @@ public final class RegionClient {
             let (count, total) = (arriving!.data.count, city.save + city.log)
             stage = .receiving(Double(count) / Double(total))
             if count == total { try openArrived() }
+        case .took(let number) where saying.remove(number) != nil: onAnswer?(number, .city(.done))
         // In line with the commands, so it's told once this copy has done what it answers.
         case .took(let number): pending.append((max(limit, pending.last?.step ?? 0), .answer(number)))
         case .refused(opening, let reason): end(.failed("The host didn't send the city: \(reason)."))
-        case .refused(let number, let reason): onAnswer?(number, Self.answer(reason))
+        case .refused(let number, let reason):
+            saying.remove(number)
+            onAnswer?(number, Self.answer(reason))
         // Nothing of the old city's matters between asking for it again and its coming.
         case .at(let step, let command): pending.append((step, .command(command)))
         case .check(let step, let checksum): pending.append((step, .checksum(checksum)))
         case .run(let step): limit = max(limit, step)
         case .speed(let speed): self.speed = speed
+        case .said(let name, let text): onNews?(.said(by: name, text))
+        case .announced(let text): onNews?(.announced(text))
+        case .elected(let name, let city): onNews?(.elected(name, city: city))
         }
     }
 

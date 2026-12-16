@@ -91,6 +91,18 @@ public struct RegionConsole {
             try fields.finish(noun: noun)
             try host.remove(player)
             return []
+        case "elect":
+            let host = try listening()
+            let (player, city) = (try fields.requiredString("player"), try fields.requiredString("city"))
+            try fields.finish(noun: noun)
+            try host.elect(player, mayorOf: city)
+            return []
+        case "say":
+            let host = try listening()
+            let text = try fields.requiredString("text")
+            try fields.finish(noun: noun)
+            try host.announce(text)
+            return []
         case "set":
             let host = try listening()
             let speed = try fields.string("speed").map { name throws(FormatError) in try GameSpeed.named(name, at: "speed") }
@@ -108,7 +120,7 @@ public struct RegionConsole {
             isDone = true
             return []
         case let other:
-            throw FormatError("do: '\(other)' isn't one of found, command, run, save, status, stop, invite, players, trust, remove, set.")
+            throw FormatError("do: '\(other)' isn't one of found, command, run, save, status, stop, invite, players, trust, remove, elect, say, set.")
         }
     }
 

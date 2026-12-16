@@ -8,7 +8,7 @@ struct WordsTests {
     @Test func everyLineReadsBackAsItself() throws {
         let player: [PlayerLine] = [
             .join(version: "0.7.1", definitions: "ab", code: nil, name: "Ann of Porto"), .join(version: "0.7.1", definitions: "ab", code: "cd", name: "\u{301}x"),
-            .found(1, seed: -5, name: "Port  Town"), .open(2, city: "port-town"), .command(3, .setTaxRate(9)), .command(4, .rename("A b")), .bye,
+            .found(1, seed: -5, name: "Port  Town"), .open(2, city: "port-town"), .command(3, .setTaxRate(9)), .command(4, .rename("A b")), .say(5, "Hi  there"), .bye,
         ]
         for line in player { #expect(try PlayerLine(line: line.line) == line) }
         let refusals: [Refusal] = [
@@ -16,7 +16,8 @@ struct WordsTests {
         ]
         let host: [HostLine] = [
             .wait, .welcome(city: nil), .welcome(city: "port-town"), .founded(city: "port-town"), .city("port-town", step: 5, save: 6, log: 7), .data(Data([0, 255])),
-            .took(1), .refused(2, reason: "noFunds"), .at(3, .declineOffer), .check(4, 5), .run(6), .speed(.superFast),
+            .took(1), .refused(2, reason: "noFunds"), .at(3, .declineOffer), .check(4, 5), .run(6), .speed(.superFast), .said(by: "Ann of  Porto", "hi 3 you"),
+            .said(by: "\u{301}é", "\u{301}"), .announced("Back soon"), .elected("Ann Lee", city: "Port Town"),
         ] + refusals.map(HostLine.no)
         for line in host { #expect(try HostLine(line: line.line) == line) }
         // A full data line still fits in a sealed one.
@@ -26,7 +27,7 @@ struct WordsTests {
     }
 
     @Test(arguments: [
-        "", " ", "dance", "join", "join 1 2", "found x 1 A", "found 1 99999999999 A", "found -1 1 A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now",
+        "", " ", "dance", "join", "join 1 2", "found x 1 A", "found 1 99999999999 A", "found -1 1 A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now", "say hello",
     ])
     func aPlayersBadLineIsRefused(line: String) {
         #expect(throws: FormatError.self) { try PlayerLine(line: line) }
@@ -34,7 +35,7 @@ struct WordsTests {
 
     @Test(arguments: [
         "", "dance", "welcome", "welcome Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
-        "check 1 12", "check 1 +123456789abcdef", "run -1", "speed warp",
+        "check 1 12", "check 1 +123456789abcdef", "run -1", "speed warp", "said 3 Ann", "said 3 Ann ", "said 9 Ann hi", "said 2 Ann hi", "said 0  hi", "announced ", "elected 3 Ann ",
     ])
     func aHostsBadLineIsRefused(line: String) {
         #expect(throws: FormatError.self) { try HostLine(line: line) }
