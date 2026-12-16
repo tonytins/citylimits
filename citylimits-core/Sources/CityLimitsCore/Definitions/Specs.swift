@@ -18,7 +18,7 @@ public struct ZoneSpec: Hashable, Sendable {
     /// For a zone type, the image its buildings are drawn from, in the grid
     /// `docs/modding/templates/zone-types` shows; nil to draw them as its core zone's.
     public var drawings: String?
-    /// For a zone type, its palette icon; nil for its core zone's icon with a letter on it.
+    /// For a zone type, its button's icon; nil for its core zone's icon with a letter on it.
     public var icon: String?
     /// For a zone type, its icon while it's held; nil for `icon`.
     public var selectedIcon: String?

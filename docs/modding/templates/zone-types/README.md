@@ -45,9 +45,9 @@ Residential zone types keep the game's single houses, which stand on a zone befo
 
 The game checks the image's size when a city opens. An image that is missing or the wrong size is named on the news ticker, with the size it needs, and that zone type is drawn as its core zone until it's fixed.
 
-## The palette icon
+## The button's icon
 
-A zone type can also have a palette icon, and a second one shown while the tool is held. A mod names them with `icon` and `selectedIcon` in `<art>`. Draw them at the size of the base game's icons: the zone icons are 34 by 50 pixels. A type with no icon shows its core zone's icon with the first letter of its name on it.
+A zone type can also have an icon for its button, and a second one shown while the tool is held. A mod names them with `icon` and `selectedIcon` in `<art>`. Draw them at the size of the base game's icons: the zone icons are 34 by 50 pixels. A type with no icon shows its core zone's icon with the first letter of its name on it.
 
 ## Drawing tips
 

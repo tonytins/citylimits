@@ -1,21 +1,24 @@
 import CityLimitsCore
 import CityLimitsText
 
-/// A tool in the palette: one that builds, or Inspect, which reads what a tile is.
+/// A tool the player can hold: one that builds, or Inspect, which reads what a tile is. They're
+/// in the order their groups show them.
 enum Tool: CaseIterable, Hashable {
-    case inspect, road, residential, commercial, industrial, bulldozer, coalPowerPlant, nuclearPowerPlant
-    case powerLine, fireStation, policeStation, park, rail, stadium, seaport, airport
+    case inspect, bulldozer, road, rail, residential, commercial, industrial
+    case powerLine, coalPowerPlant, nuclearPowerPlant, fireStation, policeStation, park, stadium, seaport, airport
 
-    /// The palette's rows, Micropolis' own.
-    static let rows: [[Tool]] = [
-        [.bulldozer, .powerLine, .park],
-        [.road, .rail],
-        [.residential, .commercial, .industrial],
-        [.fireStation, .inspect, .policeStation],
-        [.coalPowerPlant, .nuclearPowerPlant],
-        [.stadium, .seaport],
-        [.airport],
-    ]
+    /// The group it's in, or nil for one with a button of its own.
+    var group: ToolGroup? {
+        switch self {
+        case .inspect, .bulldozer: nil
+        case .road, .rail: .roads
+        case .residential, .commercial, .industrial: .zones
+        case .powerLine, .coalPowerPlant, .nuclearPowerPlant: .power
+        case .fireStation, .policeStation: .safety
+        case .park, .stadium: .leisure
+        case .seaport, .airport: .ports
+        }
+    }
 
     /// What the tool does to the map, or nil for Inspect.
     var action: BuildAction? {
@@ -104,13 +107,13 @@ enum Tool: CaseIterable, Hashable {
         }
     }
 
-    /// What the palette says it costs, before clearing the ground.
+    /// What it costs, as its button says, before clearing the ground.
     func price(_ definitions: CityDefinitions) -> String {
         action.map { gameText.string(ToolText.price, definitions.cost(of: $0)) } ?? gameText.string(ToolText.free)
     }
 }
 
-/// A button on the palette: one of the game's tools, or a zone tool laying one of the
+/// What the player holds: one of the game's tools, or a zone tool laying one of the
 /// definitions' zone types, which draws with its core zone's icon until it has its own.
 struct PaletteTool: Hashable {
     let tool: Tool
@@ -122,7 +125,7 @@ struct PaletteTool: Hashable {
         zoneType = nil
     }
 
-    /// A zone type's tool, on its core zone's; nil for a type on no core zone the palette has.
+    /// A zone type's tool, on its core zone's; nil for a type on no core zone there's a tool for.
     init?(zoneType: ZoneSpec) {
         guard let core = Tool.allCases.first(where: { $0.action?.use == zoneType.use && $0.action?.laysZones == true }) else { return nil }
         tool = core
@@ -142,22 +145,33 @@ struct PaletteTool: Hashable {
     func price(_ definitions: CityDefinitions) -> String {
         zoneType.map { gameText.string(ToolText.price, $0.price) } ?? tool.price(definitions)
     }
+}
 
-    /// The palette's rows: Micropolis' own, with the zone types after the zones, three to a row,
-    /// residential's first, then commercial's, then industrial's, each by name.
-    static func rows(_ definitions: CityDefinitions) -> [[PaletteTool]] {
+/// A button on the strip that opens several tools. Its raw value is its region's name in
+/// `Interface/tools.uix` and its icon's in `Assets/groups`.
+enum ToolGroup: String, CaseIterable {
+    case roads, zones, power, safety, leisure, ports
+
+    var name: String {
+        switch self {
+        case .roads: gameText.string(ToolText.roadsGroup)
+        case .zones: gameText.string(ToolText.zonesGroup)
+        case .power: gameText.string(ToolText.powerGroup)
+        case .safety: gameText.string(ToolText.safetyGroup)
+        case .leisure: gameText.string(ToolText.leisureGroup)
+        case .ports: gameText.string(ToolText.portsGroup)
+        }
+    }
+
+    /// Its tools, and after the zones the definitions' zone types: residential's first, then
+    /// commercial's, then industrial's, each by name.
+    func tools(_ definitions: CityDefinitions) -> [PaletteTool] {
+        let own = Tool.allCases.filter { $0.group == self }.map(PaletteTool.init)
+        guard self == .zones else { return own }
         let order: [TileUse] = [.residential, .commercial, .industrial]
         let types = definitions.zoneTypes.values
             .sorted { (order.firstIndex(of: $0.use) ?? 0, $0.name, $0.id) < (order.firstIndex(of: $1.use) ?? 0, $1.name, $1.id) }
-            .compactMap(PaletteTool.init(zoneType:))
-        var rows: [[PaletteTool]] = []
-        for row in Tool.rows {
-            rows.append(row.map(PaletteTool.init))
-            if row.contains(.residential) {
-                rows += stride(from: 0, to: types.count, by: 3).map { Array(types[$0..<min($0 + 3, types.count)]) }
-            }
-        }
-        return rows
+        return own + types.compactMap(PaletteTool.init(zoneType:))
     }
 }
 

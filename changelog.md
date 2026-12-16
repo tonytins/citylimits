@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.7.129
+
+The tools move to the bottom.
+
+- **The tools are in groups along the bottom**: roads, zones, power, safety, leisure, and ports, with Inspect and the bulldozer on their own. Click a group to open its tools above it. They stay open while you build, until you click the group again or press Escape. The zones mods add are with the other zones.
+- **The left side of the map is clear.** Minimized windows wait at the bottom right now.
+- **The map's south edge comes out from behind the bar**, so you can build on its last rows.
+
 ## 0.7.127
 
 A whole region to yourself.

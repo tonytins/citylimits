@@ -1,0 +1,282 @@
+import CityLimitsCore
+import CityLimitsText
+import Hudini
+import Raylib
+
+/// The tools, in a strip on top of the bar (`Interface/tools.uix`): Inspect and Bulldoze, and a
+/// button for each group of the rest, which opens its tools in a row above it. The row stays open
+/// until its button is pressed again or Escape closes it. A city that can't be built in has
+/// Inspect alone.
+@MainActor
+final class ToolStrip {
+    /// What a button of the strip is for. Its name is its region's in the document.
+    private enum Button: Hashable {
+        case tool(Tool)
+        case group(ToolGroup)
+
+        var name: String {
+            switch self {
+            case .tool(let tool): tool == .inspect ? "inspect" : "bulldozer"
+            case .group(let group): group.rawValue
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .tool(let tool): tool.name
+            case .group(let group): group.name
+            }
+        }
+    }
+
+    private static let fontSize = 14
+    private static let lineHeight: Float = 18
+    private static let padding: Float = 8
+    private static let gap: Float = 2
+    // Between the strip and the row over it, or the name of a button.
+    private static let lift: Float = 4
+    private static let toolsPerLine = 8
+    private static let iconSize: Float = 20
+    private static let missingIconSize: Float = 34
+    private static let badgeSize: Float = 12
+    private static let badgeFontSize = 10
+
+    private let assets: GameAssets
+    private let zoneTypeArt: ZoneTypeArt?
+    private let definitions: CityDefinitions
+    private let canBuild: Bool
+    private let buttons: [Button]
+    private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 38))
+
+    /// The tool held, or nil for none.
+    private(set) var selected: PaletteTool?
+    /// The group whose tools are in the row, or nil when it's closed.
+    private(set) var open: ToolGroup?
+
+    init(assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil, definitions: CityDefinitions, canBuild: Bool = true) {
+        self.assets = assets
+        self.zoneTypeArt = zoneTypeArt
+        self.definitions = definitions
+        self.canBuild = canBuild
+        buttons = canBuild ? [.tool(.inspect), .tool(.bulldozer)] + ToolGroup.allCases.map(Button.group) : [.tool(.inspect)]
+    }
+
+    // MARK: Where things are
+
+    // On top of the bar, whose top is at `bottom`, across the whole screen.
+    private func bounds(bottom: Float) -> Rectangle {
+        Rectangle(x: 0, y: bottom - view.windowSize.y, width: Float(GetScreenWidth()), height: view.windowSize.y)
+    }
+
+    private func origin(bottom: Float) -> Vector2 {
+        Vector2(x: ((Float(GetScreenWidth()) - view.windowSize.x) / 2).rounded(), y: bottom - view.windowSize.y)
+    }
+
+    /// The top of the strip, where the map ends.
+    func top(bottom: Float) -> Float { bounds(bottom: bottom).y }
+
+    func contains(_ point: Vector2, bottom: Float) -> Bool {
+        CheckCollisionPointRec(point, bounds(bottom: bottom)) || row(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
+    }
+
+    private func button(at point: Vector2, bottom: Float) -> Button? {
+        buttons.first { button in
+            view.bounds(named: button.name, at: origin(bottom: bottom)).map { CheckCollisionPointRec(point, $0) } == true
+        }
+    }
+
+    /// The open group's tools, laid out over its button and kept on the screen.
+    private struct Row {
+        var bounds: Rectangle
+        var tools: [(tool: PaletteTool, bounds: Rectangle)]
+    }
+
+    private func row(bottom: Float) -> Row? {
+        guard let open, let button = view.bounds(named: open.rawValue, at: origin(bottom: bottom)) else { return nil }
+        let tools = open.tools(definitions)
+        // The zone types start a line of their own.
+        let own = tools.filter { $0.zoneType == nil }, types = tools.filter { $0.zoneType != nil }
+        let lines = [own] + stride(from: 0, to: types.count, by: Self.toolsPerLine).map { Array(types[$0..<min($0 + Self.toolsPerLine, types.count)]) }
+        let sizes = lines.map { line in line.map(iconSize) }
+        let widths = sizes.map { $0.reduce(-Self.gap) { $0 + $1.x + Self.gap } }
+        let heights = sizes.map { $0.reduce(0) { max($0, $1.y) } }
+
+        let headings = tools.map(heading) + [open.name]
+        let width = max(widths.max() ?? 0, Float(headings.map { Interface.theme.textWidth(of: $0, size: Self.fontSize) }.max() ?? 0)) + Self.padding * 2
+        let height = heights.reduce(Self.padding * 2 + Self.lineHeight) { $0 + $1 + Self.gap }
+        let left = min(max(button.x + (button.width - width) / 2, Self.padding), Float(GetScreenWidth()) - width - Self.padding).rounded()
+        let panel = Rectangle(x: left, y: top(bottom: bottom) - Self.lift - height, width: width, height: height)
+
+        var placed: [(PaletteTool, Rectangle)] = []
+        var y = panel.y + Self.padding + Self.lineHeight + Self.gap
+        for (index, line) in lines.enumerated() {
+            var x = (panel.x + (width - widths[index]) / 2).rounded()
+            for (tool, size) in zip(line, sizes[index]) {
+                placed.append((tool, Rectangle(x: x, y: y + ((heights[index] - size.y) / 2).rounded(), width: size.x, height: size.y)))
+                x += size.x + Self.gap
+            }
+            y += heights[index] + Self.gap
+        }
+        return Row(bounds: panel, tools: placed)
+    }
+
+    // A zone type's own icon, or its core zone's, which the type marks with a letter.
+    private func icon(_ tool: PaletteTool, selected: Bool) -> (texture: Texture2D, own: Bool)? {
+        if let id = tool.zoneType?.id, let own = zoneTypeArt?.icon(id, selected: selected) { return (own, true) }
+        return assets.icon(tool.tool, selected: selected).map { ($0, false) }
+    }
+
+    private func iconSize(_ tool: PaletteTool) -> Vector2 {
+        guard let icon = icon(tool, selected: false)?.texture else { return Vector2(x: Self.missingIconSize, y: Self.missingIconSize) }
+        return Vector2(x: Float(icon.width), y: Float(icon.height))
+    }
+
+    private func heading(_ tool: PaletteTool) -> String {
+        gameText.string(ToolText.nameAndPrice, tool.name, tool.price(definitions))
+    }
+
+    // MARK: Picking
+
+    /// Answers a press on the strip or its row.
+    func press(at point: Vector2, bottom: Float) {
+        if let tool = row(bottom: bottom)?.tools.first(where: { CheckCollisionPointRec(point, $0.bounds) })?.tool {
+            toggle(tool)
+            return
+        }
+        switch button(at: point, bottom: bottom) {
+        case .tool(let tool): toggle(PaletteTool(tool))
+        case .group(let group): open = open == group ? nil : group
+        case nil: break
+        }
+    }
+
+    /// Closes the row, and leaves the tool held.
+    func closeRow() { open = nil }
+
+    /// Picks a tool, or puts it down when it's already held.
+    private func toggle(_ tool: PaletteTool) {
+        selected = selected == tool ? nil : tool
+    }
+
+    /// Holds a tool and opens a group, as another strip of the same city had them.
+    func take(_ tool: PaletteTool?, open group: ToolGroup?) {
+        selected = canBuild || tool?.tool == .inspect ? tool : nil
+        open = canBuild ? group : nil
+    }
+
+    // MARK: Drawing
+
+    /// Draws it, with the pointer where it is, or nil while something is over it.
+    func draw(pointer: Vector2?, bottom: Float) {
+        let theme = Interface.theme
+        let strip = bounds(bottom: bottom)
+        DrawRectangleRec(strip, theme.panel)
+        DrawRectangleRec(Rectangle(x: 0, y: strip.y, width: strip.width, height: 1), theme.border)
+        let hovered = pointer.flatMap { button(at: $0, bottom: bottom) }
+        view.setText(selected.map(heading) ?? "", named: "held")
+        view.draw(at: origin(bottom: bottom)) { [self] name, bounds in
+            if name == "divider" {
+                if canBuild { DrawRectangleRec(bounds, theme.border) }
+            } else if let button = buttons.first(where: { $0.name == name }) {
+                draw(button, in: bounds, isHovered: button == hovered)
+            }
+        }
+        if let row = row(bottom: bottom) { draw(row, pointer: pointer) }
+        if let hovered, hovered != open.map(Button.group), let bounds = view.bounds(named: hovered.name, at: origin(bottom: bottom)) {
+            drawTitle(hovered.title, over: bounds, top: strip.y)
+        }
+    }
+
+    // A round button, filled with the accent while its tool is held or its row is open. A group
+    // whose tool is held with the row closed is ringed instead.
+    private func draw(_ button: Button, in bounds: Rectangle, isHovered: Bool) {
+        let theme = Interface.theme
+        let (isOn, holds) = switch button {
+        case .tool(let tool): (selected?.tool == tool, false)
+        case .group(let group): (open == group, selected?.tool.group == group)
+        }
+        let center = Vector2(x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2)
+        let radius = bounds.width / 2
+        DrawCircleSector(center, radius, 0, 360, 48, isOn || isHovered || holds ? theme.accent : theme.border)
+        if !isOn { DrawCircleSector(center, radius - (holds ? 2.5 : 1), 0, 360, 48, isHovered ? theme.selectedItem : theme.inputBackground) }
+        let tint = isOn ? Palette.onAccent : theme.text
+        if let icon = assets.stripIcon(button.name) {
+            let target = Rectangle(x: center.x - Self.iconSize / 2, y: center.y - Self.iconSize / 2, width: Self.iconSize, height: Self.iconSize)
+            DrawTexturePro(icon, Rectangle(x: 0, y: 0, width: Float(icon.width), height: Float(icon.height)), target, .zero, 0, tint)
+        } else {
+            // A missing icon leaves the button its first letter.
+            let letter = String(button.title.prefix(1))
+            theme.drawText(
+                letter, x: Int(center.x) - theme.textWidth(of: letter, size: Self.fontSize) / 2, y: Int(center.y) - Self.fontSize / 2,
+                size: Self.fontSize, color: tint)
+        }
+    }
+
+    // What a button is, over it.
+    private func drawTitle(_ title: String, over button: Rectangle, top: Float) {
+        let theme = Interface.theme
+        let width = Float(theme.textWidth(of: title, size: Self.fontSize)) + Self.padding * 2
+        let box = Rectangle(x: (button.x + (button.width - width) / 2).rounded(), y: top - Self.lift - 24, width: width, height: 24)
+        theme.fillRectangle(box, theme.panel)
+        theme.outlineRectangle(box, theme.border)
+        theme.drawText(title, x: Int(box.x + Self.padding), y: Int(box.y) + 5, size: Self.fontSize, color: theme.text)
+    }
+
+    private func draw(_ row: Row, pointer: Vector2?) {
+        let theme = Interface.theme
+        theme.fillRectangle(row.bounds, theme.panel)
+        theme.outlineRectangle(row.bounds, theme.border)
+        let shown = pointer.flatMap { point in row.tools.first { CheckCollisionPointRec(point, $0.bounds) } }?.tool ?? row.tools.first { $0.tool == selected }?.tool
+        let title = shown.map(heading) ?? open?.name ?? ""
+        let titleX = Int(row.bounds.x + (row.bounds.width - Float(theme.textWidth(of: title, size: Self.fontSize))) / 2)
+        theme.drawText(title, x: titleX, y: Int(row.bounds.y + Self.padding), size: Self.fontSize, color: theme.text)
+        for (tool, button) in row.tools {
+            // The held tool shows its highlighted icon, as Micropolis' pressed button does.
+            let isSelected = tool == selected
+            if let (icon, own) = icon(tool, selected: isSelected) {
+                DrawTexture(icon, Int(button.x), Int(button.y), .white)
+                if !own, let badge = tool.badge { drawBadge(badge, on: button) }
+            } else {
+                // A missing icon keeps the tool's label, so the button still says what it is.
+                DrawRectangleLinesEx(button, 1, theme.secondaryText)
+                theme.drawText(tool.shortName, x: Int(button.x) + 3, y: Int(button.y) + 3, size: 10, color: theme.secondaryText)
+                if isSelected { DrawRectangleLinesEx(button, 2, theme.accent) }
+            }
+        }
+    }
+
+    // A zone type's letter in the bottom-right corner of its core zone's icon, so the two differ.
+    private func drawBadge(_ letter: String, on button: Rectangle) {
+        let box = Rectangle(
+            x: button.x + button.width - Self.badgeSize - 2, y: button.y + button.height - Self.badgeSize - 2,
+            width: Self.badgeSize, height: Self.badgeSize)
+        DrawRectangleRec(box, Palette.hintBackground)
+        DrawRectangleLinesEx(box, 1, Palette.hintText)
+        let textX = Int(box.x) + (Int(Self.badgeSize) - Interface.theme.textWidth(of: letter, size: Self.badgeFontSize)) / 2 + 1
+        Interface.theme.drawText(letter, x: textX, y: Int(box.y) + 1, size: Self.badgeFontSize, color: Palette.hintText)
+    }
+}
+
+/// A hint beside the pointer, in black on yellow, of one line or two. It stays on the screen,
+/// moving left or up from the pointer when an edge is near.
+@MainActor
+enum PointerHint {
+    private static let fontSize = 14
+    private static let padding = 6
+    private static let line = 18
+    private static let margin = 3
+
+    static func draw(at pointer: Vector2, _ text: String, _ second: String? = nil, bottom: Int) {
+        guard !text.isEmpty else { return }
+        let lines: Int = second == nil ? 1 : 2
+        let textWidth = max(Interface.theme.textWidth(of: text, size: fontSize), second.map { Interface.theme.textWidth(of: $0, size: fontSize) } ?? 0)
+        let (width, height) = (textWidth + padding * 2, lines * line + margin * 2)
+        var (x, y) = (Int(pointer.x) + 16, Int(pointer.y) + 16)
+        if x + width > GetScreenWidth() { x = Int(pointer.x) - 8 - width }
+        if y + height > bottom { y = Int(pointer.y) - 8 - height }
+        DrawRectangle(x, y, width, height, Palette.hintBackground)
+        let textY = y + margin + (line - fontSize) / 2
+        Interface.theme.drawText(text, x: x + padding, y: textY, size: fontSize, color: Palette.hintText)
+        if let second { Interface.theme.drawText(second, x: x + padding, y: textY + line, size: fontSize, color: Palette.hintText) }
+    }
+}

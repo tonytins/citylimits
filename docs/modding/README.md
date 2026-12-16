@@ -9,7 +9,7 @@ CityLimits keeps its rules as data: what a zone costs, how many people a buildin
 A mod can do two things:
 
 - **Tune what's there**, such as cheaper zones, stronger power plants, cheaper roads, or a police station called a sheriff's office.
-- **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a palette button, and, if you like, buildings you drew.
+- **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a button among the zones, and, if you like, buildings you drew.
 
 It can't add other kinds of buildings or change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
 
@@ -67,7 +67,7 @@ This mod makes commercial zones cost $40, calls them markets, and adds a zone of
    </definitions>
    ```
 
-4. Start the game. The palette shows commercial zones at $40 and a button for hotels below the zones, and the tile readout calls commercial zones markets.
+4. Start the game. Open the zones, along the bottom: commercial is $40, with a button for hotels below it, and the tile readout calls commercial zones markets.
 
 For a finished mod, with hotels that have numbers and art of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change.
 

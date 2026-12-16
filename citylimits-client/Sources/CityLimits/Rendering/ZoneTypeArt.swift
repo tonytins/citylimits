@@ -127,7 +127,7 @@ final class ZoneTypeArt {
         return found
     }
 
-    /// A zone type's palette icon, or nil to draw its core zone's with a letter.
+    /// A zone type's button icon, or nil to draw its core zone's with a letter.
     func icon(_ id: String, selected: Bool) -> Texture2D? {
         selected ? selectedIcons[id] ?? icons[id] : icons[id]
     }

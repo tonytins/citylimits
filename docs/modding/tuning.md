@@ -66,7 +66,7 @@ A mod can't change how many building levels a zone has, or how many styles its b
 
 The [tourism example](./examples/tourism/README.md) is a whole mod that adds one, to copy and change.
 
-A zone type is a zone of your own, based on residential, commercial, or industrial, its core zone. It gets a button on the palette, in a row below the zones. It grows, trades, and shares demand as its core zone does, with its own name and numbers.
+A zone type is a zone of your own, based on residential, commercial, or industrial, its core zone. It gets a button among the zones, in a row below them. It grows, trades, and shares demand as its core zone does, with its own name and numbers.
 
 | Attribute | Required | Meaning |
 |---|---|---|
@@ -80,7 +80,7 @@ A zone type is a zone of your own, based on residential, commercial, or industri
 | Attribute | What it draws |
 |---|---|
 | `drawings` | Its buildings, as one PNG in the grid the [templates](./templates/zone-types/README.md) show. Without it, the type looks like its core zone |
-| `icon` | Its button on the palette |
+| `icon` | Its button among the zones |
 | `selectedIcon` | The button while the tool is held. It needs an `icon` to go with it |
 
 An image that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game draws the core zone's art in its place.

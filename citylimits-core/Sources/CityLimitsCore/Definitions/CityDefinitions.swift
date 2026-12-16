@@ -112,7 +112,7 @@ public struct CityDefinitions: Hashable, Sendable {
         ordinances.first { $0.id == id }
     }
 
-    /// What a tool costs before clearing the ground, as the palette shows it.
+    /// What a tool costs before clearing the ground, as its button shows it.
     public func cost(of action: BuildAction) -> Int {
         switch action {
         case .road: infrastructure.road

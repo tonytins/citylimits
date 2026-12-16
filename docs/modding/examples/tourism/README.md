@@ -1,13 +1,13 @@
 # Tourism, an example mod
 
-Adds a zone of hotels to CityLimits, with its own price, buildings, and palette button. It's small on purpose: copy it and change it to make a mod of your own.
+Adds a zone of hotels to CityLimits, with its own price, buildings, and button. It's small on purpose: copy it and change it to make a mod of your own.
 
 ```text
 tourism/
   mod.xml                who the mod is
   zones.xml              the hotel zone
   art/hotel.png          its buildings
-  art/icon.png           its palette button
+  art/icon.png           its button
   art/icon-selected.png  the button while the tool is held
 ```
 

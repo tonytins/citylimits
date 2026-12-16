@@ -6,7 +6,7 @@ Mock-ups of how CityLimits should look, kept beside the code so the intent behin
 
 Tony Bark picked the look from four drawn side by side: a mix of the later SimCity games rather than a copy of any one.
 
-- **Windows, the palette, and the bar** are slate blue with navy text. The button that carries a window on is filled with the accent, a deep blue.
+- **Windows, the tools, and the bar** are slate blue with navy text. The button that carries a window on is filled with the accent, a deep blue.
 - **The news strip** is black, so the colours of its lines stand out.
 - **The font** is Figtree, at 12, 14, 16, and 20 pixels.
 
@@ -19,6 +19,16 @@ It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearanc
 - **Loading:** the logo in the middle of the blue screen, and a strip of text scrolling along the bottom, as the news ticker does. Clicking moves on, and the logo glides up to its place on the start menu.
 - **Start Menu:** the logo near the top, New Game and Load Game under it, and the version in the bottom right.
 - **Game:** the city, with the bar along the bottom and a news strip under it. The bar has what the top bar had, the play and pause button and the `MM/YYYY` date among it, and a green question mark at its right end. The tool palette and the overview map sit in the top corners.
+
+### The tools
+
+The game has the tools on a strip over the bar, not in the mock-up's corner palette, which leaves the left of the map clear. Inspect and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
+
+The buttons are round, each with a plain icon in one colour, which the game tints: navy, or white on the accent while a group is open or a tool is held. A group is ringed while one of its tools is held and its row is closed. The icons' sources are the SVGs in `icons/`. After changing one, export it at 96 by 96 pixels to `citylimits-client/Sources/CityLimits/Resources/Assets/groups/`:
+
+```sh
+rsvg-convert -w 96 -h 96 docs/design/icons/roads.svg -o citylimits-client/Sources/CityLimits/Resources/Assets/groups/roads.png
+```
 
 ### The news ticker and the help window
 
@@ -77,4 +87,4 @@ The mock-up is a guide, not a specification:
 
 ## Credits
 
-The look mixes SimCity 4's slate panels, SimCity 3000's black news strip, and the navy of SimCity (2013). Figtree is by Erik Kennedy, under the SIL Open Font License. The loading and news concepts draw on SimCity 3000. The loading screen phrases draw on The Sims. The streamlined top bar follows the direction of Cities: Skylines.
+The look mixes SimCity 4's slate panels, SimCity 3000's black news strip, and the navy of SimCity (2013). Figtree is by Erik Kennedy, under the SIL Open Font License. The loading and news concepts draw on SimCity 3000. The loading screen phrases draw on The Sims. The streamlined top bar follows the direction of Cities: Skylines, and the round buttons SimCity (2013).

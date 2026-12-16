@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The tools, in a strip on top of the bar: Inspect and Bulldoze on their own, then a button for
+     each group, which opens its tools in a row above. The game centres it on the screen, draws the
+     buttons' icons into their regions, and answers clicks on them. A region is named after its
+     tool or its group. -->
+<UIScript version="1">
+  <Window width="800" height="38"/>
+
+  <Region name="inspect" x="242" y="4" width="30" height="30"/>
+  <Region name="bulldozer" x="280" y="4" width="30" height="30"/>
+  <Region name="divider" x="319" y="8" width="1" height="22"/>
+  <Region name="roads" x="328" y="4" width="30" height="30"/>
+  <Region name="zones" x="366" y="4" width="30" height="30"/>
+  <Region name="power" x="404" y="4" width="30" height="30"/>
+  <Region name="safety" x="442" y="4" width="30" height="30"/>
+  <Region name="leisure" x="480" y="4" width="30" height="30"/>
+  <Region name="ports" x="518" y="4" width="30" height="30"/>
+  <Text name="held" x="562" y="12" width="230" height="14" style="figure"/>
+</UIScript>

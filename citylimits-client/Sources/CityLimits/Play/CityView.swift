@@ -86,12 +86,13 @@ final class CityView {
     }
 
     /// Fits the camera to the window and the map, and plans the stroke being dragged again, so its
-    /// preview follows the city as it changes.
-    func update() {
+    /// preview follows the city as it changes. The map's south edge scrolls clear of the bottom
+    /// `covered` pixels, which the tools and the bar are over.
+    func update(covered: Float) {
         camera.resize(to: Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight())))
         if let stroke { city.builder.plan(stroke, into: preview) }
         let size = Float(MapRenderer.tileSize)
-        camera.constrain(to: Vector2(x: Float(city.map.width) * size, y: Float(city.map.height) * size))
+        camera.constrain(to: Vector2(x: Float(city.map.width) * size, y: Float(city.map.height) * size + covered / camera.zoom))
     }
 
     func pan(_ direction: Vector2, elapsed: Float) {

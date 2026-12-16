@@ -23,7 +23,7 @@ final class CityScreen {
     let notice = NoticeWindow()
     let status = StatusBar()
     let cityPanel: CityPanelWindow
-    private let palette: ToolPaletteView
+    private let tools: ToolStrip
     private let zoneTypeArt: ZoneTypeArt
     private let overview: OverviewMap
     private let budget: BudgetWindow
@@ -68,7 +68,7 @@ final class CityScreen {
         (self.city, self.orders, self.pace) = (city, orders, pace)
         zoneTypeArt = ZoneTypeArt(city: city)
         view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt)
-        palette = ToolPaletteView(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
+        tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
         overview = OverviewMap(city: city)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
@@ -114,15 +114,16 @@ final class CityScreen {
         fileprivate let zoom: Float
         fileprivate let center: Vector2
         fileprivate let tool: PaletteTool?
+        fileprivate let group: ToolGroup?
     }
 
-    var look: Look { Look(zoom: view.camera.zoom, center: view.camera.centerPoint, tool: palette.selected) }
+    var look: Look { Look(zoom: view.camera.zoom, center: view.camera.centerPoint, tool: tools.selected, group: tools.open) }
 
     /// Looks at the map as another screen of the same city did, as when this one takes its place.
     func look(as look: Look) {
         view.camera.zoom(to: look.zoom)
         view.camera.center(on: look.center)
-        if let tool = look.tool, palette.selected != tool { palette.toggle(tool) }
+        tools.take(look.tool, open: look.group)
     }
 
     /// Puts a line from the game on the ticker, in yellow. With a link it can be clicked, which
@@ -192,23 +193,25 @@ final class CityScreen {
 
     // MARK: Each frame
 
-    /// The bottom of the space the map has, above the bar.
-    private var mapBottom: Int { Int(status.origin.y) }
+    /// The bottom of the space the map has, above the tools and the bar.
+    private var mapBottom: Float { tools.top(bottom: status.origin.y) }
 
     private func isOverInterface(_ point: Vector2) -> Bool {
         windows.contains(point) || minimizedIcon(at: point) != nil
-            || palette.contains(point) || overview.contains(point) || status.contains(point)
+            || tools.contains(point, bottom: status.origin.y) || overview.contains(point) || status.contains(point)
     }
 
-    // Minimized windows wait as icons above the bar; a click restores one.
+    // Minimized windows wait as icons above the tools, from the right; a click restores one.
     private func iconBounds(_ index: Int) -> Rectangle {
         Rectangle(
-            x: 8 + Float(index) * (Self.iconSize.x + 6), y: status.origin.y - Self.iconSize.y - 6,
+            x: Float(GetScreenWidth()) - 8 - Self.iconSize.x - Float(index) * (Self.iconSize.x + 6), y: mapBottom - Self.iconSize.y - 6,
             width: Self.iconSize.x, height: Self.iconSize.y)
     }
 
     private func minimizedIcon(at point: Vector2) -> WindowFrame? {
-        windows.minimizedWindows.enumerated().first { CheckCollisionPointRec(point, iconBounds($0.offset)) }?.element
+        // An open row of tools covers them.
+        guard !tools.contains(point, bottom: status.origin.y) else { return nil }
+        return windows.minimizedWindows.enumerated().first { CheckCollisionPointRec(point, iconBounds($0.offset)) }?.element
     }
 
     /// Handles the frame's input: the windows first, then, while no window holds the city, the
@@ -263,6 +266,8 @@ final class CityScreen {
                 view.cancelStroke()
             } else if let front = windows.frontWindow {
                 windows.close(front)
+            } else if tools.open != nil {
+                tools.closeRow()
             } else {
                 onEscape?()
             }
@@ -315,7 +320,7 @@ final class CityScreen {
         if windows.isOpen(demand.frame) { demand.show() }
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
-        view.update()
+        view.update(covered: Float(GetScreenHeight()) - mapBottom)
     }
 
     func openCityPanel(_ tab: CityPanelWindow.Tab) {
@@ -348,11 +353,11 @@ final class CityScreen {
         let tile = isOverInterface(pointer) ? nil : view.tile(at: pointer)
         guard view.stroke != nil else {
             guard IsMouseButtonPressed(.left) else { return }
-            if palette.contains(pointer) {
-                if let picked = palette.tool(at: pointer) { palette.toggle(picked) }
+            if tools.contains(pointer, bottom: status.origin.y) {
+                tools.press(at: pointer, bottom: status.origin.y)
                 return
             }
-            if let held = palette.selected, let action = held.action, let tile {
+            if let held = tools.selected, let action = held.action, let tile {
                 view.beginStroke(action, zoneType: held.zoneType?.id, at: tile)
                 hintLeft = 0
             }
@@ -380,22 +385,22 @@ final class CityScreen {
         let pointer = GetMousePosition()
         let hover = isOverInterface(pointer) || windows.hasModal ? nil : view.tile(at: pointer)
         view.drawMap(hover: hover)
-        palette.draw(pointer: pointer)
         overview.draw(camera: view.camera, tileSize: Float(MapRenderer.tileSize))
         drawBar()
         drawMinimizedIcons(pointer)
+        tools.draw(pointer: windows.hasModal || windows.contains(pointer) ? nil : pointer, bottom: status.origin.y)
         drawWindows()
 
         // Beside the pointer: what the stroke being dragged would cost, what the last one came
         // to, or, with Inspect, what the tile under the pointer is.
         if view.stroke != nil {
-            PointerHint.draw(at: pointer, StrokeText.preview(view.preview), bottom: mapBottom)
+            PointerHint.draw(at: pointer, StrokeText.preview(view.preview), bottom: Int(mapBottom))
         } else if hintLeft > 0, let hint {
-            PointerHint.draw(at: pointer, hint, bottom: mapBottom)
-        } else if palette.selected?.tool == .inspect, let hover {
+            PointerHint.draw(at: pointer, hint, bottom: Int(mapBottom))
+        } else if tools.selected?.tool == .inspect, let hover {
             PointerHint.draw(
                 at: pointer, gameText.string(ToolText.tile, hover.x, hover.y),
-                gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards), bottom: mapBottom)
+                gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards), bottom: Int(mapBottom))
         }
         windows.drawTooltip()
         EndDrawing()

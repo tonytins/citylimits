@@ -385,13 +385,18 @@ public enum SharedText: String, TextKey {
     }
 }
 
-/// The tool palette, and what the pointer says about a stroke.
+/// The tools, and what the pointer says about a stroke.
 public enum ToolText: String, TextKey {
     public static let table = 16
 
     case tile
-    case pickOne
-    case noTool
+    case nameAndPrice
+    case roadsGroup
+    case zonesGroup
+    case powerGroup
+    case safetyGroup
+    case leisureGroup
+    case portsGroup
     case inspect
     case road
     case residential
@@ -466,7 +471,7 @@ public enum ToolText: String, TextKey {
         switch self {
         case .price, .previewNoMoney, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
             .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney: 1
-        case .tile, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned: 2
+        case .tile, .nameAndPrice, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned: 2
         default: 0
         }
     }

@@ -5,7 +5,7 @@ beside the executable, so the game finds them at run time.
 
 ```text
 tiles.png            the sheet that holds every kind of ground, 256 by 960
-tools/               the icon of each tool in the palette, and beside each its highlighted
+tools/               the icon of each tool in its group's row, and beside each its highlighted
                      version, named with "hi" (icqryhi.png), drawn while the tool is held
 tools/icqry.png      inspect
 tools/icroad.png     road
@@ -23,6 +23,8 @@ tools/icrail.png     rail
 tools/icstad.png     stadium
 tools/icseap.png     seaport
 tools/icairp.png     airport
+groups/              the round buttons' icons, white, which the game tints: inspect, bulldozer, and
+                     the groups, roads, zones, power, safety, leisure, and ports
 sprites/obj1-0.png   the train running north or south; obj1-1 east or west, obj1-2 turning
                      between north and west, obj1-3 between north and east, obj1-4 in a tunnel
 sprites/obj3-0.png   the plane heading north; obj3-1 to obj3-7 the next headings clockwise, and
@@ -242,6 +244,9 @@ added for Senri's N6c with Tony Bark's approval, and the monster's and the
 tornado's, `obj5` and `obj6`, the same way for N6d. The art
 is the property of its authors, and CityLimits is not a SimCity product and
 does not use the SimCity name or trademarks.
+
+The icons in `groups/` were drawn for CityLimits, under its own licence. Their
+sources are in `docs/design/icons/`.
 
 Any art added later has to be the owner's own work, or come with a licence
 that is compatible with the GPL version 3 and be credited in this file.

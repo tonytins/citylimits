@@ -11,6 +11,7 @@ final class GameAssets {
     private(set) var logo: Texture2D?
     private var icons: [Tool: Texture2D] = [:]
     private var selectedIcons: [Tool: Texture2D] = [:]
+    private var stripIcons: [String: Texture2D] = [:]
     private var train: [Texture2D?] = Array(repeating: nil, count: 5)
     // Micropolis' sprites: frame n of each is drawing n - 1.
     private var plane: [Texture2D?] = Array(repeating: nil, count: 11)
@@ -31,6 +32,14 @@ final class GameAssets {
         for tool in Tool.allCases {
             icons[tool] = load(tools.appendingPathComponent("\(tool.iconName).png"), "The \(tool.name) tool's icon")
             selectedIcons[tool] = load(tools.appendingPathComponent("\(tool.iconName)hi.png"), "The \(tool.name) tool's highlighted icon")
+        }
+        let groups = folder.appendingPathComponent("groups")
+        for name in ["inspect", "bulldozer"] + ToolGroup.allCases.map(\.rawValue) {
+            guard var icon = load(groups.appendingPathComponent("\(name).png"), "The \(name) button's icon") else { continue }
+            // Drawn far smaller than it's kept, so it needs smoothing.
+            GenTextureMipmaps(&icon)
+            SetTextureFilter(icon, .trilinear)
+            stripIcons[name] = icon
         }
         let sprites = folder.appendingPathComponent("sprites")
         func frames(_ prefix: String, _ count: Int, _ name: String) -> [Texture2D?] {
@@ -64,6 +73,9 @@ final class GameAssets {
         selected ? selectedIcons[tool] ?? icons[tool] : icons[tool]
     }
 
+    /// The icon of a button on the strip of tools, white, to be tinted.
+    func stripIcon(_ name: String) -> Texture2D? { stripIcons[name] }
+
     func trainFrame(_ frame: TrainFrame) -> Texture2D? {
         let index = switch frame {
         case .down: 0
@@ -93,6 +105,7 @@ final class GameAssets {
         logo = nil
         icons.removeAll()
         selectedIcons.removeAll()
+        stripIcons.removeAll()
         for index in train.indices { train[index] = nil }
         plane = plane.map { _ in nil }
         helicopter = helicopter.map { _ in nil }
