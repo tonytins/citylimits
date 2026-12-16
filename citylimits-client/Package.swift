@@ -10,6 +10,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../citylimits-core"),
+        .package(path: "../citylimits-server"),
         .package(url: "https://github.com/tonytins/raylib-swift", branch: "main"),
         .package(url: "https://github.com/tonytins/Hudini.git", branch: "main"),
         .package(url: "https://github.com/tonytins/GitVersion.git", from: "0.3.0"),
@@ -23,6 +24,7 @@ let package = Package(
                 .product(name: "CityLimitsCore", package: "citylimits-core"),
                 .product(name: "CityLimitsCommands", package: "citylimits-core"),
                 .product(name: "CityLimitsText", package: "citylimits-core"),
+                .product(name: "CityLimitsNetwork", package: "citylimits-server"),
                 .product(name: "Logging", package: "swift-log"),
                 .product(name: "Raylib", package: "raylib-swift"),
                 .product(name: "Hudini", package: "Hudini"),
