@@ -2,6 +2,7 @@
 public enum ButtonText: String, TextKey {
     public static let table = 1
 
+    case back
     case cancel
     case replace
     case leave
@@ -51,6 +52,7 @@ public enum AlertText: String, TextKey {
 public enum MenuText: String, TextKey {
     public static let table = 3
 
+    case joinRegion
     case settings
     case quit
     case editing
@@ -582,4 +584,63 @@ public enum HeadlineText: String, TextKey {
     case populationMilestone
     case newYear
     case loading
+}
+
+/// Joining a region over a network, and playing in one.
+public enum RegionText: String, TextKey {
+    public static let table = 22
+
+    case joinTitle
+    case region
+    case newRegion
+    case needsInvite
+    case foundTitle
+    case progressTitle
+    case connecting
+    case securing
+    case waitingForTrust
+    case founding
+    case receiving
+    case catchingUp
+    case arrived
+    case broken
+    case stoppedTitle
+    case unreachable
+    case lost
+    case version
+    case mods
+    case noMods
+    case hybrid
+    case notInvited
+    case badName
+    case busy
+    case denied
+    case removed
+    case replaced
+    case garbled
+    case closing
+    case otherReason
+    case drifted
+    case hostSetsSpeed
+    case hostKeepsCity
+    case hostOpensCities
+    case tooFast
+    case notDone
+    case mayor
+    case took
+    case back
+    case menuTitle
+    case notFounded
+    case keepTrying
+    case nameLength
+    case sealedHybrid
+    case sealedClassical
+
+    public var variables: Int {
+        switch self {
+        case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .mods, .otherReason, .notDone, .mayor, .nameLength: 1
+        case .region, .unreachable, .version, .took, .back: 2
+        default: 0
+        }
+    }
 }

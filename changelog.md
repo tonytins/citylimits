@@ -1,5 +1,14 @@
 # CityLimits Changelog
 
+## 0.7.114
+
+Play a city in somebody else's region. Regions are run by [the server](docs/server.md) for now; hosting from the game comes later.
+
+- **Join Region**, on the start menu. Paste the invite the host sent you, say what to call you, Mayor, and wait for them to let you in. Then found a city that only you can change. Regions you've been in are listed, and need no second invite.
+- **A small window shows how far joining has come.** If the connection breaks while you play, your city stands still and the game keeps trying to get you back.
+- **The host has the clock and the saves**, so you can't pause, save, or open another city. The region goes on while you read your budget.
+- **Enter in New City works.** Pressing it after typing a name did nothing, and after a seed it started a random city.
+
 ## 0.7.100
 
 Yokohama begins, the milestone that brings online play. This first step clears out the old file formats.

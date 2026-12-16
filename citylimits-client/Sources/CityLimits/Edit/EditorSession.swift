@@ -140,11 +140,10 @@ final class EditorSession {
             screen.advise(error.message)
             return
         }
-        let (center, zoom) = (screen.view.camera.centerPoint, screen.view.camera.zoom)
-        screen.unload()
+        let old = screen
+        old.unload()
         screen = CityScreen(city: opened, assets: assets, speed: .paused)
-        screen.view.camera.zoom(to: zoom)
-        screen.view.camera.center(on: center)
+        screen.look(as: old)
         attach()
         screen.advise(gameText.string(done, edit.scenario.name))
     }

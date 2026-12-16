@@ -27,7 +27,7 @@ final class CityPanelWindow {
     private static let mostEvents = 5
 
     private static let cityControls = [
-        "renameNote", "renamed", "date", "population", "breakdown", "demandLabel", "residential", "commercial", "industrial",
+        "renameNote", "renamed", "date", "mayor", "population", "breakdown", "demandLabel", "residential", "commercial", "industrial",
         "funds", "fundsWarning", "thisYear", "thisYearWarning", "lastYear", "lastYearWarning", "seed", "copySeed",
     ]
     private static let challengeControls = [
@@ -53,6 +53,9 @@ final class CityPanelWindow {
     var draft: Challenge?
     /// Asked to open the scenario's details. The Edit scenario button shows only with a draft.
     var onEditScenario: (() -> Void)?
+
+    /// The name the city's player goes by, in a region.
+    var mayor: String?
 
     private var challenge: Challenge? { city.challenge ?? draft }
     private var isDraft: Bool { city.challenge == nil && draft != nil }
@@ -161,6 +164,7 @@ final class CityPanelWindow {
             named: "renameNote")
 
         view.setText(Figures.monthAndAge(city), named: "date")
+        view.setText(mayor.map { gameText.string(RegionText.mayor, $0) } ?? "", named: "mayor")
         let census = city.census
         view.setText(gameText.string(SharedText.population, Figures.count(census.cityPopulation)), named: "population")
         view.setText(Figures.breakdown(census), named: "breakdown")

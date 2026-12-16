@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- How far getting to a city in a region has come, in a small window in the middle of the screen.
+     It stays until the city is there, and says so when the connection breaks. -->
+<UIScript version="1">
+  <Window width="360" height="118"/>
+
+  <String name="cancel" table="1" index="3"/>
+  <String name="tryAgain" table="22" index="21"/>
+
+  <Text name="message" x="14" y="14" width="332" height="30" style="figure"/>
+  <Text name="problem" x="14" y="12" width="332" height="62" style="warning"/>
+  <Text name="detail" x="14" y="34" width="332" height="12" style="small"/>
+  <ProgressBar name="bar" x="14" y="54" width="332" height="14" style="list"/>
+  <Button name="tryAgain" x="146" y="80" width="96" height="26" string="tryAgain" style="button"/>
+  <Button name="leave" x="250" y="80" width="96" height="26" string="cancel" style="button"/>
+</UIScript>

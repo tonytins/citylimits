@@ -24,7 +24,14 @@ private final class Table {
                 identity, hostFingerprint: invite.fingerprint, hostExchange: invite.exchange, code: knowsCode ? invite.code : nil, name: name, version: version,
                 definitions: definitions, send: { send($0) })
             send = { [unowned self] in toHost.append($0) }
-            client.onAnswer = { [unowned self] number, refusal in answers[number] = refusal ?? "taken" }
+            client.onAnswer = { [unowned self] number, answer in
+                answers[number] = switch answer {
+                case .city(.refused(let reason)): "\(reason)"
+                case .city(.built(let result)) where !result.changed: "\(result.reason)"
+                case .city: "taken"
+                case .refused(let reason): reason
+                }
+            }
         }
     }
 

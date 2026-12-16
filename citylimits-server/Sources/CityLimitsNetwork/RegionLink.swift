@@ -1,0 +1,184 @@
+import CityLimitsCore
+import Dispatch
+import Foundation
+
+/// A player's connection to a region, over the network and for as long as they play there. It
+/// connects, runs the player's copy of their city, and after a break tries again by itself, with
+/// the city left as it was. Nothing in it waits, so a game can call `update` every frame.
+public final class RegionLink {
+    public enum Stage: Equatable, Sendable {
+        case connecting
+        case securing
+        /// The host is being asked whether to trust the player.
+        case waitingForTrust
+        /// The player is in and has no city yet: `found` makes one.
+        case withoutCity
+        /// The city is on its way, this much of it from 0 to 1.
+        case receiving(Double)
+        /// The city is running through what happened since its last save, from 0 to 1.
+        case catchingUp(Double)
+        case playing
+        /// The connection broke, and is tried again after a moment.
+        case broken
+        case ended(End)
+    }
+
+    public enum End: Equatable, Sendable {
+        /// Nobody answered at the address.
+        case unreachable
+        /// The connection broke before the host had let the player in.
+        case lost
+        case refused(Refusal)
+        case failed(String)
+        case drifted
+        /// The player left.
+        case left
+    }
+
+    // The waits before each try after a break, the last of them for every try from then on.
+    private static let retrySeconds = [1.0, 2, 4, 8, 15]
+    private static let stepsAtOnce = 16
+
+    public let region: KnownRegion
+    private let identity: Identity
+    private let code: String?
+    private let name: String
+    private let version: String
+    private let definitions: CityDefinitions
+
+    public private(set) var stage = Stage.connecting
+    /// The player's copy of their city. Another takes its place when the host sends it again.
+    public private(set) var city: CitySimulation?
+    /// The key exchange the connection uses.
+    public private(set) var keyExchange: KeyExchange?
+    public var cityID: String? { client?.cityID }
+    /// The host's speed, or paused while there's no host to hear it from.
+    public var speed: GameSpeed { stage == .playing ? client?.speed ?? .paused : .paused }
+
+    private var inbox = Inbox<LineEvent>()
+    private(set) var pipe: LinePipe?
+    private var client: RegionClient?
+    private var hasBeenLetIn = false
+    private var tries = 0
+    private var untilNextTry = 0.0
+    private var answers: [Int: (RegionClient.Answer?) -> Void] = [:]
+
+    /// Begins to connect. `code` is the invite's, for the first time.
+    public init(_ region: KnownRegion, _ identity: Identity, code: String?, name: String, version: String, definitions: CityDefinitions) {
+        (self.region, self.identity, self.code, self.name, self.version, self.definitions) = (region, identity, code, name, version, definitions)
+        connect()
+    }
+
+    deinit { pipe?.close() }
+
+    private func connect() {
+        stage = .connecting
+        // An inbox of its own, so nothing the last connection still says is heard in this one.
+        let inbox = Inbox<LineEvent>()
+        self.inbox = inbox
+        LineDialer.connect(to: region.address, port: region.port) { inbox.put($0) }
+    }
+
+    // MARK: What the player asks
+
+    /// Founds the player's city.
+    public func found(name: String, seed: Int32, then answer: @escaping (RegionClient.Answer?) -> Void) {
+        guard stage == .withoutCity, let client else { return answer(nil) }
+        answers[client.found(name: name, seed: seed)] = answer
+    }
+
+    /// Asks the host for a command. The answer comes once the player's copy of the city has taken
+    /// it, or is nil when the connection breaks first, and then the command may have been taken
+    /// or not: the city that comes back shows which.
+    public func request(_ command: CityCommand, then answer: @escaping (RegionClient.Answer?) -> Void) {
+        guard stage == .playing, let client else { return answer(nil) }
+        answers[client.request(command)] = answer
+    }
+
+    public func leave() {
+        client?.leave()
+        end(.left)
+    }
+
+    // MARK: Each frame
+
+    /// Hears what has come in, and runs the city, for at most `budget` seconds.
+    public func update(_ elapsed: Double, budget: Double = 0.01) {
+        if case .ended = stage { return }
+        if stage == .broken {
+            untilNextTry -= elapsed
+            if untilNextTry <= 0 { connect() }
+            return
+        }
+        client?.wait(seconds: elapsed)
+        let end = DispatchTime.now() + budget
+        while DispatchTime.now() < end, let event = inbox.next() { take(event) }
+        follow()
+        while DispatchTime.now() < end, let client, client.run(steps: Self.stepsAtOnce) > 0 {}
+        follow()
+    }
+
+    private func take(_ event: LineEvent) {
+        switch event {
+        case .opened(let pipe):
+            self.pipe = pipe
+            do throws(FormatError) {
+                let client = try RegionClient(
+                    identity, hostFingerprint: region.fingerprint, hostExchange: region.exchange, code: code, name: name, version: version,
+                    definitions: definitions, send: { pipe.send($0) })
+                client.onAnswer = { [weak self] number, answer in self?.answers.removeValue(forKey: number)?(answer) }
+                self.client = client
+                keyExchange = client.keyExchange
+                client.start()
+                pipe.readMore()
+            } catch {
+                end(.failed(error.message))
+            }
+        case .line(_, let line): client?.receive(line)
+        case .readAll: pipe?.readMore()
+        case .closed: client?.connectionClosed()
+        case .failed: hasBeenLetIn ? breakOff() : end(.unreachable)
+        }
+    }
+
+    // Brings the stage along with the client's.
+    private func follow() {
+        guard let client else { return }
+        switch client.stage {
+        case .securing: stage = .securing
+        case .waitingForTrust: stage = .waitingForTrust
+        case .withoutCity: (stage, hasBeenLetIn) = (.withoutCity, true)
+        case .receiving(let share): (stage, hasBeenLetIn) = (.receiving(share), true)
+        case .catchingUp(let share): (stage, hasBeenLetIn) = (.catchingUp(share), true)
+        case .playing: (stage, hasBeenLetIn, city, tries) = (.playing, true, client.city, 0)
+        case .ended(.lost): hasBeenLetIn ? breakOff() : end(.lost)
+        // The host gave up on a connection that went quiet, or has no room just now.
+        case .ended(.refused(.silent)) where hasBeenLetIn, .ended(.refused(.busy)) where hasBeenLetIn: breakOff()
+        case .ended(.refused(let refusal)): end(.refused(refusal))
+        case .ended(.failed(let reason)): end(.failed(reason))
+        case .ended(.drifted): end(.drifted)
+        }
+    }
+
+    private func breakOff() {
+        hangUp()
+        untilNextTry = Self.retrySeconds[min(tries, Self.retrySeconds.count - 1)]
+        tries += 1
+        stage = .broken
+    }
+
+    private func end(_ how: End) {
+        if case .ended = stage { return }
+        hangUp()
+        stage = .ended(how)
+    }
+
+    // Nobody is left waiting for an answer that can't come.
+    private func hangUp() {
+        pipe?.close()
+        (pipe, client) = (nil, nil)
+        let left = answers.values
+        answers = [:]
+        for answer in left { answer(nil) }
+    }
+}

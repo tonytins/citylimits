@@ -1,5 +1,6 @@
 import CityLimitsCommands
 import CityLimitsCore
+import CityLimitsNetwork
 import CityLimitsText
 import Foundation
 import Logging
@@ -69,11 +70,12 @@ struct CityLimits {
 
         // Saved cities are read with the definitions a new city would get, mods included.
         let definitions = { folders.definitions(build: GitVersion.version).definitions }
+        let regions = RegionsKeeper(file: folders.regionsFile)
         let menu = StartMenu(
             assets: assets, version: GitVersion.version, settings: settings,
             load: LoadWindow(folder: folders.citiesFolder, definitions: definitions),
             // The game's own challenges, then the player's.
-            scenarios: ScenarioWindow(folders: [builtInScenarios, folders.scenariosFolder]), scenariosFolder: folders.scenariosFolder)
+            scenarios: ScenarioWindow(folders: [builtInScenarios, folders.scenariosFolder]), scenariosFolder: folders.scenariosFolder, regions: regions)
         menu.show(fromLoading: true, seed: seed)
         menus: while !WindowShouldClose() {
             var playing: (city: CitySimulation, file: URL?, notes: [String])
@@ -100,6 +102,27 @@ struct CityLimits {
             case .editScenario(let edit, let city):
                 gameLog.info("Editing the scenario \(edit.scenario.name) from \(edit.file.path)")
                 let session = EditorSession(edit: edit, city: city, assets: assets, settings: settings)
+                while !WindowShouldClose() && session.leaving == nil {
+                    session.update()
+                    session.draw()
+                }
+                let leave = session.leaving
+                session.unload()
+                guard leave == .toMenu else { break menus }
+                menu.show(fromLoading: false, seed: seed)
+                continue menus
+            case .joinRegion(let request):
+                let identity: Identity
+                do throws(FormatError) {
+                    identity = try Identity.load(orMakeAt: folders.identityFile)
+                } catch {
+                    warn(error.message)
+                    menu.show(fromLoading: false, seed: seed)
+                    menu.tell(gameText.string(RegionText.stoppedTitle), error.message)
+                    continue menus
+                }
+                let session = RegionSession(
+                    request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, definitions: definitions())
                 while !WindowShouldClose() && session.leaving == nil {
                     session.update()
                     session.draw()

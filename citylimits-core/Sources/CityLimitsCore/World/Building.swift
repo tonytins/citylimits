@@ -68,6 +68,10 @@ public struct BuildResult: Hashable, Sendable {
     public var cost = 0
     public var tilesChanged = 0
 
+    public init(status: Status, reason: BuildRefusal, cost: Int = 0, tilesChanged: Int = 0) {
+        (self.status, self.reason, self.cost, self.tilesChanged) = (status, reason, cost, tilesChanged)
+    }
+
     public var changed: Bool { status == .built }
 }
 

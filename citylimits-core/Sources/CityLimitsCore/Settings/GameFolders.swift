@@ -18,6 +18,11 @@ public struct GameFolders: Sendable {
     /// Why the folders aren't where they'd usually be, if they aren't.
     public var problem: String?
 
+    /// Who the player is to the hosts of regions. It's secret, and can't be made again.
+    public var identityFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("identity.json") }
+    /// The regions the player has been let into.
+    public var regionsFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("regions.json") }
+
     /// Every folder beside the program, as a portable copy keeps them.
     public static func beside(_ folder: URL, problem: String? = nil) -> GameFolders {
         GameFolders(

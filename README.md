@@ -24,7 +24,7 @@ swift test --package-path citylimits-server # run the server's
 packaging/linux/package.sh                  # build an AppImage and a .tar.gz into dist/release
 ```
 
-The game is the package in `citylimits-client/`. The simulation, the game's text, and the command line are one of their own, in `citylimits-core/`, and need no window. `swift run --package-path citylimits-client citylimits --help` shows the command line: headless runs, scenarios, and converting cities. `citylimits-server/` is the start of [the server](docs/server.md) for online play, which the game can't join yet.
+The game is the package in `citylimits-client/`. The simulation, the game's text, and the command line are one of their own, in `citylimits-core/`, and need no window. `swift run --package-path citylimits-client citylimits --help` shows the command line: headless runs, scenarios, and converting cities. `citylimits-server/` is [the server](docs/server.md) for online play, which the game joins from Join Region.
 
 [packaging/](packaging/README.md) says what the packages hold and which systems they run on.
 

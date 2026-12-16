@@ -80,8 +80,9 @@ public final class LineListener: Sendable {
         self.port = channel.localAddress?.port ?? port
     }
 
-    /// Stops taking connections. Those it has stay until they're closed.
-    public func stop() { channel.close(promise: nil) }
+    /// Stops taking connections, and has let go of the port once it returns. Those it has stay
+    /// until they're closed.
+    public func stop() { try? channel.close().wait() }
 }
 
 /// Makes a connection, and tells how it went as its first event.

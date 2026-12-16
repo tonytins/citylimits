@@ -15,6 +15,12 @@ public final class Inbox<Event: Sendable>: Sendable {
         arrived.signal()
     }
 
+    /// The next event, if there's one already.
+    public func next() -> Event? {
+        guard arrived.wait(timeout: .now()) == .success else { return nil }
+        return waiting.withLock { $0.removeFirst() }
+    }
+
     /// The next event, waiting for one until `deadline`. Nil once that has passed, even with
     /// events left, so a flood of them can't hold up the clock.
     public func next(before deadline: DispatchTime) -> Event? {

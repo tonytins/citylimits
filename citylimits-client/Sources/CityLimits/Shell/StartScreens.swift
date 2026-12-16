@@ -57,7 +57,7 @@ final class LoadingScreen {
 }
 
 /// The start menu: the logo, which glides up from where the loading screen left it, and New Game,
-/// Load Game, Scenarios, Settings, and Quit under it. Its windows open over it.
+/// Load Game, Scenarios, Join Region, Settings, and Quit under it. Its windows open over it.
 @MainActor
 final class StartMenu {
     enum Choice {
@@ -65,17 +65,19 @@ final class StartMenu {
         case loadCity(LoadedCity, file: URL)
         case playChallenge(CitySimulation)
         case editScenario(ScenarioEdit, city: CitySimulation)
+        case joinRegion(JoinRequest)
         case quit
     }
 
     private enum Item: CaseIterable {
-        case newGame, loadGame, scenarios, settings, quit
+        case newGame, loadGame, scenarios, joinRegion, settings, quit
 
         var title: String {
             switch self {
             case .newGame: gameText.string(MenuText.newGame)
             case .loadGame: gameText.string(MenuText.loadGame)
             case .scenarios: gameText.string(MenuText.scenarios)
+            case .joinRegion: gameText.string(MenuText.joinRegion)
             case .settings: gameText.string(MenuText.settings)
             case .quit: gameText.string(MenuText.quit)
             }
@@ -97,18 +99,21 @@ final class StartMenu {
     private let settingsWindow = SettingsWindow()
     private let load: LoadWindow
     private let scenarios: ScenarioWindow
+    private let join: JoinWindow
     private var glide: Float = 0
     private var commandLineSeed: Int32?
     private var choice: Choice?
 
     /// A menu that loads cities from `load` and lists challenges from `scenarios`.
-    init(assets: GameAssets, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL) {
+    init(assets: GameAssets, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper) {
         self.assets = assets
         self.scenariosFolder = scenariosFolder
         self.version = version
         self.settings = settings
         self.load = load
         self.scenarios = scenarios
+        join = JoinWindow(regions: regions)
+        join.onJoin = { [unowned self] request in choice = .joinRegion(request) }
         newCity.onStart = { [unowned self] name, seed in choice = .newCity(name: name, seed: seed) }
         load.onOpen = { [unowned self] loaded, file in choice = .loadCity(loaded, file: file) }
         scenarios.onPlay = { [unowned self] city in choice = .playChallenge(city) }
@@ -139,6 +144,9 @@ final class StartMenu {
             notice.show(gameText.string(title), error.message, in: windows)
         }
     }
+
+    /// Says why what was chosen couldn't be done. Call after `show`.
+    func tell(_ title: String, _ problem: String) { notice.show(title, problem, in: windows) }
 
     func unload() {
         newScenario.unload()
@@ -174,6 +182,7 @@ final class StartMenu {
         if windows.isOpen(newCity.frame) { newCity.refresh() }
         if windows.isOpen(newScenario.frame) { newScenario.refresh() }
         if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: windows) }
+        if windows.isOpen(join.frame) { join.refresh() }
         load.refresh()
         scenarios.refresh()
         if IsKeyPressed(.escape), let front = windows.frontWindow {
@@ -187,6 +196,7 @@ final class StartMenu {
         case .quit: choice = .quit
         case .loadGame: load.open(in: windows)
         case .scenarios: scenarios.open(in: windows)
+        case .joinRegion: join.open(in: windows)
         }
     }
 

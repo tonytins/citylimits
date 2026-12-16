@@ -44,6 +44,8 @@ final class CityScreen {
     // The session's own windows: which dim what's behind them, and how to draw one with a region.
     private var dimming: [WindowFrame] = []
     private var drawers: [ObjectIdentifier: (Rectangle) -> Void] = [:]
+    // The windows only their own buttons close.
+    private var staying: [WindowFrame] = []
 
     /// What the bar shows in place of the city's name, if anything.
     var barName: String?
@@ -71,6 +73,7 @@ final class CityScreen {
         cityPanel = CityPanelWindow(orders: orders)
         deal = DealWindow(orders: orders)
         newsDesk = NewsDesk(city: city, headlines: gameText.headlines)
+        staying = [confirm.frame]
         dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
         drawers[ObjectIdentifier(demand.frame)] = { [unowned self] bounds in
@@ -89,7 +92,8 @@ final class CityScreen {
 
     /// Takes a session's window: whether it dims what's behind it, and how to draw it when the
     /// frame alone can't, as with a map in a region.
-    func add(_ frame: WindowFrame, dims: Bool, draw: ((Rectangle) -> Void)? = nil) {
+    func add(_ frame: WindowFrame, dims: Bool, closesWithEscape: Bool = true, draw: ((Rectangle) -> Void)? = nil) {
+        if !closesWithEscape { staying.append(frame) }
         if dims { dimming.append(frame) }
         if let draw { drawers[ObjectIdentifier(frame)] = draw }
     }
@@ -101,6 +105,14 @@ final class CityScreen {
         overview.unload()
         view.unload()
         zoneTypeArt.unload()
+    }
+
+    /// Looks at the map from where another screen does, with the same tool, as when this one
+    /// takes its place.
+    func look(as other: CityScreen) {
+        view.camera.zoom(to: other.view.camera.zoom)
+        view.camera.center(on: other.view.camera.centerPoint)
+        if let selected = other.palette.selected, palette.selected != selected { palette.toggle(selected) }
     }
 
     /// Puts a line from the game on the ticker, in yellow.
@@ -205,7 +217,7 @@ final class CityScreen {
             let front = windows.frontWindow
             if front === budget.frame, IsKeyPressed(.escape) || IsKeyPressed(.enter) || IsKeyPressed(.b) {
                 windows.close(budget.frame)
-            } else if let front, front !== confirm.frame, !wasTyping, !isTyping(), !cityPanel.isTyping, IsKeyPressed(.escape) {
+            } else if let front, !staying.contains(where: { $0 === front }), !wasTyping, !isTyping(), !cityPanel.isTyping, IsKeyPressed(.escape) {
                 windows.close(front)
                 onClosedByEscape?(front)
             }

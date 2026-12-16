@@ -33,7 +33,16 @@ public final class RegionClient {
         case drifted
     }
 
+    /// What became of a request.
+    public enum Answer: Equatable, Sendable {
+        /// The city took it, or gave this reason why not.
+        case city(CommandResult)
+        /// It never reached the city, with the host's word for why, such as `tooFast`.
+        case refused(String)
+    }
+
     private enum Pending {
+        case answer(Int)
         case command(CityCommand)
         case checksum(UInt64)
     }
@@ -59,12 +68,15 @@ public final class RegionClient {
     public private(set) var cityID: String?
     public private(set) var speed = GameSpeed.paused
     public let keyExchange: KeyExchange
-    /// Told what became of a request, and why when it was refused.
-    public var onAnswer: ((_ number: Int, _ refusal: String?) -> Void)?
+    /// Told what became of a request. For one that was taken, that's once this copy of the city
+    /// has done it too.
+    public var onAnswer: ((_ number: Int, _ answer: Answer) -> Void)?
 
     private var lastNumber = 0
     // The number of the last time the city was asked for.
     private var opening = 0
+    // What the last command the city took came to, for the answer that follows it.
+    private var lastResult = CommandResult.done
     private var heard = 0.0
     private var said = 0.0
     // The city that's on its way.
@@ -186,7 +198,7 @@ public final class RegionClient {
             guard id == cityID, (1...CitySaveFormat.maxBytes).contains(save), (1...Self.maxLogBytes).contains(log) else { throw FormatError("The host sent a city nobody asked for.") }
             arriving = (id, step, save, log, Data())
             limit = step
-            (pending, nextPending) = ([], 0)
+            settlePending()
             stage = .receiving(0)
         case .data(let data):
             guard let city = arriving, city.data.count + data.count <= city.save + city.log else { throw FormatError("The host sent more than it said it would.") }
@@ -194,15 +206,32 @@ public final class RegionClient {
             let (count, total) = (arriving!.data.count, city.save + city.log)
             stage = .receiving(Double(count) / Double(total))
             if count == total { try openArrived() }
-        case .took(let number): onAnswer?(number, nil)
+        // In line with the commands, so it's told once this copy has done what it answers.
+        case .took(let number): pending.append((max(limit, pending.last?.step ?? 0), .answer(number)))
         case .refused(opening, let reason): end(.failed("The host didn't send the city: \(reason)."))
-        case .refused(let number, let reason): onAnswer?(number, reason)
+        case .refused(let number, let reason): onAnswer?(number, Self.answer(reason))
         // Nothing of the old city's matters between asking for it again and its coming.
         case .at(let step, let command): pending.append((step, .command(command)))
         case .check(let step, let checksum): pending.append((step, .checksum(checksum)))
         case .run(let step): limit = max(limit, step)
         case .speed(let speed): self.speed = speed
         }
+    }
+
+    private static func answer(_ reason: String) -> Answer {
+        if let refusal = BuildRefusal.allCases.first(where: { "\($0)" == reason }) {
+            let isUnchanged = refusal == .alreadyDone || refusal == .nothingToClear
+            return .city(.built(BuildResult(status: isUnchanged ? .unchanged : .refused, reason: refusal)))
+        }
+        if let refusal = CommandRefusal.allCases.first(where: { "\($0)" == reason }) { return .city(.refused(refusal)) }
+        return .refused(reason)
+    }
+
+    // A city that's sent again has done what was still to do, so its answers are due.
+    private func settlePending() {
+        let left = pending[nextPending...]
+        (pending, nextPending) = ([], 0)
+        for case (_, .answer(let number)) in left { onAnswer?(number, .city(.done)) }
     }
 
     private func open(_ id: String) {
@@ -248,7 +277,14 @@ public final class RegionClient {
             guard step >= city.tickCount else { drift(); return city.tickCount - start }
             city.run(steps: step - city.tickCount)
             switch what {
-            case .command(let command): guard city.perform(command).wasTaken else { drift(); return city.tickCount - start }
+            case .command(let command):
+                lastResult = city.perform(command)
+                guard lastResult.wasTaken else { drift(); return city.tickCount - start }
+            case .answer(let number):
+                // Told last, as whoever hears it may ask for more.
+                nextPending += 1
+                onAnswer?(number, .city(lastResult))
+                continue
             case .checksum(let checksum): guard city.checksum() == checksum else { drift(); return city.tickCount - start }
             }
             nextPending += 1

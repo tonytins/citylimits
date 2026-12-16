@@ -1,9 +1,9 @@
 import CityLimitsCore
-import CityLimitsNetwork
 import Dispatch
 import Foundation
 import Testing
 
+@testable import CityLimitsNetwork
 @testable import CityLimitsServer
 
 /// The program listening, on a thread of its own, and talked to as a person and a player would.
@@ -46,40 +46,33 @@ struct ListeningTests {
         return try fields.requiredString(key)
     }
 
-    /// A client and its connection, run until something is so.
-    private final class NetworkPlayer {
-        let client: RegionClient
-        private let inbox = Inbox<LineEvent>()
-        private var pipe: LinePipe?
+    private func link(_ identity: Identity, _ invite: Invite, version: String = "0.7.1") -> RegionLink {
+        RegionLink(KnownRegion(invite), identity, code: invite.code, name: "Ann", version: version, definitions: .base)
+    }
 
-        init(_ identity: Identity, _ invite: Invite) throws {
-            var send: (String) -> Void = { _ in }
-            client = try RegionClient(
-                identity, hostFingerprint: invite.fingerprint, hostExchange: invite.exchange, code: invite.code, name: "Ann", version: "0.7.1", definitions: .base,
-                send: { send($0) })
-            LineDialer.connect(to: invite.address, port: invite.port) { [inbox] in inbox.put($0) }
-            send = { [unowned self] in pipe?.send($0) }
+    /// Runs a link as a game does, until something is so.
+    private func run(_ link: RegionLink, seconds: Double = 30, until isSo: () -> Bool) -> Bool {
+        let end = DispatchTime.now() + seconds
+        while !isSo(), .now() < end {
+            link.update(0.01)
+            Thread.sleep(forTimeInterval: 0.01)
         }
+        return isSo()
+    }
 
-        func run(seconds: Double = 20, until isSo: (RegionClient) -> Bool) -> Bool {
-            let end = DispatchTime.now() + seconds
-            while !isSo(client), .now() < end {
-                switch inbox.next(before: .now() + 0.02) {
-                case .opened(let pipe):
-                    self.pipe = pipe
-                    client.start()
-                    pipe.readMore()
-                case .line(_, let line): client.receive(line)
-                case .readAll: pipe?.readMore()
-                case .closed: client.connectionClosed()
-                case .failed, nil: break
-                }
-                client.run(steps: 100)
-            }
-            return isSo(client)
-        }
-
-        func hangUp() { pipe?.close() }
+    /// Starts a program with a player in it who has founded a city.
+    private func playing(_ folder: String) throws -> (Program, RegionLink, port: Int) {
+        let program = Program([folder, "--new", "--listen", "0"])
+        _ = try program.said { _ in true }
+        let invite = try Invite(text: text(program.ask(#"{"do":"invite","address":"localhost"}"#), "invite"))
+        let identity = try Identity.make()
+        let link = link(identity, invite)
+        try #require(run(link) { link.stage == .waitingForTrust })
+        _ = try program.ask(#"{"do":"trust","player":"\#(identity.publicIdentity.fingerprint)"}"#)
+        try #require(run(link) { link.stage == .withoutCity })
+        link.found(name: "Port Town", seed: 2000) { _ in }
+        try #require(run(link) { link.stage == .playing })
+        return (program, link, invite.port)
     }
 
     @Test func aPlayerJoinsTheProgramOverTheNetwork() throws {
@@ -91,42 +84,88 @@ struct ListeningTests {
         #expect(try program.ask(#"{"do":"run","steps":1}"#).hasPrefix(#"{"ok":false"#))
 
         let identity = try Identity.make()
-        let player = try NetworkPlayer(identity, invite)
-        #expect(player.run { $0.stage == .waitingForTrust })
+        let link = link(identity, invite)
+        #expect(run(link) { link.stage == .waitingForTrust })
         let waiting = try text(program.said { $0.hasPrefix(#"{"event":"waiting""#) }, "player")
         #expect(waiting == identity.publicIdentity.fingerprint)
         #expect(try program.ask(#"{"do":"trust","player":"\#(waiting)"}"#) == #"{"ok":true}"#)
-        #expect(player.run { $0.stage == .withoutCity })
-        player.client.found(name: "Port Town", seed: 2000)
-        #expect(player.run { $0.stage == .playing })
+        #expect(run(link) { link.stage == .withoutCity })
+        link.found(name: "Port Town", seed: 2000) { _ in }
+        #expect(run(link) { link.stage == .playing })
         #expect(try program.ask(#"{"do":"set","speed":"superFast"}"#) == #"{"ok":true,"speed":"superFast","disasters":"Fire Flood Earthquake Meltdown PlaneCrash Shipwreck Tornado Monster","requiresHybrid":false}"#)
-        player.client.request(.setTaxRate(9))
-        let start = player.client.city?.tickCount ?? 0
-        #expect(player.run { ($0.city?.tickCount ?? 0) > start + 200 && $0.city?.budget.taxRate == 9 })
-        #expect(player.client.stage == .playing)
+        // The answer comes with the city already changed.
+        var taxWhenAnswered: Int?
+        link.request(.setTaxRate(9)) { _ in taxWhenAnswered = link.city?.budget.taxRate }
+        var refusal: RegionClient.Answer?
+        link.request(.setTaxRate(99)) { refusal = $0 }
+        let start = link.city?.tickCount ?? 0
+        #expect(run(link) { (link.city?.tickCount ?? 0) > start + 200 && taxWhenAnswered != nil && refusal != nil })
+        #expect(taxWhenAnswered == 9 && refusal == .city(.refused(.taxRateOutOfRange)))
+        #expect(link.stage == .playing && link.speed == .superFast)
         #expect(try program.ask(#"{"do":"players"}"#).contains(#""name":"Ann","state":"here","city":"port-town"}"#))
 
         // The end of the input isn't the end of the program, and stopping tells who's there.
         #expect(try program.ask(#"{"do":"stop"}"#) == #"{"ok":true}"#)
-        #expect(player.run { $0.stage == .ended(.refused(.closing)) })
+        #expect(run(link) { link.stage == .ended(.refused(.closing)) })
         #expect(program.exitCode() == 0)
         let region = try Region(opening: URL(fileURLWithPath: folder), definitions: .base, warn: { _ in })
         #expect(region.step >= start + 200)
     }
 
-    @Test func aConnectionThatBreaksIsTheHostsToNotice() throws {
+    @Test func aConnectionThatBreaksIsMadeAgain() throws {
+        let folder = temporary.url.appendingPathComponent("region").path
+        let (program, link, _) = try playing(folder)
+        let before = try #require(link.city)
+        link.pipe?.close()
+        var answer: RegionClient.Answer? = .refused("never")
+        link.request(.setTaxRate(3)) { answer = $0 }
+        #expect(run(link) { link.stage == .broken })
+        // Nothing is left waiting, and the city stays on the screen while it stands still.
+        #expect(answer == nil && link.city === before && link.speed == .paused)
+        #expect(run(link) { link.stage == .playing })
+        #expect(link.city !== before)
+        let there = try #require(link.city)
+        #expect(run(link) { there.tickCount > before.tickCount })
+        link.leave()
+        #expect(link.stage == .ended(.left))
+        _ = try program.said { $0.hasPrefix(#"{"event":"left""#) }
+        _ = try program.said { $0.hasPrefix(#"{"event":"left""#) }
+        _ = try program.ask(#"{"do":"stop"}"#)
+        #expect(program.exitCode() == 0)
+    }
+
+    @Test func aPlayerWaitsForAHostWhoWentAwayAndComesBack() throws {
+        let folder = temporary.url.appendingPathComponent("region").path
+        let (program, link, port) = try playing(folder)
+        link.request(.setTaxRate(4)) { _ in }
+        #expect(run(link) { link.city?.budget.taxRate == 4 })
+        // As when the host's computer sleeps: the connection goes, and nobody is there for a while.
+        link.pipe?.close()
+        _ = try program.ask(#"{"do":"stop"}"#)
+        #expect(program.exitCode() == 0)
+        #expect(run(link) { link.stage == .broken })
+        _ = run(link, seconds: 2) { false }
+        #expect(link.stage == .broken || link.stage == .connecting)
+        let again = Program([folder, "--listen", "\(port)"])
+        _ = try again.said { $0.contains("listening") }
+        #expect(run(link) { link.stage == .playing && link.city?.budget.taxRate == 4 })
+        _ = try again.ask(#"{"do":"stop"}"#)
+        #expect(again.exitCode() == 0)
+    }
+
+    @Test func whoeverCannotJoinHearsWhyAndIsNotTriedAgain() throws {
         let folder = temporary.url.appendingPathComponent("region").path
         let program = Program([folder, "--new", "--listen", "0"])
         _ = try program.said { _ in true }
         let invite = try Invite(text: text(program.ask(#"{"do":"invite","address":"localhost"}"#), "invite"))
-        let player = try NetworkPlayer(.make(), invite)
-        #expect(player.run { $0.stage == .waitingForTrust })
-        player.hangUp()
-        #expect(player.run { $0.stage == .ended(.lost) })
-        var players = ""
-        for _ in 0..<100 where players != #"{"ok":true,"players":[]}"# { players = try program.ask(#"{"do":"players"}"#) }
-        #expect(players == #"{"ok":true,"players":[]}"#)
+        let old = link(try .make(), invite, version: "0.6.9")
+        #expect(run(old) { old.stage == .ended(.refused(.version("0.7.1"))) })
+        let region = try KnownRegion(Invite(text: invite.text.replacingOccurrences(of: invite.fingerprint, with: String(repeating: "0", count: 64))))
+        let wrong = RegionLink(region, try .make(), code: invite.code, name: "Ann", version: "0.7.1", definitions: .base)
+        #expect(run(wrong) { if case .ended(.failed) = wrong.stage { true } else { false } })
         _ = try program.ask(#"{"do":"stop"}"#)
         #expect(program.exitCode() == 0)
+        let nobody = link(try .make(), invite)
+        #expect(run(nobody) { nobody.stage == .ended(.unreachable) }, "\(nobody.stage)")
     }
 }

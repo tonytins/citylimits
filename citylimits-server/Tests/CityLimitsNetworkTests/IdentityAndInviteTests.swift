@@ -66,6 +66,11 @@ struct InviteTests {
             text.replacingOccurrences(of: "/1/", with: "/2/"), text.replacingOccurrences(of: "hybrid", with: "none"), text + String(repeating: "0", count: 5000),
         ]
         for text in changed { #expect(throws: FormatError.self, "\(text.prefix(200))") { try Invite(text: text) } }
+        // Cut short before its version, it isn't taken for another version's.
+        let start = "citylimits://example.org:2026"
+        for text in [start, start + "/"] {
+            #expect(throws: FormatError("Part of the invite is missing or changed.")) { try Invite(text: text) }
+        }
         for (address, port) in [("", 1), ("a b", 1), ("a/b", 1), ("example.org", 0), ("example.org", 70000)] {
             #expect(throws: FormatError.self) { try Invite(address: address, port: port, host: Self.host) }
         }

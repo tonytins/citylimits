@@ -1,0 +1,54 @@
+// Joining a region over a network, and playing in one. On screen, a player is a mayor.
+
+1.mayorLabel ^Your name, Mayor^
+2.inviteLabel ^Invite, from the region's host^
+3.paste ^Paste^
+4.knownLabel ^Regions you've been let into^
+5.join ^Join^
+6.joinTitle ^Join a region^
+7.region ^%s, at %s^
+8.newRegion ^No city yet, at %s^
+9.needsInvite ^Paste an invite, or pick a region^
+10.foundTitle ^Found your city^
+11.progressTitle ^Joining the region^
+12.connecting ^Looking for %s^
+13.securing ^Sealing the connection^
+14.waitingForTrust ^Waiting for the host to let you in, Mayor %s^
+15.founding ^Founding %s^
+16.receiving ^Fetching the city^
+17.catchingUp ^Catching up with the region^
+18.arrived ^Welcome, Mayor %s^
+19.broken ^The connection broke. Trying again^
+20.stoppedTitle ^Not in the region^
+21.tryAgain ^Try again^
+22.unreachable ^Nobody answered at %s, port %s.^
+23.lost ^The connection broke.^
+24.version ^The region runs CityLimits %s, and this is %s.^
+25.mods ^The region runs on other mods: %s.^
+26.noMods ^The region runs without your mods.^
+27.hybrid ^The host wants a key exchange this system doesn't have. On a Mac it needs macOS 26.^
+28.notInvited ^The invite has been used, or the host doesn't know you.^
+29.badName ^The host wouldn't take that name.^
+30.busy ^The region has no room at the door just now.^
+31.denied ^The host didn't let you in.^
+32.removed ^The host has removed you from the region.^
+33.replaced ^You've joined from somewhere else.^
+34.garbled ^The host couldn't make sense of this game.^
+35.closing ^The host has closed the region.^
+36.otherReason ^The host ended the connection: %s^
+37.drifted ^The city doesn't come out the same here as on the host's computer.^
+38.hostSetsSpeed ^The host sets the speed^
+39.hostKeepsCity ^The host keeps the city, and saves it^
+40.hostOpensCities ^No other city can be opened in a region^
+41.tooFast ^Too much at once for the host. That wasn't done^
+42.notDone ^The host didn't do that: %s^
+43.mayor ^Mayor %s^
+44.took ^Mayor %s takes office in %s^
+45.back ^Mayor %s is back in %s^
+46.leave ^Leave the region^
+47.menuTitle ^Region^
+48.notFounded ^The city wasn't founded^
+49.keepTrying ^The city stands still here until it's back.^
+50.nameLength ^A mayor's name needs 1 to %s characters^
+51.sealedHybrid ^Sealed with X25519 and ML-KEM-768^
+52.sealedClassical ^Sealed with X25519 alone^

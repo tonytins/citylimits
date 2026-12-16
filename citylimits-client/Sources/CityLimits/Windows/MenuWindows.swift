@@ -124,6 +124,8 @@ final class NewCityWindow {
     private let preview = MapPreview()
     private var shownSeed: String?
     var onStart: ((String, Int32?) -> Void)?
+    /// Told when the window is closed without starting.
+    var onBack: (() -> Void)?
 
     init() {
         frame = WindowFrame(view: view)
@@ -142,9 +144,14 @@ final class NewCityWindow {
             switch event {
             case .closeRequested, .view(.pressed(control: "back")):
                 windows.close(frame)
+                onBack?()
             case .view(.pressed(control: "generate")):
                 view.setText(String(Int32.random(in: 0...Int32.max)), named: "seed")
-            case .view(.pressed(control: "start")), .view(.submitted(control: _, text: _)):
+            case .view(.pressed(control: "start")):
+                start(in: windows)
+            case .view(.submitted(control: let field, let text)):
+                // Enter empties a field.
+                view.setText(text, named: field)
                 start(in: windows)
             default:
                 break

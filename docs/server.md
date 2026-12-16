@@ -1,6 +1,6 @@
 # The server
 
-`citylimits-server` runs a region: up to four cities on one clock, with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play), which is still being built: the server takes players, but the game can't join one yet. A script, or a person typing, drives it with lines of JSON.
+`citylimits-server` runs a region: up to four cities on one clock, with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play), which is still being built: the game can join a server, but can't host a region itself yet. A script, or a person typing, drives it with lines of JSON.
 
 From the repository's root:
 
@@ -63,7 +63,7 @@ The clock then runs by itself while any player is there, so `run` is refused, an
 A player gets in with an invite, and only once you trust them:
 
 1. Ask for an invite, with the address your computer has for them, and send them the line. Each is for one person.
-2. They connect, and a `waiting` event gives their fingerprint.
+2. They choose Join Region on the game's start menu and paste it, and a `waiting` event gives their fingerprint.
 3. `trust` that fingerprint. From then on they come back without an invite.
 
 | Line | Does | Answer besides `ok` |
@@ -120,4 +120,4 @@ The exit codes are 0 for done, 1 when the region couldn't be opened or kept, and
 
 ## In the code
 
-`citylimits-server/Sources/CityLimitsServer/` is a library, which the game will use to host: `Region` is the cities and the clock, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.
+`citylimits-server/Sources/CityLimitsServer/` is a library, which the game will use to host: `Region` is the cities and the clock, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.
