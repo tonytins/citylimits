@@ -363,6 +363,7 @@ Yokohama waits on Tony Bark settling its design from the 2KNet manual.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | The interface has a look of its own, as Tony Bark chose: one appearance for every window, the Figtree font, and a news strip a disaster takes over. Every icon is drawn from `icon.svg`, which replaces a source that was lost. No milestone moves. |
 | 2026-12-15 | minor | Hakone, phase 5: the city file is specified in [The city file](./city-file.md), with a schema, `saving.md` and `scenarios.md` describe today's files alone, and the older formats and the changelog before 0.6 are in [the archive](./archive/README.md). Hakone is complete, and what is left before Yokohama is Senri's oversights and settling its design. |
 | 2026-12-15 | minor | Hakone, phase 4: a challenge is one file, `.scn`, with its city inside. The editor saves it, the game's own challenges are converted, and nothing writes 2.0 cities any more. Hakone is at 85%, with 3–6 h left. |
 | 2026-12-15 | minor | Hakone, phase 3: cities are saved as `.ctyx` version 1 and exported for Micropolis, whose own engine opens the exports. As Tony Bark chose, the first save over an older file keeps a copy of it, and the file holds no disaster under way. Hakone is at 70%, with 7–13 h left. |

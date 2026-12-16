@@ -2,7 +2,6 @@
     <picture>
       <img alt="CityLimits" src="Screenshot.png" width="450">
     </picture>
-  </a>
 </p>
 
 <h1 align="center">CityLimits</h1>

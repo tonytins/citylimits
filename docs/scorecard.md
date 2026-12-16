@@ -19,7 +19,7 @@ CityLimits has been written in Swift from 0.6. The [Swift port](#the-swift-port-
 | [Environment](#land-value-pollution-and-disasters) | 5 | 0 | 0 | land value from distance, terrain, pollution, and crime; pollution 50 an industry tile and 100 a coal plant tile; fire, floods, and earthquakes, a disaster 1 cycle in 481 |
 | [Interface](#player-interface) | 3 | 2 | 1 | 16 tools with icons, the bar along the bottom, a news ticker, a help window, the demand panel, the budget panel, the overview map, a loading screen and start menu |
 | [Platform](#platform) | 8 | 0 | 2 | Swift 6.3, raylib-swift and Hudini from 0.6 (Raylib-cs 8.1.0 and .NET 10 to 0.5), data mods, versioned formats with schemas |
-| [The Swift port](#the-swift-port-06) | 10 | 1 | 0 | 117 Swift tests; the C# build's terrain, towns, scenarios, saves, and headless log matched |
+| [The Swift port](#the-swift-port-06) | 12 | 1 | 0 | 225 Swift tests; the C# build's terrain, towns, scenarios, saves, and headless log matched |
 | [Reliability](#reliability) | 5 | 1 | 0 | 828 tests, all passing, CI green |
 | [Documentation](#documentation) | 4 | 0 | 2 | 4 of 6 documents exist |
 | [Known issues](#known-issues) | | | | 1 open, 3 resolved |
@@ -64,6 +64,8 @@ swift run citylimits scenario demo-town --headless # exit code 0
 | PORT-9 | Settings are shared with the C# build | done | `SettingsTests`: a `settings.json` the C# build wrote reads with its own `SaveOlderFormats` kept and written back |
 | PORT-10 | Every file format is described by a schema that matches the readers | partial | `city-file.v1.schema.json`, for cities and challenges, is held to the code's own fields by `CitySchemaTests`; on 2026-12-15 it passed 14 files, from a new town to the built-in challenges, and refused six broken ones. The XSD ones for scenarios and mods are written by hand: `ScenarioTests` checks that they accept the game's own files, not that they match the readers field by field. The JSON ones for 2.x and 3.0 are 0.5's, generated from the C# readers, and untested here |
 | PORT-11 | The C# projects are off `main` | done | Removed in 0.6 with their packaging, CI, and C# skills, which stay on `legacy/csharp`; `swift build` and `swift test` pass without them |
+| PORT-12 | Every window shares one look | done | `Resources/Interface/appearance.xml`, read by every window's document (`GameTextTests.theAppearanceReadsAndSoDoesEveryWindowWithIt`); on a virtual display on 2026-12-16 the menus, windows, and bar drew in it, and at 800 by 600 the bar kept to the bottom edge. A missing font fell back to raylib's. Not seen: a city in debt, or the look on a real desktop |
+| PORT-13 | A disaster interrupts the news | done | `NeighbourAndNewsTests.aDisasterHoldsBackAllButItsLinesAndTheGamesNotices` and `aFullQueueKeepsItsDisaster`; on a virtual display on 2026-12-16 a small town's fire turned the strip red for the month it burned, and the headline it had cut off came back first. Floods, tornadoes, and the monster share the check but weren't watched |
 
 ## Core
 

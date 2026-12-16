@@ -1,5 +1,14 @@
 # CityLimits Changelog
 
+## 0.6.311
+
+The interface has a new look, after the later SimCity games.
+
+- **New colours and a new font.** Slate-blue windows with navy text, and Figtree in place of the old pixel font, from the start menu to the status bar.
+- **A disaster takes over the news.** While the city burns or floods, or a monster or a tornado is about, the strip shows only that, in red. Your news comes back where it left off once it's over.
+- **News you can click is underlined**, such as a petition or a neighbour's offer.
+- **A sharper icon** on the Mac, where it used to be blurry.
+
 ## 0.6.303
 
 - **A challenge is one file.** The scenario editor saves a `.scn` with the city inside it, where it used to save two files side by side, so there's only one to share. **Earlier versions can't open it.** Your older scenarios still open, and their files stay where they are when you save one again.

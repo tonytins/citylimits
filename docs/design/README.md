@@ -2,6 +2,16 @@
 
 Mock-ups of how CityLimits should look, kept beside the code so the intent behind the interface is on record.
 
+## The look
+
+Tony Bark picked the look from four drawn side by side: a mix of the later SimCity games rather than a copy of any one.
+
+- **Windows, the palette, and the bar** are slate blue with navy text. The button that carries a window on is filled with the accent, a deep blue.
+- **The news strip** is black, so the colours of its lines stand out.
+- **The font** is Figtree, at 12, 14, 16, and 20 pixels.
+
+It's kept in `Sources/CityLimits/Resources/Interface/appearance.xml`, which every window reads: change a colour or a style there and it changes everywhere. The colours of what isn't a window, such as the map and the news, are in `Rendering/Palette.swift`.
+
 ## The loading screen, the start menu, and the game
 
 `citylimits.figcraft` shows the game's three stages in order, as frames linked like a prototype: **Loading**, then the **Start Menu**, then the **Game**. It shows where things go; sizes come from the game and its art.
@@ -17,12 +27,14 @@ The second version of `citylimits.figcraft` moves the bar to the bottom and puts
 - **White:** a headline, as filler from the city's world, or news of how the city is doing.
 - **Yellow:** the game's notices, such as saving, autosaving, and warnings, and the city's own messages.
 - **Red:** a disaster.
+- **Blue, underlined:** an ordinance or a neighbour, which opens its window when clicked. The game added this one; it isn't in the mock-up.
 
 The key bindings move from the bottom of the screen into a help window of their own, opened from the green question mark. The mock-up isn't to scale.
 
 ### Where the game differs (the second version)
 
-- **The ticker never stops:** there is always news scrolling by, and headlines fill the gaps between notices. It stays where it is, under the bar, and never moves.
+- **The ticker never runs dry:** there is always news scrolling by, and headlines fill the gaps between notices. It stays where it is, under the bar, and never moves.
+- **A disaster interrupts the news.** While anything burns or floods, or a monster or a tornado is about, its red lines go round alone. The other news waits, and picks up where it was cut off once the disaster is over. Only the game's own notices, such as why the city can't be saved, still come through.
 - **Build hints** (what a stroke costs, why it can't be built, and what it came to) show beside the pointer, in black on yellow, rather than on the ticker, so they come at once.
 - **The tile readout** is the Inspect tool's hint beside the pointer, rather than a panel above the bar.
 - **The ticker stands still while the city is paused.**
@@ -58,11 +70,11 @@ The mock-up shows only the top bar. The tool palette and the overview map are ou
 The mock-up is a guide, not a specification:
 
 - **The date** is month and year (`MM/YYYY`). The simulation's calendar counts quarter-months, not days, so there is no day to show.
-- **The font** is Raylib's built-in one. The mock-up's font is only FigCraft's default.
+- **The font** is Figtree, as [the look](#the-look) says. The mock-up's font is only FigCraft's default.
 - **Sizes** follow the game's layout rather than the mock-up's pixels.
 - **The demand meter**'s bars rise above or fall below a middle line, as the demand panel's always have, rather than standing at full height.
 - **The step count** is a stopgap. It is meant to move into a future cheat system.
 
 ## Credits
 
-The loading and news concepts draw on SimCity 3000. The loading screen phrases draw on The Sims. The streamlined top bar follows the direction of Cities: Skylines.
+The look mixes SimCity 4's slate panels, SimCity 3000's black news strip, and the navy of SimCity (2013). Figtree is by Erik Kennedy, under the SIL Open Font License. The loading and news concepts draw on SimCity 3000. The loading screen phrases draw on The Sims. The streamlined top bar follows the direction of Cities: Skylines.
