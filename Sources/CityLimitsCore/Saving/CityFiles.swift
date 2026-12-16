@@ -77,11 +77,11 @@ public enum CityFiles {
         appendUInt32(CRC32.compute(payload, continuing: CRC32.compute(tagBytes)), to: &bytes)
     }
 
-    private static func appendUInt32(_ value: UInt32, to bytes: inout [UInt8]) {
+    static func appendUInt32(_ value: UInt32, to bytes: inout [UInt8]) {
         for shift in stride(from: 24, through: 0, by: -8) { bytes.append(UInt8(truncatingIfNeeded: value >> UInt32(shift))) }
     }
 
-    private static func readUInt32(_ bytes: [UInt8], _ at: Int) -> UInt32 {
+    static func readUInt32(_ bytes: [UInt8], _ at: Int) -> UInt32 {
         bytes[at..<(at + 4)].reduce(0) { $0 << 8 | UInt32($1) }
     }
 
@@ -100,7 +100,7 @@ public enum CityFiles {
         return try CitySimulation.restore(value, definitions: definitions)
     }
 
-    private static var tooBig: FormatError {
+    static var tooBig: FormatError {
         FormatError("The file is bigger than \(CitySaveFormat.maxBytes / (1024 * 1024)) MB, so it isn't a city CityLimits saved.")
     }
 

@@ -142,6 +142,51 @@ enum SectionCodec {
         return value
     }
 
+    /// Reads a section that may end early, before any of its `added` fields, or go on past the
+    /// last of them, and says whether it was read whole.
+    static func decodeStart(
+        _ bytes: ArraySlice<UInt8>, _ shape: [(String, Shape)], added: [(String, Shape)], chunk: String
+    ) throws(FormatError) -> (value: JSON, isWhole: Bool) {
+        var reader = Reader(bytes: bytes, chunk: chunk)
+        guard case .object(var fields) = try reader.fields(shape) else { return (.null, false) }
+        for (name, kind) in added where !reader.atEnd { fields.append((name, try reader.value(kind))) }
+        return (.object(fields), reader.atEnd)
+    }
+
+    /// Refuses a value its shape can't hold, saying where, for values from outside: `encode`
+    /// takes them as they are, and writes a wrong one as 0 or as missing.
+    static func check(_ value: JSON, _ shape: Shape, at path: String) throws(FormatError) {
+        switch shape {
+        case .int32:
+            try JSONFields.check(JSONFields.int(value, at: path), in: Int(Int32.min)...Int(Int32.max), at: path)
+        case .int64:
+            _ = try JSONFields.int(value, at: path)
+        case .bool:
+            guard case .bool = value else { throw FormatError("\(path): needs true or false.") }
+        case .double:
+            guard case .number(let text) = value, let number = Double(text), number.isFinite else { throw FormatError("\(path): needs a number.") }
+        case .string:
+            if value == .null { return }
+            guard case .string = value else { throw FormatError("\(path): needs text.") }
+        case .ints:
+            try check(value, .list(.int32), at: path)
+        case .list(let item):
+            guard case .array(let items) = value else { throw FormatError("\(path): needs a list.") }
+            for (index, each) in items.enumerated() { try check(each, item, at: "\(path)[\(index)]") }
+        case .object(let shapes):
+            if value == .null { return }
+            var fields = try JSONFields(value, at: path)
+            for (name, kind) in shapes {
+                // A missing field and one that is null aren't the same, so null is checked as a value.
+                guard fields.keys.contains(name) else { throw FormatError("\(path).\(name): is required.") }
+                try check(fields.value(name) ?? .null, kind, at: "\(path).\(name)")
+            }
+            try fields.finish(noun: "the box has")
+        case .optional(let inner):
+            if value != .null { try check(value, inner, at: path) }
+        }
+    }
+
     private static func field(_ value: JSON, _ name: String) -> JSON {
         guard case .object(let fields) = value else { return .null }
         return fields.first { $0.key == name }?.value ?? .null

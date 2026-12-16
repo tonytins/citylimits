@@ -17,20 +17,15 @@ extension JSON {
 }
 
 /// Imports the city files of Micropolis and SimCity Classic, `.cty`; CityLimits never writes them.
-/// A file is 27,120 bytes, or 27,248 with the header some editions add, of big-endian 16-bit
-/// numbers: six histories of 240, a block of 120 settings, then the 120 by 100 map, column by
-/// column, a Micropolis tile number in the low 10 bits and power in the highest.
+/// A file is a `MicropolisBody`, after a 128-byte header in some editions, with a Micropolis tile
+/// number in the low 10 bits of each of the map's words and power in the highest.
 public enum MicropolisImport {
     public static let fileExtension = "cty"
-    public static let fileBytes = 27120
+    public static let fileBytes = MicropolisBody.bytes
     public static let headerBytes = 128
 
-    private static let width = 120
-    private static let height = 100
-    private static let historyLength = 240
-    private static let histories = 6
-    private static let miscLength = 120
-    private static let mapOffset = (histories * historyLength + miscLength) * 2
+    private static let width = MicropolisBody.width
+    private static let height = MicropolisBody.height
 
     // The settings block's numbers, by their place in it, as Micropolis writes them.
     private static let residentialPopulationAt = 2, commercialPopulationAt = 3, industrialPopulationAt = 4
@@ -46,10 +41,10 @@ public enum MicropolisImport {
         guard bytes.count == fileBytes else {
             throw FormatError("A Micropolis city is \(fileBytes) bytes, or \(fileBytes + headerBytes) with a header, not \(given.count).")
         }
-        let data = Array(bytes)
+        let body = try MicropolisBody(bytes)
         var replaced: [String: Int] = [:]
-        let map = try readMap(data, &replaced)
-        let city = try build(data, map, name: cityName(name), seed: seed(of: data))
+        let map = try readMap(body.map, &replaced)
+        let city = try build(body, map, name: cityName(name), seed: seed(of: bytes))
         let notes = replaced.keys.sorted().map { what in
             let count = replaced[what]!
             return "\(count) \(what)\(count == 1 ? "" : "s") became bare ground: CityLimits doesn't have them yet."
@@ -58,11 +53,7 @@ public enum MicropolisImport {
     }
 
     // The tiles a tile at a time, then the buildings from their centres, so each comes in whole.
-    private static func readMap(_ bytes: [UInt8], _ replaced: inout [String: Int]) throws(FormatError) -> TileMap {
-        var numbers = Array(repeating: 0, count: width * height)
-        for x in 0..<width {
-            for y in 0..<height { numbers[y * width + x] = word(bytes, mapOffset + (x * height + y) * 2) }
-        }
+    private static func readMap(_ numbers: [Int], _ replaced: inout [String: Int]) throws(FormatError) -> TileMap {
         let meanings = numbers.map { MicropolisTiles.meaning(of: $0 & MicropolisTiles.numberMask) }
         var tiles = meanings.map { tile($0, &replaced) }
         var covered = Array(repeating: false, count: width * height)
@@ -125,16 +116,15 @@ public enum MicropolisImport {
 
     // A city made from the map, saved, and given the file's numbers, then loaded, so an import
     // passes every check a save does; power is traced at once, as Micropolis does when it loads.
-    private static func build(_ bytes: [UInt8], _ map: TileMap, name: String, seed: Int32) throws(FormatError) -> CitySimulation {
-        let misc = histories * historyLength * 2
-        func signedWord(_ at: Int) -> Int { Int(Int16(truncatingIfNeeded: word(bytes, misc + at * 2))) }
-        func long(_ at: Int) -> Int { Int(Int32(truncatingIfNeeded: word(bytes, misc + at * 2) << 16 | word(bytes, misc + at * 2 + 2))) }
+    private static func build(_ body: MicropolisBody, _ map: TileMap, name: String, seed: Int32) throws(FormatError) -> CitySimulation {
+        func signedWord(_ at: Int) -> Int { Int(Int16(truncatingIfNeeded: body.settings[at])) }
+        func long(_ at: Int) -> Int { Int(Int32(truncatingIfNeeded: body.settings[at] << 16 | body.settings[at + 1])) }
         func percent(_ fixed: Int) -> JSON {
             .int(min(max(Int((Double(fixed) / fullFundingFixed * Double(CityBudget.fullFunding)).rounded(.toNearestOrEven)), 0), CityBudget.fullFunding))
         }
         func history(_ index: Int) -> JSON {
             .array((0..<CityCensus.historyMonths).map { month in
-                .int(max(0, Int(Int16(truncatingIfNeeded: word(bytes, (index * historyLength + month) * 2)))))
+                .int(max(0, Int(Int16(truncatingIfNeeded: body.histories[index][month]))))
             })
         }
 
@@ -164,11 +154,9 @@ public enum MicropolisImport {
         return city
     }
 
-    private static func word(_ bytes: [UInt8], _ at: Int) -> Int { Int(bytes[at]) << 8 | Int(bytes[at + 1]) }
-
     // The file says nothing of a seed, so one is made from its contents: the same file always
     // imports as the same city.
-    private static func seed(of bytes: [UInt8]) -> Int32 {
+    private static func seed(of bytes: ArraySlice<UInt8>) -> Int32 {
         var hash: UInt32 = 2_166_136_261
         for byte in bytes { hash = (hash ^ UInt32(byte)) &* 16_777_619 }
         return Int32(bitPattern: hash)
