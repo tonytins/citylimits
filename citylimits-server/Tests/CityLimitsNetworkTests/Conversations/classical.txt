@@ -1,0 +1,19 @@
+# A classical handshake and a few lines. docs/network.md says how to read it.
+! player 18c45537d6a27e0b45d1eef1eb5cc0ccd801184ec1ac8e69cbd1d931ea9bfe6f
+! host 00938d8b95b0b9d8a5fb7ea033113a740b96fff9a1dfefeb7bd38131373fa775
+! once 38711a7623b3b9284b452181db90dc9da837c1db21c78d3d74f39f477e1eae7e
+! lock a1ddebbd3deee86aa792a48d98f9031157b1056d7f310535f73c86e93caca020 2111cc0d133f096fd85a4534a1ab4520f00ae9b788c5786ee63bf62bc0dabdc8
+! lock 19ccb8fe3da5891b7dce9883a3bc3774dc377bb8fe298a5a56552cd4d3fe1474 5a2f36f3edb47dfb822e2aa1534e83792d79cd9b173c8c9c7e5f6fe9607e0e1c
+! lock b47f2f07c664840fb246f0f99c01c5dd9fced258511518708a21d02b096cc56c d6709320bdfec78e5a04d79eddf4c46a16182b9a93ab00871a7b5f5189a7ca53
+> hello citylimits/1 classical Wdbp/cVmx4ziHZ+/A4fQokLvZUl7e+5Br+YpTiX5rTQ=
+< shake od3rvT3u6GqnkqSNmPkDEVexBW1/MQU19zyG6TysoCC2MvTpFqUQe/6hyZ7M12trLFs/z7dyzAWiZ4nFU0BgtI00DSunGSZ1tpugn11YH3tH9DikYdXXFtquoN7U02rr
+> shake qsyofX44E2d8UvERy+BicU5Wl4Q4zKEMBI86iQjNFYUfJFxPJvGwvhGkX3jTigwagRdKGKY2QJ08RnSHoSfC5acgFUm1BxoTWOklOy4dzgyl6MA7zpDjb1sgF7I0Mb+TeOh2DieVBSg6nKLoDPwoLw==
+< shake /aF12HcabBftURawTnfnII4YszHDmeoqPmh5f+f1v9WUToblQlSJ3m+bsefyOu2S4oZqnTirvtSV4AA2shv3Yg==
+= a first line
+> sealed r6+6dFMO0GM7fDTPWs7zjMboEd5s8oGwSTc3Ng==
+= ok
+< sealed k40pQnA4IE1NJDyu5azozxS/
+= rename Østerbro
+> sealed 0LJzqbdufTmgGbEiFghpE3XwpVazoYeLmZFf6tYAMcA=
+= 
+> sealed ZKCK5qQVk8+QmL+R5IBi3Q==

@@ -17,6 +17,7 @@ Use this checklist when reviewing a change to CityLimits. It is adapted from Hud
 - **Boundaries:** Are saves, scenarios, definitions, mouse positions, and tile indices validated before use? Are sizes checked before converting or slicing?
 - **Forward compatibility:** Can an older save or scenario still be read after a persistent format change? Are new fields or boxes described in `docs/city-file.md` and its schema, or in `docs/scenarios.md` and its XSD, and do older readers remain safe?
 - **Core:** Does `citylimits-core` still avoid raylib, the window, and the clock? Does everything random draw from the simulation's `SeededGenerator`? Does everything a player does go through a `CityCommand`?
+- **Network:** Is nothing from the other side trusted before it's proved? Is no cryptography invented, and no secret sent, logged, or put in an error? Does a changed handshake have a new version, new recordings, and a `docs/network.md` that `check.py` agrees with?
 - **Server:** Is a command on the disk before it's answered? Does a region stopped at any point of the change still open as it was?
 - **Command line:** Does a command keep its command-line, run-log, and exit-code behavior? Are failures reported as script output, without being confused with swift-log output?
 - **Saving:** Is new lasting state saved and restored, as a field with a default or a box of its own, and described in `docs/city-file.md`? Does a city loaded from a save made before the change still play?

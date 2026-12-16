@@ -49,6 +49,7 @@ let package = Package(
         .testTarget(
             name: "CityLimitsNetworkTests",
             dependencies: ["CityLimitsNetwork", .product(name: "CityLimitsCore", package: "citylimits-core"), .product(name: "Crypto", package: "swift-crypto")],
+            resources: [.copy("Conversations")],
         ),
         .testTarget(
             name: "CityLimitsServerTests",

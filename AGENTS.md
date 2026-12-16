@@ -12,7 +12,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Building or verifying a change | [Build and test](#build-and-test) |
 | Save, scenario, definition, or format work | [docs/saving.md](docs/saving.md), [docs/city-file.md](docs/city-file.md), [docs/scenarios.md](docs/scenarios.md), and [REVIEW.md](REVIEW.md) |
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
-| The server, or a region's folder | [docs/server.md](docs/server.md) |
+| The server, a region's folder, or the network | [docs/server.md](docs/server.md), [docs/network.md](docs/network.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
 CityLimits is three Swift packages side by side: `citylimits-core/`, which needs no window, and `citylimits-client/`, the game, and `citylimits-server/`, the server for online play, which each depend on the core by path. The agent client will be a package beside them. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
@@ -32,8 +32,9 @@ In `citylimits-client/`:
 In `citylimits-server/`:
 
 - `Sources/CityLimitsServer` holds a region of cities, the folder it's kept in, and the lines of JSON that drive it, described in [docs/server.md](docs/server.md). It's a library, so the game can host with it.
+- `Sources/CityLimitsNetwork` holds what both ends of a connection share: identities, invites, the handshake, and sealed lines, described in [docs/network.md](docs/network.md).
 - `Sources/Main` is the program, `citylimits-server`.
-- `Tests/CityLimitsServerTests` covers both, a region stopped at every point among them.
+- `Tests/CityLimitsServerTests` covers the region and the program, a region stopped at every point among them, and `Tests/CityLimitsNetworkTests` the network, with conversations recorded in `Conversations/`.
 
 At the root:
 
@@ -93,7 +94,7 @@ Debug switches are environment variables, read through swift-configuration, for 
 Approved:
 
 - Tony Bark's packages: raylib-swift, Hudini, GitVersion, and swift-cst.
-- Apple's packages: swift-argument-parser, swift-log, and swift-configuration.
+- Apple's packages: swift-argument-parser, swift-log, swift-configuration, swift-crypto, and swift-nio.
 - Micropolis and the code in the legacy branch remain source material and a compatibility reference, not runtime dependencies.
 
 Anything else needs Tony Bark's approval and must build on Linux with the pinned raylib-swift. A dependency addition or version bump belongs in a change of its own and must be called out in the summary or commit message.
@@ -186,7 +187,7 @@ Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. Each milestone in a release takes a feature band (`0.6.1xx`, `0.6.2xx`, ...): set `GitVersion.txt` to the band in the commit that starts the milestone. A new release, such as `0.7.100`, needs Tony Bark's word. `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
 - `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed, with evidence, and add a revision-history line. Leave scope decisions to Tony Bark.
-- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and the changelog from before 0.6, and stays as it is.
+- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and the changelog from before 0.6, and stays as it is.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.
