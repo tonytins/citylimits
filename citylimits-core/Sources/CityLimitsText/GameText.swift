@@ -18,6 +18,9 @@ public struct GameText: Sendable {
     /// What's wrong with the tables, for the log: one line each.
     public let problems: [String]
 
+    /// The game's text in English, the only language so far, from the tables in `Resources/Text`.
+    public static let english = GameText(folder: Bundle.module.url(forResource: "english", withExtension: "dir", subdirectory: "Text"))
+
     /// Reads the tables in `folder`. Without a folder, or with one that can't be read, all the
     /// text is missing.
     public init(folder: URL?) {

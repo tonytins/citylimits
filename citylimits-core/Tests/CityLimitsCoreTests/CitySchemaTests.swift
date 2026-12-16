@@ -7,7 +7,7 @@ import Testing
 /// the code reads and writes. A box or a field added to the code has to be added to both.
 struct CitySchemaTests {
     private static let docs = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("docs")
+        .deletingLastPathComponent().appendingPathComponent("../../../docs").standardized
     private static let shapes = CityBoxes.shapes(of: .challenge)
 
     private static func fields(of box: BoxShape) -> [(String, Shape)] { box.fields + box.added.map { ($0.name, $0.shape) } }

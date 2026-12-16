@@ -173,7 +173,7 @@ struct ZoneTypeTests {
         #expect(commercial.check(width: 192, height: 240) == "is 192 by 240 pixels, and needs to be 240 by 240")
     }
 
-    static let modding = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../docs/modding").standardized
+    static let modding = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding").standardized
 
     // A PNG's width and height are big-endian numbers in its header, from byte 16.
     static func pngSize(_ file: URL) throws -> (width: Int, height: Int) {

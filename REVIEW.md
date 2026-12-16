@@ -6,7 +6,7 @@ Use this checklist when reviewing a change to CityLimits. It is adapted from Hud
 
 - Read the change description and the relevant code, tests, and docs. If it names a roadmap milestone, check that it does what that entry says.
 - Identify what the player should see, or the problem the change addresses.
-- Check the available build, test, and CI results. Run `swift build` and `swift test` when the change or its verification warrants it.
+- Check the available build, test, and CI results. Run `swift build`, `swift test`, and `swift test --package-path citylimits-core` when the change or its verification warrants it.
 - Run a headless city or focused scenario for simulation, save, scenario, or command-line behavior. Run the game for a screen or interaction change.
 - Run the visual check on a private virtual display when the graphical change cannot be checked on a desktop. Report checks that could not be run.
 
@@ -16,7 +16,7 @@ Use this checklist when reviewing a change to CityLimits. It is adapted from Hud
 - **Stability:** Can anything in the change crash the game? Is every new failure reported to the player, with the game carrying on?
 - **Boundaries:** Are saves, scenarios, definitions, mouse positions, and tile indices validated before use? Are sizes checked before converting or slicing?
 - **Forward compatibility:** Can an older save or scenario still be read after a persistent format change? Are new fields or boxes described in `docs/city-file.md` and its schema, or in `docs/scenarios.md` and its XSD, and do older readers remain safe?
-- **Core:** Does `CityLimitsCore` still avoid raylib, the window, and the clock? Does everything random draw from the simulation's `SeededGenerator`? Does everything a player does go through a `CityCommand`?
+- **Core:** Does `citylimits-core` still avoid raylib, the window, and the clock? Does everything random draw from the simulation's `SeededGenerator`? Does everything a player does go through a `CityCommand`?
 - **Command line:** Does a command keep its command-line, run-log, and exit-code behavior? Are failures reported as script output, without being confused with swift-log output?
 - **Saving:** Is new lasting state saved and restored, as a field with a default or a box of its own, and described in `docs/city-file.md`? Does a city loaded from a save made before the change still play?
 - **Sessions:** Does the change keep play and the editor apart, without a flag checked in shared code?

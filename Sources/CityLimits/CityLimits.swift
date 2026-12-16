@@ -12,7 +12,7 @@ struct CityLimits {
         // Before anything logs: swift-log's log goes to stderr, at the level a debug switch sets.
         DebugSwitches().bootstrapLogging()
         let programFolder = Bundle.main.executableURL?.deletingLastPathComponent() ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        let scenarios = Bundle.module.url(forResource: "Scenarios", withExtension: nil) ?? programFolder.appendingPathComponent("Scenarios")
+        let scenarios = ScenarioCatalog.builtInFolder
         let runner = CommandLineRunner(
             version: GitVersion.version, folders: GameFolders.detect(programFolder: programFolder), builtInScenarios: scenarios,
             text: gameText,

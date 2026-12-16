@@ -5,9 +5,7 @@ import Testing
 
 struct ScenarioTests {
     /// The game's built-in scenarios, beside the game's sources.
-    static let builtIn = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("Sources/CityLimits/Resources/Scenarios")
+    static let builtIn = ScenarioCatalog.builtInFolder
 
     static let catalog = ScenarioCatalog(folders: [builtIn])
 
@@ -160,7 +158,7 @@ struct ScenarioTests {
             func check(_ schema: String, _ files: [String]) throws {
                 let lint = Process()
                 lint.executableURL = URL(fileURLWithPath: "/usr/bin/xmllint")
-                let schemas = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../docs/schemas").standardized
+                let schemas = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/schemas").standardized
                 lint.arguments = ["--noout", "--nonet", "--schema", schemas.appendingPathComponent(schema).path] + files
                 let output = Pipe()
                 lint.standardError = output

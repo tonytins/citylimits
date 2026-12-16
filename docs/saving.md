@@ -12,7 +12,7 @@ CityLimits saves a city to a file and loads it back exactly: a loaded city runs 
 
 ## Where saves go
 
-Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder beside the game when the game is portable (see `GameFolders` in `Sources/CityLimitsCore/Settings/`). A city is saved under its own name, such as `Joffburg.ctyx`; characters a file name can't hold become underscores (`CityFiles.fileName(for:)`). There is no file dialog: the game lists the folder's cities itself, newest first.
+Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder beside the game when the game is portable (see `GameFolders` in `citylimits-core/Sources/CityLimitsCore/Settings/`). A city is saved under its own name, such as `Joffburg.ctyx`; characters a file name can't hold become underscores (`CityFiles.fileName(for:)`). There is no file dialog: the game lists the folder's cities itself, newest first.
 
 CityLimits can't open [a 2.0 save](#older-saves), so it doesn't write over one either: the first time a city is saved to a name one has, that save is copied to an `Old saves` folder inside `Cities` first, and the news ticker says so. Load Game doesn't list the copies. If the copy can't be made, the city isn't saved and the old file stays. A 2.0 save under another extension, `.cl`, `.fcl`, or `.ctyf`, isn't replaced at all: the city is saved as a `.ctyx` beside it. An old autosave is replaced without a copy, as the next autosave would replace it anyway.
 
@@ -35,7 +35,7 @@ A city saves itself every 15 minutes of play, counting only time it runs: paused
 - **Opening one.** Load Game marks autosaves. Saving a city opened from its autosave goes to its own file, `Joffburg.ctyx`, without asking.
 - **It isn't the player saving.** Leaving a city still asks when it has changes since the player last saved it.
 - **It waits out a disaster.** One that falls due while saving is disabled is written once the disaster is over.
-- `Autosave` in `Sources/CityLimitsCore/Saving/` decides when one is due and where it goes, and `AutosaveTests` covers it.
+- `Autosave` in `citylimits-core/Sources/CityLimitsCore/Saving/` decides when one is due and where it goes, and `AutosaveTests` covers it.
 
 ## A city from a newer version
 

@@ -64,7 +64,7 @@ citylimits scenario demo-town --headless --verbose      # every tile each action
 
 Scenarios run only with the global `--headless` flag, and a run without it is refused, so a script written today keeps its meaning once a scenario can open in a window. `scenario list` opens no window, so it doesn't need the flag.
 
-Built-in scenarios are the files in `Sources/CityLimits/Resources/Scenarios/`, copied into the game's resources, plus `demo-town`, which is defined in code, where it can't go missing, as the town this document's examples describe. A file scenario's id is its file name without `.scn` or `.xml`; with both, the `.scn` is read. A scenario that can't be read says why and runs nothing, with exit code 1; nothing ever runs in its place. An id may contain only lowercase letters, digits, and hyphens, so an id can never name a path outside that folder.
+Built-in scenarios are the files in `citylimits-core/Sources/CityLimitsCore/Resources/Scenarios/`, copied into the core's resources, plus `demo-town`, which is defined in code, where it can't go missing, as the town this document's examples describe. A file scenario's id is its file name without `.scn` or `.xml`; with both, the `.scn` is read. A scenario that can't be read says why and runs nothing, with exit code 1; nothing ever runs in its place. An id may contain only lowercase letters, digits, and hyphens, so an id can never name a path outside that folder.
 
 ### Exit codes
 
@@ -293,7 +293,7 @@ The file crosses a boundary, so it is checked before anything runs, and the firs
 - Every number is range-checked as the tables above say. A stroke's coordinates run from -512 to 1023, so a stroke can be made to run off the map on purpose; the builder refuses it with `OffTheMap`, which is part of what a scenario can test.
 - A tile check outside the map is refused at load time, as is a date outside the scenario's, a week outside 1 to 4, and a goal that can never be met.
 
-`XMLTag` and `XMLFields` in `Sources/CityLimitsCore/Formats/XML.swift` do this, over Foundation's `XMLParser`.
+`XMLTag` and `XMLFields` in `citylimits-core/Sources/CityLimitsCore/Formats/XML.swift` do this, over Foundation's `XMLParser`.
 
 ## The schema
 
@@ -354,19 +354,19 @@ A challenge's report also says whether it was won, how each goal stood, and how 
 
 | Part | Place |
 |---|---|
-| The file model, the loader, and the validation | `Sources/CityLimitsCore/Scenarios/Scenario.swift` |
-| A challenge's file | `Sources/CityLimitsCore/Saving/ChallengeFile.swift` |
-| The runner and the report | `Sources/CityLimitsCore/Scenarios/ScenarioRunner.swift` |
-| The writer and the editor's rules | `Sources/CityLimitsCore/Scenarios/ScenarioEdit.swift` |
-| The command | `Sources/CityLimitsCommands/`, on swift-argument-parser, which loads, runs, logs, and writes the report |
-| The built-in scenarios | `Sources/CityLimits/Resources/Scenarios/`, the challenges as `.scn` and the test scripts as `.xml`, and `demo-town` in `Scenario.swift` |
-| The tests | `Tests/CityLimitsCoreTests/`: the loader, the runner, the editor, and one test that runs every built-in scenario and expects it to pass |
+| The file model, the loader, and the validation | `citylimits-core/Sources/CityLimitsCore/Scenarios/Scenario.swift` |
+| A challenge's file | `citylimits-core/Sources/CityLimitsCore/Saving/ChallengeFile.swift` |
+| The runner and the report | `citylimits-core/Sources/CityLimitsCore/Scenarios/ScenarioRunner.swift` |
+| The writer and the editor's rules | `citylimits-core/Sources/CityLimitsCore/Scenarios/ScenarioEdit.swift` |
+| The command | `citylimits-core/Sources/CityLimitsCommands/`, on swift-argument-parser, which loads, runs, logs, and writes the report |
+| The built-in scenarios | `citylimits-core/Sources/CityLimitsCore/Resources/Scenarios/`, the challenges as `.scn` and the test scripts as `.xml`, and `demo-town` in `Scenario.swift` |
+| The tests | `citylimits-core/Tests/CityLimitsCoreTests/`: the loader, the runner, the editor, and one test that runs every built-in scenario and expects it to pass |
 
-The runner lives in the core library, not in the game, so the tests can run a scenario exactly as the command does, and the command lives in the core too. A bug found with a scenario becomes a regression test by adding the file. The tests read the built-in files from the game's resources folder, and never import the game.
+The runner lives in the core library, not in the game, so the tests can run a scenario exactly as the command does, and the command lives in the core's package too. A bug found with a scenario becomes a regression test by adding the file. The built-in files are the core's resources, and the tests never import the game.
 
 The runner takes no logger. It returns the report and raises an event per action, disaster, and check, and the command turns those into the run's log lines, which are the command's own output, so their format doesn't depend on how swift-log's log is set up.
 
-The default map size is `TileMap.defaultWidth` and `TileMap.defaultHeight` in `Sources/CityLimitsCore/World/`, which the game, the headless run, and the scenario defaults all read, so they can't drift apart.
+The default map size is `TileMap.defaultWidth` and `TileMap.defaultHeight` in `citylimits-core/Sources/CityLimitsCore/World/`, which the game, the headless run, and the scenario defaults all read, so they can't drift apart.
 
 ## What it is not
 

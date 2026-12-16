@@ -2,7 +2,7 @@
 
 The words the game shows are kept in tables, apart from the code, where they can be read and edited on their own.
 
-The tables are in [`Sources/CityLimits/Resources/Text/english.dir`](../Sources/CityLimits/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
+The tables are in [`citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir`](../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
 
 A few words stay in the `.uix` documents: the tabs on a window's title bar and the hint in the city's name, which UIScript only takes as they are, and the `+`, `-`, and `x` on small buttons.
 
@@ -46,15 +46,15 @@ A `.uix` document asks for text by its table and number:
 <Button name="ok" x="270" y="162" width="96" height="26" string="okLabel"/>
 ```
 
-Swift asks by name, through a case in `Sources/CityLimitsText/TextKeys.swift`:
+Swift asks by name, through a case in `citylimits-core/Sources/CityLimitsText/TextKeys.swift`:
 
 ```swift
 gameText.string(AlertText.notSavedTitle)
 ```
 
-A text with placeholders says how many in its key's `variables`. Given another number, the game shows what's wrong in place of the text, such as `2.saved takes 2, given 1`. `CityLimitsTextTests` checks that every key has its text, with that many placeholders, and that every document's text exists.
+A text with placeholders says how many in its key's `variables`. Given another number, the game shows what's wrong in place of the text, such as `2.saved takes 2, given 1`. `CityLimitsTextTests`, in the core's package, checks that every key has its text, with that many placeholders, and `CityLimitsTests`, in the game's, that every document's text exists.
 
-`gameText.lines` gives every line of a set. What the city itself says, its messages and the occasions for a headline, is found by the core's own names for it, in `Sources/CityLimitsText/CityText.swift`; the core holds no words for them. A new message or occasion needs its lines in the table, and the tests say so if it has none.
+`gameText.lines` gives every line of a set. What the city itself says, its messages and the occasions for a headline, is found by the core's own names for it, in `citylimits-core/Sources/CityLimitsText/CityText.swift`; the core holds no words for them. A new message or occasion needs its lines in the table, and the tests say so if it has none.
 
 A headless run's log tells the city's messages in the same words as the ticker.
 

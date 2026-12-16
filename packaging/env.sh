@@ -6,8 +6,9 @@
 #   ROOT         the repository's root
 #   APP          CityLimits, the name of the app, its desktop entry, and its Mac bundle
 #   EXE          citylimits, the game's executable
-#   RESOURCES    CityLimits_CityLimits.resources, the folder SwiftPM's Bundle.module reads beside
-#                the executable
+#   RESOURCES    the folders SwiftPM's Bundle.module reads beside the executable, one for each
+#                target with resources, as "<name>:<where its files are in the repository>"
+#   SUFFIX       what those folders' names end in: resources, or bundle on a Mac
 #   DIST         where the packages go (default: $ROOT/dist/release)
 #   WORK         where they are put together (default: $ROOT/dist/work)
 #   BUILD_SHA    the commit being packaged
@@ -23,8 +24,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP=CityLimits
 EXE=citylimits
-RESOURCES=CityLimits_CityLimits.resources
-export ROOT APP EXE RESOURCES
+RESOURCES=(
+    CityLimits_CityLimits:Sources/CityLimits/Resources
+    CityLimitsCore_CityLimitsCore:citylimits-core/Sources/CityLimitsCore/Resources
+    CityLimitsCore_CityLimitsText:citylimits-core/Sources/CityLimitsText/Resources
+)
+SUFFIX=resources
+export ROOT APP EXE
 
 fail() {
     echo "packaging: $*" >&2
@@ -65,29 +71,34 @@ build_app() {
 }
 
 # Puts what a player needs in a folder: the game; its resources (only the files git tracks, so
-# nothing local slips in), in the folder Bundle.module looks for beside the executable; the
+# nothing local slips in), in the folders Bundle.module looks for beside the executable; the
 # readme, the changelog, and the licence.
 stage() {
-    local dest="$1" file
+    local dest="$1" entry folder source file
     rm -rf "$dest"
-    mkdir -p "$dest/$RESOURCES"
+    mkdir -p "$dest"
     if [[ -f "$BIN.exe" ]]; then cp "$BIN.exe" "$dest/"; else cp "$BIN" "$dest/"; fi
-    while IFS= read -r file; do
-        mkdir -p "$dest/$RESOURCES/$(dirname "$file")"
-        cp "$ROOT/Sources/CityLimits/Resources/$file" "$dest/$RESOURCES/$file"
-    done < <(git -C "$ROOT/Sources/CityLimits/Resources" ls-files)
+    for entry in "${RESOURCES[@]}"; do
+        folder="$dest/${entry%%:*}.$SUFFIX" source="$ROOT/${entry#*:}"
+        while IFS= read -r file; do
+            mkdir -p "$folder/$(dirname "$file")"
+            cp "$source/$file" "$folder/$file"
+        done < <(git -C "$source" ls-files)
+    done
     for file in README.md changelog.md LICENSE; do
         cp "$ROOT/$file" "$dest/"
     done
 }
 
-# Checks a staged game's resources are where it looks for them. Bundle.module prefers the folder
+# Checks a staged game's resources are where it looks for them. Bundle.module prefers a folder
 # beside the executable, and falls back to the build folder this machine built it in, so a
 # package missing them would still run here and fail for everyone else; hence the files are
 # checked, not only the game run.
 check_resources() {
-    local folder="$1" file
-    for file in Assets/tiles.png Assets/logo.png Interface/newcity.uix Interface/appearance.xml Interface/fonts/Figtree-SemiBold.ttf Interface/fonts/OFL.txt Scenarios/aftershock.scn Scenarios/rail.xml Text/english.dir/_1_buttons.cst; do
+    local folder="$1" game="CityLimits_CityLimits.$SUFFIX" file
+    for file in "$game"/{Assets/tiles.png,Assets/logo.png,Interface/newcity.uix,Interface/appearance.xml,Interface/fonts/Figtree-SemiBold.ttf,Interface/fonts/OFL.txt} \
+        "CityLimitsCore_CityLimitsCore.$SUFFIX"/Scenarios/{aftershock.scn,rail.xml} \
+        "CityLimitsCore_CityLimitsText.$SUFFIX/Text/english.dir/_1_buttons.cst"; do
         [[ -f "$folder/$file" ]] || fail "the package has no $file in $folder."
     done
 }

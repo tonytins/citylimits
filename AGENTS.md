@@ -14,11 +14,19 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
-- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes.
-- `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of `Sources/CityLimits/Resources/Text`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
+CityLimits is two Swift packages. The core is one of its own in `citylimits-core/`, which needs no window, and the game, at the root, depends on it by path. The server and the agent client will be packages beside them.
+
+In `citylimits-core/`:
+
+- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`.
+- `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of its `Resources/Text`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
 - `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run and the scenario command, which need no window, and the debug switches, read through swift-configuration.
-- `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that both sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
 - `Tests/CityLimitsCoreTests` covers the core and the command line, and `Tests/CityLimitsTextTests` the text and its tables.
+
+At the root:
+
+- `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that both sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
+- `Tests/CityLimitsTests` reads the interface documents as the game does.
 - `docs/` holds the documentation, and `packaging/` the scripts that build the packages players download (see [its readme](packaging/README.md)).
 
 ### The port from C#
@@ -33,15 +41,16 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 ## Build and test
 
 ```sh
-swift build                                        # must build with no new warnings
-swift test                                         # all tests must pass
+swift test --package-path citylimits-core          # the core's tests, nearly all of them
+swift build                                        # the game and the core; must build with no new warnings
+swift test                                         # the game's own tests
 swift run citylimits --headless --ticks 768        # run a city for a year with no window and read the log
 swift run citylimits scenario list                 # the built-in scenarios
 swift run citylimits scenario demo-town --headless # run one; --json for its report, --file for your own
 swift run citylimits                               # open the window and look at it
 ```
 
-`swift build` must finish without new warnings, and `swift test` must pass. Passing tests do not prove the game works.
+`swift build` must finish without new warnings, and both packages' tests must pass; `swift test` at the root doesn't run the core's. Each package has a `Package.resolved`: keep a dependency they share at the same version in both. Passing tests do not prove the game works.
 
 - Run the headless city or a focused scenario when a change affects simulation, saves, scenarios, or command-line behavior.
 - Run the game when a change affects what it does or how it responds. Passing tests do not show that a screen works.

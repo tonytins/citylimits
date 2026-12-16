@@ -384,6 +384,7 @@ Yokohama's phases go in order, as each needs the one before. The first, commands
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | The core becomes a package of its own, `citylimits-core/`, as Tony Bark chose before the server starts, with the text tables, the built-in scenarios, and the command line. The game moves to `citylimits-client/` next, and the server and the agent client get packages when their phases begin. No milestone moves. |
 | 2026-12-16 | minor | Yokohama, phase 1: every change a player makes goes through one checked command, offline too, with a log, replay, and a checksum that comes out the same on ARM and x86. The readers of 0.5's formats are gone, and an old file is refused by name. Yokohama is at 17%, a phase of six. |
 | 2026-12-16 | minor | Yokohama's plan, settled with Tony Bark: the server orders commands and each client runs the city itself, the region pauses when nobody is connected, and agents get a client of their own, watching first. Six phases replace its draft checklist. swift-nio and swift-crypto are approved for it. In a trial, five saved cities reopened and ran ten years in step with the originals, and three of them matched between macOS and Linux, both on ARM; x86 is untested. |
 | 2026-12-16 | minor | The interface has a look of its own, as Tony Bark chose: one appearance for every window, the Figtree font, and a news strip a disaster takes over. Every icon is drawn from `icon.svg`, which replaces a source that was lost. No milestone moves. |

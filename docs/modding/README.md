@@ -122,13 +122,13 @@ A zone type uses its core zone's buildings until you give it its own. The [zone 
 
 ## For developers
 
-The definitions live in `Sources/CityLimitsCore/Definitions/`:
+The definitions live in `citylimits-core/Sources/CityLimitsCore/Definitions/`:
 
 - `Specs.swift` holds the specs a city runs on (`ZoneSpec`, `PlantSpec`, `ServiceSpec`, `FacilitySpec`, `InfrastructureSpec`, `EconomySpec`, `OrdinanceSpec`), and `CityDefinitions.swift` gathers them. `CityDefinitions.base` is the base game's, in code, so they can't go missing; a city keeps the definitions it was made with (`CitySimulation.definitions`).
 - `SpecFiles.swift` reads and checks every spec file (`SpecFile`), reporting the first problem with where it is. `CityDefinitions.applying(_:folder:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes the base game's own.
-- The same rules read both formats, XML and the JSON before it, through `FieldSource` (`Sources/CityLimitsCore/Formats/`): `XMLFields` in `XML.swift` and `JSONFields` each give them a file's values by name. `XMLFields` also keeps what wasn't read, for the log. JSON gets no new fields; a new one is XML's alone.
+- `XMLFields`, in `citylimits-core/Sources/CityLimitsCore/Formats/XML.swift`, gives a file's values by name, and keeps what wasn't read, for the log.
 - `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`).
-- The game reads the folders `GameFolders` works out (`Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `definitions(build:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
+- The game reads the folders `GameFolders` works out (`citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `definitions(build:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
 
 To make something moddable:
 

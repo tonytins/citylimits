@@ -18,11 +18,14 @@ CityLimits is written in Swift 6 with [raylib-swift](https://github.com/tonytins
 
 ```sh
 swift build                 # build the game and its core
-swift test                  # run the tests
+swift test                  # run the game's tests
+swift test --package-path citylimits-core # run the core's, where most of them are
 swift run citylimits        # play
 swift run citylimits --help # the command line: headless runs and scenarios
 packaging/linux/package.sh  # build an AppImage and a .tar.gz into dist/release
 ```
+
+The simulation, the game's text, and the command line are a package of their own, in `citylimits-core/`. None of it needs a window.
 
 [packaging/](packaging/README.md) says what the packages hold and which systems they run on.
 

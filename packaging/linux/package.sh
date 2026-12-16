@@ -48,7 +48,7 @@ stage "$STAGE"
 strip --strip-unneeded "$STAGE/$EXE"
 mkdir -p "$STAGE/lib"
 cp -L "$(awk '/libxml2/ { print $3 }' <<<"$LINKED")" "$STAGE/lib/"
-check_resources "$STAGE/$RESOURCES"
+check_resources "$STAGE"
 smoke_test "$STAGE/$EXE"
 
 # ---- .tar.gz ------------------------------------------------------------------------------------
@@ -67,7 +67,7 @@ ln -s "usr/share/applications/$APP.desktop" "$APPDIR/$APP.desktop"
 cp "$ROOT/Sources/CityLimits/Resources/Assets/logo.png" "$APPDIR/$APP.png"
 ln -s "$APP.png" "$APPDIR/.DirIcon"
 install -m755 "$HERE/AppRun" "$APPDIR/AppRun"
-check_resources "$APPDIR/usr/bin/$RESOURCES"
+check_resources "$APPDIR/usr/bin"
 if command -v desktop-file-validate >/dev/null; then
     desktop-file-validate "$APPDIR/usr/share/applications/$APP.desktop"
 fi

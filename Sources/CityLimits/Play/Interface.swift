@@ -108,8 +108,8 @@ enum Interface {
     }
 }
 
-/// The game's text, in `Resources/Text`. English is the only language so far.
-let gameText = GameText(folder: Bundle.module.url(forResource: "english", withExtension: "dir", subdirectory: "Text"))
+/// The game's text, which the core's package carries.
+let gameText = GameText.english
 
 /// Logs a warning in the game's log.
 func warn(_ line: String) {

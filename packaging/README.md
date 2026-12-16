@@ -19,7 +19,10 @@ Swift builds for the machine it runs on, so each script runs on its own platform
 `env.sh` sets up every script. It builds the game in release, reads the version from the built game (`citylimits --version`, less its build metadata: the major.minor.patch GitVersion works out, the one the changelog uses), and stages a folder with:
 
 - the game, `citylimits`;
-- `CityLimits_CityLimits.resources/`, the folder SwiftPM's `Bundle.module` looks for beside the executable, holding only the files git tracks under `Sources/CityLimits/Resources`: the art in `Assets/`, the interface documents in `Interface/`, the built-in scenarios in `Scenarios/`, and the game's text in `Text/`;
+- the folders SwiftPM's `Bundle.module` looks for beside the executable, one for each target with resources, holding only the files git tracks:
+  - `CityLimits_CityLimits.resources/`, the game's art in `Assets/` and interface documents in `Interface/`;
+  - `CityLimitsCore_CityLimitsCore.resources/`, the built-in scenarios in `Scenarios/`;
+  - `CityLimitsCore_CityLimitsText.resources/`, the game's text in `Text/`;
 - the readme, the changelog, and the licence (`LICENSE`).
 
 Each script then checks the staged resources are there and runs the staged game with no window: its version, `scenario list`, and the Aftershock scenario, which reads a scenario and a saved city from the resources. `Bundle.module` falls back to the `.build` folder the game was built in, so a package missing its resources would still run on the machine that built it; that's why the files are checked, not only the game run. The window isn't opened. Tools are downloaded only at pinned versions, and a file whose SHA-256 isn't the published one is refused.
@@ -54,6 +57,6 @@ Built on Windows with the Swift toolchain, with the Swift runtime inside the gam
 
 `CityLimits.app` holds the game in `Contents/MacOS`, its docs and icon (`icon.icns`) in `Contents/Resources`, and `Info.plist`, made from `Info.plist.in`. It's one app for Apple silicon and Intel.
 
-On a Mac, SwiftPM names the resources `CityLimits_CityLimits.bundle`, and `Bundle.module` looks for them in the app's own folder, beside `Contents`, so that's where the script puts them. `codesign` may refuse the app for having them there; if it does, the game needs to look in `Contents/Resources` instead, which is a change to the game, not the script.
+On a Mac, SwiftPM ends the resource folders' names in `.bundle`, and `Bundle.module` looks for them in the app's own folder, beside `Contents`, so that's where the script puts them. `codesign` may refuse the app for having them there; if it does, the game needs to look in `Contents/Resources` instead, which is a change to the game, not the script.
 
 The app is signed ad hoc, not with a Developer ID, so Gatekeeper asks before a downloaded copy first opens: Control-click the app and choose Open. Signing with a Developer ID and notarizing need an Apple developer account.

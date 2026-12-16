@@ -599,6 +599,9 @@ public enum DemoTown {
 
 /// The scenarios in folders, by id: the file's name without its extension, plus the demo town.
 public struct ScenarioCatalog: Sendable {
+    /// The game's own scenarios.
+    public static let builtInFolder = (Bundle.module.resourceURL ?? Bundle.module.bundleURL).appendingPathComponent("Scenarios")
+
     public let folders: [URL]
 
     public init(folders: [URL]) {

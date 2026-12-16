@@ -331,6 +331,6 @@ citylimits convert Joffburg.ctyf Joffburg.ctyx
 
 ## In the code
 
-In `Sources/CityLimitsCore/Saving/`: `CityContainer.swift` is the layout, `MicropolisBody.swift` the Micropolis city's words and `CityBody.swift` what they mean, `CityBoxes.swift` and `SaveShapes.swift` the boxes' fields, `CityFile.swift` and `ChallengeFile.swift` the two kinds of file, and `CityMirror.swift` the JSON. `World/MicropolisTiles.swift` is the table of tiles.
+In `citylimits-core/Sources/CityLimitsCore/Saving/`: `CityContainer.swift` is the layout, `MicropolisBody.swift` the Micropolis city's words and `CityBody.swift` what they mean, `CityBoxes.swift` and `SaveShapes.swift` the boxes' fields, `CityFile.swift` and `ChallengeFile.swift` the two kinds of file, and `CityMirror.swift` the JSON. `World/MicropolisTiles.swift` is the table of tiles.
 
 `CityContainerTests`, `CityFileTests`, and `ChallengeFileTests` check the layout byte by byte, damage, files from newer versions, and that a saved city runs on in step with the one it was saved from. `CitySchemaTests` checks this page and the schema against the code's own list of fields.

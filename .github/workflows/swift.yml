@@ -26,6 +26,8 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev libgl1-mesa-dev
+      - name: Test the core's package
+        run: swift test --package-path citylimits-core
       - run: swift build
       - run: swift test
       - name: Run a city for a year with no window

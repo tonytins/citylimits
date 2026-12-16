@@ -21,20 +21,20 @@ BASENAME="citylimits-$VERSION-macos-universal"
 echo "==> $APP $VERSION for macOS (arm64 and x86_64)"
 
 # The game in Contents/MacOS and its docs in Contents/Resources. On a Mac, SwiftPM names the
-# resources CityLimits_CityLimits.bundle and Bundle.module looks for them in the app's own folder,
+# resource folders <package>_<target>.bundle and Bundle.module looks for them in the app's own folder,
 # beside Contents, so that's where they go. codesign may refuse anything there as unsealed; if it
 # does, the game has to look in Contents/Resources instead.
-MAC_RESOURCES=CityLimits_CityLimits.bundle
+SUFFIX=bundle
 STAGE="$WORK/macos/$BASENAME"
 stage "$STAGE"
 BUNDLE="$WORK/macos/$APP.app"
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
 mv "$STAGE/$EXE" "$BUNDLE/Contents/MacOS/$EXE"
-mv "$STAGE/$RESOURCES" "$BUNDLE/$MAC_RESOURCES"
+mv "$STAGE"/*."$SUFFIX" "$BUNDLE/"
 mv "$STAGE"/* "$BUNDLE/Contents/Resources/"
 cp "$ROOT/icon.icns" "$BUNDLE/Contents/Resources/$APP.icns"
-check_resources "$BUNDLE/$MAC_RESOURCES"
+check_resources "$BUNDLE"
 
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@BUILD_SHA@/$BUILD_SHA/g" "$HERE/Info.plist.in" >"$BUNDLE/Contents/Info.plist"
 plutil -lint "$BUNDLE/Contents/Info.plist" >/dev/null || fail "Info.plist isn't valid."

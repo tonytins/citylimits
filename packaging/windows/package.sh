@@ -24,7 +24,7 @@ echo "==> $APP $VERSION for Windows x64"
 
 STAGE="$WORK/windows/$BASENAME"
 stage "$STAGE"
-check_resources "$STAGE/$RESOURCES"
+check_resources "$STAGE"
 smoke_test "$STAGE/$EXE.exe"
 
 OUT="$DIST/$BASENAME.zip"
