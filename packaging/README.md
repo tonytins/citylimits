@@ -32,6 +32,10 @@ Each script then checks the staged resources are there and runs the staged game 
 
 The game keeps its settings, cities, mods, and scenarios in the player's folders, not in the package; a copy with a `settings.json` beside the executable keeps everything beside itself.
 
+## The icon
+
+`icon.svg` is the source of every icon the packages carry. `packaging/icons.sh` draws the rest from it: the game's logo, `icon.ico`, and `icon.icns`. It runs on a Mac, for `iconutil`, with `rsvg-convert` and ImageMagick from Homebrew. They're all kept in the repository, so it only needs running when the drawing changes.
+
 ## Linux
 
 The game is built with the Swift runtime inside it (`--static-swift-stdlib`) and carries libxml2, which Hudini reads the interface documents with. A player's system needs glibc, X11, zlib, and the C++ runtime, and OpenGL to open the window.
