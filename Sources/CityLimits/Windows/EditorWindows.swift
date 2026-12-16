@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Hudini
 import Raylib
@@ -9,7 +10,7 @@ import Raylib
 @MainActor
 final class ScenarioDetailsWindow {
     static let mostRows = 5
-    private static let hint = "Blank repeat fields strike once; a blank week is the month's first. Nothing changes until Apply."
+    private static let hint = gameText.string(ScenarioDetailsText.hint)
 
     let frame: WindowFrame
     private let view = Interface.view("scenariodetails", fallbackSize: Vector2(x: 780, y: 470))
@@ -20,7 +21,7 @@ final class ScenarioDetailsWindow {
     var onApply: ((ScenarioDetails) -> String?)?
 
     init() {
-        frame = WindowFrame(view: view, title: "Scenario")
+        frame = WindowFrame(view: view, title: gameText.string(ScenarioDetailsText.title))
     }
 
     /// Whether a field has the keyboard, so Escape and the game's keys leave it alone.
@@ -41,7 +42,7 @@ final class ScenarioDetailsWindow {
         view.setText(String(details.funds), named: "funds")
         view.setText(details.description ?? "", named: "description")
         let setByCity = scenario.cityFile != nil && !canMoveStart
-        view.setText("\(scenario.date(at: 0)), set by its city", named: "startSet")
+        view.setText(gameText.string(ScenarioDetailsText.startSet, scenario.date(at: 0)), named: "startSet")
         for name in ["start", "funds"] { view.setHidden(setByCity, named: name) }
         for name in ["startSet", "fundsSet"] { view.setHidden(!setByCity, named: name) }
 
@@ -61,7 +62,7 @@ final class ScenarioDetailsWindow {
             view.setText(event.repeatTimes.map(String.init) ?? "", named: "eventTimes\(row)")
         }
         note = details.goals.count > Self.mostRows || details.events.count > Self.mostRows
-            ? "Only the first \(Self.mostRows) goals and disasters can be edited here; Apply would drop the rest."
+            ? gameText.string(ScenarioDetailsText.tooMany, Self.mostRows)
             : Self.hint
         show(problem: nil)
         showRows()
@@ -153,17 +154,18 @@ final class ScenarioDetailsWindow {
         }
         view.setDisabled(goals.count >= Self.mostRows, named: "addGoal")
         view.setDisabled(events.count >= Self.mostRows, named: "addEvent")
-        view.setText(goals.count >= Self.mostRows ? "\(Self.mostRows) at most" : "+ Add", named: "addGoal")
-        view.setText(events.count >= Self.mostRows ? "\(Self.mostRows) at most" : "+ Add", named: "addEvent")
+        let add = gameText.string(ScenarioDetailsText.add), full = gameText.string(ScenarioDetailsText.mostRows, Self.mostRows)
+        view.setText(goals.count >= Self.mostRows ? full : add, named: "addGoal")
+        view.setText(events.count >= Self.mostRows ? full : add, named: "addEvent")
     }
 
     private static func measureName(_ measure: GoalMeasure) -> String {
         switch measure {
-        case .population: "Population"
-        case .funds: "Funds"
-        case .pollution: "Pollution"
-        case .crime: "Crime"
-        case .traffic: "Traffic"
+        case .population: gameText.string(ScenarioDetailsText.populationMeasure)
+        case .funds: gameText.string(ScenarioDetailsText.fundsMeasure)
+        case .pollution: gameText.string(ScenarioDetailsText.pollutionMeasure)
+        case .crime: gameText.string(ScenarioDetailsText.crimeMeasure)
+        case .traffic: gameText.string(ScenarioDetailsText.trafficMeasure)
         }
     }
 
@@ -197,21 +199,21 @@ final class ScenarioDetailsWindow {
     // The fields as details, or nil after showing what's wrong with them.
     private func readDetails() -> ScenarioDetails? {
         guard let start = Int(field("start")) else {
-            show(problem: "Starts: needs a year, such as 1900.")
+            show(problem: gameText.string(ScenarioDetailsText.badStart))
             return nil
         }
         guard let ends = ScenarioDate.parse(field("ends")) else {
-            show(problem: "Ends: needs a month, written as 1910-01.")
+            show(problem: gameText.string(ScenarioDetailsText.badEnds))
             return nil
         }
         guard let funds = Int(field("funds")) else {
-            show(problem: "Funds: needs a sum of money, such as 20000.")
+            show(problem: gameText.string(ScenarioDetailsText.badFunds))
             return nil
         }
         var goalDetails: [GoalDetails] = []
         for (row, measure) in goals.enumerated() {
             guard case .some(let atLeast) = number("goalLeast\(row)"), case .some(let atMost) = number("goalMost\(row)") else {
-                show(problem: "Goal \(row + 1): at least and at most need whole numbers, or nothing.")
+                show(problem: gameText.string(ScenarioDetailsText.badGoal, row + 1))
                 return nil
             }
             let text = field("goalText\(row)")
@@ -220,11 +222,11 @@ final class ScenarioDetailsWindow {
         var eventDetails: [EventDetails] = []
         for (row, disaster) in events.enumerated() {
             guard case .some(let week) = number("eventWeek\(row)"), let at = ScenarioDate.parse(field("eventAt\(row)"), week: week ?? 1) else {
-                show(problem: "Disaster \(row + 1): needs a month, written as 1906-07, and a week from 1 to 4, or nothing for the first.")
+                show(problem: gameText.string(ScenarioDetailsText.badDisaster, row + 1))
                 return nil
             }
             guard case .some(let every) = number("eventEvery\(row)"), case .some(let times) = number("eventTimes\(row)"), (every == nil) == (times == nil) else {
-                show(problem: "Disaster \(row + 1): a repeat needs both its weeks and its times, or neither, to strike once.")
+                show(problem: gameText.string(ScenarioDetailsText.badRepeat, row + 1))
                 return nil
             }
             eventDetails.append(EventDetails(at: at, disaster: disaster, repeatWeeks: every, repeatTimes: times))
@@ -238,7 +240,7 @@ final class ScenarioDetailsWindow {
     // A file's place in a problem, as the window names it: "goals[1].text" is "Goal 2, text".
     private static func reworded(_ problem: String) -> String {
         var text = problem
-        for (list, word) in [("goals", "Goal"), ("events", "Disaster")] {
+        for (list, word) in [("goals", ScenarioDetailsText.goalNumber), ("events", .disasterNumber)] {
             while let open = text.range(of: "\(list)["), let close = text.range(of: "]", range: open.upperBound..<text.endIndex),
                 let index = Int(text[open.upperBound..<close.lowerBound])
             {
@@ -248,7 +250,7 @@ final class ScenarioDetailsWindow {
                     end = text.index(after: end)
                     joiner = ", "
                 }
-                text.replaceSubrange(open.lowerBound..<end, with: "\(word) \(index + 1)\(joiner)")
+                text.replaceSubrange(open.lowerBound..<end, with: gameText.string(word, index + 1) + joiner)
             }
         }
         return text
@@ -267,13 +269,13 @@ final class EditorMenuWindow {
     var onChoice: ((Choice) -> Void)?
 
     init() {
-        frame = WindowFrame(view: view, title: "Menu")
+        frame = WindowFrame(view: view, title: gameText.string(MenuText.title))
     }
 
     /// Opens the menu; Reset the test is offered only while a test plays.
     func open(testing: Bool, in windows: WindowManager) {
         view.setDisabled(!testing, named: "reset")
-        view.setText(testing ? "Testing" : "Editing", named: "paused")
+        view.setText(gameText.string(testing ? MenuText.testing : .editing), named: "paused")
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
             case .closeRequested, .view(.pressed(control: "resume")):

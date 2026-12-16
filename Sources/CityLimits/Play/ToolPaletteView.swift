@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Raylib
 
 /// The tool palette in the top-left corner: Micropolis' icons in its rows, with a row for the zone
@@ -50,7 +51,7 @@ final class ToolPaletteView {
 
     // The panel is as wide as its widest row of buttons, or its widest header.
     private func layOut() {
-        var widest = Float(MeasureText("pick one below", Self.fontSize))
+        var widest = Float(MeasureText(gameText.string(ToolText.pickOne), Self.fontSize))
         for row in rows {
             widest = max(widest, rowWidth(row))
             for tool in row {
@@ -91,8 +92,8 @@ final class ToolPaletteView {
             DrawText(shown.name, headerX, headerY, Self.fontSize, Palette.text)
             DrawText(shown.price(definitions), headerX, headerY + Int(Self.lineHeight), Self.fontSize, Palette.textDim)
         } else {
-            DrawText("No tool", headerX, headerY, Self.fontSize, Palette.text)
-            DrawText("pick one below", headerX, headerY + Int(Self.lineHeight), Self.fontSize, Palette.textDim)
+            DrawText(gameText.string(ToolText.noTool), headerX, headerY, Self.fontSize, Palette.text)
+            DrawText(gameText.string(ToolText.pickOne), headerX, headerY + Int(Self.lineHeight), Self.fontSize, Palette.textDim)
         }
         for (tool, button) in buttons {
             // The held tool shows its highlighted icon, as Micropolis' pressed button does.

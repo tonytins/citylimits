@@ -7,3 +7,45 @@
 5.eventsLabel ^Disasters to come^
 6.editScenario ^Edit scenario^
 7.break ^Break^
+8.event ^%s, %s^
+9.renameKeys ^Press Enter to rename the city, or Escape to leave it^
+10.renameHint ^Click the name above to rename the city^
+11.thisYear ^This year, as it stands: %s^
+12.lastYear ^Last year: %s^
+13.noYearYet ^Last year: not settled yet^
+14.seed ^Seed %s^
+15.copied ^copied^
+16.scenarioLabel ^Scenario^
+17.ends ^Ends %s^
+18.beingEdited ^Being edited^
+19.underWay ^Under way^
+20.lost ^Lost^
+21.won ^Won^
+22.moreEvents ^and %s more^
+23.noEvents ^None^
+24.goalsLabel ^Goals by %s^
+25.goalMet ^%s, met^
+26.goalNotYet ^%s, not yet^
+27.goalMissed ^%s, missed^
+28.ordinanceHint ^Each earns or costs that a year for every 1,000 people. Click one to enact it^
+29.ordinanceMoney ^Those enacted earn %s and cost %s a year at %s people^
+30.noEffects ^%s: nothing but its money^
+31.effects ^%s: %s^
+32.residentialEffect ^residential demand %s^
+33.commercialEffect ^commercial demand %s^
+34.industrialEffect ^industrial demand %s^
+35.crimeEffect ^crime %s^
+36.pollutionEffect ^industry's pollution %s%%^
+37.firesEffect ^fires breaking out %s%%^
+38.powerEffect ^power plants' capacity %s%%^
+39.trafficEffect ^traffic %s%%^
+40.moneyPerThousand ^%s per 1,000^
+41.neighbour ^%s, to the %s: %s people^
+42.notConnected ^Not connected^
+43.sellsPower ^%s. Sells you %s power for %s a year to %s^
+44.buysPower ^%s. Buys %s power for %s a year to %s^
+45.offer ^%s offers a deal until %s: click here to answer^
+46.connectHint ^Build a road, rail, or power line off an edge to connect^
+47.roadLink ^road^
+48.railLink ^rail^
+49.powerLink ^power^

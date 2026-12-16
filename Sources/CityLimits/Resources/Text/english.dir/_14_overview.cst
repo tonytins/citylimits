@@ -9,3 +9,5 @@
 7.trafficMap ^Traffic^
 8.pollutionMap ^Pollution^
 9.crimeMap ^Crime^
+10.population ^%s Pop^
+11.frameRate ^%s FPS^

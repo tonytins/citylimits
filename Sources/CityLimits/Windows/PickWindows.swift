@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Hudini
 import Raylib
@@ -20,7 +21,7 @@ final class LoadWindow {
     init(folder: URL, definitions: @escaping () -> CityDefinitions) {
         self.folder = folder
         self.definitions = definitions
-        frame = WindowFrame(view: view, title: "Load a city")
+        frame = WindowFrame(view: view, title: gameText.string(LoadText.title))
     }
 
     /// Whether there's any saved city to load, as of the last look.
@@ -37,7 +38,7 @@ final class LoadWindow {
         view.list(named: "cities")?.selectedIndex = nil
         view.setHidden(!cities.isEmpty, named: "empty")
         picked = nil
-        preview.show(note: cities.isEmpty ? "" : "Pick a city to see it")
+        preview.show(note: cities.isEmpty ? "" : gameText.string(LoadText.pick))
         show(stats: "", problem: "")
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
@@ -56,14 +57,14 @@ final class LoadWindow {
     }
 
     private static func line(_ city: SavedCitySummary) -> String {
-        let kind = switch city.file.pathExtension.lowercased() {
-        case MicropolisImport.fileExtension: "   Micropolis city, to import"
-        case _ where Autosave.isAutosave(city.file): "   autosave"
-        case _ where CityFiles.isFlat(city.file): "   flat file"
-        default: ""
+        let kind: String? = switch city.file.pathExtension.lowercased() {
+        case MicropolisImport.fileExtension: gameText.string(LoadText.micropolis)
+        case _ where Autosave.isAutosave(city.file): gameText.string(LoadText.autosave)
+        case _ where CityFiles.isFlat(city.file): gameText.string(LoadText.flat)
+        default: nil
         }
-        let date = "\(city.date.month < 10 ? "0" : "")\(city.date.month)/\(city.date.year)"
-        return "\(city.name)   \(date)   \(Figures.count(city.population)) Pop\(kind)"
+        let line = gameText.string(LoadText.city, city.name, Figures.month(city.date), Figures.count(city.population))
+        return kind.map { "\(line)   \($0)" } ?? line
     }
 
     private func pick(_ index: Int) {
@@ -74,19 +75,18 @@ final class LoadWindow {
             picked = (chosen.file, loaded)
             preview.show(loaded.city.map)
             let city = loaded.city
-            let age = city.date.year - city.foundedYear
             var stats = [
                 "\(city.name)",
-                "\(city.date.month < 10 ? "0" : "")\(city.date.month)/\(city.date.year), \(age == 0 ? "founded this year" : age == 1 ? "1 year old" : "\(age) years old")",
-                "Population \(Figures.count(city.census.cityPopulation))",
-                "Funds \(Figures.money(city.treasury.funds)), tax \(city.budget.taxRate)%",
-                "Saved \(Self.stamp(chosen.saved))",
+                Figures.monthAndAge(city),
+                gameText.string(SharedText.population, Figures.count(city.census.cityPopulation)),
+                gameText.string(SharedText.fundsAndTax, Figures.money(city.treasury.funds), city.budget.taxRate),
+                gameText.string(LoadText.saved, Self.stamp(chosen.saved)),
             ]
-            if let challenge = city.challenge { stats.append("Challenge: \(challenge.name)") }
+            if let challenge = city.challenge { stats.append(gameText.string(LoadText.challenge, challenge.name)) }
             show(stats: stats.joined(separator: "\n"), problem: "")
         } catch {
             picked = nil
-            preview.show(note: "No map: the file can't be read")
+            preview.show(note: gameText.string(SharedText.noMapFile))
             show(stats: "", problem: "\(chosen.file.lastPathComponent): \(error.message)")
         }
     }
@@ -138,7 +138,7 @@ final class ScenarioWindow {
 
     init(folders: [URL]) {
         catalog = ScenarioCatalog(folders: folders)
-        frame = WindowFrame(view: view, title: "Scenarios")
+        frame = WindowFrame(view: view, title: gameText.string(ScenarioText.title))
     }
 
     /// Whether there's any challenge to list, as of the last look.
@@ -156,8 +156,8 @@ final class ScenarioWindow {
         picked = nil
         pickedFile = nil
         view.setDisabled(true, named: "edit")
-        preview.show(note: listed.isEmpty ? "" : "Pick a challenge to see it")
-        view.setText(listed.isEmpty ? "" : "Pick a challenge to read what it asks of you.", named: "briefing")
+        preview.show(note: listed.isEmpty ? "" : gameText.string(ScenarioText.pick))
+        view.setText(listed.isEmpty ? "" : gameText.string(ScenarioText.pickToRead), named: "briefing")
         view.setDisabled(true, named: "play")
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
@@ -189,10 +189,12 @@ final class ScenarioWindow {
     }
 
     private static func line(_ entry: (file: URL, scenario: Scenario?, problem: String?)) -> String {
-        guard let scenario = entry.scenario else { return "\(entry.file.lastPathComponent): can't be played" }
+        guard let scenario = entry.scenario else { return gameText.string(ScenarioText.cannotPlay, entry.file.lastPathComponent) }
         let goals = scenario.goals.count
-        let span = "\(scenario.date(at: 0)) to \(scenario.date(at: scenario.ticks))"
-        return "\(scenario.name)   \(span)   " + (scenario.hasGoals ? (goals == 1 ? "1 goal" : "\(goals) goals") : "a draft, with no goals yet")
+        let asks = !scenario.hasGoals
+            ? gameText.string(ScenarioText.draft)
+            : goals == 1 ? gameText.string(ScenarioText.oneGoal) : gameText.string(ScenarioText.goals, goals)
+        return gameText.string(ScenarioText.scenario, scenario.name, scenario.date(at: 0), scenario.date(at: scenario.ticks), asks)
     }
 
     private func pick(_ index: Int) {
@@ -202,8 +204,9 @@ final class ScenarioWindow {
             picked = nil
             pickedFile = nil
             view.setDisabled(true, named: "edit")
-            preview.show(note: "No map: the file can't be read")
-            view.setText("This file can't be played: \(entry.problem ?? "it couldn't be read")", named: "briefing")
+            preview.show(note: gameText.string(SharedText.noMapFile))
+            let problem = entry.problem ?? gameText.string(ScenarioText.unreadable)
+            view.setText(gameText.string(ScenarioText.cannotPlayBecause, problem), named: "briefing")
             view.setDisabled(true, named: "play")
             return
         }
@@ -214,17 +217,17 @@ final class ScenarioWindow {
             do throws(FormatError) {
                 preview.show(try CityFiles.read(file).city.map)
             } catch {
-                preview.show(note: "No map: its city can't be read")
+                preview.show(note: gameText.string(ScenarioText.noMapCity))
             }
         } else {
             preview.show(TerrainGenerator.generate(seed: scenario.seed, width: scenario.mapWidth, height: scenario.mapHeight))
         }
         var briefing = scenario.description.map { [$0, ""] } ?? []
         if scenario.hasGoals {
-            briefing.append("By \(scenario.date(at: scenario.ticks)):")
+            briefing.append(gameText.string(ScenarioText.goalsBy, scenario.date(at: scenario.ticks)))
             briefing += scenario.goals.map { "  \($0.text)" }
         } else {
-            briefing.append("A draft, with no goals yet: Edit it to add some.")
+            briefing.append(gameText.string(ScenarioText.draftBriefing))
         }
         view.setText(briefing.joined(separator: "\n"), named: "briefing")
         view.setDisabled(!scenario.hasGoals, named: "play")

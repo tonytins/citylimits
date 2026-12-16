@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 
 /// A tool in the palette: one that builds, or Inspect, which reads what a tile is.
 enum Tool: CaseIterable, Hashable {
@@ -40,44 +41,44 @@ enum Tool: CaseIterable, Hashable {
 
     var name: String {
         switch self {
-        case .inspect: "Inspect"
-        case .road: "Road"
-        case .residential: "Residential"
-        case .commercial: "Commercial"
-        case .industrial: "Industrial"
-        case .bulldozer: "Bulldozer"
-        case .coalPowerPlant: "Coal plant"
-        case .nuclearPowerPlant: "Nuclear plant"
-        case .powerLine: "Power line"
-        case .fireStation: "Fire station"
-        case .policeStation: "Police station"
-        case .park: "Park"
-        case .rail: "Rail"
-        case .stadium: "Stadium"
-        case .seaport: "Seaport"
-        case .airport: "Airport"
+        case .inspect: gameText.string(ToolText.inspect)
+        case .road: gameText.string(ToolText.road)
+        case .residential: gameText.string(ToolText.residential)
+        case .commercial: gameText.string(ToolText.commercial)
+        case .industrial: gameText.string(ToolText.industrial)
+        case .bulldozer: gameText.string(ToolText.bulldozer)
+        case .coalPowerPlant: gameText.string(ToolText.coalPowerPlant)
+        case .nuclearPowerPlant: gameText.string(ToolText.nuclearPowerPlant)
+        case .powerLine: gameText.string(ToolText.powerLine)
+        case .fireStation: gameText.string(ToolText.fireStation)
+        case .policeStation: gameText.string(ToolText.policeStation)
+        case .park: gameText.string(ToolText.park)
+        case .rail: gameText.string(ToolText.rail)
+        case .stadium: gameText.string(ToolText.stadium)
+        case .seaport: gameText.string(ToolText.seaport)
+        case .airport: gameText.string(ToolText.airport)
         }
     }
 
     /// A few letters, for a button whose icon is missing.
     var shortName: String {
         switch self {
-        case .inspect: "?"
-        case .road: "Rd"
-        case .residential: "R"
-        case .commercial: "C"
-        case .industrial: "I"
-        case .bulldozer: "Doze"
-        case .coalPowerPlant: "Coal"
-        case .nuclearPowerPlant: "Nuc"
-        case .powerLine: "Line"
-        case .fireStation: "Fire"
-        case .policeStation: "Pol"
-        case .park: "Park"
-        case .rail: "Rail"
-        case .stadium: "Stad"
-        case .seaport: "Port"
-        case .airport: "Air"
+        case .inspect: gameText.string(ToolText.inspectShort)
+        case .road: gameText.string(ToolText.roadShort)
+        case .residential: gameText.string(ToolText.residentialShort)
+        case .commercial: gameText.string(ToolText.commercialShort)
+        case .industrial: gameText.string(ToolText.industrialShort)
+        case .bulldozer: gameText.string(ToolText.bulldozerShort)
+        case .coalPowerPlant: gameText.string(ToolText.coalPowerPlantShort)
+        case .nuclearPowerPlant: gameText.string(ToolText.nuclearPowerPlantShort)
+        case .powerLine: gameText.string(ToolText.powerLineShort)
+        case .fireStation: gameText.string(ToolText.fireStationShort)
+        case .policeStation: gameText.string(ToolText.policeStationShort)
+        case .park: gameText.string(ToolText.parkShort)
+        case .rail: gameText.string(ToolText.railShort)
+        case .stadium: gameText.string(ToolText.stadiumShort)
+        case .seaport: gameText.string(ToolText.seaportShort)
+        case .airport: gameText.string(ToolText.airportShort)
         }
     }
 
@@ -105,7 +106,7 @@ enum Tool: CaseIterable, Hashable {
 
     /// What the palette says it costs, before clearing the ground.
     func price(_ definitions: CityDefinitions) -> String {
-        action.map { "$\(definitions.cost(of: $0))" } ?? "free"
+        action.map { gameText.string(ToolText.price, definitions.cost(of: $0)) } ?? gameText.string(ToolText.free)
     }
 }
 
@@ -139,7 +140,7 @@ struct PaletteTool: Hashable {
     var badge: String? { zoneType?.name.first.map { String($0).uppercased() } }
 
     func price(_ definitions: CityDefinitions) -> String {
-        zoneType.map { "$\($0.price)" } ?? tool.price(definitions)
+        zoneType.map { gameText.string(ToolText.price, $0.price) } ?? tool.price(definitions)
     }
 
     /// The palette's rows: Micropolis' own, with the zone types after the zones, three to a row,
@@ -165,50 +166,51 @@ struct PaletteTool: Hashable {
 enum StrokeText {
     static func preview(_ plan: BuildPlan) -> String {
         switch plan.refusal {
-        case .offTheMap: return "Runs off the map"
-        case .notEnoughFunds: return "$\(plan.cost) - not enough money"
-        case .unknownZoneType: return "That zone type isn't installed"
-        case .tooManyZoneTypes: return "The city has all the zone types it can hold"
+        case .offTheMap: return gameText.string(ToolText.runsOff)
+        case .notEnoughFunds: return gameText.string(ToolText.previewNoMoney, plan.cost)
+        case .unknownZoneType: return gameText.string(ToolText.zoneTypeMissing)
+        case .tooManyZoneTypes: return gameText.string(ToolText.tooManyZoneTypes)
         default:
-            if plan.tiles.isEmpty { return "Nothing to do here" }
-            return plan.isFree ? "Free" : "$\(plan.cost)"
+            if plan.tiles.isEmpty { return gameText.string(ToolText.nothingToDo) }
+            return plan.isFree ? gameText.string(ToolText.previewFree) : gameText.string(ToolText.price, plan.cost)
         }
     }
 
     static func result(_ action: BuildAction, _ result: BuildResult, free: Bool) -> String {
-        func count(_ number: Int, _ thing: String) -> String { number == 1 ? "1 \(thing)" : "\(number) \(thing)s" }
-        let price = free ? "for free" : "for $\(result.cost)"
-        let tiles = count(result.tilesChanged, "tile")
+        let price = free ? gameText.string(ToolText.forFree) : gameText.string(ToolText.forPrice, result.cost)
+        let zoned = result.tilesChanged / ZoneLayout.parts
+        let tiles = result.tilesChanged == 1 ? gameText.string(ToolText.oneTile) : gameText.string(ToolText.tiles, result.tilesChanged)
         switch (result.status, result.reason) {
         case (.built, _):
             switch action {
-            case .bulldoze: return "Cleared \(tiles) \(price)"
-            case .road: return "Built \(tiles) of road \(price)"
-            case .rail: return "Laid \(tiles) of rail \(price)"
-            case .park: return "Laid \(tiles) of park \(price)"
-            case .powerLine: return "Strung \(tiles) of power line \(price)"
-            case .coalPowerPlant: return "Built a coal power plant \(price)"
-            case .nuclearPowerPlant: return "Built a nuclear power plant \(price)"
-            case .fireStation: return "Built a fire station \(price)"
-            case .policeStation: return "Built a police station \(price)"
-            case .stadium: return "Built a stadium \(price)"
-            case .seaport: return "Built a seaport \(price)"
-            case .airport: return "Built an airport \(price)"
+            case .bulldoze: return gameText.string(ToolText.cleared, tiles, price)
+            case .road: return gameText.string(ToolText.builtRoad, tiles, price)
+            case .rail: return gameText.string(ToolText.laidRail, tiles, price)
+            case .park: return gameText.string(ToolText.laidPark, tiles, price)
+            case .powerLine: return gameText.string(ToolText.strungPowerLine, tiles, price)
+            case .coalPowerPlant: return gameText.string(ToolText.builtCoalPlant, price)
+            case .nuclearPowerPlant: return gameText.string(ToolText.builtNuclearPlant, price)
+            case .fireStation: return gameText.string(ToolText.builtFireStation, price)
+            case .policeStation: return gameText.string(ToolText.builtPoliceStation, price)
+            case .stadium: return gameText.string(ToolText.builtStadium, price)
+            case .seaport: return gameText.string(ToolText.builtSeaport, price)
+            case .airport: return gameText.string(ToolText.builtAirport, price)
             case .zoneResidential, .zoneCommercial, .zoneIndustrial:
-                return "Zoned \(count(result.tilesChanged / ZoneLayout.parts, "zone")) \(price)"
+                let zones = zoned == 1 ? gameText.string(ToolText.oneZone) : gameText.string(ToolText.zones, zoned)
+                return gameText.string(ToolText.zoned, zones, price)
             }
-        case (.unchanged, .alreadyDone): return "The land is already like that"
-        case (.unchanged, _): return "There was nothing to clear"
-        case (.refused, .partOfAZone): return "Bulldoze its centre to clear it"
-        case (.refused, .onFire): return "It's on fire: wait for it to burn out"
-        case (.refused, .flooded): return "It's under water: wait for it to drain"
-        case (.refused, .radioactive): return "It's radioactive: nothing can be built there for years"
-        case (.refused, .notEnoughFunds): return "Not enough money, it costs $\(result.cost)"
-        case (.refused, .cannotBuildHere): return "That ground cannot be built on"
-        case (.refused, .offTheMap): return "That runs off the map"
-        case (.refused, .unknownZoneType): return "That zone type isn't installed"
-        case (.refused, .tooManyZoneTypes): return "The city has all the zone types it can hold"
-        case (.refused, _): return "The work was refused"
+        case (.unchanged, .alreadyDone): return gameText.string(ToolText.alreadyDone)
+        case (.unchanged, _): return gameText.string(ToolText.nothingToClear)
+        case (.refused, .partOfAZone): return gameText.string(ToolText.partOfAZone)
+        case (.refused, .onFire): return gameText.string(ToolText.onFire)
+        case (.refused, .flooded): return gameText.string(ToolText.flooded)
+        case (.refused, .radioactive): return gameText.string(ToolText.radioactive)
+        case (.refused, .notEnoughFunds): return gameText.string(ToolText.notEnoughMoney, result.cost)
+        case (.refused, .cannotBuildHere): return gameText.string(ToolText.cannotBuildHere)
+        case (.refused, .offTheMap): return gameText.string(ToolText.offTheMap)
+        case (.refused, .unknownZoneType): return gameText.string(ToolText.zoneTypeMissing)
+        case (.refused, .tooManyZoneTypes): return gameText.string(ToolText.tooManyZoneTypes)
+        case (.refused, _): return gameText.string(ToolText.refused)
         }
     }
 }

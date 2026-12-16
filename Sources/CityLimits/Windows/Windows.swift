@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Hudini
 import Raylib
 
@@ -49,7 +50,7 @@ final class ConfirmWindow {
     }
 
     func ask(
-        _ title: String, _ question: String, yes: String = "Yes", no: String = "No",
+        _ title: String, _ question: String, yes: String, no: String,
         in windows: WindowManager, then answer: @escaping (Bool) -> Void
     ) {
         frame.title = title
@@ -108,7 +109,7 @@ final class BudgetWindow {
 
     init(city: CitySimulation) {
         self.city = city
-        frame = WindowFrame(view: view, title: "Budget")
+        frame = WindowFrame(view: view, title: gameText.string(BudgetText.title))
     }
 
     /// Opens the budget, with the reason it opened by itself, if it did.
@@ -151,26 +152,30 @@ final class BudgetWindow {
         let funds = city.treasury.funds
         view.show(Figures.money(funds), named: "funds", warning: funds < 0)
         let estimate = city.estimateBudget()
-        view.setText("Taxes at \(budget.taxRate)%", named: "tax")
-        view.setText("collects \(Figures.money(estimate.taxIncome))", named: "taxDetail")
-        view.setText("Roads at \(budget.roadFunding)%", named: "roads")
-        view.setText("asks \(Figures.money(estimate.roadRequest)), pays \(Figures.money(estimate.roadFunded))", named: "roadsDetail")
-        view.setText("Fire at \(budget.fireFunding)%", named: "fire")
-        view.setText("asks \(Figures.money(estimate.fireRequest)), pays \(Figures.money(estimate.fireFunded))", named: "fireDetail")
-        view.setText("Police at \(budget.policeFunding)%", named: "police")
-        view.setText("asks \(Figures.money(estimate.policeRequest)), pays \(Figures.money(estimate.policeFunded))", named: "policeDetail")
+        view.setText(gameText.string(BudgetText.tax, budget.taxRate), named: "tax")
+        view.setText(gameText.string(BudgetText.taxDetail, Figures.money(estimate.taxIncome)), named: "taxDetail")
+        view.setText(gameText.string(BudgetText.roads, budget.roadFunding), named: "roads")
+        view.setText(Self.funding(asks: estimate.roadRequest, pays: estimate.roadFunded), named: "roadsDetail")
+        view.setText(gameText.string(BudgetText.fire, budget.fireFunding), named: "fire")
+        view.setText(Self.funding(asks: estimate.fireRequest, pays: estimate.fireFunded), named: "fireDetail")
+        view.setText(gameText.string(BudgetText.police, budget.policeFunding), named: "police")
+        view.setText(Self.funding(asks: estimate.policeRequest, pays: estimate.policeFunded), named: "policeDetail")
         view.setText(
-            "Ordinances earn \(Figures.money(estimate.ordinanceIncome)), cost \(Figures.money(estimate.ordinanceCost))", named: "ordinances")
-        view.setText("Deals with neighbours earn \(Figures.money(estimate.dealIncome)), cost \(Figures.money(estimate.dealCost))", named: "deals")
-        let cut = estimate.cut ? ", funding cut: the money runs out" : ""
-        view.show("Cash flow \(Figures.money(estimate.cashFlow))\(cut)", named: "cashFlow", warning: estimate.needsAttention)
+            gameText.string(BudgetText.ordinances, Figures.money(estimate.ordinanceIncome), Figures.money(estimate.ordinanceCost)), named: "ordinances")
+        view.setText(gameText.string(BudgetText.deals, Figures.money(estimate.dealIncome), Figures.money(estimate.dealCost)), named: "deals")
+        let cashFlow: BudgetText = estimate.cut ? .cashFlowCut : .cashFlow
+        view.show(gameText.string(cashFlow, Figures.money(estimate.cashFlow)), named: "cashFlow", warning: estimate.needsAttention)
         if let last = budget.lastYear {
             view.show(
-                "Collected \(Figures.money(last.income)), paid \(Figures.money(last.expenses)), cash flow \(Figures.money(last.cashFlow))",
+                gameText.string(BudgetText.lastYear, Figures.money(last.income), Figures.money(last.expenses), Figures.money(last.cashFlow)),
                 named: "lastYear", warning: last.needsAttention)
         } else {
-            view.show("The city hasn't settled a year yet", named: "lastYear", warning: false)
+            view.show(gameText.string(BudgetText.noYearYet), named: "lastYear", warning: false)
         }
+    }
+
+    private static func funding(asks request: Int, pays funded: Int) -> String {
+        gameText.string(BudgetText.fundingDetail, Figures.money(request), Figures.money(funded))
     }
 
     /// Why a settled year opens the budget by itself, or nil when it doesn't need to: upkeep came
@@ -178,8 +183,8 @@ final class BudgetWindow {
     static func reason(for year: BudgetYear) -> String? {
         guard year.needsAttention else { return nil }
         return year.cut
-            ? "The money ran out, so funding was cut"
-            : "Upkeep came to \(Figures.money(year.expenses)), more than the \(Figures.money(year.taxIncome)) in taxes"
+            ? gameText.string(BudgetText.moneyRanOut)
+            : gameText.string(BudgetText.upkeepOverTaxes, Figures.money(year.expenses), Figures.money(year.taxIncome))
     }
 }
 
@@ -192,7 +197,7 @@ final class DemandWindow {
 
     init(city: CitySimulation) {
         self.city = city
-        frame = WindowFrame(view: view, title: "Demand")
+        frame = WindowFrame(view: view, title: gameText.string(DemandText.title))
         frame.showsMinimizeButton = true
     }
 
@@ -204,20 +209,22 @@ final class DemandWindow {
     func show() {
         let demand = city.demand, census = city.census
         view.setText(Self.span(demand.historyCount), named: "span")
-        view.setText("R \(Self.signed(demand.residential))", named: "residential")
-        view.setText("C \(Self.signed(demand.commercial))", named: "commercial")
-        view.setText("I \(Self.signed(demand.industrial))", named: "industrial")
+        view.setText(gameText.string(SharedText.residentialDemand, Self.signed(demand.residential)), named: "residential")
+        view.setText(gameText.string(SharedText.commercialDemand, Self.signed(demand.commercial)), named: "commercial")
+        view.setText(gameText.string(SharedText.industrialDemand, Self.signed(demand.industrial)), named: "industrial")
         view.setText(
-            "Last move from the economy: R \(Self.signed(demand.residentialPull)), C \(Self.signed(demand.commercialPull)), I \(Self.signed(demand.industrialPull))",
+            gameText.string(
+                DemandText.pulls, Self.signed(demand.residentialPull), Self.signed(demand.commercialPull),
+                Self.signed(demand.industrialPull)),
             named: "pulls")
-        view.setText("Taxes at \(city.budget.taxRate)% push every demand by \(Self.signed(demand.taxPushApplied))", named: "taxes")
-        view.setText("Jobs per resident \(Self.twoPlaces(demand.jobsPerResident))   Workers per job \(Self.twoPlaces(demand.workersPerJob))", named: "ratios")
+        view.setText(gameText.string(DemandText.taxes, city.budget.taxRate, Self.signed(demand.taxPushApplied)), named: "taxes")
+        view.setText(
+            gameText.string(DemandText.ratios, Self.twoPlaces(demand.jobsPerResident), Self.twoPlaces(demand.workersPerJob)),
+            named: "ratios")
         let caps = city.facilities.caps
         view.show(Self.heldBack(caps), named: "heldBack", warning: !caps.isEmpty)
-        view.setText("Population \(Figures.count(census.cityPopulation))", named: "population")
-        view.setText(
-            "Residents \(Figures.count(census.residentPopulation))   Commerce \(Figures.count(census.commercialPopulation))   Industry \(Figures.count(census.industrialPopulation))",
-            named: "breakdown")
+        view.setText(gameText.string(SharedText.population, Figures.count(census.cityPopulation)), named: "population")
+        view.setText(Figures.breakdown(census), named: "breakdown")
     }
 
     /// Draws the chart into its region, over the window drawn in `window`. Hudini's frames draw
@@ -231,7 +238,7 @@ final class DemandWindow {
         DrawLineV(Vector2(x: chart.x, y: middle), Vector2(x: chart.x + chart.width, y: middle), Palette.panelBorder)
         let count = demand.historyCount
         guard count >= 2 else {
-            let waiting = "The chart starts after the next update"
+            let waiting = gameText.string(DemandText.chartWaiting)
             DrawText(waiting, Int(chart.x + (chart.width - Float(MeasureText(waiting, 10))) / 2), Int(middle) - 14, 10, Palette.textDim)
             return
         }
@@ -260,20 +267,20 @@ final class DemandWindow {
     private static func span(_ updates: Int) -> String {
         let months = max(updates - 1, 0) / 2
         switch months {
-        case ..<1: return "Under a month of history"
-        case 1: return "The last month"
-        case ..<24: return "The last \(months) months"
-        default: return "The last \(months / 12) years"
+        case ..<1: return gameText.string(DemandText.underAMonth)
+        case 1: return gameText.string(DemandText.lastMonth)
+        case ..<24: return gameText.string(DemandText.lastMonths, months)
+        default: return gameText.string(DemandText.lastYears, months / 12)
         }
     }
 
     private static func heldBack(_ caps: DemandCaps) -> String {
-        guard !caps.isEmpty else { return "Nothing is holding demand back" }
+        guard !caps.isEmpty else { return gameText.string(DemandText.nothingHeld) }
         var wants: [String] = []
-        if caps.contains(.residential) { wants.append("R wants a stadium") }
-        if caps.contains(.commercial) { wants.append("C wants an airport") }
-        if caps.contains(.industrial) { wants.append("I wants a seaport") }
-        return "Held at zero: " + wants.joined(separator: ", ")
+        if caps.contains(.residential) { wants.append(gameText.string(DemandText.wantsStadium)) }
+        if caps.contains(.commercial) { wants.append(gameText.string(DemandText.wantsAirport)) }
+        if caps.contains(.industrial) { wants.append(gameText.string(DemandText.wantsSeaport)) }
+        return gameText.string(DemandText.heldAtZero, wants.joined(separator: ", "))
     }
 
     static func signed(_ value: Int) -> String { value > 0 ? "+\(Figures.count(value))" : Figures.count(value) }
@@ -294,7 +301,7 @@ final class HelpWindow {
     private let keyControls: [String]
 
     init() {
-        frame = WindowFrame(view: view, title: "Help")
+        frame = WindowFrame(view: view, title: gameText.string(HelpText.title))
         frame.showsMinimizeButton = true
         let view = self.view
         keyControls = (0..<64).flatMap { ["row\($0)", "key\($0)", "action\($0)"] }.filter { view.bounds(named: $0, at: .zero) != nil }

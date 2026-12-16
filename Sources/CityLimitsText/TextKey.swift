@@ -11,11 +11,3 @@ public protocol TextKey: CaseIterable, Sendable, RawRepresentable<String> {
 extension TextKey {
     public var variables: Int { 0 }
 }
-
-/// What the game tells the player in a notice or a question.
-public enum AlertText: String, TextKey {
-    public static let table = 2
-
-    case notSavedTitle
-    case notSavedDuringDisaster
-}

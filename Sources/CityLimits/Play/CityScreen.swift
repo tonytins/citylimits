@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Hudini
 import Raylib
@@ -143,10 +144,10 @@ final class CityScreen {
     private func showResult(won: Bool, goals: [GoalReport]) {
         guard let challenge = city.challenge else { return }
         let missed = goals.filter { !$0.met }.map(\.text)
-        let title = won ? "Challenge won!" : "Challenge lost"
+        let title = gameText.string(won ? AlertText.challengeWonTitle : .challengeLostTitle)
         let message = won
-            ? "\(challenge.name): every goal was met by \(challenge.ends). The city is yours to play on."
-            : "\(challenge.name): by \(challenge.ends), \(missed.count) of \(goals.count) goals weren't met: \(missed.joined(separator: "; ")). The city is yours to play on."
+            ? gameText.string(AlertText.challengeWon, challenge.name, challenge.ends)
+            : gameText.string(AlertText.challengeLost, challenge.name, challenge.ends, missed.count, goals.count, missed.joined(separator: "; "))
         status.ticker.advise(title)
         view.cancelStroke()
         notice.show(title, message, in: windows)
@@ -156,9 +157,9 @@ final class CityScreen {
         guard let standing = city.neighbours.deal(with: side) else { return }
         let name = city.neighbours.neighbour(side).name
         confirm.ask(
-            "Break the deal with \(name)?",
-            "It costs \(Figures.money(standing.money)) now, a year of the deal's money, and \(name) won't deal again for \(CityNeighbours.grudgeYears) years.",
-            yes: "Break", no: "Keep", in: windows
+            gameText.string(DealText.breakTitle, name),
+            gameText.string(DealText.breakCost, Figures.money(standing.money), name, CityNeighbours.grudgeYears),
+            yes: gameText.string(DealText.breakDeal), no: gameText.string(DealText.keepDeal), in: windows
         ) { [unowned self] isYes in
             if isYes { _ = city.breakDeal(with: side) }
         }
@@ -347,7 +348,7 @@ final class CityScreen {
             PointerHint.draw(at: pointer, hint, bottom: mapBottom)
         } else if palette.selected?.tool == .inspect, let hover {
             PointerHint.draw(
-                at: pointer, "Tile \(hover.x), \(hover.y)",
+                at: pointer, gameText.string(ToolText.tile, hover.x, hover.y),
                 city.map.describe(hover.x, hover.y, definitions: city.definitions, hazards: city.hazards), bottom: mapBottom)
         }
         windows.drawTooltip()

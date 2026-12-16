@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Hudini
 import Raylib
 
@@ -40,14 +41,14 @@ final class StatusBar {
     func update(city: CitySimulation, name: String? = nil, speed: GameSpeed, elapsed: Float, takesInput: Bool) -> Action? {
         view.setWindowSize(Vector2(x: Float(GetScreenWidth()), y: Self.height))
         let date = city.date
-        view.setText("\(date.month < 10 ? "0" : "")\(date.month)/\(date.year)", named: "date")
+        view.setText(Figures.month(date), named: "date")
         view.setText(name ?? city.name, named: "cityName")
         let funds = city.treasury.funds
         view.setText(Figures.money(funds), named: funds < 0 ? "debt" : "funds")
         view.setHidden(funds < 0, named: "funds")
         view.setHidden(funds >= 0, named: "debt")
-        view.setText("\(Figures.count(city.census.cityPopulation)) Pop", named: "population")
-        view.setText("\(GetFPS()) FPS", named: "rate")
+        view.setText(gameText.string(StatusText.population, Figures.count(city.census.cityPopulation)), named: "population")
+        view.setText(gameText.string(StatusText.frameRate, GetFPS()), named: "rate")
 
         if let tickerBounds = bounds("ticker") {
             ticker.update(speed == .paused ? 0 : elapsed, width: tickerBounds.width, startShare: 1.0 / 3)

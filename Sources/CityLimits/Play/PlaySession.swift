@@ -63,7 +63,7 @@ final class PlaySession {
             autosavedText = savedText
         }
         if let challenge = city.challenge, challenge.won == nil {
-            screen.advise("\(challenge.name): meet its goals by \(challenge.ends); the city panel lists them")
+            screen.advise(gameText.string(AlertText.meetGoals, challenge.name, challenge.ends))
         }
     }
 
@@ -128,7 +128,7 @@ final class PlaySession {
             return
         }
         guard let name = CityFiles.fileName(for: city.name, extension: saveExtension) else {
-            screen.advise("\(city.name) can't be a file's name; rename the city first")
+            screen.advise(gameText.string(AlertText.badFileName, city.name))
             return
         }
         let file = citiesFolder.appendingPathComponent(name)
@@ -138,8 +138,8 @@ final class PlaySession {
         }
         if !confirmed, FileManager.default.fileExists(atPath: file.path), file.standardizedFileURL != own?.standardizedFileURL {
             screen.confirm.ask(
-                "Replace a saved city?", "\(name) already holds a saved city, and saving would replace it.", yes: "Replace", no: "Cancel",
-                in: screen.windows
+                gameText.string(AlertText.replaceCityTitle), gameText.string(AlertText.replaceCity, name),
+                yes: gameText.string(ButtonText.replace), no: gameText.string(ButtonText.cancel), in: screen.windows
             ) { [unowned self] isYes in
                 if isYes { save(confirmed: true) }
             }
@@ -154,7 +154,7 @@ final class PlaySession {
             return
         }
         (cityFile, savedText, autosavedText) = (file, text, text)
-        screen.advise("Saved \(city.name) to \(name)")
+        screen.advise(gameText.string(AlertText.saved, city.name, name))
     }
 
     // Counts play towards the next autosave, which waits out a disaster without a word: only a
@@ -178,11 +178,11 @@ final class PlaySession {
             try CityFiles.write(city, to: file)
         } catch {
             warn("Autosave failed: \(error.message)")
-            screen.advise("Autosave failed: \(error.message)")
+            screen.advise(gameText.string(AlertText.autosaveFailed, error.message))
             return
         }
         autosavedText = text
-        screen.advise("Autosaved \(city.name)")
+        screen.advise(gameText.string(AlertText.autosaved, city.name))
     }
 
     // Leaving a city with changes since its last save asks first, so a city isn't lost by a click.
@@ -191,15 +191,14 @@ final class PlaySession {
             leaving = leave
             return
         }
-        let whereTo = switch leave {
-        case .toMenu: "for the menu"
-        case .quit: "and quit"
-        case .open(let loaded, _): "for \(loaded.city.name)"
+        let question = switch leave {
+        case .toMenu: gameText.string(AlertText.leaveForMenu, city.name)
+        case .quit: gameText.string(AlertText.leaveAndQuit, city.name)
+        case .open(let loaded, _): gameText.string(AlertText.leaveForCity, city.name, loaded.city.name)
         }
-        let saving = city.holdsSaving ? "You can't save until the disaster is over." : "Ctrl+S saves it first."
+        let unsaved = gameText.string(city.holdsSaving ? AlertText.unsavedDuringDisaster : .unsaved)
         screen.confirm.ask(
-            "Leave \(city.name) \(whereTo)?", "It has changes since it was last saved. \(saving)", yes: "Leave", no: "Stay",
-            in: screen.windows
+            question, unsaved, yes: gameText.string(ButtonText.leave), no: gameText.string(ButtonText.stay), in: screen.windows
         ) { [unowned self] isYes in
             if isYes { leaving = leave }
         }

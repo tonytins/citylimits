@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Hudini
 import Raylib
 
@@ -60,7 +61,7 @@ final class CityPanelWindow {
         frame = WindowFrame(view: view)
         frame.allowsTitleEditing = true
         frame.validateTitle = { name in
-            CitySimulation.isValidName(name) ? nil : "A city's name needs 1 to \(CitySimulation.maxNameLength) characters"
+            CitySimulation.isValidName(name) ? nil : gameText.string(SharedText.cityNameLength, CitySimulation.maxNameLength)
         }
     }
 
@@ -154,63 +155,58 @@ final class CityPanelWindow {
         view.setHidden(!renamed || tab != .city, named: "renamed")
         view.setHidden(renamed || tab != .city, named: "renameNote")
         view.setText(
-            frame.isEditingTitle ? "Press Enter to rename the city, or Escape to leave it" : "Click the name above to rename the city",
+            gameText.string(frame.isEditingTitle ? CityPanelText.renameKeys : .renameHint),
             named: "renameNote")
 
-        let date = city.date
-        let age = date.year - city.foundedYear
-        let ageText = age == 0 ? "founded this year" : age == 1 ? "1 year old" : "\(age) years old"
-        view.setText("\(date.month < 10 ? "0" : "")\(date.month)/\(date.year), \(ageText)", named: "date")
+        view.setText(Figures.monthAndAge(city), named: "date")
         let census = city.census
-        view.setText("Population \(Figures.count(census.cityPopulation))", named: "population")
-        view.setText(
-            "Residents \(Figures.count(census.residentPopulation))   Commerce \(Figures.count(census.commercialPopulation))   Industry \(Figures.count(census.industrialPopulation))",
-            named: "breakdown")
-        view.setText("R \(DemandWindow.signed(city.demand.residential))", named: "residential")
-        view.setText("C \(DemandWindow.signed(city.demand.commercial))", named: "commercial")
-        view.setText("I \(DemandWindow.signed(city.demand.industrial))", named: "industrial")
+        view.setText(gameText.string(SharedText.population, Figures.count(census.cityPopulation)), named: "population")
+        view.setText(Figures.breakdown(census), named: "breakdown")
+        view.setText(gameText.string(SharedText.residentialDemand, DemandWindow.signed(city.demand.residential)), named: "residential")
+        view.setText(gameText.string(SharedText.commercialDemand, DemandWindow.signed(city.demand.commercial)), named: "commercial")
+        view.setText(gameText.string(SharedText.industrialDemand, DemandWindow.signed(city.demand.industrial)), named: "industrial")
 
         let funds = city.treasury.funds
-        view.show("Funds \(Figures.money(funds)), tax \(city.budget.taxRate)%", named: "funds", warning: funds < 0)
+        view.show(gameText.string(SharedText.fundsAndTax, Figures.money(funds), city.budget.taxRate), named: "funds", warning: funds < 0)
         let cashFlow = city.estimateBudget().cashFlow
-        view.show("This year, as it stands: \(Self.signedMoney(cashFlow))", named: "thisYear", warning: cashFlow < 0)
+        view.show(gameText.string(CityPanelText.thisYear, Self.signedMoney(cashFlow)), named: "thisYear", warning: cashFlow < 0)
         if let last = city.budget.lastYear {
-            view.show("Last year: \(Self.signedMoney(last.cashFlow))", named: "lastYear", warning: last.cashFlow < 0)
+            view.show(gameText.string(CityPanelText.lastYear, Self.signedMoney(last.cashFlow)), named: "lastYear", warning: last.cashFlow < 0)
         } else {
-            view.show("Last year: not settled yet", named: "lastYear", warning: false)
+            view.show(gameText.string(CityPanelText.noYearYet), named: "lastYear", warning: false)
         }
 
-        view.setText("Seed \(city.seed)", named: "seed")
-        view.setText(now - copiedAt < Self.noteSeconds ? "copied" : "click to copy", named: "copySeed")
+        view.setText(gameText.string(CityPanelText.seed, city.seed), named: "seed")
+        view.setText(gameText.string(now - copiedAt < Self.noteSeconds ? CityPanelText.copied : .copySeed), named: "copySeed")
     }
 
     // The challenge the city is played as: its name, its end, how it stands, the disasters still
     // to come, and its goals, each with what the city measures now.
     private func showChallenge(_ challenge: Challenge) {
-        view.setText(isDraft ? "Scenario" : "Challenge", named: "challengeLabel")
+        view.setText(gameText.string(isDraft ? CityPanelText.scenarioLabel : .challengeLabel), named: "challengeLabel")
         view.setText(challenge.name, named: "challengeName")
-        view.setText("Ends \(challenge.ends)", named: "ends")
+        view.setText(gameText.string(CityPanelText.ends, challenge.ends), named: "ends")
         let state = challenge.won
-        view.setText(isDraft ? "Being edited" : "Under way", named: "state")
-        view.setText("Lost", named: "stateWarning")
-        view.setText("Won", named: "stateWon")
+        view.setText(gameText.string(isDraft ? CityPanelText.beingEdited : .underWay), named: "state")
+        view.setText(gameText.string(CityPanelText.lost), named: "stateWarning")
+        view.setText(gameText.string(CityPanelText.won), named: "stateWon")
         view.setHidden(state != nil, named: "state")
         view.setHidden(state != false, named: "stateWarning")
         view.setHidden(state != true, named: "stateWon")
 
         let upcoming = challenge.upcomingEvents
-        var events = upcoming.prefix(Self.mostEvents).map { "\($0.disaster.title), \($0.date)" }
-        if upcoming.count > Self.mostEvents { events.append("and \(upcoming.count - Self.mostEvents) more") }
-        view.setText(events.isEmpty ? "None" : events.joined(separator: "\n"), named: "events")
+        var events = upcoming.prefix(Self.mostEvents).map { gameText.string(CityPanelText.event, $0.disaster.title, $0.date) }
+        if upcoming.count > Self.mostEvents { events.append(gameText.string(CityPanelText.moreEvents, upcoming.count - Self.mostEvents)) }
+        view.setText(events.isEmpty ? gameText.string(CityPanelText.noEvents) : events.joined(separator: "\n"), named: "events")
 
-        view.setText("Goals by \(challenge.ends)", named: "goalsLabel")
+        view.setText(gameText.string(CityPanelText.goalsLabel, challenge.ends), named: "goalsLabel")
         var goals: [String] = [], states: [String] = []
         for goal in challenge.goals {
             let report = ScenarioRunner.judge(goal, in: city)
             let shown = goal.measure == .funds ? Figures.money(report.found) : Figures.count(report.found)
-            let verdict = report.met ? "met" : state == nil ? "not yet" : "missed"
             goals.append(goal.text)
-            states.append("\(shown), \(verdict)")
+            let verdict: CityPanelText = report.met ? .goalMet : state == nil ? .goalNotYet : .goalMissed
+            states.append(gameText.string(verdict, shown))
         }
         view.setText(goals.joined(separator: "\n"), named: "goals")
         view.setText(states.joined(separator: "\n"), named: "goalStates")
@@ -254,30 +250,30 @@ final class CityPanelWindow {
         let (income, cost) = city.ordinances.yearlyMoney(population: population)
         view.setText(
             city.ordinances.enacted.isEmpty
-                ? "Each earns or costs that a year for every 1,000 people. Click one to enact it"
-                : "Those enacted earn \(Figures.money(income)) and cost \(Figures.money(cost)) a year at \(Figures.count(population)) people",
+                ? gameText.string(CityPanelText.ordinanceHint)
+                : gameText.string(CityPanelText.ordinanceMoney, Figures.money(income), Figures.money(cost), Figures.count(population)),
             named: "ordinanceNote")
     }
 
     private static func effects(of ordinance: OrdinanceSpec) -> String {
-        guard !ordinance.effects.isEmpty else { return "\(ordinance.name): nothing but its money" }
+        guard !ordinance.effects.isEmpty else { return gameText.string(CityPanelText.noEffects, ordinance.name) }
         let order: [OrdinanceEffect] = [
             .residentialDemand, .commercialDemand, .industrialDemand, .crime, .industrialPollution, .fires, .powerCapacity, .traffic,
         ]
         let parts = order.compactMap { effect in ordinance.effects[effect].map { (effect, $0) } }.map { effect, amount in
             let signed = amount > 0 ? "+\(amount)" : "\(amount)"
             return switch effect {
-            case .residentialDemand: "residential demand \(signed)"
-            case .commercialDemand: "commercial demand \(signed)"
-            case .industrialDemand: "industrial demand \(signed)"
-            case .crime: "crime \(signed)"
-            case .industrialPollution: "industry's pollution \(signed)%"
-            case .fires: "fires breaking out \(signed)%"
-            case .powerCapacity: "power plants' capacity \(signed)%"
-            case .traffic: "traffic \(signed)%"
+            case .residentialDemand: gameText.string(CityPanelText.residentialEffect, signed)
+            case .commercialDemand: gameText.string(CityPanelText.commercialEffect, signed)
+            case .industrialDemand: gameText.string(CityPanelText.industrialEffect, signed)
+            case .crime: gameText.string(CityPanelText.crimeEffect, signed)
+            case .industrialPollution: gameText.string(CityPanelText.pollutionEffect, signed)
+            case .fires: gameText.string(CityPanelText.firesEffect, signed)
+            case .powerCapacity: gameText.string(CityPanelText.powerEffect, signed)
+            case .traffic: gameText.string(CityPanelText.trafficEffect, signed)
             }
         }
-        return "\(ordinance.name): " + parts.joined(separator: ", ")
+        return gameText.string(CityPanelText.effects, ordinance.name, parts.joined(separator: ", "))
     }
 
     /// Draws the window and its ordinance rows, which the document leaves to the game.
@@ -294,7 +290,7 @@ final class CityPanelWindow {
             DrawRectangleLinesEx(row, 1, enacted ? Palette.accent : index == hovered ? Palette.textDim : Palette.panelBorder)
             let textY = Int(row.y + (row.height - 14) / 2)
             DrawText(ordinance.name, Int(row.x) + 8, textY, 14, enacted ? Palette.accent : Palette.text)
-            let money = "\(Self.signedMoney(ordinance.money)) per 1,000"
+            let money = gameText.string(CityPanelText.moneyPerThousand, Self.signedMoney(ordinance.money))
             DrawText(money, Int(row.x + row.width) - 8 - MeasureText(money, 12), textY + 2, 12, Palette.textDim)
         }
     }
@@ -308,16 +304,20 @@ final class CityPanelWindow {
             let index = side.rawValue
             let neighbour = neighbours.neighbour(side)
             view.setText(
-                "\(neighbour.name), to the \(side.name): \(Figures.count(neighbour.population(beside: population))) people", named: "neighbour\(index)")
+                gameText.string(CityPanelText.neighbour, neighbour.name, side.title, Figures.count(neighbour.population(beside: population))),
+                named: "neighbour\(index)")
             let connections = neighbours.connections(to: side)
-            let names = [(Connections.road, "road"), (.rail, "rail"), (.power, "power")].filter { connections.contains($0.0) }.map(\.1)
-            var links = names.isEmpty ? "Not connected" : names.joined(separator: ", ")
+            let names = [(Connections.road, CityPanelText.roadLink), (.rail, .railLink), (.power, .powerLink)]
+                .filter { connections.contains($0.0) }.map { gameText.string($0.1) }
+            var links = names.isEmpty ? gameText.string(CityPanelText.notConnected) : names.joined(separator: ", ")
             links = links.prefix(1).uppercased() + links.dropFirst()
             let deal = neighbours.deal(with: side)
             if let deal {
-                let verb = deal.kind == .cityBuys ? "Sells you" : "Buys"
                 let ends = CityCalendar.date(at: deal.endStep / CityCalendar.stepsPerCount)
-                view.setText("\(links). \(verb) \(Figures.count(deal.power)) power for \(Figures.money(deal.money)) a year to \(ends)", named: "deal\(index)")
+                let terms = deal.kind == .cityBuys
+                    ? gameText.string(CityPanelText.sellsPower, links, Figures.count(deal.power), Figures.money(deal.money), ends)
+                    : gameText.string(CityPanelText.buysPower, links, Figures.count(deal.power), Figures.money(deal.money), ends)
+                view.setText(terms, named: "deal\(index)")
             } else {
                 view.setText(links, named: "links\(index)")
             }
@@ -327,9 +327,9 @@ final class CityPanelWindow {
         }
         if let offer = neighbours.offer {
             let until = CityCalendar.date(at: offer.expiresStep / CityCalendar.stepsPerCount)
-            view.setText("\(neighbours.neighbour(offer.side).name) offers a deal until \(until): click here to answer", named: "offer")
+            view.setText(gameText.string(CityPanelText.offer, neighbours.neighbour(offer.side).name, until), named: "offer")
         } else {
-            view.setText("Build a road, rail, or power line off an edge to connect", named: "offer")
+            view.setText(gameText.string(CityPanelText.connectHint), named: "offer")
         }
         view.setDisabled(neighbours.offer == nil, named: "offer")
     }
@@ -344,7 +344,7 @@ final class DealWindow {
 
     init(city: CitySimulation) {
         self.city = city
-        frame = WindowFrame(view: view, title: "A deal")
+        frame = WindowFrame(view: view)
     }
 
     /// Opens the offer standing, if there is one.
@@ -355,15 +355,13 @@ final class DealWindow {
         let (name, cityName) = (neighbour.name, city.name)
         let people = Figures.count(neighbour.population(beside: city.census.cityPopulation))
         let what = offer.kind == .cityBuys
-            ? "\(name) offers to sell \(cityName) \(Figures.count(offer.power)) tiles of power, for \(Figures.money(offer.money)) a year."
-            : "\(name) offers to buy \(Figures.count(offer.power)) tiles of \(cityName)'s spare power, for \(Figures.money(offer.money)) a year."
+            ? gameText.string(DealText.offerToSell, name, cityName, Figures.count(offer.power), Figures.money(offer.money))
+            : gameText.string(DealText.offerToBuy, name, Figures.count(offer.power), cityName, Figures.money(offer.money))
         let until = CityCalendar.date(at: offer.expiresStep / CityCalendar.stepsPerCount)
-        frame.title = "A deal from \(name)"
+        frame.title = gameText.string(DealText.title, name)
         view.setWrapped(
-            "\(name), a city of \(people) to the \(offer.side.name), sends word. \(what) "
-                + "The deal would run \(offer.years) years, while the power line to \(name) stands. "
-                + "Breaking it would cost a year's money, and \(name) wouldn't deal again for \(CityNeighbours.grudgeYears) years. "
-                + "The offer stands until \(until).",
+            gameText.string(
+                DealText.message, name, people, offer.side.title, what, offer.years, name, name, CityNeighbours.grudgeYears, until),
             named: "message")
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {

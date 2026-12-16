@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Hudini
 import Raylib
@@ -41,7 +42,7 @@ final class EditorSession {
         settingsWindow.onClose = { [unowned settings] _ in settings.save() }
         details.onApply = { [unowned self] chosen in apply(chosen) }
         attach()
-        screen.advise("Editing \(edit.scenario.name): building is free, and playing tests it; Escape's menu goes back")
+        screen.advise(gameText.string(EditorText.opened, edit.scenario.name))
     }
 
     // Puts the editor's windows and rules on the screen, which is new after a reset.
@@ -76,13 +77,13 @@ final class EditorSession {
 
     func update() {
         let elapsed = GetFrameTime()
-        screen.barName = "\(edit.isTesting ? "Testing" : "Editing") \(city.name)"
+        screen.barName = edit.isTesting ? gameText.string(EditorText.testingBar, city.name) : gameText.string(EditorText.editingBar, city.name)
         screen.handleInput(elapsed)
         if screen.windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: screen.windows) }
         if screen.takesKeys {
             let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
             if control, IsKeyPressed(.s) { save(confirmed: false) }
-            if control, IsKeyPressed(.o) { screen.advise("No other city opens while a scenario is edited") }
+            if control, IsKeyPressed(.o) { screen.advise(gameText.string(EditorText.noOtherCity)) }
         }
         // Playing tests the scenario, from the city as it stands.
         if screen.speed != .paused, !edit.isTesting, !screen.windows.hasModal { beginTest() }
@@ -95,7 +96,7 @@ final class EditorSession {
         screen.view.cancelStroke()
         edit.beginTest(city)
         refreshDraft()
-        screen.advise("Testing \(edit.scenario.name): Escape's menu resets it")
+        screen.advise(gameText.string(EditorText.testBegan, edit.scenario.name))
     }
 
     // MARK: The menu
@@ -107,17 +108,17 @@ final class EditorSession {
         case .reset:
             guard edit.isTesting else { return }
             screen.confirm.ask(
-                "Reset the test?", "The city goes back to how it was when you pressed play: the test, and everything built during it, are undone.",
-                yes: "Reset", no: "Stay", in: screen.windows
+                gameText.string(EditorText.resetTitle), gameText.string(EditorText.resetWarning),
+                yes: gameText.string(EditorText.reset), no: gameText.string(ButtonText.stay), in: screen.windows
             ) { [unowned self] isYes in
-                if isYes { reopen("reset the test") { () throws(FormatError) in try edit.endTest() } }
+                if isYes { reopen("reset the test", saying: .didReset) { () throws(FormatError) in try edit.endTest() } }
             }
         case .startOver:
             screen.confirm.ask(
-                "Start \(edit.scenario.name) over?", "Its city opens again as the scenario has it, and every change since is undone.",
-                yes: "Start over", no: "Stay", in: screen.windows
+                gameText.string(EditorText.startOverTitle, edit.scenario.name), gameText.string(EditorText.startOverWarning),
+                yes: gameText.string(EditorText.startOver), no: gameText.string(ButtonText.stay), in: screen.windows
             ) { [unowned self] isYes in
-                if isYes { reopen("started over") { () throws(FormatError) in try edit.openCity() } }
+                if isYes { reopen("started over", saying: .didStartOver) { () throws(FormatError) in try edit.openCity() } }
             }
         case .settings:
             settingsWindow.open(settings.settings, in: screen.windows)
@@ -129,7 +130,7 @@ final class EditorSession {
     }
 
     // Puts another city on the screen, looked at from where the last one was.
-    private func reopen(_ what: String, _ open: () throws(FormatError) -> CitySimulation) {
+    private func reopen(_ what: String, saying done: EditorText, _ open: () throws(FormatError) -> CitySimulation) {
         let opened: CitySimulation
         do throws(FormatError) {
             opened = try open()
@@ -144,7 +145,7 @@ final class EditorSession {
         screen.view.camera.zoom(to: zoom)
         screen.view.camera.center(on: center)
         attach()
-        screen.advise("\(edit.scenario.name): \(what)")
+        screen.advise(gameText.string(done, edit.scenario.name))
     }
 
     // MARK: Details, saving, and leaving
@@ -164,7 +165,7 @@ final class EditorSession {
     /// its own file is plain saving; replacing another scenario of the same name asks first.
     private func save(confirmed: Bool) {
         guard !edit.isTesting else {
-            screen.advise("A scenario can't be saved while it's tested: reset it first.")
+            screen.advise(gameText.string(EditorText.notWhileTesting))
             return
         }
         let path: URL
@@ -176,8 +177,8 @@ final class EditorSession {
         }
         if !confirmed, FileManager.default.fileExists(atPath: path.path), path.standardizedFileURL != edit.file.standardizedFileURL {
             screen.confirm.ask(
-                "Replace a saved scenario?", "\(path.lastPathComponent) already holds a scenario, and saving would replace it and its city.",
-                yes: "Replace", no: "Cancel", in: screen.windows
+                gameText.string(EditorText.replaceTitle), gameText.string(EditorText.replace, path.lastPathComponent),
+                yes: gameText.string(ButtonText.replace), no: gameText.string(ButtonText.cancel), in: screen.windows
             ) { [unowned self] isYes in
                 if isYes { save(confirmed: true) }
             }
@@ -191,7 +192,7 @@ final class EditorSession {
             return
         }
         refreshDraft()
-        screen.advise("Saved \(edit.scenario.name) to \(edit.file.lastPathComponent)")
+        screen.advise(gameText.string(AlertText.saved, edit.scenario.name, edit.file.lastPathComponent))
     }
 
     // Leaving with changes since the last save asks first.
@@ -201,8 +202,8 @@ final class EditorSession {
             return
         }
         screen.confirm.ask(
-            "Leave \(edit.scenario.name) \(leave == .toMenu ? "for the menu" : "and quit")?",
-            "It has changes since it was last saved. Ctrl+S saves it first.", yes: "Leave", no: "Stay", in: screen.windows
+            gameText.string(leave == .toMenu ? AlertText.leaveForMenu : .leaveAndQuit, edit.scenario.name),
+            gameText.string(AlertText.unsaved), yes: gameText.string(ButtonText.leave), no: gameText.string(ButtonText.stay), in: screen.windows
         ) { [unowned self] isYes in
             if isYes { leaving = leave }
         }

@@ -1,6 +1,6 @@
 # Game text
 
-The words the game shows are moving out of the code and into tables, where they can be read and edited on their own. The `.uix` documents' words are there now; those the code puts together, such as amounts and news, are still in Swift.
+The words the game shows are moving out of the code and into tables, where they can be read and edited on their own. The windows' and the tools' words are there now; the news, the city's messages, and what's said of a tile are still in Swift.
 
 The tables are in [`Sources/CityLimits/Resources/Text/english.dir`](../Sources/CityLimits/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
 
@@ -33,12 +33,12 @@ A `.uix` document asks for text by its table and number:
 <Button name="ok" x="270" y="162" width="96" height="26" string="okLabel"/>
 ```
 
-Swift asks by name, through a case in `Sources/CityLimitsText/TextKey.swift`:
+Swift asks by name, through a case in `Sources/CityLimitsText/TextKeys.swift`:
 
 ```swift
 gameText.string(AlertText.notSavedTitle)
 ```
 
-A text with placeholders says how many in its key's `variables`. `CityLimitsTextTests` checks that every key has its text, with that many placeholders, and that every document's text exists.
+A text with placeholders says how many in its key's `variables`. Given another number, the game shows what's wrong in place of the text, such as `2.saved takes 2, given 1`. `CityLimitsTextTests` checks that every key has its text, with that many placeholders, and that every document's text exists.
 
 Logs, the command line's output, and what's wrong with a file stay in the code. A mod's or a scenario's own names and descriptions stay in its files.

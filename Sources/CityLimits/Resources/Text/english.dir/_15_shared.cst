@@ -1,0 +1,27 @@
+// Names and figures several windows show.
+
+1.month ^%02d/%d^
+2.foundedThisYear ^founded this year^
+3.oneYearOld ^1 year old^
+4.yearsOld ^%s years old^
+5.fire ^Fire^
+6.flood ^Flood^
+7.earthquake ^Earthquake^
+8.meltdown ^Meltdown^
+9.planeCrash ^Plane crash^
+10.shipwreck ^Shipwreck^
+11.tornado ^Tornado^
+12.monster ^Monster^
+13.north ^north^
+14.east ^east^
+15.south ^south^
+16.west ^west^
+17.population ^Population %s^
+18.breakdown ^Residents %s   Commerce %s   Industry %s^
+19.fundsAndTax ^Funds %s, tax %s%%^
+20.residentialDemand ^R %s^
+21.commercialDemand ^C %s^
+22.industrialDemand ^I %s^
+23.cityNameLength ^A city's name needs 1 to %s characters^
+24.noMapFile ^No map: the file can't be read^
+25.mapNotDrawn ^The map couldn't be drawn^

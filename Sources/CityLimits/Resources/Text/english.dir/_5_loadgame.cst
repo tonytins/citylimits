@@ -2,3 +2,11 @@
 
 1.empty ^No saved cities yet: press Ctrl+S in a city to save it.^
 2.open ^Open^
+3.title ^Load a city^
+4.pick ^Pick a city to see it^
+5.micropolis ^Micropolis city, to import^
+6.autosave ^autosave^
+7.flat ^flat file^
+8.city ^%s   %s   %s Pop^
+9.saved ^Saved %s^
+10.challenge ^Challenge: %s^

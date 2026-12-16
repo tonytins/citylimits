@@ -61,12 +61,52 @@ enum Figures {
     static func count(_ value: Int) -> String { NewsDesk.grouped(value) }
 }
 
-extension Disaster {
-    /// How a window names it: `planeCrash` is "Plane crash".
-    var title: String {
-        let words = "\(self)".reduce(into: "") { text, letter in
-            text += letter.isUppercase ? " " + letter.lowercased() : String(letter)
+extension Figures {
+    /// A month as the bar shows it, such as 03/1922.
+    static func month(_ date: GameDate) -> String { gameText.string(SharedText.month, date.month, date.year) }
+
+    /// The city's month and its age, such as 03/1922, 12 years old.
+    static func monthAndAge(_ city: CitySimulation) -> String {
+        let age = city.date.year - city.foundedYear
+        let words = switch age {
+        case 0: gameText.string(SharedText.foundedThisYear)
+        case 1: gameText.string(SharedText.oneYearOld)
+        default: gameText.string(SharedText.yearsOld, age)
         }
-        return words.prefix(1).uppercased() + words.dropFirst()
+        return "\(month(city.date)), \(words)"
+    }
+
+    /// Who the population is, by the kind of zone they fill.
+    static func breakdown(_ census: CityCensus) -> String {
+        gameText.string(
+            SharedText.breakdown, count(census.residentPopulation), count(census.commercialPopulation), count(census.industrialPopulation))
+    }
+}
+
+extension Disaster {
+    /// How a window names it.
+    var title: String {
+        switch self {
+        case .fire: gameText.string(SharedText.fire)
+        case .flood: gameText.string(SharedText.flood)
+        case .earthquake: gameText.string(SharedText.earthquake)
+        case .meltdown: gameText.string(SharedText.meltdown)
+        case .planeCrash: gameText.string(SharedText.planeCrash)
+        case .shipwreck: gameText.string(SharedText.shipwreck)
+        case .tornado: gameText.string(SharedText.tornado)
+        case .monster: gameText.string(SharedText.monster)
+        }
+    }
+}
+
+extension Side {
+    /// How a window names it. Its `name` is for saves and specs.
+    var title: String {
+        switch self {
+        case .north: gameText.string(SharedText.north)
+        case .east: gameText.string(SharedText.east)
+        case .south: gameText.string(SharedText.south)
+        case .west: gameText.string(SharedText.west)
+        }
     }
 }

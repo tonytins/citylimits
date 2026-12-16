@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Raylib
 
 /// A map drawn small in flat colours, as the overview's City mode draws it, for the windows that
@@ -38,7 +39,7 @@ final class MapPreview {
         if texture == nil {
             let made = LoadRenderTexture(width, height)
             guard IsRenderTextureValid(made) else {
-                note = "The map couldn't be drawn"
+                note = gameText.string(SharedText.mapNotDrawn)
                 return
             }
             texture = made

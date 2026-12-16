@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Hudini
 import Raylib
@@ -71,11 +72,11 @@ final class StartMenu {
 
         var title: String {
             switch self {
-            case .newGame: "New Game"
-            case .loadGame: "Load Game"
-            case .scenarios: "Scenarios"
-            case .settings: "Settings"
-            case .quit: "Quit"
+            case .newGame: gameText.string(MenuText.newGame)
+            case .loadGame: gameText.string(MenuText.loadGame)
+            case .scenarios: gameText.string(MenuText.scenarios)
+            case .settings: gameText.string(MenuText.settings)
+            case .quit: gameText.string(MenuText.quit)
             }
         }
     }
@@ -110,12 +111,16 @@ final class StartMenu {
         newCity.onStart = { [unowned self] name, seed in choice = .newCity(name: name, seed: seed) }
         load.onOpen = { [unowned self] loaded, file in choice = .loadCity(loaded, file: file) }
         scenarios.onPlay = { [unowned self] city in choice = .playChallenge(city) }
-        scenarios.onNew = { [unowned self] in newScenario.open(title: "New scenario", name: "New Scenario", seed: commandLineSeed, in: windows) }
+        scenarios.onNew = { [unowned self] in
+            newScenario.open(
+                title: gameText.string(ScenarioText.newTitle), name: gameText.string(ScenarioText.newName), seed: commandLineSeed,
+                in: windows)
+        }
         scenarios.onEdit = { [unowned self] file in
-            startEditing("open it") { () throws(FormatError) in try ScenarioEdit.open(file, saveFolder: scenariosFolder) }
+            startEditing(failing: .couldNotOpen) { () throws(FormatError) in try ScenarioEdit.open(file, saveFolder: scenariosFolder) }
         }
         newScenario.onStart = { [unowned self] name, seed in
-            startEditing("start it") { () throws(FormatError) in
+            startEditing(failing: .couldNotStart) { () throws(FormatError) in
                 try ScenarioEdit.new(name: name, seed: seed ?? Int32.random(in: 0...Int32.max), saveFolder: scenariosFolder)
             }
         }
@@ -124,13 +129,13 @@ final class StartMenu {
     }
 
     // Opens a scenario in the editor, with its city, or says why it couldn't.
-    private func startEditing(_ what: String, _ make: () throws(FormatError) -> ScenarioEdit) {
+    private func startEditing(failing title: ScenarioText, _ make: () throws(FormatError) -> ScenarioEdit) {
         do throws(FormatError) {
             let edit = try make()
             choice = .editScenario(edit, city: try edit.openCity())
         } catch {
             warn(error.message)
-            notice.show("The scenario couldn't \(what)", error.message, in: windows)
+            notice.show(gameText.string(title), error.message, in: windows)
         }
     }
 

@@ -1,0 +1,493 @@
+/// The labels buttons share between windows.
+public enum ButtonText: String, TextKey {
+    public static let table = 1
+
+    case cancel
+    case replace
+    case leave
+    case stay
+}
+
+/// What the game tells the player in a notice, a question, or a line on the ticker.
+public enum AlertText: String, TextKey {
+    public static let table = 2
+
+    case notSavedTitle
+    case notSavedDuringDisaster
+    case challengeWonTitle
+    case challengeLostTitle
+    case challengeWon
+    case challengeLost
+    case autosaveFailed
+    case meetGoals
+    case badFileName
+    case replaceCityTitle
+    case replaceCity
+    case saved
+    case autosaved
+    case leaveForMenu
+    case leaveAndQuit
+    case leaveForCity
+    case unsavedDuringDisaster
+    case unsaved
+    case modsSkipped
+
+    public var variables: Int {
+        switch self {
+        case .autosaveFailed, .badFileName, .replaceCity, .autosaved, .leaveForMenu, .leaveAndQuit, .modsSkipped: 1
+        case .challengeWon, .meetGoals, .saved, .leaveForCity: 2
+        case .challengeLost: 5
+        default: 0
+        }
+    }
+}
+
+/// The start menu, and the menus Escape opens over a city and over a scenario being edited.
+public enum MenuText: String, TextKey {
+    public static let table = 3
+
+    case settings
+    case quit
+    case editing
+    case title
+    case testing
+    case newGame
+    case loadGame
+    case scenarios
+}
+
+/// New Game and New scenario: a name, a seed, and the map it grows.
+public enum NewCityText: String, TextKey {
+    public static let table = 4
+
+    case title
+    case seedPicked
+    case noMap
+    case badSeed
+}
+
+/// Load Game: the saved cities.
+public enum LoadText: String, TextKey {
+    public static let table = 5
+
+    case title
+    case pick
+    case micropolis
+    case autosave
+    case flat
+    case city
+    case saved
+    case challenge
+
+    public var variables: Int {
+        switch self {
+        case .saved, .challenge: 1
+        case .city: 3
+        default: 0
+        }
+    }
+}
+
+/// Scenarios: the challenges, and the scenarios to edit.
+public enum ScenarioText: String, TextKey {
+    public static let table = 6
+
+    case title
+    case pick
+    case pickToRead
+    case cannotPlay
+    case oneGoal
+    case goals
+    case draft
+    case scenario
+    case unreadable
+    case cannotPlayBecause
+    case noMapCity
+    case goalsBy
+    case draftBriefing
+    case newTitle
+    case newName
+    case couldNotOpen
+    case couldNotStart
+
+    public var variables: Int {
+        switch self {
+        case .cannotPlay, .goals, .cannotPlayBecause, .goalsBy: 1
+        case .scenario: 4
+        default: 0
+        }
+    }
+}
+
+/// The scenario editor's details window.
+public enum ScenarioDetailsText: String, TextKey {
+    public static let table = 7
+
+    case add
+    case title
+    case hint
+    case startSet
+    case tooMany
+    case badStart
+    case badEnds
+    case badFunds
+    case badGoal
+    case badDisaster
+    case badRepeat
+    case mostRows
+    case populationMeasure
+    case fundsMeasure
+    case pollutionMeasure
+    case crimeMeasure
+    case trafficMeasure
+    case goalNumber
+    case disasterNumber
+
+    public var variables: Int {
+        switch self {
+        case .startSet, .tooMany, .badGoal, .badDisaster, .badRepeat, .mostRows, .goalNumber, .disasterNumber: 1
+        default: 0
+        }
+    }
+}
+
+/// The settings.
+public enum SettingsText: String, TextKey {
+    public static let table = 8
+
+    case title
+    case fullscreenAbout
+    case disastersAbout
+    case firesAbout
+    case floodsAbout
+    case earthquakesAbout
+    case meltdownsAbout
+    case airCrashesAbout
+    case shipwrecksAbout
+    case tornadoesAbout
+    case monstersAbout
+    case autosaveAbout
+    case disastersOff
+}
+
+/// Help: what each key and press does, and how a scenario is made.
+public enum HelpText: String, TextKey {
+    public static let table = 9
+
+    case title
+}
+
+/// The budget.
+public enum BudgetText: String, TextKey {
+    public static let table = 10
+
+    case title
+    case tax
+    case taxDetail
+    case roads
+    case fundingDetail
+    case fire
+    case police
+    case ordinances
+    case deals
+    case cashFlowCut
+    case cashFlow
+    case lastYear
+    case noYearYet
+    case moneyRanOut
+    case upkeepOverTaxes
+
+    public var variables: Int {
+        switch self {
+        case .tax, .taxDetail, .roads, .fire, .police, .cashFlowCut, .cashFlow: 1
+        case .fundingDetail, .ordinances, .deals, .upkeepOverTaxes: 2
+        case .lastYear: 3
+        default: 0
+        }
+    }
+}
+
+/// The demand chart.
+public enum DemandText: String, TextKey {
+    public static let table = 11
+
+    case title
+    case pulls
+    case taxes
+    case ratios
+    case chartWaiting
+    case underAMonth
+    case lastMonth
+    case lastMonths
+    case lastYears
+    case nothingHeld
+    case wantsStadium
+    case wantsAirport
+    case wantsSeaport
+    case heldAtZero
+
+    public var variables: Int {
+        switch self {
+        case .lastMonths, .lastYears, .heldAtZero: 1
+        case .taxes, .ratios: 2
+        case .pulls: 3
+        default: 0
+        }
+    }
+}
+
+/// The city panel: the city, its challenge, its ordinances, and its neighbours.
+public enum CityPanelText: String, TextKey {
+    public static let table = 12
+
+    case copySeed
+    case challengeLabel
+    case event
+    case renameKeys
+    case renameHint
+    case thisYear
+    case lastYear
+    case noYearYet
+    case seed
+    case copied
+    case scenarioLabel
+    case ends
+    case beingEdited
+    case underWay
+    case lost
+    case won
+    case moreEvents
+    case noEvents
+    case goalsLabel
+    case goalMet
+    case goalNotYet
+    case goalMissed
+    case ordinanceHint
+    case ordinanceMoney
+    case noEffects
+    case effects
+    case residentialEffect
+    case commercialEffect
+    case industrialEffect
+    case crimeEffect
+    case pollutionEffect
+    case firesEffect
+    case powerEffect
+    case trafficEffect
+    case moneyPerThousand
+    case neighbour
+    case notConnected
+    case sellsPower
+    case buysPower
+    case offer
+    case connectHint
+    case roadLink
+    case railLink
+    case powerLink
+
+    public var variables: Int {
+        switch self {
+        case .thisYear, .lastYear, .seed, .ends, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
+            .noEffects, .residentialEffect, .commercialEffect, .industrialEffect, .crimeEffect, .pollutionEffect,
+            .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand: 1
+        case .event, .effects, .offer: 2
+        case .ordinanceMoney, .neighbour: 3
+        case .sellsPower, .buysPower: 4
+        default: 0
+        }
+    }
+}
+
+/// A neighbour's offer of a power deal, and the question before one is broken.
+public enum DealText: String, TextKey {
+    public static let table = 13
+
+    case message
+    case title
+    case offerToSell
+    case offerToBuy
+    case breakTitle
+    case breakCost
+    case breakDeal
+    case keepDeal
+
+    public var variables: Int {
+        switch self {
+        case .title, .breakTitle: 1
+        case .breakCost: 3
+        case .offerToSell, .offerToBuy: 4
+        case .message: 9
+        default: 0
+        }
+    }
+}
+
+/// The overview map and the status bar.
+public enum StatusText: String, TextKey {
+    public static let table = 14
+
+    case population
+    case frameRate
+
+    public var variables: Int {
+        switch self {
+        case .population, .frameRate: 1
+        }
+    }
+}
+
+/// Names and figures several windows show.
+public enum SharedText: String, TextKey {
+    public static let table = 15
+
+    case month
+    case foundedThisYear
+    case oneYearOld
+    case yearsOld
+    case fire
+    case flood
+    case earthquake
+    case meltdown
+    case planeCrash
+    case shipwreck
+    case tornado
+    case monster
+    case north
+    case east
+    case south
+    case west
+    case population
+    case breakdown
+    case fundsAndTax
+    case residentialDemand
+    case commercialDemand
+    case industrialDemand
+    case cityNameLength
+    case noMapFile
+    case mapNotDrawn
+
+    public var variables: Int {
+        switch self {
+        case .yearsOld, .population, .residentialDemand, .commercialDemand, .industrialDemand, .cityNameLength: 1
+        case .month, .fundsAndTax: 2
+        case .breakdown: 3
+        default: 0
+        }
+    }
+}
+
+/// The tool palette, and what the pointer says about a stroke.
+public enum ToolText: String, TextKey {
+    public static let table = 16
+
+    case tile
+    case pickOne
+    case noTool
+    case inspect
+    case road
+    case residential
+    case commercial
+    case industrial
+    case bulldozer
+    case coalPowerPlant
+    case nuclearPowerPlant
+    case powerLine
+    case fireStation
+    case policeStation
+    case park
+    case rail
+    case stadium
+    case seaport
+    case airport
+    case inspectShort
+    case roadShort
+    case residentialShort
+    case commercialShort
+    case industrialShort
+    case bulldozerShort
+    case coalPowerPlantShort
+    case nuclearPowerPlantShort
+    case powerLineShort
+    case fireStationShort
+    case policeStationShort
+    case parkShort
+    case railShort
+    case stadiumShort
+    case seaportShort
+    case airportShort
+    case price
+    case free
+    case previewNoMoney
+    case runsOff
+    case nothingToDo
+    case previewFree
+    case forFree
+    case forPrice
+    case oneTile
+    case tiles
+    case oneZone
+    case zones
+    case cleared
+    case builtRoad
+    case laidRail
+    case laidPark
+    case strungPowerLine
+    case builtCoalPlant
+    case builtNuclearPlant
+    case builtFireStation
+    case builtPoliceStation
+    case builtStadium
+    case builtSeaport
+    case builtAirport
+    case zoned
+    case alreadyDone
+    case nothingToClear
+    case partOfAZone
+    case onFire
+    case flooded
+    case radioactive
+    case notEnoughMoney
+    case cannotBuildHere
+    case offTheMap
+    case refused
+    case zoneTypeMissing
+    case tooManyZoneTypes
+
+    public var variables: Int {
+        switch self {
+        case .price, .previewNoMoney, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
+            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney: 1
+        case .tile, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned: 2
+        default: 0
+        }
+    }
+}
+
+/// What the scenario editor says on the bar, on the ticker, and in its questions.
+public enum EditorText: String, TextKey {
+    public static let table = 17
+
+    case didReset
+    case didStartOver
+    case opened
+    case testingBar
+    case editingBar
+    case noOtherCity
+    case testBegan
+    case resetTitle
+    case resetWarning
+    case reset
+    case startOverTitle
+    case startOverWarning
+    case startOver
+    case notWhileTesting
+    case replaceTitle
+    case replace
+
+    public var variables: Int {
+        switch self {
+        case .didReset, .didStartOver, .opened, .testingBar, .editingBar, .testBegan, .startOverTitle, .replace: 1
+        default: 0
+        }
+    }
+}

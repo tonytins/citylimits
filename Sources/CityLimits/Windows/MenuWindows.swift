@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Hudini
 import Raylib
@@ -22,19 +23,19 @@ final class SettingsWindow {
 
     private static let tabs = ["gameTab", "disastersTab"]
     private static let rows: [Row] = [
-        toggle("fullscreen", "Fill the screen, without borders, from the next time the game starts.", \.fullscreen, tab: "gameTab"),
+        toggle("fullscreen", gameText.string(SettingsText.fullscreenAbout), \.fullscreen, tab: "gameTab"),
         Row(
-            name: "autosave", tab: "gameTab", options: 3, about: "Every 15 minutes of play, beside the city's own file.",
+            name: "autosave", tab: "gameTab", options: 3, about: gameText.string(SettingsText.autosaveAbout),
             get: { $0.autosaveSlots }, set: { $0.autosaveSlots = $1 }),
-        toggle("disasters", "Whether disasters happen on their own; the Disasters tab picks which.", \.disasters, tab: "gameTab"),
-        toggle("fires", "Fires break out now and then; a fire already burning spreads either way.", \.fires),
-        toggle("floods", "Rivers and lakes now and then rise over the land beside them.", \.floods),
-        toggle("earthquakes", "The ground shakes, wrecking buildings and starting fires of its own.", \.earthquakes),
-        toggle("meltdowns", "A nuclear plant can melt down, leaving radioactive ground for decades.", \.meltdowns),
-        toggle("airCrashes", "A plane can come down near the airport.", \.airCrashes),
-        toggle("shipwrecks", "A ship can run aground off the seaport.", \.shipwrecks),
-        toggle("tornadoes", "A tornado can touch down and tear across the city.", \.tornadoes),
-        toggle("monsters", "A monster can come out of the water, drawn to pollution.", \.monsters),
+        toggle("disasters", gameText.string(SettingsText.disastersAbout), \.disasters, tab: "gameTab"),
+        toggle("fires", gameText.string(SettingsText.firesAbout), \.fires),
+        toggle("floods", gameText.string(SettingsText.floodsAbout), \.floods),
+        toggle("earthquakes", gameText.string(SettingsText.earthquakesAbout), \.earthquakes),
+        toggle("meltdowns", gameText.string(SettingsText.meltdownsAbout), \.meltdowns),
+        toggle("airCrashes", gameText.string(SettingsText.airCrashesAbout), \.airCrashes),
+        toggle("shipwrecks", gameText.string(SettingsText.shipwrecksAbout), \.shipwrecks),
+        toggle("tornadoes", gameText.string(SettingsText.tornadoesAbout), \.tornadoes),
+        toggle("monsters", gameText.string(SettingsText.monstersAbout), \.monsters),
     ]
 
     let frame: WindowFrame
@@ -45,7 +46,7 @@ final class SettingsWindow {
     var onClose: ((GameSettings) -> Void)?
 
     init() {
-        frame = WindowFrame(view: view, title: "Settings")
+        frame = WindowFrame(view: view, title: gameText.string(SettingsText.title))
     }
 
     func open(_ current: GameSettings, in windows: WindowManager) {
@@ -105,7 +106,7 @@ final class SettingsWindow {
                 && (0..<row.options).map { "\(row.name)\($0)" }.appending(row.name + "Label")
                     .contains { view.bounds(named: $0, at: origin).map { CheckCollisionPointRec(pointer, $0) } ?? false }
         }
-        let note = !settings.disasters && tab == "disastersTab" ? "Disasters is off on the Game tab, so none of these happen." : ""
+        let note = !settings.disasters && tab == "disastersTab" ? gameText.string(SettingsText.disastersOff) : ""
         view.setWrapped(hovered?.about ?? note, named: "about")
     }
 }
@@ -125,11 +126,14 @@ final class NewCityWindow {
     var onStart: ((String, Int32?) -> Void)?
 
     init() {
-        frame = WindowFrame(view: view, title: "New city")
+        frame = WindowFrame(view: view)
     }
 
     /// Opens it titled `title`, with a name to start from, as New scenario uses it too.
-    func open(title: String = "New city", name: String = CitySimulation.defaultName, seed: Int32?, in windows: WindowManager) {
+    func open(
+        title: String = gameText.string(NewCityText.title), name: String = CitySimulation.defaultName, seed: Int32?,
+        in windows: WindowManager
+    ) {
         frame.title = title
         view.setText(name, named: "name")
         view.setText(seed.map(String.init) ?? "", named: "seed")
@@ -170,13 +174,15 @@ final class NewCityWindow {
             shownSeed = text
             switch seed {
             case .some(.some(let number)): preview.show(TerrainGenerator.generate(seed: number))
-            case .some(.none): preview.show(note: "A seed is picked when you start")
-            case .none: preview.show(note: "No map: the seed is a whole number")
+            case .some(.none): preview.show(note: gameText.string(NewCityText.seedPicked))
+            case .none: preview.show(note: gameText.string(NewCityText.noMap))
             }
         }
         preview.refresh()
         let nameOK = CitySimulation.isValidName(view.text(named: "name"))
-        let problem = !nameOK ? "A city's name needs 1 to \(CitySimulation.maxNameLength) characters" : seed == nil ? "The seed is a whole number, or blank for any" : ""
+        let problem = !nameOK
+            ? gameText.string(SharedText.cityNameLength, CitySimulation.maxNameLength)
+            : seed == nil ? gameText.string(NewCityText.badSeed) : ""
         view.setText(problem, named: "problem")
         view.setDisabled(!problem.isEmpty, named: "start")
     }
@@ -202,7 +208,7 @@ final class GameMenuWindow {
     var onChoice: ((Choice) -> Void)?
 
     init() {
-        frame = WindowFrame(view: Interface.view("gamemenu", fallbackSize: Vector2(x: 220, y: 248)), title: "Menu")
+        frame = WindowFrame(view: Interface.view("gamemenu", fallbackSize: Vector2(x: 220, y: 248)), title: gameText.string(MenuText.title))
     }
 
     func open(in windows: WindowManager) {

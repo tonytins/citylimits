@@ -5,7 +5,12 @@ import SwiftCST
 /// is listed in `problems` and shown as its table and name, so the game goes on without it.
 public struct GameText: Sendable {
     /// Every set of keys code looks text up by, which `problems` checks the tables against.
-    static let keys: [any TextKey.Type] = [AlertText.self]
+    static let keys: [any TextKey.Type] = [
+        ButtonText.self, AlertText.self, MenuText.self, NewCityText.self, LoadText.self,
+        ScenarioText.self, ScenarioDetailsText.self, SettingsText.self, HelpText.self, BudgetText.self,
+        DemandText.self, CityPanelText.self, DealText.self, StatusText.self, SharedText.self,
+        ToolText.self, EditorText.self,
+    ]
 
     private let directory: CSTDirectory
     /// What's wrong with the tables, for the log: one line each.
@@ -40,10 +45,13 @@ public struct GameText: Sendable {
         problems = reading + (directory.tables.isEmpty && !reading.isEmpty ? [] : Self.check(directory))
     }
 
-    /// The text for `key`, with its placeholders filled in order. One with nothing to fill it
-    /// stays as written.
+    /// The text for `key`, with its placeholders filled in order. Given more or fewer variables
+    /// than the key takes, it says so in place of the text.
     public func string<Key: TextKey>(_ key: Key, _ variables: any CustomStringConvertible...) -> String {
         guard let value = directory.table(for: Key.table)?.value(forKey: key.rawValue) else { return "\(Key.table).\(key.rawValue)" }
+        guard variables.count == key.variables else {
+            return "\(Key.table).\(key.rawValue) takes \(key.variables), given \(variables.count)"
+        }
         return CST.format(value, with: variables)
     }
 

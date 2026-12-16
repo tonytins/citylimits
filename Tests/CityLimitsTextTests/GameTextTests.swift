@@ -46,10 +46,15 @@ struct GameTextTests {
     }
 
     @Test func variablesFillPlaceholdersInOrderAndOnlyOnce() {
-        let text = text("1.notSavedTitle ^%s at %s%%^")
+        let text = text("1.saved ^%s to %s, 100%%^")
         // A city's name may hold a placeholder of its own, which is only its name.
-        #expect(text.string(AlertText.notSavedTitle, "%s", 7) == "%s at 7%")
-        #expect(text.string(AlertText.notSavedTitle, "Taxes") == "Taxes at %s%")
+        #expect(text.string(AlertText.saved, "%s", 7) == "%s to 7, 100%")
+    }
+
+    @Test func theWrongNumberOfVariablesShowsInPlaceOfTheText() {
+        let text = text("1.saved ^Saved %s to %s^")
+        #expect(text.string(AlertText.saved, "Senri") == "2.saved takes 2, given 1")
+        #expect(text.string(AlertText.saved, "Senri", "a", "b") == "2.saved takes 2, given 3")
     }
 
     @Test func missingTextShowsItsNameAndIsReported() {
@@ -57,18 +62,19 @@ struct GameTextTests {
         #expect(text.string(AlertText.notSavedDuringDisaster) == "2.notSavedDuringDisaster")
         #expect(text.string(table: "2", index: 9) == nil)
         #expect(text.string(table: "alerts", index: 1) == nil)
-        #expect(text.problems == ["Text table 2 has no notSavedDuringDisaster"])
+        #expect(text.problems.contains("Text table 2 has no notSavedDuringDisaster"))
+        #expect(text.problems.contains("Text table 3 is missing"))
     }
 
     @Test func malformedTablesAreReportedAndTheRestIsKept() {
-        let text = text("1.notSavedTitle ^Not %s^\n1.again ^Twice^\n2.notSavedDuringDisaster ^never closed")
-        #expect(text.string(AlertText.notSavedTitle, "saved") == "Not saved")
-        #expect(text.problems == [
+        let text = text("1.autosaved ^Saved %s of %s^\n1.again ^Twice^\n2.unsaved ^never closed")
+        #expect(text.string(AlertText.autosaved, "Senri") == "Saved Senri of %s")
+        #expect(Set(text.problems).isSuperset(of: [
             "Text table 2, line 2: 1 is there already, so this one is left out",
             "Text table 2, line 3: the text has no closing ^, so it's left out",
-            "Text table 2, notSavedTitle: 1 placeholders, where the game fills 0",
-            "Text table 2 has no notSavedDuringDisaster",
-        ])
+            "Text table 2, autosaved: 2 placeholders, where the game fills 1",
+            "Text table 2 has no unsaved",
+        ]))
     }
 
     @Test(arguments: [nil, URL(fileURLWithPath: "/nowhere/at/all")])

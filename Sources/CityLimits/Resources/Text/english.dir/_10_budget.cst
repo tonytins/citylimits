@@ -4,3 +4,18 @@
 2.thisYear ^This year, as it stands^
 3.lastYearLabel ^Last year^
 4.continue ^Continue^
+5.title ^Budget^
+6.tax ^Taxes at %s%%^
+7.taxDetail ^collects %s^
+8.roads ^Roads at %s%%^
+9.fundingDetail ^asks %s, pays %s^
+10.fire ^Fire at %s%%^
+11.police ^Police at %s%%^
+12.ordinances ^Ordinances earn %s, cost %s^
+13.deals ^Deals with neighbours earn %s, cost %s^
+14.cashFlowCut ^Cash flow %s, funding cut: the money runs out^
+15.cashFlow ^Cash flow %s^
+16.lastYear ^Collected %s, paid %s, cash flow %s^
+17.noYearYet ^The city hasn't settled a year yet^
+18.moneyRanOut ^The money ran out, so funding was cut^
+19.upkeepOverTaxes ^Upkeep came to %s, more than the %s in taxes^

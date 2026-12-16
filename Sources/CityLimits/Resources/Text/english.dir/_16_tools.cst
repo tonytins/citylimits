@@ -1,0 +1,74 @@
+// The tool palette, and what the pointer says about a stroke.
+
+1.tile ^Tile %s, %s^
+2.pickOne ^pick one below^
+3.noTool ^No tool^
+4.inspect ^Inspect^
+5.road ^Road^
+6.residential ^Residential^
+7.commercial ^Commercial^
+8.industrial ^Industrial^
+9.bulldozer ^Bulldozer^
+10.coalPowerPlant ^Coal plant^
+11.nuclearPowerPlant ^Nuclear plant^
+12.powerLine ^Power line^
+13.fireStation ^Fire station^
+14.policeStation ^Police station^
+15.park ^Park^
+16.rail ^Rail^
+17.stadium ^Stadium^
+18.seaport ^Seaport^
+19.airport ^Airport^
+20.inspectShort ^?^
+21.roadShort ^Rd^
+22.residentialShort ^R^
+23.commercialShort ^C^
+24.industrialShort ^I^
+25.bulldozerShort ^Doze^
+26.coalPowerPlantShort ^Coal^
+27.nuclearPowerPlantShort ^Nuc^
+28.powerLineShort ^Line^
+29.fireStationShort ^Fire^
+30.policeStationShort ^Pol^
+31.parkShort ^Park^
+32.railShort ^Rail^
+33.stadiumShort ^Stad^
+34.seaportShort ^Port^
+35.airportShort ^Air^
+36.price ^$%s^
+37.free ^free^
+38.previewNoMoney ^$%s - not enough money^
+39.runsOff ^Runs off the map^
+40.nothingToDo ^Nothing to do here^
+41.previewFree ^Free^
+42.forFree ^for free^
+43.forPrice ^for $%s^
+44.oneTile ^1 tile^
+45.tiles ^%s tiles^
+46.oneZone ^1 zone^
+47.zones ^%s zones^
+48.cleared ^Cleared %s %s^
+49.builtRoad ^Built %s of road %s^
+50.laidRail ^Laid %s of rail %s^
+51.laidPark ^Laid %s of park %s^
+52.strungPowerLine ^Strung %s of power line %s^
+53.builtCoalPlant ^Built a coal power plant %s^
+54.builtNuclearPlant ^Built a nuclear power plant %s^
+55.builtFireStation ^Built a fire station %s^
+56.builtPoliceStation ^Built a police station %s^
+57.builtStadium ^Built a stadium %s^
+58.builtSeaport ^Built a seaport %s^
+59.builtAirport ^Built an airport %s^
+60.zoned ^Zoned %s %s^
+61.alreadyDone ^The land is already like that^
+62.nothingToClear ^There was nothing to clear^
+63.partOfAZone ^Bulldoze its centre to clear it^
+64.onFire ^It's on fire: wait for it to burn out^
+65.flooded ^It's under water: wait for it to drain^
+66.radioactive ^It's radioactive: nothing can be built there for years^
+67.notEnoughMoney ^Not enough money, it costs $%s^
+68.cannotBuildHere ^That ground cannot be built on^
+69.offTheMap ^That runs off the map^
+70.refused ^The work was refused^
+71.zoneTypeMissing ^That zone type isn't installed^
+72.tooManyZoneTypes ^The city has all the zone types it can hold^

@@ -10,3 +10,8 @@
 8.editing ^Editing^
 9.reset ^Reset the test^
 10.startOver ^Start over^
+11.title ^Menu^
+12.testing ^Testing^
+13.newGame ^New Game^
+14.loadGame ^Load Game^
+15.scenarios ^Scenarios^

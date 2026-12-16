@@ -1,5 +1,6 @@
 import CityLimitsCommands
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Logging
 import Raylib
@@ -87,7 +88,7 @@ struct CityLimits {
                 let city = CitySimulation(map: TerrainGenerator.generate(seed: chosen), seed: chosen, definitions: definitions)
                 city.rename(name)
                 for problem in problems { warn(problem) }
-                let note = problems.count == 1 ? problems[0] : "\(problems.count) mods were skipped; the log says why"
+                let note = problems.count == 1 ? problems[0] : gameText.string(AlertText.modsSkipped, problems.count)
                 playing = (city, nil, problems.isEmpty ? [] : [note])
             case .loadCity(let loaded, let file):
                 gameLog.info("Playing \(loaded.city.name) from \(file.path)")
