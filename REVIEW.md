@@ -8,7 +8,7 @@ Use this checklist when reviewing a change to CityLimits. It is adapted from Hud
 - Identify what the player should see, or the problem the change addresses.
 - Check the available build, test, and CI results. Run `swift build --package-path citylimits-client` and the packages' tests when the change or its verification warrants it.
 - Run a headless city or focused scenario for simulation, save, scenario, or command-line behavior. Run the game for a screen or interaction change.
-- Run the visual check on a private virtual display when the graphical change cannot be checked on a desktop. Report checks that could not be run.
+- Check a graphical change as [Visual Checks](AGENTS.md#visual-checks) says. Report checks that could not be run.
 
 ## Review checklist
 
@@ -26,7 +26,7 @@ Use this checklist when reviewing a change to CityLimits. It is adapted from Hud
 - **Rendering:** Are textures loaded once, after `InitWindow`, and released before `CloseWindow`? Does the frame loop avoid allocating per tile?
 - **Dependencies:** Are new packages or version bumps approved, called out, and in a change of their own?
 - **Tests:** Do focused tests cover changed core behaviour and a failure edge case? Would a new test fail if the change were removed?
-- **Visual behavior:** Does the running screen show the intended state, resize cleanly, and leave input on the top window? Report the platform checked and anything that could not be checked on a desktop.
+- **Visual behavior:** Does the running screen show the intended state, resize cleanly, and leave input on the top window? Report the platform checked and anything a container can't show.
 - **Docs:** Are the changelog, roadmap, scorecard, README, and `AGENTS.md` accurate after the change? Do they describe only what has been shown to work?
 
 ## Writing review comments

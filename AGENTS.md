@@ -70,7 +70,7 @@ The build must finish without new warnings, and every package's tests must pass;
 
 - Run the headless city or a focused scenario when a change affects simulation, saves, scenarios, or command-line behavior.
 - Run the game when a change affects what it does or how it responds. Passing tests do not show that a screen works.
-- For a graphical change without a desktop, follow the visual-check steps in the `raylib-swift` skill or the local guidance.
+- Look at a graphical change as [Visual Checks](#visual-checks) says.
 - Report checks that ran and anything important that could not be checked. Do not turn an unchecked test into a completed result.
 
 A scenario is the way to check a mechanic without a window: a seed or a saved city, scripted strokes, disasters on set dates, and checks along the way, described in [docs/scenarios.md](docs/scenarios.md). It exits 0 when every check passes, 1 when it couldn't run, 2 for a wrong command line, and 3 when a check failed. A scenario doesn't stand in for playing: it can't show how a screen looks or whether the city is fun.
@@ -168,6 +168,17 @@ Document software in its own terms. Describe what it does and why it exists with
 - Do not repeat that credit throughout documentation or code unless it remains necessary for context.
 - Credit directly derived code at the relevant place, such as beside the implementation in a comment.
 - Credit a comparison or adaptation separately when it is useful for understanding an edge case or a direct relationship to the larger work.
+
+### Visual Checks
+
+If DistroBox, Docker, or Apple Container are available, run visual checks on CityLimits (which needs a display to open its window) within a container, on a display number that's free.
+
+```sh
+Xvfb :99 -screen 0 1280x800x24 -nolisten tcp &
+export DISPLAY=:99
+```
+
+If none of these environments are available, stop and say so.
 
 ## Keeping docs current
 
