@@ -99,9 +99,11 @@ Events come between the answers, one a line. `waiting`, `joined`, `left`, `found
 
 Players see the whole region from above, under the name of its folder. A player founds one city, in a quarter that has none, and only their key can change it. They can visit the others' cities, where they see everything and change nothing. While they're away or visiting, their own runs on with the others, with no disasters. A region has room for four cities and four players.
 
-The port is open to whatever network the computer is on. To reach it from outside your home, forward the port on your router or use a VPN.
+The port is open to whatever network the computer is on. To reach it from outside your home, forward the port on your router or use a VPN, as [Hosting a region](./hosting.md#how-friends-reach-you) explains.
 
 ## Hosting from the game
+
+[Hosting a region](./hosting.md) is the guide to this, step by step.
 
 Regions on the start menu lists your regions, and makes new ones. Pick one and **Host** to open it, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
 

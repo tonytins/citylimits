@@ -536,6 +536,14 @@ struct RegionHostTests {
         #expect(back.client.cityID == "northeast")
     }
 
+    @Test func aTrustedPlayerWithANewInviteKeepsTheirCity() throws {
+        let table = try table()
+        table.drop(try table.settled(ann))
+        let back = try table.connect(ann, table.host.invite(address: "elsewhere", port: 2))
+        #expect(back.client.cityID == "northwest" && back.client.stage == .playing)
+        #expect(table.host.players.map(\.state) == [.here])
+    }
+
     @Test func aPlayerMovesBetweenCitiesNobodyElseHas() throws {
         let table = try table()
         let guest = try table.settled(ann)

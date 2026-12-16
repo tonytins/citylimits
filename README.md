@@ -29,7 +29,7 @@ The game is the package in `citylimits-client/`. The simulation, the game's text
 
 [packaging/](packaging/README.md) says what the packages hold and which systems they run on.
 
-Up to 0.5, CityLimits was written in C#; that build lives on the `legacy/csharp` branch, with its own instructions. See [the documentation](docs/README.md) for playing, modding, and the file formats.
+Up to 0.5, CityLimits was written in C#; that build lives on the `legacy/csharp` branch, with its own instructions. To play with friends, see [Hosting a region](docs/hosting.md). See [the documentation](docs/README.md) for playing, modding, and the file formats.
 
 ## ⚖️ License
 
