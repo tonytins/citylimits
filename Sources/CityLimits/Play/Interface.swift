@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Hudini
 import Logging
@@ -18,7 +19,9 @@ enum Interface {
             guard let url = Bundle.module.url(forResource: name, withExtension: "uix", subdirectory: "Interface") else {
                 throw CocoaError(.fileNoSuchFile)
             }
-            let view = UIView(script: try UIScript(contentsOf: url), theme: theme)
+            let view = UIView(
+                script: try UIScript(contentsOf: url), theme: theme,
+                resolveString: { gameText.string(table: $0.table, index: $0.index) })
             for missing in view.missingImages + view.missingStrings {
                 warn("Interface/\(name).uix refers to \(missing), which it doesn't have")
             }
@@ -36,6 +39,9 @@ enum Interface {
         return script
     }
 }
+
+/// The game's text, in `Resources/Text`. English is the only language so far.
+let gameText = GameText(folder: Bundle.module.url(forResource: "english", withExtension: "dir", subdirectory: "Text"))
 
 /// Logs a warning in the game's log.
 func warn(_ line: String) {

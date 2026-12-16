@@ -4,6 +4,8 @@
 <UIScript version="1">
   <Window width="380" height="200"/>
 
+  <String name="okLabel" table="1" index="1"/>
+
   <Text name="message" x="14" y="14" width="352" height="140"/>
-  <Button name="ok" x="270" y="162" width="96" height="26" text="OK"/>
+  <Button name="ok" x="270" y="162" width="96" height="26" string="okLabel"/>
 </UIScript>

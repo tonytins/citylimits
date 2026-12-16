@@ -25,6 +25,11 @@ let package = Package(
             name: "CityLimitsCore",
             dependencies: [.product(name: "Logging", package: "swift-log")],
         ),
+        // The game's text, looked up in the tables of Resources/Text.
+        .target(
+            name: "CityLimitsText",
+            dependencies: [.product(name: "SwiftCST", package: "swift-cst")],
+        ),
         // The command line, which tests run as a script does: everything that needs no window.
         .target(
             name: "CityLimitsCommands",
@@ -41,16 +46,17 @@ let package = Package(
             dependencies: [
                 "CityLimitsCore",
                 "CityLimitsCommands",
+                "CityLimitsText",
                 .product(name: "Logging", package: "swift-log"),
                 .product(name: "Raylib", package: "raylib-swift"),
                 .product(name: "Hudini", package: "Hudini"),
                 .product(name: "GitVersion", package: "GitVersion"),
-                .product(name: "SwiftCST", package: "swift-cst"),
             ],
             resources: [
                 .copy("Resources/Assets"),
                 .copy("Resources/Interface"),
                 .copy("Resources/Scenarios"),
+                .copy("Resources/Text"),
             ],
             plugins: [
                 .plugin(name: "GitVersionPlugin", package: "GitVersion"),
@@ -60,6 +66,10 @@ let package = Package(
             name: "CityLimitsCoreTests",
             dependencies: ["CityLimitsCore", "CityLimitsCommands"],
             exclude: ["Fixtures"],
+        ),
+        .testTarget(
+            name: "CityLimitsTextTests",
+            dependencies: ["CityLimitsText", .product(name: "SwiftCST", package: "swift-cst")],
         ),
     ],
     swiftLanguageModes: [.v6],

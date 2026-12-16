@@ -1,0 +1,47 @@
+# Game text
+
+The words the game shows are moving out of the code and into tables, where they can be read and edited on their own. So far the tables hold the notice for saving during a disaster and the OK button; the rest is still in the Swift code and the `.uix` documents.
+
+The tables are in [`Sources/CityLimits/Resources/Text/english.dir`](../Sources/CityLimits/Resources/Text/english.dir), one file for each kind of text:
+
+| Table | Holds |
+| --- | --- |
+| `_1_buttons.cst` | Labels buttons share between windows |
+| `_2_alerts.cst` | Notices and questions |
+
+## Editing a table
+
+Tables are Caret-Separated Text, read with [swift-cst](https://github.com/tonytins/swift-cst), whose [specification](https://github.com/tonytins/swift-cst/blob/main/doc/CST.md) covers the whole format. What the game uses of it:
+
+```text
+// A comment, for whoever edits the text next.
+1.notSavedTitle ^Not saved^
+```
+
+- The text is between the carets, and may run over several lines. It can't hold a caret.
+- The number and the name before it are how the game finds the text. Change neither, and don't use a number twice.
+- `%s` is filled in by the game, such as with a city's name. Keep as many as you found, in the same order: they're filled from first to last, so they can't be swapped round yet.
+- A percent sign is written `%%`.
+
+Restart the game to see a change. In a build from source, run `swift build` first, which copies the tables.
+
+Text that's missing shows as its table and name, such as `2.notSavedTitle`, or its table and number, such as `1#1`, in a `.uix` document, and the log says which. The game goes on without it.
+
+## Using text in the code
+
+A `.uix` document asks for text by its table and number:
+
+```xml
+<String name="okLabel" table="1" index="1"/>
+<Button name="ok" x="270" y="162" width="96" height="26" string="okLabel"/>
+```
+
+Swift asks by name, through a case in `Sources/CityLimitsText/TextKey.swift`:
+
+```swift
+gameText.string(AlertText.notSavedTitle)
+```
+
+A text with placeholders says how many in its key's `variables`. `CityLimitsTextTests` checks that every key has its text, with that many placeholders, and that every document's text exists.
+
+Logs, the command line's output, and what's wrong with a file stay in the code. A mod's or a scenario's own names and descriptions stay in its files.

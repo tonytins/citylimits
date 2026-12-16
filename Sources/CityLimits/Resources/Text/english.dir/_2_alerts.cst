@@ -1,0 +1,5 @@
+// What the game tells the player in a notice or a question.
+
+// Saving while a disaster is under way.
+1.notSavedTitle ^Not saved^
+2.notSavedDuringDisaster ^You can't save during a disaster. Try again once it's over.^

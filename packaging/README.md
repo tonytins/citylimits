@@ -19,7 +19,7 @@ Swift builds for the machine it runs on, so each script runs on its own platform
 `env.sh` sets up every script. It builds the game in release, reads the version from the built game (`citylimits --version`, less its build metadata: the major.minor.patch GitVersion works out, the one the changelog uses), and stages a folder with:
 
 - the game, `citylimits`;
-- `CityLimits_CityLimits.resources/`, the folder SwiftPM's `Bundle.module` looks for beside the executable, holding only the files git tracks under `Sources/CityLimits/Resources`: the art in `Assets/`, the interface documents in `Interface/`, and the built-in scenarios in `Scenarios/`;
+- `CityLimits_CityLimits.resources/`, the folder SwiftPM's `Bundle.module` looks for beside the executable, holding only the files git tracks under `Sources/CityLimits/Resources`: the art in `Assets/`, the interface documents in `Interface/`, the built-in scenarios in `Scenarios/`, and the game's text in `Text/`;
 - the readme, the changelog, and the licence (`LICENSE`).
 
 Each script then checks the staged resources are there and runs the staged game with no window: its version, `scenario list`, and the Aftershock scenario, which reads a scenario and a saved city from the resources. `Bundle.module` falls back to the `.build` folder the game was built in, so a package missing its resources would still run on the machine that built it; that's why the files are checked, not only the game run. The window isn't opened. Tools are downloaded only at pinned versions, and a file whose SHA-256 isn't the published one is refused.

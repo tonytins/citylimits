@@ -27,4 +27,6 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 
 ## Working on the code
 
+[Game text](./text.md) says where the game's words are kept and how to change them.
+
 [AGENTS.md](../AGENTS.md) holds the rules the code keeps, for people and coding agents alike: the simulation is deterministic, it never touches the engine, the game never crashes, and every format change is versioned. It also lists the commands to build, test, and run the game. [packaging/](../packaging/README.md) holds the scripts that build the packages players download: an AppImage and a `.tar.gz` for Linux, and, untested so far, a zip for Windows and an app for macOS.

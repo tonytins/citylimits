@@ -57,7 +57,7 @@ struct CityLimits {
         if fullscreen { ToggleBorderlessWindowed() }
 
         let assets = GameAssets(folder: assetsFolder ?? URL(fileURLWithPath: "Assets"))
-        for problem in assets.problems { warn(problem) }
+        for problem in assets.problems + gameText.problems { warn(problem) }
 
         let loading = LoadingScreen(assets: assets)
         while !loading.isDone && !WindowShouldClose() {

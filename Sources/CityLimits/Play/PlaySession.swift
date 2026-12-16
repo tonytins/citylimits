@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsText
 import Foundation
 import Hudini
 import Raylib
@@ -122,7 +123,8 @@ final class PlaySession {
     /// a disaster is under way, it doesn't save at all, and a notice says so.
     private func save(confirmed: Bool) {
         guard !city.holdsSaving else {
-            screen.notice.show("Not saved", "You can't save during a disaster. Try again once it's over.", in: screen.windows)
+            screen.notice.show(
+                gameText.string(AlertText.notSavedTitle), gameText.string(AlertText.notSavedDuringDisaster), in: screen.windows)
             return
         }
         guard let name = CityFiles.fileName(for: city.name, extension: saveExtension) else {
