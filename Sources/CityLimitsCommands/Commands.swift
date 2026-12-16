@@ -95,21 +95,22 @@ struct ScenarioCommand: ParsableCommand {
     }
 }
 
-/// `citylimits convert`: write a city file as another kind, by extension.
+/// `citylimits convert`: write a city or a challenge file as another kind, by extension.
 struct ConvertCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "convert",
-        abstract: "Write a city file as another kind.",
+        abstract: "Write a city or a challenge file as another kind.",
         usage: "citylimits convert <from> <to> [--replace]",
         discussion: """
-            The extensions say what each is: .ctyx a CityLimits city, .cty a Micropolis city, and \
-            .ctyf a CityLimits city as JSON, to look into or to compare. A city from 0.5, .cl or \
-            .fcl, can be converted too, but not written.
+            The extensions say what each is: .ctyx a CityLimits city, .scn a challenge, .cty a \
+            Micropolis city, and .ctyf a city or a challenge as JSON, to look into or to compare. \
+            A city from 0.5, .cl or .fcl, can be converted too, but not written, and so can a \
+            scenario in XML or JSON, which becomes a challenge with the city it starts from.
 
             \(exitCodes)
             """)
 
-    @Argument(help: ArgumentHelp("The city file to read.", valueName: "from"))
+    @Argument(help: ArgumentHelp("The file to read.", valueName: "from"))
     var source: String
 
     @Argument(help: ArgumentHelp("The file to write.", valueName: "to"))

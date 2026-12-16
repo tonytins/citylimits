@@ -127,17 +127,23 @@ public struct ScenarioRunner {
 
     public init() {}
 
-    /// The city a scenario starts with: its saved city, or a map grown from its seed.
-    public static func start(_ scenario: Scenario) throws(FormatError) -> CitySimulation {
+    /// The city a scenario starts with: its saved city, or one with its name on a map grown from
+    /// its seed.
+    public static func start(_ scenario: Scenario) throws(FormatError) -> CitySimulation { try open(scenario).city }
+
+    /// The same, with what there is to say about opening a saved one.
+    static func open(_ scenario: Scenario) throws(FormatError) -> LoadedCity {
         if let file = scenario.cityFile {
             do throws(FormatError) {
-                return try CityFiles.read(file, definitions: scenario.definitions).city
+                return try CityFiles.read(file, definitions: scenario.definitions)
             } catch {
                 throw FormatError("The scenario's city '\(file.lastPathComponent)' couldn't be opened: \(error.message)")
             }
         }
         let map = TerrainGenerator.generate(seed: scenario.seed, width: scenario.mapWidth, height: scenario.mapHeight)
-        return CitySimulation(map: map, seed: scenario.seed, funds: scenario.funds, definitions: scenario.definitions, startYear: scenario.startYear)
+        let city = CitySimulation(map: map, seed: scenario.seed, funds: scenario.funds, definitions: scenario.definitions, startYear: scenario.startYear)
+        city.rename(String(scenario.name.prefix(CitySimulation.maxNameLength)))
+        return LoadedCity(city: city, notes: [])
     }
 
     /// Runs the scenario. `ticks`, when given, must reach everything the scenario does.
@@ -461,9 +467,6 @@ extension CitySimulation {
     /// Starts a scenario as a challenge: its city, named for it when made from a seed.
     public static func begin(_ scenario: Scenario) throws(FormatError) -> CitySimulation {
         let city = try ScenarioRunner.start(scenario)
-        if scenario.cityFile == nil {
-            city.rename(String(scenario.name.prefix(maxNameLength)))
-        }
         city.challenge = Challenge.begin(scenario, on: city)
         return city
     }

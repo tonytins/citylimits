@@ -14,12 +14,11 @@ struct ScenarioEditTests {
     func everyBuiltInScenarioWritesBackAsItReads(name: String) throws {
         let file = ScenarioTests.builtIn.appendingPathComponent(name)
         let scenario = try ScenarioLoader.load(file)
-        let text = try ScenarioWriter.text(scenario, folder: ScenarioTests.builtIn)
-        #expect(try ScenarioLoader.parse(text, folder: ScenarioTests.builtIn) == scenario)
+        #expect(try ScenarioLoader.parse(ScenarioWriter.text(scenario)) == scenario)
     }
 
     @Test func theDemoTownWritesBackAsItReads() throws {
-        let text = try ScenarioWriter.text(DemoTown.scenario, folder: URL(fileURLWithPath: "/"))
+        let text = try ScenarioWriter.text(DemoTown.scenario)
         #expect(try ScenarioLoader.parse(text) == DemoTown.scenario)
     }
 
@@ -35,12 +34,12 @@ struct ScenarioEditTests {
 
         try edit.save(city)
         #expect(!edit.hasChanges(city))
-        #expect(edit.file.lastPathComponent == "River Run.xml")
-        #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("River Run.ctyf").path))
+        #expect(edit.file.lastPathComponent == "River Run.scn")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["River Run.scn"])
 
-        // It opens again from its own file, starting from the city saved beside it.
+        // It opens again from its own file, starting from the city in it.
         let again = try ScenarioEdit.open(edit.file, saveFolder: folder)
-        #expect(again.scenario.cityFile?.lastPathComponent == "River Run.ctyf")
+        #expect(again.scenario.cityFile?.lastPathComponent == "River Run.scn")
         #expect(again.scenario.ticks == edit.scenario.ticks)
         let reopened = try again.openCity()
         #expect(!again.hasChanges(reopened))

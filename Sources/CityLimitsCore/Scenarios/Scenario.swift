@@ -185,7 +185,8 @@ public struct Scenario: Hashable, Sendable {
     /// Steps from the start to the end.
     public var ticks: Int
     public var startYear = CityCalendar.startYear
-    /// The saved city it starts from, instead of a seed.
+    /// The file its city is saved in, when it starts from one instead of a seed: a challenge's
+    /// own `.scn`, or the city an XML or a JSON scenario names.
     public var cityFile: URL?
     /// The step the city starts at, counted from January 1900.
     public var startStep = 0
@@ -217,14 +218,17 @@ public struct Scenario: Hashable, Sendable {
 }
 
 /// Reads scenario files, checking everything before anything runs and refusing the first problem
-/// with where it is. They're XML, `scenario` version 1, or JSON, format 3.0, which is read until
-/// the network update but no longer written.
+/// with where it is. A challenge is a `.scn`, its city and its XML in one file; a test script is
+/// the XML alone, `scenario` version 1; and JSON, format 3.0, is read until the network update.
 public enum ScenarioLoader {
     /// The JSON format's version.
     public static let version = FormatVersion(3, 0)
-    /// The extensions scenarios have, the newer first: a scenario in both is read as XML.
+    public static let challengeExtension = ChallengeFile.fileExtension
     public static let fileExtension = "xml"
     public static let oldFileExtension = "json"
+    /// The extensions scenarios have, the newest first: one in a folder as more than one is read
+    /// as the first of these.
+    static let extensions = [challengeExtension, fileExtension, oldFileExtension]
     public static let maxFileBytes = 1024 * 1024
     public static let maxGoalTextLength = 120
     public static let maxEntries = 10_000
@@ -236,9 +240,16 @@ public enum ScenarioLoader {
     // The traffic average can't pass the most a block holds, 240, times the year's 2.4.
     static let mostTrafficAverage = 576
 
-    /// Reads a scenario file. A scenario that starts from a saved city reads the city from beside it.
+    /// Where a scenario's city is when its XML doesn't say: the file it's in, and how to open it.
+    typealias SavedCity = (file: URL, open: (CityDefinitions) throws(FormatError) -> CitySimulation)
+
+    /// Reads a scenario file. An XML or a JSON scenario that starts from a saved city reads the
+    /// city from beside it.
     public static func load(_ file: URL) throws(FormatError) -> Scenario {
         guard FileManager.default.fileExists(atPath: file.path) else { throw FormatError("There is no scenario file at '\(file.path)'.") }
+        guard file.pathExtension.lowercased() != challengeExtension else {
+            return try read(CityContainer.read(CityFiles.readBytes(file), as: .challenge), file: file)
+        }
         let text: String
         do throws(FormatError) {
             text = try SpecFolders.readBounded(file, limit: maxFileBytes)
@@ -260,10 +271,23 @@ public enum ScenarioLoader {
         return try read(XMLTag.parse(text), folder: folder)
     }
 
-    /// Reads a scenario from its XML element. The editor passes `cityAsSaved` for a city it has
-    /// changed but not yet saved, which is read in place of the file the scenario names.
+    /// Reads a challenge from what its file holds, its city included. `file` is where it is, or
+    /// where it's about to be saved.
+    static func read(_ container: CityContainer, file: URL) throws(FormatError) -> Scenario {
+        let text = try ChallengeFile.text(container)
+        try checkSize(text)
+        let ignored = IgnoredParts()
+        let scenario = try read(XMLTag.parse(text), folder: file.deletingLastPathComponent(), savedCity: (file, { definitions throws(FormatError) in
+            try CitySimulation.open(container, fileName: file.deletingPathExtension().lastPathComponent, definitions: definitions).city
+        }), ignored: ignored)
+        ignored.log(file.lastPathComponent)
+        return scenario
+    }
+
+    /// Reads a scenario from its XML element. `savedCity` is the city it starts from when the XML
+    /// doesn't name one, as a `.scn`'s doesn't.
     static func read(
-        _ tag: XMLTag, folder: URL?, cityAsSaved: CitySimulation? = nil, ignored: IgnoredParts = IgnoredParts()
+        _ tag: XMLTag, folder: URL?, savedCity: SavedCity? = nil, ignored: IgnoredParts = IgnoredParts()
     ) throws(FormatError) -> Scenario {
         var fields = try XMLFields.root(tag, "scenario", ignored: ignored)
         var definitions = CityDefinitions.base
@@ -272,7 +296,7 @@ public enum ScenarioLoader {
             definitionsTag = own.tag
             try definitions.apply(&own, folder: folder)
         }
-        var scenario = try read(&fields, definitions: definitions, folder: folder, cityAsSaved: cityAsSaved)
+        var scenario = try read(&fields, definitions: definitions, folder: folder, savedCity: savedCity)
         scenario.definitionsTag = definitionsTag
         try fields.finish(noun: "")
         return scenario
@@ -287,19 +311,19 @@ public enum ScenarioLoader {
             let reads = version > Self.version ? "up to \(Self.version)" : "\(Self.version.major).x"
             throw FormatError("format: this is format \(version); this version of CityLimits reads \(reads). A scenario from 0.4 can be opened in 0.5's editor and saved again there.")
         }
-        let scenario = try read(&fields, definitions: .base, folder: folder, cityAsSaved: nil)
+        let scenario = try read(&fields, definitions: .base, folder: folder, savedCity: nil)
         try fields.finish(noun: "a scenario has")
         return scenario
     }
 
-    private static func checkSize(_ text: String) throws(FormatError) {
+    static func checkSize(_ text: String) throws(FormatError) {
         guard text.utf8.count <= maxFileBytes else {
             throw FormatError("The scenario is \(text.utf8.count) bytes long; the most is \(maxFileBytes).")
         }
     }
 
     private static func read<F: ScenarioSource>(
-        _ fields: inout F, definitions: CityDefinitions, folder: URL?, cityAsSaved: CitySimulation?
+        _ fields: inout F, definitions: CityDefinitions, folder: URL?, savedCity: SavedCity?
     ) throws(FormatError) -> Scenario {
         let name = try fields.requiredString("name").trimmingWhitespace
         guard (1...maxNameLength).contains(name.count) else { throw FormatError("\(fields.at("name")): needs 1 to \(maxNameLength) characters, not \(name.count).") }
@@ -311,22 +335,26 @@ public enum ScenarioLoader {
         var scenario = Scenario(name: name, description: description, seed: 0, mapWidth: TileMap.defaultWidth, mapHeight: TileMap.defaultHeight, funds: 0, ticks: 0)
         scenario.definitions = definitions
         scenario.disasters = try fields.bool("disasters") ?? false
-        if let city = try fields.string("city") {
+        let named = try fields.string("city")
+        if named != nil || savedCity != nil {
             for field in ["seed", "map", "funds", "start"] where fields.has(field) {
                 throw FormatError("\(fields.at(field)): a scenario that starts from a saved city takes its seed, map, money, and date from the city, so it can't also have \(field).")
             }
-            let file = try cityPath(city, folder, at: fields.at("city"))
             let saved: CitySimulation
-            do throws(FormatError) {
-                if let cityAsSaved {
-                    saved = cityAsSaved
-                } else {
+            if let savedCity {
+                guard named == nil else { throw FormatError("\(fields.at("city")): a challenge's city is in its own file, so it can't name another.") }
+                scenario.cityFile = savedCity.file
+                saved = try savedCity.open(definitions)
+            } else {
+                let name = named ?? ""
+                let file = try cityPath(name, folder, at: fields.at("city"))
+                scenario.cityFile = file
+                do throws(FormatError) {
                     saved = try CityFiles.read(file, definitions: definitions).city
+                } catch {
+                    throw FormatError("\(fields.at("city")): '\(name)' couldn't be opened: \(error.message)")
                 }
-            } catch {
-                throw FormatError("\(fields.at("city")): '\(city)' couldn't be opened: \(error.message)")
             }
-            scenario.cityFile = file
             (scenario.seed, scenario.mapWidth, scenario.mapHeight) = (saved.seed, saved.map.width, saved.map.height)
             (scenario.funds, scenario.startYear, scenario.startStep) = (saved.treasury.funds, saved.date.year, saved.tickCount)
         } else {
@@ -655,14 +683,18 @@ public struct ScenarioCatalog: Sendable {
         self.folders = folders
     }
 
-    // A folder's scenario files, in name order. One that's there as XML and as the JSON it was
-    // saved again from is the XML alone.
+    // A folder's scenario files, in name order. One that's there as more than one kind, as when
+    // an XML one was saved again as a `.scn`, is the newest kind alone.
     private static func files(in folder: URL) -> [URL] {
         let files = ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).filter { !$0.hasPrefix(".") }.map { URL(fileURLWithPath: $0) }
-        let xml = files.filter { $0.pathExtension.lowercased() == ScenarioLoader.fileExtension }
-        let names = Set(xml.map { $0.deletingPathExtension().lastPathComponent })
-        let json = files.filter { $0.pathExtension.lowercased() == ScenarioLoader.oldFileExtension && !names.contains($0.deletingPathExtension().lastPathComponent) }
-        return (xml + json).map(\.lastPathComponent).sorted().map { folder.appendingPathComponent($0) }
+        var found: [String: String] = [:]
+        for type in ScenarioLoader.extensions {
+            for file in files where file.pathExtension.lowercased() == type {
+                let name = file.deletingPathExtension().lastPathComponent
+                if found[name] == nil { found[name] = file.lastPathComponent }
+            }
+        }
+        return found.values.sorted().map { folder.appendingPathComponent($0) }
     }
 
     /// The ids that can be run, the demo town first and then each folder's files in name order.
@@ -681,7 +713,7 @@ public struct ScenarioCatalog: Sendable {
         guard SpecFormat.isValidId(id) else { throw FormatError("'\(id)' is not a scenario id: ids are lowercase letters, digits, and single hyphens.") }
         if id == DemoTown.id { return DemoTown.scenario }
         for folder in folders {
-            for type in [ScenarioLoader.fileExtension, ScenarioLoader.oldFileExtension] {
+            for type in ScenarioLoader.extensions {
                 let file = folder.appendingPathComponent("\(id).\(type)")
                 if FileManager.default.fileExists(atPath: file.path) { return try ScenarioLoader.load(file) }
             }

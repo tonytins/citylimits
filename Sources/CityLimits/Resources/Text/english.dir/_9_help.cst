@@ -52,7 +52,7 @@ Testing
 Play to test it: the city is kept as it stands, and the scenario runs on it as a player would see it. The Escape menu's Reset the test undoes the test; Start over opens it afresh.
 
 Saving
-Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios with its city beside it.^
+Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, city and all, as one file.^
 40.title ^Help^
 41.cityGuide
 ^Ground

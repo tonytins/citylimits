@@ -2,17 +2,16 @@ import Foundation
 
 /// Writes scenarios as the XML `ScenarioLoader` reads, so a scenario written reads back the same.
 public enum ScenarioWriter {
-    /// The scenario as a `<scenario>` element. A saved city's file is named relative to `folder`,
-    /// where the scenario goes; one outside it can't be, and is refused.
-    public static func tag(_ scenario: Scenario, folder: URL) throws(FormatError) -> XMLTag {
+    /// The scenario as a `<scenario>` element. `citySaved` leaves out the seed, map, money, and
+    /// start, for one whose city goes in a `.scn` with it, as a scenario that already starts from
+    /// a saved city does.
+    static func tag(_ scenario: Scenario, citySaved: Bool = false) throws(FormatError) -> XMLTag {
         var root = XMLTag("scenario", [("name", scenario.name)])
         var children: [XMLTag] = []
         func set(_ name: String, _ value: String) { root.attributes.append(XMLTag.Attribute(name: name, value: value)) }
 
         if let description = scenario.description, !description.isEmpty { children.append(XMLTag("description", text: description)) }
-        if let city = scenario.cityFile {
-            set("city", try relativePath(city, from: folder))
-        } else {
+        if !citySaved, scenario.cityFile == nil {
             set("seed", "\(scenario.seed)")
             set("funds", "\(scenario.funds)")
             set("start", "\(scenario.startYear)")
@@ -66,8 +65,8 @@ public enum ScenarioWriter {
         return root
     }
 
-    public static func text(_ scenario: Scenario, folder: URL) throws(FormatError) -> String {
-        try tag(scenario, folder: folder).document()
+    public static func text(_ scenario: Scenario, citySaved: Bool = false) throws(FormatError) -> String {
+        try tag(scenario, citySaved: citySaved).document()
     }
 
     static func month(_ date: ScenarioDate) -> String {
@@ -91,16 +90,6 @@ public enum ScenarioWriter {
     private static func dated(_ scenario: Scenario, _ tick: Int, at: String) throws(FormatError) -> [(String, String?)] {
         let date = try date(scenario, tick, at: at)
         return [("at", month(date)), ("week", date.week == 1 ? nil : "\(date.week)")]
-    }
-
-    private static func relativePath(_ file: URL, from folder: URL) throws(FormatError) -> String {
-        let root = folder.standardizedFileURL.path
-        let full = file.standardizedFileURL.path
-        let prefix = root.hasSuffix("/") ? root : root + "/"
-        guard full.hasPrefix(prefix) else {
-            throw FormatError("city: '\(file.lastPathComponent)' isn't beside the scenario, so the scenario can't name it.")
-        }
-        return String(full.dropFirst(prefix.count))
     }
 }
 
@@ -164,8 +153,8 @@ public struct ScenarioDetails: Hashable, Sendable {
 }
 
 /// A scenario being edited, with its city: what it was read or last saved as, to tell whether it
-/// has changed; the city before a test began, to put it back; and where it's saved, in the
-/// player's scenarios folder with its city beside it.
+/// has changed; the city before a test began, to put it back; and where it's saved, as a `.scn`
+/// in the player's scenarios folder.
 public final class ScenarioEdit {
     public static let newFunds = 20_000
     public static let newYears = 10
@@ -181,6 +170,8 @@ public final class ScenarioEdit {
     // a city not yet opened.
     private var savedScenario: String?
     private var savedCity: String?
+    /// What to tell the player about the city last opened, as Load Game does.
+    public private(set) var notes: [String] = []
 
     public var isTesting: Bool { checkpoint != nil }
 
@@ -188,7 +179,7 @@ public final class ScenarioEdit {
         self.scenario = scenario
         self.file = file
         self.saveFolder = saveFolder
-        savedScenario = try? ScenarioWriter.text(scenario, folder: file.deletingLastPathComponent())
+        savedScenario = try? ScenarioWriter.text(scenario)
     }
 
     /// Opens a scenario file to edit.
@@ -203,8 +194,8 @@ public final class ScenarioEdit {
             ticks: newYears * CityCalendar.stepsPerYear)
         made.startStep = (made.startYear - CityCalendar.startYear) * CityCalendar.stepsPerYear
         // Checked as a file would be.
-        let scenario = try ScenarioLoader.read(ScenarioWriter.tag(made, folder: saveFolder), folder: saveFolder)
-        let file = saveFolder.appendingPathComponent(try fileName(scenario.name, ScenarioLoader.fileExtension))
+        let scenario = try ScenarioLoader.read(ScenarioWriter.tag(made), folder: saveFolder)
+        let file = saveFolder.appendingPathComponent(try fileName(scenario.name, ScenarioLoader.challengeExtension))
         let edit = ScenarioEdit(scenario: scenario, file: file, saveFolder: saveFolder)
         edit.savedScenario = nil
         return edit
@@ -214,8 +205,9 @@ public final class ScenarioEdit {
     /// changed since it was saved, are put on it, as they will be when it's saved again.
     public func openCity() throws(FormatError) -> CitySimulation {
         checkpoint = nil
-        let city = try ScenarioRunner.start(scenario)
-        if scenario.cityFile == nil { city.rename(String(scenario.name.prefix(CitySimulation.maxNameLength))) }
+        let opened = try ScenarioRunner.open(scenario)
+        let city = opened.city
+        notes = opened.notes
         city.builder.buildsForFree = true
         if scenario.cityFile != nil, city.isAtFounding {
             if city.foundedYear != scenario.startYear { city.moveFounding(to: scenario.startYear) }
@@ -229,7 +221,7 @@ public final class ScenarioEdit {
 
     public func hasChanges(_ city: CitySimulation) -> Bool {
         guard let savedScenario, let savedCity else { return true }
-        return (try? ScenarioWriter.text(scenario, folder: file.deletingLastPathComponent())) != savedScenario
+        return (try? ScenarioWriter.text(scenario)) != savedScenario
             || CityFiles.flatText(city) != savedCity
     }
 
@@ -245,15 +237,15 @@ public final class ScenarioEdit {
         }
         let folder = file.deletingLastPathComponent()
         let moved = details.startYear - scenario.startYear
-        var asSaved: CitySimulation?
-        if scenario.cityFile != nil, moved != 0 || details.funds != scenario.funds {
-            guard canMoveStart(city) else {
+        var savedCity: ScenarioLoader.SavedCity?
+        if let cityFile = scenario.cityFile {
+            guard canMoveStart(city) || (moved == 0 && details.funds == scenario.funds) else {
                 throw FormatError("Its city has run since it was founded, so its start and its money are its own.")
             }
             let copy = try CityFiles.read(flat: CityFiles.flatText(city), definitions: city.definitions).city
             copy.treasury.restore(details.funds)
             if moved != 0 { copy.moveFounding(to: details.startYear) }
-            asSaved = copy
+            savedCity = (cityFile, { _ in copy })
         }
         // The strokes and checks the editor doesn't show are counted from the start, so they move
         // with it, keeping their place in the scenario's story, as its city does.
@@ -273,7 +265,7 @@ public final class ScenarioEdit {
                 index: index, tick: event.at.step - changed.startStep, disaster: event.disaster, repeatWeeks: event.repeatWeeks,
                 repeatTimes: event.repeatTimes)
         }
-        return try ScenarioLoader.read(ScenarioWriter.tag(changed, folder: folder), folder: folder, cityAsSaved: asSaved)
+        return try ScenarioLoader.read(ScenarioWriter.tag(changed), folder: folder, savedCity: savedCity)
     }
 
     /// Takes changed details on, moving the city's start and money with them. Not while testing.
@@ -286,29 +278,25 @@ public final class ScenarioEdit {
 
     /// Where saving puts the scenario: the player's scenarios folder, under its name.
     public func savePath() throws(FormatError) -> URL {
-        saveFolder.appendingPathComponent(try Self.fileName(scenario.name, ScenarioLoader.fileExtension))
+        saveFolder.appendingPathComponent(try Self.fileName(scenario.name, ScenarioLoader.challengeExtension))
     }
 
-    /// Saves the scenario and, beside it, its city as it stands, which it then starts from. Not
-    /// while testing.
+    /// Saves the scenario with its city as it stands, which it then starts from, as one `.scn`.
+    /// Not while testing.
     public func save(_ city: CitySimulation) throws(FormatError) {
         guard !isTesting else { throw FormatError("A scenario can't be saved while it's tested: reset it first.") }
         let path = try savePath()
-        let cityName = try Self.fileName(scenario.name, CityFiles.flatExtension)
-        // The city written is what the scenario starts from now: its seed, map, money, and date.
-        var toSave = scenario
-        toSave.cityFile = saveFolder.appendingPathComponent(cityName)
-        let text = try ScenarioWriter.text(toSave, folder: saveFolder)
-        try CityFiles.write(city, to: saveFolder.appendingPathComponent(cityName))
-        try CityFiles.replace(path, with: Array(text.utf8))
+        let container = try ChallengeFile.container(scenario, city: city)
+        // Read back before it's written, so a file that wouldn't open never replaces one that does.
         let saved: Scenario
         do throws(FormatError) {
-            saved = try ScenarioLoader.load(path)
+            saved = try ScenarioLoader.read(container, file: path)
         } catch {
-            throw FormatError("\(path.lastPathComponent) was written but doesn't read back: \(error.message)")
+            throw FormatError("\(path.lastPathComponent) wasn't saved, since it wouldn't open again: \(error.message)")
         }
+        try CityFiles.replace(path, with: container.encoded())
         (scenario, file) = (saved, path)
-        savedScenario = try? ScenarioWriter.text(saved, folder: saveFolder)
+        savedScenario = try? ScenarioWriter.text(saved)
         savedCity = CityFiles.flatText(city)
     }
 

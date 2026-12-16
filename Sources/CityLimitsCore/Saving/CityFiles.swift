@@ -14,7 +14,7 @@ public struct SavedCitySummary: Hashable, Sendable {
 /// The city files, by extension. `.ctyx` is the city file, a Micropolis city with CityLimits'
 /// parts after it, and the one the game saves. `.cty` is the Micropolis city alone. The 2.0 saves
 /// of 0.5 and earlier 0.6 are read too: a `.ctyx` or a `.cl` that starts with `CLCITY`, and the
-/// same as JSON in a `.ctyf` or a `.fcl`.
+/// same as JSON in a `.ctyf` or a `.fcl`. A challenge's city is in its `.scn`.
 public enum CityFiles {
     public static let flatExtension = "ctyf"
     public static let binaryExtension = "ctyx"
@@ -44,49 +44,9 @@ public enum CityFiles {
     /// The city as Micropolis opens it, and as `.cty` files hold it.
     public static func micropolisBytes(_ city: CitySimulation) throws(FormatError) -> [UInt8] { try CityBody.body(of: city).encoded() }
 
-    /// The city as a flat 2.0 save, at any size. The scenario editor saves its cities as one, and
-    /// it's what tells whether a city has changed.
+    /// Everything the city is, as text, at any size, and laid out as a flat 2.0 save. No file is
+    /// written as it: it tells whether a city has changed, and puts one back after a test.
     public static func flatText(_ city: CitySimulation) -> String { city.capture().text() }
-
-    /// The city as a binary 2.0 save, which the game no longer writes.
-    public static func binaryBytes(_ city: CitySimulation) -> [UInt8] {
-        let save = city.capture()
-        func section(_ name: String) -> JSON {
-            guard case .object(let fields) = save else { return .null }
-            return fields.first { $0.key == name }?.value ?? .null
-        }
-        var bytes = magic
-        MapRows.appendUInt16(CitySaveFormat.version.major, to: &bytes)
-        var minor: [UInt8] = []
-        MapRows.appendUInt16(CitySaveFormat.version.minor, to: &minor)
-        appendChunk("VERS", minor, to: &bytes)
-        var names: [String] = []
-        if case .array(let listed) = section("features") {
-            for case .string(let name) in listed { names.append(name) }
-        }
-        let features = names.flatMap { name in
-            SaveShapes.features.filter { $0.feature == name }.map { JSON.object([("name", .string(name)), ("chunk", .string($0.chunk))]) }
-        }
-        appendChunk("FEAT", SectionCodec.encode(.object([("features", .array(features))]), SaveShapes.featureList), to: &bytes)
-        appendChunk("CITY", SectionCodec.encode(save, SaveShapes.city), to: &bytes)
-        appendChunk("MODS", SectionCodec.encode(save, SaveShapes.mods), to: &bytes)
-        appendChunk("MAP ", MapRows.encodeWords(city.map, city.hazards), to: &bytes)
-        for part in SaveShapes.core {
-            appendChunk(part.chunk, SectionCodec.encode(section(part.name), part.shape), to: &bytes)
-        }
-        for part in SaveShapes.features where section(part.name) != .null {
-            appendChunk(part.chunk, SectionCodec.encode(section(part.name), part.shape), to: &bytes)
-        }
-        return bytes
-    }
-
-    private static func appendChunk(_ tag: String, _ payload: [UInt8], to bytes: inout [UInt8]) {
-        let tagBytes = Array(tag.utf8)
-        bytes += tagBytes
-        appendUInt32(UInt32(payload.count), to: &bytes)
-        bytes += payload
-        appendUInt32(CRC32.compute(payload, continuing: CRC32.compute(tagBytes)), to: &bytes)
-    }
 
     static func appendUInt32(_ value: UInt32, to bytes: inout [UInt8]) {
         for shift in stride(from: 24, through: 0, by: -8) { bytes.append(UInt8(truncatingIfNeeded: value >> UInt32(shift))) }
@@ -221,6 +181,8 @@ public enum CityFiles {
         switch file.pathExtension.lowercased() {
         case binaryExtension, oldBinaryExtension: return try read(binary: bytes, fileName: file.deletingPathExtension().lastPathComponent, definitions: definitions)
         case flatExtension, oldFlatExtension: return try read(flat: String(decoding: bytes, as: UTF8.self), definitions: definitions)
+        case ChallengeFile.fileExtension:
+            return try CitySimulation.open(CityContainer.read(bytes, as: .challenge), fileName: file.deletingPathExtension().lastPathComponent, definitions: definitions)
         case MicropolisImport.fileExtension: return try MicropolisImport.read(bytes, name: file.deletingPathExtension().lastPathComponent)
         default: throw FormatError("\(file.lastPathComponent) isn't a city file.")
         }
@@ -235,7 +197,6 @@ public enum CityFiles {
         let data: [UInt8]
         switch file.pathExtension.lowercased() {
         case binaryExtension: data = try bytes(city)
-        case flatExtension: data = Array(flatText(city).utf8)
         case MicropolisImport.fileExtension: data = try micropolisBytes(city)
         default: throw FormatError("\(file.lastPathComponent) isn't a city file.")
         }
@@ -269,22 +230,29 @@ public enum CityFiles {
         }
     }
 
-    /// Writes a city file as another kind, by the extension of each: a `.ctyx`, its JSON mirror as
-    /// a `.ctyf`, or a `.cty`. A `.ctyx` or a mirror is converted as it is, with the parts this
-    /// version doesn't know; a 2.0 save or a `.cty` is opened and saved. Returns what there is to
-    /// say about it. `file` is replaced if it's there, a 2.0 save as `write` replaces one.
+    /// Writes a city or a challenge file as another kind, by the extension of each: a `.ctyx` or a
+    /// `.scn`, the JSON mirror of either as a `.ctyf`, or a `.cty`. A `.ctyx`, a `.scn`, or a
+    /// mirror is converted as it is, with the parts this version doesn't know; a 2.0 save or a
+    /// `.cty` is opened and saved, and an XML or a JSON scenario with the city it starts from.
+    /// Returns what there is to say about it. `file` is replaced if it's there, a 2.0 save as
+    /// `write` replaces one.
     public static func convert(_ source: URL, to file: URL, definitions: CityDefinitions = .base) throws(FormatError) -> [String] {
         let kind = file.pathExtension.lowercased()
-        guard [binaryExtension, flatExtension, MicropolisImport.fileExtension].contains(kind) else {
-            throw FormatError("\(file.lastPathComponent): a city is converted to a .\(binaryExtension), a .\(flatExtension), or a .\(MicropolisImport.fileExtension).")
+        guard [binaryExtension, ChallengeFile.fileExtension, flatExtension, MicropolisImport.fileExtension].contains(kind) else {
+            throw FormatError("\(file.lastPathComponent): a file is converted to a .\(binaryExtension), a .\(ChallengeFile.fileExtension), a .\(flatExtension), or a .\(MicropolisImport.fileExtension).")
         }
         let (container, notes) = try container(source, definitions)
         switch kind {
         case flatExtension:
-            try replace(file, with: Array(CityMirror.json(container, shapes: CityBoxes.all).text().utf8))
+            try replace(file, with: Array(CityMirror.json(container, shapes: CityBoxes.shapes(of: container.kind)).text().utf8))
         case MicropolisImport.fileExtension:
             try replace(file, with: container.body.encoded())
+        case ChallengeFile.fileExtension:
+            guard container.kind == .challenge else { throw FormatError("\(source.lastPathComponent) is a city, not a challenge. The scenario editor gives a city goals.") }
+            _ = try ScenarioLoader.read(container, file: file)
+            try replace(file, with: container.encoded())
         default:
+            guard container.kind == .city else { throw FormatError("\(source.lastPathComponent) is a challenge, not a city.") }
             // A mirror may have been changed by hand, so it has to open before it's a city again.
             let opened = try CitySimulation.open(container, fileName: "", definitions: definitions)
             let kept = try keepOldSave(file)
@@ -296,12 +264,17 @@ public enum CityFiles {
 
     // A file as a container, and what opening it said if it had to be opened to make one.
     private static func container(_ source: URL, _ definitions: CityDefinitions) throws(FormatError) -> (CityContainer, notes: [String]) {
+        let type = source.pathExtension.lowercased()
+        if type == ScenarioLoader.fileExtension || type == ScenarioLoader.oldFileExtension {
+            let scenario = try ScenarioLoader.load(source)
+            let opened = try ScenarioRunner.open(scenario)
+            return (try ChallengeFile.container(scenario, city: opened.city), opened.notes)
+        }
         let data = try readBytes(source)
+        if type == ChallengeFile.fileExtension { return (try CityContainer.read(data, as: .challenge), []) }
         if isBinary(source), !isOldSave(data) { return (try CityContainer.read(data, as: .city), []) }
         if isFlat(source), let value = try? JSON.parse(String(decoding: data, as: UTF8.self)), CityMirror.isMirror(value) {
-            let mirrored = try CityMirror.file(value, shapes: CityBoxes.all)
-            guard mirrored.kind == .city else { throw FormatError("\(source.lastPathComponent) is a \(mirrored.kind.name), not a city.") }
-            return (mirrored, [])
+            return (try CityMirror.file(value, shapes: CityBoxes.shapes(of: .challenge)), [])
         }
         let loaded = try read(source, definitions: definitions)
         return (try loaded.city.file(), loaded.notes)

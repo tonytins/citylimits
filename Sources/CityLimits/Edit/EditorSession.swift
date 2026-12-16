@@ -43,6 +43,7 @@ final class EditorSession {
         details.onApply = { [unowned self] chosen in apply(chosen) }
         attach()
         screen.advise(gameText.string(EditorText.opened, edit.scenario.name))
+        for note in edit.notes { screen.advise(note) }
     }
 
     // Puts the editor's windows and rules on the screen, which is new after a reset.
@@ -161,7 +162,7 @@ final class EditorSession {
         }
     }
 
-    /// Saves the scenario, with its city beside it, to the player's scenarios folder. Saving over
+    /// Saves the scenario, its city with it, to the player's scenarios folder. Saving over
     /// its own file is plain saving; replacing another scenario of the same name asks first.
     private func save(confirmed: Bool) {
         guard !edit.isTesting else {

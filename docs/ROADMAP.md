@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Hakone, phase 3: cities saved at version 1) · **Stage:** beta
+> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Hakone, phase 4: challenges at version 1) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -77,15 +77,15 @@ Next, in order:
 | Senri (0.5, long-term): Formats, specs, neighbours, and packaging | 90% | 2–6 | Every format is at its next major and can be written for 0.4, the base game is data in `common/`, with more of it as specs, power runs along roads, facilities influence the land around them, every window has a unified title bar, the city has ordinances and neighbours to deal with, and the game is packaged for Linux, Windows, and macOS; what else turns up before online play is left |
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
-| Hakone (0.6.3xx): City and scenario formats | 70% | 7–13 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open until 0.7, and the first save over one keeps a copy. Planned: `.scn` challenges at version 1, and the written spec |
+| Hakone (0.6.3xx): City and scenario formats | 85% | 3–6 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open until 0.7, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Planned: the written spec, and the older formats' pages archived |
 | Yokohama (0.7): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
-| | **Total** | **≈ 9–19, Yokohama unestimated** | |
+| | **Total** | **≈ 5–12, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
 
 | Rank | Work | Milestone | Estimate (h) |
 |---|---|---|---|
-| 1 | Hakone, phases 4 and 5: challenges at version 1, and the written spec | Hakone | 7–13 |
+| 1 | Hakone, phase 5: the written spec, and the older formats archived | Hakone | 3–6 |
 | 2 | Senri, N6: oversights, `--headless` only reading `common/` (the C# build, on `legacy/csharp`) | Senri | 2–6 |
 
 Every row of the alpha gate passes, and CityLimits is an alpha since 0.3.100, and a beta since 0.4.100.
@@ -334,7 +334,7 @@ Phases:
 - [x] Phase 1: the map as Micropolis tile numbers, from one table the renderer and the `.cty` importer share, written and read back with nothing lost, proved by a round-trip test over built cities; `GitVersion.txt` at 0.6.300. The table is `MicropolisTiles`, and `MicropolisTilesTests` compares every tile, its traffic, and its hazard, over eight years of a port town, every disaster in a nuclear one, Bridgeport, and twenty generated maps. It found fire and radiation sharing a tile, which a number can't hold; fire now takes radiation's place, as in Micropolis.
 - [x] Phase 2: the container: the signature, boxes and the critical flag, unknown boxes kept byte for byte, the checksum, and the JSON mirror. `CityContainer` is the file, `BoxShape` a box's fields, with defaults for the ones added later, and `CityMirror` the JSON, driven by the same shapes; `CityContainerTests` checks the layout byte by byte, newer and older boxes, and damage. A list inside a box can't gain fields, only the box itself. The command that converts a file comes with phase 3, once there are files to convert.
 - [x] Phase 3: `.ctyx` version 1, with `resume`, Export for Micropolis, with the flags Micropolis keeps beside each tile's number, and plain `.cty` opening as a city; Load Game and saving use it, and a 2.0 city opens and saves as version 1. The first save over an older file keeps it in `Old saves`, and `citylimits convert` makes the JSON mirror and reads it back. `CityFileTests` saves towns, opens them, and runs both on in step. All 24 of Micropolis' cities open, run a year, and survive a save; two had broken buildings, which are cleared and reported. Micropolis' own engine opened the exports of four cities with the same money, date, tax, and populations, and ran them for two years. The facilities' demand caps are in `resume`, not a box of their own. A disaster has no place in the file, as Tony Bark chose, since a city isn't saved during one: saving, exporting, and converting are refused until it's over, while a `.cty` with one under way still opens.
-- [ ] Phase 4: `.scn` version 1, the editor saving it and the built-in challenges converted; the 2.0 city save's writer removed.
+- [x] Phase 4: `.scn` version 1, the editor saving it and the built-in challenges converted; the 2.0 city save's writer removed. `ChallengeFile` is the file, and `ChallengeFileTests` shows `aftershock.scn` runs on in step with the JSON scenario and 2.0 city 0.5 had, and that a save that fails leaves the file before it. The four built-in challenges report what the C# build did. `citylimits convert` made them, and makes a challenge of any XML or JSON scenario. The 2.0 writer is kept in the tests, for the reader's sake, until 0.7.
 - [ ] Phase 5: a written spec of `.ctyx` and `.scn`, with their schemas; `saving.md` and `scenarios.md` rewritten in their own terms; and a `docs/archive/` with the older formats' pages and the changelog before 0.6.
 
 ### Yokohama: Online play
@@ -370,6 +370,7 @@ Yokohama waits on Hakone, and on Tony Bark settling its design from the 2KNet ma
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-15 | minor | Hakone, phase 4: a challenge is one file, `.scn`, with its city inside. The editor saves it, the game's own challenges are converted, and nothing writes 2.0 cities any more. Hakone is at 85%, with 3–6 h left. |
 | 2026-12-15 | minor | Hakone, phase 3: cities are saved as `.ctyx` version 1 and exported for Micropolis, whose own engine opens the exports. As Tony Bark chose, the first save over an older file keeps a copy of it, and the file holds no disaster under way. Hakone is at 70%, with 7–13 h left. |
 | 2026-12-15 | minor | Hakone, phase 2: the container cities and challenges will be kept in, a Micropolis city and then boxes, and its JSON mirror. Tony Bark renamed its signatures `CTYX` and `SCNX`, after the extensions. |
 | 2026-12-15 | minor | Hakone, phase 1: one table of Micropolis' tile numbers in the core, shared by the renderer, the `.cty` importer, and the new reading and writing of a whole map, which a round-trip test shows loses nothing but zone types. |

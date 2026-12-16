@@ -5,6 +5,7 @@ CityLimits saves a city to a file and loads it back exactly: a loaded city runs 
 | File | What it is | Opens | Saves |
 |---|---|---|---|
 | `.ctyx` | [A city](#the-city-file), version 1 | yes | yes |
+| `.scn` | [A challenge](./scenarios.md#the-challenge-file), with the city it starts from | from Scenarios | by the scenario editor |
 | `.cty` | [A Micropolis city](#micropolis-cities) | yes | by Export for Micropolis |
 | `.ctyf` | [A city as JSON](#a-city-as-json), for looking into | no | by `citylimits convert` |
 | `.ctyx`, `.cl`, `.ctyf`, `.fcl` | [A 2.0 save](#the-20-saves), from 0.5 or 0.6 before 0.6.302 | yes, until 0.7 | no |
@@ -116,13 +117,13 @@ citylimits convert Joffburg.cl Joffburg.ctyx      # a 2.0 save as a version 1 ci
 
 It doesn't write over a file unless given `--replace`. A `.cty` or a 2.0 save from the middle of a disaster isn't converted; open it in the game, and save it when the disaster is over. A `.ctyx` and its JSON hold the same file, byte for byte, boxes this version doesn't know included, as base64. JSON changed by hand has to open as a city before it's written as one.
 
-The JSON has `format` (`"ctyx"`), `version`, the `histories` by name, the `settings`, the `map` as rows of Micropolis words, and the `boxes`, each with its `type`, its `flags`, and its fields under its name. It's for people working on CityLimits: the game doesn't list it, and says what it is if asked to open it.
+The JSON has `format` (`"ctyx"`), `version`, the `histories` by name, the `settings`, the `map` as rows of Micropolis words, and the `boxes`, each with its `type`, its `flags`, and its fields under its name. A [challenge](./scenarios.md#the-challenge-file) converts the same way, its `format` `"scn"`. It's for people working on CityLimits: the game doesn't list it, and says what it is if asked to open it.
 
 A 2.0 save can be a `.ctyf` too. The two are told apart by `format`, which is `"2.0"` there.
 
 ## The 2.0 saves
 
-The rest of this page describes the saves 0.5 wrote, and 0.6 before 0.6.302: the binary one, `.ctyx` or `.cl`, and the flat one, `.ctyf` or `.fcl`, which hold the same city. CityLimits reads them until 0.7. The scenario editor still saves its city as a flat one, beside the scenario. A 2.0 `.ctyx` starts with `CLCITY`, which tells it from a version 1 city.
+The rest of this page describes the saves 0.5 wrote, and 0.6 before 0.6.302: the binary one, `.ctyx` or `.cl`, and the flat one, `.ctyf` or `.fcl`, which hold the same city. CityLimits reads them until 0.7. It writes neither. A 2.0 `.ctyx` starts with `CLCITY`, which tells it from a version 1 city.
 
 ### What a 2.0 save holds
 
@@ -390,7 +391,7 @@ A 1.x save lists its parts by the version that added them (`"parts"`, the `PART`
 
 ## Schemas
 
-`docs/schemas/` holds a JSON Schema for each format people and agents write or read: `city-save` for 2.0 `.ctyf` saves, `scenario`, and the mod files `mod`, `zones`, `plants`, and `services`, with `definitions` for the base game's, one file a version, such as `city-save.v2.0.schema.json`. Scenarios and mod files are XML from 0.6.216, and their schemas are XSD: `scenario.v1.xsd`, `mod.v1.xsd`, and `definitions.v1.xsd`; the JSON ones stay for the files before. A schema describes a file's shape: its fields and their types, with no others. A file names its schema in `"$schema"`, which every loader accepts and ignores, and an editor such as VS Code then checks the file and suggests its fields. The scenario editor writes it into the 2.0 `.ctyf` city it saves, and an XML file's `xsi:noNamespaceSchemaLocation` into every scenario it saves. The XSD schemas are stricter than the game, which ignores an element or attribute it doesn't know.
+`docs/schemas/` holds a JSON Schema for each format people and agents write or read: `city-save` for 2.0 `.ctyf` saves, `scenario`, and the mod files `mod`, `zones`, `plants`, and `services`, with `definitions` for the base game's, one file a version, such as `city-save.v2.0.schema.json`. Scenarios and mod files are XML from 0.6.216, and their schemas are XSD: `scenario.v1.xsd`, `mod.v1.xsd`, and `definitions.v1.xsd`; the JSON ones stay for the files before. A schema describes a file's shape: its fields and their types, with no others. A file names its schema in `"$schema"`, which every loader accepts and ignores, and an editor such as VS Code then checks the file and suggests its fields. 0.5, and 0.6 before 0.6.303, wrote it into every 2.0 `.ctyf`, and an XML file's `xsi:noNamespaceSchemaLocation` into every scenario it saves. The XSD schemas are stricter than the game, which ignores an element or attribute it doesn't know.
 
 0.5's C# build generated the schemas from the code that read the files, and a test failed when a committed one no longer matched. 0.6 still reads those formats, so the schemas hold, but it doesn't generate them, and no test checks them against its readers yet. The game's own checks go further than a schema can, to ranges and the rules between fields, and decide what loads; the schemas are for people, editors, and agents.
 

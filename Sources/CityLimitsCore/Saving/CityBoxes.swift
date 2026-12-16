@@ -28,6 +28,13 @@ enum CityBoxes {
 
     static let all = [city, mods, budget, ordinances, neighbours, challenge, vehicles, zoneTypes, resume]
 
+    /// The challenge a `.scn` is, as the XML a test script is written in. The rest of the file is
+    /// the city it starts from, so the XML doesn't say. Critical: without it, it's only a city.
+    static let scenario = BoxShape("SCEN", "scenario", isCritical: true, fields: [("xml", .string)])
+
+    /// The boxes each kind of file can hold.
+    static func shapes(of kind: CityContainer.Kind) -> [BoxShape] { kind == .city ? all : [scenario] + all }
+
     private static let action: [(String, Shape)] = [
         ("step", .int64), ("tool", .string), ("fromX", .int32), ("fromY", .int32), ("toX", .int32), ("toY", .int32), ("zoneType", .string),
     ]
@@ -48,7 +55,7 @@ enum CityBoxes {
         ]
     }()
 
-    /// A city's boxes as JSON by their names, and the types it has that this version doesn't know,
+    /// The city's boxes as JSON by their names, and the types it has that this version doesn't know,
     /// with what the player should be told about the two.
     struct Contents {
         var values: [String: JSON] = [:]
@@ -58,10 +65,10 @@ enum CityBoxes {
 
     static func read(_ file: CityContainer) throws(FormatError) -> Contents {
         var contents = Contents()
-        contents.unknown = try file.unknownBoxes(knowing: Set(all.map(\.type)))
+        contents.unknown = try file.unknownBoxes(knowing: Set(shapes(of: file.kind).map(\.type)))
         if !contents.unknown.isEmpty {
             let names = contents.unknown.map(\.type).joined(separator: ", ")
-            contents.notes.append("A newer CityLimits saved this city with parts this version doesn't use (\(names)). They're kept when you save it.")
+            contents.notes.append("A newer CityLimits saved this \(file.kind.name) with parts this version doesn't use (\(names)). They're kept when you save it.")
         }
         for shape in all {
             guard let box = file[shape.type] else { continue }

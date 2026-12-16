@@ -257,11 +257,11 @@ struct ZoneTypeTests {
         }
 
         // Without the mod they are commercial zones; saved there and opened with it, hotels again.
-        let without = try CityFiles.read(binary: CityFiles.binaryBytes(city), definitions: .base)
+        let without = try CityFiles.read(binary: OldSaves.binaryBytes(city), definitions: .base)
         #expect(without.notes.count == 2 && without.notes[0].hasPrefix("It was played with "))
         #expect(without.notes.last?.hasPrefix("Its 'hotel' zones play as commercial zones") == true)
         without.city.run(steps: CityCalendar.stepsPerYear)
-        let again = try CityFiles.read(binary: CityFiles.binaryBytes(without.city), definitions: definitions)
+        let again = try CityFiles.read(binary: OldSaves.binaryBytes(without.city), definitions: definitions)
         // It names the mod again, and says nothing of the hotels.
         #expect(again.notes.count == 1 && !again.notes[0].contains("hotel"))
         for x in hotels { #expect(again.city.definitions.zone(of: again.city.map[x, 12], on: again.city.map) == hotel) }
@@ -274,7 +274,7 @@ struct ZoneTypeTests {
         city.run(steps: CityCalendar.stepsPerYear)
         let text = CityFiles.flatText(city)
         #expect(text.contains(#""zoneTypes""#))
-        for loaded in [try CityFiles.read(flat: text, definitions: Self.withHotels), try CityFiles.read(binary: CityFiles.binaryBytes(city), definitions: Self.withHotels)] {
+        for loaded in [try CityFiles.read(flat: text, definitions: Self.withHotels), try CityFiles.read(binary: OldSaves.binaryBytes(city), definitions: Self.withHotels)] {
             #expect(loaded.notes.isEmpty)
             #expect(loaded.city.map.zoneTypeIDs == ["hotel"])
             for hotel in hotels { #expect(loaded.city.map[hotel.x, hotel.y].zoneType == 1) }

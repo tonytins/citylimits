@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.6.303
+
+- **A challenge is one file.** The scenario editor saves a `.scn` with the city inside it, where it used to save two files side by side, so there's only one to share. **Earlier versions can't open it.** Your older scenarios still open, and their files stay where they are when you save one again.
+- **The editor won't save a city that's on fire or flooded**, as the game won't.
+- `citylimits convert my-town.xml my-town.scn` makes a challenge of an older scenario.
+
 ## 0.6.302
 
 Cities have a file format of their own: a Micropolis city, with CityLimits' parts after it.

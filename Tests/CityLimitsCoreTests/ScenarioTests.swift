@@ -39,7 +39,7 @@ struct ScenarioTests {
         city.onEvent = { if case .challengeFinished(let won, let goals) = $0 { finished = (won, goals) } }
 
         city.run(steps: scenario.ticks / 2)
-        let saved = try CityFiles.read(binary: CityFiles.binaryBytes(city)).city
+        let saved = try CityFiles.read(binary: OldSaves.binaryBytes(city)).city
         #expect(saved.challenge?.name == "First Town")
         #expect(saved.challenge?.endStep == city.challenge?.endStep)
         #expect(CityFiles.flatText(saved) == CityFiles.flatText(city))
@@ -96,7 +96,7 @@ struct ScenarioTests {
     }
 
     // The built-in scenarios as JSON, format 3.0, as they were before XML.
-    @Test(arguments: ["demo-town", "bridges", "first-town", "rail", "small-town", "zones-and-bulldozer"])
+    @Test(arguments: ["demo-town", "bridges", "rail", "small-town", "zones-and-bulldozer"])
     func aScenarioReadsTheSameFromItsJSON(id: String) throws {
         let json = try ScenarioLoader.load(Fixtures.url("scenarios-3.0/\(id).json"))
         #expect(try json == Self.catalog.load(id))
@@ -155,7 +155,7 @@ struct ScenarioTests {
         #expect(report.checks.map(\.passed) == [true, true, false])
         #expect(report.checks[2].expected == "tile (36, 48) zoneType is hotel" && report.checks[2].actual == "the core zone alone")
         // It's written back with its definitions, whoever saves it.
-        #expect(try ScenarioLoader.parse(ScenarioWriter.text(scenario, folder: URL(fileURLWithPath: "/"))) == scenario)
+        #expect(try ScenarioLoader.parse(ScenarioWriter.text(scenario)) == scenario)
     }
 
     @Test func aChallengesStrokesKeepTheirZoneTypesThroughASave() throws {
@@ -163,7 +163,7 @@ struct ScenarioTests {
         let city = try CitySimulation.begin(scenario)
         city.run(steps: 1)
         for saved in [
-            try CityFiles.read(binary: CityFiles.binaryBytes(city), definitions: scenario.definitions).city,
+            try CityFiles.read(binary: OldSaves.binaryBytes(city), definitions: scenario.definitions).city,
             try CityFiles.read(flat: CityFiles.flatText(city), definitions: scenario.definitions).city,
         ] {
             #expect(saved.challenge?.actions.map(\.action.zoneType) == ["hotel", nil])
@@ -174,16 +174,19 @@ struct ScenarioTests {
         #expect(!CityFiles.flatText(city).contains("strokeTypes"))
     }
 
-    @Test func theCatalogReadsXMLBeforeTheJSONItReplaced() throws {
+    @Test func theCatalogReadsTheNewestKindOfAScenario() throws {
         try Fixtures.withTemporaryFolder { folder in
             let json = scenarioJSON
             try json.write(to: folder.appendingPathComponent("both.json"), atomically: true, encoding: .utf8)
             try json.write(to: folder.appendingPathComponent("old.json"), atomically: true, encoding: .utf8)
             try Self.xml("").write(to: folder.appendingPathComponent("both.xml"), atomically: true, encoding: .utf8)
+            try FileManager.default.copyItem(at: Self.builtIn.appendingPathComponent("first-town.scn"), to: folder.appendingPathComponent("all.scn"))
+            for type in ["json", "xml"] { try Data().write(to: folder.appendingPathComponent("all.\(type)")) }
             let catalog = ScenarioCatalog(folders: [folder])
-            #expect(catalog.ids() == ["demo-town", "both", "old"])
+            #expect(catalog.ids() == ["demo-town", "all", "both", "old"])
+            #expect(try catalog.load("all").name == "First Town")
             #expect(try catalog.load("both").name == "Test" && catalog.load("old").name == "Old one")
-            #expect(catalog.challenges().map(\.file.lastPathComponent) == ["both.xml", "old.json"])
+            #expect(catalog.challenges().map(\.file.lastPathComponent) == ["all.scn", "both.xml", "old.json"])
         }
     }
 
@@ -213,8 +216,9 @@ struct ScenarioTests {
             try check("definitions.v1.xsd", CityDefinitions.base.specFiles().map { try write($0.name, $0.text) })
             var scenarios = [try write("demo.xml", DemoTown.text), try write("hotels.xml", Self.hotels)]
             for id in Self.catalog.ids().dropFirst() {
-                scenarios.append(Self.builtIn.appendingPathComponent("\(id).xml").path)
-                scenarios.append(try write("\(id).xml", try ScenarioWriter.text(Self.catalog.load(id), folder: Self.builtIn)))
+                scenarios.append(try write("\(id).xml", try ScenarioWriter.text(Self.catalog.load(id))))
+                let script = Self.builtIn.appendingPathComponent("\(id).xml").path
+                if FileManager.default.fileExists(atPath: script) { scenarios.append(script) }
             }
             try check("scenario.v1.xsd", scenarios)
             try check("mod.v1.xsd", [try write("mod.xml", #"<mod version="1" id="a" name="A"><description>B</description></mod>"#)])

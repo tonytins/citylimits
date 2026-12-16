@@ -23,17 +23,19 @@ struct SavingTests {
         #expect(city.hazards.fires.count == 12)
     }
 
-    @Test func citiesAreWrittenUnderTheNewExtensionsAndTheOldStillOpen() throws {
+    @Test func onlyTheNewFormatsAreWrittenAndTheOldStillOpen() throws {
         try Fixtures.withTemporaryFolder { folder in
             let city = SimulationParityTests.scriptedPort(fullSize: true)
-            for (new, old) in [("ctyx", "cl"), ("ctyf", "fcl")] {
-                let file = folder.appendingPathComponent("Port Town.\(new)")
-                try CityFiles.write(city, to: file)
-                #expect(CityFiles.flatText(try CityFiles.read(file).city) == CityFiles.flatText(city))
+            let file = folder.appendingPathComponent("Port Town.ctyx")
+            try CityFiles.write(city, to: file)
+            #expect(CityFiles.flatText(try CityFiles.read(file).city) == CityFiles.flatText(city))
+            for old in ["cl", "fcl"] {
                 try FileManager.default.copyItem(at: Fixtures.url("port-town-0.5.\(old)"), to: folder.appendingPathComponent("Old Port.\(old)"))
+            }
+            for old in ["cl", "fcl", "ctyf"] {
                 #expect(throws: FormatError("New.\(old) isn't a city file.")) { try CityFiles.write(city, to: folder.appendingPathComponent("New.\(old)")) }
             }
-            #expect(Set(CityFiles.list(folder).map(\.file.lastPathComponent)) == ["Port Town.ctyx", "Port Town.ctyf", "Old Port.cl", "Old Port.fcl"])
+            #expect(Set(CityFiles.list(folder).map(\.file.lastPathComponent)) == ["Port Town.ctyx", "Old Port.cl", "Old Port.fcl"])
         }
     }
 
@@ -50,7 +52,7 @@ struct SavingTests {
         let original = SimulationParityTests.scriptedPort()
         original.run(steps: steps)
         let flat = try CityFiles.read(flat: CityFiles.flatText(original)).city
-        let binary = try CityFiles.read(binary: CityFiles.binaryBytes(original)).city
+        let binary = try CityFiles.read(binary: OldSaves.binaryBytes(original)).city
         for _ in 0..<8 {
             #expect(CityFiles.flatText(flat) == CityFiles.flatText(original))
             #expect(CityFiles.flatText(binary) == CityFiles.flatText(original))
@@ -66,7 +68,7 @@ struct SavingTests {
         for disaster in Disaster.allCases { city.strike(disaster) }
         #expect(city.hazards.fires.count > 0 && city.hazards.radiation.count > 0)
         #expect(city.menaces.tornado != nil)
-        for loaded in [try CityFiles.read(flat: CityFiles.flatText(city)).city, try CityFiles.read(binary: CityFiles.binaryBytes(city)).city] {
+        for loaded in [try CityFiles.read(flat: CityFiles.flatText(city)).city, try CityFiles.read(binary: OldSaves.binaryBytes(city)).city] {
             #expect(loaded.hazards.fires.count == city.hazards.fires.count)
             #expect(loaded.hazards.floods.count == city.hazards.floods.count)
             #expect(loaded.hazards.radiation.count == city.hazards.radiation.count)
@@ -117,13 +119,13 @@ struct SavingTests {
 
     @Test func aDamagedBinarySaveIsRefused() throws {
         let city = SimulationParityTests.scriptedTown()
-        var bytes = CityFiles.binaryBytes(city)
+        var bytes = OldSaves.binaryBytes(city)
         #expect(throws: FormatError("The file isn't a CityLimits city, or it's damaged.")) {
             try CityFiles.read(binary: Array("NOTCITY!".utf8))
         }
         bytes[bytes.count / 2] ^= 0xFF
         #expect(throws: FormatError.self) { try CityFiles.read(binary: bytes) }
-        let truncated = Array(CityFiles.binaryBytes(city).dropLast(3))
+        let truncated = Array(OldSaves.binaryBytes(city).dropLast(3))
         #expect(throws: FormatError.self) { try CityFiles.read(binary: truncated) }
     }
 
@@ -142,7 +144,7 @@ struct SavingTests {
             let flat = folder.appendingPathComponent(CityFiles.fileName(for: city.name, extension: CityFiles.flatExtension)!)
             try CityFiles.write(city, to: binary)
             try CityFiles.write(city, to: binary)
-            try CityFiles.write(city, to: flat)
+            try CityFiles.flatText(city).write(to: flat, atomically: true, encoding: .utf8)
             #expect(CityFiles.flatText(try CityFiles.read(binary).city) == CityFiles.flatText(city))
             let listed = CityFiles.list(folder)
             #expect(listed.count == 2)

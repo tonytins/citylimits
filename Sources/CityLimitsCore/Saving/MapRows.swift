@@ -18,11 +18,11 @@ enum MapRows {
     // A tile's word: bits 0 and 1 the ground, 2 to 5 the use, 6 to 9 the footprint part, 10 power,
     // and 11 to 15 a building centre's level (11 to 13) and land-value class (14 and 15), or a
     // house tile's house.
-    private static let useShift = 2
-    private static let partShift = 6
-    private static let poweredBit = 1 << 10
-    private static let extraShift = 11
-    private static let classShift = 14
+    static let useShift = 2
+    static let partShift = 6
+    static let poweredBit = 1 << 10
+    static let extraShift = 11
+    static let classShift = 14
 
     /// What a tile holds once rail and the facilities are set aside, as the map part saves it.
     static func beneath(_ state: TileState) -> TileState {
@@ -181,24 +181,6 @@ enum MapRows {
     }
 
     // MARK: The binary words
-
-    static func encodeWords(_ map: TileMap, _ hazards: Hazards) -> [UInt8] {
-        let tiles = wholeTiles(map, hazards)
-        var bytes: [UInt8] = []
-        bytes.reserveCapacity(4 + map.width * map.height * 2)
-        appendUInt16(map.width, to: &bytes)
-        appendUInt16(map.height, to: &bytes)
-        for x in 0..<map.width {
-            for y in 0..<map.height {
-                let state = tiles[y * map.width + x]
-                let extra = state.isBuildingCenter ? state.development | (state.valueClass << (classShift - extraShift)) : state.house
-                let word = state.kind.rawValue | (state.use.rawValue << useShift) | ((state.hasFootprint ? state.zonePart : 0) << partShift)
-                    | (state.powered ? poweredBit : 0) | (extra << extraShift)
-                appendUInt16(word, to: &bytes)
-            }
-        }
-        return bytes
-    }
 
     /// Reads the binary map into the same layers the flat format holds, so both are checked alike.
     static func decodeWords(_ bytes: ArraySlice<UInt8>) throws(FormatError) -> JSON {
