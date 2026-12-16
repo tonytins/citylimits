@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-15 · **Last updated:** 2026-12-15 · **Change:** minor (Hakone, phase 5: the written spec, and the archive) · **Stage:** beta
+> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama's plan) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -57,7 +57,7 @@ Next, in order:
    - N4, ordinances after SimCity 3000: city-wide rules the player turns on and off at any time, each earning or costing money and nudging the city, with the ones the city needs asked for on the ticker. Done.
    - N5, neighbours after SimCity 3000: connections at the map's edges, and deals offered as SimCity 3000 offers them, in what the game already has. After N4, whose clickable ticker and panel the deals reuse. Done.
    - N6, oversights found on the way.
-2. **Yokohama, 0.7**, online play: the server first, bringing online neighbours and the region view, settled when it starts. Hakone, which it waited on, is done.
+2. **Yokohama, 0.7**, online play: a region of players' cities, in six phases: commands, the server, joining, neighbours, the region view, and a client for agents. Hakone, which it waited on, is done. See [its checklist](#yokohama-online-play).
 
 ## Milestones
 
@@ -78,7 +78,7 @@ Next, in order:
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open until 0.7, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
-| Yokohama (0.7): Online play | 0% | unestimated | Nothing yet: a Network Edition-style shared city, hosted by `CityLimits.Server`. Its checklist is a draft, settled when it starts |
+| Yokohama (0.7): Online play | 0% | unestimated | Nothing yet. A region where each player has a city of their own, hosted from the game or by a server with no window. Planned in six phases |
 | | **Total** | **≈ 2–6, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -332,15 +332,36 @@ Phases:
 
 ### Yokohama: Online play
 
-Version 0.7: a region of cities, after SimCity 2000 Network Edition's way of playing together and the region of SimCity (2013) and Cities: Skylines, as Tony Bark set it out. Each player keeps a city of their own, and neighbouring cities meet at their edges through the connections Senri's N5 brings. The server comes first, and online neighbours with it. This is a draft, settled when the milestone starts.
+Version 0.7: a region of two to four players, each with a city of their own, whose cities meet at their edges through the connections Senri's N5 brought. A region is hosted from the game, or by a server with no window that can stay up.
 
-- [ ] `CityLimits.Server`: cities run headless on a host, taking strokes, steps, queries, and saves as JSON lines and answering in kind, with a digest of each city every so many steps, so two runs can be compared and a client that drifts is caught. SimsCraft's oracles are the starting point, since they are proven. Bots may drive the server, never the client.
-- [ ] Online neighbours: other players' cities as the neighbours at a city's edges, with the deals N5 makes between them.
-- [ ] The region view: neighbouring cities shown beyond a map's edges, and visited by opening them; optional offline, always there online.
-- [ ] Regions that scale up to hold more cities, the map sizes goal that came from Happy Isle, repurposed by Tony Bark. A city keeps Micropolis' map size, which is already big at SimCity Classic's scale.
-- [ ] Hosting and joining over a network, clients sending their strokes; the library or protocol is Tony Bark's to approve.
-- [ ] The host's controls: speed, disasters, saving and loading, and the players; and chat.
-- [ ] The readers of 0.5's formats removed: city saves 2.0, JSON scenarios 3.0, and JSON definitions 2.x.
+Settled with Tony Bark on 2026-12-16:
+
+- **The server has the final word.** It checks every command, gives it the step it runs at, and sends it out. Each client runs its own copy of the city from those commands, since the same seed and the same actions make the same city. No city state is sent after joining.
+- **Drift is caught, not trusted away.** The server sends a checksum of each city every so many steps. A client whose copy differs loads the city again from the server.
+- **Cities meet once a month.** What one city means to another, its population, connections, and deals, goes out as a notice from the server that takes effect at a set step. A client runs only the cities it's looking at, and neighbours may be a month behind.
+- **Joining is the last save and the commands since.** A city can't be saved during a disaster, so a newcomer gets the last calm save and replays the rest. The server recovers from a crash the same way.
+- **Every client runs the server's version and definitions.** One that doesn't is told what differs and turned away, since its copy would drift. The disaster switches aren't in a save, so the server sends them.
+- **The region pauses when nobody is connected.** At normal speed a year takes 192 seconds, so a region left running overnight would age 150 years. While someone is connected, every city runs on one clock at the host's speed, and an absent player's city runs on with random disasters off.
+- **The protocol follows VentureOS' `vdb`**: lines of text with size limits, a hello that lists features, `ok` or `error` and a reason, a newcomer the host chooses to trust, sealed lines, and recorded conversations the tests replay. Where `vdb` has one connection that asks and is answered, a region has several, and the server also sends without being asked.
+- **Agents get a client of their own**, apart from the game, which takes no remote control. It watches first: it reads cities, budgets, and news, and can chat. Letting an agent play a city is left for later, as each host's choice.
+- **Packages**, approved by Tony Bark: Apple's swift-nio for networking and swift-crypto for the sealed lines. Each comes in a change of its own. swift-nio isn't known to support Windows yet, so that's checked before a Windows build is promised.
+
+Phases:
+
+- [ ] Phase 1: commands. Everything a player does to a city, building, the budget, ordinances, deals, and its name, becomes one kind of checked command, with a log, replay, and the checksum. Offline play goes through it too, so there is one path and not two. The readers of 0.5's formats are removed: city saves 2.0, JSON scenarios 3.0, and JSON definitions 2.x. Done when a city replayed from its log matches the one that was played, on x86 and ARM alike.
+- [ ] Phase 2: the server. It runs a region with no window, keeps each city's last save and log, and comes back from being stopped at any point. A host or a test drives it with JSON lines, and can compare two runs by their checksums.
+- [ ] Phase 3: joining. Network play is a session of its own beside play and the editor, joined by address. The game can host, choosing who to trust, the speed, the disasters, and who to remove, and players can chat. Done when a player can join mid-disaster, lose the connection, and come back to the same city.
+- [ ] Phase 4: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
+- [ ] Phase 5: the region. A view of every city in it, each opened to visit; claiming a place, and claims that lapse after a time the host sets; regions that scale up to hold more cities, each on Micropolis' map size; and mods fetched from the server into a folder of their own, never the player's. Offline play can have a region too.
+- [ ] Phase 6: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
+
+Left to settle as the phases reach them:
+
+- **Trust over the internet.** `vdb` sends a computer's secret once in plain text when it's first trusted, which suits a local link and not this. swift-crypto has a key exchange that avoids it. Phase 3.
+- **Contracts beyond power**, such as Network Edition's fire, police, schools, and hospitals, where the game has the service. Phase 4.
+- **How claims count time**, since a region that pauses has both its own calendar and the real one. Phase 5.
+
+The way of playing together comes from SimCity 2000 Network Edition, and claims and fetched mods from the SimCity 4 Multiplayer Project.
 
 ## Critical path
 
@@ -348,7 +369,7 @@ The engine, the alpha gate, and the beta's scenarios, their editor, and its firs
 
 Hakone came before Yokohama, since online play sends and keeps cities, and they should be in the formats that stay. It is done. Senri has only its oversights left, in the C# build.
 
-Yokohama waits on Tony Bark settling its design from the 2KNet manual.
+Yokohama's plan is settled, and its phases go in order: each needs the one before. The first, commands, changes offline play too, and can land before any networking exists.
 
 ## Risks most likely to push estimates up
 
@@ -363,6 +384,7 @@ Yokohama waits on Tony Bark settling its design from the 2KNet manual.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Yokohama's plan, settled with Tony Bark: the server orders commands and each client runs the city itself, the region pauses when nobody is connected, and agents get a client of their own, watching first. Six phases replace its draft checklist. swift-nio and swift-crypto are approved for it. In a trial, five saved cities reopened and ran ten years in step with the originals, and three of them matched between macOS and Linux, both on ARM; x86 is untested. |
 | 2026-12-16 | minor | The interface has a look of its own, as Tony Bark chose: one appearance for every window, the Figtree font, and a news strip a disaster takes over. Every icon is drawn from `icon.svg`, which replaces a source that was lost. No milestone moves. |
 | 2026-12-15 | minor | Hakone, phase 5: the city file is specified in [The city file](./city-file.md), with a schema, `saving.md` and `scenarios.md` describe today's files alone, and the older formats and the changelog before 0.6 are in [the archive](./archive/README.md). Hakone is complete, and what is left before Yokohama is Senri's oversights and settling its design. |
 | 2026-12-15 | minor | Hakone, phase 4: a challenge is one file, `.scn`, with its city inside. The editor saves it, the game's own challenges are converted, and nothing writes 2.0 cities any more. Hakone is at 85%, with 3–6 h left. |
