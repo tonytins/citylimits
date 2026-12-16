@@ -1,0 +1,4 @@
+// Load Game: the saved cities.
+
+1.empty ^No saved cities yet: press Ctrl+S in a city to save it.^
+2.open ^Open^

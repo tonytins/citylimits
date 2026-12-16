@@ -1,0 +1,11 @@
+// The overview map and the status bar.
+
+1.cityMap ^City^
+2.powerMap ^Power^
+3.fireMap ^Fire^
+4.policeMap ^Police^
+5.valueMap ^Value^
+6.peopleMap ^People^
+7.trafficMap ^Traffic^
+8.pollutionMap ^Pollution^
+9.crimeMap ^Crime^

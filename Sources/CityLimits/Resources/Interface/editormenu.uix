@@ -3,14 +3,23 @@
 <UIScript version="1">
   <Window width="220" height="282"/>
 
+  <String name="editing" table="3" index="8"/>
+  <String name="resume" table="3" index="2"/>
+  <String name="save" table="3" index="3"/>
+  <String name="reset" table="3" index="9"/>
+  <String name="startOver" table="3" index="10"/>
+  <String name="settings" table="3" index="5"/>
+  <String name="mainMenu" table="3" index="6"/>
+  <String name="quit" table="3" index="7"/>
+
   <Style name="dim" textColor="#969EAA" fontSize="14"/>
 
-  <Text name="paused" x="14" y="12" width="192" height="14" style="dim" text="Editing"/>
-  <Button name="resume" x="14" y="38" width="192" height="28" text="Resume"/>
-  <Button name="save" x="14" y="72" width="192" height="28" text="Save"/>
-  <Button name="reset" x="14" y="106" width="192" height="28" text="Reset the test"/>
-  <Button name="startOver" x="14" y="140" width="192" height="28" text="Start over"/>
-  <Button name="settings" x="14" y="174" width="192" height="28" text="Settings"/>
-  <Button name="mainMenu" x="14" y="208" width="192" height="28" text="Main menu"/>
-  <Button name="quit" x="14" y="242" width="192" height="28" text="Quit"/>
+  <Text name="paused" x="14" y="12" width="192" height="14" style="dim" string="editing"/>
+  <Button name="resume" x="14" y="38" width="192" height="28" string="resume"/>
+  <Button name="save" x="14" y="72" width="192" height="28" string="save"/>
+  <Button name="reset" x="14" y="106" width="192" height="28" string="reset"/>
+  <Button name="startOver" x="14" y="140" width="192" height="28" string="startOver"/>
+  <Button name="settings" x="14" y="174" width="192" height="28" string="settings"/>
+  <Button name="mainMenu" x="14" y="208" width="192" height="28" string="mainMenu"/>
+  <Button name="quit" x="14" y="242" width="192" height="28" string="quit"/>
 </UIScript>

@@ -1,0 +1,9 @@
+// The city panel: the city, its challenge, its ordinances, and its neighbours.
+
+1.renamed ^Renamed^
+2.demandLabel ^Demand^
+3.copySeed ^click to copy^
+4.challengeLabel ^Challenge^
+5.eventsLabel ^Disasters to come^
+6.editScenario ^Edit scenario^
+7.break ^Break^

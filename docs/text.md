@@ -1,13 +1,10 @@
 # Game text
 
-The words the game shows are moving out of the code and into tables, where they can be read and edited on their own. So far the tables hold the notice for saving during a disaster and the OK button; the rest is still in the Swift code and the `.uix` documents.
+The words the game shows are moving out of the code and into tables, where they can be read and edited on their own. The `.uix` documents' words are there now; those the code puts together, such as amounts and news, are still in Swift.
 
-The tables are in [`Sources/CityLimits/Resources/Text/english.dir`](../Sources/CityLimits/Resources/Text/english.dir), one file for each kind of text:
+The tables are in [`Sources/CityLimits/Resources/Text/english.dir`](../Sources/CityLimits/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
 
-| Table | Holds |
-| --- | --- |
-| `_1_buttons.cst` | Labels buttons share between windows |
-| `_2_alerts.cst` | Notices and questions |
+A few words stay in the `.uix` documents: the tabs on a window's title bar and the hint in the city's name, which UIScript only takes as they are, and the `+`, `-`, and `x` on small buttons.
 
 ## Editing a table
 

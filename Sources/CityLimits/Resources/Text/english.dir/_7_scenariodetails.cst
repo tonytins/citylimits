@@ -1,0 +1,21 @@
+// The scenario editor's details window.
+
+1.nameLabel ^Name^
+2.startLabel ^Starts in the year^
+3.endsLabel ^Ends, judged in the month^
+4.fundsLabel ^Funds to start with^
+5.fundsSet ^Set by its city^
+6.descriptionLabel ^Description, the briefing^
+7.goalsHeading ^Goals^
+8.add ^+ Add^
+9.goalMeasureLabel ^measure^
+10.goalLeastLabel ^at least^
+11.goalMostLabel ^at most^
+12.goalTextLabel ^its words: blank to word it from the measure^
+13.eventsHeading ^Disasters^
+14.eventAtLabel ^in the month^
+15.eventWeekLabel ^week^
+16.eventDisasterLabel ^disaster^
+17.eventEveryLabel ^repeat every, weeks^
+18.eventTimesLabel ^times^
+19.apply ^Apply^

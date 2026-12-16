@@ -1,0 +1,7 @@
+// New Game and New scenario: a name, a seed, and the map it grows.
+
+1.nameLabel ^Name^
+2.seedLabel ^Seed, the number the map grows from: blank for any^
+3.generate ^Generate^
+4.start ^Start^
+5.anySeed ^Any^

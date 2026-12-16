@@ -8,43 +8,59 @@
   <ToolbarItem name="gameTab" title="Game"/>
   <ToolbarItem name="disastersTab" title="Disasters"/>
 
+  <String name="fullscreenLabel" table="8" index="1"/>
+  <String name="off" table="8" index="2"/>
+  <String name="on" table="8" index="3"/>
+  <String name="autosaveLabel" table="8" index="4"/>
+  <String name="one" table="8" index="5"/>
+  <String name="two" table="8" index="6"/>
+  <String name="disastersLabel" table="8" index="7"/>
+  <String name="firesLabel" table="8" index="8"/>
+  <String name="floodsLabel" table="8" index="9"/>
+  <String name="earthquakesLabel" table="8" index="10"/>
+  <String name="meltdownsLabel" table="8" index="11"/>
+  <String name="airCrashesLabel" table="8" index="12"/>
+  <String name="shipwrecksLabel" table="8" index="13"/>
+  <String name="tornadoesLabel" table="8" index="14"/>
+  <String name="monstersLabel" table="8" index="15"/>
+
   <Style name="label" textColor="#E4E8EE" fontSize="14"/>
   <Style name="about" textColor="#969EAA" fontSize="10"/>
   <Style name="option" textColor="#969EAA" selectedTextColor="#F0BE5A" highlightedTextColor="#E4E8EE" backgroundColor="#161A20" borderColor="#48505C" fontSize="14"/>
 
-  <Text name="fullscreenLabel" x="14" y="20" width="150" height="14" style="label" text="Fullscreen"/>
-  <Button name="fullscreen0" x="170" y="14" width="68" height="26" style="option" text="Off"/>
-  <Button name="fullscreen1" x="242" y="14" width="68" height="26" style="option" text="On"/>
-  <Text name="autosaveLabel" x="14" y="52" width="150" height="14" style="label" text="Autosave"/>
-  <Button name="autosave0" x="170" y="46" width="68" height="26" style="option" text="Off"/>
-  <Button name="autosave1" x="242" y="46" width="68" height="26" style="option" text="One"/>
-  <Button name="autosave2" x="314" y="46" width="68" height="26" style="option" text="Two"/>
-  <Text name="disastersLabel" x="14" y="84" width="150" height="14" style="label" text="Disasters"/>
-  <Button name="disasters0" x="170" y="78" width="68" height="26" style="option" text="Off"/>
-  <Button name="disasters1" x="242" y="78" width="68" height="26" style="option" text="On"/>
-  <Text name="firesLabel" x="14" y="20" width="150" height="14" style="label" text="Fires"/>
-  <Button name="fires0" x="170" y="14" width="68" height="26" style="option" text="Off"/>
-  <Button name="fires1" x="242" y="14" width="68" height="26" style="option" text="On"/>
-  <Text name="floodsLabel" x="14" y="52" width="150" height="14" style="label" text="Floods"/>
-  <Button name="floods0" x="170" y="46" width="68" height="26" style="option" text="Off"/>
-  <Button name="floods1" x="242" y="46" width="68" height="26" style="option" text="On"/>
-  <Text name="earthquakesLabel" x="14" y="84" width="150" height="14" style="label" text="Earthquakes"/>
-  <Button name="earthquakes0" x="170" y="78" width="68" height="26" style="option" text="Off"/>
-  <Button name="earthquakes1" x="242" y="78" width="68" height="26" style="option" text="On"/>
-  <Text name="meltdownsLabel" x="14" y="116" width="150" height="14" style="label" text="Meltdowns"/>
-  <Button name="meltdowns0" x="170" y="110" width="68" height="26" style="option" text="Off"/>
-  <Button name="meltdowns1" x="242" y="110" width="68" height="26" style="option" text="On"/>
-  <Text name="airCrashesLabel" x="14" y="148" width="150" height="14" style="label" text="Air crashes"/>
-  <Button name="airCrashes0" x="170" y="142" width="68" height="26" style="option" text="Off"/>
-  <Button name="airCrashes1" x="242" y="142" width="68" height="26" style="option" text="On"/>
-  <Text name="shipwrecksLabel" x="14" y="180" width="150" height="14" style="label" text="Shipwrecks"/>
-  <Button name="shipwrecks0" x="170" y="174" width="68" height="26" style="option" text="Off"/>
-  <Button name="shipwrecks1" x="242" y="174" width="68" height="26" style="option" text="On"/>
-  <Text name="tornadoesLabel" x="14" y="212" width="150" height="14" style="label" text="Tornadoes"/>
-  <Button name="tornadoes0" x="170" y="206" width="68" height="26" style="option" text="Off"/>
-  <Button name="tornadoes1" x="242" y="206" width="68" height="26" style="option" text="On"/>
-  <Text name="monstersLabel" x="14" y="244" width="150" height="14" style="label" text="Monsters"/>
-  <Button name="monsters0" x="170" y="238" width="68" height="26" style="option" text="Off"/>
-  <Button name="monsters1" x="242" y="238" width="68" height="26" style="option" text="On"/>
+  <Text name="fullscreenLabel" x="14" y="20" width="150" height="14" style="label" string="fullscreenLabel"/>
+  <Button name="fullscreen0" x="170" y="14" width="68" height="26" style="option" string="off"/>
+  <Button name="fullscreen1" x="242" y="14" width="68" height="26" style="option" string="on"/>
+  <Text name="autosaveLabel" x="14" y="52" width="150" height="14" style="label" string="autosaveLabel"/>
+  <Button name="autosave0" x="170" y="46" width="68" height="26" style="option" string="off"/>
+  <Button name="autosave1" x="242" y="46" width="68" height="26" style="option" string="one"/>
+  <Button name="autosave2" x="314" y="46" width="68" height="26" style="option" string="two"/>
+  <Text name="disastersLabel" x="14" y="84" width="150" height="14" style="label" string="disastersLabel"/>
+  <Button name="disasters0" x="170" y="78" width="68" height="26" style="option" string="off"/>
+  <Button name="disasters1" x="242" y="78" width="68" height="26" style="option" string="on"/>
+  <Text name="firesLabel" x="14" y="20" width="150" height="14" style="label" string="firesLabel"/>
+  <Button name="fires0" x="170" y="14" width="68" height="26" style="option" string="off"/>
+  <Button name="fires1" x="242" y="14" width="68" height="26" style="option" string="on"/>
+  <Text name="floodsLabel" x="14" y="52" width="150" height="14" style="label" string="floodsLabel"/>
+  <Button name="floods0" x="170" y="46" width="68" height="26" style="option" string="off"/>
+  <Button name="floods1" x="242" y="46" width="68" height="26" style="option" string="on"/>
+  <Text name="earthquakesLabel" x="14" y="84" width="150" height="14" style="label" string="earthquakesLabel"/>
+  <Button name="earthquakes0" x="170" y="78" width="68" height="26" style="option" string="off"/>
+  <Button name="earthquakes1" x="242" y="78" width="68" height="26" style="option" string="on"/>
+  <Text name="meltdownsLabel" x="14" y="116" width="150" height="14" style="label" string="meltdownsLabel"/>
+  <Button name="meltdowns0" x="170" y="110" width="68" height="26" style="option" string="off"/>
+  <Button name="meltdowns1" x="242" y="110" width="68" height="26" style="option" string="on"/>
+  <Text name="airCrashesLabel" x="14" y="148" width="150" height="14" style="label" string="airCrashesLabel"/>
+  <Button name="airCrashes0" x="170" y="142" width="68" height="26" style="option" string="off"/>
+  <Button name="airCrashes1" x="242" y="142" width="68" height="26" style="option" string="on"/>
+  <Text name="shipwrecksLabel" x="14" y="180" width="150" height="14" style="label" string="shipwrecksLabel"/>
+  <Button name="shipwrecks0" x="170" y="174" width="68" height="26" style="option" string="off"/>
+  <Button name="shipwrecks1" x="242" y="174" width="68" height="26" style="option" string="on"/>
+  <Text name="tornadoesLabel" x="14" y="212" width="150" height="14" style="label" string="tornadoesLabel"/>
+  <Button name="tornadoes0" x="170" y="206" width="68" height="26" style="option" string="off"/>
+  <Button name="tornadoes1" x="242" y="206" width="68" height="26" style="option" string="on"/>
+  <Text name="monstersLabel" x="14" y="244" width="150" height="14" style="label" string="monstersLabel"/>
+  <Button name="monsters0" x="170" y="238" width="68" height="26" style="option" string="off"/>
+  <Button name="monsters1" x="242" y="238" width="68" height="26" style="option" string="on"/>
   <Text name="about" x="14" y="276" width="372" height="40" style="about"/>
 </UIScript>

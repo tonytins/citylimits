@@ -1,3 +1,5 @@
 // The labels buttons share between windows.
 
 1.ok ^OK^
+2.back ^Back^
+3.cancel ^Cancel^

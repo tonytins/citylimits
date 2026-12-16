@@ -1,0 +1,55 @@
+// Help: what each key and press does, and how a scenario is made.
+
+1.keysHeading ^Keys^
+2.moveControl ^WASD, arrows^
+3.move ^Move around the map^
+4.pauseControl ^Space^
+5.pause ^Pause, or play at the last speed^
+6.speedControl ^, and .^
+7.speed ^Slow down and speed up^
+8.budgetControl ^B^
+9.budget ^Open the budget^
+10.saveControl ^Ctrl+S^
+11.save ^Save the city^
+12.loadControl ^Ctrl+O^
+13.load ^Open a saved city^
+14.helpControl ^F1^
+15.help ^Open or close this help^
+16.escapeControl ^Escape^
+17.escape ^Cancel a stroke, close a window, or open the menu^
+18.mouseHeading ^Mouse^
+19.toolControl ^A tool's button^
+20.tool ^Pick the tool up; again to put it down^
+21.buildControl ^Drag on the map^
+22.build ^Build with the tool you hold^
+23.inspectControl ^Inspect tool^
+24.inspect ^Point at a tile to read what it is^
+25.zoomControl ^Wheel^
+26.zoom ^Zoom in and out^
+27.overviewControl ^Overview^
+28.overview ^Click or drag to move the view there^
+29.cityPanelControl ^City name^
+30.cityPanel ^Open the city, its ordinances, and neighbours^
+31.newsControl ^Blue news^
+32.news ^Open the ordinances, or a neighbour's offer^
+33.demandControl ^Demand meter^
+34.demand ^Open the demand chart^
+35.fundsControl ^Funds^
+36.funds ^Open the budget^
+37.windowsControl ^Title bars^
+38.windows ^Drag a window to move it^
+39.editingGuide
+^Opening one
+Scenarios on the start menu lists them: Edit opens the one picked, paused, and New starts one from a seed.
+
+Building
+Building is free while a scenario is edited, paused or playing, and its money stays as the scenario has it.
+
+Its details
+Click the city's name on the bar for the city panel, then Edit scenario under the goals: its name, dates, money, and briefing, its goals, and its disasters, each of which may repeat. Apply checks them and Cancel drops them.
+
+Testing
+Play to test it: the city is kept as it stands, and the scenario runs on it as a player would see it. The Escape menu's Reset the test undoes the test; Start over opens it afresh.
+
+Saving
+Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios with its city beside it.^

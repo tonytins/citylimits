@@ -1,0 +1,12 @@
+// The start menu, and the menus Escape opens over a city and over a scenario being edited.
+
+1.paused ^Paused^
+2.resume ^Resume^
+3.save ^Save^
+4.load ^Load^
+5.settings ^Settings^
+6.mainMenu ^Main menu^
+7.quit ^Quit^
+8.editing ^Editing^
+9.reset ^Reset the test^
+10.startOver ^Start over^

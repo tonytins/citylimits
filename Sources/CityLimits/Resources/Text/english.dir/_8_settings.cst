@@ -1,0 +1,17 @@
+// The settings.
+
+1.fullscreenLabel ^Fullscreen^
+2.off ^Off^
+3.on ^On^
+4.autosaveLabel ^Autosave^
+5.one ^One^
+6.two ^Two^
+7.disastersLabel ^Disasters^
+8.firesLabel ^Fires^
+9.floodsLabel ^Floods^
+10.earthquakesLabel ^Earthquakes^
+11.meltdownsLabel ^Meltdowns^
+12.airCrashesLabel ^Air crashes^
+13.shipwrecksLabel ^Shipwrecks^
+14.tornadoesLabel ^Tornadoes^
+15.monstersLabel ^Monsters^

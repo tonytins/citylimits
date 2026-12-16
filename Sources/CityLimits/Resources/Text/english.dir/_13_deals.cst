@@ -1,0 +1,4 @@
+// A neighbour's offer of a power deal, and the question before one is broken.
+
+1.decline ^Decline^
+2.accept ^Accept^
