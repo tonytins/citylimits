@@ -8,13 +8,23 @@ let package = Package(
     products: [
         .executable(name: "citylimits-server", targets: ["Main"]),
         .library(name: "CityLimitsServer", targets: ["CityLimitsServer"]),
+        .library(name: "CityLimitsNetwork", targets: ["CityLimitsNetwork"]),
     ],
     dependencies: [
         .package(path: "../citylimits-core"),
         .package(url: "https://github.com/tonytins/GitVersion.git", from: "0.3.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.0"),
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.3.0"),
     ],
     targets: [
+        // What both ends of a connection share: keys, invites, the handshake, and sealed lines.
+        .target(
+            name: "CityLimitsNetwork",
+            dependencies: [
+                .product(name: "CityLimitsCore", package: "citylimits-core"),
+                .product(name: "Crypto", package: "swift-crypto"),
+            ],
+        ),
         // A region of cities, the folder it's kept in, and the lines that drive it. The game will
         // host a region with it too.
         .target(
@@ -35,6 +45,10 @@ let package = Package(
             plugins: [
                 .plugin(name: "GitVersionPlugin", package: "GitVersion"),
             ],
+        ),
+        .testTarget(
+            name: "CityLimitsNetworkTests",
+            dependencies: ["CityLimitsNetwork", .product(name: "CityLimitsCore", package: "citylimits-core"), .product(name: "Crypto", package: "swift-crypto")],
         ),
         .testTarget(
             name: "CityLimitsServerTests",
