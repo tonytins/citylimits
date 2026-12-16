@@ -137,7 +137,7 @@ extension CitySimulation {
 }
 
 /// The 64-bit FNV-1a hash. Swift's own `Hasher` gives other numbers in every process.
-private struct FNV1a {
+struct FNV1a {
     private(set) var value: UInt64 = 0xCBF2_9CE4_8422_2325
 
     mutating func add(_ byte: UInt8) {

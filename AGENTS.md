@@ -31,10 +31,10 @@ In `citylimits-client/`:
 
 In `citylimits-server/`:
 
-- `Sources/CityLimitsServer` holds a region of cities, the folder it's kept in, and the lines of JSON that drive it, described in [docs/server.md](docs/server.md). It's a library, so the game can host with it.
-- `Sources/CityLimitsNetwork` holds what both ends of a connection share: identities, invites, the handshake, and sealed lines, described in [docs/network.md](docs/network.md).
+- `Sources/CityLimitsServer` holds a region of cities, the folder it's kept in, the lines of JSON that drive it, and the host who lets players in, described in [docs/server.md](docs/server.md). It's a library, so the game can host with it.
+- `Sources/CityLimitsNetwork` holds what both ends of a connection share: identities, invites, the handshake, sealed lines, the protocol inside them, and the connections that carry them, with the player's side, `RegionClient`. It's described in [docs/network.md](docs/network.md).
 - `Sources/Main` is the program, `citylimits-server`.
-- `Tests/CityLimitsServerTests` covers the region and the program, a region stopped at every point among them, and `Tests/CityLimitsNetworkTests` the network, with conversations recorded in `Conversations/`.
+- `Tests/CityLimitsServerTests` covers the region, the host and its players, and the program, a region stopped at every point among them, and `Tests/CityLimitsNetworkTests` the network, with conversations recorded in `Conversations/`.
 
 At the root:
 

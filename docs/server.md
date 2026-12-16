@@ -1,12 +1,13 @@
 # The server
 
-`citylimits-server` runs a region: up to four cities on one clock, with no window. It's the second step of [online play](./ROADMAP.md#yokohama-online-play). Nobody can join a region yet, and the server opens no network port. For now a script, or a person typing, drives it with lines of JSON.
+`citylimits-server` runs a region: up to four cities on one clock, with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play), which is still being built: the server takes players, but the game can't join one yet. A script, or a person typing, drives it with lines of JSON.
 
 From the repository's root:
 
 ```sh
 swift run --package-path citylimits-server citylimits-server my-region --new   # start a region in a folder
 swift run --package-path citylimits-server citylimits-server my-region         # open it again
+swift run --package-path citylimits-server citylimits-server my-region --listen 4321   # open it to players
 ```
 
 `--year` sets the year a new region begins in, 1900 unless you say otherwise. The cities run on the same game data and mods as the game does on that computer.
@@ -21,8 +22,8 @@ Each line in is a JSON object that asks for one thing with `do`, and gets one li
 | `{"do":"command","city":"port-town","command":"tax 9"}` | Has a city do what a player can, at the step the clock is at. | `taken`, then `cost` for something built, or the `reason` it wasn't taken |
 | `{"do":"run","steps":768}` | Runs every city, up to 100,000 steps. A month is 64 steps, and a year 768. | `step`, `date` |
 | `{"do":"save"}` | Saves every city that isn't in a disaster. | `unsaved`, the ids of the cities that weren't |
-| `{"do":"status"}` | Tells how the region is. | `step`, `date`, and `cities`, each with `city`, `name`, `population`, `funds`, `disaster`, `savedStep`, and `checksum` |
-| `{"do":"stop"}` | Saves and stops, as the end of the input does. | |
+| `{"do":"status"}` | Tells how the region is. | `step`, `date`, `definitions`, a checksum of the game data and mods it runs on, and `cities`, each with `city`, `name`, `population`, `funds`, `disaster`, `savedStep`, and `checksum` |
+| `{"do":"stop"}` | Saves and stops. Without `--listen`, the end of the input does too. | |
 
 `"ok":false` comes with an `error`, and the server goes on. A command the city refuses, such as a road with no money for it, is still `"ok":true`, with `"taken":false`.
 
@@ -49,17 +50,51 @@ citylimits-server /tmp/b --new < script.jsonl > b.txt
 diff a.txt b.txt
 ```
 
+## Letting players in
+
+With `--listen`, players can join on that port, over [a sealed connection](./network.md). 0 takes any free port, and the first line out says which:
+
+```
+{"event":"listening","port":4321}
+```
+
+The clock then runs by itself while any player is there, so `run` is refused, and stops when the last one leaves. At normal speed a year takes 192 seconds. The server runs until `stop` or a signal, such as Ctrl+C or a service manager's, and the end of its input isn't one, so it can run with none. Either way it saves first.
+
+A player gets in with an invite, and only once you trust them:
+
+1. Ask for an invite, with the address your computer has for them, and send them the line. Each is for one person.
+2. They connect, and a `waiting` event gives their fingerprint.
+3. `trust` that fingerprint. From then on they come back without an invite.
+
+| Line | Does | Answer besides `ok` |
+|---|---|---|
+| `{"do":"invite","address":"192.168.1.20"}` | Makes an invite. `port` is the one to write in it, when a router forwards another. | `invite` |
+| `{"do":"players"}` | Lists who's trusted or waiting. | `players`, each with `player`, the fingerprint, `name`, `state`, which is `here`, `away`, or `waiting`, and `city` |
+| `{"do":"trust","player":"<fingerprint>"}` | Lets someone who's waiting in. | |
+| `{"do":"remove","player":"<fingerprint>"}` | Turns away someone who's waiting, or stops trusting a player. Their city stays, with nobody to play it. | |
+| `{"do":"set","speed":"fast"}` | Sets any of `speed` (`paused`, `normal`, `fast`, or `superFast`), `disasters` (as the command writes them, such as `"none"` or `"Fire Flood"`), and `requiresHybrid`, which turns away a Mac older than macOS 26. | All three, as they now are |
+
+Events come between the answers, one a line. `waiting`, `joined`, `left`, and `founded` each have `player`, `name`, `address`, and `keyExchange`, and `founded` has `city`. Only the fingerprint says who someone is: the name is what they call themselves.
+
+A player founds one city, and only their key can change it. While they're away it runs on with the others, with no disasters. A region has room for four cities and four players.
+
+The port is open to whatever network the computer is on. To reach it from outside your home, forward the port on your router or use a VPN.
+
 ## The region's folder
 
 ```
 my-region/
   region.json              what the folder is, and the year the region began in
   lock                     keeps a second server out
+  identity.json            who the host is, once the region has listened
+  host.json                the host's settings, who they trust, and the invites not used yet
   cities/port-town/3.ctyx  the city's last save
   cities/port-town/3.log   what happened to it since
 ```
 
-A city is saved once a year, and when the server stops. The save is an ordinary [city file](./city-file.md), which the game opens if you copy it into your `Cities` folder. Saving waits until a disaster is over, and the log keeps the city until then.
+**Keep `identity.json` to yourself.** Whoever has it can pass for your region, so leave it out of a copy you share. Without it the region is a new host to your players, who then need new invites.
+
+A city is saved once a year, when the last player leaves, and when the server stops. The save is an ordinary [city file](./city-file.md), which the game opens if you copy it into your `Cities` folder. Saving waits until a disaster is over, and the log keeps the city until then.
 
 The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month:
 
@@ -71,7 +106,7 @@ citylimits-log 1
 15424 checksum 30b2cffa2422146a
 ```
 
-A command is in the log, on the disk, before it's answered. Opening a region opens each city's last save and plays its log again, so a server that's killed comes back with every command it answered. At most it loses the last steps it ran since a command or a month's end, and running them again gives the same city. If cities' logs end at different steps, the ones behind catch up.
+A command is in the log, on the disk, before it's answered. Opening a region opens each city's last save and plays its log again, so a server that's killed comes back with every command it answered. At most it loses the last steps it ran since a command or a month's end, and running them again gives the same city. A player who was there comes back to a clock that's up to a month behind, with everything they did still done. If cities' logs end at different steps, the ones behind catch up.
 
 ### When something goes wrong
 
@@ -85,4 +120,4 @@ The exit codes are 0 for done, 1 when the region couldn't be opened or kept, and
 
 ## In the code
 
-`citylimits-server/Sources/CityLimitsServer/` is a library, which the game will use to host: `Region` is the cities and the clock, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.
+`citylimits-server/Sources/CityLimitsServer/` is a library, which the game will use to host: `Region` is the cities and the clock, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.

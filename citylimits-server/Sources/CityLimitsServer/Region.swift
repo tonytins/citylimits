@@ -33,11 +33,13 @@ public final class Region {
     /// The step every city is at, counted from 1900.
     public private(set) var step: Int
 
-    private let definitions: CityDefinitions
+    let definitions: CityDefinitions
     private let warn: (String) -> Void
     private let lock: FolderLock
     // Why nothing more can be written, once something couldn't be.
-    private var failure: FormatError?
+    private(set) var failure: FormatError?
+    /// Told a city's checksum every month, as it's written down.
+    var onChecksum: ((_ id: String, _ step: Int, _ checksum: UInt64) -> Void)?
 
     public var date: GameDate { CityCalendar.date(at: step / CityCalendar.stepsPerCount) }
 
@@ -123,6 +125,18 @@ public final class Region {
         cities.sort { $0.id < $1.id }
     }
 
+    /// An id for a new city that no other has, after its name as far as that goes.
+    func freeID(for name: String) -> String {
+        let parts = name.lowercased().unicodeScalars.split { !("a"..."z").contains($0) && !("0"..."9").contains($0) }
+        let start = parts.isEmpty ? "city" : parts.map { String($0) }.joined(separator: "-")
+        var (id, number) = (start, 1)
+        while cities.contains(where: { $0.id == id }) {
+            number += 1
+            id = "\(start)-\(number)"
+        }
+        return id
+    }
+
     /// Has a city do what its player asked, at the step the clock is at.
     public func perform(_ command: CityCommand, in id: String) throws(FormatError) -> CommandResult {
         if let failure { throw failure }
@@ -135,7 +149,7 @@ public final class Region {
     }
 
     /// Runs every city a number of steps. Each writes down its checksum every month, and is saved
-    /// every year, or once it's calm again after that.
+    /// every year, or once it's calm again after that. `mark` writes down where a run ended.
     public func run(steps: Int) throws(FormatError) {
         if let failure { throw failure }
         try JSONFields.check(steps, in: 0...Self.maxSteps, at: "steps")
@@ -146,19 +160,40 @@ public final class Region {
             let next = min(month, end)
             for city in cities {
                 city.city.run(steps: next - step)
-                try writing { () throws(FormatError) in try city.journal.mark(city.city) }
-                if next == month, next - city.savedStep >= CityCalendar.stepsPerYear, !city.city.holdsSaving { save(city) }
+                guard next == month else { continue }
+                try mark(city)
+                if next - city.savedStep >= CityCalendar.stepsPerYear, !city.city.holdsSaving { save(city) }
             }
             step = next
         }
     }
+
+    /// Writes down how far the cities have run, between the marks of each month.
+    public func mark() throws(FormatError) {
+        if let failure { throw failure }
+        for city in cities { try mark(city) }
+    }
+
+    private func mark(_ city: RegionCity) throws(FormatError) {
+        var checksum: UInt64 = 0
+        try writing { () throws(FormatError) in checksum = try city.journal.mark(city.city) }
+        onChecksum?(city.id, city.city.tickCount, checksum)
+    }
+
+    /// A city as a player joins it: its last save, and the log of what happened since.
+    func contents(of id: String) throws(FormatError) -> (save: Data, log: Data) { try city(id).journal.contents() }
 
     /// Saves every city that isn't in a disaster, and returns the ids of the ones that weren't
     /// saved. Those keep their last save and their log, which open as the same city.
     @discardableResult
     public func save() throws(FormatError) -> [String] {
         if let failure { throw failure }
-        return cities.filter { $0.city.holdsSaving || !save($0) }.map(\.id)
+        var unsaved: [String] = []
+        for city in cities where city.city.holdsSaving || !save(city) {
+            try mark(city)
+            unsaved.append(city.id)
+        }
+        return unsaved
     }
 
     // A save that fails leaves the last one and its log in use, so the city is still kept.

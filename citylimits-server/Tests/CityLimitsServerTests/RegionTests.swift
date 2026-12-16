@@ -1,5 +1,6 @@
 import CityLimitsCore
 import Foundation
+import Synchronization
 import Testing
 
 @testable import CityLimitsServer
@@ -74,6 +75,7 @@ struct RegionTests {
     @Test func aLineCutShortIsLeftOutAndTheLogGoesOn() throws {
         let region = try twoCities()
         try region.run(steps: 100)
+        try region.mark()
         let folder = try temporary.copy(of: region)
         let log = folder.appendingPathComponent("cities/port-town/1.log")
         let handle = try FileHandle(forUpdating: log)
@@ -91,6 +93,7 @@ struct RegionTests {
     @Test func stoppingDuringASaveLeavesAPairToOpen() throws {
         let region = try twoCities()
         try region.run(steps: 100)
+        try region.mark()
         // Between the new log and its save: the old pair is the city.
         let before = try temporary.copy(of: region)
         try Data("half a l".utf8).write(to: before.appendingPathComponent("cities/port-town/2.log"))
@@ -122,6 +125,7 @@ struct RegionTests {
         let region = try twoCities()
         let early = try temporary.copy(of: region)
         try region.run(steps: 130)
+        try region.mark()
         let folder = try temporary.copy(of: region)
         let log = folder.appendingPathComponent("cities/port-town/1.log")
         try FileManager.default.removeItem(at: log)
@@ -145,6 +149,7 @@ struct RegionTests {
     @Test func aLogThatCannotBeReplayedStopsTheRegionOpening() throws {
         let region = try twoCities()
         try region.run(steps: 100)
+        try region.mark()
         let folder = try temporary.copy(of: region)
         let log = folder.appendingPathComponent("cities/port-town/1.log")
         let text = try String(contentsOf: log, encoding: .utf8)
@@ -186,6 +191,7 @@ struct RegionTests {
     @Test func aCityFoundedLaterIsOnTheSameClock() throws {
         let region = try twoCities()
         try region.run(steps: 1000)
+        try region.mark()
         try region.found("new-town", name: "New Town", seed: 3)
         let city = try region.city("new-town").city
         #expect(city.tickCount == region.step && city.foundedYear == 1901)
@@ -200,9 +206,9 @@ struct ServerRunnerTests {
 
     private func run(_ arguments: [String], _ lines: [String] = []) -> (code: Int32, output: [String], error: [String]) {
         var (output, error): ([String], [String]) = ([], [])
-        var waiting = lines[...]
+        let waiting = Mutex(lines[...])
         let runner = ServerRunner(
-            version: "test", definitions: { (.base, []) }, input: { waiting.popFirst() }, output: { output.append($0) }, error: { error.append($0) })
+            version: "test", definitions: { (.base, []) }, input: { waiting.withLock { $0.popFirst() } }, output: { output.append($0) }, error: { error.append($0) })
         let code = runner.run(arguments)
         return (code, output, error)
     }

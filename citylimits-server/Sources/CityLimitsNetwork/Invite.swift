@@ -53,6 +53,14 @@ public struct Invite: Hashable, Sendable {
         (self.address, self.port, self.exchange, fingerprint, code) = (address, port, exchange, parts[3], parts[4])
     }
 
+    /// What a host keeps of a code, which is enough to know it by and not enough to use it.
+    public static func mark(of code: String) -> String? {
+        guard let bytes = Data(hex: code), bytes.count == codeBytes else { return nil }
+        return SHA256.hash(data: Data("citylimits/1 invite ".utf8) + bytes).hex
+    }
+
+    public var mark: String { Self.mark(of: code)! }
+
     private static func isAddress(_ text: String) -> Bool {
         let letters = text.contains(":") ? "0123456789abcdefABCDEF:." : "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-"
         return (1...253).contains(text.utf8.count) && text.utf8.allSatisfy(Set(letters.utf8).contains)

@@ -1,8 +1,8 @@
-# How connections are sealed
+# Playing over a network
 
-This is the start of the protocol a player and a region's host will talk over: who each is, the invite that brings them together, and the lines that begin a connection and seal the rest. Nothing listens or connects yet; that's the next step of [online play](./ROADMAP.md#yokohama-online-play).
+This is the protocol a player and a region's host talk over: who each is, the invite that brings them together, the lines that begin a connection and seal the rest, and what's said inside the seal. [The server](./server.md) speaks the host's side. The game doesn't join one yet; that's the next step of [online play](./ROADMAP.md#yokohama-online-play).
 
-What it's for: nobody on the way can read what's sent, change it without its being noticed, or pass for either side. There are no certificates and no central server to trust. The code is `citylimits-server/Sources/CityLimitsNetwork/`, over Apple's swift-crypto.
+What the seal is for: nobody on the way can read what's sent, change it without its being noticed, or pass for either side. There are no certificates and no central server to trust. The code is `citylimits-server/Sources/CityLimitsNetwork/`, over Apple's swift-crypto.
 
 Nobody outside the project has reviewed it. The parts are standard and the handshake is a published one, but putting them together is ours.
 
@@ -71,6 +71,68 @@ Every line after those is `sealed <base64>`, in both directions: the line's text
 The two keys come from Noise's `Split`: the first for the player's lines, the second for the host's. The nonce is four zero bytes, then how many lines went that way before, as a little-endian 64-bit number. It isn't sent, so a line that's dropped, repeated, moved, or changed doesn't open. The first that doesn't ends the connection.
 
 What an onlooker still sees: the two addresses, when lines are sent and how long they are, and which key exchange is used.
+
+## Inside the seal
+
+The host has the final word. It checks each command, gives it the step it runs at, and sends it out. The player runs their own copy of the city from those commands, as the same city and the same commands always come out the same. No city is sent again after it's opened, unless the copy drifts.
+
+A line is words parted by single spaces, and the last part, such as a name, may have spaces in it. Steps and numbers are from 0 to 2,147,483,647. An empty line only says that its sender is still there. Either side says something at least every 10 seconds, and gives up on the other after 30 of silence.
+
+The player says:
+
+| Line | |
+|---|---|
+| `join <version> <definitions> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`, and `definitions` a checksum of the game's data and mods, as 16 hexadecimal digits. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
+| `found <number> <seed> <name>` | Founds the player's city, on the land that seed makes |
+| `open <number> <city>` | Asks for a city, and for what happens to it from then on |
+| `do <number> <command>` | Asks for one of [the commands](./server.md#lines) |
+| `bye` | Leaves |
+
+The numbers are the player's own, and come back in the answer.
+
+The host says:
+
+| Line | |
+|---|---|
+| `wait` | The host is being asked whether to trust the player |
+| `welcome <city or ->` | The player is in. The city is their own, if they've founded it. |
+| `speed <paused, normal, fast, or superFast>` | How fast the clock goes |
+| `founded <city>` | The player's city is there, under that id |
+| `city <city> <step> <save bytes> <log bytes>` | A city that was asked for, at the step it's at. Its last save and its log follow. |
+| `data <base64>` | The next of those bytes, up to 6,138 of them |
+| `took <number>` | What was asked is done |
+| `refused <number> <reason>` | It isn't, and nothing changed |
+| `at <step> <command>` | The open city took a command at that step |
+| `check <step> <checksum>` | The open city's checksum at that step, once a month |
+| `run <step>` | The clock has come to that step, and the city with it |
+| `no <reason>` | Ends the connection |
+
+A command's `at` comes before its `took`. A player runs the city up to the last `run`, and does each `at` and `check` once the copy is at its step, in the order they came. A joining player does the same with the log, which is written as [the server keeps it](./server.md#the-regions-folder). If a checksum differs, the player opens the city again. If a fresh copy can't follow its own log, the two computers don't play alike, and the player leaves.
+
+The reasons to end a connection:
+
+| Reason | |
+|---|---|
+| `version <the host's>` | The player's CityLimits is another version |
+| `mods <the host's mods>` | Their game data or mods differ |
+| `hybrid` | The host wants the hybrid key exchange, which theirs isn't |
+| `invite` | The host doesn't know them, and no invite they have works |
+| `name` | Their name isn't one |
+| `busy` | Too many are connected or waiting |
+| `denied`, `removed` | The host said no, or doesn't trust them any more |
+| `replaced` | The same player connected again |
+| `silent`, `garbled` | They went quiet, or said something that isn't in the protocol |
+| `closing` | The host has stopped |
+
+A later version may have others, so a reason a player doesn't know still ends the connection. A host may say `no` before the seal, for a protocol version or a key exchange it won't have. Anyone on the way could have written that one, so it's a hint to show and nothing to act on.
+
+### What a host makes sure of
+
+- A stranger without an invite that works is told only that, and not the version or the mods.
+- A code belongs to the first player to use it. They can come back with it while they wait, and nobody else can.
+- A player opens and changes only the city they founded. Which disasters may strike is the host's to set.
+- One player can ask for about 20 commands a second, and a burst of 60. Founding or opening a city counts as ten. Past that the answer is `refused <number> tooFast`.
+- At most 32 are connected, 8 of them waiting for up to 10 minutes. The handshake has 10 seconds.
 
 ## Recorded conversations
 

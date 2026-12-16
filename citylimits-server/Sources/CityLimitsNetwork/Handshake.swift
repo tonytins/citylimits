@@ -139,6 +139,17 @@ public struct HostHandshake {
         (self.identity, self.requiresHybrid, self.source) = (identity, requiresHybrid, source)
     }
 
+    /// Why a hello is refused, when it's for something its player could do something about.
+    public func refusal(of hello: String) -> Refusal? {
+        let words = hello.prefix(80).split(separator: " ")
+        guard words.count > 2, words[0] == Handshake.helloWord else { return nil }
+        guard words[1] == Handshake.version else { return .version(Handshake.version) }
+        return words[2] == KeyExchange.classical.rawValue && requiresHybrid ? .hybrid : nil
+    }
+
+    /// Whether both lines are answered, so the next is for `finish`.
+    public var isProved: Bool { if case .first = step { true } else { false } }
+
     /// Answers one of the two lines a player begins with.
     public mutating func answer(_ line: String) throws(FormatError) -> String {
         let now = step

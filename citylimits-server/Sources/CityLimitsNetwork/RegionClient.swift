@@ -1,0 +1,274 @@
+import CityLimitsCore
+import Foundation
+
+/// A player's side of a region: from the handshake, through being trusted and getting their city,
+/// to running their own copy of it as the host's clock goes. It knows nothing of sockets or
+/// windows: it's handed the lines that come in, and says what to send.
+///
+/// Its city is only changed by what the host sends. `request` asks for a command, and the city
+/// takes it once the host has, at the step the host gave it.
+public final class RegionClient {
+    /// Where joining has got to.
+    public enum Stage: Equatable, Sendable {
+        case securing
+        /// The host is being asked whether to trust the player.
+        case waitingForTrust
+        /// The player is in and has no city yet: `found` makes one.
+        case withoutCity
+        /// The city is on its way, this much of it from 0 to 1.
+        case receiving(Double)
+        /// The city is running through what happened since its last save, from 0 to 1.
+        case catchingUp(Double)
+        case playing
+        case ended(End)
+    }
+
+    public enum End: Equatable, Sendable {
+        case refused(Refusal)
+        /// The connection broke, or the host went quiet.
+        case lost
+        /// The host isn't who they should be, or said something that makes no sense.
+        case failed(String)
+        /// The city doesn't run here as it does for the host.
+        case drifted
+    }
+
+    private enum Pending {
+        case command(CityCommand)
+        case checksum(UInt64)
+    }
+
+    /// Either side says something at least this often, if only an empty line.
+    static let quietSeconds = 10.0
+    static let silenceSeconds = 30.0
+    /// More than a log comes to between two saves.
+    private static let maxLogBytes = 64 * 1024 * 1024
+
+    private let definitions: CityDefinitions
+    private let version: String
+    private let code: String?
+    private let name: String
+    private let send: (String) -> Void
+    private var handshake: PlayerHandshake
+    private var hasProved = false
+    private var lines: SealedLines?
+
+    public private(set) var stage = Stage.securing
+    /// The player's copy of their city, once it's here.
+    public private(set) var city: CitySimulation?
+    public private(set) var cityID: String?
+    public private(set) var speed = GameSpeed.paused
+    public let keyExchange: KeyExchange
+    /// Told what became of a request, and why when it was refused.
+    public var onAnswer: ((_ number: Int, _ refusal: String?) -> Void)?
+
+    private var lastNumber = 0
+    // The number of the last time the city was asked for.
+    private var opening = 0
+    private var heard = 0.0
+    private var said = 0.0
+    // The city that's on its way.
+    private var arriving: (id: String, step: Int, save: Int, log: Int, data: Data)?
+    // What's to happen to the city, in order, and how far it may run.
+    private var pending: [(step: Int, what: Pending)] = []
+    private var nextPending = 0
+    private var limit = 0
+    // Where catching up began, and the step that ends it.
+    private var catchingUp: (from: Int, to: Int)?
+
+    /// Begins to join a host who's known by their fingerprint, with an invite's code the first time.
+    public init(
+        _ identity: Identity, hostFingerprint: String, hostExchange: KeyExchange, code: String?, name: String, version: String, definitions: CityDefinitions,
+        send: @escaping (String) -> Void
+    ) throws(FormatError) {
+        handshake = try PlayerHandshake(identity, hostFingerprint: hostFingerprint, hostExchange: hostExchange)
+        keyExchange = handshake.keyExchange
+        (self.code, self.name, self.version, self.definitions, self.send) = (code, name, playingVersion(version), definitions, send)
+    }
+
+    /// Says hello. Call once the connection is there.
+    public func start() { send(handshake.hello) }
+
+    private func end(_ how: End) {
+        if case .ended = stage { return }
+        stage = .ended(how)
+        lines = nil
+    }
+
+    private var hasEnded: Bool { if case .ended = stage { true } else { false } }
+
+    // MARK: Saying
+
+    private func say(_ line: PlayerLine) { say(line.line) }
+
+    private func say(_ text: String) {
+        do throws(FormatError) {
+            guard let sealed = try lines?.seal(text) else { return }
+            said = 0
+            send(sealed)
+        } catch {
+            end(.failed(error.message))
+        }
+    }
+
+    private func number() -> Int {
+        lastNumber += 1
+        return lastNumber
+    }
+
+    /// Founds the player's city. The answer comes with the number returned.
+    @discardableResult
+    public func found(name: String, seed: Int32) -> Int {
+        let number = number()
+        say(.found(number, seed: seed, name: name))
+        return number
+    }
+
+    /// Asks the host for a command. The answer comes with the number returned.
+    @discardableResult
+    public func request(_ command: CityCommand) -> Int {
+        let number = number()
+        say(.command(number, command))
+        return number
+    }
+
+    /// Leaves the region.
+    public func leave() {
+        say(.bye)
+        end(.lost)
+    }
+
+    // MARK: Hearing
+
+    /// Takes a line the host sent.
+    public func receive(_ line: String) {
+        guard !hasEnded else { return }
+        heard = 0
+        do throws(FormatError) {
+            guard lines != nil else {
+                // Before the seal anyone could have written this, so it's only a hint.
+                if line.hasPrefix("no "), case .no(let refusal) = try HostLine(line: line) { return end(.refused(refusal)) }
+                if hasProved {
+                    lines = try handshake.finish(line)
+                    say(.join(version: version, definitions: definitions.checksum().hex, code: code, name: name))
+                } else {
+                    send(try handshake.prove(line))
+                    hasProved = true
+                }
+                return
+            }
+            let text = try lines!.open(line)
+            if !text.isEmpty { try take(HostLine(line: text)) }
+        } catch {
+            end(.failed(error.message))
+        }
+    }
+
+    /// The connection closed.
+    public func connectionClosed() { end(.lost) }
+
+    /// Counts time, so a connection that's gone quiet is noticed, and kept open when it isn't.
+    public func wait(seconds: Double) {
+        guard !hasEnded else { return }
+        (heard, said) = (heard + seconds, said + seconds)
+        if heard >= Self.silenceSeconds { return end(.lost) }
+        if said >= Self.quietSeconds { say("") }
+    }
+
+    private func take(_ line: HostLine) throws(FormatError) {
+        switch line {
+        case .wait: stage = .waitingForTrust
+        case .no(let refusal): end(.refused(refusal))
+        case .welcome(let city):
+            if let city { open(city) } else { stage = .withoutCity }
+        case .founded(let city): open(city)
+        case .city(let id, let step, let save, let log):
+            guard id == cityID, (1...CitySaveFormat.maxBytes).contains(save), (1...Self.maxLogBytes).contains(log) else { throw FormatError("The host sent a city nobody asked for.") }
+            arriving = (id, step, save, log, Data())
+            limit = step
+            (pending, nextPending) = ([], 0)
+            stage = .receiving(0)
+        case .data(let data):
+            guard let city = arriving, city.data.count + data.count <= city.save + city.log else { throw FormatError("The host sent more than it said it would.") }
+            arriving!.data.append(data)
+            let (count, total) = (arriving!.data.count, city.save + city.log)
+            stage = .receiving(Double(count) / Double(total))
+            if count == total { try openArrived() }
+        case .took(let number): onAnswer?(number, nil)
+        case .refused(opening, let reason): end(.failed("The host didn't send the city: \(reason)."))
+        case .refused(let number, let reason): onAnswer?(number, reason)
+        // Nothing of the old city's matters between asking for it again and its coming.
+        case .at(let step, let command): pending.append((step, .command(command)))
+        case .check(let step, let checksum): pending.append((step, .checksum(checksum)))
+        case .run(let step): limit = max(limit, step)
+        case .speed(let speed): self.speed = speed
+        }
+    }
+
+    private func open(_ id: String) {
+        cityID = id
+        stage = .receiving(0)
+        opening = number()
+        say(.open(opening, city: id))
+    }
+
+    // The save and the log, put together as a server that was stopped does it.
+    private func openArrived() throws(FormatError) {
+        guard let arrived = arriving else { return }
+        arriving = nil
+        let loaded = try CityFiles.read(bytes: Array(arrived.data.prefix(arrived.save)), definitions: definitions)
+        guard let text = String(validating: arrived.data.dropFirst(arrived.save), as: UTF8.self) else { throw FormatError("The city's log isn't text.") }
+        let log = try CommandLog(text: text)
+        guard log.startStep == loaded.city.tickCount, log.startChecksum == loaded.city.checksum() else { return end(.drifted) }
+        pending = log.entries.map { step, entry in
+            switch entry {
+            case .command(let command): (step, .command(command))
+            case .checksum(let checksum): (step, .checksum(checksum))
+            }
+        }
+        (city, nextPending, catchingUp) = (loaded.city, 0, (log.startStep, arrived.step))
+        stage = .catchingUp(0)
+    }
+
+    // MARK: Running
+
+    /// Runs the city towards the host's clock, by at most a number of steps, and returns how many
+    /// it ran. Nothing happens once it's there.
+    @discardableResult
+    public func run(steps: Int) -> Int {
+        guard let city, arriving == nil else { return 0 }
+        switch stage {
+        case .playing, .catchingUp: break
+        default: return 0
+        }
+        let start = city.tickCount
+        let end = min(limit, start + max(0, steps))
+        while nextPending < pending.count, pending[nextPending].step <= end {
+            let (step, what) = pending[nextPending]
+            guard step >= city.tickCount else { drift(); return city.tickCount - start }
+            city.run(steps: step - city.tickCount)
+            switch what {
+            case .command(let command): guard city.perform(command).wasTaken else { drift(); return city.tickCount - start }
+            case .checksum(let checksum): guard city.checksum() == checksum else { drift(); return city.tickCount - start }
+            }
+            nextPending += 1
+        }
+        city.run(steps: end - city.tickCount)
+        if nextPending == pending.count { (pending, nextPending) = ([], 0) }
+        if let (from, to) = catchingUp {
+            stage = .catchingUp(to > from ? min(1, Double(city.tickCount - from) / Double(to - from)) : 1)
+            if city.tickCount >= to, pending.isEmpty || pending[nextPending].step > to {
+                catchingUp = nil
+                stage = .playing
+            }
+        }
+        return city.tickCount - start
+    }
+
+    // The copy isn't the host's city any more. One that was fine gets the city again; one that
+    // can't even follow a fresh copy of it never will.
+    private func drift() {
+        guard catchingUp == nil, let cityID else { return end(.drifted) }
+        open(cityID)
+    }
+}

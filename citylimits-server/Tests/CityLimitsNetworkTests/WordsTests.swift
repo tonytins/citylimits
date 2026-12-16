@@ -1,0 +1,42 @@
+import CityLimitsCore
+import Foundation
+import Testing
+
+@testable import CityLimitsNetwork
+
+struct WordsTests {
+    @Test func everyLineReadsBackAsItself() throws {
+        let player: [PlayerLine] = [
+            .join(version: "0.7.1", definitions: "ab", code: nil, name: "Ann of Porto"), .join(version: "0.7.1", definitions: "ab", code: "cd", name: "\u{301}x"),
+            .found(1, seed: -5, name: "Port  Town"), .open(2, city: "port-town"), .command(3, .setTaxRate(9)), .command(4, .rename("A b")), .bye,
+        ]
+        for line in player { #expect(try PlayerLine(line: line.line) == line) }
+        let refusals: [Refusal] = [
+            .version("0.7.1"), .mods("Hotels 2, Trams "), .hybrid, .invite, .name, .busy, .denied, .removed, .replaced, .silent, .garbled, .closing,
+        ]
+        let host: [HostLine] = [
+            .wait, .welcome(city: nil), .welcome(city: "port-town"), .founded(city: "port-town"), .city("port-town", step: 5, save: 6, log: 7), .data(Data([0, 255])),
+            .took(1), .refused(2, reason: "noFunds"), .at(3, .declineOffer), .check(4, 5), .run(6), .speed(.superFast),
+        ] + refusals.map(HostLine.no)
+        for line in host { #expect(try HostLine(line: line.line) == line) }
+        // A full data line still fits in a sealed one.
+        #expect(HostLine.data(Data(count: HostLine.dataBytes)).line.utf8.count <= SealedLines.maxBytes)
+        // A later version may have another reason to say no.
+        #expect(try HostLine(line: "no plumbing at all") == .no(.other("plumbing at all")))
+    }
+
+    @Test(arguments: [
+        "", " ", "dance", "join", "join 1 2", "found x 1 A", "found 1 99999999999 A", "found -1 1 A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now",
+    ])
+    func aPlayersBadLineIsRefused(line: String) {
+        #expect(throws: FormatError.self) { try PlayerLine(line: line) }
+    }
+
+    @Test(arguments: [
+        "", "dance", "welcome", "welcome Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
+        "check 1 12", "check 1 +123456789abcdef", "run -1", "speed warp",
+    ])
+    func aHostsBadLineIsRefused(line: String) {
+        #expect(throws: FormatError.self) { try HostLine(line: line) }
+    }
+}

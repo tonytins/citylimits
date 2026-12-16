@@ -1,0 +1,414 @@
+import CityLimitsCore
+import Foundation
+import Testing
+
+@testable import CityLimitsNetwork
+@testable import CityLimitsServer
+
+/// A host and the players connected to it, with the lines between them passed by hand.
+private final class Table {
+    final class Guest {
+        let client: RegionClient
+        let id: Int
+        var toHost: [String] = []
+        var toClient: [String] = []
+        var isOpen = true
+        var answers: [Int: String] = [:]
+        /// Changes a line the host sent on its way.
+        var onTheWay: (String) -> String = { $0 }
+
+        init(_ identity: Identity, _ invite: Invite, id: Int, name: String, version: String, definitions: CityDefinitions, knowsCode: Bool) throws {
+            self.id = id
+            var send: (String) -> Void = { _ in }
+            client = try RegionClient(
+                identity, hostFingerprint: invite.fingerprint, hostExchange: invite.exchange, code: knowsCode ? invite.code : nil, name: name, version: version,
+                definitions: definitions, send: { send($0) })
+            send = { [unowned self] in toHost.append($0) }
+            client.onAnswer = { [unowned self] number, refusal in answers[number] = refusal ?? "taken" }
+        }
+    }
+
+    let region: Region
+    let host: RegionHost
+    var notices: [RegionHost.Notice] = []
+    var guests: [Guest] = []
+    private var lastID = 0
+
+    init(_ folder: URL, isNew: Bool = true) throws {
+        if isNew { try Region.create(at: folder, year: 1950) }
+        region = try Region(opening: folder, definitions: .base, warn: { _ in })
+        var notice: (RegionHost.Notice) -> Void = { _ in }
+        host = try RegionHost(region, version: "0.7.1+abc", warn: { Issue.record("\($0)") }, onNotice: { notice($0) })
+        notice = { [unowned self] in notices.append($0) }
+    }
+
+    func invite() throws -> Invite { try host.invite(address: "localhost", port: 1) }
+
+    @discardableResult
+    func connect(
+        _ identity: Identity, _ invite: Invite, name: String = "Ann", version: String = "0.7.1+other", definitions: CityDefinitions = .base, knowsCode: Bool = true
+    ) throws -> Guest {
+        lastID += 1
+        let guest = try Guest(identity, invite, id: lastID, name: name, version: version, definitions: definitions, knowsCode: knowsCode)
+        guests.append(guest)
+        host.connect(guest.id, address: "there", send: { guest.toClient.append($0) }, close: { guest.isOpen = false })
+        guest.client.start()
+        settle()
+        return guest
+    }
+
+    /// Passes lines until nobody has any more to say.
+    func settle() {
+        var isQuiet = false
+        while !isQuiet {
+            isQuiet = true
+            for guest in guests where guest.isOpen || !guest.toClient.isEmpty {
+                let (toHost, toClient) = (guest.toHost, guest.toClient)
+                (guest.toHost, guest.toClient) = ([], [])
+                for line in toHost where guest.isOpen { host.receive(line, from: guest.id) }
+                for line in toClient { guest.client.receive(guest.onTheWay(line)) }
+                if !toHost.isEmpty || !toClient.isEmpty { isQuiet = false }
+            }
+        }
+        for guest in guests { while guest.client.run(steps: 1000) > 0 {} }
+    }
+
+    func drop(_ guest: Guest) {
+        guest.isOpen = false
+        guest.client.connectionClosed()
+        host.disconnect(guest.id)
+    }
+
+    /// Lets time pass for everyone, a quarter of a second at a time.
+    func wait(_ seconds: Double) throws {
+        for _ in 0..<Int(seconds * 4) {
+            try host.advance(0.25)
+            for guest in guests where guest.isOpen { guest.client.wait(seconds: 0.25) }
+            settle()
+        }
+    }
+
+    /// A player who's trusted and has founded a city.
+    func settled(_ identity: Identity, name: String = "Ann", city: String = "Port Town", seed: Int32 = 2000) throws -> Guest {
+        let guest = try connect(identity, invite(), name: name)
+        try host.trust(identity.publicIdentity.fingerprint)
+        settle()
+        guest.client.found(name: city, seed: seed)
+        settle()
+        return guest
+    }
+
+    func isAlike(_ guest: Guest) throws -> Bool {
+        guard guest.client.stage == .playing, let id = guest.client.cityID, let copy = guest.client.city else { return false }
+        let city = try region.city(id).city
+        return copy.tickCount == city.tickCount && copy.checksum() == city.checksum() && copy.randomDisasters == city.randomDisasters
+    }
+}
+
+struct RegionHostTests {
+    private let temporary = try! TemporaryFolder()
+    private let ann = try! Identity.make()
+    private let bob = try! Identity.make()
+
+    private func table(_ name: String = "region") throws -> Table { try Table(temporary.url.appendingPathComponent(name)) }
+    private func fingerprint(_ identity: Identity) -> String { identity.publicIdentity.fingerprint }
+    private func command(_ line: String) throws -> CityCommand { try CityCommand(line: line) }
+
+    @Test func aNewcomerIsTrustedFoundsACityAndPlaysIt() throws {
+        let table = try table()
+        let guest = try table.connect(ann, table.invite())
+        #expect(guest.client.stage == .waitingForTrust)
+        #expect(table.host.players.map(\.state) == [.waiting])
+        // Nothing runs, and nothing is given away, while they wait.
+        guest.client.found(name: "Early", seed: 1)
+        try table.wait(1)
+        #expect(table.region.cities.isEmpty && !guest.isOpen && guest.client.stage == .ended(.refused(.garbled)))
+
+        let again = try table.connect(ann, table.invite())
+        try table.host.trust(fingerprint(ann))
+        table.settle()
+        #expect(again.client.stage == .withoutCity)
+        #expect(throws: FormatError.self) { try table.host.trust(fingerprint(ann)) }
+        let founding = again.client.found(name: "Port Town", seed: 2000)
+        table.settle()
+        #expect(again.answers[founding] == "taken" && again.client.cityID == "port-town")
+        #expect(try table.isAlike(again))
+
+        let road = again.client.request(try command("build Road 40 40 60 40"))
+        let tax = again.client.request(try command("tax 99"))
+        table.settle()
+        #expect(again.answers[tax] == "taxRateOutOfRange")
+        try table.host.set(speed: .superFast)
+        try table.wait(60)
+        #expect(again.answers[road] != nil && again.client.speed == .superFast)
+        // Over two years, through saves and checksums.
+        #expect(table.region.step > (1953 - CityCalendar.startYear) * CityCalendar.stepsPerYear)
+        #expect(try table.isAlike(again))
+        #expect(table.notices.last.map { if case .founded(_, "port-town") = $0 { true } else { false } } == true)
+    }
+
+    @Test func aPlayerComesBackToTheCityAsItIsNow() throws {
+        let table = try table()
+        let first = try table.settled(ann)
+        let other = try table.settled(bob, name: "Bob", city: "Hill Town", seed: 7)
+        try table.host.set(speed: .fast)
+        first.client.request(try command("tax 9"))
+        try table.wait(20)
+        table.drop(first)
+        // Ann's city goes on while Bob plays, with no disasters to come back to.
+        let left = table.region.step
+        #expect(try table.region.city("port-town").city.randomDisasters.isEmpty)
+        #expect(try !table.region.city("hill-town").city.randomDisasters.isEmpty)
+        try table.wait(20)
+        #expect(table.region.step > left)
+
+        // With no code, as the host knows them now.
+        let back = try table.connect(ann, table.invite(), name: "Annie", knowsCode: false)
+        #expect(try table.isAlike(back) && back.client.city?.budget.taxRate == 9)
+        #expect(table.host.players.first { $0.city == "port-town" }?.name == "Annie")
+        try table.wait(10)
+        #expect(try table.isAlike(back) && table.isAlike(other))
+    }
+
+    @Test func theClockStopsWithTheLastToLeaveAndTheRegionIsKept() throws {
+        let folder = temporary.url.appendingPathComponent("region")
+        var step = 0
+        var checksum: UInt64 = 0
+        do {
+            let table = try Table(folder)
+            try table.wait(5)
+            let guest = try table.settled(ann)
+            try table.wait(5)
+            guest.client.leave()
+            table.settle()
+            step = table.region.step
+            try table.wait(5)
+            #expect(table.region.step == step)
+            checksum = try table.region.city("port-town").city.checksum()
+            table.guests = []
+        }
+        // A host who starts again is the same host, who trusts the same players.
+        let table = try Table(folder, isNew: false)
+        #expect(table.region.step == step)
+        let back = try table.connect(ann, table.invite(), knowsCode: false)
+        #expect(back.client.city?.checksum() == checksum)
+        #expect(try table.isAlike(back))
+        // Paused, it stops for those who are here too.
+        try table.host.set(speed: .paused)
+        try table.wait(40)
+        #expect(table.region.step == step && back.client.stage == .playing)
+    }
+
+    @Test func onlyAnInviteThatWasntUsedLetsAStrangerAsk() throws {
+        let table = try table()
+        let invite = try table.invite()
+        #expect(try table.connect(ann, invite, knowsCode: false).client.stage == .ended(.refused(.invite)))
+        let asking = try table.connect(ann, invite)
+        #expect(asking.client.stage == .waitingForTrust)
+        // Whoever uses it first is the only one it works for.
+        #expect(try table.connect(bob, invite).client.stage == .ended(.refused(.invite)))
+        table.drop(asking)
+        #expect(try table.connect(ann, invite).client.stage == .waitingForTrust)
+        try table.host.remove(fingerprint(ann))
+        table.settle()
+        #expect(table.guests.last?.client.stage == .ended(.refused(.denied)))
+        #expect(try table.connect(ann, invite).client.stage == .ended(.refused(.invite)))
+        #expect(throws: FormatError.self) { try table.host.remove(fingerprint(ann)) }
+        // Neither the code nor a way to use it is in what the host keeps.
+        let kept = try String(contentsOf: table.region.folder.appendingPathComponent("host.json"), encoding: .utf8)
+        #expect(!kept.contains(try table.invite().code))
+    }
+
+    @Test func aStrangerLearnsNothingAndOthersLearnWhy() throws {
+        let table = try table()
+        #expect(try table.connect(ann, table.invite(), version: "0.6.1", knowsCode: false).client.stage == .ended(.refused(.invite)))
+        #expect(try table.connect(ann, table.invite(), version: "0.6.1").client.stage == .ended(.refused(.version("0.7.1"))))
+        var modded = CityDefinitions.base
+        modded.economy.startingFunds += 1
+        #expect(try table.connect(ann, table.invite(), definitions: modded).client.stage == .ended(.refused(.mods(""))))
+        #expect(try table.connect(ann, table.invite(), name: " ").client.stage == .ended(.refused(.name)))
+        #expect(table.notices.isEmpty && table.host.players.isEmpty)
+    }
+
+    @Test func aPlayerChangesOnlyTheirOwnCity() throws {
+        let table = try table()
+        _ = try table.settled(ann)
+        let guest = try table.settled(bob, name: "Bob", city: "Hill Town", seed: 7)
+        let before = try table.region.city("port-town").city.checksum()
+        // Asking for a second city, or for what only a host sets.
+        let second = guest.client.found(name: "Another", seed: 1)
+        let calm = guest.client.request(.setDisasters([]))
+        let tax = guest.client.request(try command("tax 3"))
+        table.settle()
+        #expect(guest.answers[second] == "You already have a city here." && guest.answers[calm] == "hostOnly" && guest.answers[tax] == "taken")
+        #expect(table.region.cities.count == 2)
+        #expect(try table.region.city("port-town").city.checksum() == before)
+        #expect(try table.region.city("hill-town").city.budget.taxRate == 3)
+
+        // A player's game never asks for someone else's city, so this is said by hand.
+        var said: [String] = []
+        table.host.connect(50, address: "there", send: { said.append($0) }, close: {})
+        var handshake = try PlayerHandshake(bob, hostFingerprint: table.host.identity.publicIdentity.fingerprint, hostExchange: KeyExchange.hasHybrid ? .hybrid : .classical)
+        table.host.receive(handshake.hello, from: 50)
+        table.host.receive(try handshake.prove(said[0]), from: 50)
+        var lines = try handshake.finish(said[1])
+        table.host.receive(try lines.seal("join 0.7.1 \(CityDefinitions.base.checksum().hex) - Bob"), from: 50)
+        table.host.receive(try lines.seal("open 1 port-town"), from: 50)
+        let heard = try said.dropFirst(2).map { line in try HostLine(line: lines.open(line)) }
+        #expect(heard == [.speed(.normal), .welcome(city: "hill-town"), .refused(1, reason: "notYours")])
+    }
+
+    @Test func aChangedLineEndsTheConnectionAndNothingElse() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        // To the host.
+        guest.client.request(try command("tax 3"))
+        var line = guest.toHost.removeFirst()
+        line.replaceSubrange(line.index(line.startIndex, offsetBy: 12)...line.index(line.startIndex, offsetBy: 12), with: line.dropFirst(12).first == "A" ? "B" : "A")
+        guest.toHost = [line]
+        table.settle()
+        #expect(!guest.isOpen && guest.client.stage == .ended(.refused(.garbled)))
+        #expect(try table.region.city("port-town").city.budget.taxRate != 3)
+        // To the player, who can only give up and come back.
+        let back = try table.connect(ann, table.invite(), knowsCode: false)
+        back.onTheWay = { String($0.dropLast(4)) + "AAAA" }
+        try table.wait(1)
+        guard case .ended(.failed) = back.client.stage else {
+            Issue.record("\(back.client.stage)")
+            return
+        }
+    }
+
+    @Test func aCopyThatDriftsIsSentAgain() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        try table.host.set(speed: .fast)
+        // Nothing but a fault would do this.
+        _ = guest.client.city?.perform(.setTaxRate(1))
+        #expect(try !table.isAlike(guest))
+        try table.wait(5)
+        #expect(try table.isAlike(guest))
+    }
+
+    /// The log since the last save carries a disaster no save holds.
+    @Test func aPlayerComesBackDuringADisaster() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let city = try table.region.city("port-town").city
+        var months = 0
+        while !city.holdsSaving, months < 1500 {
+            try table.region.run(steps: CityCalendar.stepsPerMonth)
+            months += 1
+        }
+        try #require(city.holdsSaving, "no disaster struck")
+        table.drop(guest)
+        let back = try table.connect(ann, table.invite(), knowsCode: false)
+        #expect(try table.isAlike(back))
+        try table.wait(5)
+        #expect(try table.isAlike(back))
+    }
+
+    @Test func whoeverGoesQuietIsLetGo() throws {
+        let table = try table()
+        // Connected, and never finishing the handshake.
+        var isClosed = false
+        table.host.connect(99, address: "there", send: { _ in }, close: { isClosed = true })
+        let guest = try table.settled(ann)
+        // Saying nothing for a minute is fine when both are still there.
+        try table.host.set(speed: .paused)
+        try table.wait(60)
+        #expect(isClosed && guest.client.stage == .playing)
+        for _ in 0..<130 { try table.host.advance(0.25) }
+        #expect(!guest.isOpen && table.host.players.map(\.state) == [.away])
+        // The player notices the same of the host.
+        guest.client.wait(seconds: 31)
+        #expect(guest.client.stage == .ended(.lost))
+    }
+
+    @Test func aNewerConnectionTakesTheOldOnesPlace() throws {
+        let table = try table()
+        let old = try table.settled(ann)
+        let new = try table.connect(ann, table.invite(), knowsCode: false)
+        #expect(old.client.stage == .ended(.refused(.replaced)) && !old.isOpen)
+        #expect(try table.isAlike(new))
+        #expect(try !table.region.city("port-town").city.randomDisasters.isEmpty)
+        table.host.disconnect(old.id)
+        try table.wait(1)
+        #expect(try table.isAlike(new))
+    }
+
+    @Test func aRemovedPlayerIsAStrangerAndTheirCityStays() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        try table.host.remove(fingerprint(ann))
+        table.settle()
+        #expect(guest.client.stage == .ended(.refused(.removed)))
+        #expect(try table.region.city("port-town").city.randomDisasters.isEmpty)
+        #expect(try table.connect(ann, table.invite(), knowsCode: false).client.stage == .ended(.refused(.invite)))
+        // Trusted again they're new, and the city isn't theirs.
+        let back = try table.connect(ann, table.invite())
+        try table.host.trust(fingerprint(ann))
+        table.settle()
+        #expect(back.client.stage == .withoutCity)
+        back.client.found(name: "Port Town", seed: 3)
+        table.settle()
+        #expect(back.client.cityID == "port-town-2")
+    }
+
+    @Test func aFloodOfRequestsIsCutToAPace() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let numbers = (0..<200).map { guest.client.request(.setTaxRate($0 % 2)) }
+        table.settle()
+        let refused = numbers.filter { guest.answers[$0] == "tooFast" }.count
+        #expect((140..<200).contains(refused) && guest.client.stage == .playing)
+        try table.wait(1)
+        let later = guest.client.request(.setTaxRate(5))
+        table.settle()
+        #expect(guest.answers[later] == "taken")
+        #expect(try table.isAlike(guest))
+    }
+
+    @Test func theHostChoosesDisastersAndTheKeyExchange() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        try table.host.set(disasters: [.fire])
+        table.settle()
+        #expect(guest.client.city?.randomDisasters == [.fire])
+        #expect(try table.isAlike(guest))
+        try #require(KeyExchange.hasHybrid)
+        let old = Identity(classical: bob.classical, hybrid: nil)
+        let invite = try table.invite()
+        #expect(try table.connect(old, invite).client.stage == .waitingForTrust)
+        try table.host.set(requiresHybrid: true)
+        table.settle()
+        #expect(table.guests.last?.client.stage == .ended(.refused(.hybrid)) && guest.client.stage == .playing)
+        #expect(try table.connect(old, invite).client.stage == .ended(.refused(.hybrid)))
+    }
+
+    @Test func aDecisionThatCannotBeKeptIsNotMade() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        // Its folder gone, what's decided can't be kept, and isn't done.
+        try FileManager.default.removeItem(at: table.region.folder)
+        try Data().write(to: table.region.folder)
+        #expect(throws: FormatError.self) { try table.host.remove(fingerprint(ann)) }
+        #expect(guest.isOpen && table.host.players.count == 1)
+    }
+
+    @Test func whatAHostKeepsIsCheckedAsItsRead() throws {
+        var book = HostBook()
+        book.players = [.init(fingerprint: String(repeating: "a", count: 64), name: "Ann", city: "port-town"), .init(fingerprint: String(repeating: "b", count: 64), name: "Bob")]
+        book.invitations = [.init(mark: String(repeating: "c", count: 64)), .init(mark: String(repeating: "d", count: 64), fingerprint: String(repeating: "e", count: 64))]
+        (book.speed, book.disasters, book.requiresHybrid) = (.fast, [.flood], true)
+        #expect(try HostBook(text: book.text) == book)
+        for (from, to) in [
+            ("\"version\": 1", "\"version\": 2"), ("citylimits-host", "other"), ("\"fast\"", "\"warp\""), ("Flood", "Rain"), ("true", "1"),
+            ("aaaa\"", "\""), (String(repeating: "b", count: 64), String(repeating: "a", count: 64)), ("cccc\"", "zzzz\""),
+        ] {
+            let changed = book.text.replacingOccurrences(of: from, with: to)
+            #expect(changed != book.text)
+            #expect(throws: FormatError.self, "\(from)") { try HostBook(text: changed) }
+        }
+    }
+}

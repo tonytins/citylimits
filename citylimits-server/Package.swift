@@ -33,6 +33,7 @@ let package = Package(
         .target(
             name: "CityLimitsServer",
             dependencies: [
+                "CityLimitsNetwork",
                 .product(name: "CityLimitsCore", package: "citylimits-core"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
@@ -56,7 +57,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CityLimitsServerTests",
-            dependencies: ["CityLimitsServer", .product(name: "CityLimitsCore", package: "citylimits-core")],
+            dependencies: ["CityLimitsServer", "CityLimitsNetwork", .product(name: "CityLimitsCore", package: "citylimits-core")],
         ),
     ],
     swiftLanguageModes: [.v6],

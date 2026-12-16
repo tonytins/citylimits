@@ -94,9 +94,12 @@ final class CityJournal {
         try append(CommandLog.line(.command(command), at: step), synchronize: true)
     }
 
-    /// Adds the city's checksum, which also says how far it ran.
-    func mark(_ city: CitySimulation) throws(FormatError) {
-        try append(CommandLog.line(.checksum(city.checksum()), at: city.tickCount), synchronize: false)
+    /// Adds the city's checksum, which also says how far it ran, and returns it.
+    @discardableResult
+    func mark(_ city: CitySimulation) throws(FormatError) -> UInt64 {
+        let checksum = city.checksum()
+        try append(CommandLog.line(.checksum(checksum), at: city.tickCount), synchronize: false)
+        return checksum
     }
 
     private func append(_ line: String, synchronize: Bool) throws(FormatError) {
@@ -109,6 +112,17 @@ final class CityJournal {
     }
 
     // MARK: Reading
+
+    /// The last save and the log, as they are on the disk.
+    func contents() throws(FormatError) -> (save: Data, log: Data) {
+        do {
+            return (
+                try Data(contentsOf: Self.file(number, CityFiles.fileExtension, in: folder)),
+                try Data(contentsOf: Self.file(number, Self.logExtension, in: folder)))
+        } catch {
+            throw FormatError("\(folder.path) couldn't be read: \(error.localizedDescription)")
+        }
+    }
 
     /// Opens a city as it was when its folder was last written, however the server stopped.
     static func open(_ folder: URL, definitions: CityDefinitions, warn: (String) -> Void) throws(FormatError) -> (journal: CityJournal, city: CitySimulation) {

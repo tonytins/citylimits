@@ -425,6 +425,25 @@ extension CityDefinitions {
         ]
     }
 
+    /// A number two computers share when a city would run on the same numbers on both: the
+    /// definitions, their zone types, and the mods they came from. A zone type's images aren't in
+    /// it, as they change nothing in the city.
+    public func checksum() -> UInt64 {
+        var hash = FNV1a()
+        func add(_ text: String) {
+            for byte in text.utf8 { hash.add(byte) }
+            hash.add(0)
+        }
+        for file in specFiles() { add(file.text) }
+        for type in zoneTypes.values.sorted(by: { $0.id < $1.id }) {
+            add(type.id)
+            add(type.name)
+            for number in [type.use.rawValue, type.price, type.valueClasses, type.houses] + type.populations + type.tripsTo.map(\.rawValue) { add(String(number)) }
+        }
+        for mod in mods { add("\(mod.id) \(mod.version ?? "")") }
+        return hash.value
+    }
+
     private func infrastructureEntry(_ id: String, _ price: Int, carries: Bool? = nil) -> XMLTag {
         XMLTag("infrastructure", [("id", id), ("price", "\(price)"), ("carriesPower", carries.map { "\($0)" })])
     }
