@@ -105,10 +105,11 @@ final class BudgetWindow {
 
     let frame: WindowFrame
     private let view = Interface.view("budget", fallbackSize: Vector2(x: 460, y: 380))
-    private let city: CitySimulation
+    private let orders: CityOrders
+    private var city: CitySimulation { orders.city }
 
-    init(city: CitySimulation) {
-        self.city = city
+    init(orders: CityOrders) {
+        self.orders = orders
         frame = WindowFrame(view: view, title: gameText.string(BudgetText.title))
     }
 
@@ -133,14 +134,14 @@ final class BudgetWindow {
         }
         let (roads, fire, police) = (budget.roadFunding, budget.fireFunding, budget.policeFunding)
         switch button {
-        case "taxDown": city.perform(.setTaxRate(max(budget.taxRate - 1, 0)))
-        case "taxUp": city.perform(.setTaxRate(min(budget.taxRate + 1, CityBudget.maxTaxRate)))
-        case "roadsDown": city.perform(.setFunding(roads: step(roads, -1), fire: fire, police: police))
-        case "roadsUp": city.perform(.setFunding(roads: step(roads, 1), fire: fire, police: police))
-        case "fireDown": city.perform(.setFunding(roads: roads, fire: step(fire, -1), police: police))
-        case "fireUp": city.perform(.setFunding(roads: roads, fire: step(fire, 1), police: police))
-        case "policeDown": city.perform(.setFunding(roads: roads, fire: fire, police: step(police, -1)))
-        case "policeUp": city.perform(.setFunding(roads: roads, fire: fire, police: step(police, 1)))
+        case "taxDown": orders.give(.setTaxRate(max(budget.taxRate - 1, 0)))
+        case "taxUp": orders.give(.setTaxRate(min(budget.taxRate + 1, CityBudget.maxTaxRate)))
+        case "roadsDown": orders.give(.setFunding(roads: step(roads, -1), fire: fire, police: police))
+        case "roadsUp": orders.give(.setFunding(roads: step(roads, 1), fire: fire, police: police))
+        case "fireDown": orders.give(.setFunding(roads: roads, fire: step(fire, -1), police: police))
+        case "fireUp": orders.give(.setFunding(roads: roads, fire: step(fire, 1), police: police))
+        case "policeDown": orders.give(.setFunding(roads: roads, fire: fire, police: step(police, -1)))
+        case "policeUp": orders.give(.setFunding(roads: roads, fire: fire, police: step(police, 1)))
         default: return
         }
         show()

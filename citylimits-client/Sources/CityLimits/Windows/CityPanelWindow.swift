@@ -38,7 +38,8 @@ final class CityPanelWindow {
 
     let frame: WindowFrame
     private let view = Interface.view("citypanel", fallbackSize: Vector2(x: narrowWidth, y: cityHeight))
-    private let city: CitySimulation
+    private let orders: CityOrders
+    private var city: CitySimulation { orders.city }
     private var tab = Tab.city
     private var renamedAt = -Double.infinity
     private var copiedAt = -Double.infinity
@@ -56,8 +57,8 @@ final class CityPanelWindow {
     private var challenge: Challenge? { city.challenge ?? draft }
     private var isDraft: Bool { city.challenge == nil && draft != nil }
 
-    init(city: CitySimulation) {
-        self.city = city
+    init(orders: CityOrders) {
+        self.orders = orders
         frame = WindowFrame(view: view)
         frame.allowsTitleEditing = true
         frame.validateTitle = { name in
@@ -84,10 +85,11 @@ final class CityPanelWindow {
         case .closeRequested:
             windows.close(frame)
         case .view(.submitted(control: "cityName", let name)):
-            if city.perform(.rename(name)).wasTaken {
-                renamedAt = GetTime()
+            orders.give(.rename(name)) { [weak self] result in
+                guard let self else { return }
+                if result?.wasTaken == true { renamedAt = GetTime() }
+                view.setText(city.name, named: "cityName")
             }
-            view.setText(city.name, named: "cityName")
         case .view(.pressed(control: let name)):
             if let picked = Tab(rawValue: name) {
                 show(picked)
@@ -237,7 +239,7 @@ final class CityPanelWindow {
     func handleOrdinances(isFront: Bool) {
         guard isFront, tab == .ordinances, IsMouseButtonPressed(.left), let row = ordinanceRow(at: GetMousePosition()) else { return }
         let ordinance = city.ordinances.all[row]
-        city.perform(.setOrdinance(ordinance.id, enacted: !city.ordinances.isEnacted(ordinance.id)))
+        orders.give(.setOrdinance(ordinance.id, enacted: !city.ordinances.isEnacted(ordinance.id)))
     }
 
     private func showOrdinanceNote() {
@@ -340,10 +342,11 @@ final class CityPanelWindow {
 final class DealWindow {
     let frame: WindowFrame
     private let view = Interface.view("deal", fallbackSize: Vector2(x: 420, y: 200))
-    private let city: CitySimulation
+    private let orders: CityOrders
+    private var city: CitySimulation { orders.city }
 
-    init(city: CitySimulation) {
-        self.city = city
+    init(orders: CityOrders) {
+        self.orders = orders
         frame = WindowFrame(view: view)
     }
 
@@ -366,10 +369,10 @@ final class DealWindow {
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
             case .view(.pressed(control: "accept")):
-                city.perform(.acceptOffer)
+                orders.give(.acceptOffer)
                 windows.close(frame)
             case .view(.pressed(control: "decline")):
-                city.perform(.declineOffer)
+                orders.give(.declineOffer)
                 windows.close(frame)
             case .closeRequested:
                 // Closing leaves the offer standing, to answer later from the city panel.

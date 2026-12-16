@@ -212,7 +212,7 @@ final class MapRenderer {
 
     /// A stroke as it would be built: each tile it changes, the roads, rail, and lines beside it
     /// as they'd join, and its outline, red when it's refused.
-    func drawPreview(_ plan: BuildPlan, _ camera: ViewportCamera) {
+    func drawPreview(_ plan: BuildPlan, _ camera: ViewportCamera, outline: Color = Palette.hover) {
         for tile in plan.tiles {
             drawPlanned(plan, tile.x, tile.y)
             for step in [(0, -1), (1, 0), (0, 1), (-1, 0)] {
@@ -225,7 +225,7 @@ final class MapRenderer {
         let bounds = plan.bounds, size = Float(Self.tileSize)
         DrawRectangleLinesEx(
             Rectangle(x: Float(bounds.x) * size, y: Float(bounds.y) * size, width: Float(bounds.width) * size, height: Float(bounds.height) * size),
-            2 / camera.zoom, plan.refusal == .none ? Palette.hover : Palette.error)
+            2 / camera.zoom, plan.refusal == .none ? outline : Palette.error)
     }
 
     // A planned zone is new, so it shows undeveloped; a planned tile is built on or cleared, so it

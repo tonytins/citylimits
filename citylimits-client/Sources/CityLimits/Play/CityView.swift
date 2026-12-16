@@ -6,7 +6,7 @@ import Raylib
 /// The city as the player sees it: the map in a camera that pans and zooms, the stroke being
 /// dragged, and what's animated over the map (traffic, fires, explosions, the train, the city's
 /// vehicles and menaces, and an earthquake's shake). It reads the city and never changes it,
-/// apart from applying a finished stroke.
+/// apart from ordering a finished stroke.
 @MainActor
 final class CityView {
     private static let panSpeed: Float = 600
@@ -19,6 +19,7 @@ final class CityView {
     private static let shakesPerSecond: Float = 18
 
     let city: CitySimulation
+    private let orders: CityOrders
     let camera = ViewportCamera()
     let renderer: MapRenderer
     private let assets: GameAssets
@@ -33,9 +34,13 @@ final class CityView {
     private(set) var stroke: BuildStroke?
     /// What the stroke being dragged would do.
     let preview = BuildPlan()
+    // Finished strokes whose order isn't answered yet, as they'd come out, drawn until it is.
+    private var waiting: [Int: BuildPlan] = [:]
+    private var lastOrder = 0
 
-    init(city: CitySimulation, assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil) {
-        self.city = city
+    init(orders: CityOrders, assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil) {
+        let city = orders.city
+        (self.city, self.orders) = (city, orders)
         self.assets = assets
         renderer = MapRenderer(city: city, sheet: assets.tileSheet, zoneTypeArt: zoneTypeArt)
         explosions.reserveCapacity(Self.mostExplosions)
@@ -115,12 +120,22 @@ final class CityView {
 
     func cancelStroke() { stroke = nil }
 
-    /// Applies the stroke being dragged, and says what came of it.
-    func finishStroke() -> (action: BuildAction, result: BuildResult)? {
-        guard let stroke else { return nil }
+    /// Orders the stroke being dragged, and says what came of it once that's known.
+    func finishStroke(then answer: @escaping (BuildAction, BuildResult) -> Void) {
+        guard let stroke else { return }
         self.stroke = nil
-        guard case .built(let result) = city.perform(.build(stroke)) else { return nil }
-        return (stroke.action, result)
+        lastOrder += 1
+        let order = lastOrder
+        let plan = BuildPlan()
+        city.builder.plan(stroke, into: plan)
+        waiting[order] = plan
+        orders.give(.build(stroke)) { [weak self] result in
+            self?.waiting[order] = nil
+            guard case .built(var built) = result else { return }
+            // A host says why it refused, and not the price.
+            if built.reason == .notEnoughFunds, built.cost == 0 { built.cost = plan.cost }
+            answer(stroke.action, built)
+        }
     }
 
     // MARK: Drawing
@@ -140,6 +155,7 @@ final class CityView {
             renderer.drawExplosion(explosion.x, explosion.y, frame: explosion.steps / Self.stepsPerExplosionFrame)
         }
         renderer.drawUnpowered(camera, seconds: GetTime())
+        for plan in waiting.values { renderer.drawPreview(plan, camera, outline: Palette.waiting) }
         if stroke != nil {
             renderer.drawPreview(preview, camera)
         } else {

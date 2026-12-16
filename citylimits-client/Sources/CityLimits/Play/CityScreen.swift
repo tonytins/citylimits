@@ -6,7 +6,7 @@ import Raylib
 
 /// A city on the screen: its map in a camera, the tools, the bar and ticker, the overview, the
 /// windows about the city (budget, demand, help, the city panel, deals, questions, and notices),
-/// and the clock that runs it at the speed picked. Playing and editing are sessions that each own
+/// and the pace it runs at. Playing and editing are sessions that each own
 /// one and add their own rules around it; it knows nothing of saving or of either session.
 ///
 /// A frame runs as the session calls it: `handleInput`, then the session's own keys, then `run`.
@@ -31,10 +31,9 @@ final class CityScreen {
     private let deal: DealWindow
     private let help = HelpWindow()
 
-    private var clock = GameClock()
-    private(set) var speed = GameSpeed.paused
-    // The speed play brings back after a pause.
-    private(set) var lastSpeed = GameSpeed.normal
+    private let orders: CityOrders
+    private let pace: any CityPace
+    var speed: GameSpeed { pace.speed }
     private var hint: String?
     private var hintLeft: Float = 0
     private var messages = CityMessageFilter()
@@ -55,18 +54,23 @@ final class CityScreen {
     /// Told whether the player may type in a window, so Escape leaves the window alone.
     var isTyping: () -> Bool = { false }
 
-    init(city: CitySimulation, assets: GameAssets, speed: GameSpeed) {
-        self.city = city
+    /// A city played or edited on this computer, starting at `speed`.
+    convenience init(city: CitySimulation, assets: GameAssets, speed: GameSpeed) {
+        self.init(orders: CityOrders(city: city), pace: OwnPace(speed: speed), assets: assets)
+    }
+
+    init(orders: CityOrders, pace: any CityPace, assets: GameAssets) {
+        let city = orders.city
+        (self.city, self.orders, self.pace) = (city, orders, pace)
         zoneTypeArt = ZoneTypeArt(city: city)
-        view = CityView(city: city, assets: assets, zoneTypeArt: zoneTypeArt)
+        view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt)
         palette = ToolPaletteView(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions)
         overview = OverviewMap(city: city)
-        budget = BudgetWindow(city: city)
+        budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
-        cityPanel = CityPanelWindow(city: city)
-        deal = DealWindow(city: city)
+        cityPanel = CityPanelWindow(orders: orders)
+        deal = DealWindow(orders: orders)
         newsDesk = NewsDesk(city: city, headlines: gameText.headlines)
-        setSpeed(speed)
         dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
         drawers[ObjectIdentifier(demand.frame)] = { [unowned self] bounds in
@@ -102,10 +106,8 @@ final class CityScreen {
     /// Puts a line from the game on the ticker, in yellow.
     func advise(_ text: String) { status.ticker.advise(text) }
 
-    func setSpeed(_ chosen: GameSpeed) {
-        speed = chosen
-        if chosen != .paused { lastSpeed = chosen }
-    }
+    // The city's speed as it runs now, which a window may hold still.
+    private var shownSpeed: GameSpeed { pace.waitsForWindows && windows.hasModal ? .paused : speed }
 
     /// Whether the session's keys may act: no window holds the city, and nothing is typed.
     var takesKeys: Bool { !windows.hasModal && !isTyping() }
@@ -161,7 +163,7 @@ final class CityScreen {
             gameText.string(DealText.breakCost, Figures.money(standing.money), name, CityNeighbours.grudgeYears),
             yes: gameText.string(DealText.breakDeal), no: gameText.string(DealText.keepDeal), in: windows
         ) { [unowned self] isYes in
-            if isYes { city.perform(.breakDeal(side)) }
+            if isYes { orders.give(.breakDeal(side)) }
         }
     }
 
@@ -225,9 +227,9 @@ final class CityScreen {
         }
         if pan != .zero { view.pan(pan, elapsed: elapsed) }
 
-        if IsKeyPressed(.space) { setSpeed(speed == .paused ? lastSpeed : .paused) }
-        if IsKeyPressed(.comma) { setSpeed(GameSpeed(rawValue: max(speed.rawValue - 1, 0)) ?? .paused) }
-        if IsKeyPressed(.period) { setSpeed(GameSpeed(rawValue: min(speed.rawValue + 1, GameSpeed.superFast.rawValue)) ?? .superFast) }
+        if IsKeyPressed(.space) { pace.choose(speed == .paused ? pace.resumeSpeed : .paused) }
+        if IsKeyPressed(.comma) { pace.choose(GameSpeed(rawValue: max(speed.rawValue - 1, 0)) ?? .paused) }
+        if IsKeyPressed(.period) { pace.choose(GameSpeed(rawValue: min(speed.rawValue + 1, GameSpeed.superFast.rawValue)) ?? .superFast) }
         if IsKeyPressed(.escape) {
             if view.stroke != nil {
                 view.cancelStroke()
@@ -249,8 +251,8 @@ final class CityScreen {
         }
         let action = status.update(city: city, name: barName, speed: speed, elapsed: elapsed, takesInput: takesPointer)
         switch action {
-        case .pausePlay: setSpeed(speed == .paused ? lastSpeed : .paused)
-        case .speed(let chosen): setSpeed(chosen)
+        case .pausePlay: pace.choose(speed == .paused ? pace.resumeSpeed : .paused)
+        case .speed(let chosen): pace.choose(chosen)
         case .funds: openBudget()
         case .demand: demand.open(in: windows)
         case .help: help.toggle(in: windows)
@@ -262,14 +264,10 @@ final class CityScreen {
         if view.stroke != nil || !isOverWindow { handleStroke(pointer) }
     }
 
-    /// Runs the city for the frame's time at the speed picked, and moves the animations on.
-    /// Every modal window pauses the city.
+    /// Runs the city for the frame's time, and moves the animations on.
     func run(_ elapsed: Float) {
-        if speed != .paused, !windows.hasModal {
-            let due = clock.advance(Double(elapsed) * speed.multiplier)
-            for _ in 0..<due { city.tick() }
-        }
-        view.animate(elapsed, speed: windows.hasModal ? .paused : speed)
+        if !pace.waitsForWindows || !windows.hasModal { pace.run(city, elapsed) }
+        view.animate(elapsed, speed: shownSpeed)
         if windows.isOpen(budget.frame) { budget.show() }
         if windows.isOpen(demand.frame) { demand.show() }
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
@@ -316,7 +314,7 @@ final class CityScreen {
             if let tile { view.stretchStroke(to: tile) }
             return
         }
-        if let (action, result) = view.finishStroke() {
+        view.finishStroke { [unowned self] action, result in
             hint = StrokeText.result(action, result, free: city.builder.buildsForFree)
             hintLeft = Self.hintSeconds
         }
@@ -336,7 +334,7 @@ final class CityScreen {
         view.drawMap(hover: hover)
         palette.draw(pointer: pointer)
         overview.draw(camera: view.camera, tileSize: Float(MapRenderer.tileSize))
-        status.draw(city: city, speed: windows.hasModal ? .paused : speed, resumeSpeed: lastSpeed)
+        status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
         drawMinimizedIcons(pointer)
         drawWindows()
 

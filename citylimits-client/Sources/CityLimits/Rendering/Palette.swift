@@ -14,6 +14,8 @@ enum Palette {
     static let splashTextHover = rgb(240, 190, 90)
     static let grid = rgb(255, 255, 255, 28)
     static let hover = rgb(255, 235, 120)
+    /// Round work the host has been asked for and hasn't answered.
+    static let waiting = rgb(235, 240, 246)
     static let error = rgb(232, 106, 96)
 
     /// Text on the theme's accent.
