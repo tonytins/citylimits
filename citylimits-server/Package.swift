@@ -15,6 +15,7 @@ let package = Package(
         .package(url: "https://github.com/tonytins/GitVersion.git", from: "0.3.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.0"),
         .package(url: "https://github.com/apple/swift-crypto.git", from: "5.3.0"),
+        .package(url: "https://github.com/apple/swift-nio.git", from: "2.106.0"),
     ],
     targets: [
         // What both ends of a connection share: keys, invites, the handshake, and sealed lines.
@@ -23,6 +24,8 @@ let package = Package(
             dependencies: [
                 .product(name: "CityLimitsCore", package: "citylimits-core"),
                 .product(name: "Crypto", package: "swift-crypto"),
+                .product(name: "NIOCore", package: "swift-nio"),
+                .product(name: "NIOPosix", package: "swift-nio"),
             ],
         ),
         // A region of cities, the folder it's kept in, and the lines that drive it. The game will
