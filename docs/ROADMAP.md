@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, neighbours) · **Stage:** beta
+> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (Yokohama, mods from the server) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -78,7 +78,7 @@ Next, in order:
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
-| Yokohama (0.7): Online play | 62% | unestimated | Phases 1, 2, 4, 5, and 6 of 8, and most of 3: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
+| Yokohama (0.7): Online play | 75% | unestimated | Phases 1, 2, 4, 5, 6, and 7 of 8, and most of 3: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
 | | **Total** | **≈ 2–6, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -392,11 +392,11 @@ Phases:
   - [x] Step 3: money. One city can send another money, and a server stopped partway neither loses it nor pays it twice. Each city keeps the totals that crossed each side, and the region gives the other the difference. The Send button on the Neighbours tab came with it.
   - [x] Step 4: power contracts. An offer to buy or sell has an amount, a price, and years, and waits until it's answered or withdrawn. It's billed each month for what arrived. Breaking one costs a year's money, paid to the other mayor. Each city keeps its own side of the contract, and the region tells each what the other did.
   - [x] Step 5: the windows, the news, and the markers at the map's edges. Offers are made, answered, and broken from the Neighbours tab. The ticker tells what becomes of them, and of power that falls short, and the budget has a line for them. Each edge of the map has its neighbour's name, with an arrow where a road, rail, or power line leaves.
-- [ ] Phase 7: mods from the server. A player who joins gets what the region runs on from its host: the finished rules as one file, and the art they name, never the mods' own files. The player's mods are set aside while they're there, and nothing is put in their folder.
+- [x] Phase 7: mods from the server. A player who joins gets what the region runs on from its host: the finished rules as one file, and the art they name, never the mods' own files. The player's mods are set aside while they're there, and nothing is put in their folder.
   - [x] Step 1: the rules file. A region writes down everything it runs on, zone types included, and keeps it with its art until the host changes it, so a mod updated or removed since doesn't stop the region opening. A mod can name its author. `RulesFile` is the file and `RegionRules` what a region keeps.
   - [x] Step 2: fetching. The rules come first, then the art the player doesn't have, each file by its hash and checked against it, and only once the host has let the player in. Without the rules a player can't join, as their game runs the city too; without some art, those zones look like their core zone. Fetched art is kept once for every region, with a limit, and the window that shows how joining goes shows the fetching too. `RulesFetch` is the player's side and `ArtCache` where the art is kept.
   - [x] Step 3: in the game. Mods, in the Regions window, shows what a closed region runs on beside what its host has, and Use my mods swaps one for the other. In an open region everyone can see its mods and who made them. `ModWindows.swift` has both windows, and `RulesChange` does the swap on a thread of its own.
-  - [ ] Step 4: the guides, and all of it together: two games and a server, with a connection cut partway through a fetch.
+  - [x] Step 4: the guides, and all of it together: two games and a server, with a connection cut partway through a fetch. [NET-11](./scorecard.md#online-play-07) has what was tried.
 - [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
 
 The way of playing together comes from SimCity 2000 Network Edition, fetched mods from the SimCity 4 Multiplayer Project and [Luanti](https://www.luanti.org/), which sends a server's finished definitions and its media by their hashes, and the region from SimCity 4 and SimCity (2013).
@@ -407,7 +407,7 @@ The engine, the alpha gate, and the beta's scenarios, their editor, and its firs
 
 Hakone came before Yokohama, since online play sends and keeps cities, and they should be in the formats that stay. It is done. Senri has only its oversights left, in the C# build.
 
-Yokohama's phases go in order, as each needs the one before. The first six are done but for joining's try between two computers, and mods from the server are next.
+Yokohama's phases go in order, as each needs the one before. The first seven are done but for joining's try between two computers, and the agent client is next.
 
 ## Risks most likely to push estimates up
 
@@ -422,6 +422,7 @@ Yokohama's phases go in order, as each needs the one before. The first six are d
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | Yokohama, phase 7's step 4: the hosting and modding guides cover mods in a region, and two games and a server were run together with a connection cut partway through the art. Phase 7 is done, and Yokohama is at 75%, six phases of eight. Phase 3's try between two computers is still left; the agent client, phase 8, is next. |
 | 2026-12-17 | patch | Yokohama, phase 7's step 3: the host gives a closed region their own mods from the Regions window, and everyone in a region can see its mods and who made them. |
 | 2026-12-16 | patch | Yokohama, phase 7's step 2: a player who joins gets the region's rules and art from its host, and needs none of its mods. The art cache came with it, from step 3. |
 | 2026-12-16 | minor | Phase 7 has four steps and its design is settled: a region sends its finished rules and their art, not its mods, after Luanti. Its step 1 is done: a region keeps its own rules. Yokohama stays at 62%. |

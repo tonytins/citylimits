@@ -83,7 +83,7 @@ A zone type is a zone of your own, based on residential, commercial, or industri
 | `icon` | Its button among the zones |
 | `selectedIcon` | The button while the tool is held. It needs an `icon` to go with it |
 
-An image that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game draws the core zone's art in its place.
+An image that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game draws the core zone's art in its place. Art in a region played with friends [has limits](./README.md#playing-with-friends).
 
 A zone type keeps the number of levels and land-value classes its core zone has. A city can use up to 255 zone types.
 

@@ -75,6 +75,19 @@ A mod only lists what it changes. Everything it leaves out keeps the base game's
 
 The two `xsi` lines are optional. They tell an editor such as VS Code where the file's schema is, so it can check your file and suggest what can go in it. The game ignores them.
 
+## Playing with friends
+
+Only [a region's host](../hosting.md#its-mods) needs the mod. Everyone who joins gets its rules and art from the host, and sees its name and author under Mods.
+
+Art has limits in a region, as everyone fetches it:
+
+- PNG only, at most 1 MB a file, and 16 MB for all of the region's mods together
+- Icons at most 512 by 512 pixels. The [tourism example](./examples/tourism/README.md)'s are 34 by 50, like the game's own
+
+Art over them is left out, the host's log says so, and the zone type looks like its core zone.
+
+A region keeps the mod as it was when it took it. To try a change in one, close it and press Use my mods again.
+
 ## `mod.xml`
 
 Every mod needs one. It names the mod; the changes go in the other files.

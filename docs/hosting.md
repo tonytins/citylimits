@@ -8,11 +8,11 @@ For the server's commands and the region's folder see [The server](./server.md),
 
 - **Everyone runs the same version** of CityLimits, down to the last number. It's in the corner of the start menu.
 - **The region is open while you host it.** Closing the game closes it, and nobody's city moves until you open it again.
-- **It takes little of your connection**: under 1 KB a second for each mayor at play, and a little more when they join or look at the region.
+- **It takes little of your connection**: under 1 KB a second for each mayor at play, and a little more when they join or look at the region. Mods with a lot of art add to a mayor's first join: up to 16 MB, once.
 
 ## Its mods
 
-A region takes the mods installed on your computer when it begins, or the first time you open it in 0.7.140 or later, and keeps them. Changing yours later doesn't change the region, so you can play other cities with other mods. Your friends needn't install anything: their game gets the region's rules and art from yours when they join. Their own mods have no part in your region, and nothing is put in their Mods folder.
+A region takes the mods installed on your computer when it begins, or the first time you open it in 0.7.140 or later, and keeps them. Changing yours later doesn't change the region, so you can play other cities with other mods. Your friends needn't install anything: their game gets the region's rules and art from yours when they join. Their own mods have no part in your region, and nothing is put in their Mods folder. The art is kept for next time in `~/.cache/CityLimits/art`, which can be deleted whenever they like.
 
 To give the region the mods you have now:
 
@@ -131,6 +131,10 @@ Their key is the first 16 digits of the fingerprint. Run it in `tmux` or `screen
 | The region runs CityLimits... | One of you needs to update. |
 | The invite has been used, or the host doesn't know you | Send a new invite. |
 | The host isn't the one expected | Whatever answered at that address isn't your region. Check the address, and send a new invite if you've made the region again or lost its `identity.json`. |
+| Fetching the region's rules, for a while | The region's mods have a lot of art, and it's the first time they've joined since it changed. If the connection breaks, it goes on with what's left. |
+| The host's rules can't be used | Your region's `rules.xml` is damaged, or was changed by hand. Put back a copy from a backup. |
+| An icon or a zone's drawings are missing | Your region has lost a file of its art, and the zones look like ordinary ones. Close it and [give it your mods](#its-mods) again. |
+| The host has closed the region | They can press Try again once it's open. |
 | The connection broke. Trying again | Nothing to do. The game goes on trying, and picks the city up where the region has it. |
 
 In the host's window, "The region isn't open" with a port already in use means another program has it, or another CityLimits. Choose another port, and send new invites with it.
