@@ -16,6 +16,8 @@ For the server's commands and the region's folder see [The server](./server.md),
 2. Give your name, and pick a region or name a new one. A new one asks for its land: press Generate until you like it.
 3. Leave the port at 4321 unless something else uses it, and press **Host**.
 
+If you've played the region alone, its cities may be at different dates. The game asks before it brings them together: the ones behind run up to the latest with no mayor and no disasters, and the region as it was stays in your list as `(offline)`.
+
 That opens the host's window. **Play here too** gives you a city of your own. To come back to the window while you play, press Escape and choose **Mayors and invites**.
 
 ## Let a friend in

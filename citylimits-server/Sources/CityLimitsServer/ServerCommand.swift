@@ -7,7 +7,7 @@ struct ServerCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "citylimits-server",
         abstract: "Runs a region of cities with no window.",
-        usage: "citylimits-server <folder> [--new [--year <year>] | --new-land] [--seed <seed>] [--listen <port>]",
+        usage: "citylimits-server <folder> [--new [--year <year>] | --new-land | --catch-up] [--seed <seed>] [--listen <port>]",
         discussion: """
             It reads a line of JSON at a time, such as {"do":"status"}, and answers each with one; \
             docs/server.md lists them. Warnings go to stderr. It stops at {"do":"stop"} or the end \
@@ -31,6 +31,9 @@ struct ServerCommand: ParsableCommand {
     @Flag(help: "Move a region from before cities shared a land to new land, and keep the old one beside it.")
     var newLand = false
 
+    @Flag(help: "Run a region's cities up to one date after it was played alone, and keep a copy of it as it was.")
+    var catchUp = false
+
     @Option(help: ArgumentHelp("What the land grows from, with --new or --new-land (default any).", valueName: "seed"))
     var seed: Int32?
 
@@ -44,7 +47,7 @@ struct ServerCommand: ParsableCommand {
         if version { return }
         guard folder != nil else { throw ValidationError("name the region's folder.") }
         guard new || year == nil else { throw ValidationError("--year only applies with --new.") }
-        guard !new || !newLand else { throw ValidationError("--new and --new-land don't go together.") }
+        guard [new, newLand, catchUp].count(where: { $0 }) < 2 else { throw ValidationError("only one of --new, --new-land, and --catch-up can be used.") }
         guard new || newLand || seed == nil else { throw ValidationError("--seed only applies with --new or --new-land.") }
         if let listen, !(0...65535).contains(listen) { throw ValidationError("--listen needs a port from 0 to 65535, not \(listen).") }
         let years = CityCalendar.startYear...CityCalendar.latestStartYear
@@ -99,6 +102,13 @@ public struct ServerRunner {
             } else if Region.needsNewLand(folder) {
                 throw FormatError(
                     "The region is from before cities shared a land. Open it with --new-land to move it: its players and settings carry over, and each city's name, funds, taxes, and ordinances, but nothing that was built. The old region is kept beside it.")
+            }
+            if command.catchUp {
+                let copy = try Region.bringTogether(folder, definitions: definitions, warn: warn)
+                error("The region's cities are at one date. It's kept as it was in \(copy.path).")
+            } else if Region.datesApart(folder) != nil {
+                throw FormatError(
+                    "The region was played alone, and its cities are at different dates. Open it with --catch-up to run the ones behind up to the latest, with no mayor and no disasters. A copy of it as it is now is kept beside it.")
             }
             let region = try Region(opening: folder, definitions: definitions, warn: warn)
             if let port = command.listen {

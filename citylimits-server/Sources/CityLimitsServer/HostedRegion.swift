@@ -41,6 +41,8 @@ public final class HostedRegion {
         case new(seed: Int32)
         /// Moves a region from before cities shared a land, as `Region.moveToNewLand` does.
         case newLand(seed: Int32)
+        /// Has cities at different dates catch up, as `Region.bringTogether` does.
+        case together
     }
 
     /// Where a region is kept.
@@ -75,7 +77,8 @@ public final class HostedRegion {
     public var standing: Standing? { if case .open(let standing) = stage { standing } else { nil } }
 
     /// Begins to open a region to players on a port, or on any that's free for 0. With no port it's
-    /// only for players in this program, who reach it with `dial`.
+    /// only for players in this program, who reach it with `dial`, and only the city its player is in
+    /// runs.
     public init(_ place: Place, port: Int?, version: String, definitions: CityDefinitions) {
         Thread.detachNewThread { [shared] in
             var problem: FormatError?
@@ -97,8 +100,9 @@ public final class HostedRegion {
         case .asItIs: break
         case .new(let seed): try Region.create(at: place.folder, seed: seed)
         case .newLand(let seed): try Region.moveToNewLand(place.folder, seed: seed, definitions: definitions, warn: warn)
+        case .together: try Region.bringTogether(place.folder, definitions: definitions, warn: warn)
         }
-        let region = try Region(opening: place.folder, definitions: definitions, warn: warn)
+        let region = try Region(opening: place.folder, definitions: definitions, isAlone: port == nil, warn: warn)
         let server = try RegionServer(region, port: port, version: version, inbox: shared.toDo, warn: warn) { shared.notices.put($0) }
         let show = {
             let standing = standing(of: server)

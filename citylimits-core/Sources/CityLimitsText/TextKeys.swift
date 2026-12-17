@@ -714,6 +714,8 @@ public enum RegionText: String, TextKey {
     case pickOrFound
     case pickToPlay
     case regionSaved
+    case togetherTitle
+    case togetherAbout
     case leave
     case host
     case play
@@ -722,9 +724,9 @@ public enum RegionText: String, TextKey {
         switch self {
         case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .mods, .otherReason, .notDone, .mayor, .nameLength,
             .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .waitingNews, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
-            .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .regionSaved: 1
+            .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .regionSaved, .togetherTitle: 1
         case .region, .unreachable, .version, .took, .back,
-            .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway: 2
+            .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway, .togetherAbout: 2
         default: 0
         }
     }

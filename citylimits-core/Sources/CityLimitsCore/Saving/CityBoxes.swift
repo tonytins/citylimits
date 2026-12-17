@@ -4,6 +4,8 @@
 enum CityBoxes {
     /// What the city is: its name, the seed its map grew from, and the year it was founded.
     static let city = BoxShape("CITY", "city", fields: [("name", .string), ("seed", .int32), ("founded", .int32)])
+    /// Which city it is. A box of its own, so a version that doesn't know it keeps it.
+    static let identity = BoxShape("IDNT", "identity", fields: [("id", .string)])
     /// The mods it was played with.
     static let mods = BoxShape("MODS", "mods", fields: SaveShapes.mods)
     /// The budget beyond the tax rate and the three funding levels, which the Micropolis city holds.
@@ -24,7 +26,7 @@ enum CityBoxes {
         (section.name, .object(section.shape))
     })
 
-    static let all = [city, mods, budget, ordinances, neighbours, challenge, vehicles, zoneTypes, resume]
+    static let all = [city, identity, mods, budget, ordinances, neighbours, challenge, vehicles, zoneTypes, resume]
 
     /// The challenge a `.scn` is, as the XML a test script is written in. The rest of the file is
     /// the city it starts from, so the XML doesn't say. Critical: without it, it's only a city.

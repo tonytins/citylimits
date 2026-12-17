@@ -16,6 +16,8 @@ Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder
 
 CityLimits can't open [a 2.0 save](#older-saves), so it doesn't write over one either: the first time a city is saved to a name one has, that save is copied to an `Old saves` folder inside `Cities` first, and the news ticker says so. Load Game doesn't list the copies. If the copy can't be made, the city isn't saved and the old file stays. A 2.0 save under another extension, `.cl`, `.fcl`, or `.ctyf`, isn't replaced at all: the city is saved as a `.ctyx` beside it. An old autosave is replaced without a copy, as the next autosave would replace it anyway.
 
+Each city has an id, a UUID, which stays the same through every save and autosave, whatever the city or its file is called. A city from before 0.7.133 gets one when it's opened and keeps it from its next save. In a copy that's a city of its own, as in a region kept from before it was hosted, the id is new. Copying a file by hand keeps the id.
+
 ## Saving and loading in the game
 
 - **Ctrl+S** saves the city under its name. Saving over the file it was opened from or last saved to is plain saving; replacing another city's file of the same name asks first.

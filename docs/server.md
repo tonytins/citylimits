@@ -31,6 +31,16 @@ citylimits-server my-region --new-land              # or with --seed, for land y
 
 The cities fill the quarters in the order of their old ids. The old region isn't changed: it's kept beside the new one as `my-region (old land)`, and still opens in the CityLimits it was played with. Don't host both at once, as they have the same identity.
 
+### Regions played alone
+
+Cities in [a region played alone](#playing-a-region-alone) can be at different dates, and have to share one before others join. The game asks first, and the server waits to be told:
+
+```sh
+citylimits-server my-region --catch-up
+```
+
+The cities that are behind run up to the latest one's date, with no mayor and no disasters. The region as it was is kept beside it as `my-region (offline)`. The copy has ids and a key of its own and no invites, so it's another region, and both can be played.
+
 ## Lines
 
 Each line in is a JSON object that asks for one thing with `do`, and gets one line back, in order. A line is at most 8,192 bytes, and empty ones are skipped. Warnings go to stderr.
@@ -113,18 +123,18 @@ The address in the window is this computer's on its own network. Change it to th
 
 ## Playing a region alone
 
-**Play**, in the same window, opens a region with no port, so nothing outside the game can reach it. Every city in it is yours: click one in the region to play it, or an empty quarter to found another. The clock waits while a menu or another window holds the screen. All its cities run on that one clock, and only the one you're in has disasters, which are the ones chosen in Settings. What you do is kept as you do it, so there's nothing to lose by not saving.
+**Play**, in the same window, opens a region with no port, so nothing outside the game can reach it. Every city in it is yours: click one in the region to play it, or an empty quarter to found another. Only the city you're in moves on, with the disasters chosen in Settings. The others wait, each at its own date, and a new one begins when the region did. It runs on while you look at the region, and waits while a menu or another window holds the screen or you visit another mayor's city. What you do is kept as you do it, so there's nothing to lose by not saving.
 
 A region is the same either way, so one played alone can be hosted later, and the other way round:
 
-- Hosting it, you're mayor of the city you played last. The others have no mayor, and you can elect players to them.
+- Hosting it, its cities [come to one date](#regions-played-alone) first, and you're mayor of the city you played last. The others have no mayor, and you can elect players to them.
 - Playing a region you've hosted, the other mayors' cities stay theirs, and you can visit them. A city with no mayor is yours to play.
 
 ## The region's folder
 
 ```
 my-region/
-  region.json              what the folder is, the year the region began in, and its land's seed
+  region.json              what the folder is, its id, the year it began in, and its land's seed
   lock                     keeps a second server out
   identity.json            who the host is, once the region has listened
   host.json                the host's settings, who they trust, and the invites not used yet
@@ -146,9 +156,9 @@ citylimits-log 1
 15424 checksum 30b2cffa2422146a
 ```
 
-`region.json` is at version 2. Version 1 had no seed, and a folder for each city under an id of its own.
+`region.json` is at version 2. Version 1 had no seed, and a folder for each city under an id of its own. The `id`, a UUID, stays with the region whatever its folder is called, and one from before 0.7.133 is given one when it's opened. `ownDates` is there, and true, once it has been played alone, until its cities are brought together. A version before 0.7.133 ignores both, and runs the cities that are behind up to the latest without asking or keeping a copy.
 
-A command is in the log, on the disk, before it's answered. Opening a region opens each city's last save and plays its log again, so a server that's killed comes back with every command it answered. At most it loses the last steps it ran since a command or a month's end, and running them again gives the same city. A player who was there comes back to a clock that's up to a month behind, with everything they did still done. If cities' logs end at different steps, the ones behind catch up.
+A command is in the log, on the disk, before it's answered. Opening a region opens each city's last save and plays its log again, so a server that's killed comes back with every command it answered. At most it loses the last steps it ran since a command or a month's end, and running them again gives the same city. A player who was there comes back to a clock that's up to a month behind, with everything they did still done. If cities' logs end at different steps, the ones behind catch up, unless the region is played alone.
 
 ### When something goes wrong
 
@@ -162,4 +172,4 @@ The exit codes are 0 for done, 1 when the region couldn't be opened or kept, and
 
 ## In the code
 
-`citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `RegionMove` what takes an older one to new land, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.
+`citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `RegionMove` what takes an older one to new land, `RegionDates` what brings cities at different dates together, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.

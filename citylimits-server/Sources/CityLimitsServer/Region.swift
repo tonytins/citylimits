@@ -14,7 +14,8 @@ public struct RegionCity {
     public var savedStep: Int { journal.savedStep }
 }
 
-/// A region: cities that share one land and run on one clock, kept in a folder. Every command a
+/// A region: cities that share one land, kept in a folder. They run on one clock, or, for someone
+/// who plays it alone, one at a time, each with a date of its own. Every command a
 /// city takes is on the disk before `perform` returns, and the steps between need no writing down,
 /// as the city runs them again the same way. So a region opens as it was, however it stopped, or at
 /// worst with the last steps nobody did anything in to run again.
@@ -29,13 +30,17 @@ public final class Region {
     static let citiesName = "cities"
 
     public let folder: URL
+    /// Which region this is, whatever its folder is called. A copy has one of its own.
+    public let id: UUID
+    /// Whether each city has its own date, and runs while the others wait.
+    public let isAlone: Bool
     /// The year the region began in.
     public let year: Int
     /// The land the cities share.
     public let land: RegionLand
     /// The region's cities, in the order of their quarters.
     public private(set) var cities: [RegionCity] = []
-    /// The step every city is at, counted from 1900.
+    /// The step every city is at, counted from 1900, or the furthest any is when each has its own.
     public internal(set) var step: Int
 
     /// What the region is called: its folder's name, as far as it can be a name.
@@ -61,8 +66,7 @@ public final class Region {
         try JSONFields.check(year, in: CityCalendar.startYear...CityCalendar.latestStartYear, at: "year")
         let file = folder.appendingPathComponent(fileName)
         guard !FileManager.default.fileExists(atPath: file.path) else { throw FormatError("There's already a region at \(folder.path).") }
-        let contents = JSON.object([("format", .string(formatName)), ("version", .int(formatVersion)), ("year", .int(year)), ("seed", .int(Int(seed)))])
-        try CityFiles.replace(file, with: Array(contents.text().utf8))
+        try Basics(id: UUID(), year: year, seed: seed, hasOwnDates: false).write(to: folder)
     }
 
     /// The folders of the regions kept in a folder, in the order of their names.
@@ -75,14 +79,20 @@ public final class Region {
     }
 
     /// Opens a region, with its cities as they were when it stopped. `warn` hears what its host
-    /// should know, such as a mod that's missing.
-    public init(opening folder: URL, definitions: CityDefinitions, warn: @escaping (String) -> Void) throws(FormatError) {
-        let basics = try Basics(of: folder)
+    /// should know, such as a mod that's missing. `isAlone` opens it with each city at its own date;
+    /// otherwise cities that have been apart are refused, as they need `bringTogether` first.
+    public init(opening folder: URL, definitions: CityDefinitions, isAlone: Bool = false, warn: @escaping (String) -> Void) throws(FormatError) {
+        var basics = try Basics(of: folder)
         guard let seed = basics.seed else { throw FormatError("\(folder.path) is from before cities shared a land. It needs new land to open.") }
         year = basics.year
         land = RegionLand(seed: seed)
         lock = try FolderLock(folder.appendingPathComponent(Self.lockName))
-        (self.folder, self.definitions, self.warn) = (folder, definitions, warn)
+        (self.folder, self.definitions, self.isAlone, self.warn) = (folder, definitions, isAlone, warn)
+        let givenID = basics.id ?? UUID()
+        id = givenID
+        let hadOwnDates = basics.hasOwnDates
+        (basics.id, basics.hasOwnDates) = (givenID, hadOwnDates || isAlone)
+        if try basics != Basics(of: folder) { try basics.write(to: folder) }
         step = (year - CityCalendar.startYear) * CityCalendar.stepsPerYear
 
         for quarter in RegionLand.Quarter.allCases {
@@ -97,6 +107,8 @@ public final class Region {
         }
         // The clock is as far as any city got, and the others run up to it.
         step = cities.map(\.city.tickCount).max() ?? step
+        guard !isAlone else { return }
+        if hadOwnDates, cities.contains(where: { $0.city.tickCount != step }) { throw FormatError("The region's cities are at different dates, and have to be brought together before they share a clock.") }
         for city in cities where city.city.tickCount < step {
             city.city.run(steps: step - city.city.tickCount)
             try city.journal.mark(city.city)
@@ -104,10 +116,25 @@ public final class Region {
     }
 
     /// What `region.json` says.
-    struct Basics {
+    struct Basics: Equatable {
+        /// Nil in one from before 0.7.133.
+        var id: UUID?
         let year: Int
         /// What the land grows from, or nil in version 1, where each city had land of its own.
         let seed: Int32?
+        /// Whether it has been played alone since its cities last shared a date.
+        var hasOwnDates: Bool
+
+        init(id: UUID?, year: Int, seed: Int32?, hasOwnDates: Bool) { (self.id, self.year, self.seed, self.hasOwnDates) = (id, year, seed, hasOwnDates) }
+
+        func write(to folder: URL) throws(FormatError) {
+            var fields: [(key: String, value: JSON)] = [("format", .string(Region.formatName)), ("version", .int(seed == nil ? 1 : Region.formatVersion))]
+            if let id { fields.append(("id", .string(id.uuidString.lowercased()))) }
+            fields.append(("year", .int(year)))
+            if let seed { fields.append(("seed", .int(Int(seed)))) }
+            if hasOwnDates { fields.append(("ownDates", .bool(true))) }
+            try CityFiles.replace(folder.appendingPathComponent(Region.fileName), with: Array(JSON.object(fields).text().utf8))
+        }
 
         init(of folder: URL) throws(FormatError) {
             let file = folder.appendingPathComponent(Region.fileName)
@@ -121,6 +148,11 @@ public final class Region {
                 }
                 year = try fields.requiredInt("year", in: CityCalendar.startYear...CityCalendar.latestStartYear)
                 seed = version == 1 ? nil : Int32(try fields.requiredInt("seed", in: Int(Int32.min)...Int(Int32.max)))
+                id = try fields.string("id").map { text throws(FormatError) in
+                    guard let id = UUID(uuidString: text) else { throw FormatError("id: isn't a UUID.") }
+                    return id
+                }
+                hasOwnDates = try fields.bool("ownDates") ?? false
             } catch {
                 throw FormatError("\(file.path): \(error.message)")
             }
@@ -138,7 +170,8 @@ public final class Region {
     }
 
     /// Founds a city in a quarter nobody has. It begins in January of the region's year and
-    /// catches up to the clock, with nothing on it yet and no disasters until it has.
+    /// catches up to the clock, with nothing on it yet and no disasters until it has. In a region
+    /// played alone it stays at that January.
     public func found(_ quarter: RegionLand.Quarter, name: String) throws(FormatError) { try found(quarter, name: name, funds: nil, orders: []) }
 
     // `orders` are what's settled about it before anyone plays it.
@@ -148,26 +181,29 @@ public final class Region {
         guard CitySimulation.isValidName(name) else {
             throw FormatError("A city's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.")
         }
-        guard date.year <= CityCalendar.latestStartYear else { throw FormatError("No city can be founded after \(CityCalendar.latestStartYear).") }
-        let city = CitySimulation(map: land.map(of: quarter), seed: land.seed(of: quarter), funds: funds, definitions: definitions, startYear: date.year)
+        let founded = isAlone ? year : date.year
+        guard founded <= CityCalendar.latestStartYear else { throw FormatError("No city can be founded after \(CityCalendar.latestStartYear).") }
+        let city = CitySimulation(map: land.map(of: quarter), seed: land.seed(of: quarter), funds: funds, definitions: definitions, startYear: founded)
         city.perform(.rename(name))
-        let disasters = city.randomDisasters
-        city.perform(.setDisasters([]))
-        city.run(steps: step - city.tickCount)
-        city.perform(.setDisasters(disasters))
+        if !isAlone {
+            let disasters = city.randomDisasters
+            city.perform(.setDisasters([]))
+            city.run(steps: step - city.tickCount)
+            city.perform(.setDisasters(disasters))
+        }
         for order in orders { city.perform(order) }
         let journal = try CityJournal.start(city, in: citiesFolder.appendingPathComponent(quarter.rawValue))
         let place = cities.firstIndex { $0.quarter.number > quarter.number } ?? cities.endIndex
         cities.insert(RegionCity(quarter: quarter, city: city, journal: journal), at: place)
     }
 
-    /// Has a city do what its player asked, at the step the clock is at.
+    /// Has a city do what its player asked, at the step it's at.
     public func perform(_ command: CityCommand, in id: String) throws(FormatError) -> CommandResult {
         if let failure { throw failure }
         let city = try city(id)
         let result = city.city.perform(command)
         if result.wasTaken {
-            try writing { () throws(FormatError) in try city.journal.add(command, at: step) }
+            try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount) }
         }
         return result
     }
@@ -178,17 +214,34 @@ public final class Region {
         if let failure { throw failure }
         try JSONFields.check(steps, in: 0...Self.maxSteps, at: "steps")
         guard !cities.isEmpty else { throw FormatError("The region has no cities to run.") }
-        let end = step + steps
-        while step < end {
-            let month = (step / CityCalendar.stepsPerMonth + 1) * CityCalendar.stepsPerMonth
+        guard !isAlone else { throw FormatError("The region's cities run one at a time.") }
+        try run(cities, from: step, steps: steps)
+    }
+
+    /// Runs one city of a region played alone, while the others wait.
+    public func run(steps: Int, in id: String) throws(FormatError) {
+        if let failure { throw failure }
+        try JSONFields.check(steps, in: 0...Self.maxSteps, at: "steps")
+        guard isAlone else { throw FormatError("The region's cities run together.") }
+        let city = try city(id)
+        try run([city], from: city.city.tickCount, steps: steps)
+    }
+
+    // Runs cities that are all at `start`.
+    private func run(_ cities: [RegionCity], from start: Int, steps: Int) throws(FormatError) {
+        var now = start
+        let end = start + steps
+        while now < end {
+            let month = (now / CityCalendar.stepsPerMonth + 1) * CityCalendar.stepsPerMonth
             let next = min(month, end)
             for city in cities {
-                city.city.run(steps: next - step)
+                city.city.run(steps: next - now)
                 guard next == month else { continue }
                 try mark(city)
                 if next - city.savedStep >= CityCalendar.stepsPerYear, !city.city.holdsSaving { save(city) }
             }
-            step = next
+            now = next
+            step = max(step, now)
         }
     }
 

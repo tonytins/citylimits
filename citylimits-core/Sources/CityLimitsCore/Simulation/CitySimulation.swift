@@ -1,3 +1,5 @@
+import Foundation
+
 /// A city and everything that runs it, stepped one fixed-size tick at a time. It never touches the
 /// engine: the game reads it to draw and calls it to build, and a test or a headless run can drive
 /// it the same way.
@@ -91,6 +93,10 @@ public final class CitySimulation {
     private static let meltdownChance = 30000
     private static let meltdownTries = 200
 
+    /// Which city this is, whatever it or its file is called. It stays the city's from save to save,
+    /// and a copy that goes its own way gets another. It's no part of the simulation, so nothing in
+    /// the city may depend on it.
+    public internal(set) var id = UUID()
     public let map: TileMap
     public let seed: Int32
     public let definitions: CityDefinitions
@@ -177,6 +183,9 @@ public final class CitySimulation {
         neighbours = CityNeighbours(map: map, seed: seed)
         growth = ZoneGrowth(map: map, trips: trips, definitions: definitions, demand: demand, maps: maps, community: community, hazards: hazards)
     }
+
+    /// Makes the city one of its own, apart from the one it was copied from.
+    public func renewID() { id = UUID() }
 
     // MARK: Name and date
 

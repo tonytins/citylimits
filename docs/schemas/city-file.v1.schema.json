@@ -49,6 +49,7 @@
         "anyOf": [
           { "$ref": "#/$defs/boxSCEN" },
           { "$ref": "#/$defs/boxCITY" },
+          { "$ref": "#/$defs/boxIDNT" },
           { "$ref": "#/$defs/boxMODS" },
           { "$ref": "#/$defs/boxBUDG" },
           { "$ref": "#/$defs/boxORDN" },
@@ -106,6 +107,16 @@
         "city": { "$ref": "#/$defs/city" }
       },
       "required": ["type", "flags", "city"],
+      "additionalProperties": false
+    },
+    "boxIDNT": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "IDNT" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "identity": { "$ref": "#/$defs/identity" }
+      },
+      "required": ["type", "flags", "identity"],
       "additionalProperties": false
     },
     "boxMODS": {
@@ -220,6 +231,15 @@
         "founded": { "description": "The year it was founded.", "type": "integer", "minimum": 1900, "maximum": 2147483647 }
       },
       "required": ["name", "seed", "founded"],
+      "additionalProperties": false
+    },
+    "identity": {
+      "description": "Which city it is.",
+      "type": "object",
+      "properties": {
+        "id": { "description": "A UUID, the same each time the city is saved.", "type": "string", "format": "uuid" }
+      },
+      "required": ["id"],
       "additionalProperties": false
     },
     "mods": {

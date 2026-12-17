@@ -353,10 +353,19 @@ Settled with Tony Bark on 2026-12-16, before phase 4:
 
 - **Four cities share one land**, as Tony Bark suggested. The generator that makes a city's map makes the region's, so rivers cross from one city to the next. Woods and lakes grow in number with the land, and a single city's map stays as it is. One quarter in a region may be dry, which is a reason to trade.
 - **Each city is still a simulation of its own**, and touches two others. Its two outer sides keep made-up neighbours, and a disaster stops at the border.
-- **A player has one city online, and may have all four offline.** An offline region is a hosted one with no port open, so every city in it runs on one clock.
+- **A player has one city online, and may have all four offline.** An offline region is a hosted one with no port open. Its clock was settled again before phase 6, below.
 - **Older regions keep everything but their land.** Players, trust, and the region's identity carry over, with the date, the settings, and each city's name, mayor, taxes, funding, and ordinances. What was built, its people, its power deals, and its graphs start again, and a city with less than $20,000 is topped up to that.
 - **The tools go along the bottom in groups**: roads, zones, power, safety, leisure, and ports, with Inspect and Bulldoze on their own.
 - **Claims that lapse and regions of more than four cities are dropped.** An election already replaces a mayor who's gone.
+
+Settled with Tony Bark on 2026-12-16, before phase 6:
+
+- **An offline region plays as SimCity 4 does**, as Tony Bark asked. Only the city the player is in moves on, and the others wait, each at its own date. A lone city still plays as the classic game does, since a side with no city has a made-up neighbour. Playing a single city outside a region stays as it is.
+- **Online keeps one clock.** Hosting a region that was played alone brings its cities to the latest one's date, with no mayor and no disasters, after asking, and keeps a copy from before.
+- **Every city and region has an id**, as Tony Bark suggested, so a region and its offline copy aren't taken for each other.
+- **A waiting city still trades** on how it was left, and gets what it's owed when it's next opened. Contracts between a player's own cities are agreed at once.
+- **Only power is traded.** Fire and police cover would need a design of their own. The seller's city goes short before the buyer's does. Any amount of money a city has can be sent.
+- **Made-up deals run to the end of their term** when a real city comes next door, and that side offers no new ones. Roads and rail off an edge help demand whoever is there. Lines have to meet at the border only for a contract between players.
 
 Phases:
 
@@ -378,12 +387,13 @@ Phases:
   - [x] Step 3: a mini map and data views, in place of the overview, after Tony Bark's idea. `MiniMap` shows the city at the bottom right, and `DataWindow` the simulation's maps in a window, with what their colours mean. `CityPicture` draws both.
   - [x] Step 4: the rest. `WholeWindows` brings a window back onto the screen when the game's own gets smaller or the window is opened again. The zones row fits as many zone types as a city can have, 255, at 800 by 600. The Help window and [the design page](./design/README.md) describe the new interface.
 - [ ] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
+  - [x] Step 1: offline time. In a region played alone only the open city runs, and hosting it catches the others up. Cities and regions have ids. `RegionDates` brings the cities together.
+  - [ ] Step 2: real neighbours. Each month the server tells a city who is next door, their people, and what connects them, and the city panel shows them and their mayor.
+  - [ ] Step 3: money. One city can send another money, and a server stopped partway neither loses it nor pays it twice.
+  - [ ] Step 4: power contracts. An offer to buy or sell has an amount, a price, and years, and waits until it's answered or withdrawn. It's billed each month for what arrived. Breaking one costs a year's money, paid to the other mayor.
+  - [ ] Step 5: the windows, the news, and the markers at the map's edges.
 - [ ] Phase 7: mods fetched from the server into a folder of their own, never the player's.
 - [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
-
-Left to settle as the phases reach them:
-
-- **Contracts beyond power**, such as Network Edition's fire, police, schools, and hospitals, where the game has the service. Phase 6.
 
 The way of playing together comes from SimCity 2000 Network Edition, fetched mods from the SimCity 4 Multiplayer Project, and the region from SimCity 4 and SimCity (2013).
 
@@ -408,6 +418,7 @@ Yokohama's phases go in order, as each needs the one before. The first five are 
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Yokohama, phase 6's step 1: a region played alone runs one city at a time, as in SimCity 4, at Tony Bark's request, and its cities come to one date before it's hosted. Cities and regions have ids. Phase 6 has five steps and its design is settled, with power as the only thing traded. Yokohama stays at 50%. |
 | 2026-12-16 | minor | Yokohama, phase 5's step 4: windows stay whole on a smaller screen, the zones row fits every zone type a city can have, and Help and the design page are brought up to date. Phase 5 is done, and Yokohama is at 50%, four phases of eight. Phase 3's try between two computers is still left; neighbours, phase 6, are next. |
 | 2026-12-16 | patch | Yokohama, phase 5's step 3: the overview becomes a mini map at the bottom right and a window of data views, as Tony Bark asked, and phase 5 has four steps. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 5's step 2: a switch between the region and the city at the bottom left. No milestone moves. |

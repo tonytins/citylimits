@@ -133,6 +133,7 @@ Boxes can be in any order, with one of each type at most. They are the only list
 |---|---|---|
 | [`SCEN`](#scen) | The challenge of a `.scn`, as XML. Critical | The file is refused as a challenge |
 | [`CITY`](#city) | Its name, its seed, and when it was founded | The file's name, seed 0, and 1900 |
+| [`IDNT`](#idnt) | Which city it is | It's given an id when it's opened |
 | [`MODS`](#mods) | The mods it was played with | None |
 | [`BUDG`](#budg) | The budget | A new city's |
 | [`ORDN`](#ordn) | The ordinances | None in force |
@@ -179,6 +180,14 @@ The rest of the file is the city it starts from, so the XML has no `seed`, `<map
 | `name` | text | 1 to 32 characters, none of them control characters |
 | `seed` | number | What its map grew from, and its neighbours are picked by |
 | `founded` | number | The year, from 1900 to the city's own |
+
+### IDNT
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `id` | text | A UUID, such as `3f2b8c1e-5a77-4d0e-9b1c-2f6d8a4e7c10` |
+
+It tells one city from another, whatever they or their files are called, and stays the same each time the city is saved, autosaves included. A copy that goes on as a city of its own gets a new one. Nothing in the city depends on it, and a city's checksum leaves it out. A city from before 0.7.133 has none. A `.scn` has none, since each city begun from a challenge is one of its own.
 
 ### MODS
 
@@ -324,7 +333,7 @@ citylimits convert Joffburg.ctyf Joffburg.ctyx
 
 - `format` is `"ctyx"` or `"scn"`.
 - The histories, the settings, and the map hold the words as they are, 0 to 65,535. The map is 100 rows of 120, turned from the file's columns.
-- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `mods`, `budget`, `ordinances`, `neighbours`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
+- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `identity`, `mods`, `budget`, `ordinances`, `neighbours`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
 - A box that isn't known, or wouldn't come back the same from its fields, has its bytes as base64 in `data`.
 
 [`city-file.v1.schema.json`](./schemas/city-file.v1.schema.json) describes it, and is the machine-readable list of every box's fields. JSON changed by hand has to open as a city before it's made into one.

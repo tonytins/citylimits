@@ -1,3 +1,5 @@
+import Foundation
+
 extension CitySimulation {
     // MARK: Writing
 
@@ -8,6 +10,7 @@ extension CitySimulation {
         let body = try CityBody.body(of: self)
         let save = capture()
         var boxes = [try CityBoxes.city.box(.object([("name", .string(name)), ("seed", .int(Int(seed))), ("founded", .int(foundedYear))]))]
+        boxes.append(try CityBoxes.identity.box(.object([("id", .string(id.uuidString.lowercased()))])))
         if !definitions.mods.isEmpty { boxes.append(try CityBoxes.mods.box(save.fields(of: SaveShapes.mods))) }
         boxes.append(try CityBoxes.budget.box(save.field("budget").fields(of: CityBoxes.budget.fields)))
         boxes.append(try Self.box(CityBoxes.ordinances, save.field("ordinances")))
@@ -96,6 +99,12 @@ extension CitySimulation {
         let loaded = try restore(save, definitions: definitions)
         putBack(tiles, in: loaded.city)
         loaded.city.keptBoxes = contents.unknown
+        // Every city begun from a challenge is one of its own.
+        if file.kind == .city, let value = contents.values["identity"] {
+            var identity = try JSONFields(value, at: "identity")
+            guard let id = UUID(uuidString: try identity.requiredString("id")) else { throw FormatError("identity.id: isn't a UUID.") }
+            loaded.city.id = id
+        }
         if contents.values["resume"] == nil { loaded.city.tracePowerNow() }
         return LoadedCity(city: loaded.city, notes: contents.notes + loaded.notes)
     }

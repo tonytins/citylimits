@@ -40,6 +40,25 @@ final class CityJournal {
         try !numbers(CityFiles.fileExtension, in: folder).isEmpty
     }
 
+    /// The step a city got to, from the end of its log, without opening the city. Nil when its
+    /// folder holds none that can be read.
+    static func lastStep(_ folder: URL) -> Int? {
+        guard let number = try? numbers(CityFiles.fileExtension, in: folder).last, let log = try? Data(contentsOf: file(number, logExtension, in: folder)) else { return nil }
+        // A line without its end was cut short.
+        guard let whole = log.lastIndex(of: UInt8(ascii: "\n")), let line = log[..<whole].split(separator: UInt8(ascii: "\n")).last else { return nil }
+        return Int(String(decoding: line.prefix { $0 != UInt8(ascii: " ") }, as: UTF8.self))
+    }
+
+    /// Makes the city in a copied folder one of its own. Its log goes on from the same save, as an
+    /// id is no part of what a checksum covers.
+    static func renewID(_ folder: URL, definitions: CityDefinitions) throws(FormatError) {
+        guard let number = try numbers(CityFiles.fileExtension, in: folder).last else { return }
+        let save = file(number, CityFiles.fileExtension, in: folder)
+        let city = try CityFiles.read(save, definitions: definitions).city
+        city.renewID()
+        try CityFiles.replace(save, with: try CityFiles.bytes(city))
+    }
+
     // MARK: Writing
 
     /// Starts a city's folder with its first save.

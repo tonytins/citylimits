@@ -169,7 +169,7 @@ final class RegionPlay {
         if let land = link.land { regionView.show(land.name, seed: land.seed, settled: link.settled, sights: sights) }
         // Escape closes the window in front, and then goes back to the city.
         let (wasTyping, front) = (chat?.isTyping == true, windows.frontWindow)
-        if let screen { screen.updateWindows() } else { splash.update() }
+        splash.update()
         if windows.isOpen(founding.frame) { founding.refresh() }
         let isCovered = windows.contains(GetMousePosition())
         regionSwitch.show(region: true, hasCity: screen != nil)

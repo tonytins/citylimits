@@ -178,8 +178,9 @@ final class StartMenu {
     func run() -> Choice {
         while !WindowShouldClose() {
             update()
-            if let choice { return choice }
+            // The frame ends first, so the click that chose isn't a click in what comes next too.
             draw()
+            if let choice { return choice }
         }
         return .quit
     }

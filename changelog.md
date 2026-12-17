@@ -1,5 +1,14 @@
 # CityLimits Changelog
 
+## 0.7.133
+
+A region of your own, one city at a time.
+
+- **Playing a region alone, only the city you're in moves on.** The others wait for you, each at its own date, and a new city begins when the region does.
+- **Hosting a region with cities at different dates** asks first, then brings the ones behind up to the latest with no mayor and no disasters. The region as it was is kept beside it.
+- **Windows over the region work again** while you have a city open. In 0.7.132 you couldn't found a second city.
+- **A click on the start menu counts once.** It could also press a button of whatever opened next, such as Cancel.
+
 ## 0.7.132
 
 The interface, tidied up.

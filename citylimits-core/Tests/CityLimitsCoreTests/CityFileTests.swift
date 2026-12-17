@@ -228,6 +228,27 @@ struct CityFileTests {
         #expect(throws: FormatError.self) { try Self.open(Self.file(city, without: ["CITY"], adding: [box])) }
     }
 
+    // MARK: Which city it is
+
+    @Test func aCityKeepsItsIDAndACopyGetsItsOwn() throws {
+        let city = SimulationParityTests.scriptedPort(fullSize: true)
+        let (id, checksum, snapshot) = (city.id, city.checksum(), CityFiles.snapshot(city))
+        city.perform(.rename("Porto"))
+        #expect(try Self.reopened(city).city.id == id)
+        city.perform(.rename(CitySimulation.defaultName))
+
+        // An id is no part of the city itself.
+        city.renewID()
+        #expect(city.id != id && city.checksum() == checksum && CityFiles.snapshot(city) == snapshot)
+
+        // One from before ids gets one, and keeps it from then on.
+        let older = try Self.open(Self.file(city, without: ["IDNT"])).city
+        #expect(older.id != city.id)
+        #expect(try Self.reopened(older).city.id == older.id)
+        let box = try CityBoxes.identity.box(.object([("id", .string("mine"))]))
+        #expect(throws: FormatError.self) { try Self.open(Self.file(city, without: ["IDNT"], adding: [box])) }
+    }
+
     // MARK: Old saves
 
     @Test func savingOverAnOldSaveKeepsACopyOfIt() throws {

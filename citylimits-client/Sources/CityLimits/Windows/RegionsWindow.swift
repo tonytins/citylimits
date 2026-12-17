@@ -13,7 +13,7 @@ struct OwnRegion {
 
     var regionName: String { place.folder.lastPathComponent }
 
-    /// Opens it, on a port if it's given one. It's made or moved to new land only once, so this
+    /// Opens it, on a port if it's given one. It's made, moved, or brought together only once, so this
     /// can be called again after something went wrong.
     @MainActor
     func open(port: Int?, version: String, definitions: CityDefinitions) -> HostedRegion {
@@ -22,6 +22,7 @@ struct OwnRegion {
         case .asItIs: true
         case .new: Region.folders(in: folder.deletingLastPathComponent()).contains { $0.lastPathComponent == regionName }
         case .newLand: !Region.needsNewLand(folder)
+        case .together: Region.datesApart(folder) == nil
         }
         return HostedRegion(isDone ? .init(folder, .asItIs) : place, port: port, version: version, definitions: definitions)
     }
@@ -41,6 +42,7 @@ final class RegionsWindow {
     private var picked: URL?
     /// Where a region that needs land gets its seed.
     let land = LandWindow()
+    private let confirm = ConfirmWindow()
     var onPlay: ((OwnRegion) -> Void)?
     var onHost: ((OwnRegion, _ port: Int) -> Void)?
 
@@ -123,7 +125,14 @@ final class RegionsWindow {
             go(OwnRegion(place: .init(wanted.folder, start), name: wanted.name))
         }
         let isOld = !wanted.isNew && Region.needsNewLand(wanted.folder)
-        guard wanted.isNew || isOld else { return start(.asItIs) }
+        guard wanted.isNew || isOld else {
+            guard isHosting, let apart = Region.datesApart(wanted.folder) else { return start(.asItIs) }
+            let dates = [apart.lowerBound, apart.upperBound].map { "\(CityCalendar.date(at: $0 / CityCalendar.stepsPerCount))" }
+            return confirm.ask(
+                gameText.string(RegionText.togetherTitle, wanted.folder.lastPathComponent), gameText.string(RegionText.togetherAbout, dates[0], dates[1]),
+                yes: gameText.string(RegionText.host), no: gameText.string(ButtonText.cancel), in: windows
+            ) { isYes in if isYes { start(.together) } }
+        }
         land.open(for: wanted.folder.lastPathComponent, isMoving: isOld, isHosting: isHosting, in: windows) { seed in start(isOld ? .newLand(seed: seed) : .new(seed: seed)) }
     }
 

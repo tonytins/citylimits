@@ -248,7 +248,7 @@ public final class RegionHost {
     public func perform(_ command: CityCommand, in id: String) throws(FormatError) -> CommandResult {
         let result = try region.perform(command, in: id)
         if result.wasTaken {
-            tell(.at(region.step, command), ofCity: id)
+            tell(.at(try region.city(id).city.tickCount, command), ofCity: id)
             if case .rename = command { tellSettled(try region.city(id)) }
         }
         return result
@@ -492,7 +492,7 @@ public final class RegionHost {
 
     private func send(_ city: String, to connection: Connection) throws(FormatError) {
         let (save, log) = try region.contents(of: city)
-        say(.city(city, step: region.step, save: save.count, log: log.count), to: connection)
+        say(.city(city, step: try region.city(city).city.tickCount, save: save.count, log: log.count), to: connection)
         let all = save + log
         for start in stride(from: 0, to: all.count, by: HostLine.dataBytes) {
             say(.data(all.subdata(in: start..<min(start + HostLine.dataBytes, all.count))), to: connection)
@@ -527,8 +527,15 @@ public final class RegionHost {
         if !isHeld, connections.values.contains(where: \.isHere), !region.cities.isEmpty {
             let steps = clock.advance(seconds * book.speed.multiplier)
             if steps > 0 {
-                try region.run(steps: steps)
-                for connection in connections.values where connection.open != nil { say(.run(region.step), to: connection) }
+                if region.isAlone {
+                    // A city runs while its mayor is in it, and not while they visit another's.
+                    for city in Set(connections.values.filter(\.isHere).compactMap { city(of: $0) == $0.open ? $0.open : nil }) { try region.run(steps: steps, in: city) }
+                } else {
+                    try region.run(steps: steps)
+                }
+                for connection in connections.values {
+                    if let open = connection.open { say(.run(try region.city(open).city.tickCount), to: connection) }
+                }
             }
         }
         if let failure = region.failure { throw failure }

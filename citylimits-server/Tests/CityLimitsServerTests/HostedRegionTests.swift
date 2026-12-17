@@ -111,11 +111,16 @@ struct HostedRegionTests {
 
         // The clock waits while it's held, and goes on after.
         try ask(region) { host throws(FormatError) in host.isHeld = true }
-        let held = try ask(region) { host throws(FormatError) in host.region.step }
+        let held = try ask(region) { host throws(FormatError) in host.region.cities.map(\.city.tickCount) }
         Thread.sleep(forTimeInterval: 0.5)
-        #expect(try ask(region) { host throws(FormatError) in host.region.step } == held)
+        #expect(try ask(region) { host throws(FormatError) in host.region.cities.map(\.city.tickCount) } == held)
         try ask(region) { host throws(FormatError) in host.isHeld = false }
-        #expect(run(region, own) { own.city.map { $0.tickCount > held } == true })
+        func steps() throws -> [Int] { try ask(region) { host throws(FormatError) in host.region.cities.map(\.city.tickCount) } }
+        let before = try steps()
+        #expect(run(region, own) { own.city.map { $0.tickCount > before[0] + 2 } == true })
+        // Only the city the player is in runs.
+        let after = try steps()
+        #expect(after[0] > before[0] && after[1] == before[1])
         #expect(region.waitUntilClosed(seconds: 20))
     }
 
