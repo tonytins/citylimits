@@ -12,13 +12,21 @@ Tony Bark picked the look from four drawn side by side: a mix of the later SimCi
 
 It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearance.xml`, which every window reads: change a colour or a style there and it changes everywhere. The colours of what isn't a window, such as the map and the news, are in `Rendering/Palette.swift`.
 
-## The loading screen, the start menu, and the game
+## The loading screen, the main menu, and the game
 
-`citylimits.figcraft` shows the game's three stages in order, as frames linked like a prototype: **Loading**, then the **Start Menu**, then the **Game**. It shows where things go; sizes come from the game and its art.
+`citylimits.figcraft` shows the game's three stages in order, as frames linked like a prototype: **Loading**, then the **Start Menu**, then the **Game**. It shows where things go; sizes come from the game and its art. The first two have since been redrawn, as [the main menu](#the-main-menu) says.
 
-- **Loading:** the logo in the middle of the blue screen, and a strip of text scrolling along the bottom, as the news ticker does. Clicking moves on, and the logo glides up to its place on the start menu.
-- **Start Menu:** the logo near the top, New Game and Load Game under it, and the version in the bottom right.
+- **Loading:** a strip of text scrolling along the bottom, as the news ticker does. Clicking moves on.
+- **Start Menu**, now the main menu: New Game, Load Game, and the rest, and the version in the bottom right.
 - **Game:** the city, with the bar along the bottom and a news strip under it. The bar has what the top bar had, the play and pause button and the `MM/YYYY` date among it, and a green question mark after them, all together in the middle. The tool strip is over the bar, with the mini map above its right end. The frame rate is in red at the top right, over everything, as an aid for debugging.
+
+### The main menu
+
+The game's name and the options are down the left, and the tower from `icon.svg` stands on the right, the one thing in full colour. Behind it and in front of it, a skyline scrolls by in three rows of plain shapes, darker and faster the nearer they are, with a light on here and there. The option under the pointer is the yellow of the lit windows.
+
+The loading screen is the same skyline without the tower, and its phrases run along the nearest rooftops, which keep a strip clear of windows for them.
+
+The rows are laid out for a window 800 pixels high and scale with it. `Shell/Skyline.swift` picks the buildings from a seed, so it's the same city every time. **Moving skyline** in the settings holds it still.
 
 ### The tools
 
@@ -58,7 +66,7 @@ The key bindings move from the bottom of the screen into a help window of their 
 ### Where the game differs
 
 - **The loading screen is for show:** the game loads in well under a second, so it stays 2.5 seconds, or until a key or a click.
-- **Quit** joins the start menu, and **Load Game** is dimmed until cities can be saved.
+- **Quit** joins the main menu, and **Load Game** is dimmed until cities can be saved.
 - **New Game** opens a panel for the city's name and a seed, which the mock-up doesn't show.
 - **The play and pause button** is blue, as the mock-up has it, in both states, so it doubles as a sign the city is running.
 

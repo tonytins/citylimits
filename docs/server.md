@@ -141,7 +141,7 @@ The clock then runs by itself while any mayor is there, so `run` is refused, and
 A player gets in with an invite, and only once you trust them:
 
 1. Ask for an invite, with the address your computer has for them, and send them the line. Each is for one person.
-2. They choose Join Region on the game's start menu and paste it, and a `waiting` event gives their fingerprint.
+2. They choose Join Region on the game's main menu and paste it, and a `waiting` event gives their fingerprint.
 3. `trust` that fingerprint. From then on they come back without an invite.
 
 | Line | Does | Answer besides `ok` |
@@ -185,7 +185,7 @@ The game joins with a spectator's invite as with any other, and [a host in the g
 
 [Hosting a region](./hosting.md) is the guide to this, step by step.
 
-Regions on the start menu lists your regions, and makes new ones. Pick one and **Host** to open it, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
+Regions on the main menu lists your regions, and makes new ones. Pick one and **Host** to open it, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
 
 One window has what the host decides: an invite to copy for a mayor, a spectator, or an agent, who may come in, who leaves, who is elected mayor of a city whose own isn't there, the speed, the disasters, what agents may do, and whether the hybrid is required. **Play here too** gives the host a city of their own, under the same rules as anyone's. The region is open for as long as the game is hosting it, and closing it saves every city.
 

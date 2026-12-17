@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.8.107
+
+- **A new main menu.** A city skyline scrolls by behind it, with the icon's tower on the right and the options on the left. The loading screen has the same skyline.
+- **Moving skyline**, on the settings' Game tab, holds the city still when it's off.
+
 ## 0.8.106
 
 - **A new icon.** The tower has grown into a landmark, with a water tower on its roof and a city behind it.

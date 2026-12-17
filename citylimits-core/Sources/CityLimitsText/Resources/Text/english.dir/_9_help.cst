@@ -38,7 +38,7 @@
 38.windows ^Drag a window to move it^
 39.editingGuide
 ^Opening one
-Scenarios on the start menu lists them: Edit opens the one picked, paused, and New starts one from a seed.
+Scenarios on the main menu lists them: Edit opens the one picked, paused, and New starts one from a seed.
 
 Building
 Building is free while a scenario is edited, paused or playing, and its money stays as the scenario has it.

@@ -8,7 +8,7 @@ import Raylib
 @MainActor
 final class GameAssets {
     private(set) var tileSheet: Texture2D?
-    private(set) var logo: Texture2D?
+    private(set) var tower: Texture2D?
     private var icons: [Tool: Texture2D] = [:]
     private var selectedIcons: [Tool: Texture2D] = [:]
     private var stripIcons: [String: Texture2D] = [:]
@@ -27,7 +27,12 @@ final class GameAssets {
     /// Loads everything from `folder`. Call after `InitWindow`.
     init(folder: URL) {
         tileSheet = load(folder.appendingPathComponent("tiles.png"), "The tile sheet")
-        logo = load(folder.appendingPathComponent("logo.png"), "The logo")
+        if var drawing = load(folder.appendingPathComponent("tower.png"), "The main menu's tower") {
+            // Drawn smaller than it's kept, so it needs smoothing.
+            GenTextureMipmaps(&drawing)
+            SetTextureFilter(drawing, .trilinear)
+            tower = drawing
+        }
         let tools = folder.appendingPathComponent("tools")
         for tool in Tool.allCases {
             icons[tool] = load(tools.appendingPathComponent("\(tool.iconName).png"), "The \(tool.name) tool's icon")
@@ -102,7 +107,7 @@ final class GameAssets {
         for texture in loaded { UnloadTexture(texture) }
         loaded.removeAll()
         tileSheet = nil
-        logo = nil
+        tower = nil
         icons.removeAll()
         selectedIcons.removeAll()
         stripIcons.removeAll()

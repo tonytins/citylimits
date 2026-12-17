@@ -48,7 +48,7 @@ public enum AlertText: String, TextKey {
     }
 }
 
-/// The start menu, and the menus Escape opens over a city and over a scenario being edited.
+/// The main menu, and the menus Escape opens over a city and over a scenario being edited.
 public enum MenuText: String, TextKey {
     public static let table = 3
 
@@ -62,6 +62,7 @@ public enum MenuText: String, TextKey {
     case newGame
     case loadGame
     case scenarios
+    case gameName
 }
 
 /// New Game and New scenario: a name, a seed, and the map it grows.
@@ -176,6 +177,7 @@ public enum SettingsText: String, TextKey {
     case monstersAbout
     case autosaveAbout
     case disastersOff
+    case movingSkylineAbout
 }
 
 /// Help: what each key and press does, and how a scenario is made.

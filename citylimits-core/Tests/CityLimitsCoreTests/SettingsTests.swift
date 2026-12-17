@@ -41,6 +41,13 @@ struct SettingsTests {
         #expect(named.contains("Fires that isn't true or false"))
     }
 
+    @Test func theSkylineMovesUntilItsTurnedOff() {
+        #expect(GameSettings.read("{}").settings.movingSkyline)
+        var settings = GameSettings()
+        settings.movingSkyline = false
+        #expect(GameSettings.read(settings.text()).settings == settings)
+    }
+
     @Test(arguments: ["", "[1, 2]", "{not json"])
     func aFileWithNoSettingsGivesTheDefaults(text: String) {
         let (settings, warning) = GameSettings.read(text)

@@ -23,6 +23,7 @@
   <String name="shipwrecksLabel" table="8" index="13"/>
   <String name="tornadoesLabel" table="8" index="14"/>
   <String name="monstersLabel" table="8" index="15"/>
+  <String name="movingSkylineLabel" table="8" index="29"/>
 
   <Text name="fullscreenLabel" x="14" y="20" width="150" height="14" style="figure" string="fullscreenLabel"/>
   <Button name="fullscreen0" x="170" y="14" width="68" height="26" style="option" string="off"/>
@@ -34,6 +35,9 @@
   <Text name="disastersLabel" x="14" y="84" width="150" height="14" style="figure" string="disastersLabel"/>
   <Button name="disasters0" x="170" y="78" width="68" height="26" style="option" string="off"/>
   <Button name="disasters1" x="242" y="78" width="68" height="26" style="option" string="on"/>
+  <Text name="movingSkylineLabel" x="14" y="116" width="150" height="14" style="figure" string="movingSkylineLabel"/>
+  <Button name="movingSkyline0" x="170" y="110" width="68" height="26" style="option" string="off"/>
+  <Button name="movingSkyline1" x="242" y="110" width="68" height="26" style="option" string="on"/>
   <Text name="firesLabel" x="14" y="20" width="150" height="14" style="figure" string="firesLabel"/>
   <Button name="fires0" x="170" y="14" width="68" height="26" style="option" string="off"/>
   <Button name="fires1" x="242" y="14" width="68" height="26" style="option" string="on"/>

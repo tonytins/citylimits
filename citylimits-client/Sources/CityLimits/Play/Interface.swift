@@ -62,6 +62,25 @@ enum Interface {
         return font
     }
 
+    /// The windows' font with only the characters of `text`, for text bigger than the theme's is
+    /// loaded for, or nil, reported, if it can't be loaded. The caller unloads it.
+    static func font(for text: String, size: Int) -> Font? {
+        let path = "fonts/Figtree-SemiBold.ttf"
+        let needed = Set(text.unicodeScalars).map { Int32($0.value) }.sorted()
+        guard let url = file(path), !needed.isEmpty else {
+            warn("Interface/\(path) is missing, so the windows' font stands in")
+            return nil
+        }
+        var font = LoadFontEx(url.path, size, needed, needed.count)
+        guard IsFontValid(font), font.texture.id != GetFontDefault().texture.id else {
+            warn("Interface/\(path) couldn't be loaded, so the windows' font stands in")
+            return nil
+        }
+        GenTextureMipmaps(&font.texture)
+        SetTextureFilter(font.texture, .trilinear)
+        return font
+    }
+
     /// Releases the fonts. Call before `CloseWindow`, after the last thing is drawn.
     static func unload() {
         for font in fonts.values { UnloadFont(font) }

@@ -31,7 +31,7 @@ struct CityLimits {
         }
     }
 
-    /// Opens the window: the loading screen, then the start menu, and the cities chosen from it,
+    /// Opens the window: the loading screen, then the main menu, and the cities chosen from it,
     /// until the player quits or closes the window. A seed from the command line fills in New
     /// Game's seed.
     static func runWindow(seed: Int32?, folders: GameFolders, builtInScenarios: URL, assetsFolder: URL?) {
@@ -62,7 +62,8 @@ struct CityLimits {
         let assets = GameAssets(folder: assetsFolder ?? URL(fileURLWithPath: "Assets"))
         for problem in assets.problems + gameText.problems { warn(problem) }
 
-        let loading = LoadingScreen(assets: assets)
+        let skyline = Skyline()
+        let loading = LoadingScreen(skyline: skyline, isMoving: settings.settings.movingSkyline)
         while !loading.isDone && !WindowShouldClose() {
             loading.update()
             loading.draw()
@@ -71,13 +72,13 @@ struct CityLimits {
         // Saved cities are read with the definitions a new city would get, mods included.
         let definitions = { folders.definitions(build: GitVersion.version).definitions }
         let regions = RegionsKeeper(file: folders.regionsFile)
-        let menu = StartMenu(
-            assets: assets, version: GitVersion.version, settings: settings,
+        let menu = MainMenu(
+            assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
             load: LoadWindow(folder: folders.citiesFolder, definitions: definitions),
             // The game's own challenges, then the player's.
             scenarios: ScenarioWindow(folders: [builtInScenarios, folders.scenariosFolder]), scenariosFolder: folders.scenariosFolder, regions: regions,
             regionsFolder: folders.regionsFolder, installed: { folders.definitions(build: GitVersion.version) })
-        menu.show(fromLoading: true, seed: seed)
+        menu.show(seed: seed)
         // Both need to know who the player is first, and show the menu again afterwards.
         func playInRegion(_ play: (Identity) -> RegionLeave?) -> RegionLeave? {
             let identity: Identity
@@ -85,12 +86,12 @@ struct CityLimits {
                 identity = try Identity.load(orMakeAt: folders.identityFile)
             } catch {
                 warn(error.message)
-                menu.show(fromLoading: false, seed: seed)
+                menu.show(seed: seed)
                 menu.tell(gameText.string(RegionText.stoppedTitle), error.message)
                 return .toMenu
             }
             let leave = play(identity)
-            if leave == .toMenu { menu.show(fromLoading: false, seed: seed) }
+            if leave == .toMenu { menu.show(seed: seed) }
             return leave
         }
         menus: while !WindowShouldClose() {
@@ -125,7 +126,7 @@ struct CityLimits {
                 let leave = session.leaving
                 session.unload()
                 guard leave == .toMenu else { break menus }
-                menu.show(fromLoading: false, seed: seed)
+                menu.show(seed: seed)
                 continue menus
             case .joinRegion(let request):
                 let leave = playInRegion { identity in
@@ -190,7 +191,7 @@ struct CityLimits {
                     break menus
                 }
             }
-            menu.show(fromLoading: false, seed: seed)
+            menu.show(seed: seed)
         }
 
         // The window's size is kept for next time, unless it filled the screen.

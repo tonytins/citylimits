@@ -1,7 +1,7 @@
 import CityLimitsCore
 import Raylib
 
-/// The colours of the map, the news, the bar's drawings, and the start screens, in one place. The
+/// The colours of the map, the news, the bar's drawings, and the loading screen and main menu, in one place. The
 /// windows' are in `Resources/Interface/appearance.xml`, as `Interface.theme`. The flat tile
 /// colours are only for a missing tile sheet.
 enum Palette {
@@ -9,9 +9,15 @@ enum Palette {
 
     static let background = rgb(12, 14, 18)
     static let splash = rgb(78, 95, 187)
+    static let splashTitle = rgb(255, 255, 255)
     static let splashText = rgb(228, 232, 238)
     static let splashTextDim = rgb(150, 158, 170)
-    static let splashTextHover = rgb(240, 190, 90)
+    static let splashTextHover = skylineWindow
+    static let skylineFar = rgb(71, 86, 170)
+    static let skylineNear = rgb(59, 73, 148)
+    static let skylineRooftops = rgb(42, 53, 112)
+    /// A lit window, the yellow of the ones in `icon.svg`.
+    static let skylineWindow = rgb(255, 216, 74)
     static let grid = rgb(255, 255, 255, 28)
     static let hover = rgb(255, 235, 120)
     /// Round work the host has been asked for and hasn't answered.

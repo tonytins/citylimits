@@ -37,7 +37,7 @@ The game keeps its settings, cities, mods, and scenarios in the player's folders
 
 ## The icon
 
-`icon.svg` is the source of every icon the packages carry, with `icon-small.svg`, a simpler drawing, for 24 pixels and under. `packaging/icons.sh` draws the rest from them: the game's logo, `icon.ico`, `icon.icns`, and the tower on its own (`Assets/tower.png`), for the main menu. It runs on a Mac, for `iconutil`, with `rsvg-convert` and ImageMagick from Homebrew. They're all kept in the repository, so it only needs running when a drawing changes.
+`icon.svg` is the source of every icon the packages carry, with `icon-small.svg`, a simpler drawing, for 24 pixels and under. `packaging/icons.sh` draws the rest from them: `icon.png`, `icon.ico`, `icon.icns`, and the tower on its own (`Assets/tower.png`), for the main menu. It runs on a Mac, for `iconutil`, with `rsvg-convert` and ImageMagick from Homebrew. They're all kept in the repository, so it only needs running when a drawing changes.
 
 ## Linux
 
@@ -47,7 +47,7 @@ The game is built with the Swift runtime inside it (`--static-swift-stdlib`) and
 
 Building needs the X11 and GL headers raylib compiles against; on an atomic distribution they come from Homebrew, through `CPATH` and `LIBRARY_PATH`. The script refuses a build that links a library from Homebrew.
 
-The AppImage carries its own runtime, so it runs without FUSE. It's built with appimagetool 1.9.1 and the type 2 runtime from 2025-11-08, the C# build's pins, downloaded on the first run. `AppRun` starts the game from inside the image, `CityLimits.desktop` is its menu entry, and the game's logo (`Assets/logo.png`) is its icon.
+The AppImage carries its own runtime, so it runs without FUSE. It's built with appimagetool 1.9.1 and the type 2 runtime from 2025-11-08, the C# build's pins, downloaded on the first run. `AppRun` starts the game from inside the image, `CityLimits.desktop` is its menu entry, and `icon.png` is its icon.
 
 ## Windows
 

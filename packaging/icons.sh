@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Draws the game's icons from icon.svg, and icon-small.svg at 24 pixels and under: the logo the game
-# and the AppImage show, icon.ico, and icon.icns. The tower on its own, for the main menu, comes
+# Draws the game's icons from icon.svg, and icon-small.svg at 24 pixels and under: icon.png
+# for the AppImage, icon.ico, and icon.icns. The tower on its own, for the main menu, comes
 # from icon.svg too. Run it after changing either, and commit what it writes.
 # Needs macOS for iconutil, with librsvg and ImageMagick from Homebrew.
 set -euo pipefail
@@ -17,7 +17,7 @@ draw() { rsvg-convert --width "$2" --height "$2" "$1" --output "$3"; }
 # The drawing for a size: "" or "-small", as their files end.
 drawing() { if (( $1 <= 24 )); then echo "-small"; fi; }
 
-draw "$ROOT/icon.svg" 170 "$WORK/logo.png"
+draw "$ROOT/icon.svg" 256 "$WORK/icon.png"
 # Tall enough for the menu on a 4K screen, and cut out of the sky and the skyline.
 rsvg-convert --export-id tower --height 2000 --keep-aspect-ratio "$ROOT/icon.svg" --output "$WORK/tower.png"
 
@@ -42,5 +42,5 @@ done
 iconutil --convert icns "$WORK/icon.iconset" --output "$WORK/icon.icns"
 
 # Only once all of them are drawn.
-cp "$WORK/logo.png" "$WORK/tower.png" "$ROOT/citylimits-client/Sources/CityLimits/Resources/Assets/"
-cp "$WORK/icon.ico" "$WORK/icon.icns" "$ROOT/"
+cp "$WORK/tower.png" "$ROOT/citylimits-client/Sources/CityLimits/Resources/Assets/"
+cp "$WORK/icon.png" "$WORK/icon.ico" "$WORK/icon.icns" "$ROOT/"

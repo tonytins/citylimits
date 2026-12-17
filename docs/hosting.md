@@ -6,7 +6,7 @@ For the server's commands and the region's folder see [The server](./server.md),
 
 ## Before you start
 
-- **Everyone runs the same version** of CityLimits, down to the last number. It's in the corner of the start menu.
+- **Everyone runs the same version** of CityLimits, down to the last number. It's in the corner of the main menu.
 - **The region is open while you host it.** Closing the game closes it, and nobody's city moves until you open it again.
 - **It takes little of your connection**: under 1 KB a second for each mayor at play, and a little more when they join or look at the region. Mods with a lot of art add to a mayor's first join: up to 16 MB, once.
 
@@ -16,7 +16,7 @@ A region takes the mods installed on your computer when it begins, or the first 
 
 To give the region the mods you have now:
 
-1. Close it, and on the start menu choose **Regions**.
+1. Close it, and on the main menu choose **Regions**.
 2. Pick the region and press **Mods**. It lists what the region runs on, who made each, and what you have.
 3. Press **Use my mods**. It takes all of yours, and the prices and balance of your version with them.
 
@@ -26,7 +26,7 @@ While a region is open, **Mods** shows what it runs on: in the host's window, an
 
 ## Open it
 
-1. On the start menu, choose **Regions**.
+1. On the main menu, choose **Regions**.
 2. Give your name, and pick a region or name a new one. A new one asks for its land: press Generate until you like it.
 3. Leave the port at 4321 unless something else uses it, and press **Host**.
 
@@ -38,7 +38,7 @@ That opens the host's window. **Play here too** gives you a city of your own. To
 
 1. In the host's window, check **Where players reach you**. It starts as your address on your own network, and [the next section](#how-friends-reach-you) says what to put there for a friend elsewhere.
 2. Press **Copy an invite** and send it to them, somewhere private. An invite is for one person, so make one each.
-3. They choose **Join Region** on the start menu, paste it, and press Join.
+3. They choose **Join Region** on the main menu, paste it, and press Join.
 4. Their name shows up in your list. Pick it, and compare the key under the list with the one on their screen, over a call or a chat you trust. If they match, press **Let in**.
 
 Comparing keys is worth the few seconds: whoever reads an invite first can use it, and can call themselves anything. The key can't be faked.

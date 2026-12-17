@@ -4,62 +4,45 @@ import Foundation
 import Hudini
 import Raylib
 
-/// The logo on the splash colour, with phrases scrolling by under it, for a moment or until any
-/// key or click.
-@MainActor
-final class LoadingScreen {
-    private static let seconds: Float = 2.5
-    private static let margin: Float = 24
+/// Where things go on the main menu in a window of a given size: the game's name and the options
+/// down the left, and the tower on the right.
+struct MainMenuLayout {
+    let width: Float
+    let height: Float
 
-    private let assets: GameAssets
-    private let phrases = NewsTicker(fontSize: 20)
-    private var next = 0
-    private var elapsed: Float = 0
-    private var skipped = false
+    // A smaller window has smaller text, closer together.
+    private var isRoomy: Bool { width >= 1000 && height >= 700 }
+    var titleSize: Int { isRoomy ? 60 : 44 }
+    var optionSize: Int { isRoomy ? 24 : 20 }
+    private var spacing: Float { isRoomy ? 48 : 38 }
 
-    init(assets: GameAssets) {
-        self.assets = assets
-        let lines = gameText.lines(HeadlineText.loading)
-        phrases.filler = { [unowned self] in
-            guard !lines.isEmpty else { return nil }
-            defer { next += 1 }
-            return NewsItem(lines[next % lines.count], kind: .headline)
-        }
+    var left: Float { (width * 0.08).rounded() }
+    var titleTop: Float { (height * 0.14).rounded() }
+
+    /// The top of the text of the option at `index`.
+    func optionTop(_ index: Int) -> Float { titleTop + (isRoomy ? 112 : 80) + Float(index) * spacing }
+
+    /// What a click on an option may land on: its text, `textWidth` wide, and the space around it.
+    func optionBounds(_ index: Int, textWidth: Float) -> Rectangle {
+        let margin = (spacing - Float(optionSize)) / 2
+        return Rectangle(x: left - margin, y: optionTop(index) - margin, width: textWidth + margin * 2, height: spacing)
     }
 
-    var isDone: Bool { skipped || elapsed >= Self.seconds }
-
-    /// Where the logo sits while loading: the middle of the screen.
-    static func logoPosition(_ size: Vector2) -> Vector2 {
-        Vector2(x: (Float(GetScreenWidth()) - size.x) / 2, y: (Float(GetScreenHeight()) - size.y) / 2)
-    }
-
-    func update() {
-        let frame = GetFrameTime()
-        elapsed += frame
-        // The first phrase starts a third of the way across, so there's something to read at once.
-        phrases.update(frame, width: Float(GetScreenWidth()), startShare: 1.0 / 3)
-        if GetKeyPressed() != nil || IsMouseButtonPressed(.left) || IsMouseButtonPressed(.right) || IsMouseButtonPressed(.middle) {
-            skipped = true
-        }
-    }
-
-    func draw() {
-        BeginDrawing()
-        ClearBackground(Palette.splash)
-        if let logo = assets.logo {
-            DrawTextureV(logo, Self.logoPosition(Vector2(x: Float(logo.width), y: Float(logo.height))), .white)
-        }
-        let height: Float = 24
-        phrases.draw(in: Rectangle(x: 0, y: Float(GetScreenHeight()) - height - Self.margin, width: Float(GetScreenWidth()), height: height))
-        EndDrawing()
+    /// Where the tower's drawing goes, as wide as `shape` (its width over its height) makes it. Its
+    /// foot is below the window, behind the rooftops.
+    func tower(shape: Float) -> Rectangle {
+        let scaled = Skyline.scale(width: width, height: height) * Skyline.designHeight
+        let towerHeight = scaled * 0.92
+        return Rectangle(
+            x: width * 0.74 - towerHeight * shape / 2, y: height + scaled * 0.05 - towerHeight, width: towerHeight * shape, height: towerHeight)
     }
 }
 
-/// The start menu: the logo, which glides up from where the loading screen left it, and New Game,
-/// Load Game, Scenarios, Regions, Join Region, Settings, and Quit under it. Its windows open over it.
+/// The main menu: the game's name over New Game, Load Game, Scenarios, Regions, Join Region,
+/// Settings, and Quit, and a tower over the skyline that scrolls by behind them. Its windows open
+/// over it.
 @MainActor
-final class StartMenu {
+final class MainMenu {
     enum Choice {
         case newCity(name: String, seed: Int32?)
         case loadCity(LoadedCity, file: URL)
@@ -87,11 +70,11 @@ final class StartMenu {
         }
     }
 
-    private static let fontSize = 20
-    private static let itemSpacing: Float = 36
-    private static let glideSeconds: Float = 0.3
-
     private let assets: GameAssets
+    private let skyline: Skyline
+    private let title = gameText.string(MenuText.gameName)
+    // The theme's font is loaded for smaller text than the title.
+    private let titleFont: Font?
     private let version: String
     private let settings: SettingsKeeper
     private let windows = WindowManager()
@@ -105,16 +88,17 @@ final class StartMenu {
     private let scenarios: ScenarioWindow
     private let join: JoinWindow
     private let ownRegions: RegionsWindow
-    private var glide: Float = 0
     private var commandLineSeed: Int32?
     private var choice: Choice?
 
     /// A menu that loads cities from `load` and lists challenges from `scenarios`.
     init(
-        assets: GameAssets, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper, regionsFolder: URL,
+        assets: GameAssets, skyline: Skyline, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper, regionsFolder: URL,
         installed: @escaping () -> (definitions: CityDefinitions, problems: [String])
     ) {
         self.assets = assets
+        self.skyline = skyline
+        titleFont = Interface.font(for: title, size: 64)
         self.scenariosFolder = scenariosFolder
         self.version = version
         self.settings = settings
@@ -165,11 +149,11 @@ final class StartMenu {
         load.unload()
         ownRegions.land.unload()
         scenarios.unload()
+        if let titleFont { UnloadFont(titleFont) }
     }
 
-    /// Shows the menu afresh: straight from the loading screen, the logo glides into place.
-    func show(fromLoading: Bool, seed: Int32?) {
-        glide = fromLoading ? 0 : Self.glideSeconds
+    /// Shows the menu afresh.
+    func show(seed: Int32?) {
         commandLineSeed = seed
         choice = nil
         // Load Game and Scenarios are dimmed while there's nothing to open.
@@ -189,7 +173,7 @@ final class StartMenu {
     }
 
     private func update() {
-        glide = min(glide + GetFrameTime(), Self.glideSeconds)
+        if settings.settings.movingSkyline { skyline.update(GetFrameTime()) }
         let wasOverWindow = windows.contains(GetMousePosition())
         wholeWindows.update()
         if windows.isOpen(newCity.frame) { newCity.refresh() }
@@ -229,36 +213,37 @@ final class StartMenu {
         Item.allCases.first { isEnabled($0) && CheckCollisionPointRec(point, bounds(of: $0)) }
     }
 
-    private var logoSize: Vector2 { assets.logo.map { Vector2(x: Float($0.width), y: Float($0.height)) } ?? .zero }
+    private var layout: MainMenuLayout { MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight())) }
 
-    // A sixth of the way down, as the mock-up has it; on the way there, eased out from the middle.
-    private var logoPosition: Vector2 {
-        let size = logoSize
-        let target = Vector2(x: (Float(GetScreenWidth()) - size.x) / 2, y: Float(GetScreenHeight()) / 6)
-        let start = LoadingScreen.logoPosition(size)
-        let t = glide / Self.glideSeconds
-        let eased = 1 - (1 - t) * (1 - t) * (1 - t)
-        return Vector2(x: start.x + (target.x - start.x) * eased, y: start.y + (target.y - start.y) * eased)
+    private func bounds(of item: Item) -> Rectangle {
+        let layout = layout
+        let width = Interface.theme.textWidth(of: item.title, size: layout.optionSize)
+        return layout.optionBounds(Item.allCases.firstIndex(of: item) ?? 0, textWidth: Float(width))
     }
 
-    // The items sit under the logo's final place, so they don't move while it glides.
-    private func bounds(of item: Item) -> Rectangle {
-        let index = Float(Item.allCases.firstIndex(of: item) ?? 0)
-        let top = Float(GetScreenHeight()) / 6 + logoSize.y + 24 + index * Self.itemSpacing
-        let width = Float(Interface.theme.textWidth(of: item.title, size: Self.fontSize))
-        return Rectangle(x: (Float(GetScreenWidth()) - width) / 2, y: top, width: width, height: Float(Self.fontSize))
+    private func drawTitle(_ layout: MainMenuLayout) {
+        guard let titleFont else {
+            Interface.theme.drawText(title, x: Int(layout.left), y: Int(layout.titleTop), size: layout.titleSize, color: Palette.splashTitle)
+            return
+        }
+        DrawTextEx(titleFont, title, Vector2(x: layout.left, y: layout.titleTop), Float(layout.titleSize), 0, Palette.splashTitle)
     }
 
     private func draw() {
         BeginDrawing()
-        ClearBackground(Palette.splash)
-        if let logo = assets.logo { DrawTextureV(logo, logoPosition, .white) }
+        let layout = layout
+        skyline.drawBehind()
+        if let tower = assets.tower {
+            let (width, height) = (Float(tower.width), Float(tower.height))
+            DrawTexturePro(tower, Rectangle(x: 0, y: 0, width: width, height: height), layout.tower(shape: width / height), .zero, 0, .white)
+        }
+        skyline.drawInFront()
+        drawTitle(layout)
         let pointer = GetMousePosition()
         let hovered = windows.hasModal ? nil : item(at: pointer)
-        for item in Item.allCases {
-            let bounds = bounds(of: item)
+        for (index, item) in Item.allCases.enumerated() {
             let color = !isEnabled(item) ? Palette.splashTextDim : item == hovered ? Palette.splashTextHover : Palette.splashText
-            Interface.theme.drawText(item.title, x: Int(bounds.x), y: Int(bounds.y), size: Self.fontSize, color: color)
+            Interface.theme.drawText(item.title, x: Int(layout.left), y: Int(layout.optionTop(index)), size: layout.optionSize, color: color)
         }
         let size = 12
         Interface.theme.drawText(version, x: GetScreenWidth() - Interface.theme.textWidth(of: version, size: size) - 16, y: GetScreenHeight() - size - 16, size: size, color: Palette.splashText)
@@ -285,7 +270,7 @@ final class StartMenu {
     }
 }
 
-/// The settings, shared by the start menu and the city being played, and the file they're kept in.
+/// The settings, shared by the main menu and the city being played, and the file they're kept in.
 @MainActor
 final class SettingsKeeper {
     var settings: GameSettings

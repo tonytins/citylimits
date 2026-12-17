@@ -1,4 +1,4 @@
-// The start menu, and the menus Escape opens over a city and over a scenario being edited.
+// The main menu, and the menus Escape opens over a city and over a scenario being edited.
 
 1.paused ^Paused^
 2.resume ^Resume^
@@ -18,3 +18,4 @@
 16.export ^Export for Micropolis^
 17.joinRegion ^Join Region^
 18.regions ^Regions^
+19.gameName ^CityLimits^

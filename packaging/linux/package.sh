@@ -57,14 +57,14 @@ echo "wrote $DIST/$BASENAME.tar.gz"
 
 # ---- AppImage -----------------------------------------------------------------------------------
 # The desktop entry and the icon go at the AppImage's root, where appimagetool looks for them; the
-# icon is the game's logo, the same art as icon.ico and icon.icns.
+# icon is the same art as icon.ico and icon.icns.
 APPDIR="$WORK/linux/$APP.AppDir"
 rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/share/applications"
 cp -R "$STAGE" "$APPDIR/usr/bin"
 cp "$HERE/$APP.desktop" "$APPDIR/usr/share/applications/$APP.desktop"
 ln -s "usr/share/applications/$APP.desktop" "$APPDIR/$APP.desktop"
-cp "$ROOT/citylimits-client/Sources/CityLimits/Resources/Assets/logo.png" "$APPDIR/$APP.png"
+cp "$ROOT/icon.png" "$APPDIR/$APP.png"
 ln -s "$APP.png" "$APPDIR/.DirIcon"
 install -m755 "$HERE/AppRun" "$APPDIR/AppRun"
 check_resources "$APPDIR/usr/bin"
