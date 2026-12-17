@@ -184,15 +184,20 @@ final class EditorSession {
             }
             return
         }
+        let kept: URL?
         do throws(FormatError) {
-            try edit.save(city)
+            kept = try edit.save(city)
         } catch {
             warn(error.message)
             screen.advise(error.message)
             return
         }
         refreshDraft()
-        screen.advise(gameText.string(AlertText.saved, edit.scenario.name, edit.file.lastPathComponent))
+        if kept != nil {
+            screen.advise(gameText.string(AlertText.savedKeepingOld, edit.scenario.name, edit.file.lastPathComponent, CityFiles.oldSavesFolder))
+        } else {
+            screen.advise(gameText.string(AlertText.saved, edit.scenario.name, edit.file.lastPathComponent))
+        }
     }
 
     // Leaving with changes since the last save asks first.

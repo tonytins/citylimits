@@ -178,8 +178,7 @@ struct PowerContractTests {
         #expect(Self.contract(city) == nil)
     }
 
-    @Test func aSaveKeepsItAllAndACityWithNoneHasNoBox() throws {
-        #expect(try Self.city().file()[CityBoxes.contracts.type] == nil)
+    @Test func aSaveKeepsItAllUntilTheCityLeavesItsRegion() throws {
         let city = Self.buyer()
         city.perform(.power(.east, .bill(month: 0, tiles: 250)))
         city.perform(.power(.south, .asked(Self.terms)))
@@ -187,7 +186,7 @@ struct PowerContractTests {
         #expect(opened.neighbours.power == city.neighbours.power && opened.neighbours.power.count == 2)
         #expect(opened.checksum() == city.checksum())
         opened.neighbours.leaveRegion()
-        #expect(try opened.file()[CityBoxes.contracts.type] == nil)
+        #expect(try CityFiles.read(bytes: CityFiles.bytes(opened), definitions: .base).city.neighbours.power.isEmpty)
     }
 
     @Test(arguments: [
@@ -199,7 +198,9 @@ struct PowerContractTests {
         #"{"side":"east","offered":null,"asked":null,"agreed":1,"broken":0,"contract":{"number":1,"terms":{"kind":"cityBuys","power":1,"money":1,"years":1},"startStep":0,"months":0,"delivered":2,"paid":0}}"#,
     ])
     func badContractsAreRefused(side: String) throws {
-        let part = try JSON.parse(#"{"sides":["# + side + "]}")
-        #expect(throws: FormatError.self) { try Fixtures.open(SimulationParityTests.scriptedTown(), with: "contracts", as: part) }
+        let wrong = #expect(throws: FormatError.self) {
+            try Fixtures.open(SimulationParityTests.scriptedTown(), withNeighbours: "contracts", as: JSON.parse("[\(side)]"))
+        }
+        #expect(wrong?.message.hasPrefix("neighbours.contracts[") == true)
     }
 }

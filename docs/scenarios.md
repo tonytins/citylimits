@@ -97,7 +97,7 @@ A challenge is one file, `.scn`: the city it starts from, saved as any city is, 
 
 SimCity 2000's scenarios are `.scn` files too. One is refused, as not being CityLimits'.
 
-`citylimits challenge` makes a scenario in XML into a challenge, with the city it starts from, whether saved or grown from its seed. [`citylimits-converter`](./saving.md#a-city-as-json) makes a challenge into other kinds of file. Neither writes over a file unless given `--replace`.
+`citylimits challenge` makes a scenario in XML into a challenge, with the city it starts from, whether saved or grown from its seed. [`citylimits-converter`](./saving.md#a-city-as-json) makes a challenge into other kinds of file. Neither writes over a file unless given `--replace`. A challenge from 0.6 or 0.7 has to be [moved](./saving.md#cities-from-06-and-07) before the game opens it.
 
 ```sh
 citylimits challenge my-town.xml my-town.scn      # a challenge of it

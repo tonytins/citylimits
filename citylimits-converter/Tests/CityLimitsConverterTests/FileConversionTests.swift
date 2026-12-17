@@ -21,7 +21,7 @@ struct FileConversionTests {
 
     // A city as the game writes one, as far as this package can tell, with a part nobody knows.
     private static func city(founded: JSON = .int(1900)) throws -> CityContainer {
-        let name = JSON.object([("name", .string("Hakone")), ("seed", .int(-7)), ("founded", founded)])
+        let name = JSON.object([("name", .string("Hakone")), ("seed", .int(-7)), ("founded", founded), ("id", .null), ("mods", .array([]))])
         return try CityContainer(.city, body: Self.body(), boxes: [
             CityBoxes.city.box(name), CityContainer.Box(type: "WTHR", flags: 0b1000_0000, contents: [1, 2, 3]),
         ])

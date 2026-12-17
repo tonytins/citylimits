@@ -159,6 +159,8 @@ public final class CitySimulation {
 
     /// The parts a newer version left in the city's file, written back as they are when it's saved.
     var keptBoxes: [CityContainer.Box] = []
+    /// What a newer version added to the parts this one knows, by the part's name, kept alike.
+    var keptFields: [String: NewerFields] = [:]
 
     /// Starts a city on a map. `startYear` is when its calendar begins.
     public init(map: TileMap, seed: Int32, funds: Int? = nil, definitions: CityDefinitions = .base, startYear: Int = CityCalendar.startYear) {

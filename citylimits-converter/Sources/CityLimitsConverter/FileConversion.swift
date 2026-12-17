@@ -3,7 +3,8 @@ import Foundation
 
 /// Turns a city or a challenge file into another kind, by the extension of each: a `.ctyx` or a
 /// `.scn`, either's JSON as a `.ctyf`, or a Micropolis `.cty`. It only moves what a file holds, so
-/// parts and fields this version doesn't know come through as they are.
+/// parts and fields this version doesn't know come through as they are. An early file comes out as a
+/// finished one, whatever it's made.
 enum FileConversion {
     /// Writes `source` as `file`, replacing it if it's there.
     static func convert(_ source: URL, to file: URL) throws(FormatError) {
@@ -35,7 +36,7 @@ enum FileConversion {
         guard kind != nil || type == CityMirror.fileExtension else { throw FormatError("\(name) isn't a .ctyx, a .scn, or a .ctyf.") }
         let bytes = try DiskFile.read(source)
         do throws(FormatError) {
-            if let kind { return try CityContainer.read(bytes, as: kind) }
+            if let kind { return CityContainer.isEarly(bytes) ? try EarlyFile.finished(bytes, as: kind) : try CityContainer.read(bytes, as: kind) }
             return try CityMirror.file(JSON.parse(String(decoding: bytes, as: UTF8.self)), shapes: shapes)
         } catch {
             throw FormatError("\(name): \(error.message)")

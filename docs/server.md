@@ -222,10 +222,10 @@ The log is text. After the header it has the step it began at and the city's che
 
 ```
 citylimits-log 1
-15360 checksum 2ff5c33b909e9449
+15360 checksum 244abfca0acecbfc
 15360 disasters none
 15372 tax 9
-15424 checksum 30b2cffa2422146a
+15424 checksum 3cfc1b08c0c17894
 ```
 
 `region.json` is at version 2. Version 1 had no seed, and a folder for each city under an id of its own. The `id`, a UUID, stays with the region whatever its folder is called, and one from before 0.7.133 is given one when it's opened. `ownDates` is there, and true, once it has been played alone, until its cities are brought together. A version before 0.7.133 ignores both, and runs the cities that are behind up to the latest without asking or keeping a copy.
@@ -235,11 +235,12 @@ A command is in the log, on the disk, before it's answered. Opening a region ope
 ### When something goes wrong
 
 - **A log can't be replayed.** The server won't open the region, and names the log. The city didn't come out as it was played, most likely because CityLimits changed since. Open it with the version it was played with and stop the server there, which saves it. Or move the log away, which loses what happened after the last save.
+- **A city is from before 0.8.** The region doesn't open, and nothing in it is changed. [Move it](./saving.md#cities-from-06-and-07).
 - **`rules.xml` can't be read.** The region doesn't open, and nothing in it is changed. Put back a copy of it. Or move it away, for the region to take the mods installed here, which have to be the ones it was played with if a city's log goes on past its save.
 - **A log can't be written**, as on a full disk. The region stops taking commands and the server ends with exit code 1. Make room and open it again.
 - **A save can't be written.** The server warns, and goes on with the last save and the log.
 
-So before updating CityLimits, stop the server while no city is in a disaster. Every city is then saved, and there's nothing to replay.
+So before updating CityLimits, stop the server while no city is in a disaster. Every city is then saved, and there's nothing to replay. A region from 0.7 also has to be [moved with `citylimits-converter`](./saving.md#cities-from-06-and-07).
 
 The exit codes are 0 for done, 1 when the region couldn't be opened or kept, and 2 for a wrong command line.
 

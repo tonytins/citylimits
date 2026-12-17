@@ -113,7 +113,7 @@ A mayor is known by a key kept on their computer, `identity.json` beside the gam
 
 - **Back it up** by closing the region and copying its folder, in `Documents/CityLimits/Regions`. If the computer or the game stops without warning, the region still opens with everything everyone did.
 - **Never share the folder whole.** `identity.json` in it is the region's own key, and whoever has it can pass for you. Leave it out of a copy you give away.
-- **Update together.** Close the region while no city is in a disaster, so every city is saved, then everyone updates.
+- **Update together.** Close the region while no city is in a disaster, so every city is saved, then everyone updates. A region from 0.7 has to be [moved](./saving.md#cities-from-06-and-07) before 0.8 opens it.
 
 ## With no window
 

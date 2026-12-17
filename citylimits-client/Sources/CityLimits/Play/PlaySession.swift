@@ -213,15 +213,20 @@ final class PlaySession {
         let snapshot = CitySnapshot(of: city)
         guard snapshot != savedCity, snapshot != autosavedCity else { return }
         guard let file = Autosave.nextFile(in: citiesFolder, cityName: city.name, slots: slots) else { return }
+        let kept: URL?
         do throws(FormatError) {
-            try CityFiles.write(city, to: file)
+            kept = try CityFiles.write(city, to: file)
         } catch {
             warn("Autosave failed: \(error.message)")
             screen.advise(gameText.string(AlertText.autosaveFailed, error.message))
             return
         }
         autosavedCity = snapshot
-        screen.advise(gameText.string(AlertText.autosaved, city.name))
+        if kept != nil {
+            screen.advise(gameText.string(AlertText.savedKeepingOld, city.name, file.lastPathComponent, CityFiles.oldSavesFolder))
+        } else {
+            screen.advise(gameText.string(AlertText.autosaved, city.name))
+        }
     }
 
     // Leaving a city with changes since its last save asks first, so a city isn't lost by a click.

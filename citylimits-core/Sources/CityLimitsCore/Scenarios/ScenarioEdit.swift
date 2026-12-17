@@ -282,8 +282,9 @@ public final class ScenarioEdit {
     }
 
     /// Saves the scenario with its city as it stands, which it then starts from, as one `.scn`.
-    /// Not while testing.
-    public func save(_ city: CitySimulation) throws(FormatError) {
+    /// Not while testing. A file there that can't be read here is copied first, and the copy returned.
+    @discardableResult
+    public func save(_ city: CitySimulation) throws(FormatError) -> URL? {
         guard !isTesting else { throw FormatError("A scenario can't be saved while it's tested: reset it first.") }
         let path = try savePath()
         let container = try ChallengeFile.container(scenario, city: city)
@@ -294,10 +295,11 @@ public final class ScenarioEdit {
         } catch {
             throw FormatError("\(path.lastPathComponent) wasn't saved, since it wouldn't open again: \(error.message)")
         }
-        try CityFiles.replace(path, with: container.encoded())
+        let kept = try CityFiles.replaceKeeping(path, with: container.encoded())
         (scenario, file) = (saved, path)
         savedScenario = try? ScenarioWriter.text(saved)
         savedCity = CitySnapshot(of: city)
+        return kept
     }
 
     /// Starts testing: the city as it stands is kept, and the scenario runs on it as a challenge.

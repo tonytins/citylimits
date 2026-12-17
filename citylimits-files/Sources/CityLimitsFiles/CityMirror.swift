@@ -15,11 +15,11 @@ public enum CityMirror {
         var boxes: [JSON] = []
         for box in file.boxes {
             var fields: [(key: String, value: JSON)] = [("type", .string(box.type)), ("flags", .int(Int(box.flags)))]
-            if let shape = shapes.first(where: { $0.type == box.type }), case (let value, false) = try shape.read(box),
-                // An older file's box would gain the fields added since.
-                try shape.box(value).contents == box.contents
+            if let shape = shapes.first(where: { $0.type == box.type }), case let read = try shape.read(box),
+                // One with newer fields has more, and an older file's would gain the fields added since.
+                try shape.box(read.value).contents == box.contents
             {
-                fields.append((shape.name, value))
+                fields.append((shape.name, read.value))
             } else {
                 fields.append(("data", .string(Data(box.contents).base64EncodedString())))
             }

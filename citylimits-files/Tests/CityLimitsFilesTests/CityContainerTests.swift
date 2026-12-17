@@ -13,7 +13,7 @@ enum Fixtures {
 /// made up, since the container doesn't care what is in them.
 struct CityContainerTests {
     static let cityShape = BoxShape("CITY", "city", isCritical: true, fields: [("name", .string), ("seed", .int32)])
-    static let dealsShape = BoxShape("DEAL", "deals", fields: [("deals", .list(.object([("side", .string), ("power", .int64)]))), ("tax", .double)])
+    static let dealsShape = BoxShape("DEAL", "deals", fields: [("deals", .list(.group([("side", .string), ("power", .int64)], sameBy: ["side"]))), ("tax", .double)])
     static let shapes = [cityShape, dealsShape]
     static let city = JSON.object([("name", .string("Hakone")), ("seed", .int(-7))])
     static let deals = JSON.object([("deals", .array([.object([("side", .string("north")), ("power", .int(300))])])), ("tax", .number("1.5"))])
@@ -54,6 +54,7 @@ struct CityContainerTests {
         #expect(Array(trailer.dropLast(4)) == [
             0x89, 0x43, 0x54, 0x59, 0x58, 0x0D, 0x0A, 0x1A, 0x0A, // the signature, CTYX
             0, 1, // the version
+            0, 0, 0, 0, 0, // spare
             0x41, 0x42, 0x43, 0x31, 1, 0, 0, 0, 3, 1, 2, 3, // a critical box of three bytes
         ])
         // CRC-32's published check value.
@@ -106,6 +107,29 @@ struct CityContainerTests {
         #expect(throws: CityContainer.older) { try CityContainer.read(Array("CLCITY".utf8) + Array(repeating: 0, count: 40_000), as: .city) }
     }
 
+    // A city as 0.6 and 0.7 wrote it has its first box, or its checksum, where the spare bytes are.
+    @Test(arguments: [true, false])
+    func anEarlyFileIsKnownAndNotRead(hasBoxes: Bool) throws {
+        let file = try hasBoxes ? Self.file() : CityContainer(.city, body: Self.body(), boxes: [])
+        let finished = file.encoded(), spare = MicropolisBody.bytes + 11
+        let early = Self.sealed(Array(finished[..<spare] + finished[(spare + 5)...]))
+        #expect(CityContainer.isEarly(early) && !CityContainer.isEarly(finished))
+        #expect(throws: CityContainer.early(.city)) { try CityContainer.read(early, as: .city) }
+        #expect(try CityContainer.readEarly(early, as: .city) == file)
+        #expect(throws: FormatError("The file is damaged: its checksum doesn't match.")) { try CityContainer.readEarly(early.dropLast() + [0], as: .city) }
+        for other in [[], Array(finished.prefix(MicropolisBody.bytes)), Array(early.prefix(spare))] { #expect(!CityContainer.isEarly(other)) }
+    }
+
+    // A spare byte in use means something this version can't do without.
+    @Test(arguments: 0..<5)
+    func aSpareByteInUseIsRefused(index: Int) throws {
+        var bytes = try Self.file().encoded()
+        bytes[MicropolisBody.bytes + 11 + index] = 1
+        #expect(throws: FormatError("A newer CityLimits saved this city in a way it can't be opened here. Open it in that version.")) {
+            try CityContainer.read(Self.sealed(bytes), as: .city)
+        }
+    }
+
     @Test func aLaterVersionIsRefusedBeforeItsChecksum() throws {
         var bytes = try Self.file().encoded()
         bytes[MicropolisBody.bytes + 10] = 2
@@ -131,8 +155,8 @@ struct CityContainerTests {
 
     // Wrong in a way the checksum doesn't show, as from a program that writes the format badly.
     static let wrongBoxes: [(bytes: [UInt8], message: String)] = [
-        ([0x41], "The file ends partway through a box, at byte 27131."),
-        (Array("ab c".utf8) + [0, 0, 0, 0, 0], "The file has something that isn't a box, at byte 27131."),
+        ([0x41], "The file ends partway through a box, at byte 27136."),
+        (Array("ab c".utf8) + [0, 0, 0, 0, 0], "The file has something that isn't a box, at byte 27136."),
         (Array("ABCD".utf8) + [0, 0xFF, 0xFF, 0xFF, 0xFF], "ABCD: says it is 4294967295 bytes, more than the file has left."),
         (Array("ABCD".utf8) + [0, 0, 0, 0, 1], "ABCD: says it is 1 bytes, more than the file has left."),
         (Array("ABCD".utf8) + [0, 0, 0, 0, 0] + Array("ABCD".utf8) + [0, 0, 0, 0, 0], "ABCD: the file holds it twice."),
@@ -146,21 +170,69 @@ struct CityContainerTests {
 
     // MARK: A box's fields
 
-    // The same box as a version that added a field to it has it.
-    static let newerCityShape = BoxShape(
-        "CITY", "city", isCritical: true, fields: cityShape.fields, added: [(name: "motto", shape: .string, default: .string("None yet"))])
-
-    @Test func aFieldAddedLaterHasADefaultInAnOlderFile() throws {
-        let (value, hasNewerFields) = try Self.newerCityShape.read(Self.cityShape.box(Self.city))
-        #expect(value == .object([("name", .string("Hakone")), ("seed", .int(-7)), ("motto", .string("None yet"))]))
-        #expect(!hasNewerFields)
+    // The bytes of each kind, so a change to one can't go unnoticed.
+    @Test func fieldsAreWrittenAsDocumented() throws {
+        let shape = BoxShape("KIND", "kinds", fields: [
+            ("number", .int32), ("flag", .bool), ("text", .string), ("none", .string), ("list", .ints),
+            ("group", .group([("a", .int32)])), ("missing", .group([("a", .int32)])), ("there", .optional(.int32)), ("not", .optional(.int32)),
+        ])
+        let value = JSON.object([
+            ("number", .int(300)), ("flag", .bool(true)), ("text", .string("hi")), ("none", .null), ("list", .array([.int(-1), .int(1)])),
+            ("group", .object([("a", .int(300))])), ("missing", .null), ("there", .int(0)), ("not", .null),
+        ])
+        let box = try shape.box(value)
+        #expect(box.contents == [0xD8, 4, 1, 4, 0x68, 0x69, 1, 4, 1, 2, 4, 0xD8, 4, 1, 1, 0, 0])
+        #expect(try shape.read(box).value == value)
     }
 
-    @Test func anOlderVersionReadsTheFieldsItKnowsAndSaysThereAreMore() throws {
+    // The same boxes as a version that added a field to one, and one to the groups in the other,
+    // has them.
+    static let newerCityShape = BoxShape(
+        "CITY", "city", isCritical: true, fields: cityShape.fields + [("motto", .added(.string, default: .string("None yet")))])
+    static let newerDealsShape = BoxShape("DEAL", "deals", fields: [
+        ("deals", .list(.group([("side", .string), ("power", .int64), ("fee", .added(.int32, default: .int(5)))], sameBy: ["side"]))), ("tax", .double),
+    ])
+
+    @Test func aFieldAddedLaterHasADefaultInAnOlderFile() throws {
+        let read = try Self.newerCityShape.read(Self.cityShape.box(Self.city))
+        #expect(read.value == .object([("name", .string("Hakone")), ("seed", .int(-7)), ("motto", .string("None yet"))]))
+        #expect(read.newer == nil)
+        let deals = try Self.newerDealsShape.read(Self.dealsShape.box(Self.deals))
+        #expect(deals.value.field("deals") == .array([.object([("side", .string("north")), ("power", .int(300)), ("fee", .int(5))])]))
+        #expect(deals.value.field("tax") == .number("1.5") && deals.newer == nil)
+        // One left out is written as its default.
+        #expect(try Self.newerCityShape.box(Self.city).contents == Self.newerCityShape.box(read.value).contents)
+    }
+
+    @Test func anOlderVersionReadsTheFieldsItKnowsAndWritesTheRestBack() throws {
         let newer = try Self.newerCityShape.box(.object([("name", .string("Hakone")), ("seed", .int(-7)), ("motto", .string("Hot springs"))]))
-        let (value, hasNewerFields) = try Self.cityShape.read(newer)
-        #expect(value == Self.city)
-        #expect(hasNewerFields)
+        let read = try Self.cityShape.read(newer)
+        #expect(read.value == Self.city && read.newer != nil)
+        #expect(try Self.cityShape.box(read.value, keeping: read.newer) == newer)
+        let renamed = JSON.object([("name", .string("Odawara")), ("seed", .int(-7))])
+        let again = try Self.newerCityShape.read(Self.cityShape.box(renamed, keeping: read.newer)).value
+        #expect(again == .object([("name", .string("Odawara")), ("seed", .int(-7)), ("motto", .string("Hot springs"))]))
+    }
+
+    // In a list, they go with the one they came with: it may have changed, moved, or gone.
+    @Test func theNewerFieldsOfAGroupInAListStayWithIt() throws {
+        func deal(_ side: String, _ power: Int, fee: Int? = nil) -> JSON {
+            .object([("side", .string(side)), ("power", .int(power))] + (fee.map { [("fee", .int($0))] } ?? []))
+        }
+        func deals(_ deals: JSON...) -> JSON { .object([("deals", .array(deals)), ("tax", .number("1.5"))]) }
+        let read = try Self.dealsShape.read(Self.newerDealsShape.box(deals(deal("north", 1, fee: 7), deal("east", 2, fee: 8), deal("west", 3, fee: 9))))
+        #expect(read.value == deals(deal("north", 1), deal("east", 2), deal("west", 3)))
+        let changed = try Self.dealsShape.box(deals(deal("south", 4), deal("west", 3), deal("north", 10), deal("north", 11)), keeping: read.newer)
+        #expect(try Self.newerDealsShape.read(changed).value
+            == deals(deal("south", 4, fee: 5), deal("west", 3, fee: 9), deal("north", 10, fee: 7), deal("north", 11, fee: 5)))
+    }
+
+    // A group longer than what's left, or shorter than its fields, is damage.
+    @Test func aGroupOfTheWrongLengthIsRefused() throws {
+        let shape = BoxShape("GRUP", "group", fields: [("group", .group([("a", .int32), ("b", .int32)]))])
+        for (contents, message) in [([6, 2, 2], "a group longer than the box"), ([2, 2, 2], "it ends too soon"), ([3, 2, 2], "a group longer than the box")] as [([UInt8], String)] {
+            #expect(throws: FormatError("GRUP: is damaged: \(message).")) { try shape.read(CityContainer.Box(type: "GRUP", flags: 0, contents: contents)) }
+        }
     }
 
     @Test func aBoxThatEndsInsideItsFieldsIsRefused() throws {

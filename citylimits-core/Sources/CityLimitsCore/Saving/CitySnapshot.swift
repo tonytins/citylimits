@@ -7,8 +7,9 @@ public struct CitySnapshot: Equatable, Sendable {
     let body: CityBody
     /// The boxes' fields, by the boxes' names.
     let parts: [String: JSON]
-    /// The boxes a newer version left in the city's file.
+    /// What a newer version left in the city's file: boxes, and fields in the ones this one knows.
     let keptBoxes: [CityContainer.Box]
+    let keptFields: [String: NewerFields]
     // The city's money, which has no limit here and has 32 bits in a file.
     let funds: Int
     let floodCyclesLeft: Int
@@ -18,7 +19,7 @@ public struct CitySnapshot: Equatable, Sendable {
     public init(of city: CitySimulation) {
         body = CityBody(of: city)
         parts = Dictionary(uniqueKeysWithValues: city.parts().map { ($0.box.name, $0.value) })
-        keptBoxes = city.keptBoxes
+        (keptBoxes, keptFields) = (city.keptBoxes, city.keptFields)
         funds = city.treasury.funds
         floodCyclesLeft = city.hazards.floodCyclesLeft
         (tornado, monster) = (city.menaces.tornado, city.menaces.monster)
@@ -28,15 +29,15 @@ public struct CitySnapshot: Equatable, Sendable {
     public func city(definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
         let loaded = try CitySimulation.open(body, parts, fileName: "", definitions: definitions)
         let city = loaded.city
-        city.keptBoxes = keptBoxes
+        (city.keptBoxes, city.keptFields) = (keptBoxes, keptFields)
         city.treasury.restore(funds)
         city.hazards.restoreFloodCyclesLeft(floodCyclesLeft)
         (city.menaces.tornado, city.menaces.monster) = (tornado, monster)
         return loaded
     }
 
-    /// A number equal snapshots share, the same on every machine. The boxes a newer version left
-    /// aren't in it, since nothing in the city goes by them.
+    /// A number equal snapshots share, the same on every machine. What a newer version left
+    /// isn't in it, since nothing in the city goes by them.
     var checksum: UInt64 {
         var hash = FNV1a()
         func add(_ numbers: [Int]) { for number in numbers { hash.add(number: UInt64(bitPattern: Int64(number))) } }

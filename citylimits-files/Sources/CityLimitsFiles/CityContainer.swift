@@ -1,6 +1,7 @@
 /// The file a city or a challenge is kept in: a Micropolis city, then a CityLimits trailer with
 /// what Micropolis has no place for. The trailer is a signature, the format's version as a 16-bit
-/// number, boxes, and last a CRC-32 of everything before it. Numbers are big-endian.
+/// number, five spare bytes, boxes, and last a CRC-32 of everything before it. Numbers are
+/// big-endian.
 ///
 /// A box is a type of four capitals or digits, a byte of flags, its length in 32 bits, and its
 /// contents. A file holds one box of a type, in any order, and the boxes themselves are the only
@@ -54,8 +55,11 @@ public struct CityContainer: Equatable, Sendable {
     private static let olderSignature = Array("CLCITY".utf8)
     /// Why one of those isn't read, and what opens it.
     public static let older = FormatError(
-        "It's a save from before version 1 of the city file. CityLimits 0.6 opens it, and what it saves opens here.")
+        "It's a save from before version 1 of the city file. CityLimits 0.6 opens it, and citylimits-converter makes what that saves a city for this version.")
 
+    /// Zeros after the version, for something a later CityLimits can't be read without: what it can
+    /// be is a box. The first is never a capital or a digit, which an early file has there.
+    private static let spareBytes = 5
     private static let boxOverhead = 9
     private static let checksumBytes = 4
 
@@ -90,6 +94,7 @@ public struct CityContainer: Equatable, Sendable {
     public func encoded() -> [UInt8] {
         var bytes = body.encoded() + kind.signature
         BigEndian.append16(kind.version, to: &bytes)
+        bytes += Array(repeating: 0, count: Self.spareBytes)
         for box in boxes {
             bytes += Array(box.type.utf8)
             bytes.append(box.flags)
@@ -106,8 +111,21 @@ public struct CityContainer: Equatable, Sendable {
         FormatError("The file is bigger than \(maxBytes / (1024 * 1024)) MB, so it isn't a city CityLimits saved.")
     }
 
-    /// Reads a file of one kind, refusing it whole when it's another kind, a later version, or damaged.
+    /// Reads a file of one kind, refusing it whole when it's another kind, a later version, early, or
+    /// damaged.
     public static func read(_ bytes: [UInt8], as kind: Kind) throws(FormatError) -> CityContainer {
+        let start = try boxesStart(bytes, as: kind)
+        guard !isEarly(bytes) else { throw early(kind) }
+        try checkSum(bytes)
+        guard start + spareBytes + checksumBytes <= bytes.count else { throw FormatError("The file ends too soon.") }
+        guard bytes[start..<(start + spareBytes)].allSatisfy({ $0 == 0 }) else {
+            throw FormatError("A newer CityLimits saved this \(kind.name) in a way it can't be opened here. Open it in that version.")
+        }
+        return try read(bytes, as: kind, from: start + spareBytes)
+    }
+
+    // Where the version ends, once it's known to be one this CityLimits reads.
+    private static func boxesStart(_ bytes: [UInt8], as kind: Kind) throws(FormatError) -> Int {
         guard bytes.count <= maxBytes else { throw tooBig }
         guard !bytes.starts(with: olderSignature) else { throw older }
         guard bytes.count != MicropolisBody.bytes else { throw FormatError("The file is a plain Micropolis city, with nothing of CityLimits' in it.") }
@@ -116,20 +134,28 @@ public struct CityContainer: Equatable, Sendable {
         }
         guard found == kind else { throw FormatError("The file is a CityLimits \(found.name), not a \(kind.name).") }
 
-        var position = MicropolisBody.bytes + kind.signature.count
+        let position = MicropolisBody.bytes + kind.signature.count
         guard bytes.count >= position + 2 + checksumBytes else { throw FormatError("The file ends too soon.") }
         let version = BigEndian.read16(bytes, position)
-        position += 2
         // A later version may lay out the rest another way, so it's refused before anything else is read.
         guard version > 0 else { throw FormatError("The file is damaged: there is no version 0.") }
         guard version <= kind.version else {
             throw FormatError("The file is a version \(version) \(kind.name); this CityLimits reads up to version \(kind.version). Open it in a newer one.")
         }
+        return position + 2
+    }
+
+    private static func checkSum(_ bytes: [UInt8]) throws(FormatError) {
         let end = bytes.count - checksumBytes
         guard CRC32.compute(bytes[..<end]) == BigEndian.read32(bytes, end) else {
             throw FormatError("The file is damaged: its checksum doesn't match.")
         }
+    }
 
+    // Reads the boxes from `position` to the checksum.
+    private static func read(_ bytes: [UInt8], as kind: Kind, from start: Int) throws(FormatError) -> CityContainer {
+        var position = start
+        let end = bytes.count - checksumBytes
         var boxes: [Box] = []
         while position < end {
             guard end - position >= boxOverhead else { throw FormatError("The file ends partway through a box, at byte \(position).") }
@@ -144,5 +170,31 @@ public struct CityContainer: Equatable, Sendable {
             position += length
         }
         return try CityContainer(kind, body: MicropolisBody(bytes[..<MicropolisBody.bytes]), boxes: boxes)
+    }
+
+    // MARK: Early files
+
+    /// Whether these are a file of version 1 as 0.6 and 0.7 wrote it, before it was finished. It has
+    /// its first box where the spare bytes are now, or, with no boxes, its checksum.
+    public static func isEarly(_ bytes: [UInt8]) -> Bool {
+        guard bytes.count > MicropolisBody.bytes, let kind = Kind.allCases.first(where: { bytes[MicropolisBody.bytes...].starts(with: $0.signature) }) else {
+            return false
+        }
+        let start = MicropolisBody.bytes + kind.signature.count + 2
+        guard bytes.count >= start + checksumBytes, BigEndian.read16(bytes, start - 2) == 1 else { return false }
+        return bytes.count == start + checksumBytes || Box.isType(Array(bytes[start..<(start + 4)]))
+    }
+
+    /// Why an early file isn't read, and what makes one that is of it.
+    public static func early(_ kind: Kind) -> FormatError {
+        FormatError("It's a \(kind.name) from before CityLimits 0.8. The citylimits-converter program makes it one for this version.")
+    }
+
+    /// Reads an early file's boxes, whose fields are laid out in another way, for the program that
+    /// makes a finished file of it.
+    public static func readEarly(_ bytes: [UInt8], as kind: Kind) throws(FormatError) -> CityContainer {
+        let start = try boxesStart(bytes, as: kind)
+        try checkSum(bytes)
+        return try read(bytes, as: kind, from: start)
     }
 }

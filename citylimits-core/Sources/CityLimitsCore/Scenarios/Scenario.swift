@@ -250,7 +250,7 @@ public enum ScenarioLoader {
             return try read(CityContainer.read(DiskFile.read(file), as: .challenge), file: file)
         }
         guard file.pathExtension.lowercased() != oldFileExtension else {
-            throw FormatError("It's a JSON scenario from 0.5, which CityLimits doesn't read any more. 0.6 can save it as a .\(challengeExtension) with 'citylimits convert'.")
+            throw FormatError("It's a JSON scenario from 0.5, which CityLimits doesn't read any more. 0.6 can save it as a .\(challengeExtension) with 'citylimits convert', and citylimits-converter makes that one for this version.")
         }
         let text: String
         do throws(FormatError) {

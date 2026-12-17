@@ -62,26 +62,35 @@ public enum CityFiles {
     /// Writes a city to a file in the format its extension names. It's written to a temporary
     /// file first, which then takes the file's place, so a failure leaves the save before it.
     /// A file it takes the place of that can't be read here, which another version may open, is
-    /// first copied to `Old saves`, and the copy returned; an autosave's isn't, as the next would
-    /// replace it anyway.
+    /// first copied to `Old saves`, and the copy returned. An autosave's is only when it's from
+    /// before this version, as the next would replace any other anyway.
     @discardableResult
     public static func write(_ city: CitySimulation, to file: URL) throws(FormatError) -> URL? {
-        let data: [UInt8]
         switch file.pathExtension.lowercased() {
-        case fileExtension: data = try bytes(city)
-        case MicropolisImport.fileExtension: data = try micropolisBytes(city)
+        case fileExtension: return try replaceKeeping(file, with: bytes(city))
+        case MicropolisImport.fileExtension: try replace(file, with: micropolisBytes(city))
         default: throw FormatError("\(file.lastPathComponent) isn't a city file.")
         }
-        let kept = file.pathExtension.lowercased() == fileExtension && !Autosave.isAutosave(file) ? try keepUnreadable(file) : nil
-        try replace(file, with: data)
+        return nil
+    }
+
+    /// Replaces a city's or a challenge's file, first copying one there that can't be read here.
+    static func replaceKeeping(_ file: URL, with bytes: [UInt8]) throws(FormatError) -> URL? {
+        let kept = try isWorthKeeping(file) ? keep(file) : nil
+        try replace(file, with: bytes)
         return kept
     }
 
-    // Copies a file that can't be read here before it's replaced, under a name no copy there has. A
-    // copy that can't be made stops the save, so the file is never lost.
-    private static func keepUnreadable(_ file: URL) throws(FormatError) -> URL? {
-        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        guard (try? readable(file, saved: .now)) == nil else { return nil }
+    private static func isWorthKeeping(_ file: URL) -> Bool {
+        guard FileManager.default.fileExists(atPath: file.path) else { return false }
+        if Autosave.isAutosave(file) { return (try? CityContainer.isEarly(DiskFile.read(file))) ?? false }
+        if file.pathExtension.lowercased() == ChallengeFile.fileExtension { return (try? ScenarioLoader.load(file)) == nil }
+        return (try? readable(file, saved: .now)) == nil
+    }
+
+    // Copies a file before it's replaced, under a name no copy there has. A copy that can't be made
+    // stops the save, so the file is never lost.
+    private static func keep(_ file: URL) throws(FormatError) -> URL {
         let folder = file.deletingLastPathComponent().appendingPathComponent(oldSavesFolder)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

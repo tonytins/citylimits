@@ -17,9 +17,22 @@ enum Fixtures {
     static func open(
         _ city: CitySimulation, with part: String, as value: JSON, definitions: CityDefinitions = .base
     ) throws(FormatError) -> LoadedCity {
-        let parts = CitySnapshot(of: city).parts.merging([part: value]) { $1 }
-        return try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: definitions)
+        try open(city, parts: CitySnapshot(of: city).parts.merging([part: value]) { $1 }, definitions)
     }
+
+    /// The same with one field of the neighbours' part changed.
+    static func open(_ city: CitySimulation, withNeighbours field: String, as value: JSON) throws(FormatError) -> LoadedCity {
+        var parts = CitySnapshot(of: city).parts
+        parts["neighbours"] = parts["neighbours"]?.with(field, value)
+        return try open(city, parts: parts, .base)
+    }
+
+    private static func open(_ city: CitySimulation, parts: [String: JSON], _ definitions: CityDefinitions) throws(FormatError) -> LoadedCity {
+        try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: definitions)
+    }
+
+    /// A finished file as 0.7 would have started it: with no spare bytes before its first box.
+    static func early(_ bytes: [UInt8]) -> [UInt8] { Array(bytes[..<27_131] + bytes[27_136...]) }
 
     /// A new, empty folder for a test to write in, removed when `body` returns.
     static func withTemporaryFolder<T>(_ body: (URL) throws -> T) rethrows -> T {

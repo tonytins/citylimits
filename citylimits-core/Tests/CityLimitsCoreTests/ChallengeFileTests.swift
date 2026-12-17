@@ -39,6 +39,35 @@ struct ChallengeFileTests {
         #expect(try ChallengeFile.container(scenario, city: city)["CHAL"] == nil)
     }
 
+    // Which city it was and who was next door are the city's that was played, not the challenge's.
+    @Test func nothingThatTiesTheCityToWhereItWasPlayedGoesAlong() throws {
+        let scenario = try ScenarioLoader.load(Self.file)
+        let city = try ScenarioRunner.start(scenario)
+        let before = try ChallengeFile.container(scenario, city: city)
+        city.neighbours.nextDoor = [.east: CityNextDoor(name: "Hill", people: 10, joined: [.road])]
+        city.neighbours.money = [.east: MoneyCrossed(sent: 5)]
+        var dealings = PowerDealings()
+        dealings.offered = PowerTerms(.citySells, power: 3, money: 18, years: 2)
+        city.neighbours.power = [.east: dealings]
+        #expect(try city.file()["NBRS"] != before["NBRS"])
+        #expect(try ChallengeFile.container(scenario, city: city) == before)
+        #expect(try CityBoxes.city.read(#require(before["CITY"])).value.field("id") == .null)
+    }
+
+    // One from before 0.8 is refused, and kept when the editor saves over it.
+    @Test func anEarlyChallengeIsKeptWhenOneIsSavedOverIt() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let early = Data(Fixtures.early(try Self.container().encoded())), file = folder.appendingPathComponent("Aftershock.scn")
+            try early.write(to: file)
+            #expect(throws: CityContainer.early(.challenge)) { try ScenarioLoader.load(file) }
+            let edit = try ScenarioEdit.open(Self.file, saveFolder: folder)
+            let kept = try #require(try edit.save(edit.openCity()))
+            #expect(kept.path.hasSuffix("/Old saves/Aftershock.scn"))
+            #expect(try Data(contentsOf: kept) == early)
+            #expect(try edit.save(edit.openCity()) == nil)
+        }
+    }
+
     @Test(arguments: ["seed=\"5\"", "funds=\"5\"", "start=\"1950\""])
     func itsXMLCantSayWhatItsCityDoes(attribute: String) throws {
         #expect(throws: FormatError.self) { try Self.read("<scenario version=\"1\" name=\"Two\" ends=\"1930-01\" \(attribute)/>") }
@@ -83,7 +112,7 @@ struct ChallengeFileTests {
             try Data(CityContainer(.challenge, body: original.body, boxes: original.boxes + [newer]).encoded()).write(to: file)
             let edit = try ScenarioEdit.open(file, saveFolder: folder)
             let city = try edit.openCity()
-            #expect(edit.notes == ["A newer CityLimits saved this challenge with parts this version doesn't use (WTHR). They're kept when you save it."])
+            #expect(edit.notes == ["A newer CityLimits saved this challenge with more than this version uses (WTHR). It's kept when you save it."])
             try edit.save(city)
             #expect(try CityContainer.read(DiskFile.read(file), as: .challenge)["WTHR"] == newer)
         }

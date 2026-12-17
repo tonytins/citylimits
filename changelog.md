@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.8.103
+
+- **BREAKING:** Cities, challenges, and regions from 0.6 and 0.7 have to be moved before this version opens them. `citylimits-converter` does it, a file or a whole folder at a time, and leaves the originals alone. Close a region in its old version first. It's built from the source for now; [how to move your cities](docs/saving.md#cities-from-06-and-07) has the steps.
+- **BREAKING:** 0.7 can't open a city this version has saved.
+- **An old file is never lost.** Load Game lists the ones that need moving and says so when you pick one, and saving over a city, an autosave, or a challenge from before keeps a copy in `Old saves`.
+- **A city from a newer version keeps all of it.** What a newer CityLimits adds is still there after you save the city in an older one, from this version on.
+
 ## 0.8.102
 
 - **BREAKING:** Close your region in the version you played it in, with no city in a disaster, before you open it in this one. If it wasn't closed properly, after a crash say, this version can't read what happened after its last save. Open and close it once more in the old version first.

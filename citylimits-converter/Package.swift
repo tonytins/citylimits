@@ -33,6 +33,7 @@ let package = Package(
                 "CityLimitsConverter",
                 .product(name: "CityLimitsFiles", package: "citylimits-files"),
             ],
+            exclude: ["Fixtures"],
         ),
     ],
     swiftLanguageModes: [.v6],

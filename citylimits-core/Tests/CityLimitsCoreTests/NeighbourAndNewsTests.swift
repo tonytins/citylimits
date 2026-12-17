@@ -106,10 +106,10 @@ struct CityNextDoorTests {
         #expect(neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 0) != nil)
     }
 
-    @Test func aSaveKeepsWhoIsNextDoorAndACityWithNobodyHasNoBox() throws {
+    @Test func aSaveKeepsWhoIsNextDoorAndACityWithNobodySaysSo() throws {
         let city = CitySimulation(map: RegionLand(seed: 2000).map(of: .northwest), seed: 7)
         let alone = city.checksum()
-        #expect(try city.file()[CityBoxes.nextDoor.type] == nil)
+        #expect(CitySnapshot(of: city).parts["neighbours"]?.field("nextDoor") == .array([]))
         #expect(city.perform(.setNextDoor(.east, Self.hill)).wasTaken && city.perform(.setNextDoor(.south, CityNextDoor(name: "Port", people: 0, joined: []))).wasTaken)
         let opened = try CityFiles.read(bytes: CityFiles.bytes(city), definitions: .base).city
         #expect(opened.neighbours.nextDoor == city.neighbours.nextDoor && opened.checksum() == city.checksum())
@@ -124,8 +124,10 @@ struct CityNextDoorTests {
         #"[{"side":"east","name":"Hill","people":1,"joined":[]},{"side":"east","name":"Port","people":1,"joined":[]}]"#,
     ])
     func aBadCityNextDoorIsRefused(cities: String) throws {
-        let part = try JSON.parse(#"{"cities":"# + cities + "}")
-        #expect(throws: FormatError.self) { try Fixtures.open(SimulationParityTests.scriptedTown(), with: "nextDoor", as: part) }
+        let wrong = #expect(throws: FormatError.self) {
+            try Fixtures.open(SimulationParityTests.scriptedTown(), withNeighbours: "nextDoor", as: JSON.parse(cities))
+        }
+        #expect(wrong?.message.hasPrefix("neighbours.nextDoor[") == true)
     }
 }
 
@@ -171,16 +173,16 @@ struct MoneyCrossedTests {
         #expect(city.perform(.receiveMoney(.east, total: 250)).wasTaken && city.treasury.funds == 150)
     }
 
-    @Test func aSaveKeepsItAndACityWithNoneHasNoBox() throws {
+    @Test func aSaveKeepsItUntilTheCityLeavesItsRegion() throws {
         let city = Self.city()
-        #expect(try city.file()[CityBoxes.money.type] == nil)
         city.perform(.sendMoney(.east, total: 5000))
         city.perform(.receiveMoney(.south, total: 70))
         let opened = try CityFiles.read(bytes: CityFiles.bytes(city), definitions: .base).city
         #expect(opened.neighbours.money == [.east: MoneyCrossed(sent: 5000), .south: MoneyCrossed(received: 70)])
         #expect(opened.checksum() == city.checksum())
         opened.neighbours.leaveRegion()
-        #expect(try opened.file()[CityBoxes.money.type] == nil && opened.file()[CityBoxes.nextDoor.type] == nil)
+        let left = try CityFiles.read(bytes: CityFiles.bytes(opened), definitions: .base).city
+        #expect(left.neighbours.money.isEmpty && left.neighbours.nextDoor.isEmpty)
     }
 
     @Test(arguments: [
@@ -188,8 +190,10 @@ struct MoneyCrossedTests {
         #"[{"side":"east","sent":1,"received":1000000000000001}]"#, #"[{"side":"east","sent":1,"received":1},{"side":"east","sent":1,"received":1}]"#,
     ])
     func badTotalsAreRefused(sides: String) throws {
-        let part = try JSON.parse(#"{"sides":"# + sides + "}")
-        #expect(throws: FormatError.self) { try Fixtures.open(SimulationParityTests.scriptedTown(), with: "money", as: part) }
+        let wrong = #expect(throws: FormatError.self) {
+            try Fixtures.open(SimulationParityTests.scriptedTown(), withNeighbours: "money", as: JSON.parse(sides))
+        }
+        #expect(wrong?.message.hasPrefix("neighbours.money[") == true)
     }
 }
 

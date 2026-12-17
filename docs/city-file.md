@@ -5,7 +5,7 @@ This page specifies the two files CityLimits keeps a city in, closely enough to 
 - `.ctyx`, a city being played;
 - `.scn`, a challenge: a city, and what's asked of the player.
 
-Both are a Micropolis city with CityLimits' own parts after it. For where the files go and how the game treats them, see [Saving cities](./saving.md) and [Scenarios](./scenarios.md). `citylimits-converter city.ctyx city.ctyf` writes either as [JSON](#as-json), which is the easy way to look into one.
+Both are a Micropolis city with CityLimits' own parts after it. For where the files go and how the game treats them, see [Saving cities](./saving.md) and [Scenarios](./scenarios.md). This is the finished version 1, which 0.8 writes; [an early one](#early-version-1) is what 0.6 and 0.7 wrote. `citylimits-converter city.ctyx city.ctyf` writes either as [JSON](#as-json), which is the easy way to look into one.
 
 ## Layout
 
@@ -16,12 +16,15 @@ Every number is big-endian. Offsets are in bytes.
 | 0 | 27,120 | [The Micropolis city](#the-micropolis-city), the same bytes a `.cty` has |
 | 27,120 | 9 | The signature: `89 43 54 59 58 0D 0A 1A 0A` for a city, `89 53 43 4E 58 0D 0A 1A 0A` for a challenge |
 | 27,129 | 2 | The version, `1`. Cities and challenges count theirs apart |
-| 27,131 | | [The boxes](#boxes), one after another |
+| 27,131 | 5 | Spare, each 0 |
+| 27,136 | | [The boxes](#boxes), one after another |
 | the end, less 4 | 4 | The CRC-32 of every byte before it, as PNG and zip compute it |
 
 The signature is PNG's with `CTYX` or `SCNX` in the middle. The bytes around the name show when a file was sent as text and damaged.
 
-A file is at most 16 MiB. A reader checks the signature, then the version, then the checksum, and only then looks at the boxes. A file that fails anywhere is refused whole.
+A file is at most 16 MiB. A reader checks the signature, then the version, then the checksum, then that the spare bytes are 0, and only then looks at the boxes. A file that fails anywhere is refused whole.
+
+The spare bytes are for something a reader can't do without. Anything it can is [a box](#newer-and-older-versions), so a reader refuses a file that has one in use. The first is never a capital or a digit, which is how an early file is told apart.
 
 ## The Micropolis city
 
@@ -132,21 +135,24 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | Type | What it holds | Without it |
 |---|---|---|
 | [`SCEN`](#scen) | The challenge of a `.scn`, as XML. Critical | The file is refused as a challenge |
-| [`CITY`](#city) | Its name, its seed, and when it was founded | The file's name, seed 0, and 1900 |
-| [`IDNT`](#idnt) | Which city it is | It's given an id when it's opened |
-| [`MODS`](#mods) | The mods it was played with | None |
-| [`BUDG`](#budg) | The budget | A new city's |
-| [`ORDN`](#ordn) | The ordinances | None in force |
-| [`NBRS`](#nbrs) | The neighbours' deals | No deals |
-| [`NEXT`](#next) | The region's cities next door | Every neighbour is made up |
-| [`MONY`](#mony) | The money sent to and from them | None has been |
-| [`CTRC`](#ctrc) | The power contracts with them | There are none |
+| [`CITY`](#city) | What the city is, and the mods it was played with | The file's name, seed 0, 1900, a new id, and no mods |
+| [`BUDG`](#budg) | The budget and the ordinances | A new city's, with no ordinances |
+| [`NBRS`](#nbrs) | The neighbours, made up and real | No deals, and every neighbour is made up |
 | [`CHAL`](#chal) | The challenge a city is being played as | Not a challenge |
-| [`VHCL`](#vhcl) | The plane, the helicopter, and the ship | None about |
 | [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
 | [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
 
-`MODS`, `NEXT`, `MONY`, `CTRC`, `CHAL`, `VHCL`, and `ZTYP` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, and a checksum after it is a whole `.ctyx`.
+`CHAL` and `ZTYP` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
+
+### Names that are taken
+
+A type is never used again for something else. These aren't written, and a file with one in it is treated as [one with a box the reader doesn't know](#newer-and-older-versions):
+
+| Types | Why |
+|---|---|
+| `IDNT`, `MODS`, `ORDN`, `NEXT`, `MONY`, `CTRC`, `VHCL` | Were boxes in [early files](#early-version-1), and are part of others now |
+| `LAND`, `UNDR`, `SIGN`, `HIST` | Set aside for the land's height, what's underground, names on the map, and a longer history, if CityLimits has them one day |
+| Any that starts with `X` | For boxes mods may add one day. CityLimits never gives one of its own such a name |
 
 ### How fields are written
 
@@ -159,10 +165,12 @@ A box's contents are its fields in order, with no names and no gaps.
 | text | The length of its UTF-8 in bytes as a number, then the bytes. A length of −1 is no text |
 | decimal | The 64 bits of an IEEE 754 double, as a number |
 | list | The count as a number, then the items |
-| group | A byte, 1 if it's there and 0 if not, then its fields if it is |
+| group | The length of its fields in bytes as a number, then the fields. A length of −1 is no group |
 | number?, yes or no? | One that may be missing: a byte, 1 or 0, then the value if it's there |
 
-Numbers fit 32 bits signed, or 64 where a table says so. The items of a list of groups are groups, each with its own leading byte.
+Numbers fit 32 bits signed, or 64 where a table says so. The items of a list of groups are groups, each with its own length. A box is a group without one, as it has its own.
+
+A box or a group longer than its known fields has newer ones after them, which a reader [keeps](#newer-and-older-versions). One that ends before a field that was there from the start is damaged.
 
 **Steps and dates.** A step is the smallest unit of the city's time. 16 make a count, which is the unit of the date at word 8, and 48 counts make a year of 768 steps. A step in a box is counted from January 1900.
 
@@ -183,20 +191,10 @@ The rest of the file is the city it starts from, so the XML has no `seed`, `<map
 | `name` | text | 1 to 32 characters, none of them control characters |
 | `seed` | number | What its map grew from, and its neighbours are picked by |
 | `founded` | number | The year, from 1900 to the city's own |
+| `id` | text | Which city it is: a UUID, such as `3f2b8c1e-5a77-4d0e-9b1c-2f6d8a4e7c10`. May be missing |
+| `mods` | list of groups | The mods it was played with, in the order they were applied: `id`, `name`, and `version`, each text. `version` may be missing |
 
-### IDNT
-
-| Field | Kind | Meaning |
-|---|---|---|
-| `id` | text | A UUID, such as `3f2b8c1e-5a77-4d0e-9b1c-2f6d8a4e7c10` |
-
-It tells one city from another, whatever they or their files are called, and stays the same each time the city is saved, autosaves included. A copy that goes on as a city of its own gets a new one. Nothing in the city depends on it, and a city's checksum leaves it out. A city from before 0.7.133 has none. A `.scn` has none, since each city begun from a challenge is one of its own.
-
-### MODS
-
-| Field | Kind | Meaning |
-|---|---|---|
-| `mods` | list of groups | In the order they were applied: `id`, `name`, and `version`, each text. `version` may be missing |
+The id tells one city from another, whatever they or their files are called, and stays the same each time the city is saved, autosaves included. A copy that goes on as a city of its own gets a new one. Nothing in the city depends on it, and a city's checksum leaves it out. A city from before 0.7.133 has none, and is given one when it's opened. A `.scn` has none, since each city begun from a challenge is one of its own.
 
 The mods' definitions aren't in the file. The city opens with the mods installed, and the game says when they differ.
 
@@ -210,16 +208,10 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `roadEffect` | number | How well the roads are kept up, 0 to 32 |
 | `fireEffect`, `policeEffect` | numbers | How well each service is paid, 0 to 1000 |
 | `taxFund`, `roadFund`, `fireFund`, `policeFund` | 64-bit numbers | The year's money so far. Each count adds a whole year's worth, so a year ends at 48 times the real amount |
+| `ordinanceIncomeFund`, `ordinanceCostFund`, `dealIncomeFund`, `dealCostFund` | 64-bit numbers | What the ordinances and the neighbours' deals have earned and cost this year, counted the same way |
 | `cut` | yes or no | Whether something went unpaid this year |
-| `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers, then `cut`, yes or no. Missing in a city too young to have one |
-
-### ORDN
-
-| Field | Kind | Meaning |
-|---|---|---|
-| `enacted` | list of text | The ids of the ordinances in force |
-| `incomeFund`, `costFund` | 64-bit numbers | What they've earned and cost this year, as `BUDG` counts it |
-| `lastYear`, `estimated` | lists of numbers | Income and cost. Empty when `BUDG` has no such year |
+| `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers; `cut`, yes or no; then `ordinanceIncome`, `ordinanceCost`, `dealIncome`, and `dealCost`, numbers. Missing in a city too young to have one |
+| `ordinances` | list of text | The ids of the ordinances in force |
 
 ### NBRS
 
@@ -230,50 +222,34 @@ A side is `north`, `east`, `south`, or `west`. A kind is `cityBuys` or `citySell
 | `deals` | list of groups | One a side at most: `side` and `kind`, text; `power`, in tiles' worth; `money` a year; and `endStep`, the step it ends at, 64-bit |
 | `offer` | group | One waiting for an answer: `side`, `kind`, `power`, `money`, `years` (1 to 100), and `expiresStep`, 64-bit |
 | `grudgeUntil` | list of 64-bit numbers | Four, north, east, south, and west: the step until which that neighbour won't deal |
-| `incomeFund`, `costFund`, `lastYear`, `estimated` | as in `ORDN` | The deals' money |
+| `nextDoor` | list of groups | The region's [cities next door](#the-cities-next-door), one a side at most |
+| `money` | list of groups | The [money](#the-cities-next-door) sent to and from them, one a side at most |
+| `contracts` | list of groups | The [power contracts](#power-contracts) with them, one a side at most |
 
-The neighbours' names and sizes come from the seed, and the roads to them from the map.
+The made-up neighbours' names and sizes come from the seed, and the roads to them from the map. What the deals earn and cost is in `BUDG`.
 
-### NEXT
+#### The cities next door
 
-Only in a city from a region with another beside it, and never in a `.scn`.
+`nextDoor`, `money`, and `contracts` are empty in a city that isn't from a region, and in a `.scn`. Opened on its own, outside a region, a city has made-up neighbours on every side again, and forgets the money and the contracts.
 
-| Field | Kind | Meaning |
-|---|---|---|
-| `cities` | list of groups | One a side at most: `side`, as in `NBRS`; `name`, 1 to 32 characters; `people`; and `joined`, a list of texts, which of `road`, `rail`, and `power` meet at the border |
+An entry in `nextDoor` has its `side`; its `name`, 1 to 32 characters; its `people`; and `joined`, a list of texts, which of `road`, `rail`, and `power` meet at the border. The region tells a city of these once a month, so they're as of the last time. A side with a real city offers no made-up deals, and a deal already made there runs to its end.
 
-The region tells a city of these once a month, so they're as of the last time. A side with a real city offers no made-up deals, and a deal already made there runs to its end. Opened on its own, outside a region, a city has made-up neighbours on every side again.
+An entry in `money` has its `side`, and `sent` and `received`, 64-bit numbers from 0 to 1,000,000,000,000,000: all the money that has crossed there each way since the city was founded. They're totals, so a region that was stopped can tell what one city sent and the other hasn't had.
 
-### MONY
+#### Power contracts
 
-Only in a city from a region that has sent money next door or received some, and never in a `.scn`.
-
-| Field | Kind | Meaning |
-|---|---|---|
-| `sides` | list of groups | One a side at most: `side`, as in `NBRS`; and `sent` and `received`, 64-bit numbers from 0 to 1,000,000,000,000,000, all the money that has crossed there each way |
-
-They're totals since the city was founded, so a region that was stopped can tell what one city sent and the other hasn't had. Opened on its own, outside a region, a city forgets them.
-
-### CTRC
-
-Only in a city from a region that has had a power contract with the city next door, or an offer of one, and never in a `.scn`.
+An entry in `contracts` has:
 
 | Field | Kind | Meaning |
 |---|---|---|
-| `sides` | list of groups | One a side at most |
-
-A side has:
-
-| Field | Kind | Meaning |
-|---|---|---|
-| `side` | text | As in `NBRS` |
+| `side` | text | One of the four |
 | `offered`, `asked` | group | What this city has offered, and what the other has. May be missing. Each has `kind`, `cityBuys` or `citySells`, as this city has it; `power`, 1 to 10,000 tiles; `money`, 0 to 1,000,000 a year; and `years`, 1 to 100 |
 | `agreed`, `broken` | number | The number of the last contract agreed here, from 1, and of the last one broken. 0 is none |
 | `contract` | group | The contract in force. May be missing |
 
 A contract has its `number`, the last one agreed; its `terms`, as an offer has them; `startStep`, the step its first month begins at; `months`, how many the buyer has been billed for, 0 in the seller's; `delivered`, the tiles of power crossing now; and `paid`, the money the buyer has paid for it so far, or the seller has received.
 
-Both cities have the contract, each from its own side and with its own steps, as cities may be at different dates. Opened on its own, outside a region, a city forgets them.
+Both cities have the contract, each from its own side and with its own steps, as cities may be at different dates.
 
 ### CHAL
 
@@ -290,16 +266,6 @@ Only in a `.ctyx`.
 | `events` | list of groups | The disasters still to come: `step`, 64-bit, and `disaster`, text |
 
 `measure`, `tool`, and `disaster` are the names a [scenario](./scenarios.md#the-xml-version-1) has for them.
-
-### VHCL
-
-Lists of numbers, each empty when there is none about. Positions are in pixels, 16 to a tile, and directions are 1 to 8 from north, clockwise.
-
-| Field | Numbers |
-|---|---|
-| `plane` | x, y, its frame (a direction, or 9 to 11 taking off), then the x and y it's flying to |
-| `helicopter` | x, y, its direction, the x and y it's flying to, the x and y of its airport, then the moves it has left, up to 1500 |
-| `ship` | x, y, its direction, the direction it's turning to, the direction it came from (10 for none), then its count to its next look around, 0 to 9 |
 
 ### ZTYP
 
@@ -329,28 +295,49 @@ Everything the simulation remembers from one step to the next that isn't elsewhe
 | `rail` | group | `tiles`, this count's, and `budgetedTiles`, the last whole count's |
 | `pollution`, `crime` | groups | `blocks`, a list of 3,000, by 2 by 2 block, up to 255 for pollution and 250 for crime; then `average` |
 | `facilities` | group | `stadiums`, `seaports`, and `airports`, this count's; then `residentialCapped`, `commercialCapped`, and `industrialCapped`, yes or no, the demand held back for want of one |
+| `vehicles` | group | The plane, the helicopter, and the ship, each a list of numbers, empty when there is none about. `plane`: x, y, its frame (a direction, or 9 to 11 taking off), then the x and y it's flying to. `helicopter`: x, y, its direction, the x and y it's flying to, the x and y of its airport, then the moves it has left, up to 1500. `ship`: x, y, its direction, the direction it's turning to, the direction it came from (10 for none), then its count to its next look around, 0 to 9 |
 
-Lists of blocks go row by row from the north-west. Anything without a kind is a number.
+Lists of blocks go row by row from the north-west. The vehicles' positions are in pixels, 16 to a tile, and directions are 1 to 8 from north, clockwise. Anything without a kind is a number.
 
 ## Newer and older versions
 
-A reader meets a file from a later CityLimits in one of four ways:
+A reader meets a file from a later CityLimits in one of these ways:
 
 | In the file | What the reader does |
 |---|---|
 | A box it doesn't know | Keeps it byte for byte, flags and all, and writes it back on saving |
+| More fields at the end of a box or a group it does know | Reads the ones it knows, keeps the rest, and writes them back on saving |
 | A critical box it doesn't know | Refuses the file, naming the box |
-| More fields at the end of a box it does know | Reads the ones it knows, and loses the rest on saving |
-| A later version number | Refuses the file |
+| A spare byte that isn't 0, or a later version number | Refuses the file |
 
 CityLimits tells the player about each when the city opens.
 
+What's kept is as the newer version left it, while the city may have been played on for years. The fields of a group in a list go back to the entry they came with, however much else about it has changed, and are dropped once it's gone:
+
+| Entry | Is the same one while this is |
+|---|---|
+| A mod | its `id` |
+| A city next door, its money, and its contracts | its `side` |
+| A power contract | its `number` |
+| A zone type | its `id` and `core` |
+| A year in `BUDG`, a deal, an offer, the terms of a contract, and a challenge's goals, actions, and events | everything about it |
+
 To add something to the format:
 
-- **A field** goes at the end of a box, with the value a file without it is read as having (`added` in `BoxShape`). Only the box itself can grow, not a group or a list inside it, since nothing there says where an item ends.
-- **A box** is for something an older version can leave alone. Keep the rest of the file right without it: an older version will play the city, change its map, and write the box back as it was.
-- **A critical box** is for what an older version would get wrong rather than miss, as new kinds of tiles would be.
+- **A field** goes at the end of a box or of a group, as `added` in `BoxFields`, with the value a file without it is read as having. An older version writes it back unread, so what it says has to be safe to find beside a city that has moved on.
+- **A box** is for something with a subject of its own that an older version can leave alone. Keep the rest of the file right without it: an older version will play the city, change its map, and write the box back as it was.
+- **A critical box** is for what an older version would get wrong rather than miss, as new kinds of tiles would be. A spare byte is for the same, when it's about the file rather than a part of it.
 - **The version** changes only when what's already there does. No box or field changes what another means.
+
+### Early version 1
+
+CityLimits 0.6 and 0.7 wrote version 1 before it was finished. `.ctyx` and `.scn` files from them have the same signature and the same version, and differ in three ways:
+
+- There are no spare bytes. The first box is at 27,131, or the checksum, if there are no boxes.
+- A group starts with a byte, 1 if it's there and 0 if not, and has no length.
+- There are 14 boxes: `IDNT` and `MODS` are in `CITY` now, `ORDN` in `BUDG`, `NEXT`, `MONY`, and `CTRC` in `NBRS`, and `VHCL` in `RSME`. The deals' money was in `NBRS`.
+
+The game doesn't read one. [`citylimits-converter`](./saving.md#cities-from-06-and-07) makes a finished file of it with everything in it, and `EarlyFile.swift` there has its fields. 0.7 refuses a finished file, as it has something that isn't a box where the first one should be.
 
 ## As JSON
 
@@ -369,7 +356,7 @@ citylimits-converter Joffburg.ctyf Joffburg.ctyx
   "settings": [ … ],
   "map": [ [ … ], … ],
   "boxes": [
-    { "type": "CITY", "flags": 0, "city": { "name": "Joffburg", "seed": 2000, "founded": 1900 } },
+    { "type": "CITY", "flags": 0, "city": { "name": "Joffburg", "seed": 2000, "founded": 1900, "id": "3f2b…", "mods": [] } },
     { "type": "ZZZZ", "flags": 0, "data": "AQID" }
   ]
 }
@@ -377,8 +364,9 @@ citylimits-converter Joffburg.ctyf Joffburg.ctyx
 
 - `format` is `"ctyx"` or `"scn"`.
 - The histories, the settings, and the map hold the words as they are, 0 to 65,535. The map is 100 rows of 120, turned from the file's columns.
-- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `identity`, `mods`, `budget`, `ordinances`, `neighbours`, `nextDoor`, `money`, `contracts`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
-- A box that isn't known, or wouldn't come back the same from its fields, has its bytes as base64 in `data`.
+- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `budget`, `neighbours`, `challenge`, `zoneTypes`, and `resume`. What may be missing is `null`.
+- A box that isn't known, or wouldn't come back the same from its fields, as one with newer fields wouldn't, has its bytes as base64 in `data`.
+- JSON of an early file isn't read. Make it again from the file.
 
 [`city-file.v1.schema.json`](./schemas/city-file.v1.schema.json) describes it, and is the machine-readable list of every box's fields. JSON changed by hand is made into a file when every box this version knows reads; the game refuses it on opening if what it says is wrong.
 
@@ -388,4 +376,4 @@ The file itself is the `citylimits-files` package, which knows nothing of the si
 
 What it means to a city is in `citylimits-core/Sources/CityLimitsCore/Saving/`: `CityBody.swift` for the Micropolis city, `CityWriting.swift` and `CityReading.swift` for what goes in each box and what's made of it, and `CityFile.swift` and `ChallengeFile.swift` for the two kinds of file. `CitySnapshot.swift` is a city held in memory, with what a file can't hold, such as a tornado: the check for unsaved changes, the editor's tests, and a region's checksums go by it. `World/MicropolisTiles.swift` is the table of tiles.
 
-The files package's `CityContainerTests` and the core's `CityFileTests` and `ChallengeFileTests` check the layout byte by byte, damage, files from newer versions, and that a saved city runs on in step with the one it was saved from. `CitySchemaTests` checks this page and the schema against the code's own list of fields.
+The files package's `CityContainerTests` and the core's `CityFileTests` and `ChallengeFileTests` check the layout byte by byte, damage, files from newer versions, and that a saved city runs on in step with the one it was saved from. The converter's `EarlyFileTests` checks that an early file comes out as the game would write it. `CitySchemaTests` checks this page and the schema against the code's own list of fields.

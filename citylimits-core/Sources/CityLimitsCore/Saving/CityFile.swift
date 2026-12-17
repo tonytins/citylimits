@@ -17,10 +17,26 @@ extension CitySimulation {
     func file() throws(FormatError) -> CityContainer {
         let body = try CityBody.micropolis(self)
         var boxes: [CityContainer.Box] = []
-        for part in parts() { boxes.append(try part.box.box(part.value)) }
-        // It comes second, after what the city is.
-        boxes.insert(try CityBoxes.identity.box(.object([("id", .string(id.uuidString.lowercased()))])), at: 1)
+        for (shape, value) in parts() {
+            let value = shape.type == CityBoxes.city.type ? value.with("id", .string(id.uuidString.lowercased())) : value
+            boxes.append(try shape.box(value, keeping: keptFields[shape.name]))
+        }
         return try CityContainer(.city, body: body, boxes: boxes + keptBoxes)
+    }
+
+    /// The city as a challenge's file starts with it: nobody's yet, with nothing that ties it to
+    /// where it was played. `scenario` says what the challenge is.
+    func file(startingAs scenario: CityContainer.Box) throws(FormatError) -> CityContainer {
+        let body = try CityBody.micropolis(self)
+        var boxes = [scenario]
+        for (shape, value) in parts() where shape.type != CityBoxes.challenge.type {
+            var value = value
+            if shape.type == CityBoxes.neighbours.type {
+                for each in ["nextDoor", "money", "contracts"] { value = value.with(each, .array([])) }
+            }
+            boxes.append(try shape.box(value, keeping: keptFields[shape.name]))
+        }
+        return try CityContainer(.challenge, body: body, boxes: boxes + keptBoxes)
     }
 
     // MARK: Reading
@@ -30,11 +46,10 @@ extension CitySimulation {
     static func open(_ file: CityContainer, fileName: String, definitions: CityDefinitions) throws(FormatError) -> LoadedCity {
         let contents = try CityBoxes.read(file)
         let loaded = try open(CityBody(file.body), contents.values, fileName: fileName, definitions: definitions)
-        loaded.city.keptBoxes = contents.unknown
+        (loaded.city.keptBoxes, loaded.city.keptFields) = (contents.unknown, contents.newer)
         // Every city begun from a challenge is one of its own.
-        if file.kind == .city, let value = contents.values["identity"] {
-            var identity = try JSONFields(value, at: "identity")
-            guard let id = UUID(uuidString: try identity.requiredString("id")) else { throw FormatError("identity.id: isn't a UUID.") }
+        if file.kind == .city, case .string(let text)? = contents.values["city"]?.field("id") {
+            guard let id = UUID(uuidString: text) else { throw FormatError("city.id: isn't a UUID.") }
             loaded.city.id = id
         }
         return LoadedCity(city: loaded.city, notes: contents.notes + loaded.notes)
@@ -66,5 +81,13 @@ extension CitySimulation {
             }
         }
         return (name, body.cityTime, population, body.funds)
+    }
+}
+
+extension JSON {
+    /// An object with one of its fields changed.
+    func with(_ name: String, _ value: JSON) -> JSON {
+        guard case .object(let fields) = self else { return self }
+        return .object(fields.map { ($0.key, $0.key == name ? value : $0.value) })
     }
 }

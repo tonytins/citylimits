@@ -146,7 +146,7 @@ struct CityFileTests {
         let city = SimulationParityTests.scriptedTown(fullSize: true)
         let newer = try CityContainer.Box(type: "WTHR", flags: 0, contents: [1, 2, 3])
         let loaded = try Self.open(Self.file(city, adding: [newer]))
-        #expect(loaded.notes == ["A newer CityLimits saved this city with parts this version doesn't use (WTHR). They're kept when you save it."])
+        #expect(loaded.notes == ["A newer CityLimits saved this city with more than this version uses (WTHR). It's kept when you save it."])
         loaded.city.run(steps: 100)
         #expect(try CityContainer.read(CityFiles.bytes(loaded.city), as: .city)["WTHR"] == newer)
     }
@@ -158,21 +158,28 @@ struct CityFileTests {
         }
     }
 
-    @Test func whatANewerVersionAddedToAPartIsSaidToBeLost() throws {
+    @Test func whatANewerVersionAddedToAPartIsKeptThroughPlay() throws {
         let city = SimulationParityTests.scriptedTown(fullSize: true)
         let box = try #require(try city.file()["CITY"])
         let longer = try CityContainer.Box(type: "CITY", flags: 0, contents: box.contents + [9])
         let loaded = try Self.open(Self.file(city, without: ["CITY"], adding: [longer]))
-        #expect(loaded.city.name == city.name)
-        #expect(loaded.notes == ["A newer CityLimits added to its city part, and what it added is lost when you save it here."])
+        #expect(loaded.city.name == city.name && loaded.city.checksum() == city.checksum())
+        #expect(loaded.notes == ["A newer CityLimits saved this city with more than this version uses (CITY). It's kept when you save it."])
+        loaded.city.run(steps: 100)
+        loaded.city.perform(.rename("Port"))
+        let saved = try #require(try loaded.city.file()["CITY"])
+        #expect(saved.contents.last == 9)
+        #expect(try CityBoxes.city.read(saved).value.field("name") == .string("Port"))
     }
 
     // What a newer version left in a city's file isn't lost by testing it as a scenario.
     @Test func aSnapshotKeepsTheBoxesOfANewerVersionAndGivesAnIDOfItsOwn() throws {
         let city = SimulationParityTests.scriptedTown()
         city.keptBoxes = [try CityContainer.Box(type: "WTHR", flags: 0, contents: [1, 2, 3])]
+        let longer = try CityContainer.Box(type: "CITY", flags: 0, contents: CityBoxes.city.box(#require(CitySnapshot(of: city).parts["city"])).contents + [9])
+        city.keptFields["city"] = try CityBoxes.city.read(longer).newer
         let copy = try CitySnapshot(of: city).city().city
-        #expect(copy.keptBoxes == city.keptBoxes && copy.id != city.id)
+        #expect(copy.keptBoxes == city.keptBoxes && copy.keptFields == city.keptFields && copy.keptFields.count == 1 && copy.id != city.id)
         #expect(CitySnapshot(of: copy) == CitySnapshot(of: city))
     }
 
@@ -241,7 +248,7 @@ struct CityFileTests {
             let box = try CityBoxes.resume.box(Self.setting(resume, path[...], to: value))
             #expect(throws: FormatError.self, "\(path)") { try Self.open(Self.file(city, without: ["RSME"], adding: [box])) }
         }
-        let box = try CityBoxes.city.box(.object([("name", .string("")), ("seed", .int(1)), ("founded", .int(1900))]))
+        let box = try CityBoxes.city.box(#require(CitySnapshot(of: city).parts["city"]).with("name", .string("")))
         #expect(throws: FormatError.self) { try Self.open(Self.file(city, without: ["CITY"], adding: [box])) }
     }
 
@@ -259,11 +266,12 @@ struct CityFileTests {
         #expect(city.id != id && city.checksum() == checksum && CitySnapshot(of: city) == snapshot)
 
         // One from before ids gets one, and keeps it from then on.
-        let older = try Self.open(Self.file(city, without: ["IDNT"])).city
+        let part = try #require(CitySnapshot(of: city).parts["city"])
+        let older = try Self.open(Self.file(city, without: ["CITY"], adding: [CityBoxes.city.box(part)])).city
         #expect(older.id != city.id)
         #expect(try Self.reopened(older).city.id == older.id)
-        let box = try CityBoxes.identity.box(.object([("id", .string("mine"))]))
-        #expect(throws: FormatError.self) { try Self.open(Self.file(city, without: ["IDNT"], adding: [box])) }
+        let box = try CityBoxes.city.box(part.with("id", .string("mine")))
+        #expect(throws: FormatError.self) { try Self.open(Self.file(city, without: ["CITY"], adding: [box])) }
     }
 
     // MARK: Saving over a file that can't be read
@@ -287,6 +295,24 @@ struct CityFileTests {
             #expect(try CityFiles.write(city, to: file)?.lastPathComponent == "Port 2.ctyx")
             #expect(try Data(contentsOf: copy) == old)
             #expect(Set(CityFiles.list(folder).map(\.file.lastPathComponent)) == ["Port.ctyx", "Port (autosave).ctyx"])
+        }
+    }
+
+    // One from before 0.8, which only the converter reads, is kept from an autosave too.
+    @Test(arguments: ["Port.ctyx", "Port (autosave).ctyx"])
+    func savingOverAnEarlyCityKeepsACopyOfIt(name: String) throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let file = folder.appendingPathComponent(name), city = SimulationParityTests.scriptedPort(fullSize: true)
+            let early = Data(Fixtures.early(try CityFiles.bytes(city)))
+            try early.write(to: file)
+            #expect(throws: FormatError("It's a city from before CityLimits 0.8. The citylimits-converter program makes it one for this version.")) {
+                try CityFiles.read(file)
+            }
+            #expect(CityFiles.list(folder).map(\.isUnreadable) == [true])
+            let copy = try #require(try CityFiles.write(city, to: file))
+            #expect(copy.path.hasSuffix("/Old saves/\(name)"))
+            #expect(try Data(contentsOf: copy) == early)
+            #expect(try CityFiles.write(city, to: file) == nil)
         }
     }
 

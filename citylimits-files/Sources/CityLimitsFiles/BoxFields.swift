@@ -1,16 +1,20 @@
 /// The fields of the bigger boxes, and of what's inside them, in the order they're written.
 enum BoxFields {
     static let mod: [(String, Shape)] = [("id", .string), ("name", .string), ("version", .string)]
-    static let mods: [(String, Shape)] = [("mods", .list(.object(mod)))]
+    static let city: [(String, Shape)] = [
+        ("name", .string), ("seed", .int32), ("founded", .int32), ("id", .string), ("mods", .list(.group(mod, sameBy: ["id"]))),
+    ]
 
     static let budgetYear: [(String, Shape)] = [
         ("taxRate", .int32), ("taxIncome", .int32), ("roadRequest", .int32), ("roadFunded", .int32),
         ("fireRequest", .int32), ("fireFunded", .int32), ("policeRequest", .int32), ("policeFunded", .int32), ("cut", .bool),
+        ("ordinanceIncome", .int32), ("ordinanceCost", .int32), ("dealIncome", .int32), ("dealCost", .int32),
     ]
     static let budget: [(String, Shape)] = [
         ("taxEffect", .int32), ("roadEffect", .int32), ("fireEffect", .int32), ("policeEffect", .int32),
-        ("taxFund", .int64), ("roadFund", .int64), ("fireFund", .int64), ("policeFund", .int64), ("cut", .bool),
-        ("lastYear", .object(budgetYear)), ("estimated", .object(budgetYear)),
+        ("taxFund", .int64), ("roadFund", .int64), ("fireFund", .int64), ("policeFund", .int64),
+        ("ordinanceIncomeFund", .int64), ("ordinanceCostFund", .int64), ("dealIncomeFund", .int64), ("dealCostFund", .int64), ("cut", .bool),
+        ("lastYear", .fixed(budgetYear)), ("estimated", .fixed(budgetYear)), ("ordinances", .list(.string)),
     ]
     static let census: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32),
@@ -45,47 +49,45 @@ enum BoxFields {
         ("stadiums", .int32), ("seaports", .int32), ("airports", .int32),
         ("residentialCapped", .bool), ("commercialCapped", .bool), ("industrialCapped", .bool),
     ]
-    static let ordinances: [(String, Shape)] = [
-        ("enacted", .list(.string)), ("incomeFund", .int64), ("costFund", .int64), ("lastYear", .ints), ("estimated", .ints),
-    ]
     static let deal: [(String, Shape)] = [("side", .string), ("kind", .string), ("power", .int32), ("money", .int32), ("endStep", .int64)]
     static let offer: [(String, Shape)] = [
         ("side", .string), ("kind", .string), ("power", .int32), ("money", .int32), ("years", .int32), ("expiresStep", .int64),
     ]
-    static let neighbours: [(String, Shape)] = [
-        ("deals", .list(.object(deal))), ("offer", .object(offer)), ("grudgeUntil", .list(.int64)),
-        ("incomeFund", .int64), ("costFund", .int64), ("lastYear", .ints), ("estimated", .ints),
-    ]
-    static let nextDoor: [(String, Shape)] = [
-        ("cities", .list(.object([("side", .string), ("name", .string), ("people", .int32), ("joined", .list(.string))]))),
-    ]
-    static let money: [(String, Shape)] = [("sides", .list(.object([("side", .string), ("sent", .int64), ("received", .int64)])))]
+    static let nextDoor: [(String, Shape)] = [("side", .string), ("name", .string), ("people", .int32), ("joined", .list(.string))]
+    static let money: [(String, Shape)] = [("side", .string), ("sent", .int64), ("received", .int64)]
     static let terms: [(String, Shape)] = [("kind", .string), ("power", .int32), ("money", .int32), ("years", .int32)]
-    static let contracts: [(String, Shape)] = [
-        ("sides", .list(.object([
-            ("side", .string), ("offered", .object(terms)), ("asked", .object(terms)), ("agreed", .int32), ("broken", .int32),
-            ("contract", .object([
-                ("number", .int32), ("terms", .object(terms)), ("startStep", .int64), ("months", .int32), ("delivered", .int32), ("paid", .int64),
-            ])),
-        ]))),
+    static let contract: [(String, Shape)] = [
+        ("number", .int32), ("terms", .fixed(terms)), ("startStep", .int64), ("months", .int32), ("delivered", .int32), ("paid", .int64),
     ]
+    static let contracts: [(String, Shape)] = [
+        ("side", .string), ("offered", .fixed(terms)), ("asked", .fixed(terms)), ("agreed", .int32), ("broken", .int32),
+        ("contract", .group(contract, sameBy: ["number"])),
+    ]
+    static let neighbours: [(String, Shape)] = [
+        ("deals", .list(.fixed(deal))), ("offer", .fixed(offer)), ("grudgeUntil", .list(.int64)),
+        ("nextDoor", .list(.group(nextDoor, sameBy: ["side"]))), ("money", .list(.group(money, sameBy: ["side"]))),
+        ("contracts", .list(.group(contracts, sameBy: ["side"]))),
+    ]
+    static let zoneType: [(String, Shape)] = [("id", .string), ("core", .string), ("zones", .ints)]
     static let vehicles: [(String, Shape)] = [("plane", .ints), ("helicopter", .ints), ("ship", .ints)]
     static let goal: [(String, Shape)] = [
         ("measure", .string), ("atLeast", .optional(.int32)), ("atMost", .optional(.int32)), ("text", .string),
     ]
+    static let action: [(String, Shape)] = [
+        ("step", .int64), ("tool", .string), ("fromX", .int32), ("fromY", .int32), ("toX", .int32), ("toY", .int32), ("zoneType", .string),
+    ]
+    static let event: [(String, Shape)] = [("step", .int64), ("disaster", .string)]
     static let challenge: [(String, Shape)] = [
         ("name", .string), ("description", .string), ("endStep", .int64), ("won", .optional(.bool)),
-        ("goals", .list(.object(goal))),
-        ("actions", .list(.object([("step", .int64), ("tool", .string), ("fromX", .int32), ("fromY", .int32), ("toX", .int32), ("toY", .int32), ("zoneType", .string)]))),
-        ("events", .list(.object([("step", .int64), ("disaster", .string)]))),
+        ("goals", .list(.fixed(goal))), ("actions", .list(.fixed(action))), ("events", .list(.fixed(event))),
     ]
 
     /// Where the simulation had got to, a section for each thing that runs it. The histories and what
     /// each tile shows are in the Micropolis city.
     static let resume: [(String, Shape)] = [
-        ("random", .string), ("phase", .int32), ("census", .object(census)), ("demand", .object(demand)), ("power", .object(power)),
-        ("services", .object(services)), ("community", .object(community)), ("cityMaps", .object(cityMaps)), ("cycle", .object(cycle)),
-        ("traffic", .object(traffic)), ("roadTraffic", .object(roadTraffic)), ("rail", .object(rail)), ("pollution", .object(blockMap)),
-        ("crime", .object(blockMap)), ("facilities", .object(facilities)),
+        ("random", .string), ("phase", .int32), ("census", .group(census)), ("demand", .group(demand)), ("power", .group(power)),
+        ("services", .group(services)), ("community", .group(community)), ("cityMaps", .group(cityMaps)), ("cycle", .group(cycle)),
+        ("traffic", .group(traffic)), ("roadTraffic", .group(roadTraffic)), ("rail", .group(rail)), ("pollution", .group(blockMap)),
+        ("crime", .group(blockMap)), ("facilities", .group(facilities)), ("vehicles", .group(vehicles)),
     ]
 }

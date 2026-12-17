@@ -15,16 +15,16 @@ extension CitySimulation {
             return try JSONFields(value, at: part)
         }
         var name = cityName(fileName), seed = seed, founded = CityCalendar.startYear
+        // The mods it was played with, which may differ from the ones it opens with.
+        var playedWith: [AppliedMod] = []
         if var city = try fields("city") {
             name = try city.requiredString("name")
             guard isValidName(name) else { throw FormatError("city.name: needs 1 to \(maxNameLength) characters and no control characters.") }
             seed = Int32(try city.requiredInt("seed", in: Int(Int32.min)...Int(Int32.max)))
             founded = try city.requiredInt("founded")
+            playedWith = try city.readMods()
         }
         var notes: [String] = []
-        // The mods it was played with, which may differ from the ones it opens with.
-        var mods = try fields("mods")
-        let playedWith = try mods?.readMods() ?? []
         let differs = playedWith.map(\.id) != definitions.mods.map(\.id)
         if differs {
             notes.append("It was played with \(describe(playedWith)), and opens with \(describe(definitions.mods)), so it may play differently.")
@@ -47,15 +47,10 @@ extension CitySimulation {
         try resume?.restoreClock(city)
         city.foundedYear = try JSONFields.check(founded, in: CityCalendar.startYear...max(CityCalendar.startYear, city.date.year), at: "city.founded")
 
-        if var budget = try fields("budget") { try budget.restoreBudget(city.budget) }
-        if var ordinances = try fields("ordinances") { try ordinances.restoreOrdinances(city) }
+        if var budget = try fields("budget") { try budget.restoreBudget(city) }
         city.applyOrdinances()
         if var neighbours = try fields("neighbours") { try neighbours.restoreNeighbours(city) }
-        if var nextDoor = try fields("nextDoor") { city.neighbours.nextDoor = try nextDoor.readNextDoor() }
-        if var money = try fields("money") { city.neighbours.money = try money.readMoney() }
-        if var contracts = try fields("contracts") { city.neighbours.power = try contracts.readContracts() }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
-        if var vehicles = try fields("vehicles") { try vehicles.restoreVehicles(city.vehicles) }
         if resume == nil { city.tracePowerNow() }
         try resume?.restoreRunning(city)
         return LoadedCity(city: city, notes: notes)
@@ -98,7 +93,7 @@ private extension JSONFields {
     mutating func readMods() throws(FormatError) -> [AppliedMod] {
         var mods: [AppliedMod] = []
         for (index, item) in try requiredArray("mods").enumerated() {
-            var mod = try JSONFields(item, at: "mods.mods[\(index)]")
+            var mod = try JSONFields(item, at: "city.mods[\(index)]")
             let id = try mod.string("id")?.trimmingWhitespace ?? "", name = try mod.string("name")?.trimmingWhitespace ?? ""
             guard !id.isEmpty, !name.isEmpty else { throw FormatError("\(mod.path): needs an id and a name.") }
             mods.append(AppliedMod(id: id, name: name, version: try mod.string("version")))
@@ -142,15 +137,20 @@ private extension JSONFields {
         }
     }
 
-    mutating func restoreBudget(_ budget: CityBudget) throws(FormatError) {
+    mutating func restoreBudget(_ city: CitySimulation) throws(FormatError) {
+        let budget = city.budget
         func year(_ key: String) throws(FormatError) -> BudgetYear? {
             guard var fields = try object(key) else { return nil }
-            let result = BudgetYear(
+            var result = BudgetYear(
                 taxRate: try fields.requiredInt("taxRate", in: 0...CityBudget.maxTaxRate), taxIncome: try fields.requiredInt("taxIncome"),
                 roadRequest: try fields.requiredInt("roadRequest"), roadFunded: try fields.requiredInt("roadFunded"),
                 fireRequest: try fields.requiredInt("fireRequest"), fireFunded: try fields.requiredInt("fireFunded"),
                 policeRequest: try fields.requiredInt("policeRequest"), policeFunded: try fields.requiredInt("policeFunded"),
                 cut: try fields.bool("cut") ?? false)
+            result.ordinanceIncome = try fields.requiredCount("ordinanceIncome")
+            result.ordinanceCost = try fields.requiredCount("ordinanceCost")
+            result.dealIncome = try fields.requiredCount("dealIncome")
+            result.dealCost = try fields.requiredCount("dealCost")
             return result
         }
         budget.taxEffect = try requiredInt("taxEffect", in: 0...CityBudget.maxTaxRate)
@@ -161,41 +161,23 @@ private extension JSONFields {
         budget.roadFund = try requiredInt("roadFund", in: 0...Int.max)
         budget.fireFund = try requiredInt("fireFund", in: 0...Int.max)
         budget.policeFund = try requiredInt("policeFund", in: 0...Int.max)
+        budget.ordinanceIncomeFund = try requiredInt("ordinanceIncomeFund", in: 0...Int.max)
+        budget.ordinanceCostFund = try requiredInt("ordinanceCostFund", in: 0...Int.max)
+        budget.dealIncomeFund = try requiredInt("dealIncomeFund", in: 0...Int.max)
+        budget.dealCostFund = try requiredInt("dealCostFund", in: 0...Int.max)
         budget.cutThisYear = try bool("cut") ?? false
         budget.lastYear = try year("lastYear")
         budget.estimated = try year("estimated")
-    }
 
-    // A part's share of last year's and the latest estimate's money, as income and cost.
-    private mutating func money(_ key: String) throws(FormatError) -> (income: Int, cost: Int)? {
-        guard let values = try ints(key), !values.isEmpty else { return nil }
-        guard values.count == 2, values[0] >= 0, values[1] >= 0 else {
-            throw FormatError("\(at(key)): needs the income and the cost, each 0 or more.")
-        }
-        return (values[0], values[1])
-    }
-
-    mutating func restoreOrdinances(_ city: CitySimulation) throws(FormatError) {
         let ordinances = city.ordinances
         for index in ordinances.enactedFlags.indices { ordinances.enactedFlags[index] = false }
-        for id in try strings("enacted") ?? [] {
+        for id in try strings("ordinances") ?? [] {
             guard let index = ordinances.all.firstIndex(where: { $0.id == id }) else {
-                throw FormatError("ordinances.enacted: '\(id)' is not an ordinance.")
+                throw FormatError("\(at("ordinances")): '\(id)' is not an ordinance.")
             }
             ordinances.enactedFlags[index] = true
         }
         ordinances.sum()
-        let budget = city.budget
-        budget.ordinanceIncomeFund = try requiredInt("incomeFund", in: 0...Int.max)
-        budget.ordinanceCostFund = try requiredInt("costFund", in: 0...Int.max)
-        if let last = try money("lastYear"), budget.lastYear != nil {
-            budget.lastYear!.ordinanceIncome = last.income
-            budget.lastYear!.ordinanceCost = last.cost
-        }
-        if let estimated = try money("estimated"), budget.estimated != nil {
-            budget.estimated!.ordinanceIncome = estimated.income
-            budget.estimated!.ordinanceCost = estimated.cost
-        }
     }
 
     mutating func restoreNeighbours(_ city: CitySimulation) throws(FormatError) {
@@ -237,23 +219,15 @@ private extension JSONFields {
         let grudges = try ints("grudgeUntil") ?? [0, 0, 0, 0]
         guard grudges.count == 4 else { throw FormatError("neighbours.grudgeUntil: needs a step for each of the four sides.") }
         neighbours.grudgeUntil = grudges
-        let budget = city.budget
-        budget.dealIncomeFund = try int("incomeFund", in: 0...Int.max) ?? 0
-        budget.dealCostFund = try int("costFund", in: 0...Int.max) ?? 0
-        if let last = try money("lastYear"), budget.lastYear != nil {
-            budget.lastYear!.dealIncome = last.income
-            budget.lastYear!.dealCost = last.cost
-        }
-        if let estimated = try money("estimated"), budget.estimated != nil {
-            budget.estimated!.dealIncome = estimated.income
-            budget.estimated!.dealCost = estimated.cost
-        }
+        neighbours.nextDoor = try readNextDoor()
+        neighbours.money = try readMoney()
+        neighbours.power = try readContracts()
     }
 
     mutating func readNextDoor() throws(FormatError) -> [Side: CityNextDoor] {
         var cities: [Side: CityNextDoor] = [:]
-        for (index, item) in try requiredArray("cities").enumerated() {
-            let at = "nextDoor.cities[\(index)]"
+        for (index, item) in try requiredArray("nextDoor").enumerated() {
+            let at = "neighbours.nextDoor[\(index)]"
             var fields = try JSONFields(item, at: at)
             let name = try fields.requiredString("side")
             guard let side = Side(name: name), cities[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
@@ -269,8 +243,8 @@ private extension JSONFields {
 
     mutating func readMoney() throws(FormatError) -> [Side: MoneyCrossed] {
         var money: [Side: MoneyCrossed] = [:]
-        for (index, item) in try requiredArray("sides").enumerated() {
-            let at = "money.sides[\(index)]"
+        for (index, item) in try requiredArray("money").enumerated() {
+            let at = "neighbours.money[\(index)]"
             var fields = try JSONFields(item, at: at)
             let name = try fields.requiredString("side")
             guard let side = Side(name: name), money[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
@@ -292,8 +266,8 @@ private extension JSONFields {
             return terms
         }
         var sides: [Side: PowerDealings] = [:]
-        for (index, item) in try requiredArray("sides").enumerated() {
-            let at = "contracts.sides[\(index)]"
+        for (index, item) in try requiredArray("contracts").enumerated() {
+            let at = "neighbours.contracts[\(index)]"
             var fields = try JSONFields(item, at: at)
             let name = try fields.requiredString("side")
             guard let side = Side(name: name), sides[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
@@ -333,18 +307,18 @@ private extension JSONFields {
 
     mutating func restoreVehicles(_ vehicles: Vehicles) throws(FormatError) {
         vehicles.plane = try sprite("plane", count: 5).map { n throws(FormatError) in
-            Plane(x: n[0], y: n[1], frame: try Self.range(n[2], 1...11, "vehicles.plane frame"), destinationX: n[3], destinationY: n[4])
+            Plane(x: n[0], y: n[1], frame: try Self.range(n[2], 1...11, "resume.vehicles.plane frame"), destinationX: n[3], destinationY: n[4])
         }
         vehicles.helicopter = try sprite("helicopter", count: 8).map { n throws(FormatError) in
             Helicopter(
-                x: n[0], y: n[1], frame: try Self.range(n[2], 1...8, "vehicles.helicopter frame"), destinationX: n[3], destinationY: n[4],
-                homeX: n[5], homeY: n[6], movesLeft: try Self.range(n[7], 0...Vehicles.helicopterFlight, "vehicles.helicopter moves left"))
+                x: n[0], y: n[1], frame: try Self.range(n[2], 1...8, "resume.vehicles.helicopter frame"), destinationX: n[3], destinationY: n[4],
+                homeX: n[5], homeY: n[6], movesLeft: try Self.range(n[7], 0...Vehicles.helicopterFlight, "resume.vehicles.helicopter moves left"))
         }
         vehicles.ship = try sprite("ship", count: 6).map { n throws(FormatError) in
             Ship(
-                x: n[0], y: n[1], frame: try Self.range(n[2], 1...8, "vehicles.ship frame"),
-                newDirection: try Self.range(n[3], 1...8, "vehicles.ship new direction"),
-                wayBack: try Self.range(n[4], 1...10, "vehicles.ship way back"), count: try Self.range(n[5], 0...9, "vehicles.ship count"))
+                x: n[0], y: n[1], frame: try Self.range(n[2], 1...8, "resume.vehicles.ship frame"),
+                newDirection: try Self.range(n[3], 1...8, "resume.vehicles.ship new direction"),
+                wayBack: try Self.range(n[4], 1...10, "resume.vehicles.ship way back"), count: try Self.range(n[5], 0...9, "resume.vehicles.ship count"))
         }
     }
 
@@ -389,6 +363,7 @@ private extension JSONFields {
             try fields.restoreBlocks(&maps.crime, average: &maps.crimeAverage, most: CityMaps.mostCrime)
         }
         try section("facilities") { fields throws(FormatError) in try fields.restoreFacilities(city.facilities) }
+        try section("vehicles") { fields throws(FormatError) in try fields.restoreVehicles(city.vehicles) }
     }
 
     mutating func restoreCensus(_ census: CityCensus) throws(FormatError) {

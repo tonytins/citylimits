@@ -4,17 +4,11 @@ import CityLimitsFiles
 /// `CityReading.swift` takes them back.
 extension CitySimulation {
     /// A box and its fields, for each box the city has something to say in, in the order a file has
-    /// them. What the Micropolis city before them holds isn't in any. Which city it is isn't either:
-    /// that's the file's to say.
+    /// them. What the Micropolis city before them holds isn't in any. Which city it is isn't said
+    /// either: that's for the file to fill in.
     func parts() -> [(box: BoxShape, value: JSON)] {
-        var parts = [(CityBoxes.city, JSON.object([("name", .string(name)), ("seed", .int(Int(seed))), ("founded", .int(foundedYear))]))]
-        if !definitions.mods.isEmpty { parts.append((CityBoxes.mods, modsPart())) }
-        parts += [(CityBoxes.budget, budgetPart()), (CityBoxes.ordinances, ordinancesPart()), (CityBoxes.neighbours, neighboursPart())]
-        if !neighbours.nextDoor.isEmpty { parts.append((CityBoxes.nextDoor, nextDoorPart())) }
-        if !neighbours.money.isEmpty { parts.append((CityBoxes.money, moneyPart())) }
-        if !neighbours.power.isEmpty { parts.append((CityBoxes.contracts, contractsPart())) }
+        var parts = [(CityBoxes.city, cityPart()), (CityBoxes.budget, budgetPart()), (CityBoxes.neighbours, neighboursPart())]
         if let challenge { parts.append((CityBoxes.challenge, challenge.capture())) }
-        if vehicles.plane != nil || vehicles.helicopter != nil || vehicles.ship != nil { parts.append((CityBoxes.vehicles, vehiclesPart())) }
         if let zoneTypes = zoneTypesPart() { parts.append((CityBoxes.zoneTypes, zoneTypes)) }
         parts.append((CityBoxes.resume, resumePart()))
         return parts
@@ -22,10 +16,13 @@ extension CitySimulation {
 
     private func ints(_ values: [Int]) -> JSON { .array(values.map(JSON.int)) }
 
-    private func modsPart() -> JSON {
-        .object([("mods", .array(definitions.mods.map { mod in
-            .object([("id", .string(mod.id)), ("name", .string(mod.name)), ("version", mod.version.map(JSON.string) ?? .null)])
-        }))])
+    private func cityPart() -> JSON {
+        .object([
+            ("name", .string(name)), ("seed", .int(Int(seed))), ("founded", .int(foundedYear)), ("id", .null),
+            ("mods", .array(definitions.mods.map { mod in
+                .object([("id", .string(mod.id)), ("name", .string(mod.name)), ("version", mod.version.map(JSON.string) ?? .null)])
+            })),
+        ])
     }
 
     private func budgetPart() -> JSON {
@@ -35,22 +32,18 @@ extension CitySimulation {
                 ("taxRate", .int(year.taxRate)), ("taxIncome", .int(year.taxIncome)), ("roadRequest", .int(year.roadRequest)),
                 ("roadFunded", .int(year.roadFunded)), ("fireRequest", .int(year.fireRequest)), ("fireFunded", .int(year.fireFunded)),
                 ("policeRequest", .int(year.policeRequest)), ("policeFunded", .int(year.policeFunded)), ("cut", .bool(year.cut)),
+                ("ordinanceIncome", .int(year.ordinanceIncome)), ("ordinanceCost", .int(year.ordinanceCost)),
+                ("dealIncome", .int(year.dealIncome)), ("dealCost", .int(year.dealCost)),
             ])
         }
         return .object([
             ("taxEffect", .int(budget.taxEffect)), ("roadEffect", .int(budget.roadEffect)),
             ("fireEffect", .int(budget.fireEffect)), ("policeEffect", .int(budget.policeEffect)), ("taxFund", .int(budget.taxFund)),
             ("roadFund", .int(budget.roadFund)), ("fireFund", .int(budget.fireFund)), ("policeFund", .int(budget.policeFund)),
+            ("ordinanceIncomeFund", .int(budget.ordinanceIncomeFund)), ("ordinanceCostFund", .int(budget.ordinanceCostFund)),
+            ("dealIncomeFund", .int(budget.dealIncomeFund)), ("dealCostFund", .int(budget.dealCostFund)),
             ("cut", .bool(budget.cutThisYear)), ("lastYear", year(budget.lastYear)), ("estimated", year(budget.estimated)),
-        ])
-    }
-
-    private func ordinancesPart() -> JSON {
-        .object([
-            ("enacted", .array(ordinances.enacted.map(JSON.string))), ("incomeFund", .int(budget.ordinanceIncomeFund)),
-            ("costFund", .int(budget.ordinanceCostFund)),
-            ("lastYear", ints(budget.lastYear.map { [$0.ordinanceIncome, $0.ordinanceCost] } ?? [])),
-            ("estimated", ints(budget.estimated.map { [$0.ordinanceIncome, $0.ordinanceCost] } ?? [])),
+            ("ordinances", .array(ordinances.enacted.map(JSON.string))),
         ])
     }
 
@@ -70,35 +63,32 @@ extension CitySimulation {
                     ("money", .int(offer.money)), ("years", .int(offer.years)), ("expiresStep", .int(offer.expiresStep)),
                 ])
             } ?? .null),
-            ("grudgeUntil", ints(neighbours.grudgeUntil)), ("incomeFund", .int(budget.dealIncomeFund)),
-            ("costFund", .int(budget.dealCostFund)),
-            ("lastYear", ints(budget.lastYear.map { [$0.dealIncome, $0.dealCost] } ?? [])),
-            ("estimated", ints(budget.estimated.map { [$0.dealIncome, $0.dealCost] } ?? [])),
+            ("grudgeUntil", ints(neighbours.grudgeUntil)), ("nextDoor", nextDoorPart()), ("money", moneyPart()), ("contracts", contractsPart()),
         ])
     }
 
     private func nextDoorPart() -> JSON {
-        .object([("cities", .array(Side.allCases.compactMap { side in
+        .array(Side.allCases.compactMap { side in
             neighbours.nextDoor[side].map { city in
                 .object([
                     ("side", .string(side.name)), ("name", .string(city.name)), ("people", .int(city.people)),
                     ("joined", .array(city.joined.names.map(JSON.string))),
                 ])
             }
-        }))])
+        })
     }
 
     private func moneyPart() -> JSON {
-        .object([("sides", .array(Side.allCases.compactMap { side in
+        .array(Side.allCases.compactMap { side in
             neighbours.money[side].map { .object([("side", .string(side.name)), ("sent", .int($0.sent)), ("received", .int($0.received))]) }
-        }))])
+        })
     }
 
     private func contractsPart() -> JSON {
         func terms(_ terms: PowerTerms) -> JSON {
             .object([("kind", Self.word(for: terms.kind)), ("power", .int(terms.power)), ("money", .int(terms.money)), ("years", .int(terms.years))])
         }
-        return .object([("sides", .array(Side.allCases.compactMap { side in
+        return .array(Side.allCases.compactMap { side in
             neighbours.power[side].map { dealings in
                 .object([
                     ("side", .string(side.name)), ("offered", dealings.offered.map(terms) ?? .null), ("asked", dealings.asked.map(terms) ?? .null),
@@ -111,7 +101,7 @@ extension CitySimulation {
                     } ?? .null),
                 ])
             }
-        }))])
+        })
     }
 
     // One that isn't about is an empty list.
@@ -164,6 +154,7 @@ extension CitySimulation {
             ("rail", .object([("tiles", .int(railTiles)), ("budgetedTiles", .int(budgetedRailTiles))])),
             ("pollution", .object([("blocks", ints(maps.pollution)), ("average", .int(maps.pollutionAverage))])),
             ("crime", .object([("blocks", ints(maps.crime)), ("average", .int(maps.crimeAverage))])), ("facilities", facilitiesPart()),
+            ("vehicles", vehiclesPart()),
         ])
     }
 

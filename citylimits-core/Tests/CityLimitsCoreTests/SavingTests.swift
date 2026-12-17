@@ -4,7 +4,7 @@ import Testing
 @testable import CityLimitsCore
 
 struct SavingTests {
-    private static let older = FormatError("It's a save from before version 1 of the city file. CityLimits 0.6 opens it, and what it saves opens here.")
+    private static let older = FormatError("It's a save from before version 1 of the city file. CityLimits 0.6 opens it, and citylimits-converter makes what that saves a city for this version.")
 
     // Saves from before version 1, under their own names and the one a few early ones have, and
     // files that are damaged: a player sees each in the list, and is told why it won't open.
