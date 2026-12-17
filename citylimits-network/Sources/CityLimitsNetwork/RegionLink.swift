@@ -69,6 +69,8 @@ public final class RegionLink {
     public var settled: [RegionLand.Quarter: String] { client?.settled ?? [:] }
     /// How each city looked when `look` last asked.
     public var sights: [RegionLand.Quarter: CitySight] { client?.sights ?? [:] }
+    /// The speed the host has set, whether or not a city is open here.
+    public var regionSpeed: GameSpeed { client?.speed ?? .paused }
     /// The host's speed, or paused while there's no host to hear it from.
     public var speed: GameSpeed { stage == .playing ? client?.speed ?? .paused : .paused }
 
@@ -142,7 +144,7 @@ public final class RegionLink {
     }
 
     /// Whether the host has let the player in and can be asked things now.
-    private var isIn: Bool {
+    public var isIn: Bool {
         switch stage {
         case .withoutCity, .receiving, .catchingUp, .playing: true
         default: false
@@ -150,11 +152,15 @@ public final class RegionLink {
     }
 
     /// Asks how every city in the region looks just now, for `sights`. False when there's no host
-    /// to ask.
+    /// to ask. The answer comes once they're all here, or is nil when the connection breaks first.
     @discardableResult
-    public func look() -> Bool {
-        guard isIn, let client else { return false }
-        client.look()
+    public func look(then answer: ((RegionClient.Answer?) -> Void)? = nil) -> Bool {
+        guard isIn, let client else {
+            answer?(nil)
+            return false
+        }
+        let number = client.look()
+        answers[number] = answer
         return true
     }
 

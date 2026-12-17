@@ -22,10 +22,11 @@ swift test --package-path citylimits-core    # run the core's tests, where most 
 swift test --package-path citylimits-client  # run the game's
 swift test --package-path citylimits-network # run the network's
 swift test --package-path citylimits-server  # run the server's
+swift test --package-path citylimits-agent   # run the agent's
 packaging/linux/package.sh                   # build an AppImage and a .tar.gz into dist/release
 ```
 
-The game is the package in `citylimits-client/`. The simulation, the game's text, and the command line are one of their own, in `citylimits-core/`, and need no window. `swift run --package-path citylimits-client citylimits --help` shows the command line: headless runs, scenarios, and converting cities. `citylimits-server/` is [the server](docs/server.md) for online play. The game runs one itself from Regions on its start menu, to play alone or to host, and joins one from Join Region. `citylimits-network/` is [what both ends of a connection share](docs/network.md).
+The game is the package in `citylimits-client/`. The simulation, the game's text, and the command line are one of their own, in `citylimits-core/`, and need no window. `swift run --package-path citylimits-client citylimits --help` shows the command line: headless runs, scenarios, and converting cities. `citylimits-server/` is [the server](docs/server.md) for online play. The game runs one itself from Regions on its start menu, to play alone or to host, and joins one from Join Region. `citylimits-agent/` is [a program that watches a region](docs/agent.md) and tells what it sees as JSON. `citylimits-network/` is [what both ends of a connection share](docs/network.md).
 
 [packaging/](packaging/README.md) says what the packages hold and which systems they run on.
 

@@ -12,10 +12,10 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Building or verifying a change | [Build and test](#build-and-test) |
 | Save, scenario, definition, or format work | [docs/saving.md](docs/saving.md), [docs/city-file.md](docs/city-file.md), [docs/scenarios.md](docs/scenarios.md), and [REVIEW.md](REVIEW.md) |
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
-| The server, a region's folder, or the network | [docs/server.md](docs/server.md), [docs/network.md](docs/network.md) |
+| The server, a region's folder, the network, or the agent | [docs/server.md](docs/server.md), [docs/network.md](docs/network.md), [docs/agent.md](docs/agent.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
-CityLimits is four Swift packages side by side, each depending by path on those before it: `citylimits-core/`, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-server/`, the server for online play; and `citylimits-client/`, the game, which hosts with the server. The agent client will be a package beside them, over the core and the network alone. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
+CityLimits is five Swift packages side by side, each depending by path on those before it: `citylimits-core/`, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone. Only its tests use the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
 
 In `citylimits-core/`:
 
@@ -40,6 +40,12 @@ In `citylimits-server/`:
 - `Sources/Main` is the program, `citylimits-server`.
 - `Tests/CityLimitsServerTests` covers the region, the host and its players, and the program, a region stopped at every point among them.
 
+In `citylimits-agent/`:
+
+- `Sources/CityLimitsAgent` holds an agent that watches a region and tells what it sees as JSON, described in [docs/agent.md](docs/agent.md). What players wrote goes under `fromPlayers` and nowhere else.
+- `Sources/AgentMain` is the program, `citylimits-agent`.
+- `Tests/CityLimitsAgentTests` hosts a region and runs the command line against it.
+
 At the root:
 
 - `docs/` holds the documentation, and `packaging/` the scripts that build the packages players download (see [its readme](packaging/README.md)).
@@ -61,6 +67,7 @@ swift test --package-path citylimits-core    # the core's tests, nearly all of t
 swift test --package-path citylimits-client  # the game's own tests
 swift test --package-path citylimits-network # the network's
 swift test --package-path citylimits-server  # the server's
+swift test --package-path citylimits-agent   # the agent's
 swift run --package-path citylimits-client   # open the window and look at it
 ```
 
@@ -192,7 +199,7 @@ Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. Each milestone in a release takes a feature band (`0.6.1xx`, `0.6.2xx`, ...): set `GitVersion.txt` to the band in the commit that starts the milestone. A new release, such as `0.7.100`, needs Tony Bark's word. `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
 - `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed, with evidence, and add a revision-history line. Leave scope decisions to Tony Bark.
-- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and the changelog from before 0.6, and stays as it is.
+- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and the changelog from before 0.6, and stays as it is.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.

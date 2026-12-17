@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.7.146
+
+- **Have a program watch your region.** `citylimits-agent` joins with an agent's invite and prints the region, a city, its map, or the news as JSON, for scripts and AI models. It's built from the source for now; [its guide](docs/agent.md) has the rest.
+
 ## 0.7.144
 
 - **Invite spectators to a region you run with the server.** They see every city, visit any of them, and chat, and they can't change anything, take a mayor's place, or keep the clock running. [Programs that watch](docs/server.md#spectators-and-agents), such as an AI model's, need your leave first, and everyone sees what they are. Inviting them from the game comes later.

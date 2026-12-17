@@ -179,7 +179,7 @@ Agents are off until you say otherwise, for the whole region:
 
 What an agent sees, it may pass on to whoever runs it: the cities, the mayors' names, and what they say. Ask your players before you turn agents on.
 
-The game joins with a spectator's invite as with any other, but only the server makes one so far. CityLimits has no agent of its own yet.
+The game joins with a spectator's invite as with any other, but only the server makes one so far. [The agent](./agent.md) is CityLimits' own, and reads a region as JSON.
 
 ## Hosting from the game
 
