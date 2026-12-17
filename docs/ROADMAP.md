@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (Yokohama, mods from the server) · **Stage:** beta
+> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (Yokohama, spectators and the agent client) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -78,7 +78,7 @@ Next, in order:
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
-| Yokohama (0.7): Online play | 75% | unestimated | Phases 1, 2, 4, 5, 6, and 7 of 8, and most of 3: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
+| Yokohama (0.7): Online play | 88% | unestimated | Every phase but 3, which lacks only its try between two computers: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it, and spectators and AI models can watch. A region where each player has a city of their own, hosted from the game or by a server with no window |
 | | **Total** | **≈ 2–6, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -397,12 +397,12 @@ Phases:
   - [x] Step 2: fetching. The rules come first, then the art the player doesn't have, each file by its hash and checked against it, and only once the host has let the player in. Without the rules a player can't join, as their game runs the city too; without some art, those zones look like their core zone. Fetched art is kept once for every region, with a limit, and the window that shows how joining goes shows the fetching too. `RulesFetch` is the player's side and `ArtCache` where the art is kept.
   - [x] Step 3: in the game. Mods, in the Regions window, shows what a closed region runs on beside what its host has, and Use my mods swaps one for the other. In an open region everyone can see its mods and who made them. `ModWindows.swift` has both windows, and `RulesChange` does the swap on a thread of its own.
   - [x] Step 4: the guides, and all of it together: two games and a server, with a connection cut partway through a fetch. [NET-11](./scorecard.md#online-play-07) has what was tried.
-- [ ] Phase 8: spectators and the agent client. Anyone can be invited to watch a region without playing in it, as Tony Bark asked, and `citylimits-agent`, a separate program, joins as a spectator and offers what it sees to an agent over MCP.
+- [x] Phase 8: spectators and the agent client. Anyone can be invited to watch a region without playing in it, as Tony Bark asked, and `citylimits-agent`, a separate program, joins as a spectator and offers what it sees to an agent over MCP.
   - [x] Step 1: spectators, in the region, the protocol, and the server's commands. They have invites of their own, take no mayor's place, change nothing, and don't keep the clock running. An agent is a spectator that's marked as one. `RegionRole` is what someone is, and the server tests cover it.
   - [x] Step 2: the program, in a package of its own over the core and the network. A person has it join once, and it reads the region, a city, its map, and the news as JSON. Whatever players wrote is kept apart from the rest. `RegionWatch` is the agent in a region, and [the guide](./agent.md) describes it.
   - [x] Step 3: MCP, written by hand, for clients from before and after its 2026-07-28 version. Its five tools read the region, a city, part of the map, and the news, and say a line. A model has no way to join, and never sees the invite, the key, or the address. `MCPServer` is the protocol and `AgentTools` the tools.
   - [x] Step 4: in the game. The host invites spectators and agents and chooses what agents may do, players can spectate from the game, and agents are marked in the list, the chat, and the news. As Tony Bark chose, a player has a bust in silhouette beside their name and an agent a robot, drawn in the style of the tool strip's icons and not as emoji. The icons are characters in the game's font, and `RegionRole.swift` in the game puts them there.
-  - [ ] Step 5: the guide, and all of it together: two games, a server, and an agent.
+  - [x] Step 5: the guide, and all of it together: two games, a server, and an agent. [Hosting a region](./hosting.md#spectators-and-agents) and [The agent](./agent.md) are the guides, and [NET-12](./scorecard.md#online-play-07) has what was tried.
 
 The way of playing together comes from SimCity 2000 Network Edition, fetched mods from the SimCity 4 Multiplayer Project and [Luanti](https://www.luanti.org/), which sends a server's finished definitions and its media by their hashes, and the region from SimCity 4 and SimCity (2013).
 
@@ -412,7 +412,7 @@ The engine, the alpha gate, and the beta's scenarios, their editor, and its firs
 
 Hakone came before Yokohama, since online play sends and keeps cities, and they should be in the formats that stay. It is done. Senri has only its oversights left, in the C# build.
 
-Yokohama's phases go in order, as each needs the one before. The first seven are done but for joining's try between two computers, and the agent client is next.
+Yokohama's phases go in order, as each needs the one before. All eight are done but for joining's try between two computers, which is Tony Bark's to make.
 
 ## Risks most likely to push estimates up
 
@@ -427,6 +427,7 @@ Yokohama's phases go in order, as each needs the one before. The first seven are
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | Yokohama, phase 8's step 5: two games, a server, and an agent were run together, through a server that died, a mayor who left, and a spectator who became a mayor. Phase 8 is done, and Yokohama is at 88%, seven phases of eight. Phase 3's try between two computers is all that's left of it. |
 | 2026-12-17 | minor | Yokohama, phase 8's step 4: a host invites spectators and agents from the game and chooses what agents may do, and everyone has an icon for what they are. |
 | 2026-12-17 | minor | Yokohama, phase 8's step 3: an AI model watches a region over MCP, and talks there if the host allows it. No model has tried it yet, which is Tony Bark's to do. |
 | 2026-12-17 | minor | Yokohama, phase 8's step 2: `citylimits-agent` joins a region once and reads it as JSON. Tony Bark chose how players and agents are told apart in the game, for step 4. |
