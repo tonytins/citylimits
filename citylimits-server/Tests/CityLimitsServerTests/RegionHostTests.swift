@@ -18,11 +18,11 @@ private final class Table {
         /// Changes a line the host sent on its way.
         var onTheWay: (String) -> String = { $0 }
 
-        init(_ identity: Identity, _ invite: Invite, id: Int, name: String, version: String, art: ArtCache, knowsCode: Bool, visiting: RegionLand.Quarter?) throws {
+        init(_ identity: Identity, _ invite: Invite, id: Int, name: String, isAgent: Bool, version: String, art: ArtCache, knowsCode: Bool, visiting: RegionLand.Quarter?) throws {
             self.id = id
             var send: (String) -> Void = { _ in }
             client = try RegionClient(
-                identity, hostFingerprint: invite.fingerprint, hostExchange: invite.exchange, code: knowsCode ? invite.code : nil, name: name, version: version,
+                identity, hostFingerprint: invite.fingerprint, hostExchange: invite.exchange, code: knowsCode ? invite.code : nil, name: name, isAgent: isAgent, version: version,
                 art: art, visiting: visiting, send: { send($0) })
             send = { [unowned self] in toHost.append($0) }
             client.onNews = { [unowned self] in news.append($0) }
@@ -54,15 +54,15 @@ private final class Table {
         notice = { [unowned self] in notices.append($0) }
     }
 
-    func invite() throws -> Invite { try host.invite(address: "localhost", port: 1) }
+    func invite(as role: RegionRole = .mayor) throws -> Invite { try host.invite(address: "localhost", port: 1, as: role) }
 
     @discardableResult
     func connect(
-        _ identity: Identity, _ invite: Invite, name: String = "Ann", version: String = "0.7.1+other", knowsCode: Bool = true,
+        _ identity: Identity, _ invite: Invite, name: String = "Ann", isAgent: Bool = false, version: String = "0.7.1+other", knowsCode: Bool = true,
         visiting: RegionLand.Quarter? = nil
     ) throws -> Guest {
         lastID += 1
-        let guest = try Guest(identity, invite, id: lastID, name: name, version: version, art: art, knowsCode: knowsCode, visiting: visiting)
+        let guest = try Guest(identity, invite, id: lastID, name: name, isAgent: isAgent, version: version, art: art, knowsCode: knowsCode, visiting: visiting)
         guests.append(guest)
         host.connect(guest.id, address: "there", send: { guest.toClient.append($0) }, close: { guest.isOpen = false })
         guest.client.start()
@@ -114,6 +114,15 @@ private final class Table {
         try host.trust(identity.publicIdentity.fingerprint)
         settle()
         guest.client.found(quarter, name: city)
+        settle()
+        return guest
+    }
+
+    /// Someone who's trusted to watch.
+    @discardableResult
+    func watching(_ identity: Identity, name: String, as role: RegionRole) throws -> Guest {
+        let guest = try connect(identity, invite(as: role), name: name, isAgent: role == .agent)
+        try host.trust(identity.publicIdentity.fingerprint)
         settle()
         return guest
     }
@@ -428,7 +437,7 @@ struct RegionHostTests {
             table.host.receive(try lines.seal(line.line), from: 99)
             return try heard.map { try HostLine(line: lines.open($0)) }
         }
-        #expect(try say(.join(version: "0.7.1", code: invite.code, name: "Ann")) == [.wait])
+        #expect(try say(.join(version: "0.7.1", isAgent: false, code: invite.code, name: "Ann")) == [.wait])
         heard = []
         try table.host.trust(fingerprint(ann))
         let first = try heard.map { try HostLine(line: lines.open($0)) }
@@ -479,7 +488,7 @@ struct RegionHostTests {
         table.host.receive(handshake.hello, from: 50)
         table.host.receive(try handshake.prove(said[0]), from: 50)
         var lines = try handshake.finish(said[1])
-        table.host.receive(try lines.seal("join 0.7.1 - Bob"), from: 50)
+        table.host.receive(try lines.seal("join 0.7.1 person - Bob"), from: 50)
         for line in ["do 1 tax 5", "open 2 nowhere", "open 3 northwest", "do 4 tax 5"] { table.host.receive(try lines.seal(line), from: 50) }
         let heard = try said.dropFirst(2).map { line in try HostLine(line: lines.open(line)) }.filter {
             switch $0 {
@@ -488,7 +497,7 @@ struct RegionHostTests {
             }
         }
         #expect(try table.region.city("northwest").city.checksum() == before && table.region.city("southeast").city.budget.taxRate == 3)
-        #expect(heard == [.rules(table.region.rules.utf8.count), .speed(.normal), .land(seed: 2000, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(city: "southeast"), .refused(1, reason: "notOpen"), .refused(2, reason: "noCity"), .took(3), .refused(4, reason: "notOpen")])
+        #expect(heard == [.rules(table.region.rules.utf8.count), .speed(.normal), .land(seed: 2000, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(.mayor, city: "southeast"), .refused(1, reason: "notOpen"), .refused(2, reason: "noCity"), .took(3), .refused(4, reason: "notOpen")])
     }
 
     @Test func aChangedLineEndsTheConnectionAndNothingElse() throws {
@@ -741,7 +750,7 @@ struct RegionHostTests {
         let (mayor, newcomer) = (try table.settled(ann, name: "Ann Lee"), try table.connect(bob, table.invite(), name: "Bob"))
         let first = mayor.client.chat(" Bonjour, à tous  les maires ")
         table.settle()
-        #expect(mayor.news == [.said(by: "Ann Lee", "Bonjour, à tous  les maires")] && mayor.answers[first] == "taken")
+        #expect(mayor.news == [.said(by: "Ann Lee", .mayor, "Bonjour, à tous  les maires")] && mayor.answers[first] == "taken")
         #expect(newcomer.news.isEmpty && newcomer.client.stage == .waitingForTrust)
         #expect(table.notices.last == .said(try #require(table.visitor("Ann Lee")), "Bonjour, à tous  les maires"))
         try table.host.trust(fingerprint(bob))
@@ -751,7 +760,7 @@ struct RegionHostTests {
         try table.host.announce("Back in five")
         table.settle()
         #expect(newcomer.answers[second] == "taken")
-        #expect(newcomer.news == [.announced("Back in five"), .said(by: "Bob", "hello")] || newcomer.news == [.said(by: "Bob", "hello"), .announced("Back in five")])
+        #expect(newcomer.news == [.announced("Back in five"), .said(by: "Bob", .mayor, "hello")] || newcomer.news == [.said(by: "Bob", .mayor, "hello"), .announced("Back in five")])
         #expect(mayor.news.count == 3)
     }
 
@@ -816,15 +825,152 @@ struct RegionHostTests {
         var book = HostBook()
         book.players = [.init(fingerprint: String(repeating: "a", count: 64), name: "Ann", city: "northwest"), .init(fingerprint: String(repeating: "b", count: 64), name: "Bob")]
         book.invitations = [.init(mark: String(repeating: "c", count: 64)), .init(mark: String(repeating: "d", count: 64), fingerprint: String(repeating: "e", count: 64))]
-        (book.speed, book.disasters, book.requiresHybrid) = (.fast, [.flood], true)
+        book.players += [.init(fingerprint: String(repeating: "1", count: 64), name: "Cy", role: .spectator), .init(fingerprint: String(repeating: "2", count: 64), name: "Bot", role: .agent)]
+        book.invitations += [.init(mark: String(repeating: "3", count: 64), role: .agent, fingerprint: String(repeating: "4", count: 64)), .init(mark: String(repeating: "5", count: 64), role: .spectator)]
+        (book.speed, book.disasters, book.requiresHybrid, book.agents) = (.fast, [.flood], true, .chat)
         #expect(try HostBook(text: book.text) == book)
         for (from, to) in [
-            ("\"version\": 1", "\"version\": 2"), ("citylimits-host", "other"), ("\"fast\"", "\"warp\""), ("Flood", "Rain"), ("true", "1"),
-            ("aaaa\"", "\""), (String(repeating: "b", count: 64), String(repeating: "a", count: 64)), ("cccc\"", "zzzz\""),
+            ("\"version\": 1", "\"version\": 2"), ("citylimits-host", "other"), ("\"fast\"", "\"warp\""), ("Flood", "Rain"), ("\"requiresHybrid\": true", "\"requiresHybrid\": 1"),
+            ("\"chat\"", "\"play\""), ("aaaa\"", "\""), (String(repeating: "1", count: 64), String(repeating: "a", count: 64)), ("3333\"", "zzzz\""), (String(repeating: "b", count: 64), String(repeating: "a", count: 64)), ("cccc\"", "zzzz\""),
         ] {
             let changed = book.text.replacingOccurrences(of: from, with: to)
             #expect(changed != book.text)
             #expect(throws: FormatError.self, "\(from)") { try HostBook(text: changed) }
         }
+        // One kept before there were spectators says nothing of them.
+        let old = #"{"format":"citylimits-host","version":1,"speed":"fast","disasters":"none","requiresHybrid":false,"players":[],"invites":[]}"#
+        #expect(try HostBook(text: old).agents == .off)
+    }
+
+    // MARK: Spectators and agents
+
+    @Test func aSpectatorSeesEverythingAndChangesNothing() throws {
+        let table = try table()
+        let mayor = try table.settled(ann, name: "Ann")
+        let spectator = try table.watching(bob, name: "Bob", as: .spectator)
+        #expect(spectator.client.role == .spectator && mayor.client.role == .mayor && spectator.client.stage == .withoutCity)
+        #expect(mayor.news == [.watching("Bob", .spectator)] && spectator.news.isEmpty)
+        spectator.client.visit(.northwest)
+        spectator.client.look()
+        table.settle()
+        #expect(try table.isAlike(spectator) && spectator.client.sights[.northwest]?.mayor?.name == "Ann")
+        let before = try table.region.city("northwest").city.checksum()
+        let (tax, founding) = (spectator.client.request(.setTaxRate(3)), spectator.client.found(.southeast, name: "Bobton"))
+        table.settle()
+        #expect(spectator.answers[tax] == "spectator" && spectator.answers[founding]?.contains("no city") == true)
+        #expect(try table.region.cities.count == 1 && table.region.city("northwest").city.checksum() == before)
+        #expect(throws: FormatError.self) { try table.host.elect(fingerprint(bob), mayorOf: "northwest") }
+        // A spectator talks as a mayor does, and is told apart.
+        let line = spectator.client.chat("Nice harbour")
+        table.settle()
+        #expect(spectator.answers[line] == "taken" && mayor.news.last == .said(by: "Bob", .spectator, "Nice harbour"))
+    }
+
+    @Test func theClockIsTheMayorsAlone() throws {
+        let table = try table()
+        let mayor = try table.settled(ann)
+        let spectator = try table.watching(bob, name: "Bob", as: .spectator)
+        try table.wait(2)
+        let saved = try table.region.city("northwest").savedStep
+        mayor.client.leave()
+        table.settle()
+        let step = table.region.step
+        #expect(try step > saved && table.region.city("northwest").savedStep == step)
+        try table.wait(5)
+        #expect(table.region.step == step && spectator.isOpen)
+        // They can still look around, and see it go on once a mayor's back.
+        spectator.client.visit(.northwest)
+        table.settle()
+        #expect(try table.isAlike(spectator))
+        try table.connect(ann, table.invite())
+        try table.wait(2)
+        #expect(try table.region.step > step && table.isAlike(spectator))
+    }
+
+    @Test func spectatorsTakeNoMayorsPlace() throws {
+        let table = try table()
+        for index in 0..<8 { try table.watching(.make(), name: "Spectator \(index)", as: .spectator) }
+        #expect(throws: FormatError.self) { try table.watching(.make(), name: "One more", as: .spectator) }
+        for (index, quarter) in RegionLand.Quarter.allCases.enumerated() { try table.settled(.make(), name: "Mayor \(index)", in: quarter) }
+        #expect(table.region.cities.count == 4)
+        #expect(table.host.players.count { $0.state == .here } == 12)
+        // The last in hears who's watching already.
+        #expect(table.guests.last?.news.count == 8)
+        #expect(try HostBook.open(in: table.region.folder).players.count == 12)
+    }
+
+    @Test func aSpectatorBecomesAMayorWithANewInvite() throws {
+        let table = try table()
+        table.drop(try table.watching(bob, name: "Bob", as: .spectator))
+        let turnedAway = try table.connect(bob, table.invite(), name: "Bob")
+        #expect(turnedAway.client.stage == .waitingForTrust)
+        #expect(table.host.players.map(\.state) == [.waiting] && table.host.players.map(\.role) == [.mayor])
+        try table.host.remove(fingerprint(bob))
+        table.settle()
+        // Still a spectator.
+        #expect(turnedAway.client.stage == .ended(.refused(.denied)) && table.host.players.map(\.role) == [.spectator])
+        try table.connect(bob, table.invite(), name: "Bob")
+        try table.host.trust(fingerprint(bob))
+        table.settle()
+        let mayor = try #require(table.guests.last)
+        mayor.client.found(.northwest, name: "Bobton")
+        table.settle()
+        #expect(mayor.client.role == .mayor && mayor.client.stage == .playing && table.host.players.count == 1)
+        // It doesn't go the other way by itself.
+        table.drop(mayor)
+        #expect(try table.connect(bob, table.invite(as: .spectator), name: "Bob").client.role == .mayor)
+    }
+
+    @Test func agentsComeOnlyWhenTheHostHasThem() throws {
+        let table = try table()
+        let mayor = try table.settled(ann)
+        #expect(table.host.agents == .off)
+        #expect(throws: FormatError.self) { try table.invite(as: .agent) }
+        try table.host.set(agents: .watch)
+        let invite = try table.invite(as: .agent)
+        // A person can't come in as an agent, or an agent as a person, and neither uses the invite up.
+        #expect(try table.connect(bob, invite, name: "Bot").client.stage == .ended(.refused(.role)))
+        #expect(try table.connect(bob, table.invite(), name: "Bot", isAgent: true).client.stage == .ended(.refused(.role)))
+        #expect(try table.connect(bob, table.invite(as: .spectator), name: "Bot", isAgent: true).client.stage == .ended(.refused(.role)))
+        let agent = try table.connect(bob, invite, name: "Bot", isAgent: true)
+        #expect(table.host.players.last?.role == .agent)
+        try table.host.trust(fingerprint(bob))
+        table.settle()
+        #expect(agent.client.role == .agent && mayor.news == [.watching("Bot", .agent)])
+        #expect(try table.connect(bob, invite, name: "Bot").client.stage == .ended(.refused(.role)))
+
+        try table.host.set(agents: .off)
+        table.settle()
+        #expect(agent.client.stage == .ended(.refused(.agents)) && mayor.client.stage == .playing)
+        #expect(try table.connect(bob, invite, name: "Bot", isAgent: true, knowsCode: false).client.stage == .ended(.refused(.agents)))
+        try table.host.set(agents: .watch)
+        #expect(try table.connect(bob, invite, name: "Bot", isAgent: true, knowsCode: false).client.role == .agent)
+    }
+
+    @Test func anAgentTalksOnlyWhenItMayAndSlowly() throws {
+        let table = try table()
+        let mayor = try table.settled(ann)
+        try table.host.set(agents: .watch)
+        let agent = try table.watching(bob, name: "Bot", as: .agent)
+        func say(_ text: String) -> String? {
+            let number = agent.client.chat(text)
+            table.settle()
+            return agent.answers[number]
+        }
+        try table.wait(10)
+        #expect(say("hello") == "agentsOnlyWatch")
+        try table.host.set(agents: .chat)
+        #expect(say("hello") == "taken" && say("hello again") == "tooFast")
+        #expect(mayor.news.last == .said(by: "Bot", .agent, "hello"))
+        try table.wait(9)
+        #expect(say("now?") == "tooFast")
+        try table.wait(1)
+        #expect(say("now") == "taken")
+        // Coming back doesn't make the wait any shorter.
+        table.drop(agent)
+        let again = try table.connect(bob, table.invite(), name: "Bot", isAgent: true)
+        let number = again.client.chat("back")
+        table.settle()
+        #expect(again.answers[number] == "tooFast")
     }
 }

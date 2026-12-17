@@ -45,6 +45,7 @@ public final class RegionLink {
     private let identity: Identity
     private let code: String?
     private let name: String
+    private let isAgent: Bool
     private let version: String
     private let art: ArtCache
     private let dial: LineDialer.Dial
@@ -54,6 +55,8 @@ public final class RegionLink {
     public private(set) var city: CitySimulation?
     /// The key exchange the connection uses.
     public private(set) var keyExchange: KeyExchange?
+    /// What the host has the player as, once they're in.
+    public var role: RegionRole? { client?.role }
     /// The player's own city, if they have one.
     public var cityID: String? { client?.cityID }
     /// Whose city the player is visiting or on the way to. A visit goes on after a break.
@@ -83,10 +86,11 @@ public final class RegionLink {
     /// Begins to connect. `code` is the invite's, for the first time. `dial` makes the connection,
     /// to a region in this program; without it, it's made to the region's address. `art` is where
     /// the region's art is kept once it's fetched, which is the region's own folder for its host.
+    /// `isAgent` says that a program is joining, and not a person.
     public init(
-        _ region: KnownRegion, _ identity: Identity, code: String?, name: String, version: String, art: ArtCache, dial: LineDialer.Dial? = nil
+        _ region: KnownRegion, _ identity: Identity, code: String?, name: String, isAgent: Bool = false, version: String, art: ArtCache, dial: LineDialer.Dial? = nil
     ) {
-        (self.region, self.identity, self.code, self.name, self.version, self.art) = (region, identity, code, name, version, art)
+        (self.region, self.identity, self.code, self.name, self.isAgent, self.version, self.art) = (region, identity, code, name, isAgent, version, art)
         self.dial = dial ?? { LineDialer.connect(to: region.address, port: region.port, onEvent: $0) }
         connect()
     }
@@ -183,7 +187,7 @@ public final class RegionLink {
             self.pipe = pipe
             do throws(FormatError) {
                 let client = try RegionClient(
-                    identity, hostFingerprint: region.fingerprint, hostExchange: region.exchange, code: code, name: name, version: version,
+                    identity, hostFingerprint: region.fingerprint, hostExchange: region.exchange, code: code, name: name, isAgent: isAgent, version: version,
                     art: art, visiting: visiting, send: { pipe.send($0) })
                 client.onAnswer = { [weak self] number, answer in self?.answers.removeValue(forKey: number)?(answer) }
                 client.onNews = { [weak self] news in self?.onNews?(news) }

@@ -64,7 +64,7 @@ struct HostedRegionTests {
         var heard: [RegionClient.News] = []
         guest.onNews = { heard.append($0) }
         own.chat("Welcome") { _ in }
-        #expect(run(region, own, guest) { heard == [.said(by: "Ann", "Welcome")] })
+        #expect(run(region, own, guest) { heard == [.said(by: "Ann", .mayor, "Welcome")] })
         #expect(region.standing?.cities == [.init(id: "northwest", name: "Port Town", mayor: me)])
         #expect(run(region, own, guest) { notices.count == 5 })
 

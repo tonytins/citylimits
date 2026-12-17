@@ -136,7 +136,7 @@ With `--listen`, players can join on that port, over [a sealed connection](./net
 {"event":"listening","port":4321}
 ```
 
-The clock then runs by itself while any player is there, so `run` is refused, and stops when the last one leaves. At normal speed a year takes 192 seconds. The server runs until `stop` or a signal, such as Ctrl+C or a service manager's, and the end of its input isn't one, so it can run with none. Either way it saves first.
+The clock then runs by itself while any mayor is there, so `run` is refused, and stops when the last one leaves. At normal speed a year takes 192 seconds. The server runs until `stop` or a signal, such as Ctrl+C or a service manager's, and the end of its input isn't one, so it can run with none. Either way it saves first.
 
 A player gets in with an invite, and only once you trust them:
 
@@ -146,19 +146,40 @@ A player gets in with an invite, and only once you trust them:
 
 | Line | Does | Answer besides `ok` |
 |---|---|---|
-| `{"do":"invite","address":"192.168.1.20"}` | Makes an invite. `port` is the one to write in it, when a router forwards another. | `invite` |
-| `{"do":"players"}` | Lists who's trusted or waiting. | `players`, each with `player`, the fingerprint, `name`, `state`, which is `here`, `away`, or `waiting`, and `city` |
+| `{"do":"invite","address":"192.168.1.20"}` | Makes an invite. `port` is the one to write in it, when a router forwards another. `as` is what they're to be: `mayor`, as when it's left out, or [`spectator` or `agent`](#spectators-and-agents). | `invite` |
+| `{"do":"players"}` | Lists who's trusted or waiting. | `players`, each with `player`, the fingerprint, `name`, `role`, `state`, which is `here`, `away`, or `waiting`, and `city` |
 | `{"do":"trust","player":"<fingerprint>"}` | Lets someone who's waiting in. | |
 | `{"do":"remove","player":"<fingerprint>"}` | Turns away someone who's waiting, or stops trusting a player. Their city stays, with nobody to play it. | |
 | `{"do":"elect","player":"<fingerprint>","city":"northwest"}` | Gives a city to another player, who must have none, as when its own has gone or lost their key. Not while its player is there. Everyone in the region hears that they've been elected its mayor. | |
 | `{"do":"say","text":"Back in five"}` | Says something to everyone there, as the host. | |
-| `{"do":"set","speed":"fast"}` | Sets any of `speed` (`paused`, `normal`, `fast`, or `superFast`), `disasters` (as the command writes them, such as `"none"` or `"Fire Flood"`), and `requiresHybrid`, which turns away a Mac older than macOS 26. | All three, as they now are |
+| `{"do":"set","speed":"fast"}` | Sets any of `speed` (`paused`, `normal`, `fast`, or `superFast`), `disasters` (as the command writes them, such as `"none"` or `"Fire Flood"`), `requiresHybrid`, which turns away a Mac older than macOS 26, and `agents` (`off`, `watch`, or `chat`). | All four, as they now are |
 
-Events come between the answers, one a line. `waiting`, `joined`, `left`, `founded`, and `said` each have `player`, `name`, `address`, and `keyExchange`. `founded` has the `city` too, and `said` the `text`, which the server doesn't keep. Only the fingerprint says who someone is: the name is what they call themselves.
+Events come between the answers, one a line. `waiting`, `joined`, `left`, `founded`, and `said` each have `player`, `name`, `role`, `address`, and `keyExchange`. `founded` has the `city` too, and `said` the `text`, which the server doesn't keep. Only the fingerprint says who someone is: the name is what they call themselves.
 
-Players see the whole region from above, under the name of its folder. A player founds one city, in a quarter that has none, and only their key can change it. They can visit the others' cities, where they see everything and change nothing. While they're away or visiting, their own runs on with the others, with no disasters. A region has room for four cities and four players.
+Players see the whole region from above, under the name of its folder. A player founds one city, in a quarter that has none, and only their key can change it. They can visit the others' cities, where they see everything and change nothing. While they're away or visiting, their own runs on with the others, with no disasters. A region has room for four cities and four mayors.
 
 The port is open to whatever network the computer is on. To reach it from outside your home, forward the port on your router or use a VPN, as [Hosting a region](./hosting.md#how-friends-reach-you) explains.
+
+### Spectators and agents
+
+A spectator watches the region without playing in it. They see every city from above, open any of them, and talk with everyone, and change nothing. An agent is a spectator that's a program, such as one that lets an AI model look at the region. Both get in as a mayor does, with an invite of their own and your trust.
+
+- They take no mayor's place: there's room for 8 spectators and 4 agents beside the four mayors.
+- The clock stops when the last mayor leaves, whoever is still watching.
+- Everyone there is told when one arrives, and each is marked in what they say.
+- A spectator who'd like to play needs only a mayor's invite. They stay a spectator until you trust them with it.
+
+Agents are off until you say otherwise, for the whole region:
+
+| `set` `agents` | |
+|---|---|
+| `off` | None get in, and any who are there are let go. They stay on your list. |
+| `watch` | They look and don't talk. |
+| `chat` | They may also say something, once every 10 seconds at most. |
+
+What an agent sees, it may pass on to whoever runs it: the cities, the mayors' names, and what they say. Ask your players before you turn agents on.
+
+The game joins with a spectator's invite as with any other, but only the server makes one so far. CityLimits has no agent of its own yet.
 
 ## Hosting from the game
 

@@ -45,7 +45,9 @@ public final class RegionClient {
 
     /// What happens in the region that a player hears of.
     public enum News: Equatable, Sendable {
-        case said(by: String, String)
+        case said(by: String, RegionRole, String)
+        /// Someone who watches is here.
+        case watching(String, RegionRole)
         /// From the host.
         case announced(String)
         case elected(String, city: String)
@@ -73,6 +75,7 @@ public final class RegionClient {
     private let version: String
     private let code: String?
     private let name: String
+    private let isAgent: Bool
     private let send: (String) -> Void
     private var handshake: PlayerHandshake
     private var hasProved = false
@@ -81,6 +84,8 @@ public final class RegionClient {
     public private(set) var stage = Stage.securing
     /// This copy of the city that's open, once it's here: the player's own, or the one they visit.
     public private(set) var city: CitySimulation?
+    /// What the host has the player as, once they're in.
+    public private(set) var role: RegionRole?
     /// The player's own city, if they have one.
     public private(set) var cityID: String?
     /// Whose city the player is visiting, if it isn't their own that's open.
@@ -125,15 +130,16 @@ public final class RegionClient {
 
     /// Begins to join a host who's known by their fingerprint, with an invite's code the first time.
     /// `visiting` is the city to go to first, for a player who comes back to a visit.
-    /// `art` is where fetched art is kept.
+    /// `art` is where fetched art is kept, and `isAgent` says that a program is joining, and not a
+    /// person.
     public init(
-        _ identity: Identity, hostFingerprint: String, hostExchange: KeyExchange, code: String?, name: String, version: String, art: ArtCache,
+        _ identity: Identity, hostFingerprint: String, hostExchange: KeyExchange, code: String?, name: String, isAgent: Bool = false, version: String, art: ArtCache,
         visiting: RegionLand.Quarter? = nil, send: @escaping (String) -> Void
     ) throws(FormatError) {
         handshake = try PlayerHandshake(identity, hostFingerprint: hostFingerprint, hostExchange: hostExchange)
         keyExchange = handshake.keyExchange
         self.visiting = visiting
-        (self.code, self.name, self.version, self.art, self.send) = (code, name, playingVersion(version), art, send)
+        (self.code, self.name, self.isAgent, self.version, self.art, self.send) = (code, name, isAgent, playingVersion(version), art, send)
     }
 
     /// Says hello. Call once the connection is there.
@@ -237,7 +243,7 @@ public final class RegionClient {
                 if line.hasPrefix("no "), case .no(let refusal) = try HostLine(line: line) { return end(.refused(refusal)) }
                 if hasProved {
                     lines = try handshake.finish(line)
-                    say(.join(version: version, code: code, name: name))
+                    say(.join(version: version, isAgent: isAgent, code: code, name: name))
                 } else {
                     send(try handshake.prove(line))
                     hasProved = true
@@ -286,8 +292,8 @@ public final class RegionClient {
                 sights[quarter] = CitySight(people: people, mayor: mayor, picture: picture)
                 lookingAt = nil
             }
-        case .welcome(let own):
-            cityID = own
+        case .welcome(let role, let own):
+            (self.role, cityID) = (role, own)
             isWelcome = true
             if definitions != nil { comeIn() }
         case .founded(let own):
@@ -331,7 +337,8 @@ public final class RegionClient {
         case .check(let step, let checksum): pending.append((step, .checksum(checksum)))
         case .run(let step): limit = max(limit, step)
         case .speed(let speed): self.speed = speed
-        case .said(let name, let text): onNews?(.said(by: name, text))
+        case .said(let name, let role, let text): onNews?(.said(by: name, role, text))
+        case .watching(let name, let role): onNews?(.watching(name, role))
         case .announced(let text): onNews?(.announced(text))
         case .elected(let name, let city): onNews?(.elected(name, city: city))
         }

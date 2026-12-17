@@ -50,11 +50,11 @@ struct ListeningTests {
         RegionLink(KnownRegion(invite), identity, code: invite.code, name: "Ann", version: version, art: ArtCache(folder: temporary.url.appendingPathComponent("art")))
     }
 
-    /// Runs a link as a game does, until something is so.
-    private func run(_ link: RegionLink, seconds: Double = 30, until isSo: () -> Bool) -> Bool {
+    /// Runs links as a game does, until something is so.
+    private func run(_ links: RegionLink..., seconds: Double = 30, until isSo: () -> Bool) -> Bool {
         let end = DispatchTime.now() + seconds
         while !isSo(), .now() < end {
-            link.update(0.01)
+            for link in links { link.update(0.01) }
             Thread.sleep(forTimeInterval: 0.01)
         }
         return isSo()
@@ -92,7 +92,7 @@ struct ListeningTests {
         #expect(run(link) { link.stage == .withoutCity })
         link.found(.northwest, name: "Port Town") { _ in }
         #expect(run(link) { link.stage == .playing })
-        #expect(try program.ask(#"{"do":"set","speed":"superFast"}"#) == #"{"ok":true,"speed":"superFast","disasters":"Fire Flood Earthquake Meltdown PlaneCrash Shipwreck Tornado Monster","requiresHybrid":false}"#)
+        #expect(try program.ask(#"{"do":"set","speed":"superFast"}"#) == #"{"ok":true,"speed":"superFast","disasters":"Fire Flood Earthquake Meltdown PlaneCrash Shipwreck Tornado Monster","requiresHybrid":false,"agents":"off"}"#)
         // The answer comes with the city already changed.
         var taxWhenAnswered: Int?
         link.request(.setTaxRate(9)) { _ in taxWhenAnswered = link.city?.budget.taxRate }
@@ -102,7 +102,7 @@ struct ListeningTests {
         #expect(run(link) { (link.city?.tickCount ?? 0) > start + 200 && taxWhenAnswered != nil && refusal != nil })
         #expect(taxWhenAnswered == 9 && refusal == .city(.refused(.taxRateOutOfRange)))
         #expect(link.stage == .playing && link.speed == .superFast)
-        #expect(try program.ask(#"{"do":"players"}"#).contains(#""name":"Ann","state":"here","city":"northwest"}"#))
+        #expect(try program.ask(#"{"do":"players"}"#).contains(#""name":"Ann","role":"mayor","state":"here","city":"northwest"}"#))
 
         // The end of the input isn't the end of the program, and stopping tells who's there.
         #expect(try program.ask(#"{"do":"stop"}"#) == #"{"ok":true}"#)
@@ -110,6 +110,30 @@ struct ListeningTests {
         #expect(program.exitCode() == 0)
         let region = try Region(opening: URL(fileURLWithPath: folder), definitions: .base, warn: { _ in })
         #expect(region.step >= start + 200)
+    }
+
+    @Test func anAgentWatchesOverTheNetwork() throws {
+        let folder = temporary.url.appendingPathComponent("region").path
+        let (program, mayor, _) = try playing(folder)
+        #expect(try program.ask(#"{"do":"invite","address":"localhost","as":"agent"}"#).hasPrefix(#"{"ok":false"#))
+        #expect(try program.ask(#"{"do":"set","agents":"chat"}"#).hasSuffix(#""agents":"chat"}"#))
+        #expect(try program.ask(#"{"do":"invite","address":"localhost","as":"robot"}"#).hasPrefix(#"{"ok":false"#))
+        let invite = try Invite(text: text(program.ask(#"{"do":"invite","address":"localhost","as":"agent"}"#), "invite"))
+        let agent = RegionLink(
+            KnownRegion(invite), try .make(), code: invite.code, name: "Bot", isAgent: true, version: "0.7.1", art: ArtCache(folder: temporary.url.appendingPathComponent("art")))
+        #expect(run(mayor, agent) { agent.stage == .waitingForTrust })
+        let waiting = try program.said { $0.contains(#""name":"Bot""#) }
+        #expect(waiting.contains(#""role":"agent""#))
+        _ = try program.ask(#"{"do":"trust","player":"\#(text(waiting, "player"))"}"#)
+        #expect(run(mayor, agent) { agent.stage == .withoutCity })
+        agent.visit(.northwest)
+        #expect(run(mayor, agent) { agent.stage == .playing })
+        // The mayor leaves, and the clock with them. The agent's still there.
+        mayor.leave()
+        _ = try program.said { $0.hasPrefix(#"{"event":"left""#) }
+        let before = try program.ask(#"{"do":"status"}"#)
+        _ = run(agent, seconds: 1) { false }
+        #expect(try program.ask(#"{"do":"status"}"#) == before && agent.stage == .playing)
     }
 
     @Test func aConnectionThatBreaksIsMadeAgain() throws {

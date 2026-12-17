@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.7.144
+
+- **Invite spectators to a region you run with the server.** They see every city, visit any of them, and chat, and they can't change anything, take a mayor's place, or keep the clock running. [Programs that watch](docs/server.md#spectators-and-agents), such as an AI model's, need your leave first, and everyone sees what they are. Inviting them from the game comes later.
+
 ## 0.7.142
 
 - **Give a region your mods from the game.** In Regions, pick one and press Mods to see what it runs on beside what you have, and Use my mods to swap them. It takes your version's prices and balance too.

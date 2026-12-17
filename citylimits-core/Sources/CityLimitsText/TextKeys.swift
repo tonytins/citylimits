@@ -766,6 +766,12 @@ public enum RegionText: String, TextKey {
     case loseModsTitle
     case loseMods
     case useMyMods
+    case spectatorNews
+    case agentNews
+    case spectatorSaid
+    case agentSaid
+    case wrongRole
+    case noAgents
     case leave
     case host
     case play
@@ -774,9 +780,9 @@ public enum RegionText: String, TextKey {
         switch self {
         case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .otherReason, .notDone, .mayor, .nameLength,
             .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .waitingNews, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
-            .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .regionSaved, .togetherTitle, .modsTitle, .loseMods: 1
+            .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .regionSaved, .togetherTitle, .modsTitle, .loseMods, .spectatorNews, .agentNews: 1
         case .region, .unreachable, .version, .took, .back,
-            .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway, .togetherAbout, .modBy: 2
+            .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway, .togetherAbout, .modBy, .spectatorSaid, .agentSaid: 2
         default: 0
         }
     }

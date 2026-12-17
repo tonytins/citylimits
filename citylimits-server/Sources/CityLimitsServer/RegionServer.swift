@@ -118,7 +118,7 @@ extension RegionHost.Notice {
 
     private static func json(_ event: String, _ visitor: RegionHost.Visitor, _ more: [(key: String, value: JSON)] = []) -> JSON {
         .object([
-            ("event", .string(event)), ("player", .string(visitor.fingerprint)), ("name", .string(visitor.name)), ("address", .string(visitor.address)),
+            ("event", .string(event)), ("player", .string(visitor.fingerprint)), ("name", .string(visitor.name)), ("role", .string(visitor.role.rawValue)), ("address", .string(visitor.address)),
             ("keyExchange", .string(visitor.keyExchange.rawValue)),
         ] + more)
     }

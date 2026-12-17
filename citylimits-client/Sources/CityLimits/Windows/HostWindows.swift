@@ -116,7 +116,7 @@ final class HostDeskWindow {
         view.setText(picked.map { gameText.string(RegionText.key, PublicIdentity.shortKey($0.fingerprint)) } ?? "", named: "key")
         view.setDisabled(!isWaiting, named: "letIn")
         view.setDisabled(picked == nil || picked?.fingerprint == me, named: "remove")
-        let canElect = picked != nil && !isWaiting && picked?.city == nil && standing.map { !ElectWindow.open(in: $0).isEmpty } == true
+        let canElect = picked != nil && !isWaiting && picked?.role == .mayor && picked?.city == nil && standing.map { !ElectWindow.open(in: $0).isEmpty } == true
         view.setDisabled(!canElect, named: "elect")
     }
 }

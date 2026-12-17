@@ -306,6 +306,8 @@ extension RegionText {
         case .refused(.hybrid): gameText.string(hybrid)
         case .refused(.invite): gameText.string(notInvited)
         case .refused(.name): gameText.string(badName)
+        case .refused(.role): gameText.string(wrongRole)
+        case .refused(.agents): gameText.string(noAgents)
         case .refused(.busy): gameText.string(busy)
         case .refused(.denied): gameText.string(denied)
         case .refused(.removed): gameText.string(removed)

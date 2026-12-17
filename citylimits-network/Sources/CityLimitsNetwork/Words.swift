@@ -7,8 +7,9 @@ public func playingVersion(_ version: String) -> String { String(version.prefix 
 
 /// What a player says once the connection is sealed. `docs/network.md` lists the lines.
 public enum PlayerLine: Equatable, Sendable {
-    /// Always the first. The code is an invite's, or nil from a player the host already trusts.
-    case join(version: String, code: String?, name: String)
+    /// Always the first. The code is an invite's, or nil from a player the host already trusts. An
+    /// agent has to say it is one.
+    case join(version: String, isAgent: Bool, code: String?, name: String)
     /// Asks for an art file the region's rules name.
     case fetch(String)
     case found(Int, RegionLand.Quarter, name: String)
@@ -26,7 +27,7 @@ public enum PlayerLine: Equatable, Sendable {
 
     public var line: String {
         switch self {
-        case .join(let version, let code, let name): "join \(version) \(code ?? "-") \(name)"
+        case .join(let version, let isAgent, let code, let name): "join \(version) \(isAgent ? "agent" : "person") \(code ?? "-") \(name)"
         case .fetch(let name): "fetch \(name)"
         case .found(let number, let quarter, let name): "found \(number) \(quarter.rawValue) \(name)"
         case .open(let number, let city): "open \(number) \(city)"
@@ -42,9 +43,9 @@ public enum PlayerLine: Equatable, Sendable {
         var words = Words(line)
         switch words.next() {
         case "join":
-            let (version, code) = (words.next(), words.next())
-            guard !version.isEmpty, !code.isEmpty else { throw Words.problem }
-            self = .join(version: version, code: code == "-" ? nil : code, name: words.rest)
+            let (version, kind, code) = (words.next(), words.next(), words.next())
+            guard !version.isEmpty, kind == "person" || kind == "agent", !code.isEmpty else { throw Words.problem }
+            self = .join(version: version, isAgent: kind == "agent", code: code == "-" ? nil : code, name: words.rest)
         case "fetch": self = .fetch(try words.art())
         case "found":
             self = .found(try words.number(), try words.quarter(), name: words.rest)
@@ -81,8 +82,8 @@ public enum HostLine: Equatable, Sendable {
     /// follows as `picture`, until there's a byte for every tile.
     case sight(RegionLand.Quarter, people: Int, mayor: CitySight.Mayor?)
     case picture(Data)
-    /// The player is in, with their city, if they've founded one.
-    case welcome(city: String?)
+    /// The player is in, as what the host has them as, with their city, if they've founded one.
+    case welcome(RegionRole, city: String?)
     /// Ends the connection. It may also come before the seal, as a hint nothing vouches for.
     case no(Refusal)
     case founded(city: String)
@@ -101,7 +102,10 @@ public enum HostLine: Equatable, Sendable {
     case run(Int)
     case speed(GameSpeed)
     /// What a player said, under the name they go by.
-    case said(by: String, String)
+    case said(by: String, RegionRole, String)
+    /// Someone who watches is here, by this name. It comes when they arrive, and to a newcomer
+    /// for each who's here already.
+    case watching(String, RegionRole)
     /// What the host said to everyone.
     case announced(String)
     /// The host gave a city to another player. Both are names to show.
@@ -120,7 +124,7 @@ public enum HostLine: Equatable, Sendable {
         case .settled(let quarter, let name): "settled \(quarter.rawValue) \(name)"
         case .sight(let quarter, let people, let mayor): "sight \(quarter.rawValue) \(people) \(mayor.map { "\($0.isHere ? "here" : "away") \($0.name)" } ?? "none")"
         case .picture(let data): "picture \(data.base64EncodedString())"
-        case .welcome(let city): "welcome \(city ?? "-")"
+        case .welcome(let role, let city): "welcome \(role.rawValue) \(city ?? "-")"
         case .no(let refusal): "no \(refusal.text)"
         case .founded(let city): "founded \(city)"
         case .city(let city, let step, let save, let log): "city \(city) \(step) \(save) \(log)"
@@ -132,7 +136,8 @@ public enum HostLine: Equatable, Sendable {
         case .run(let step): "run \(step)"
         case .speed(let speed): "speed \(speed)"
         // A name may have spaces in it, so its length says where it ends.
-        case .said(let name, let text): "said \(name.utf8.count) \(name) \(text)"
+        case .said(let name, let role, let text): "said \(role.rawValue) \(name.utf8.count) \(name) \(text)"
+        case .watching(let name, let role): "watching \(role.rawValue) \(name)"
         case .announced(let text): "announced \(text)"
         case .elected(let name, let city): "elected \(name.utf8.count) \(name) \(city)"
         }
@@ -163,9 +168,9 @@ public enum HostLine: Equatable, Sendable {
             }
         case "picture": self = .picture(try words.data())
         case "welcome":
-            let city = words.rest
+            let (role, city) = (try words.role(), words.rest)
             guard city == "-" || SpecFormat.isValidId(city) else { throw Words.problem }
-            self = .welcome(city: city == "-" ? nil : city)
+            self = .welcome(role, city: city == "-" ? nil : city)
         case "no": self = .no(Refusal(text: words.rest))
         case "founded":
             guard SpecFormat.isValidId(words.rest) else { throw Words.problem }
@@ -186,7 +191,13 @@ public enum HostLine: Equatable, Sendable {
         case "speed":
             guard let speed = GameSpeed.allCases.first(where: { "\($0)" == words.rest }) else { throw Words.problem }
             self = .speed(speed)
-        case "said": self = .said(by: try words.name(), try ChatText.checked(words.rest))
+        case "said":
+            let (role, name) = (try words.role(), try words.name())
+            self = .said(by: name, role, try ChatText.checked(words.rest))
+        case "watching":
+            let role = try words.role()
+            guard role != .mayor, CitySimulation.isValidName(words.rest) else { throw Words.problem }
+            self = .watching(words.rest, role)
         case "announced": self = .announced(try ChatText.checked(words.rest))
         case "elected":
             let name = try words.name()
@@ -224,6 +235,10 @@ public enum Refusal: Hashable, Sendable {
     case hybrid
     /// The player isn't trusted yet, and has no invite that still works.
     case invite
+    /// The invite is for an agent and a person used it, or the other way round.
+    case role
+    /// The host lets no agents in.
+    case agents
     case name
     /// Too many people are connected, or waiting.
     case busy
@@ -241,7 +256,7 @@ public enum Refusal: Hashable, Sendable {
     case other(String)
 
     private static let plain: [(word: String, refusal: Refusal)] = [
-        ("hybrid", .hybrid), ("invite", .invite), ("name", .name), ("busy", .busy), ("denied", .denied), ("removed", .removed),
+        ("hybrid", .hybrid), ("invite", .invite), ("role", .role), ("agents", .agents), ("name", .name), ("busy", .busy), ("denied", .denied), ("removed", .removed),
         ("replaced", .replaced), ("silent", .silent), ("garbled", .garbled), ("closing", .closing),
     ]
 
@@ -296,6 +311,11 @@ private struct Words {
     func data() throws(FormatError) -> Data {
         guard let data = Data(base64Encoded: rest) else { throw Self.problem }
         return data
+    }
+
+    mutating func role() throws(FormatError) -> RegionRole {
+        guard let role = RegionRole(rawValue: next()) else { throw Self.problem }
+        return role
     }
 
     mutating func quarter() throws(FormatError) -> RegionLand.Quarter {

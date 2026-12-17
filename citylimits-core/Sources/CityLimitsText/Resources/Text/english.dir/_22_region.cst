@@ -165,3 +165,11 @@
 180.modsChanged ^The region runs on your mods now^
 181.loseModsTitle ^Use your mods?^
 182.loseMods ^The region loses %s, which you don't have. You'd need to install it to put it back.^
+
+// Those who watch a region. Neither is a mayor, and an agent is always marked as one.
+183.spectatorNews ^%s is here as a spectator^
+184.agentNews ^An agent is watching: %s^
+185.spectatorSaid ^%s, spectator: %s^
+186.agentSaid ^%s, an agent: %s^
+187.wrongRole ^The invite is for an agent, and this isn't one.^
+188.noAgents ^The host lets no agents in.^

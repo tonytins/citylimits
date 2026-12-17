@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsNetwork
 
 /// Drives a region with lines of JSON: an object asks for one thing, and is answered with one.
 /// `docs/server.md` lists them.
@@ -79,8 +80,9 @@ public struct RegionConsole {
             let host = try listening()
             let address = try fields.requiredString("address")
             let port = try fields.int("port", in: 1...65535) ?? port
+            let role = try fields.string("as").map { name throws(FormatError) in try RegionRole.named(name, at: "as") } ?? .mayor
             try fields.finish(noun: noun)
-            return [("invite", .string(try host.invite(address: address, port: port).text))]
+            return [("invite", .string(try host.invite(address: address, port: port, as: role).text))]
         case "players":
             let host = try listening()
             try fields.finish(noun: noun)
@@ -114,12 +116,15 @@ public struct RegionConsole {
             let speed = try fields.string("speed").map { name throws(FormatError) in try GameSpeed.named(name, at: "speed") }
             let disasters = try fields.string("disasters").map { text throws(FormatError) in try HostBook.disasters(text) }
             let requiresHybrid = try fields.bool("requiresHybrid")
+            let agents = try fields.string("agents").map { name throws(FormatError) in try AgentAccess.named(name, at: "agents") }
             try fields.finish(noun: noun)
             if let speed { try host.set(speed: speed) }
             if let disasters { try host.set(disasters: disasters) }
             if let requiresHybrid { try host.set(requiresHybrid: requiresHybrid) }
+            if let agents { try host.set(agents: agents) }
             return [
                 ("speed", .string("\(host.speed)")), ("disasters", .string(HostBook.text(host.disasters))), ("requiresHybrid", .bool(host.requiresHybrid)),
+                ("agents", .string(host.agents.rawValue)),
             ]
         case "stop":
             try fields.finish(noun: noun)
@@ -137,7 +142,7 @@ public struct RegionConsole {
 
     private func player(_ player: RegionHost.Player) -> JSON {
         .object(
-            [("player", .string(player.fingerprint)), ("name", .string(player.name)), ("state", .string(player.state.rawValue))]
+            [("player", .string(player.fingerprint)), ("name", .string(player.name)), ("role", .string(player.role.rawValue)), ("state", .string(player.state.rawValue))]
                 + (player.city.map { [("city", .string($0))] } ?? []))
     }
 

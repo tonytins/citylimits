@@ -255,7 +255,8 @@ final class RegionPlay {
     private func hear() {
         link.onNews = { [unowned self] news in
             switch news {
-            case .said(let name, let text): hearSaid(gameText.string(RegionText.said, name, text))
+            case .said(let name, let role, let text): hearSaid(gameText.string(role.said, name, text))
+            case .watching(let name, let role): advise(gameText.string(role == .agent ? RegionText.agentNews : RegionText.spectatorNews, name))
             case .announced(let text): hearSaid(gameText.string(RegionText.hostSaid, text))
             case .elected(let name, let city): advise(gameText.string(RegionText.elected, name, city))
             }
@@ -480,4 +481,15 @@ final class HostPace: CityPace {
     var resumeSpeed: GameSpeed { speed == .paused ? .normal : speed }
     func choose(_ speed: GameSpeed) { onAsked(speed) }
     func run(_ city: CitySimulation, _ elapsed: Float) {}
+}
+
+extension RegionRole {
+    /// The text for what one of them says. An agent's always tells that it's one.
+    var said: RegionText {
+        switch self {
+        case .mayor: .said
+        case .spectator: .spectatorSaid
+        case .agent: .agentSaid
+        }
+    }
 }

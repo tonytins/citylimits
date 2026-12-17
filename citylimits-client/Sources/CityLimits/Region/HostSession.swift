@@ -89,13 +89,14 @@ final class HostSession {
         hosted.onNotice = { [unowned self] notice in
             switch notice {
             case .waiting(let visitor): play?.advise(gameText.string(RegionText.waitingNews, visitor.name), link: Self.deskLink)
-            case .joined(let visitor) where visitor.fingerprint != me: play?.advise(gameText.string(RegionText.arrivedNews, visitor.name))
-            case .left(let visitor) where visitor.fingerprint != me: play?.advise(gameText.string(RegionText.leftNews, visitor.name))
+            // Who comes to watch is news to every player, the host among them.
+            case .joined(let visitor) where visitor.fingerprint != me && visitor.role == .mayor: play?.advise(gameText.string(RegionText.arrivedNews, visitor.name))
+            case .left(let visitor) where visitor.fingerprint != me && visitor.role == .mayor: play?.advise(gameText.string(RegionText.leftNews, visitor.name))
             case .founded(let visitor, _, let name) where visitor.fingerprint != me:
                 play?.advise(gameText.string(RegionText.foundedNews, visitor.name, name))
             // A host who plays hears it as a mayor does.
             case .said(let visitor, let text) where play == nil:
-                let line = gameText.string(RegionText.said, visitor.name, text)
+                let line = gameText.string(visitor.role.said, visitor.name, text)
                 chat.add(line)
                 if !windows.isOpen(chat.frame) { desk.say(line) }
             default: break

@@ -3,11 +3,12 @@ import CityLimitsNetwork
 import Foundation
 
 /// A region with its doors open. It answers the players who connect, asks the host about
-/// newcomers, runs the clock while anyone's here, and sends each player what happens to their
+/// newcomers, runs the clock while a mayor is here, and sends each player what happens to their
 /// city. It knows nothing of sockets or of time passing by itself: it's handed lines and seconds.
 ///
 /// Nobody outside is believed about anything. A player is who their keys say. They may look
-/// at every city, and change only the one that's theirs.
+/// at every city, and change only the one that's theirs. Spectators have none, so they change
+/// nothing, and the clock doesn't run for them.
 public final class RegionHost {
     /// What the host is told of.
     public enum Notice: Equatable, Sendable {
@@ -23,6 +24,7 @@ public final class RegionHost {
     public struct Visitor: Equatable, Sendable {
         public let fingerprint: String
         public let name: String
+        public let role: RegionRole
         public let address: String
         public let keyExchange: KeyExchange
     }
@@ -32,6 +34,8 @@ public final class RegionHost {
         public enum State: String, Sendable { case waiting, here, away }
         public let fingerprint: String
         public let name: String
+        /// What they are, or would be let in as.
+        public let role: RegionRole
         public let city: String?
         public let state: State
     }
@@ -55,6 +59,8 @@ public final class RegionHost {
         var stateSeconds = 0.0
         var heard = 0.0
         var said = 0.0
+        /// How long since they last talked, or since they came.
+        var sinceTalk = 0.0
         /// The art they've been sent. Each file goes once, so nobody has the region send for good.
         var fetched: Set<String> = []
         /// How much more may be asked for just now.
@@ -67,6 +73,7 @@ public final class RegionHost {
 
         var isHere: Bool { if case .here = state { true } else { false } }
         var isWaiting: Bool { if case .waiting = state { true } else { false } }
+        var isMayor: Bool { isHere && visitor?.role == .mayor }
         var fingerprint: String? { visitor?.fingerprint }
     }
 
@@ -84,6 +91,8 @@ public final class RegionHost {
     private static let requestCost = 10.0
     // Two lines a second, after a few at once.
     private static let sayingCost = 10.0
+    /// How long an agent waits between one thing it says and the next, and after it comes.
+    static let agentTalkSeconds = 10.0
 
     public let region: Region
     public let identity: Identity
@@ -119,21 +128,27 @@ public final class RegionHost {
     public var speed: GameSpeed { book.speed }
     public var disasters: Set<Disaster> { book.disasters }
     public var requiresHybrid: Bool { book.requiresHybrid }
+    public var agents: AgentAccess { book.agents }
 
     public var players: [Player] {
         let here = Set(connections.values.filter(\.isHere).compactMap(\.fingerprint))
-        let trusted = book.players.map { Player(fingerprint: $0.fingerprint, name: $0.name, city: $0.city, state: here.contains($0.fingerprint) ? .here : .away) }
         let waiting = connections.values.filter(\.isWaiting).sorted { $0.id < $1.id }.compactMap(\.visitor)
-        return trusted + waiting.map { Player(fingerprint: $0.fingerprint, name: $0.name, city: nil, state: .waiting) }
+        // A spectator who's waiting to be a mayor is listed once.
+        let trusted = book.players.filter { player in !waiting.contains { $0.fingerprint == player.fingerprint } }.map {
+            Player(fingerprint: $0.fingerprint, name: $0.name, role: $0.role, city: $0.city, state: here.contains($0.fingerprint) ? .here : .away)
+        }
+        return trusted + waiting.map { Player(fingerprint: $0.fingerprint, name: $0.name, role: $0.role, city: nil, state: .waiting) }
     }
 
-    /// Makes an invite for one person. `address` and `port` are how they reach this computer.
-    public func invite(address: String, port: Int) throws(FormatError) -> Invite {
+    /// Makes an invite for one person or agent, and for what they're to be. `address` and `port`
+    /// are how they reach this computer.
+    public func invite(address: String, port: Int, as role: RegionRole = .mayor) throws(FormatError) -> Invite {
+        guard role != .agent || book.agents != .off else { throw FormatError("The region lets no agents in. Change that first.") }
         let invite = try Invite(address: address, port: port, host: identity.publicIdentity)
         try change { book throws(FormatError) in
             // The oldest makes room, as an invite nobody used would otherwise stay for good.
             if book.invitations.count >= HostBook.maxInvitations { book.invitations.removeFirst() }
-            book.invitations.append(HostBook.Invitation(mark: invite.mark))
+            book.invitations.append(HostBook.Invitation(mark: invite.mark, role: role))
         }
         return invite
     }
@@ -141,12 +156,13 @@ public final class RegionHost {
     /// Trusts someone who was never asked about, as the host is by their own region.
     public func admit(_ fingerprint: String, name: String) throws(FormatError) {
         guard !book.players.contains(where: { $0.fingerprint == fingerprint }) else { return }
-        try checkRoom()
+        try checkRoom(for: .mayor)
         try change { book throws(FormatError) in book.players.append(HostBook.Player(fingerprint: fingerprint, name: name)) }
     }
 
-    private func checkRoom() throws(FormatError) {
-        guard book.players.count < Region.maxCities else { throw FormatError("The region already has \(Region.maxCities) players. Remove one first.") }
+    private func checkRoom(for role: RegionRole) throws(FormatError) {
+        let most = Region.most(role)
+        guard book.players.count(where: { $0.role == role }) < most else { throw FormatError("The region already has \(most) \(role.rawValue)s. Remove one first.") }
     }
 
     /// Lets someone who's waiting in, from now on.
@@ -154,23 +170,24 @@ public final class RegionHost {
         guard let connection = connections.values.first(where: { $0.isWaiting && $0.fingerprint == fingerprint }), let visitor = connection.visitor else {
             throw FormatError("Nobody with that fingerprint is waiting.")
         }
-        try checkRoom()
+        try checkRoom(for: visitor.role)
         try change { book throws(FormatError) in
             book.invitations.removeAll { $0.fingerprint == fingerprint }
-            book.players.append(HostBook.Player(fingerprint: fingerprint, name: visitor.name))
+            book.players.removeAll { $0.fingerprint == fingerprint }
+            book.players.append(HostBook.Player(fingerprint: fingerprint, name: visitor.name, role: visitor.role))
         }
         welcome(connection)
     }
 
     /// Turns away someone who's waiting, or stops trusting a player. A player's city stays, with
-    /// nobody to play it.
+    /// nobody to play it, and a spectator who's turned away as a mayor stays a spectator.
     public func remove(_ fingerprint: String) throws(FormatError) {
         let connection = connections.values.first { $0.fingerprint == fingerprint }
-        let player = book.players.first { $0.fingerprint == fingerprint }
+        let player = connection?.isWaiting == true ? nil : book.players.first { $0.fingerprint == fingerprint }
         guard connection != nil || player != nil else { throw FormatError("There's no player with that fingerprint.") }
         try change { book throws(FormatError) in
             book.invitations.removeAll { $0.fingerprint == fingerprint }
-            book.players.removeAll { $0.fingerprint == fingerprint }
+            if player != nil { book.players.removeAll { $0.fingerprint == fingerprint } }
         }
         if let connection { end(connection, player == nil ? .denied : .removed) }
         if let city = player?.city { try setDisasters([], in: city) }
@@ -181,6 +198,7 @@ public final class RegionHost {
     public func elect(_ fingerprint: String, mayorOf id: String) throws(FormatError) {
         let city = try region.city(id).city
         guard let player = book.players.first(where: { $0.fingerprint == fingerprint }) else { throw FormatError("There's no player with that fingerprint.") }
+        guard player.role == .mayor else { throw FormatError("\(player.name) is here to watch. Invite them as a mayor first.") }
         guard player.city == nil else { throw FormatError("\(player.name) already has a city.") }
         let mayor = players.first { $0.city == id }
         if let mayor, mayor.state == .here { throw FormatError("\(mayor.name) is here, and is \(city.name)'s mayor.") }
@@ -192,7 +210,7 @@ public final class RegionHost {
         }
         for connection in connections.values where connection.isHere { say(.elected(player.name, city: city.name), to: connection) }
         if let connection = connections.values.first(where: { $0.isHere && $0.fingerprint == fingerprint }) {
-            say(.welcome(city: id), to: connection)
+            say(.welcome(.mayor, city: id), to: connection)
             try settleDisasters(for: connection)
         }
     }
@@ -212,7 +230,7 @@ public final class RegionHost {
         // It may have waited while the others went on.
         if region.isAlone { try region.tellNextDoor(id) }
         if let connection = connections.values.first(where: { $0.isHere && $0.fingerprint == fingerprint }) {
-            say(.welcome(city: id), to: connection)
+            say(.welcome(.mayor, city: id), to: connection)
             try settleDisasters(for: connection)
         }
         return true
@@ -243,6 +261,14 @@ public final class RegionHost {
         try change { book throws(FormatError) in book.requiresHybrid = requiresHybrid }
         guard requiresHybrid else { return }
         for connection in Array(connections.values) where connection.visitor?.keyExchange == .classical { end(connection, .hybrid) }
+    }
+
+    /// Chooses what agents may do. Those who may do nothing any more are let go, and can come back
+    /// once they may.
+    public func set(agents: AgentAccess) throws(FormatError) {
+        try change { book throws(FormatError) in book.agents = agents }
+        guard agents == .off else { return }
+        for connection in Array(connections.values) where connection.visitor?.role == .agent { end(connection, .agents) }
     }
 
     /// Has a city do something, and tells whoever has it open.
@@ -323,16 +349,22 @@ public final class RegionHost {
         }
         let player = try handshake.finish(line)
         connection.lines = player.lines
-        guard case .join(let version, let code, let name) = try PlayerLine(line: player.line) else { return end(connection, .garbled) }
+        guard case .join(let version, let isAgent, let code, let name) = try PlayerLine(line: player.line) else { return end(connection, .garbled) }
         let fingerprint = player.identity.fingerprint
         let mark = code.flatMap(Invite.mark(of:))
-        let isTrusted = book.players.contains { $0.fingerprint == fingerprint }
+        let known = book.players.first { $0.fingerprint == fingerprint }
         let invitation = book.invitations.firstIndex { $0.mark == mark && ($0.fingerprint ?? fingerprint) == fingerprint }
+        let invitedAs = invitation.map { book.invitations[$0].role }
+        // A spectator becomes a mayor with a mayor's invite. Anyone else who's trusted stays what they are.
+        let isTrusted = known != nil && !(known?.role == .spectator && invitedAs == .mayor)
         // A stranger isn't told anything about the region.
-        guard isTrusted || invitation != nil else { return end(connection, .invite) }
+        guard let role = isTrusted ? known?.role : invitedAs else { return end(connection, .invite) }
+        guard isAgent == (role == .agent) else { return end(connection, .role) }
+        guard !isAgent || book.agents != .off else { return end(connection, .agents) }
         guard version == self.version else { return end(connection, .version(self.version)) }
         guard CitySimulation.isValidName(name) else { return end(connection, .name) }
-        let visitor = Visitor(fingerprint: fingerprint, name: name.trimmingCharacters(in: .whitespacesAndNewlines), address: connection.address, keyExchange: player.keyExchange)
+        let visitor = Visitor(
+            fingerprint: fingerprint, name: name.trimmingCharacters(in: .whitespacesAndNewlines), role: role, address: connection.address, keyExchange: player.keyExchange)
         for old in Array(connections.values) where old.fingerprint == fingerprint { end(old, .replaced) }
         connection.visitor = visitor
         connection.stateSeconds = 0
@@ -369,7 +401,11 @@ public final class RegionHost {
         say(.speed(book.speed), to: connection)
         say(.land(seed: region.land.seed, name: region.name), to: connection)
         for city in region.cities { say(.settled(city.quarter, name: city.city.name), to: connection) }
-        say(.welcome(city: city), to: connection)
+        say(.welcome(visitor.role, city: city), to: connection)
+        for other in connections.values.sorted(by: { $0.id < $1.id }) where other.isHere && other.id != connection.id {
+            if let watcher = other.visitor, watcher.role != .mayor { say(.watching(watcher.name, watcher.role), to: connection) }
+            if visitor.role != .mayor { say(.watching(visitor.name, visitor.role), to: other) }
+        }
         onNotice(.joined(visitor))
         carryOn { () throws(FormatError) in try settleDisasters(for: connection) }
     }
@@ -391,8 +427,8 @@ public final class RegionHost {
         guard connections.removeValue(forKey: connection.id) != nil, connection.isHere, let visitor = connection.visitor else { return }
         onNotice(.left(visitor))
         if let city = city(of: connection) { carryOn { () throws(FormatError) in try setDisasters([], in: city) } }
-        // The clock stops with the last to leave, so what's here is kept.
-        if !connections.values.contains(where: \.isHere) { carryOn { () throws(FormatError) in try region.save() } }
+        // The clock stops with the last mayor to leave, so what's here is kept.
+        if connection.isMayor, !connections.values.contains(where: \.isMayor) { carryOn { () throws(FormatError) in try region.save() } }
     }
 
     // Only a region that can't be written fails here, and it says so itself from then on.
@@ -416,6 +452,7 @@ public final class RegionHost {
             send(data, to: connection)
         case .command(let number, let command):
             guard spend(1, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
+            guard connection.isMayor else { return say(.refused(number, reason: "spectator"), to: connection) }
             guard let city = city(of: connection) else { return say(.refused(number, reason: "noCity"), to: connection) }
             guard connection.open == city else { return say(.refused(number, reason: "notOpen"), to: connection) }
             if command.isHostOnly { return say(.refused(number, reason: "hostOnly"), to: connection) }
@@ -445,7 +482,12 @@ public final class RegionHost {
         case .say(let number, let text):
             guard spend(Self.sayingCost, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
             guard let visitor = connection.visitor, let text = ChatText.trimmed(text) else { return say(.refused(number, reason: "unsayable"), to: connection) }
-            for other in connections.values where other.isHere { say(.said(by: visitor.name, text), to: other) }
+            if visitor.role == .agent {
+                guard book.agents == .chat else { return say(.refused(number, reason: "agentsOnlyWatch"), to: connection) }
+                guard connection.sinceTalk >= Self.agentTalkSeconds else { return say(.refused(number, reason: "tooFast"), to: connection) }
+            }
+            connection.sinceTalk = 0
+            for other in connections.values where other.isHere { say(.said(by: visitor.name, visitor.role, text), to: other) }
             say(.took(number), to: connection)
             onNotice(.said(visitor, text))
         case .look(let number):
@@ -470,6 +512,7 @@ public final class RegionHost {
     }
 
     private func found(_ quarter: RegionLand.Quarter, _ name: String, for connection: Connection) throws(FormatError) -> String {
+        guard connection.isMayor else { throw FormatError("A spectator has no city here. The host can invite you as a mayor.") }
         guard let visitor = connection.visitor, city(of: connection) == nil else { throw FormatError("You already have a city here.") }
         guard CitySimulation.isValidName(name) else { throw FormatError("A city's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.") }
         let id = quarter.rawValue
@@ -529,12 +572,12 @@ public final class RegionHost {
 
     // MARK: Time
 
-    /// Counts time: runs the clock if anyone's here, and ends connections that have gone quiet.
+    /// Counts time: runs the clock if a mayor is here, and ends connections that have gone quiet.
     /// Throws once the region can't go on.
     public func advance(_ seconds: Double) throws(FormatError) {
         if let failure = region.failure { throw failure }
         for connection in Array(connections.values) { watch(connection, seconds) }
-        if !isHeld, connections.values.contains(where: \.isHere), !region.cities.isEmpty {
+        if !isHeld, connections.values.contains(where: \.isMayor), !region.cities.isEmpty {
             let steps = clock.advance(seconds * book.speed.multiplier)
             if steps > 0 {
                 if region.isAlone {
@@ -555,6 +598,7 @@ public final class RegionHost {
         connection.stateSeconds += seconds
         connection.heard += seconds
         connection.said += seconds
+        connection.sinceTalk += seconds
         connection.allowance = min(Self.maxAllowance, connection.allowance + seconds * Self.allowancePerSecond)
         switch connection.state {
         case .shaking where connection.stateSeconds >= Self.handshakeSeconds: return end(connection, .silent)

@@ -82,7 +82,7 @@ The player says:
 
 | Line | |
 |---|---|
-| `join <version> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
+| `join <version> <person or agent> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`. A program that joins by itself, such as one for an AI model, says `agent`. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
 | `fetch <file>` | Asks for an art file that the rules name and the player doesn't have |
 | `found <number> <quarter> <name>` | Founds the player's city in a quarter of [the region's land](./server.md#the-land) that has none: `northwest`, `northeast`, `southwest`, or `southeast` |
 | `open <number> <city>` | Asks for any city in the region, the player's own or another's, and for what happens to it from then on. It takes the place of the city that was open. |
@@ -106,7 +106,7 @@ The host says:
 | `settled <quarter> <city's name>` | That quarter has a city, by that name. One comes for each before `welcome`, and again for a city that's new or renamed. |
 | `sight <quarter> <people> <here, away, or none> <mayor's name>` | How a city looks, one for each after a `look`: its population, and whether its mayor is in the region. With `none`, no name follows. |
 | `picture <base64>` | What stands on that city, a byte for each of its 12,000 tiles, row by row from the north-west, up to 6,138 in a line. 0 to 3 are grass, water, trees, and rubble with nothing built there. From 4 on it's what is built, in the order `TileUse` lists them after `none`. |
-| `welcome <city or ->` | The player is in. A city goes by its quarter. The city is their own, if they've founded it. |
+| `welcome <role> <city or ->` | The player is in, as a `mayor`, a `spectator`, or an `agent`. A city goes by its quarter. The city is their own, if they've founded it. |
 | `speed <paused, normal, fast, or superFast>` | How fast the clock goes |
 | `founded <city>` | The player's city is there |
 | `city <city> <step> <save bytes> <log bytes>` | A city that was asked for, at the step it's at. Its last save and its log follow. |
@@ -116,7 +116,8 @@ The host says:
 | `at <step> <command>` | The open city took a command at that step |
 | `check <step> <checksum>` | The open city's checksum at that step, once a month |
 | `run <step>` | The clock has come to that step, and the city with it |
-| `said <length> <name> <text>` | A player said that, this one included. The length is the name's, in bytes, as a name may have spaces. |
+| `watching <role> <name>` | A `spectator` or an `agent` is here. It comes when they arrive, and to a newcomer for each who's here already. |
+| `said <role> <length> <name> <text>` | A player said that, this one included. The length is the name's, in bytes, as a name may have spaces. |
 | `announced <text>` | The host said that |
 | `elected <length> <name> <city's name>` | The host gave that city to that player. If it's this one, a `welcome` with the city follows. |
 | `no <reason>` | Ends the connection |
@@ -130,6 +131,8 @@ The reasons to end a connection:
 | `version <the host's>` | The player's CityLimits is another version |
 | `hybrid` | The host wants the hybrid key exchange, which theirs isn't |
 | `invite` | The host doesn't know them, and no invite they have works |
+| `role` | The invite is for an agent and a person used it, or the other way round |
+| `agents` | The host lets no agents in |
 | `name` | Their name isn't one |
 | `busy` | Too many are connected or waiting |
 | `denied`, `removed` | The host said no, or doesn't trust them any more |
@@ -154,6 +157,8 @@ The player takes nothing over the limits, 1 MB for the rules and for each file a
 - Everyone in the region may see each city from above, with its name, its people, and its mayor. Anyone who's in may also open it, and then has a whole copy of it, with its funds, its taxes, and its news.
 - A player changes only the city that's theirs, which they founded or were given, and only while it's the one they have open. Which disasters may strike is the host's to set, and none strike a city whose mayor is away or visiting another. The region alone says who's next door, with `nextdoor <side> <people> <what joins them> <name>`, or `nextdoor <side> none`. What joins them is `none`, or `road`, `rail`, and `power` with commas between. It alone says what money has arrived, with `receive <side> <total>`. A player sends some with `send <side> <total>`, where the total is everything sent there so far, so the same line twice sends it once. Players agree on power with [`power`](./server.md#power-contracts), and the region tells each city the rest with `power <side>` and one of these: `asked <offer>` or `asked none`, `declined`, `agreed <number> <offer>`, `broken <number>`, `bill <month> <tiles>` for the buyer, and `supply <tiles> <paid in all>` for the seller.
 - One player can ask for about 20 commands a second, and a burst of 60. Founding, opening, or looking at cities, or saying something, counts as ten. Past that the answer is `refused <number> tooFast`.
+- A spectator has no city. They may open and look at any, and talk, and a command or a founding from them is refused. The clock runs only while a mayor is there.
+- An agent is a spectator that says it's a program, and it's let in only with an agent's invite, while the host allows agents. It may talk only if the host allows that too: a line every 10 seconds, the first of them 10 seconds after it comes. Everyone is told that it's an agent, from what it was let in as and not from its name. A program that claims to be a person can't be told from one, so who gets an invite is still the host's to judge.
 - What's said goes to the players who are in, not to those still waiting. A name in it is only what its player calls themselves.
 - At most 32 are connected, 8 of them waiting for up to 10 minutes. The handshake has 10 seconds.
 
