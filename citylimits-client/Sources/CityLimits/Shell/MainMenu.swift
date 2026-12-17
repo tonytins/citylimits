@@ -54,6 +54,12 @@ final class MainMenu {
         case quit
     }
 
+    /// The saved cities and the challenges there are to open.
+    struct Found: Sendable {
+        let cities: [SavedCitySummary]
+        let challenges: [(file: URL, scenario: Scenario?, problem: String?)]
+    }
+
     private enum Item: CaseIterable {
         case newGame, loadGame, scenarios, regions, joinRegion, settings, quit
 
@@ -152,13 +158,14 @@ final class MainMenu {
         if let titleFont { UnloadFont(titleFont) }
     }
 
-    /// Shows the menu afresh.
-    func show(seed: Int32?) {
+    /// Shows the menu afresh, with the cities and challenges in the folders now, or those already
+    /// `found` there.
+    func show(seed: Int32?, found: Found? = nil) {
         commandLineSeed = seed
         choice = nil
         // Load Game and Scenarios are dimmed while there's nothing to open.
-        load.refreshList()
-        scenarios.refreshList()
+        load.refreshList(found?.cities)
+        scenarios.refreshList(found?.challenges)
     }
 
     /// Runs the menu until the player chooses, or the window closes, which counts as quitting.

@@ -27,9 +27,9 @@ final class LoadWindow {
     /// Whether there's any saved city to load, as of the last look.
     var hasCities: Bool { !cities.isEmpty }
 
-    /// Looks at the folder again.
-    func refreshList() {
-        cities = CityFiles.list(folder)
+    /// Looks at the folder again, or takes what was found there already.
+    func refreshList(_ found: [SavedCitySummary]? = nil) {
+        cities = found ?? CityFiles.list(folder)
     }
 
     func open(in windows: WindowManager) {
@@ -144,8 +144,9 @@ final class ScenarioWindow {
     /// Whether there's any challenge to list, as of the last look.
     var hasScenarios: Bool { !listed.isEmpty }
 
-    func refreshList() {
-        listed = catalog.challenges()
+    /// Looks at the folders again, or takes what was found there already.
+    func refreshList(_ found: [(file: URL, scenario: Scenario?, problem: String?)]? = nil) {
+        listed = found ?? catalog.challenges()
     }
 
     func open(in windows: WindowManager) {

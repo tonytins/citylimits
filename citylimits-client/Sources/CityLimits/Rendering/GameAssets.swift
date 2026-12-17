@@ -3,8 +3,9 @@ import Foundation
 import Raylib
 
 /// The images the game draws with, loaded once after the window opens and unloaded before it
-/// closes. A missing image is reported, and the game draws without it: the map in flat colours,
-/// a tool by its label, a sprite not at all.
+/// closes. They're read from their files in the background and handed to the graphics card a few
+/// at a time, so the loading screen keeps moving. A missing image is reported, and the game draws
+/// without it: the map in flat colours, a tool by its label, a sprite not at all.
 @MainActor
 final class GameAssets {
     private(set) var tileSheet: Texture2D?
@@ -24,54 +25,97 @@ final class GameAssets {
     /// What couldn't be loaded, for the log and the news ticker.
     private(set) var problems: [String] = []
 
-    /// Loads everything from `folder`. Call after `InitWindow`.
+    /// An image to load, and where it goes.
+    struct Wanted {
+        let file: URL
+        /// What it is, to say if it can't be loaded.
+        let name: String
+        /// Whether it's drawn smaller than it's kept, and so needs smoothing. Pixel art stays sharp
+        /// when the camera zooms.
+        var isSmooth = false
+        let keep: (GameAssets, Texture2D) -> Void
+    }
+
+    // As long as a frame can spare for handing images over, in seconds.
+    private static let share = 0.004
+
+    let wanted: [Wanted]
+    private var handedOver = 0
+    private let reading: InBackground<[Image?]>
+
+    /// Starts reading everything from `folder`.
     init(folder: URL) {
-        tileSheet = load(folder.appendingPathComponent("tiles.png"), "The tile sheet")
-        if var drawing = load(folder.appendingPathComponent("tower.png"), "The main menu's tower") {
-            // Drawn smaller than it's kept, so it needs smoothing.
-            GenTextureMipmaps(&drawing)
-            SetTextureFilter(drawing, .trilinear)
-            tower = drawing
-        }
+        let wanted = Self.everything(in: folder)
+        self.wanted = wanted
+        let files = wanted.map { (path: $0.file.path, isSmooth: $0.isSmooth) }
+        reading = InBackground { files.map { Self.read($0.path, isSmooth: $0.isSmooth) } }
+    }
+
+    // The smaller copies smoothing needs are made here too: for the tower, that's slow enough to see.
+    private nonisolated static func read(_ path: String, isSmooth: Bool) -> Image? {
+        guard FileManager.default.fileExists(atPath: path) else { return nil }
+        var image = LoadImage(path)
+        if isSmooth, IsImageValid(image) { ImageMipmaps(&image) }
+        return image
+    }
+
+    private static func everything(in folder: URL) -> [Wanted] {
+        var wanted = [
+            Wanted(file: folder.appendingPathComponent("tiles.png"), name: "The tile sheet") { $0.tileSheet = $1 },
+            Wanted(file: folder.appendingPathComponent("tower.png"), name: "The main menu's tower", isSmooth: true) { $0.tower = $1 },
+        ]
         let tools = folder.appendingPathComponent("tools")
         for tool in Tool.allCases {
-            icons[tool] = load(tools.appendingPathComponent("\(tool.iconName).png"), "The \(tool.name) tool's icon")
-            selectedIcons[tool] = load(tools.appendingPathComponent("\(tool.iconName)hi.png"), "The \(tool.name) tool's highlighted icon")
+            wanted.append(Wanted(file: tools.appendingPathComponent("\(tool.iconName).png"), name: "The \(tool.name) tool's icon") { $0.icons[tool] = $1 })
+            wanted.append(
+                Wanted(file: tools.appendingPathComponent("\(tool.iconName)hi.png"), name: "The \(tool.name) tool's highlighted icon") { $0.selectedIcons[tool] = $1 })
         }
         let groups = folder.appendingPathComponent("groups")
         for name in ["inspect", "bulldozer", "data"] + ToolGroup.allCases.map(\.rawValue) {
-            guard var icon = load(groups.appendingPathComponent("\(name).png"), "The \(name) button's icon") else { continue }
-            // Drawn far smaller than it's kept, so it needs smoothing.
-            GenTextureMipmaps(&icon)
-            SetTextureFilter(icon, .trilinear)
-            stripIcons[name] = icon
+            wanted.append(Wanted(file: groups.appendingPathComponent("\(name).png"), name: "The \(name) button's icon", isSmooth: true) { $0.stripIcons[name] = $1 })
         }
         let sprites = folder.appendingPathComponent("sprites")
-        func frames(_ prefix: String, _ count: Int, _ name: String) -> [Texture2D?] {
-            (0..<count).map { load(sprites.appendingPathComponent("\(prefix)\($0).png"), "The \(name)'s drawing \($0)") }
+        func frames(_ prefix: String, _ name: String, _ path: ReferenceWritableKeyPath<GameAssets, [Texture2D?]>, _ count: Int) {
+            for index in 0..<count {
+                wanted.append(Wanted(file: sprites.appendingPathComponent("\(prefix)\(index).png"), name: "The \(name)'s drawing \(index)") { $0[keyPath: path][index] = $1 })
+            }
         }
-        train = frames("obj1-", 5, "train")
-        plane = frames("obj3-", 11, "plane")
-        helicopter = frames("obj2-", 8, "helicopter")
-        ship = frames("obj4-", 8, "ship")
-        monster = frames("obj5-", 16, "monster")
-        tornado = frames("obj6-", 3, "tornado")
+        frames("obj1-", "train", \.train, 5)
+        frames("obj3-", "plane", \.plane, 11)
+        frames("obj2-", "helicopter", \.helicopter, 8)
+        frames("obj4-", "ship", \.ship, 8)
+        frames("obj5-", "monster", \.monster, 16)
+        frames("obj6-", "tornado", \.tornado, 3)
+        return wanted
     }
 
-    private func load(_ file: URL, _ what: String) -> Texture2D? {
-        guard FileManager.default.fileExists(atPath: file.path) else {
-            problems.append("\(what) is missing: \(file.path)")
-            return nil
+    /// Hands over as many of the images that have been read as a frame has time for, and says
+    /// whether that's all of them. Call after `InitWindow`, each frame until it's true.
+    func loadMore() -> Bool {
+        guard handedOver < wanted.count else { return true }
+        guard let images = reading.value else { return false }
+        let start = GetTime()
+        repeat {
+            load(wanted[handedOver], from: images[handedOver])
+            handedOver += 1
+        } while handedOver < wanted.count && GetTime() - start < Self.share
+        return handedOver == wanted.count
+    }
+
+    private func load(_ wanted: Wanted, from image: Image?) {
+        guard let image else {
+            problems.append("\(wanted.name) is missing: \(wanted.file.path)")
+            return
         }
-        let texture = LoadTexture(file.path)
+        defer { UnloadImage(image) }
+        let texture = IsImageValid(image) ? LoadTextureFromImage(image) : Texture2D()
         guard IsTextureValid(texture) else {
-            problems.append("\(what) couldn't be loaded: \(file.path)")
-            return nil
+            problems.append("\(wanted.name) couldn't be loaded: \(wanted.file.path)")
+            return
         }
-        // Pixel art stays sharp when the camera zooms.
-        SetTextureFilter(texture, .point)
+        SetTextureFilter(texture, wanted.isSmooth ? .trilinear : .point)
         loaded.append(texture)
-        return texture
+        wanted.keep(self, texture)
     }
 
     func icon(_ tool: Tool, selected: Bool) -> Texture2D? {

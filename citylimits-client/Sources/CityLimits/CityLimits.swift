@@ -31,7 +31,7 @@ struct CityLimits {
         }
     }
 
-    /// Opens the window: the loading screen, then the main menu, and the cities chosen from it,
+    /// Opens the window: the loading screen, which loads the game, then the main menu, and the cities chosen from it,
     /// until the player quits or closes the window. A seed from the command line fills in New
     /// Game's seed.
     static func runWindow(seed: Int32?, folders: GameFolders, builtInScenarios: URL, assetsFolder: URL?) {
@@ -59,26 +59,52 @@ struct CityLimits {
         let fullscreen = settings.settings.fullscreen
         if fullscreen { ToggleBorderlessWindowed() }
 
-        let assets = GameAssets(folder: assetsFolder ?? URL(fileURLWithPath: "Assets"))
-        for problem in assets.problems + gameText.problems { warn(problem) }
-
+        // The theme's font is loaded first, since the loading screen draws with it.
+        for problem in gameText.problems { warn(problem) }
+        _ = Interface.theme
         let skyline = Skyline()
         let loading = LoadingScreen(skyline: skyline, isMoving: settings.settings.movingSkyline)
-        while !loading.isDone && !WindowShouldClose() {
-            loading.update()
-            loading.draw()
-        }
 
+        let assets = GameAssets(folder: assetsFolder ?? URL(fileURLWithPath: "Assets"))
+        // The game's own challenges, then the player's.
+        let scenarioFolders = [builtInScenarios, folders.scenariosFolder]
+        // A folder full of cities takes long enough to read to stop the skyline.
+        let found = InBackground {
+            MainMenu.Found(cities: CityFiles.list(folders.citiesFolder), challenges: ScenarioCatalog(folders: scenarioFolders).challenges())
+        }
         // Saved cities are read with the definitions a new city would get, mods included.
         let definitions = { folders.definitions(build: GitVersion.version).definitions }
         let regions = RegionsKeeper(file: folders.regionsFile)
-        let menu = MainMenu(
-            assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
-            load: LoadWindow(folder: folders.citiesFolder, definitions: definitions),
-            // The game's own challenges, then the player's.
-            scenarios: ScenarioWindow(folders: [builtInScenarios, folders.scenariosFolder]), scenariosFolder: folders.scenariosFolder, regions: regions,
-            regionsFolder: folders.regionsFolder, installed: { folders.definitions(build: GitVersion.version) })
-        menu.show(seed: seed)
+        var made: MainMenu?
+
+        // Keeps the window's size for next time, unless it filled the screen, and closes it.
+        func close() {
+            if !fullscreen {
+                settings.settings.windowWidth = min(max(GetScreenWidth(), GameSettings.windowWidths.lowerBound), GameSettings.windowWidths.upperBound)
+                settings.settings.windowHeight = min(max(GetScreenHeight(), GameSettings.windowHeights.lowerBound), GameSettings.windowHeights.upperBound)
+            }
+            settings.save()
+            made?.unload()
+            assets.unload()
+            Interface.unload()
+            CloseWindow()
+        }
+
+        let isLoaded = loading.run {
+            guard assets.loadMore() else { return false }
+            guard made != nil else {
+                made = MainMenu(
+                    assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
+                    load: LoadWindow(folder: folders.citiesFolder, definitions: definitions),
+                    scenarios: ScenarioWindow(folders: scenarioFolders), scenariosFolder: folders.scenariosFolder, regions: regions,
+                    regionsFolder: folders.regionsFolder, installed: { folders.definitions(build: GitVersion.version) })
+                return false
+            }
+            return found.value != nil
+        }
+        for problem in assets.problems { warn(problem) }
+        guard isLoaded, let menu = made else { return close() }
+        menu.show(seed: seed, found: found.value)
         // Both need to know who the player is first, and show the menu again afterwards.
         func playInRegion(_ play: (Identity) -> RegionLeave?) -> RegionLeave? {
             let identity: Identity
@@ -194,15 +220,6 @@ struct CityLimits {
             menu.show(seed: seed)
         }
 
-        // The window's size is kept for next time, unless it filled the screen.
-        if !fullscreen {
-            settings.settings.windowWidth = min(max(GetScreenWidth(), GameSettings.windowWidths.lowerBound), GameSettings.windowWidths.upperBound)
-            settings.settings.windowHeight = min(max(GetScreenHeight(), GameSettings.windowHeights.lowerBound), GameSettings.windowHeights.upperBound)
-        }
-        settings.save()
-        menu.unload()
-        assets.unload()
-        Interface.unload()
-        CloseWindow()
+        close()
     }
 }

@@ -65,7 +65,7 @@ The key bindings move from the bottom of the screen into a help window of their 
 
 ### Where the game differs
 
-- **The loading screen is for show:** the game loads in well under a second, so it stays 2.5 seconds, or until a key or a click.
+- **The loading screen loads the game**, and shows for at least 2.5 seconds, since it's often done in under one. A key or a click skips what's left once it's loaded. Files are read in the background and images handed over a few a frame, so the skyline keeps moving.
 - **Quit** joins the main menu, and **Load Game** is dimmed until cities can be saved.
 - **New Game** opens a panel for the city's name and a seed, which the mock-up doesn't show.
 - **The play and pause button** is blue, as the mock-up has it, in both states, so it doubles as a sign the city is running.

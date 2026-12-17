@@ -2,10 +2,11 @@ import CityLimitsCore
 import CityLimitsText
 import Raylib
 
-/// The city's skyline, with phrases scrolling by on the rooftops in front, for a moment or until
-/// any key or click.
+/// The city's skyline, with phrases scrolling by on the rooftops in front while the game loads, and
+/// for a moment at least, unless the player skips it with a key or a click.
 @MainActor
 final class LoadingScreen {
+    /// The shortest it shows for, in seconds: time to read a phrase or two.
     private static let seconds: Float = 2.5
 
     private let skyline: Skyline
@@ -27,9 +28,20 @@ final class LoadingScreen {
         }
     }
 
-    var isDone: Bool { skipped || elapsed >= Self.seconds }
+    /// Shows until `work`, called once a frame, says it's done, and the moment is over. False if the
+    /// window was closed first.
+    func run(_ work: () -> Bool) -> Bool {
+        var isLoaded = false
+        while !WindowShouldClose() {
+            update()
+            draw()
+            isLoaded = isLoaded || work()
+            if isLoaded, skipped || elapsed >= Self.seconds { return true }
+        }
+        return false
+    }
 
-    func update() {
+    private func update() {
         let frame = GetFrameTime()
         elapsed += frame
         if isMoving { skyline.update(frame) }
@@ -40,7 +52,7 @@ final class LoadingScreen {
         }
     }
 
-    func draw() {
+    private func draw() {
         BeginDrawing()
         skyline.drawBehind()
         skyline.drawInFront()

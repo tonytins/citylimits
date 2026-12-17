@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.108
+
+- **The loading screen loads the game.** It comes up sooner, and the game no longer pauses before the main menu when you have a lot of saved cities. A click still skips it, once everything's ready.
+
 ## 0.8.107
 
 - **A new main menu.** A city skyline scrolls by behind it, with the icon's tower on the right and the options on the left. The loading screen has the same skyline.
