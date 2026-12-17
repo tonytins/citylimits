@@ -141,6 +141,8 @@ struct ListeningTests {
         #expect(run(link) { link.city?.budget.taxRate == 4 })
         // As when the host's computer sleeps: the connection goes, and nobody is there for a while.
         link.pipe?.close()
+        // Before then it would still say goodbye, which ends a link for good.
+        _ = try program.said { $0.hasPrefix(#"{"event":"left""#) }
         _ = try program.ask(#"{"do":"stop"}"#)
         #expect(program.exitCode() == 0)
         #expect(run(link) { link.stage == .broken })
