@@ -13,6 +13,8 @@ public final class RegionClient {
         case securing
         /// The host is being asked whether to trust the player.
         case waitingForTrust
+        /// What the region runs on is on its way, this much of it from 0 to 1.
+        case fetching(Double)
         /// The player is in and has no city yet: `found` makes one.
         case withoutCity
         /// The city is on its way, this much of it from 0 to 1.
@@ -61,7 +63,13 @@ public final class RegionClient {
     /// More than a log comes to between two saves.
     private static let maxLogBytes = 64 * 1024 * 1024
 
-    private let definitions: CityDefinitions
+    private let art: ArtCache
+    /// What the region runs on, once it's here. The player's own mods have no part in it.
+    public private(set) var definitions: CityDefinitions?
+    private var fetch: RulesFetch?
+    // Whether the host has said the player is in, and whether they've gone on to a city.
+    private var isWelcome = false
+    private var hasComeIn = false
     private let version: String
     private let code: String?
     private let name: String
@@ -117,14 +125,15 @@ public final class RegionClient {
 
     /// Begins to join a host who's known by their fingerprint, with an invite's code the first time.
     /// `visiting` is the city to go to first, for a player who comes back to a visit.
+    /// `art` is where fetched art is kept.
     public init(
-        _ identity: Identity, hostFingerprint: String, hostExchange: KeyExchange, code: String?, name: String, version: String, definitions: CityDefinitions,
+        _ identity: Identity, hostFingerprint: String, hostExchange: KeyExchange, code: String?, name: String, version: String, art: ArtCache,
         visiting: RegionLand.Quarter? = nil, send: @escaping (String) -> Void
     ) throws(FormatError) {
         handshake = try PlayerHandshake(identity, hostFingerprint: hostFingerprint, hostExchange: hostExchange)
         keyExchange = handshake.keyExchange
         self.visiting = visiting
-        (self.code, self.name, self.version, self.definitions, self.send) = (code, name, playingVersion(version), definitions, send)
+        (self.code, self.name, self.version, self.art, self.send) = (code, name, playingVersion(version), art, send)
     }
 
     /// Says hello. Call once the connection is there.
@@ -228,7 +237,7 @@ public final class RegionClient {
                 if line.hasPrefix("no "), case .no(let refusal) = try HostLine(line: line) { return end(.refused(refusal)) }
                 if hasProved {
                     lines = try handshake.finish(line)
-                    say(.join(version: version, definitions: definitions.checksum().hex, code: code, name: name))
+                    say(.join(version: version, code: code, name: name))
                 } else {
                     send(try handshake.prove(line))
                     hasProved = true
@@ -257,6 +266,16 @@ public final class RegionClient {
         switch line {
         case .wait: stage = .waitingForTrust
         case .no(let refusal): end(.refused(refusal))
+        case .rules(let size):
+            guard fetch == nil, definitions == nil else { throw FormatError("The host sent its rules twice.") }
+            fetch = try RulesFetch(size: size, art: art)
+            stage = .fetching(0)
+        case .art(let name, let size):
+            guard fetch != nil else { throw FormatError("The host sent art nobody asked for.") }
+            try fetch!.begin(name, size: size)
+        case .noArt(let name):
+            guard fetch != nil else { throw FormatError("The host sent art nobody asked for.") }
+            try goOnFetching(fetch!.goWithout(name))
         case .land(let seed, let name): land = (seed, name)
         case .settled(let quarter, let name): settled[quarter] = name
         case .sight(let quarter, let people, let mayor): lookingAt = (quarter, people, mayor, CityPicture())
@@ -269,10 +288,8 @@ public final class RegionClient {
             }
         case .welcome(let own):
             cityID = own
-            // One that comes later is for a city the player has been elected to.
-            let isComingIn = stage == .securing || stage == .waitingForTrust
-            if !isComingIn || visiting.map({ settled[$0] == nil || $0.rawValue == own }) == true { visiting = nil }
-            if let city = visiting?.rawValue ?? own { open(city) } else { stage = .withoutCity }
+            isWelcome = true
+            if definitions != nil { comeIn() }
         case .founded(let own):
             (cityID, visiting) = (own, nil)
             open(own)
@@ -286,6 +303,7 @@ public final class RegionClient {
             limit = step
             settlePending()
             stage = .receiving(0)
+        case .data(let data) where fetch != nil: try goOnFetching(fetch!.add(data))
         case .data(let data):
             guard let city = arriving, city.data.count + data.count <= city.save + city.log else { throw FormatError("The host sent more than it said it would.") }
             arriving!.data.append(data)
@@ -319,6 +337,23 @@ public final class RegionClient {
         }
     }
 
+    private func goOnFetching(_ names: [String]) {
+        for name in names { say(.fetch(name)) }
+        guard let fetch else { return }
+        stage = .fetching(fetch.share)
+        guard let definitions = fetch.definitions else { return }
+        (self.definitions, self.fetch) = (definitions, nil)
+        if isWelcome { comeIn() }
+    }
+
+    // Goes to the city that was being visited, or the player's own. A welcome that comes later is
+    // for a city the player has been elected to.
+    private func comeIn() {
+        if hasComeIn || visiting.map({ settled[$0] == nil || $0.rawValue == cityID }) == true { visiting = nil }
+        hasComeIn = true
+        if let city = visiting?.rawValue ?? cityID { open(city) } else { stage = .withoutCity }
+    }
+
     private static func answer(_ reason: String) -> Answer {
         if let refusal = BuildRefusal.allCases.first(where: { "\($0)" == reason }) {
             let isUnchanged = refusal == .alreadyDone || refusal == .nothingToClear
@@ -344,7 +379,7 @@ public final class RegionClient {
 
     // The save and the log, put together as a server that was stopped does it.
     private func openArrived() throws(FormatError) {
-        guard let arrived = arriving else { return }
+        guard let arrived = arriving, let definitions else { return }
         arriving = nil
         let loaded = try CityFiles.read(bytes: Array(arrived.data.prefix(arrived.save)), definitions: definitions)
         guard let text = String(validating: arrived.data.dropFirst(arrived.save), as: UTF8.self) else { throw FormatError("The city's log isn't text.") }

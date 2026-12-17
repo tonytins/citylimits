@@ -24,8 +24,6 @@
 22.unreachable ^Nobody answered at %s, port %s.^
 23.lost ^The connection broke.^
 24.version ^The region runs CityLimits %s, and this is %s.^
-25.mods ^The region runs on other mods: %s.^
-26.noMods ^The region runs without your mods.^
 27.hybrid ^The host wants a key exchange this system doesn't have. On a Mac it needs macOS 26.^
 28.notInvited ^The invite has been used, or the host doesn't know you.^
 29.badName ^The host wouldn't take that name.^
@@ -151,3 +149,4 @@
 165.regionSaved ^Every city in %s is saved^
 166.togetherTitle ^Bring %s together?^
 167.togetherAbout ^Its cities are at dates from %s to %s. To share a clock, the ones behind catch up, with no mayor and no disasters. A copy of the region as it is now is kept.^
+168.fetching ^Fetching the region's rules^

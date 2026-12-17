@@ -51,6 +51,10 @@ public final class Region {
     }
 
     let definitions: CityDefinitions
+    /// Its rules as a file, for its players to read.
+    let rules: String
+    private let art: ArtCache
+    private let artNames: Set<String>
     private let warn: (String) -> Void
     private let lock: FolderLock
     // Why nothing more can be written, once something couldn't be.
@@ -93,8 +97,11 @@ public final class Region {
         lock = try FolderLock(folder.appendingPathComponent(Self.lockName))
         var rules = try RegionRules.kept(in: folder)
         let taken = rules == nil ? RegionRules(of: definitions, warn: warn) : nil
-        if let taken { rules = try taken.definitions(in: folder) }
-        let definitions = rules ?? definitions
+        if let taken { rules = (taken.text, try taken.definitions(in: folder)) }
+        let definitions = rules?.definitions ?? definitions
+        self.rules = rules?.text ?? ""
+        art = ArtCache(ofRegion: folder)
+        artNames = Set(definitions.zoneTypes.values.flatMap(\.artFiles).map { URL(fileURLWithPath: $0).lastPathComponent })
         (self.folder, self.definitions, self.isAlone, self.warn) = (folder, definitions, isAlone, warn)
         let givenID = basics.id ?? UUID()
         id = givenID
@@ -190,6 +197,14 @@ public final class Region {
     }
 
     private var citiesFolder: URL { folder.appendingPathComponent(Self.citiesName) }
+
+    /// An art file its rules name, or nil for any other, and for one that's gone or damaged.
+    func art(_ name: String) -> Data? {
+        guard artNames.contains(name) else { return nil }
+        let data = art.read(name)
+        if data == nil { warn("art/\(name) is missing or damaged, so its zones look like their core zones.") }
+        return data
+    }
 
     // MARK: Playing
 

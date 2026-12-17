@@ -130,7 +130,7 @@ struct CityLimits {
             case .joinRegion(let request):
                 let leave = playInRegion { identity in
                     let session = RegionSession(
-                        request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, definitions: definitions())
+                        request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder)
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
                         session.draw()

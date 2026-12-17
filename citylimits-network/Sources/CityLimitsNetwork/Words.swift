@@ -8,7 +8,9 @@ public func playingVersion(_ version: String) -> String { String(version.prefix 
 /// What a player says once the connection is sealed. `docs/network.md` lists the lines.
 public enum PlayerLine: Equatable, Sendable {
     /// Always the first. The code is an invite's, or nil from a player the host already trusts.
-    case join(version: String, definitions: String, code: String?, name: String)
+    case join(version: String, code: String?, name: String)
+    /// Asks for an art file the region's rules name.
+    case fetch(String)
     case found(Int, RegionLand.Quarter, name: String)
     /// Any city in the region, in place of the one that was open. Only the player's own takes their
     /// commands.
@@ -24,7 +26,8 @@ public enum PlayerLine: Equatable, Sendable {
 
     public var line: String {
         switch self {
-        case .join(let version, let definitions, let code, let name): "join \(version) \(definitions) \(code ?? "-") \(name)"
+        case .join(let version, let code, let name): "join \(version) \(code ?? "-") \(name)"
+        case .fetch(let name): "fetch \(name)"
         case .found(let number, let quarter, let name): "found \(number) \(quarter.rawValue) \(name)"
         case .open(let number, let city): "open \(number) \(city)"
         case .close: "close"
@@ -39,9 +42,10 @@ public enum PlayerLine: Equatable, Sendable {
         var words = Words(line)
         switch words.next() {
         case "join":
-            let (version, definitions, code) = (words.next(), words.next(), words.next())
-            guard !version.isEmpty, !definitions.isEmpty, !code.isEmpty else { throw Words.problem }
-            self = .join(version: version, definitions: definitions, code: code == "-" ? nil : code, name: words.rest)
+            let (version, code) = (words.next(), words.next())
+            guard !version.isEmpty, !code.isEmpty else { throw Words.problem }
+            self = .join(version: version, code: code == "-" ? nil : code, name: words.rest)
+        case "fetch": self = .fetch(try words.art())
         case "found":
             self = .found(try words.number(), try words.quarter(), name: words.rest)
         case "open": self = .open(try words.number(), city: words.rest)
@@ -61,6 +65,13 @@ public enum PlayerLine: Equatable, Sendable {
 public enum HostLine: Equatable, Sendable {
     /// The host is being asked whether to trust the player.
     case wait
+    /// What the region runs on, as a rules file of so many bytes, which follow as `data`. It's the
+    /// first thing a player who's in is told.
+    case rules(Int)
+    /// An art file that was asked for, of so many bytes, which follow as `data`.
+    case art(String, Int)
+    /// The host doesn't have that file, or has sent it already.
+    case noArt(String)
     /// The seed the region's land grows from and the region's name, which come before `welcome`.
     case land(seed: Int32, name: String)
     /// A quarter of the land has a city, by this name. It comes for each before `welcome`, and
@@ -102,6 +113,9 @@ public enum HostLine: Equatable, Sendable {
     public var line: String {
         switch self {
         case .wait: "wait"
+        case .rules(let bytes): "rules \(bytes)"
+        case .art(let name, let bytes): "art \(name) \(bytes)"
+        case .noArt(let name): "noart \(name)"
         case .land(let seed, let name): "land \(seed) \(name)"
         case .settled(let quarter, let name): "settled \(quarter.rawValue) \(name)"
         case .sight(let quarter, let people, let mayor): "sight \(quarter.rawValue) \(people) \(mayor.map { "\($0.isHere ? "here" : "away") \($0.name)" } ?? "none")"
@@ -128,6 +142,9 @@ public enum HostLine: Equatable, Sendable {
         var words = Words(line)
         switch words.next() {
         case "wait": self = .wait
+        case "rules": self = .rules(try words.number())
+        case "art": self = .art(try words.art(), try words.number())
+        case "noart": self = .noArt(try words.art())
         case "land":
             let seed = Int32(try words.number(in: Int(Int32.min)...Int(Int32.max)))
             guard CitySimulation.isValidName(words.rest) else { throw Words.problem }
@@ -203,8 +220,6 @@ public enum ChatText {
 public enum Refusal: Hashable, Sendable {
     /// The player's CityLimits isn't the host's version, which this is.
     case version(String)
-    /// The player's mods or game data aren't the host's. This is the host's mods, as a list to read.
-    case mods(String)
     /// The host wants the hybrid key exchange, which the player's system doesn't have.
     case hybrid
     /// The player isn't trusted yet, and has no invite that still works.
@@ -233,7 +248,6 @@ public enum Refusal: Hashable, Sendable {
     public var text: String {
         switch self {
         case .version(let version): "version \(version)"
-        case .mods(let mods): "mods \(mods)"
         case .other(let text): text
         default: Self.plain.first { $0.refusal == self }!.word
         }
@@ -243,7 +257,6 @@ public enum Refusal: Hashable, Sendable {
         var words = Words(text)
         switch words.next() {
         case "version": self = .version(words.rest)
-        case "mods": self = .mods(words.rest)
         case let word: self = Self.plain.first { $0.word == word }?.refusal ?? .other(String(text.prefix(80)))
         }
     }
@@ -271,6 +284,12 @@ private struct Words {
         let bytes = left.prefix(count)
         guard let name = String(bytes), name.utf8.count == count, left.dropFirst(count).first == UInt8(ascii: " "), CitySimulation.isValidName(name) else { throw Self.problem }
         left = left.dropFirst(count + 1)
+        return name
+    }
+
+    mutating func art() throws(FormatError) -> String {
+        let name = next()
+        guard RulesFile.isArtName(name) else { throw Self.problem }
         return name
     }
 

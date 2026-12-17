@@ -47,7 +47,7 @@ struct ListeningTests {
     }
 
     private func link(_ identity: Identity, _ invite: Invite, version: String = "0.7.1") -> RegionLink {
-        RegionLink(KnownRegion(invite), identity, code: invite.code, name: "Ann", version: version, definitions: .base)
+        RegionLink(KnownRegion(invite), identity, code: invite.code, name: "Ann", version: version, art: ArtCache(folder: temporary.url.appendingPathComponent("art")))
     }
 
     /// Runs a link as a game does, until something is so.
@@ -163,7 +163,7 @@ struct ListeningTests {
         let old = link(try .make(), invite, version: "0.6.9")
         #expect(run(old) { old.stage == .ended(.refused(.version("0.7.1"))) })
         let region = try KnownRegion(Invite(text: invite.text.replacingOccurrences(of: invite.fingerprint, with: String(repeating: "0", count: 64))))
-        let wrong = RegionLink(region, try .make(), code: invite.code, name: "Ann", version: "0.7.1", definitions: .base)
+        let wrong = RegionLink(region, try .make(), code: invite.code, name: "Ann", version: "0.7.1", art: ArtCache(folder: temporary.url))
         #expect(run(wrong) { if case .ended(.failed) = wrong.stage { true } else { false } })
         _ = try program.ask(#"{"do":"stop"}"#)
         #expect(program.exitCode() == 0)

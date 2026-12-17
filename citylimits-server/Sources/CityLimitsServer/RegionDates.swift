@@ -58,7 +58,7 @@ extension Region {
             var book = try HostBook.open(in: new)
             book.invitations = []
             if book != HostBook() { try book.keep(in: new) }
-            let definitions = try RegionRules.kept(in: folder) ?? definitions
+            let definitions = try RegionRules.kept(in: folder)?.definitions ?? definitions
             for quarter in RegionLand.Quarter.allCases {
                 let city = new.appendingPathComponent(citiesName).appendingPathComponent(quarter.rawValue)
                 if manager.fileExists(atPath: city.path) { try CityJournal.renewID(city, definitions: definitions) }

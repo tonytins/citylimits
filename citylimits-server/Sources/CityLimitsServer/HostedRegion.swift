@@ -25,8 +25,6 @@ public final class HostedRegion {
         public let speed: GameSpeed
         public let disasters: Set<Disaster>
         public let requiresHybrid: Bool
-        /// What its cities run on, with the art in the region's folder.
-        public let definitions: CityDefinitions
     }
 
     public enum Stage: Equatable, Sendable {
@@ -121,7 +119,7 @@ public final class HostedRegion {
         return Standing(
             port: server.port, host: host.identity.publicIdentity, players: players,
             cities: host.region.cities.map { city in City(id: city.id, name: city.city.name, mayor: players.first { $0.city == city.id }?.fingerprint) },
-            speed: host.speed, disasters: host.disasters, requiresHybrid: host.requiresHybrid, definitions: host.region.definitions)
+            speed: host.speed, disasters: host.disasters, requiresHybrid: host.requiresHybrid)
     }
 
     /// Connects a player in this program to a region with no port, for a `RegionLink` to use.

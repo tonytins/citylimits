@@ -21,7 +21,7 @@ struct RegionRulesTests {
             let rules = RegionRules(of: installed) { Issue.record("\($0)") }
             #expect(rules.art.count == 3)
             try rules.keep(in: folder)
-            let kept = try #require(try RegionRules.kept(in: folder))
+            let kept = try #require(try RegionRules.kept(in: folder)).definitions
             #expect(try kept.checksum() == installed.checksum() && kept == rules.definitions(in: folder))
             #expect(kept.mods.map(\.name) == ["Tourism"] && kept.mods.map(\.author) == ["Tony Bark"])
             let (old, new) = (try #require(installed.zoneTypes["hotel"]), try #require(kept.zoneTypes["hotel"]))
@@ -32,7 +32,7 @@ struct RegionRulesTests {
             // Others in their place leave none of the old art, and nothing that isn't art is touched.
             try Data("mine".utf8).write(to: folder.appendingPathComponent("art/notes.txt"))
             try RegionRules(of: .base) { _ in }.keep(in: folder)
-            #expect(try RegionRules.kept(in: folder) == .base)
+            #expect(try RegionRules.kept(in: folder)?.definitions == .base)
             #expect(try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent("art").path) == ["notes.txt"])
 
             try Data("<rules".utf8).write(to: folder.appendingPathComponent(RegionRules.fileName))

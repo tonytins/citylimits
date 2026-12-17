@@ -86,7 +86,7 @@ struct RegionKeepsItsRulesTests {
             try region.run(steps: 70, in: "northwest")
         }
         try Region.changeRules(of: folder, to: .base, installed: Self.modded) { _ in }
-        #expect(try RegionRules.kept(in: folder) == .base)
+        #expect(try RegionRules.kept(in: folder)?.definitions == .base)
         // Stopped before it opens again, or after one city has, it still opens.
         let first = try open(Self.modded, isAlone: isAlone)
         #expect(first.definitions == .base && first.cities.map(\.city.budget.taxRate) == [7, 9])
@@ -112,7 +112,7 @@ struct RegionKeepsItsRulesTests {
         } catch {
             #expect(error.message.contains("can't change until"), "\(error.message)")
         }
-        #expect(try RegionRules.kept(in: folder)?.mods.map(\.id) == ["tourism"])
+        #expect(try RegionRules.kept(in: folder)?.definitions.mods.map(\.id) == ["tourism"])
         #expect(try open(.base).cities.count == 2)
     }
 
@@ -125,7 +125,7 @@ struct RegionKeepsItsRulesTests {
                 input: { nil }, output: { output.append($0) }, error: { error.append($0) })
             return (runner.run([folder.path] + arguments), output, error)
         }
-        func mods() throws -> [String]? { try RegionRules.kept(in: folder)?.mods.map(\.id) }
+        func mods() throws -> [String]? { try RegionRules.kept(in: folder)?.definitions.mods.map(\.id) }
 
         #expect(run(["--new", "--mods", Self.examples.path]).code == 0)
         #expect(try mods() == ["tourism"])

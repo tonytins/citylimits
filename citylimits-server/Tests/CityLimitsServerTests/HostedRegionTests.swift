@@ -16,7 +16,7 @@ struct HostedRegionTests {
 
     private func link(_ identity: Identity, to standing: HostedRegion.Standing, name: String, code: String? = nil) -> RegionLink {
         let region = KnownRegion(address: "localhost", port: standing.port ?? 0, host: standing.host)
-        return RegionLink(region, identity, code: code, name: name, version: "0.7.1", definitions: .base)
+        return RegionLink(region, identity, code: code, name: name, version: "0.7.1", art: ArtCache(folder: temporary.url.appendingPathComponent("art")))
     }
 
     /// Runs them as a game does, frame after frame, until something is so. Players left out
@@ -89,7 +89,7 @@ struct HostedRegionTests {
         let me = mine.publicIdentity.fingerprint
         try ask(region) { host throws(FormatError) in try host.admit(me, name: "Ann") }
         let own = RegionLink(
-            KnownRegion(address: "localhost", port: 0, host: standing.host), mine, code: nil, name: "Ann", version: "0.7.1", definitions: .base, dial: region.dial)
+            KnownRegion(address: "localhost", port: 0, host: standing.host), mine, code: nil, name: "Ann", version: "0.7.1", art: ArtCache(folder: temporary.url), dial: region.dial)
         #expect(run(region, own) { own.stage == .withoutCity })
 
         for (quarter, name) in [(RegionLand.Quarter.northwest, "Port Town"), (.southeast, "Hill Town")] {

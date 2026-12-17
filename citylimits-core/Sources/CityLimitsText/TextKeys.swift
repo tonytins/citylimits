@@ -660,6 +660,7 @@ public enum RegionText: String, TextKey {
     case securing
     case waitingForTrust
     case founding
+    case fetching
     case receiving
     case catchingUp
     case arrived
@@ -668,8 +669,6 @@ public enum RegionText: String, TextKey {
     case unreachable
     case lost
     case version
-    case mods
-    case noMods
     case hybrid
     case notInvited
     case badName
@@ -763,7 +762,7 @@ public enum RegionText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .mods, .otherReason, .notDone, .mayor, .nameLength,
+        case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .otherReason, .notDone, .mayor, .nameLength,
             .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .waitingNews, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
             .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .regionSaved, .togetherTitle: 1
         case .region, .unreachable, .version, .took, .back,

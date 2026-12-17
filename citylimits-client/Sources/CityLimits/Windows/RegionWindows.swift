@@ -303,7 +303,6 @@ extension RegionText {
         case .failed(let reason): reason
         case .drifted: gameText.string(drifted)
         case .refused(.version(let theirs)): gameText.string(Self.version, theirs, playingVersion(version))
-        case .refused(.mods(let theirs)): theirs.isEmpty ? gameText.string(noMods) : gameText.string(mods, theirs)
         case .refused(.hybrid): gameText.string(hybrid)
         case .refused(.invite): gameText.string(notInvited)
         case .refused(.name): gameText.string(badName)

@@ -45,12 +45,13 @@ public struct RegionRules: Sendable {
         self.art = art
     }
 
-    /// The definitions of a region that keeps its rules in `folder`, or nil when it has none yet.
-    public static func kept(in folder: URL) throws(FormatError) -> CityDefinitions? {
+    /// The rules a region keeps in `folder`, or nil when it has none yet.
+    public static func kept(in folder: URL) throws(FormatError) -> (text: String, definitions: CityDefinitions)? {
         let file = folder.appendingPathComponent(fileName)
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         do throws(FormatError) {
-            return try CityDefinitions(rules: SpecFolders.readBounded(file), art: folder.appendingPathComponent(artFolderName))
+            let text = try SpecFolders.readBounded(file)
+            return (text, try CityDefinitions(rules: text, art: folder.appendingPathComponent(artFolderName)))
         } catch {
             throw FormatError("\(file.path) can't be read: \(error.message) Put back a copy of it, or move it away for the region to take the mods installed here.")
         }
@@ -80,7 +81,7 @@ public struct RegionRules: Sendable {
         SHA256.hash(data: data).map { byte in (byte < 16 ? "0" : "") + String(byte, radix: 16) }.joined() + "." + RulesFile.artExtension
     }
 
-    private static func read(_ path: String) throws(FormatError) -> Data {
+    static func read(_ path: String) throws(FormatError) -> Data {
         guard let file = FileHandle(forReadingAtPath: path) else { throw FormatError("it's missing") }
         defer { try? file.close() }
         guard let data = try? file.read(upToCount: maxArtFileBytes + 1), !data.isEmpty else { throw FormatError("it can't be read") }

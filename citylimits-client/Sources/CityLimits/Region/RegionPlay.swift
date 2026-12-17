@@ -98,12 +98,12 @@ final class RegionPlay {
     private var destination: String? { isTravelling ? (link.visiting ?? own).flatMap { link.settled[$0] } : nil }
 
     init(
-        _ region: KnownRegion, code: String?, name: String, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions,
+        _ region: KnownRegion, code: String?, name: String, identity: Identity, assets: GameAssets, version: String, art: ArtCache,
         splash: SplashWindows, chat: ChatWindow?, dial: LineDialer.Dial? = nil, solo: SoloRegion? = nil
     ) {
         (self.region, self.name, self.identity, self.assets, self.version) = (region, name, identity, assets, version)
         (self.splash, self.chat, self.solo) = (splash, chat, solo)
-        connect = { RegionLink(region, identity, code: code, name: name, version: version, definitions: definitions, dial: dial) }
+        connect = { RegionLink(region, identity, code: code, name: name, version: version, art: art, dial: dial) }
         link = connect()
         hear()
         progress.onLeave = { [unowned self] in if isTravelling, link.visiting != nil { endVisit() } else { onLeave?() } }
@@ -397,6 +397,7 @@ final class RegionPlay {
             onLetIn?(nil)
             show(region: true)
             return nil
+        case .fetching: return step(.fetching, link.stage.share ?? 0)
         case .receiving: return step(.receiving, link.stage.share ?? 0)
         case .catchingUp: return step(.catchingUp, link.stage.share ?? 0)
         case .playing: return arrivalLeft > 0 ? .progress(gameText.string(RegionText.arrived, name), detail: "", share: 1) : nil
@@ -443,6 +444,7 @@ extension RegionLink.Stage {
         case .connecting: 0.05
         case .securing: 0.15
         case .waitingForTrust: 0.25
+        case .fetching(let share): 0.25 + 0.15 * share
         case .receiving(let share): 0.4 + 0.3 * share
         case .catchingUp(let share): 0.7 + 0.3 * share
         case .withoutCity, .playing, .broken, .ended: nil

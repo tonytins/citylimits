@@ -18,12 +18,12 @@ private final class Table {
         /// Changes a line the host sent on its way.
         var onTheWay: (String) -> String = { $0 }
 
-        init(_ identity: Identity, _ invite: Invite, id: Int, name: String, version: String, definitions: CityDefinitions, knowsCode: Bool, visiting: RegionLand.Quarter?) throws {
+        init(_ identity: Identity, _ invite: Invite, id: Int, name: String, version: String, art: ArtCache, knowsCode: Bool, visiting: RegionLand.Quarter?) throws {
             self.id = id
             var send: (String) -> Void = { _ in }
             client = try RegionClient(
                 identity, hostFingerprint: invite.fingerprint, hostExchange: invite.exchange, code: knowsCode ? invite.code : nil, name: name, version: version,
-                definitions: definitions, visiting: visiting, send: { send($0) })
+                art: art, visiting: visiting, send: { send($0) })
             send = { [unowned self] in toHost.append($0) }
             client.onNews = { [unowned self] in news.append($0) }
             client.onAnswer = { [unowned self] number, answer in
@@ -39,14 +39,17 @@ private final class Table {
 
     let region: Region
     let host: RegionHost
+    /// Where the players keep what they fetch.
+    let art: ArtCache
     var notices: [RegionHost.Notice] = []
     var guests: [Guest] = []
     private var lastID = 0
 
-    init(_ folder: URL, isNew: Bool = true) throws {
+    init(_ folder: URL, isNew: Bool = true, definitions: CityDefinitions = .base) throws {
         if isNew { try Region.create(at: folder, year: 1950, seed: 2000) }
-        region = try Region(opening: folder, definitions: .base, warn: { _ in })
+        region = try Region(opening: folder, definitions: definitions, warn: { _ in })
         var notice: (RegionHost.Notice) -> Void = { _ in }
+        art = ArtCache(folder: folder.deletingLastPathComponent().appendingPathComponent("fetched"))
         host = try RegionHost(region, version: "0.7.1+abc", warn: { Issue.record("\($0)") }, onNotice: { notice($0) })
         notice = { [unowned self] in notices.append($0) }
     }
@@ -55,11 +58,11 @@ private final class Table {
 
     @discardableResult
     func connect(
-        _ identity: Identity, _ invite: Invite, name: String = "Ann", version: String = "0.7.1+other", definitions: CityDefinitions = .base, knowsCode: Bool = true,
+        _ identity: Identity, _ invite: Invite, name: String = "Ann", version: String = "0.7.1+other", knowsCode: Bool = true,
         visiting: RegionLand.Quarter? = nil
     ) throws -> Guest {
         lastID += 1
-        let guest = try Guest(identity, invite, id: lastID, name: name, version: version, definitions: definitions, knowsCode: knowsCode, visiting: visiting)
+        let guest = try Guest(identity, invite, id: lastID, name: name, version: version, art: art, knowsCode: knowsCode, visiting: visiting)
         guests.append(guest)
         host.connect(guest.id, address: "there", send: { guest.toClient.append($0) }, close: { guest.isOpen = false })
         guest.client.start()
@@ -362,13 +365,94 @@ struct RegionHostTests {
         #expect(!kept.contains(try table.invite().code))
     }
 
+    @Test func aPlayerGetsTheRulesAndTheirArtFromTheHost() throws {
+        let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
+        let modded = SpecFolders.loadMods(examples, onto: .base).definitions
+        let table = try Table(temporary.url.appendingPathComponent("region"), definitions: modded)
+        let guest = try table.connect(ann, table.invite())
+        // Nothing before they're let in.
+        #expect(guest.client.stage == .waitingForTrust && guest.client.definitions == nil)
+        try table.host.trust(fingerprint(ann))
+        table.settle()
+        #expect(guest.client.stage == .withoutCity)
+        let hotel = try #require(guest.client.definitions?.zoneTypes["hotel"])
+        #expect(hotel.artFiles.count == 3 && guest.client.definitions?.checksum() == modded.checksum())
+        for path in hotel.artFiles { #expect(path.hasPrefix(table.art.folder.path) && FileManager.default.fileExists(atPath: path)) }
+
+        guest.client.found(.northwest, name: "Port Town")
+        table.settle()
+        let map = try #require(guest.client.city?.map)
+        let place = try #require((3..<90).flatMap { y in (3..<110).map { ($0, y) } }.first { x, y in
+            (y - 1...y + 1).allSatisfy { y in (x - 1...x + 1).allSatisfy { map[$0, y] == .grass } }
+        })
+        let building = guest.client.request(try command("build ZoneCommercial \(place.0) \(place.1) \(place.0) \(place.1) hotel"))
+        try table.wait(30)
+        #expect(guest.answers[building] == "taken" && guest.client.city?.map[place.0, place.1].zoneType == 1)
+        #expect(try table.isAlike(guest))
+
+        // Each time they come back they get what's missing here, and their city.
+        table.drop(guest)
+        try FileManager.default.removeItem(at: table.art.folder)
+        let cut = try table.connect(ann, table.invite())
+        #expect(cut.client.stage == .playing)
+        table.drop(cut)
+        let names = Set(hotel.artFiles.map { URL(fileURLWithPath: $0).lastPathComponent })
+        let last = try #require(names.sorted().last)
+        try FileManager.default.removeItem(at: table.art.folder.appendingPathComponent(last))
+        // One the host has lost is done without, and the rest goes on.
+        let kept = table.region.folder.appendingPathComponent("art/\(last)")
+        let data = try Data(contentsOf: kept)
+        try FileManager.default.removeItem(at: kept)
+        let without = try table.connect(ann, table.invite())
+        #expect(without.client.stage == .playing && table.art.read(last) == nil)
+        table.drop(without)
+        try data.write(to: kept)
+        #expect(try table.connect(ann, table.invite()).client.stage == .playing && table.art.read(last) == data)
+        #expect(try table.isAlike(#require(table.guests.last)))
+    }
+
+    @Test func aFileGoesOnceAndOnlyFromTheRules() throws {
+        let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
+        let table = try Table(temporary.url.appendingPathComponent("region"), definitions: SpecFolders.loadMods(examples, onto: .base).definitions)
+        let invite = try table.invite()
+        // A player written by hand, to ask for what a real one wouldn't.
+        var handshake = try PlayerHandshake(ann, hostFingerprint: invite.fingerprint, hostExchange: invite.exchange)
+        var heard: [String] = []
+        var isOpen = true
+        table.host.connect(99, address: "there", send: { heard.append($0) }, close: { isOpen = false })
+        table.host.receive(handshake.hello, from: 99)
+        table.host.receive(try handshake.prove(heard[0]), from: 99)
+        var lines = try handshake.finish(heard[1])
+        func say(_ line: PlayerLine) throws -> [HostLine] {
+            heard = []
+            table.host.receive(try lines.seal(line.line), from: 99)
+            return try heard.map { try HostLine(line: lines.open($0)) }
+        }
+        #expect(try say(.join(version: "0.7.1", code: invite.code, name: "Ann")) == [.wait])
+        heard = []
+        try table.host.trust(fingerprint(ann))
+        let first = try heard.map { try HostLine(line: lines.open($0)) }
+        #expect(first.first == .rules(table.region.rules.utf8.count))
+
+        let name = try #require(FileManager.default.contentsOfDirectory(atPath: table.region.folder.appendingPathComponent("art").path).first)
+        let sent = try say(.fetch(name))
+        guard case .art(name, let size)? = sent.first else { return #expect(Bool(false), "\(sent.first as Any)") }
+        #expect(sent.dropFirst().reduce(0) { if case .data(let data) = $1 { $0 + data.count } else { $0 } } == size)
+        #expect(try say(.fetch(name)) == [.noArt(name)])
+        // One that's in the folder and not in the rules isn't the region's to give.
+        let other = String(repeating: "0a", count: 32) + ".png"
+        try Data("secret".utf8).write(to: table.region.folder.appendingPathComponent("art/\(other)"))
+        #expect(try say(.fetch(other)) == [.noArt(other)])
+
+        // Nobody who's still waiting gets any.
+        let waiting = try table.connect(bob, table.invite(), name: "Bob")
+        #expect(waiting.client.stage == .waitingForTrust && isOpen)
+    }
+
     @Test func aStrangerLearnsNothingAndOthersLearnWhy() throws {
         let table = try table()
         #expect(try table.connect(ann, table.invite(), version: "0.6.1", knowsCode: false).client.stage == .ended(.refused(.invite)))
         #expect(try table.connect(ann, table.invite(), version: "0.6.1").client.stage == .ended(.refused(.version("0.7.1"))))
-        var modded = CityDefinitions.base
-        modded.economy.startingFunds += 1
-        #expect(try table.connect(ann, table.invite(), definitions: modded).client.stage == .ended(.refused(.mods(""))))
         #expect(try table.connect(ann, table.invite(), name: " ").client.stage == .ended(.refused(.name)))
         #expect(table.notices.isEmpty && table.host.players.isEmpty)
     }
@@ -395,7 +479,7 @@ struct RegionHostTests {
         table.host.receive(handshake.hello, from: 50)
         table.host.receive(try handshake.prove(said[0]), from: 50)
         var lines = try handshake.finish(said[1])
-        table.host.receive(try lines.seal("join 0.7.1 \(CityDefinitions.base.checksum().hex) - Bob"), from: 50)
+        table.host.receive(try lines.seal("join 0.7.1 - Bob"), from: 50)
         for line in ["do 1 tax 5", "open 2 nowhere", "open 3 northwest", "do 4 tax 5"] { table.host.receive(try lines.seal(line), from: 50) }
         let heard = try said.dropFirst(2).map { line in try HostLine(line: lines.open(line)) }.filter {
             switch $0 {
@@ -404,7 +488,7 @@ struct RegionHostTests {
             }
         }
         #expect(try table.region.city("northwest").city.checksum() == before && table.region.city("southeast").city.budget.taxRate == 3)
-        #expect(heard == [.speed(.normal), .land(seed: 2000, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(city: "southeast"), .refused(1, reason: "notOpen"), .refused(2, reason: "noCity"), .took(3), .refused(4, reason: "notOpen")])
+        #expect(heard == [.rules(table.region.rules.utf8.count), .speed(.normal), .land(seed: 2000, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(city: "southeast"), .refused(1, reason: "notOpen"), .refused(2, reason: "noCity"), .took(3), .refused(4, reason: "notOpen")])
     }
 
     @Test func aChangedLineEndsTheConnectionAndNothingElse() throws {

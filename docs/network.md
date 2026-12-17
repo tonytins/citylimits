@@ -82,7 +82,8 @@ The player says:
 
 | Line | |
 |---|---|
-| `join <version> <definitions> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`, and `definitions` a checksum of the rules the region runs on, its game data and mods, as 16 hexadecimal digits. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
+| `join <version> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
+| `fetch <file>` | Asks for an art file that the rules name and the player doesn't have |
 | `found <number> <quarter> <name>` | Founds the player's city in a quarter of [the region's land](./server.md#the-land) that has none: `northwest`, `northeast`, `southwest`, or `southeast` |
 | `open <number> <city>` | Asks for any city in the region, the player's own or another's, and for what happens to it from then on. It takes the place of the city that was open. |
 | `close` | Closes the open city, so nothing more comes of it. It has no number and no answer. |
@@ -98,6 +99,9 @@ The host says:
 | Line | |
 |---|---|
 | `wait` | The host is being asked whether to trust the player |
+| `rules <bytes>` | What the region runs on, as [its rules file](./server.md#the-regions-rules). The bytes follow as `data`. It's the first thing a player who's in is told. |
+| `art <file> <bytes>` | A file that was asked for. The bytes follow as `data`. |
+| `noart <file>` | The host doesn't have that file, or has sent it on this connection already |
 | `land <seed> <region's name>` | What the region's land grows from, as each side grows it for itself, and what the region is called. It comes before `welcome`. |
 | `settled <quarter> <city's name>` | That quarter has a city, by that name. One comes for each before `welcome`, and again for a city that's new or renamed. |
 | `sight <quarter> <people> <here, away, or none> <mayor's name>` | How a city looks, one for each after a `look`: its population, and whether its mayor is in the region. With `none`, no name follows. |
@@ -106,7 +110,7 @@ The host says:
 | `speed <paused, normal, fast, or superFast>` | How fast the clock goes |
 | `founded <city>` | The player's city is there |
 | `city <city> <step> <save bytes> <log bytes>` | A city that was asked for, at the step it's at. Its last save and its log follow. |
-| `data <base64>` | The next of those bytes, up to 6,138 of them |
+| `data <base64>` | The next of the bytes of rules, art, or a city, up to 6,138 of them |
 | `took <number>` | What was asked is done |
 | `refused <number> <reason>` | It isn't, and nothing changed |
 | `at <step> <command>` | The open city took a command at that step |
@@ -124,7 +128,6 @@ The reasons to end a connection:
 | Reason | |
 |---|---|
 | `version <the host's>` | The player's CityLimits is another version |
-| `mods <the host's mods>` | Their game data or mods differ |
 | `hybrid` | The host wants the hybrid key exchange, which theirs isn't |
 | `invite` | The host doesn't know them, and no invite they have works |
 | `name` | Their name isn't one |
@@ -136,9 +139,17 @@ The reasons to end a connection:
 
 A later version may have others, so a reason a player doesn't know still ends the connection. A host may say `no` before the seal, for a protocol version or a key exchange it won't have. Anyone on the way could have written that one, so it's a hint to show and nothing to act on.
 
+### Rules and art
+
+Each player runs their own copy of a city, so they have to run it on the region's rules, whatever mods they have. The host sends the rules whole every time, as they're a few kilobytes. A player who can't use them leaves.
+
+Art is named in the rules by its SHA-256 hash, so a player asks only for what isn't in their cache, at most 8 files at a time. They come in the order they were asked for, and before the player opens a city. A file that comes whole is kept, so after a break only the rest is fetched. One that the host doesn't have, or that doesn't match its hash, is done without, and those zones look like their core zone.
+
+The player takes nothing over the limits, 1 MB for the rules and for each file and 16 MB of art in all, and no file that isn't a PNG of at most 512 by 512 pixels. The host's names for its files are never sent, and what's fetched goes by its hash in `~/.cache/CityLimits/art`, or a `cache` folder beside a portable game. That's apart from the player's own mods and can be deleted at any time. Past 64 MB, what went unused longest goes first.
+
 ### What a host makes sure of
 
-- A stranger without an invite that works is told only that, and not the version or the mods.
+- A stranger without an invite that works is told only that, and not the version. The rules and their art go only to players who are in.
 - A code belongs to the first player to use it. They can come back with it while they wait, and nobody else can.
 - Everyone in the region may see each city from above, with its name, its people, and its mayor. Anyone who's in may also open it, and then has a whole copy of it, with its funds, its taxes, and its news.
 - A player changes only the city that's theirs, which they founded or were given, and only while it's the one they have open. Which disasters may strike is the host's to set, and none strike a city whose mayor is away or visiting another. The region alone says who's next door, with `nextdoor <side> <people> <what joins them> <name>`, or `nextdoor <side> none`. What joins them is `none`, or `road`, `rail`, and `power` with commas between. It alone says what money has arrived, with `receive <side> <total>`. A player sends some with `send <side> <total>`, where the total is everything sent there so far, so the same line twice sends it once. Players agree on power with [`power`](./server.md#power-contracts), and the region tells each city the rest with `power <side>` and one of these: `asked <offer>` or `asked none`, `declined`, `agreed <number> <offer>`, `broken <number>`, `bill <month> <tiles>` for the buyer, and `supply <tiles> <paid in all>` for the seller.

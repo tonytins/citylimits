@@ -1,8 +1,9 @@
 import Foundation
 
 /// Where the game keeps its files: settings and the base game's `common/` folder in the config
-/// folder, and cities, mods, and scenarios in `Documents/CityLimits`. A portable copy, one with a
-/// `settings.json` beside the program, keeps them all beside it.
+/// folder, and cities, mods, and scenarios in `Documents/CityLimits`. What it fetches goes in the
+/// cache folder. A portable copy, one with a `settings.json` beside the program, keeps them all
+/// beside it.
 public struct GameFolders: Sendable {
     public static let folderName = "CityLimits"
     public static let settingsFileName = "settings.json"
@@ -14,6 +15,8 @@ public struct GameFolders: Sendable {
     /// Where Export for Micropolis puts its cities, apart from the saved ones, so Load Game doesn't list them twice.
     public var exportsFolder: URL
     public var scenariosFolder: URL
+    /// What can be fetched or made again, so it may be deleted at any time.
+    public var cacheFolder: URL
     public var isPortable: Bool
     /// Why the folders aren't where they'd usually be, if they aren't.
     public var problem: String?
@@ -22,6 +25,8 @@ public struct GameFolders: Sendable {
     public var identityFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("identity.json") }
     /// The regions the player hosts, a folder each.
     public var regionsFolder: URL { citiesFolder.deletingLastPathComponent().appendingPathComponent("Regions") }
+    /// The art of other people's regions, apart from the player's own mods.
+    public var fetchedArtFolder: URL { cacheFolder.appendingPathComponent("art") }
     /// The regions the player has been let into.
     public var regionsFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("regions.json") }
 
@@ -31,7 +36,7 @@ public struct GameFolders: Sendable {
             settingsFile: folder.appendingPathComponent(settingsFileName), commonFolder: folder.appendingPathComponent("common"),
             modsFolder: folder.appendingPathComponent("Mods"), citiesFolder: folder.appendingPathComponent("Cities"),
             exportsFolder: folder.appendingPathComponent("Exports"),
-            scenariosFolder: folder.appendingPathComponent("Scenarios"), isPortable: true, problem: problem)
+            scenariosFolder: folder.appendingPathComponent("Scenarios"), cacheFolder: folder.appendingPathComponent("cache"), isPortable: true, problem: problem)
     }
 
     /// The folders for this machine: portable when there's a settings file beside the program,
@@ -46,6 +51,8 @@ public struct GameFolders: Sendable {
         let homeURL = URL(fileURLWithPath: home)
         let config = environment["XDG_CONFIG_HOME"].flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil }
             ?? homeURL.appendingPathComponent(".config")
+        let cache = environment["XDG_CACHE_HOME"].flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil }
+            ?? homeURL.appendingPathComponent(".cache")
         let documents = (environment["XDG_DOCUMENTS_DIR"] ?? userDirectory("XDG_DOCUMENTS_DIR", config: config, home: home))
             .map { URL(fileURLWithPath: $0) } ?? homeURL.appendingPathComponent("Documents")
         let game = documents.appendingPathComponent(folderName)
@@ -54,7 +61,7 @@ public struct GameFolders: Sendable {
             commonFolder: config.appendingPathComponent(folderName).appendingPathComponent("common"),
             modsFolder: game.appendingPathComponent("Mods"), citiesFolder: game.appendingPathComponent("Cities"),
             exportsFolder: game.appendingPathComponent("Exports"),
-            scenariosFolder: game.appendingPathComponent("Scenarios"), isPortable: false)
+            scenariosFolder: game.appendingPathComponent("Scenarios"), cacheFolder: cache.appendingPathComponent(folderName), isPortable: false)
     }
 
     // The desktop's own name for a folder, from user-dirs.dirs, as `xdg-user-dir` reads it.

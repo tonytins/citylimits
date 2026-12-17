@@ -55,6 +55,8 @@ public final class RegionHost {
         var stateSeconds = 0.0
         var heard = 0.0
         var said = 0.0
+        /// The art they've been sent. Each file goes once, so nobody has the region send for good.
+        var fetched: Set<String> = []
         /// How much more may be asked for just now.
         var allowance = RegionHost.maxAllowance
 
@@ -88,8 +90,6 @@ public final class RegionHost {
     private let version: String
     private let warn: (String) -> Void
     private let onNotice: (Notice) -> Void
-    private let definitions: String
-    private let mods: String
     private var book: HostBook
     private var clock = GameClock()
     private var connections: [Int: Connection] = [:]
@@ -104,8 +104,6 @@ public final class RegionHost {
     ) throws(FormatError) {
         (self.region, self.version, self.warn, self.onNotice) = (region, playingVersion(version), warn, onNotice)
         identity = try Identity.load(orMakeAt: region.folder.appendingPathComponent(Self.identityName))
-        definitions = region.definitions.checksum().hex
-        mods = String(region.definitions.mods.map { "\($0.name) \($0.version ?? "")" }.joined(separator: ", ").prefix(1000))
         book = try HostBook.open(in: region.folder)
         // A founding that was interrupted left its city's name here and no city.
         for index in book.players.indices {
@@ -325,7 +323,7 @@ public final class RegionHost {
         }
         let player = try handshake.finish(line)
         connection.lines = player.lines
-        guard case .join(let version, let definitions, let code, let name) = try PlayerLine(line: player.line) else { return end(connection, .garbled) }
+        guard case .join(let version, let code, let name) = try PlayerLine(line: player.line) else { return end(connection, .garbled) }
         let fingerprint = player.identity.fingerprint
         let mark = code.flatMap(Invite.mark(of:))
         let isTrusted = book.players.contains { $0.fingerprint == fingerprint }
@@ -333,7 +331,6 @@ public final class RegionHost {
         // A stranger isn't told anything about the region.
         guard isTrusted || invitation != nil else { return end(connection, .invite) }
         guard version == self.version else { return end(connection, .version(self.version)) }
-        guard definitions == self.definitions else { return end(connection, .mods(mods)) }
         guard CitySimulation.isValidName(name) else { return end(connection, .name) }
         let visitor = Visitor(fingerprint: fingerprint, name: name.trimmingCharacters(in: .whitespacesAndNewlines), address: connection.address, keyExchange: player.keyExchange)
         for old in Array(connections.values) where old.fingerprint == fingerprint { end(old, .replaced) }
@@ -366,6 +363,9 @@ public final class RegionHost {
         guard let visitor = connection.visitor else { return }
         connection.state = .here
         let city = city(of: connection)
+        let rules = Data(region.rules.utf8)
+        say(.rules(rules.count), to: connection)
+        send(rules, to: connection)
         say(.speed(book.speed), to: connection)
         say(.land(seed: region.land.seed, name: region.name), to: connection)
         for city in region.cities { say(.settled(city.quarter, name: city.city.name), to: connection) }
@@ -410,6 +410,10 @@ public final class RegionHost {
         guard connection.isHere else { throw FormatError("A player who's waiting only waits.") }
         switch line {
         case .join: throw FormatError("A player joins once.")
+        case .fetch(let name):
+            guard connection.fetched.insert(name).inserted, let data = region.art(name) else { return say(.noArt(name), to: connection) }
+            say(.art(name, data.count), to: connection)
+            send(data, to: connection)
         case .command(let number, let command):
             guard spend(1, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
             guard let city = city(of: connection) else { return say(.refused(number, reason: "noCity"), to: connection) }
@@ -496,7 +500,10 @@ public final class RegionHost {
     private func send(_ city: String, to connection: Connection) throws(FormatError) {
         let (save, log) = try region.contents(of: city)
         say(.city(city, step: try region.city(city).city.tickCount, save: save.count, log: log.count), to: connection)
-        let all = save + log
+        send(save + log, to: connection)
+    }
+
+    private func send(_ all: Data, to connection: Connection) {
         for start in stride(from: 0, to: all.count, by: HostLine.dataBytes) {
             say(.data(all.subdata(in: start..<min(start + HostLine.dataBytes, all.count))), to: connection)
         }

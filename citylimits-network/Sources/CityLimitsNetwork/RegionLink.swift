@@ -11,6 +11,8 @@ public final class RegionLink {
         case securing
         /// The host is being asked whether to trust the player.
         case waitingForTrust
+        /// What the region runs on is on its way, this much of it from 0 to 1.
+        case fetching(Double)
         /// The player is in and has no city yet: `found` makes one.
         case withoutCity
         /// The city is on its way, this much of it from 0 to 1.
@@ -44,7 +46,7 @@ public final class RegionLink {
     private let code: String?
     private let name: String
     private let version: String
-    private let definitions: CityDefinitions
+    private let art: ArtCache
     private let dial: LineDialer.Dial
 
     public private(set) var stage = Stage.connecting
@@ -77,11 +79,12 @@ public final class RegionLink {
     private var answers: [Int: (RegionClient.Answer?) -> Void] = [:]
 
     /// Begins to connect. `code` is the invite's, for the first time. `dial` makes the connection,
-    /// to a region in this program; without it, it's made to the region's address.
+    /// to a region in this program; without it, it's made to the region's address. `art` is where
+    /// the region's art is kept once it's fetched, which is the region's own folder for its host.
     public init(
-        _ region: KnownRegion, _ identity: Identity, code: String?, name: String, version: String, definitions: CityDefinitions, dial: LineDialer.Dial? = nil
+        _ region: KnownRegion, _ identity: Identity, code: String?, name: String, version: String, art: ArtCache, dial: LineDialer.Dial? = nil
     ) {
-        (self.region, self.identity, self.code, self.name, self.version, self.definitions) = (region, identity, code, name, version, definitions)
+        (self.region, self.identity, self.code, self.name, self.version, self.art) = (region, identity, code, name, version, art)
         self.dial = dial ?? { LineDialer.connect(to: region.address, port: region.port, onEvent: $0) }
         connect()
     }
@@ -179,7 +182,7 @@ public final class RegionLink {
             do throws(FormatError) {
                 let client = try RegionClient(
                     identity, hostFingerprint: region.fingerprint, hostExchange: region.exchange, code: code, name: name, version: version,
-                    definitions: definitions, visiting: visiting, send: { pipe.send($0) })
+                    art: art, visiting: visiting, send: { pipe.send($0) })
                 client.onAnswer = { [weak self] number, answer in self?.answers.removeValue(forKey: number)?(answer) }
                 client.onNews = { [weak self] news in self?.onNews?(news) }
                 self.client = client
@@ -203,6 +206,7 @@ public final class RegionLink {
         switch client.stage {
         case .securing: stage = .securing
         case .waitingForTrust: stage = .waitingForTrust
+        case .fetching(let share): (stage, hasBeenLetIn) = (.fetching(share), true)
         case .withoutCity: (stage, hasBeenLetIn, city) = (.withoutCity, true, nil)
         case .receiving(let share): (stage, hasBeenLetIn) = (.receiving(share), true)
         case .catchingUp(let share): (stage, hasBeenLetIn) = (.catchingUp(share), true)
