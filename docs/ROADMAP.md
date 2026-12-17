@@ -8,7 +8,7 @@ Keep it current: when work lands, tick it or take it off the list, and add a lin
 
 ## Now: polish
 
-Everything planned for 0.8 is in, and 0.8 carries on as CityLimits' Snow Leopard, after the Mac OS X release that was about refinement over new features: polish, tidying, and whatever else turns up. There's no fixed list to finish and no date. It goes on until Tony Bark caps 0.x with 0.9, likely another release of the same kind, and 1.0 starts a new cycle after that.
+Everything planned for 0.8 is in, and 0.8 carries on as CityLimits' Snow Leopard, after the Mac OS X release that was about refinement over new features: polish, tidying, and whatever else turns up. There's no date, and [what's planned](#next-the-city-finds-its-voice) is only the next of it. It goes on until Tony Bark caps 0.x with 0.9, likely another release of the same kind, and 1.0 starts a new cycle after that.
 
 What's known to be open, in no order:
 
@@ -17,6 +17,30 @@ What's known to be open, in no order:
 - [ ] **An AI model watching a region** through `citylimits-agent`. MCP's own clients have, and no model yet.
 - [ ] **The C# build's rows, gone through on the Swift build.** The port was checked as a whole, not against each row of [the old scorecard](./archive/scorecard-0.5.md).
 - [ ] **Packaging**, to be discussed first: `citylimits-converter` isn't in the downloads, a Linux package only runs where glibc is as new as on the machine that built it, and the Windows and macOS scripts have never been run.
+
+## Next: the city finds its voice
+
+Settled with Tony Bark on 2026-12-17: the news, the advisors, and the petitioners of his earlier Godot builds come back, in the spirit of SimCity 3000's ticker and with lore of their own. The citizens are animals. It's split into [feature bands](../AGENTS.md#versions-and-feature-bands):
+
+**0.8.2xx: The news**
+
+- [ ] Phase 1: the local papers, the *Pawprint Press* and a rival that isn't named yet, with the headlines gone over for who lives here.
+- [ ] Phase 2: running stories, told in order between the other headlines.
+- [ ] Phase 3: foreshadowing for every disaster, from the city's real risks and a scenario's dates, with false alarms for those that are pure chance. The simulation doesn't change.
+- [ ] Phase 4: FNN, the Furry News Network, which covers a region's news.
+
+**0.8.3xx: The advisors**
+
+- [ ] Phase 1: their window, with a plain silhouette for each, told apart by colour.
+- [ ] Phase 2: what they say of the city: Kit Welsh on its finances, Cindy Diamond on its planning, and Zack Casey on its transportation.
+- [ ] Phase 3: when they ask to be heard, and from where they're opened.
+
+**0.8.4xx: The petitioners**
+
+- [ ] Phase 1: a resident who argues for an ordinance, in a window to enact it or turn it down.
+- [ ] Phase 2: asking an advisor what they think of it.
+
+Left for after that: a warning seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
 ## Releases
 
@@ -281,6 +305,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | The news, the advisors, and the petitioners are planned for 0.8, in three feature bands, as Tony Bark chose. The game's text has a first pass in its new voice. |
 | 2026-12-17 | major | 0.8 turns to polish with no fixed end, until 0.9 caps 0.x, as Tony Bark chose. The roadmap is cut down to what's open and the milestones since 0.6, without percentages or estimates, and the C# build's milestones, history, and scorecard go to [the archive](./archive/README.md). |
 | 2026-12-17 | minor | 0.8, the new look's phase 4: the main menu is towed in by one of the loading screen's phrases, or comes straight up with Skip intro. The new look is done, and with it everything planned for 0.8. |
 | 2026-12-17 | minor | 0.8, the new look's phase 3: the loading screen loads the game, with the skyline moving while it does. 0.8 is at 88%. |

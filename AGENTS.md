@@ -231,11 +231,24 @@ export DISPLAY=:99
 
 If none of these environments are available, stop and say so.
 
+## Versions and feature bands
+
+In a version such as `0.8.213`, `0.8` is the release, the `2` is the feature band, and `13` counts the commits since the band began.
+
+A band is one part of a release, such as its advisors, that's worth having without the parts after it. Bands split a release into parts small enough to plan, try, and review one at a time.
+
+- **Plan in bands, then in phases.** A large piece of work is split into bands, each listed in [the roadmap](docs/ROADMAP.md) with what it's for. A band is split into three to five phases, numbered from 1 in each band, and each phase leaves the game working. Work that fits in one or two commits needs no band of its own, and goes in the one that's open.
+- **Bands go in order**: `1xx`, then `2xx`, and so on, with one open at a time. Set `GitVersion.txt` to the next hundred, such as `0.8.200`, in the commit that starts a band. The last band ends there, however few numbers it used, and later fixes to it go in the open one.
+- **A band ends whole.** Its phases are done, or moved to another band, the packages' tests pass, and the game has been run. What's left over is written on the roadmap.
+- **Split a band that outgrows its theme** rather than stretch it. It has 100 numbers at most.
+- **Name the band and the phase** at the end of a commit's subject, such as `(0.8.2xx, phase 1)`.
+- **Tony Bark decides** what the bands are and when a new release, such as `0.9.100`, begins.
+
 ## Keeping docs current
 
 Describe only what works today.
 
-- [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. Each milestone in a release takes a feature band (`0.6.1xx`, `0.6.2xx`, ...): set `GitVersion.txt` to the band in the commit that starts the milestone. A new release, such as `0.7.100`, needs Tony Bark's word. `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
+- [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. See [Versions and feature bands](#versions-and-feature-bands). `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
 - `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed or take it off the open list, with evidence, and add a revision-history line. Both cover 0.6 on, with no percentages or estimates. 0.8 is for polish and tidying over new features, until 0.9. Leave scope decisions to Tony Bark.
 - `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats, roadmap, scorecard, and changelog from before 0.6, and stays as it is.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
