@@ -60,6 +60,32 @@ public struct PowerDealings: Hashable, Sendable {
     public init() {}
 }
 
+/// News of a power contract with the real city next door, or of an offer of one.
+public struct ContractNews: Hashable, Sendable {
+    public enum Kind: Hashable, Sendable {
+        case asked
+        case withdrawn
+        case signed
+        /// Turned down, by the other city or by this one.
+        case declined(byOther: Bool)
+        case ended
+        case broken(byOther: Bool)
+        /// Less of the power arrives than was agreed.
+        case short(tiles: Int)
+        /// All of it arrives again.
+        case whole
+        /// This city couldn't pay for a month's power, and gets none.
+        case unpaid
+    }
+
+    public let side: Side
+    /// The other city's name.
+    public let name: String
+    public let kind: Kind
+    /// From this city's side of the border.
+    public let terms: PowerTerms
+}
+
 /// What's done about power across a border. The player makes offers and answers them, and the region
 /// tells each city what the other did.
 public enum PowerCommand: Hashable, Sendable {
@@ -94,6 +120,17 @@ extension CityNeighbours {
     /// Whether nothing on a side stands in the way of a contract with the city there.
     public func isFreeForContract(_ side: Side) -> Bool { power[side]?.contract == nil && deal(with: side) == nil }
 
+    /// What the contracts come to in a year, at the power that crosses now. They're paid each month,
+    /// so the year's settlement has no part in it.
+    public func contractMoney() -> (income: Int, cost: Int) {
+        var (income, cost) = (0, 0)
+        for contract in power.values.compactMap(\.contract) {
+            let money = contract.terms.money * contract.delivered / contract.terms.power
+            if contract.terms.kind == .cityBuys { cost += money } else { income += money }
+        }
+        return (income, cost)
+    }
+
     /// Where the power bought from real cities comes onto the map.
     func powerEntries() -> [(x: Int, y: Int)] {
         Side.allCases.filter { side in power[side]?.contract.map { $0.terms.kind == .cityBuys && $0.delivered > 0 } ?? false }.flatMap(powerLines)
@@ -119,6 +156,7 @@ extension CitySimulation {
 
     func carryOut(_ command: PowerCommand, on side: Side) -> CommandRefusal? {
         var dealings = neighbours.power[side] ?? PowerDealings()
+        var news: (kind: ContractNews.Kind, terms: PowerTerms)?
         switch command {
         case .offer(let terms):
             guard terms.isValid else { return .badTerms }
@@ -132,30 +170,46 @@ extension CitySimulation {
             guard asked == terms else { return .offerChanged }
             if let refusal = whyNoContract(on: side) { return refusal }
             agree(&dealings, dealings.agreed + 1, terms)
+            news = (.signed, terms)
         case .decline:
-            guard dealings.asked != nil else { return .noOffer }
+            guard let asked = dealings.asked else { return .noOffer }
+            news = (.declined(byOther: false), asked)
             dealings.asked = nil
         case .asked(let terms):
             guard terms?.isValid != false else { return .badTerms }
+            if let terms {
+                news = (.asked, terms)
+            } else if let asked = dealings.asked {
+                news = (.withdrawn, asked)
+            }
             dealings.asked = terms
         case .declined:
-            guard dealings.offered != nil else { return .noOffer }
+            guard let offered = dealings.offered else { return .noOffer }
+            news = (.declined(byOther: true), offered)
             dealings.offered = nil
         case .agreed(let number, let terms):
             guard terms.isValid, number > dealings.agreed else { return .badTerms }
             agree(&dealings, number, terms)
+            news = (.signed, terms)
         case .broken(let number):
             guard number > dealings.broken else { return .noDeal }
             (dealings.broken, dealings.agreed) = (number, max(number, dealings.agreed))
-            if let contract = dealings.contract, contract.number <= number { dealings.contract = nil }
+            if let contract = dealings.contract, contract.number <= number {
+                dealings.contract = nil
+                news = (.broken(byOther: true), contract.terms)
+            }
         case .bill(let month, let tiles):
             guard var contract = dealings.contract, contract.terms.kind == .cityBuys else { return .noDeal }
             guard (contract.months..<contract.terms.years * 12).contains(month), (0...contract.terms.power).contains(tiles) else { return .badTerms }
             let bill = contract.terms.bill(month: month, tiles: tiles)
             let isPaid = bill == 0 || treasury.spend(bill)
+            let (isFirst, before) = (contract.months == 0, contract.delivered)
             contract.months = month + 1
             contract.delivered = isPaid ? tiles : 0
             contract.paid += isPaid ? bill : 0
+            if isFirst || contract.delivered != before {
+                news = isPaid ? Self.arrival(of: contract, wasFlowing: !isFirst).map { ($0, contract.terms) } : (.unpaid, contract.terms)
+            }
             dealings.contract = contract
         case .supply(let tiles, let paid):
             guard var contract = dealings.contract, contract.terms.kind == .citySells else { return .noDeal }
@@ -163,12 +217,26 @@ extension CitySimulation {
             let amount = max(0, min(paid - contract.paid, MoneyCrossed.mostFunds - treasury.funds))
             guard amount > 0 || contract.delivered != tiles else { return .treasuryFull }
             treasury.settle(amount)
+            let before = contract.delivered
             contract.delivered = tiles
+            if tiles != before { news = Self.arrival(of: contract, wasFlowing: before > 0 || contract.paid > 0).map { ($0, contract.terms) } }
             contract.paid += amount
             dealings.contract = contract
         }
         neighbours.power[side] = dealings == PowerDealings() ? nil : dealings
+        if let news { tell(news.kind, side, news.terms) }
         return nil
+    }
+
+    // What there is to say of a month's power: nothing when all of it starts to arrive.
+    private static func arrival(of contract: PowerContract, wasFlowing: Bool) -> ContractNews.Kind? {
+        if contract.delivered < contract.terms.power { return .short(tiles: contract.delivered) }
+        return wasFlowing ? .whole : nil
+    }
+
+    private func tell(_ kind: ContractNews.Kind, _ side: Side, _ terms: PowerTerms) {
+        guard let other = neighbours.nextDoor[side] else { return }
+        onEvent?(.contract(ContractNews(side: side, name: other.name, kind: kind, terms: terms)))
     }
 
     /// Breaks the contract with the real city on a side. A year's money goes to it, as money sent,
@@ -179,13 +247,16 @@ extension CitySimulation {
         (dealings.contract, dealings.broken) = (nil, contract.number)
         neighbours.power[side] = dealings
         if contract.terms.money > 0 { neighbours.money[side, default: MoneyCrossed()].sent += contract.terms.money }
+        tell(.broken(byOther: false), side, contract.terms)
         return nil
     }
 
     /// Ends the contracts whose years are up.
     func endContracts() {
-        for (side, dealings) in neighbours.power {
-            if let contract = dealings.contract, tickCount >= contract.endStep { neighbours.power[side]?.contract = nil }
+        for side in Side.allCases {
+            guard let contract = neighbours.power[side]?.contract, tickCount >= contract.endStep else { continue }
+            neighbours.power[side]?.contract = nil
+            tell(.ended, side, contract.terms)
         }
     }
 

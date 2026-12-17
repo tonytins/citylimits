@@ -1,4 +1,4 @@
-// The ticker's news of ordinances and of deals with the neighbours, and money between them.
+// The ticker's news of ordinances and of deals with the neighbours, and contracts and money between them.
 
 1.petition ^Petition in %s: residents ask for %s^
 2.enacted ^%s enacted in %s^
@@ -11,3 +11,7 @@
 9.dealEnded ^%s's power deal with %s comes to its end^
 10.dealBroken ^%s breaks its power deal with %s^
 11.moneySent ^%s sends %s to %s^
+12.offerWithdrawn ^%s takes back its offer to %s^
+13.powerShort ^%s of the %s tiles of power %s sells %s arrive^
+14.powerWhole ^All %s tiles of power %s sells %s arrive again^
+15.powerUnpaid ^%s can't pay for %s's power, and gets none this month^

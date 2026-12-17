@@ -221,6 +221,16 @@ public final class CityNeighbours {
         }
     }
 
+    /// Each tile along a side's edge that a road, rail, or power line runs off the map from.
+    public func crossings(on side: Side, _ body: (_ x: Int, _ y: Int, _ what: Connections) -> Void) {
+        for index in 0..<Self.length(of: side, map) {
+            let what = Self.network(at: index, on: side, map)
+            guard !what.isEmpty else { continue }
+            let tile = Self.tile(at: index, on: side, map)
+            body(tile.x, tile.y, what)
+        }
+    }
+
     /// The power lines along a side's edge.
     func powerLines(on side: Side) -> [(x: Int, y: Int)] {
         (0..<Self.length(of: side, map)).map { Self.tile(at: $0, on: side, map) }.filter { map[$0.x, $0.y].hasPowerLine }

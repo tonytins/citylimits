@@ -3,7 +3,7 @@
      year needs attention, with the reason under the funds. Taxes move a percent a press, and
      funding a tenth. Each figure has a warning twin in red, and the game shows one or the other. -->
 <UIScript version="1">
-  <Window width="460" height="380"/>
+  <Window width="460" height="396"/>
 
   <String name="fundsLabel" table="10" index="1"/>
   <String name="thisYear" table="10" index="2"/>
@@ -38,9 +38,12 @@
   <Text name="cashFlow" x="16" y="248" width="428" height="14" style="figure"/>
   <Text name="cashFlowWarning" x="16" y="248" width="428" height="14" style="warning"/>
 
-  <Text name="lastYearLabel" x="16" y="276" width="428" height="14" style="dim" string="lastYearLabel"/>
-  <Text name="lastYear" x="16" y="296" width="428" height="14" style="figure"/>
-  <Text name="lastYearWarning" x="16" y="296" width="428" height="14" style="warning"/>
+  <!-- Shown while there are any. Their money comes and goes each month, outside the cash flow. -->
+  <Text name="contracts" x="16" y="268" width="428" height="14" style="dim"/>
 
-  <Button name="continue" x="334" y="338" width="110" height="28" style="primary" string="continue"/>
+  <Text name="lastYearLabel" x="16" y="296" width="428" height="14" style="dim" string="lastYearLabel"/>
+  <Text name="lastYear" x="16" y="316" width="428" height="14" style="figure"/>
+  <Text name="lastYearWarning" x="16" y="316" width="428" height="14" style="warning"/>
+
+  <Button name="continue" x="334" y="354" width="110" height="28" style="primary" string="continue"/>
 </UIScript>

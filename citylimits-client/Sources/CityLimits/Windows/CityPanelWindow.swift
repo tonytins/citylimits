@@ -18,7 +18,7 @@ final class CityPanelWindow {
     private static let narrowWidth: Float = 420
     private static let wideWidth: Float = 720
     // With room for a city's name and its mayor's on one line.
-    private static let nextDoorWidth: Float = 600
+    private static let nextDoorWidth: Float = 680
     private static let cityHeight: Float = 226
     private static let challengeHeight: Float = 380
     // The Edit scenario button's row, under a draft's goals.
@@ -36,7 +36,7 @@ final class CityPanelWindow {
         "challengeLabel", "challengeName", "ends", "state", "stateWarning", "stateWon", "eventsLabel", "events",
         "goalsLabel", "goals", "goalStates",
     ]
-    private static let neighbourControls = Side.allCases.flatMap { ["neighbour\($0.rawValue)", "links\($0.rawValue)", "deal\($0.rawValue)", "break\($0.rawValue)", "send\($0.rawValue)"] } + ["offer"]
+    private static let neighbourControls = Side.allCases.flatMap { ["neighbour\($0.rawValue)", "links\($0.rawValue)", "deal\($0.rawValue)", "break\($0.rawValue)", "power\($0.rawValue)", "send\($0.rawValue)"] } + ["offer"]
 
     let frame: WindowFrame
     private let view = Interface.view("citypanel", fallbackSize: Vector2(x: narrowWidth, y: cityHeight))
@@ -52,6 +52,8 @@ final class CityPanelWindow {
     var onBreakDeal: ((Side) -> Void)?
     /// Asked to send money to the real city on a side.
     var onSendMoney: ((Side) -> Void)?
+    /// Asked for power: to offer a real city a contract, or to answer its offer.
+    var onPower: ((Side) -> Void)?
     /// Asked to show the offer standing.
     var onShowOffer: (() -> Void)?
     /// The scenario being edited, as a challenge not yet begun, which the City tab shows while
@@ -118,6 +120,8 @@ final class CityPanelWindow {
                 onBreakDeal?(side)
             } else if name.hasPrefix("send"), let index = Int(name.dropFirst(4)), let side = Side(rawValue: index) {
                 onSendMoney?(side)
+            } else if name.hasPrefix("power"), let index = Int(name.dropFirst(5)), let side = Side(rawValue: index) {
+                onPower?(side)
             }
         default:
             break
@@ -324,10 +328,10 @@ final class CityPanelWindow {
         for side in Side.allCases {
             let (index, y) = (side.rawValue, Float(side.rawValue) * 48)
             view.setBounds(Rectangle(x: 12, y: 10 + y, width: width - 24, height: 14), named: "neighbour\(index)")
-            // A real city has Send at the end of its line, with Break before it while an old deal runs.
+            // A real city has Send at the end of its line, with Power before it, or Break while a deal runs.
             let send: Float = laidFor.contains(side) ? 64 : 0
             for line in ["links", "deal"] { view.setBounds(Rectangle(x: 12, y: 30 + y, width: width - 90 - send, height: 12), named: "\(line)\(index)") }
-            view.setBounds(Rectangle(x: width - 70 - send, y: 24 + y, width: 58, height: 20), named: "break\(index)")
+            for button in ["break", "power"] { view.setBounds(Rectangle(x: width - 70 - send, y: 24 + y, width: 58, height: 20), named: "\(button)\(index)") }
             view.setBounds(Rectangle(x: width - 70, y: 24 + y, width: 58, height: 20), named: "send\(index)")
         }
         view.setBounds(Rectangle(x: 12, y: 200, width: width - 24, height: 18), named: "offer")
@@ -349,6 +353,23 @@ final class CityPanelWindow {
         return text.prefix(1).uppercased() + text.dropFirst()
     }
 
+    // The contract with a real city, or the offer of one, theirs before ours as it waits for an answer.
+    private static func words(for dealings: PowerDealings, links: String, at step: Int) -> String? {
+        if let contract = dealings.contract {
+            let terms = contract.terms
+            let all = Figures.count(terms.power)
+            let isShort = step >= contract.startStep && contract.delivered < terms.power
+            let power = isShort ? gameText.string(CityPanelText.partly, Figures.count(contract.delivered), all) : all
+            let ends = CityCalendar.date(at: contract.endStep / CityCalendar.stepsPerCount)
+            return gameText.string(terms.kind == .cityBuys ? CityPanelText.sellsPower : .buysPower, links, power, Figures.money(terms.money), ends)
+        }
+        func offer(_ terms: PowerTerms, buying: CityPanelText, selling: CityPanelText) -> String {
+            gameText.string(terms.kind == .cityBuys ? buying : selling, links, Figures.count(terms.power), Figures.money(terms.money), terms.years)
+        }
+        return dealings.asked.map { offer($0, buying: .asksToSell, selling: .asksToBuy) }
+            ?? dealings.offered.map { offer($0, buying: .offeredToBuy, selling: .offeredToSell) }
+    }
+
     private func showNeighbours() {
         let neighbours = city.neighbours
         if Set(neighbours.nextDoor.keys) != laidFor { layNeighbours() }
@@ -366,6 +387,8 @@ final class CityPanelWindow {
             let connections = neighbours.connections(to: side)
             let links = Self.links(connections, joined: nextDoor?.joined)
             let deal = neighbours.deal(with: side)
+            let power = nextDoor == nil ? nil : neighbours.power[side]
+            let isDealing = deal != nil || power?.contract != nil
             if let deal {
                 let ends = CityCalendar.date(at: deal.endStep / CityCalendar.stepsPerCount)
                 // A deal from before a real city came is still with the one that made it.
@@ -374,15 +397,20 @@ final class CityPanelWindow {
                     ? gameText.string(CityPanelText.sellsPower, about, Figures.count(deal.power), Figures.money(deal.money), ends)
                     : gameText.string(CityPanelText.buysPower, about, Figures.count(deal.power), Figures.money(deal.money), ends)
                 view.setText(terms, named: "deal\(index)")
+            } else if let dealt = power.flatMap({ Self.words(for: $0, links: links, at: city.tickCount) }) {
+                view.setText(dealt, named: "deal\(index)")
             } else {
                 let money = nextDoor == nil ? nil : neighbours.money[side]
                 view.setText(
                     money.map { gameText.string(CityPanelText.moneyCrossed, links, Figures.money($0.sent), Figures.money($0.received)) } ?? links,
                     named: "links\(index)")
             }
-            view.setHidden(deal == nil, named: "deal\(index)")
-            view.setHidden(deal != nil, named: "links\(index)")
-            view.setHidden(deal == nil || !orders.canBeGiven, named: "break\(index)")
+            let isTalking = isDealing || power?.asked != nil || power?.offered != nil
+            view.setHidden(!isTalking, named: "deal\(index)")
+            view.setHidden(isTalking, named: "links\(index)")
+            view.setHidden(!isDealing || !orders.canBeGiven, named: "break\(index)")
+            view.setHidden(nextDoor == nil || isDealing || !orders.canBeGiven, named: "power\(index)")
+            view.setText(gameText.string(power?.asked == nil ? CityPanelText.power : .answer), named: "power\(index)")
             view.setHidden(nextDoor == nil || !orders.canBeGiven, named: "send\(index)")
         }
         if let offer = neighbours.offer {
@@ -391,119 +419,9 @@ final class CityPanelWindow {
         } else {
             view.setText(gameText.string(CityPanelText.noOffer), named: "offer")
         }
-        view.setHidden(!orders.canBeGiven, named: "offer")
+        // "No offers" would be wrong while a real city's waits for an answer in its row.
+        let isAsked = neighbours.offer == nil && neighbours.power.contains { neighbours.nextDoor[$0.key] != nil && $0.value.asked != nil }
+        view.setHidden(!orders.canBeGiven || isAsked, named: "offer")
         view.setDisabled(neighbours.offer == nil, named: "offer")
-    }
-}
-
-/// A neighbour's offer of a power deal, in a modal window over whatever opened it.
-@MainActor
-final class DealWindow {
-    let frame: WindowFrame
-    private let view = Interface.view("deal", fallbackSize: Vector2(x: 420, y: 200))
-    private let orders: CityOrders
-    private var city: CitySimulation { orders.city }
-
-    init(orders: CityOrders) {
-        self.orders = orders
-        frame = WindowFrame(view: view)
-    }
-
-    /// Opens the offer standing, if there is one.
-    func open(in windows: WindowManager) {
-        let neighbours = city.neighbours
-        guard let offer = neighbours.offer else { return }
-        let neighbour = neighbours.neighbour(offer.side)
-        let (name, cityName) = (neighbour.name, city.name)
-        let people = Figures.count(neighbour.population(beside: city.census.cityPopulation))
-        let what = offer.kind == .cityBuys
-            ? gameText.string(DealText.offerToSell, name, cityName, Figures.count(offer.power), Figures.money(offer.money))
-            : gameText.string(DealText.offerToBuy, name, Figures.count(offer.power), cityName, Figures.money(offer.money))
-        let until = CityCalendar.date(at: offer.expiresStep / CityCalendar.stepsPerCount)
-        frame.title = gameText.string(DealText.title, name)
-        view.setWrapped(
-            gameText.string(
-                DealText.message, name, people, offer.side.title, what, offer.years, name, name, CityNeighbours.grudgeYears, until),
-            named: "message")
-        windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
-            switch event {
-            case .view(.pressed(control: "accept")):
-                orders.give(.acceptOffer)
-                windows.close(frame)
-            case .view(.pressed(control: "decline")):
-                orders.give(.declineOffer)
-                windows.close(frame)
-            case .closeRequested:
-                // Closing leaves the offer standing, to answer later from the city panel.
-                windows.close(frame)
-            default:
-                break
-            }
-        }
-    }
-}
-
-/// Sends money to the real city on a side, in a modal window over the city panel.
-@MainActor
-final class SendMoneyWindow {
-    let frame: WindowFrame
-    private let view = Interface.view("sendmoney", fallbackSize: Vector2(x: 300, y: 146))
-    private let orders: CityOrders
-    private var city: CitySimulation { orders.city }
-    /// Told when the city wouldn't send it after all, as when the money went on something else first.
-    var onProblem: ((String) -> Void)?
-
-    init(orders: CityOrders) {
-        self.orders = orders
-        frame = WindowFrame(view: view)
-    }
-
-    func open(to side: Side, in windows: WindowManager) {
-        guard let other = city.neighbours.nextDoor[side] else { return }
-        frame.title = gameText.string(DealText.sendTitle, other.name)
-        view.setText("", named: "amount")
-        view.setText("", named: "problem")
-        refresh()
-        windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
-            switch event {
-            case .closeRequested, .view(.pressed(control: "cancel")):
-                windows.close(frame)
-            case .view(.pressed(control: "send")):
-                send(to: side, name: other.name, in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
-                send(to: side, name: other.name, in: windows)
-            default:
-                break
-            }
-        }
-        view.textField(named: "amount")?.setFocused(true)
-    }
-
-    /// Shows what the city has. Call each frame while it's open.
-    func refresh() { view.setText(gameText.string(DealText.sendFunds, city.name, Figures.money(city.treasury.funds)), named: "funds") }
-
-    private func send(to side: Side, name: String, in windows: WindowManager) {
-        guard let amount = Self.amount(view.text(named: "amount") ?? "") else {
-            view.setText(gameText.string(DealText.badAmount), named: "problem")
-            return
-        }
-        guard city.treasury.canAfford(amount) else {
-            view.setText(gameText.string(DealText.tooMuch, city.name), named: "problem")
-            return
-        }
-        windows.close(frame)
-        let sent = city.neighbours.money[side]?.sent ?? 0
-        orders.give(.sendMoney(side, total: sent + amount)) { [weak self] result in
-            if case .refused? = result { self?.onProblem?(gameText.string(DealText.notSent, name)) }
-        }
-    }
-
-    // As it's typed, with the dollar sign and commas the game writes or without.
-    private static func amount(_ text: String) -> Int? {
-        let digits = text.filter { !"$, ".contains($0) }
-        guard !digits.isEmpty, digits.allSatisfy({ ("0"..."9").contains($0) }), let amount = Int(digits), amount > 0 else { return nil }
-        return amount
     }
 }

@@ -41,7 +41,7 @@ The second version of `citylimits.figcraft` moves the bar to the bottom and puts
 - **White:** a headline, as filler from the city's world, or news of how the city is doing.
 - **Yellow:** the game's notices, such as saving, autosaving, and warnings, and the city's own messages.
 - **Red:** a disaster.
-- **Blue, underlined:** an ordinance or a neighbour, which opens its window when clicked. The game added this one; it isn't in the mock-up.
+- **Blue, underlined:** an ordinance or a neighbour, which opens its window when clicked, or that neighbour's offer while it has one. The game added this one; it isn't in the mock-up.
 
 The key bindings move from the bottom of the screen into a help window of their own, opened from the green question mark. The mock-up isn't to scale.
 
@@ -61,6 +61,10 @@ The key bindings move from the bottom of the screen into a help window of their 
 - **Quit** joins the start menu, and **Load Game** is dimmed until cities can be saved.
 - **New Game** opens a panel for the city's name and a seed, which the mock-up doesn't show.
 - **The play and pause button** is blue, as the mock-up has it, in both states, so it doubles as a sign the city is running.
+
+### The map's edges
+
+The city beyond each edge has its name there while that edge is in sight. An arrow on the edge shows where a road, rail, or power line leaves the map: yellow, or grey where it stops at the border of a region's city with nothing to meet it. They're in every city, not only a region's.
 
 ### The mini map and the data views
 

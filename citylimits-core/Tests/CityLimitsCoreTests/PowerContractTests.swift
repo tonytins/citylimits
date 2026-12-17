@@ -74,6 +74,63 @@ struct PowerContractTests {
         #expect(city.neighbours.powerTraded() == 0 && city.treasury.funds == 3)
     }
 
+    // What the city says of its contracts while `body` runs.
+    private static func news(from city: CitySimulation, _ body: () -> Void) -> [ContractNews.Kind] {
+        var heard: [ContractNews.Kind] = []
+        city.onEvent = { if case .contract(let news) = $0 { heard.append(news.kind) } }
+        defer { city.onEvent = nil }
+        body()
+        return heard
+    }
+
+    @Test func theNewsTellsWhatTheOtherCityDid() {
+        let city = Self.city()
+        let heard = Self.news(from: city) {
+            city.perform(.power(.east, .asked(Self.terms)))
+            city.perform(.power(.east, .asked(nil)))
+            city.perform(.power(.east, .asked(Self.terms)))
+            city.perform(.power(.east, .decline))
+            city.perform(.power(.east, .offer(Self.terms)))
+            city.perform(.power(.east, .withdraw))
+            city.perform(.power(.east, .offer(Self.terms)))
+            city.perform(.power(.east, .declined))
+            city.perform(.power(.east, .agreed(1, Self.terms)))
+            city.perform(.power(.east, .broken(1)))
+            city.perform(.power(.east, .agreed(2, Self.terms)))
+            city.perform(.breakDeal(.east))
+            city.perform(.power(.east, .agreed(3, Self.terms)))
+            city.run(steps: 26 * Self.month)
+        }
+        #expect(heard == [
+            .asked, .withdrawn, .asked, .declined(byOther: false), .declined(byOther: true), .signed, .broken(byOther: true),
+            .signed, .broken(byOther: false), .signed, .ended,
+        ])
+    }
+
+    @Test func theNewsTellsOfPowerOnlyWhenItChanges() {
+        let buyer = Self.buyer()
+        let heard = Self.news(from: buyer) {
+            for (month, tiles) in [300, 300, 100, 100, 300].enumerated() { buyer.perform(.power(.east, .bill(month: month, tiles: tiles))) }
+            buyer.treasury.restore(0)
+            for month in 5..<7 { buyer.perform(.power(.east, .bill(month: month, tiles: 300))) }
+        }
+        #expect(heard == [.short(tiles: 100), .whole, .unpaid])
+
+        let seller = Self.city()
+        let told = Self.news(from: seller) {
+            seller.perform(.power(.east, .agreed(1, Self.terms.mirrored)))
+            for (tiles, paid) in [(300, 15), (300, 31), (0, 31), (300, 47)] { seller.perform(.power(.east, .supply(tiles: tiles, paid: paid))) }
+        }
+        #expect(told == [.signed, .short(tiles: 0), .whole])
+    }
+
+    @Test func aYearsMoneyIsForThePowerThatArrives() {
+        let city = Self.buyer()
+        #expect(city.neighbours.contractMoney() == (0, 0))
+        city.perform(.power(.east, .bill(month: 0, tiles: 150)))
+        #expect(city.neighbours.contractMoney() == (0, 95))
+    }
+
     @Test func boughtPowerLightsACityWithNoPlant() {
         let city = TestCity(size: 24)
         city.builder.apply(BuildStroke(.zoneResidential, 18, 10))

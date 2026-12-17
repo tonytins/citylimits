@@ -27,11 +27,13 @@ final class CityScreen {
     private let tools: ToolStrip
     private let zoneTypeArt: ZoneTypeArt
     private let miniMap: MiniMap
+    private let edges = MapEdges()
     private let data: DataWindow
     private let budget: BudgetWindow
     private let demand: DemandWindow
     private let deal: DealWindow
     private let sendMoney: SendMoneyWindow
+    private let offer: PowerOfferWindow
     private let help = HelpWindow()
 
     private let orders: CityOrders
@@ -81,9 +83,10 @@ final class CityScreen {
         cityPanel = CityPanelWindow(orders: orders)
         deal = DealWindow(orders: orders)
         sendMoney = SendMoneyWindow(orders: orders)
+        offer = PowerOfferWindow(orders: orders)
         newsDesk = NewsDesk(city: city, headlines: gameText.headlines)
         staying = [confirm.frame]
-        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame]
+        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
         drawers[ObjectIdentifier(demand.frame)] = { [unowned self] bounds in
             demand.frame.draw(in: bounds)
@@ -97,7 +100,12 @@ final class CityScreen {
         cityPanel.onShowOffer = { [unowned self] in deal.open(in: windows) }
         cityPanel.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
         cityPanel.onSendMoney = { [unowned self] side in sendMoney.open(to: side, in: windows) }
+        cityPanel.onPower = { [unowned self] side in
+            if city.neighbours.power[side]?.asked == nil { offer.open(to: side, in: windows) } else { deal.open(from: side, in: windows) }
+        }
         sendMoney.onProblem = { [unowned self] problem in advise(problem) }
+        offer.onProblem = { [unowned self] problem in advise(problem) }
+        deal.onProblem = { [unowned self] problem in advise(problem) }
         for problem in zoneTypeArt.problems {
             gameLog.warning("\(problem.text)\(problem.file.map { ": \($0)" } ?? "")")
             advise(problem.text)
@@ -166,6 +174,8 @@ final class CityScreen {
             ticker.post(CityNews.ordinance(news, city: city.name))
         case .neighbour(let news):
             ticker.post(CityNews.neighbour(news, city: city.name))
+        case .contract(let news):
+            ticker.post(CityNews.contract(news, city: city.name))
         case .money(let news):
             ticker.post(CityNews.money(news, city: city.name))
         case .yearSettled(let year):
@@ -195,6 +205,10 @@ final class CityScreen {
     }
 
     private func askToBreakDeal(_ side: Side) {
+        if let contract = city.neighbours.power[side]?.contract, let other = city.neighbours.nextDoor[side] {
+            askToBreak(contract, with: other.name, on: side)
+            return
+        }
         guard let standing = city.neighbours.deal(with: side) else { return }
         let name = city.neighbours.neighbour(side).name
         confirm.ask(
@@ -203,6 +217,25 @@ final class CityScreen {
             yes: gameText.string(DealText.breakDeal), no: gameText.string(DealText.keepDeal), in: windows
         ) { [unowned self] isYes in
             if isYes { orders.give(.breakDeal(side)) }
+        }
+    }
+
+    // A contract can only be broken with the year's money in the treasury.
+    private func askToBreak(_ contract: PowerContract, with name: String, on side: Side) {
+        let cost = contract.terms.money
+        let title = gameText.string(DealText.breakTitle, name)
+        guard city.treasury.canAfford(cost) else {
+            notice.show(title, gameText.string(DealText.contractTooDear, Figures.money(cost), city.name, Figures.money(city.treasury.funds)), in: windows)
+            return
+        }
+        confirm.ask(
+            title, gameText.string(DealText.contractBreakCost, Figures.money(cost), name),
+            yes: gameText.string(DealText.breakDeal), no: gameText.string(DealText.keepDeal), in: windows
+        ) { [unowned self] isYes in
+            guard isYes else { return }
+            orders.give(.breakDeal(side)) { [weak self] result in
+                if case .refused(let reason)? = result { self?.advise(reason.words) }
+            }
         }
     }
 
@@ -337,6 +370,7 @@ final class CityScreen {
         if windows.isOpen(demand.frame) { demand.show() }
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
+        if windows.isOpen(offer.frame) { offer.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
     }
@@ -346,7 +380,7 @@ final class CityScreen {
         cityPanel.open(tab, in: windows)
     }
 
-    // A blue line on the ticker opens what it's about: a neighbour's offer while it stands, or
+    // A blue line on the ticker opens what it's about: that neighbour's offer while it stands, or
     // else the city's neighbours, or its ordinances.
     private func openLink(_ item: NewsItem) {
         if item.kind == .notice {
@@ -354,7 +388,11 @@ final class CityScreen {
             if let link = item.link { onLink?(link) }
             return
         }
-        if item.kind == .neighbour, city.neighbours.offer != nil, orders.canBeGiven {
+        let side = item.kind == .neighbour && orders.canBeGiven ? item.link.flatMap(Side.init(name:)) : nil
+        if let side, city.neighbours.nextDoor[side] != nil, city.neighbours.power[side]?.asked != nil {
+            view.cancelStroke()
+            deal.open(from: side, in: windows)
+        } else if let side, city.neighbours.offer?.side == side {
             view.cancelStroke()
             deal.open(in: windows)
         } else {
@@ -404,6 +442,7 @@ final class CityScreen {
         let pointer = GetMousePosition()
         let hover = isOverInterface(pointer) || windows.hasModal ? nil : view.tile(at: pointer)
         view.drawMap(hover: hover)
+        edges.draw(city, view.camera, bottom: mapBottom)
         miniMap.draw(view, bottom: mapBottom)
         drawBar()
         drawMinimizedIcons(pointer)

@@ -1,5 +1,14 @@
 # CityLimits Changelog
 
+## 0.7.139
+
+Power for the neighbours.
+
+- **Buy power from a city next door in your region, or sell it some.** Power on the Neighbours tab makes an offer: how much, for how much a year, and for how long. The other mayor accepts or declines it, and between your own cities it's agreed at once. The power lines have to meet at the border.
+- **Contracts are paid each month for what arrives.** If less does, or a city can't pay, the news says so. Breaking one costs a year's money, paid to the other city. The budget has what your contracts come to in a year.
+- **The city at each edge of the map has its name there**, with an arrow where your roads, rail, and power lines leave. A grey one stops at the border.
+- **A blue line about a neighbour opens that neighbour's offer**, not whichever offer is open.
+
 ## 0.7.137
 
 - **The bar's figures are in the middle**, with the help button beside them.

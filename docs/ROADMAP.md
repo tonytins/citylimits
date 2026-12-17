@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, the interface) · **Stage:** beta
+> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, neighbours) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -78,7 +78,7 @@ Next, in order:
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
-| Yokohama (0.7): Online play | 50% | unestimated | Phases 1, 2, 4, and 5 of 8, and most of 3: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
+| Yokohama (0.7): Online play | 62% | unestimated | Phases 1, 2, 4, 5, and 6 of 8, and most of 3: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
 | | **Total** | **≈ 2–6, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -386,12 +386,12 @@ Phases:
   - [x] Step 2: a switch between the region and the city, at the bottom left, in place of the menu's The region and the region view's way back, as Tony Bark chose. `RegionSwitch` is the switch, for a region joined, hosted, or played alone. City waits until there's a city to go to.
   - [x] Step 3: a mini map and data views, in place of the overview, after Tony Bark's idea. `MiniMap` shows the city at the bottom right, and `DataWindow` the simulation's maps in a window, with what their colours mean. `CityPicture` draws both.
   - [x] Step 4: the rest. `WholeWindows` brings a window back onto the screen when the game's own gets smaller or the window is opened again. The zones row fits as many zone types as a city can have, 255, at 800 by 600. The Help window and [the design page](./design/README.md) describe the new interface.
-- [ ] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
+- [x] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
   - [x] Step 1: offline time. In a region played alone only the open city runs, and hosting it catches the others up. Cities and regions have ids. `RegionDates` brings the cities together.
   - [x] Step 2: real neighbours. Each month the server tells a city who is next door, their people, and what meets at the border, and the city panel shows them and their mayor. It's a command only the region gives, `nextdoor`, kept in the city's log and its save.
   - [x] Step 3: money. One city can send another money, and a server stopped partway neither loses it nor pays it twice. Each city keeps the totals that crossed each side, and the region gives the other the difference. The Send button on the Neighbours tab came with it.
-  - [x] Step 4: power contracts. An offer to buy or sell has an amount, a price, and years, and waits until it's answered or withdrawn. It's billed each month for what arrived. Breaking one costs a year's money, paid to the other mayor. Each city keeps its own side of the contract, and the region tells each what the other did. The game has no window for them yet, only the server's commands.
-  - [ ] Step 5: the windows, the news, and the markers at the map's edges.
+  - [x] Step 4: power contracts. An offer to buy or sell has an amount, a price, and years, and waits until it's answered or withdrawn. It's billed each month for what arrived. Breaking one costs a year's money, paid to the other mayor. Each city keeps its own side of the contract, and the region tells each what the other did.
+  - [x] Step 5: the windows, the news, and the markers at the map's edges. Offers are made, answered, and broken from the Neighbours tab. The ticker tells what becomes of them, and of power that falls short, and the budget has a line for them. Each edge of the map has its neighbour's name, with an arrow where a road, rail, or power line leaves.
 - [ ] Phase 7: mods fetched from the server into a folder of their own, never the player's.
 - [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
 
@@ -403,7 +403,7 @@ The engine, the alpha gate, and the beta's scenarios, their editor, and its firs
 
 Hakone came before Yokohama, since online play sends and keeps cities, and they should be in the formats that stay. It is done. Senri has only its oversights left, in the C# build.
 
-Yokohama's phases go in order, as each needs the one before. The first five are done but for joining's try between two computers, and neighbours are next.
+Yokohama's phases go in order, as each needs the one before. The first six are done but for joining's try between two computers, and mods from the server are next.
 
 ## Risks most likely to push estimates up
 
@@ -418,6 +418,7 @@ Yokohama's phases go in order, as each needs the one before. The first five are 
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Yokohama, phase 6's step 5: power contracts have their windows, their news, and a line in the budget, and the map's edges have their neighbours' names. Phase 6 is done, and Yokohama is at 62%, five phases of eight. Phase 3's try between two computers is still left; mods from the server, phase 7, are next. |
 | 2026-12-16 | patch | Yokohama, phase 6's step 4: cities next door can sell each other power under contracts, paid monthly, so far by command alone. A city with no plant can live on what it buys. |
 | 2026-12-16 | patch | Yokohama, phase 6's step 3: a city can send money to the one next door, from a Send button on the Neighbours tab. |
 | 2026-12-16 | patch | Yokohama, phase 6's step 2: the cities of a region are each other's neighbours, with made-up ones on the sides that have none. Nothing is traded between them yet. |

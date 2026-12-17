@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An offer to buy power from the real city next door, or to sell it some, in a modal window over
+     the city panel. One that stands already can be changed here, or withdrawn. -->
+<UIScript version="1">
+  <Window width="360" height="212"/>
+
+  <String name="buy" table="13" index="23"/>
+  <String name="sell" table="13" index="24"/>
+  <String name="tilesLabel" table="13" index="25"/>
+  <String name="moneyLabel" table="13" index="26"/>
+  <String name="yearsLabel" table="13" index="27"/>
+  <String name="about" table="13" index="28"/>
+  <String name="withdraw" table="13" index="29"/>
+  <String name="cancel" table="1" index="3"/>
+  <String name="offer" table="13" index="30"/>
+
+  <Text name="plants" x="14" y="12" width="332" height="14" style="figure"/>
+  <Button name="buy" x="14" y="38" width="164" height="26" style="option" string="buy"/>
+  <Button name="sell" x="182" y="38" width="164" height="26" style="option" string="sell"/>
+
+  <Text name="tilesLabel" x="14" y="76" width="108" height="12" style="small" string="tilesLabel"/>
+  <TextField name="tiles" x="14" y="91" width="108" height="28" maximumLength="8"/>
+  <Text name="moneyLabel" x="130" y="76" width="132" height="12" style="small" string="moneyLabel"/>
+  <TextField name="money" x="130" y="91" width="132" height="28" maximumLength="12"/>
+  <Text name="yearsLabel" x="270" y="76" width="76" height="12" style="small" string="yearsLabel"/>
+  <TextField name="years" x="270" y="91" width="76" height="28" maximumLength="5"/>
+
+  <Text name="about" x="14" y="130" width="332" height="12" style="small" string="about"/>
+  <Text name="problem" x="14" y="148" width="332" height="12" style="smallWarning"/>
+
+  <Button name="withdraw" x="14" y="172" width="96" height="28" string="withdraw" style="button"/>
+  <Button name="cancel" x="146" y="172" width="96" height="28" string="cancel" style="button"/>
+  <Button name="offer" x="250" y="172" width="96" height="28" string="offer" style="primary"/>
+</UIScript>

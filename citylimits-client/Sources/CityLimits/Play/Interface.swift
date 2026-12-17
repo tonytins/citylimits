@@ -142,6 +142,13 @@ enum Figures {
     }
 
     static func count(_ value: Int) -> String { NewsDesk.grouped(value) }
+
+    /// A whole number the player typed, with the dollar sign and commas the game writes or without.
+    static func typed(_ text: String?) -> Int? {
+        let digits = (text ?? "").filter { !"$, ".contains($0) }
+        guard !digits.isEmpty, digits.allSatisfy({ ("0"..."9").contains($0) }) else { return nil }
+        return Int(digits)
+    }
 }
 
 extension Figures {

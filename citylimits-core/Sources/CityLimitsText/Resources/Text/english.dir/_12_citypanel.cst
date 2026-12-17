@@ -53,3 +53,10 @@
 51.neighbourWithMayor ^%s, to the %s: %s people, Mayor %s^
 52.stopsShort ^%s up to the border^
 53.moneyCrossed ^%s. Sent %s, received %s^
+54.power ^Power^
+55.answer ^Answer^
+56.asksToSell ^%s. Offers you %s power for %s a year, for %s years^
+57.asksToBuy ^%s. Asks for %s power for %s a year, for %s years^
+58.offeredToBuy ^%s. You ask for %s power for %s a year, for %s years^
+59.offeredToSell ^%s. You offer %s power for %s a year, for %s years^
+60.partly ^%s of %s^

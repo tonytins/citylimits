@@ -204,11 +204,12 @@ public enum BudgetText: String, TextKey {
     case noYearYet
     case moneyRanOut
     case upkeepOverTaxes
+    case contracts
 
     public var variables: Int {
         switch self {
         case .tax, .taxDetail, .roads, .fire, .police, .cashFlowCut, .cashFlow: 1
-        case .fundingDetail, .ordinances, .deals, .upkeepOverTaxes: 2
+        case .fundingDetail, .ordinances, .deals, .upkeepOverTaxes, .contracts: 2
         case .lastYear: 3
         default: 0
         }
@@ -296,21 +297,29 @@ public enum CityPanelText: String, TextKey {
     case neighbourWithMayor
     case stopsShort
     case moneyCrossed
+    case power
+    case answer
+    case asksToSell
+    case asksToBuy
+    case offeredToBuy
+    case offeredToSell
+    case partly
 
     public var variables: Int {
         switch self {
         case .thisYear, .lastYear, .seed, .ends, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
             .noEffects, .residentialEffect, .commercialEffect, .industrialEffect, .crimeEffect, .pollutionEffect,
             .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand, .stopsShort: 1
-        case .event, .effects, .offer: 2
+        case .event, .effects, .offer, .partly: 2
         case .ordinanceMoney, .neighbour, .moneyCrossed: 3
-        case .sellsPower, .buysPower, .neighbourWithMayor: 4
+        case .sellsPower, .buysPower, .neighbourWithMayor, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell: 4
         default: 0
         }
     }
 }
 
-/// A neighbour's offer of a power deal, the question before one is broken, and sending money.
+/// A neighbour's offer of a power deal, the question before one is broken, sending money, and power
+/// contracts with the cities of a region.
 public enum DealText: String, TextKey {
     public static let table = 13
 
@@ -327,13 +336,30 @@ public enum DealText: String, TextKey {
     case badAmount
     case tooMuch
     case notSent
+    case contractMessage
+    case contractBreakCost
+    case contractTooDear
+    case powerTitle
+    case plants
+    case badPower
+    case badMoney
+    case badYears
+    case couldntBeDone
+    case offerGone
+    case offerChanged
+    case dealStanding
+    case linesDontMeet
+    case notEnoughMoney
+    case dealOver
+    case noCityThere
 
     public var variables: Int {
         switch self {
-        case .title, .breakTitle, .sendTitle, .tooMuch, .notSent: 1
-        case .sendFunds: 2
-        case .breakCost: 3
+        case .title, .breakTitle, .sendTitle, .tooMuch, .notSent, .powerTitle, .badPower, .badMoney, .badYears: 1
+        case .sendFunds, .contractBreakCost: 2
+        case .breakCost, .contractTooDear, .plants: 3
         case .offerToSell, .offerToBuy: 4
+        case .contractMessage: 5
         case .message: 9
         default: 0
         }
@@ -595,13 +621,17 @@ public enum NewsText: String, TextKey {
     case dealEnded
     case dealBroken
     case moneySent
+    case offerWithdrawn
+    case powerShort
+    case powerWhole
+    case powerUnpaid
 
     public var variables: Int {
         switch self {
         case .offerLapsed: 1
-        case .petition, .enacted, .repealed, .dealSigned, .dealDeclined, .dealEnded, .dealBroken: 2
-        case .moneySent: 3
-        case .offerToSell, .offerToBuy: 4
+        case .petition, .enacted, .repealed, .dealSigned, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
+        case .moneySent, .powerWhole: 3
+        case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }
 }

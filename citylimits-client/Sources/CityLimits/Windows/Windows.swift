@@ -109,7 +109,7 @@ final class BudgetWindow {
     static let fundingStep = 10
 
     let frame: WindowFrame
-    private let view = Interface.view("budget", fallbackSize: Vector2(x: 460, y: 380))
+    private let view = Interface.view("budget", fallbackSize: Vector2(x: 460, y: 396))
     private let orders: CityOrders
     private var city: CitySimulation { orders.city }
 
@@ -170,6 +170,9 @@ final class BudgetWindow {
         view.setText(
             gameText.string(BudgetText.ordinances, Figures.money(estimate.ordinanceIncome), Figures.money(estimate.ordinanceCost)), named: "ordinances")
         view.setText(gameText.string(BudgetText.deals, Figures.money(estimate.dealIncome), Figures.money(estimate.dealCost)), named: "deals")
+        let contracts = city.neighbours.contractMoney()
+        view.setText(gameText.string(BudgetText.contracts, Figures.money(contracts.income), Figures.money(contracts.cost)), named: "contracts")
+        view.setHidden(contracts == (0, 0), named: "contracts")
         let cashFlow: BudgetText = estimate.cut ? .cashFlowCut : .cashFlow
         view.show(gameText.string(cashFlow, Figures.money(estimate.cashFlow)), named: "cashFlow", warning: estimate.needsAttention)
         if let last = budget.lastYear {

@@ -16,6 +16,10 @@ enum Palette {
     static let hover = rgb(255, 235, 120)
     /// Round work the host has been asked for and hasn't answered.
     static let waiting = rgb(235, 240, 246)
+    /// Where a line crosses the map's edge, and where it stops at the border.
+    static let crossing = rgb(255, 235, 120)
+    static let crossingStopped = rgb(120, 128, 140)
+    static let crossingLine = rgb(12, 14, 18)
     static let error = rgb(232, 106, 96)
     static let frameRate = rgb(255, 0, 0)
 

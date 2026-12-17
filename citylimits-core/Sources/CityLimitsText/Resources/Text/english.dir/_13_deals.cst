@@ -1,4 +1,5 @@
-// A neighbour's offer of a power deal, the question before one is broken, and sending money.
+// A neighbour's offer of a power deal, the question before one is broken, sending money, and power
+// contracts with the cities of a region.
 
 1.decline ^Decline^
 2.accept ^Accept^
@@ -17,3 +18,27 @@
 15.badAmount ^Enter a whole number, such as 5,000^
 16.tooMuch ^That's more than %s has^
 17.notSent ^The money for %s wasn't sent^
+18.contractMessage ^%s, a city of %s to the %s, has written to city hall. %s The contract runs %s years from next month, and is paid monthly for what arrives. Breaking it costs a year's money, paid to the other city.^
+19.contractBreakCost ^It costs %s, a year of the contract's money, paid to %s.^
+20.contractTooDear ^It costs %s, a year of the contract's money, and %s has only %s.^
+21.powerTitle ^Power and %s^
+22.plants ^%s makes %s tiles of power and uses %s^
+23.buy ^Buy^
+24.sell ^Sell^
+25.tilesLabel ^Tiles of power^
+26.moneyLabel ^Money a year^
+27.yearsLabel ^Years^
+28.contractAbout ^Paid monthly for what arrives. Breaking it costs a year's money.^
+29.withdraw ^Withdraw^
+30.offer ^Offer^
+31.badPower ^Power is 1 to %s tiles^
+32.badMoney ^Money is $0 to %s a year^
+33.badYears ^Years are 1 to %s^
+34.couldntBeDone ^City hall couldn't do that^
+35.offerGone ^The offer has been taken back^
+36.offerChanged ^The offer has changed since. Have another look^
+37.dealStanding ^There's a power deal there already^
+38.linesDontMeet ^No power line meets one across the border^
+39.notEnoughMoney ^The city hasn't the money for that^
+40.dealOver ^The deal is over already^
+41.noCityThere ^There's no city there^

@@ -411,8 +411,8 @@ final class RegionPlay {
             switch heard {
             case .city(let result): answer(result)
             case .refused(let reason):
-                let isTooFast = reason == "tooFast"
-                self?.screen?.advise(isTooFast ? gameText.string(RegionText.tooFast) : gameText.string(RegionText.notDone, reason))
+                let known = CommandRefusal.allCases.first { "\($0)" == reason }?.dealWords
+                self?.screen?.advise(reason == "tooFast" ? gameText.string(RegionText.tooFast) : known ?? gameText.string(RegionText.notDone, reason))
                 answer(nil)
             // The connection broke first, which the progress window says.
             case nil: answer(nil)

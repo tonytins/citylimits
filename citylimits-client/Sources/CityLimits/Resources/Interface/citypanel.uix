@@ -19,6 +19,7 @@
   <String name="editScenario" table="12" index="6"/>
   <String name="break" table="12" index="7"/>
   <String name="send" table="13" index="12"/>
+  <String name="power" table="12" index="54"/>
 
   <!-- City -->
   <Text name="renameNote" x="12" y="7" width="396" height="12" style="small"/>
@@ -62,21 +63,25 @@
   <Text name="links0" x="12" y="30" width="330" height="12" style="small"/>
   <Text name="deal0" x="12" y="30" width="330" height="12" style="note"/>
   <Button name="break0" x="350" y="24" width="58" height="20" style="break" string="break"/>
+  <Button name="power0" x="350" y="24" width="58" height="20" style="button" string="power"/>
   <Button name="send0" x="350" y="24" width="58" height="20" style="button" string="send"/>
   <Text name="neighbour1" x="12" y="58" width="396" height="14" style="figure"/>
   <Text name="links1" x="12" y="78" width="330" height="12" style="small"/>
   <Text name="deal1" x="12" y="78" width="330" height="12" style="note"/>
   <Button name="break1" x="350" y="72" width="58" height="20" style="break" string="break"/>
+  <Button name="power1" x="350" y="72" width="58" height="20" style="button" string="power"/>
   <Button name="send1" x="350" y="72" width="58" height="20" style="button" string="send"/>
   <Text name="neighbour2" x="12" y="106" width="396" height="14" style="figure"/>
   <Text name="links2" x="12" y="126" width="330" height="12" style="small"/>
   <Text name="deal2" x="12" y="126" width="330" height="12" style="note"/>
   <Button name="break2" x="350" y="120" width="58" height="20" style="break" string="break"/>
+  <Button name="power2" x="350" y="120" width="58" height="20" style="button" string="power"/>
   <Button name="send2" x="350" y="120" width="58" height="20" style="button" string="send"/>
   <Text name="neighbour3" x="12" y="154" width="396" height="14" style="figure"/>
   <Text name="links3" x="12" y="174" width="330" height="12" style="small"/>
   <Text name="deal3" x="12" y="174" width="330" height="12" style="note"/>
   <Button name="break3" x="350" y="168" width="58" height="20" style="break" string="break"/>
+  <Button name="power3" x="350" y="168" width="58" height="20" style="button" string="power"/>
   <Button name="send3" x="350" y="168" width="58" height="20" style="button" string="send"/>
   <Button name="offer" x="12" y="200" width="396" height="18" style="link"/>
 </UIScript>
