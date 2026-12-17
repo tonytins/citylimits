@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Draws the game's icons from icon.svg: the logo the game and the AppImage show, icon.ico, and
-# icon.icns. Run it after changing icon.svg, and commit what it writes.
+# Draws the game's icons from icon.svg, and icon-small.svg at 24 pixels and under: the logo the game
+# and the AppImage show, icon.ico, and icon.icns. The tower on its own, for the main menu, comes
+# from icon.svg too. Run it after changing either, and commit what it writes.
 # Needs macOS for iconutil, with librsvg and ImageMagick from Homebrew.
 set -euo pipefail
 
@@ -13,26 +14,33 @@ trap 'rm -rf "$WORK"' EXIT
 
 draw() { rsvg-convert --width "$2" --height "$2" "$1" --output "$3"; }
 
-draw "$ROOT/icon.svg" 170 "$WORK/logo.png"
+# The drawing for a size: "" or "-small", as their files end.
+drawing() { if (( $1 <= 24 )); then echo "-small"; fi; }
 
-for size in 16 24 32 48 256; do draw "$ROOT/icon.svg" "$size" "$WORK/ico-$size.png"; done
+draw "$ROOT/icon.svg" 170 "$WORK/logo.png"
+# Tall enough for the menu on a 4K screen, and cut out of the sky and the skyline.
+rsvg-convert --export-id tower --height 2000 --keep-aspect-ratio "$ROOT/icon.svg" --output "$WORK/tower.png"
+
+for size in 16 24 32 48 256; do draw "$ROOT/icon$(drawing "$size").svg" "$size" "$WORK/ico-$size.png"; done
 magick "$WORK"/ico-{16,24,32,48,256}.png "$WORK/icon.ico"
 
 # The Mac's has rounded corners.
-cp "$ROOT/icon.svg" "$WORK/icon.svg"
-cat > "$WORK/rounded.svg" <<'SVG'
+for which in "" -small; do
+    cp "$ROOT/icon$which.svg" "$WORK/icon$which.svg"
+    cat > "$WORK/rounded$which.svg" <<SVG
 <svg xmlns="http://www.w3.org/2000/svg" width="170" height="170" viewBox="0 0 170 170">
   <clipPath id="corners"><rect width="170" height="170" rx="26.5"/></clipPath>
-  <image href="icon.svg" width="170" height="170" clip-path="url(#corners)"/>
+  <image href="icon$which.svg" width="170" height="170" clip-path="url(#corners)"/>
 </svg>
 SVG
+done
 mkdir "$WORK/icon.iconset"
 for size in 16 32 128 256 512; do
-    draw "$WORK/rounded.svg" "$size" "$WORK/icon.iconset/icon_${size}x${size}.png"
+    draw "$WORK/rounded$(drawing "$size").svg" "$size" "$WORK/icon.iconset/icon_${size}x${size}.png"
     draw "$WORK/rounded.svg" "$((size * 2))" "$WORK/icon.iconset/icon_${size}x${size}@2x.png"
 done
 iconutil --convert icns "$WORK/icon.iconset" --output "$WORK/icon.icns"
 
 # Only once all of them are drawn.
-cp "$WORK/logo.png" "$ROOT/citylimits-client/Sources/CityLimits/Resources/Assets/logo.png"
+cp "$WORK/logo.png" "$WORK/tower.png" "$ROOT/citylimits-client/Sources/CityLimits/Resources/Assets/"
 cp "$WORK/icon.ico" "$WORK/icon.icns" "$ROOT/"

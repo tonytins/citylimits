@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.106
+
+- **A new icon.** The tower has grown into a landmark, with a water tower on its roof and a city behind it.
+
 ## 0.8.103
 
 - **BREAKING:** Cities, challenges, and regions from 0.6 and 0.7 have to be moved before this version opens them. `citylimits-converter` does it, a file or a whole folder at a time, and leaves the originals alone. Close a region in its old version first. It's built from the source for now; [how to move your cities](docs/saving.md#cities-from-06-and-07) has the steps.

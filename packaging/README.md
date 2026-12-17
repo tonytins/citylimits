@@ -37,7 +37,7 @@ The game keeps its settings, cities, mods, and scenarios in the player's folders
 
 ## The icon
 
-`icon.svg` is the source of every icon the packages carry. `packaging/icons.sh` draws the rest from it: the game's logo, `icon.ico`, and `icon.icns`. It runs on a Mac, for `iconutil`, with `rsvg-convert` and ImageMagick from Homebrew. They're all kept in the repository, so it only needs running when the drawing changes.
+`icon.svg` is the source of every icon the packages carry, with `icon-small.svg`, a simpler drawing, for 24 pixels and under. `packaging/icons.sh` draws the rest from them: the game's logo, `icon.ico`, `icon.icns`, and the tower on its own (`Assets/tower.png`), for the main menu. It runs on a Mac, for `iconutil`, with `rsvg-convert` and ImageMagick from Homebrew. They're all kept in the repository, so it only needs running when a drawing changes.
 
 ## Linux
 

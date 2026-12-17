@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The icon at 16 and 24 pixels: the same tower on a grid of 16, with edges that land on whole
+     pixels at 16 and only the windows there's room for. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>CityLimits</title>
+
+  <rect id="sky" width="16" height="16" fill="#4e5fbb"/>
+  <path id="skyline" d="M0 16V10H2V16ZM14 16V9H16V16Z" fill="#3b4994"/>
+
+  <g id="day">
+    <path d="M7 4V2L8 1V4Z" fill="#d98b4f"/>
+    <path d="M5 5L8 4V16H2V10L5 9Z" fill="#d3d7cf"/>
+    <path d="M5 5L8 4V5ZM2 10L5 9V10Z" fill="#eeeeec"/>
+    <path d="M6 6h1v2h-1ZM3 11h1v2h-1ZM6 11h1v2h-1ZM3 14h1v2h-1ZM6 14h1v2h-1Z" fill="#19aeff"/>
+  </g>
+  <g id="night">
+    <path d="M9 4V2L8 1V4Z" fill="#8f5128"/>
+    <path d="M11 5L8 4V16H14V10L11 9Z" fill="#6f716d"/>
+    <path d="M9 6h1v2h-1ZM9 11h1v2h-1ZM12 14h1v2h-1ZM12 11h1v2h-1Z" fill="#ffd84a"/>
+    <path d="M9 14h1v2h-1Z" fill="#15181f"/>
+  </g>
+</svg>

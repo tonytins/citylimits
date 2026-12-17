@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- CityLimits' icon, redrawn from the 170 by 170 logo.png, whose own source is lost. -->
+<!-- CityLimits' icon: a landmark over its city, by day on one side and by night on the other. The
+     tower runs on below the icon's edge, since packaging/icons.sh also draws it whole, on its own,
+     for the main menu. The smallest sizes have a drawing of their own, icon-small.svg. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="170" height="170" viewBox="0 0 170 170">
   <title>CityLimits</title>
 
@@ -7,48 +9,86 @@
     <!-- A window on each wall, about its own middle: its panes, in the colour of the group it's
          used in, and the paler bar between them. -->
     <g id="left">
-      <path d="M-5.74-9.83V3.28L5.74 9.83V-3.28Z"/>
-      <path d="M-.68-6.94V6.17L.68 6.94V-6.17Z" fill="#fff" opacity=".3"/>
+      <path d="M-5.1-8.6V2.9L5.1 8.6V-2.9Z"/>
+      <path d="M-.6-6.1V5.4L.6 6.1V-5.4Z" fill="#fff" opacity=".3"/>
     </g>
     <g id="right">
-      <path d="M-5.74-3.28V9.83L5.74 3.28V-9.83Z"/>
-      <path d="M-.43-6.31V6.8L.93 6.02V-7.09Z" fill="#fff" opacity=".3"/>
+      <path d="M-5.1-2.9V8.6L5.1 2.9V-8.6Z"/>
+      <path d="M-.6-5.4V6.1L.6 5.4V-6.1Z" fill="#fff" opacity=".3"/>
     </g>
   </defs>
 
   <rect id="sky" width="170" height="170" fill="#4e5fbb"/>
-  <path id="shadow" d="M131.4 40.8L170 113.2V170H131Z" fill="#465395"/>
+  <path id="far-skyline" d="M0 170V74H20V96H38V170ZM126 170V62H131V54H141V62H146V88H170V170Z" fill="#4756aa"/>
+  <path id="near-skyline" d="M0 170V112H6V104H18V112H28V170ZM140 170V108H150V98H162V108H170V170Z" fill="#3b4994"/>
 
-  <path id="left-wall" d="M39.6 38.4L40 38.3L86 64V170H40.7Z" fill="#d3d7cf"/>
-  <path id="right-wall" d="M85.7 64L130.4 38.6L131.5 39.2L132.2 170H85.5Z" fill="#888a85"/>
-  <path id="roof" d="M39.9 38.4L84.7 12L130.5 38.7L86 64.1Z" fill="#eeeeec"/>
-
-  <g id="left-windows" fill="#19aeff">
-    <use href="#left" x="53" y="59.8"/>
-    <use href="#left" x="73.7" y="71.6"/>
-    <use href="#left" x="53.4" y="84.5"/>
-    <use href="#left" x="74.1" y="96.3"/>
-    <use href="#left" x="52.5" y="107.6"/>
-    <use href="#left" x="73.1" y="119.4"/>
-    <use href="#left" x="52.9" y="132.2"/>
-    <use href="#left" x="73.5" y="144"/>
-    <use href="#left" x="53.2" y="158"/>
-    <use href="#left" x="73.9" y="169.8"/>
-  </g>
-
-  <g id="lit-windows" fill="#ff0">
-    <use href="#right" x="100.5" y="71.8"/>
-    <use href="#right" x="121.9" y="84.5"/>
-    <use href="#right" x="120.9" y="107.6"/>
-    <use href="#right" x="99.9" y="119.6"/>
-    <use href="#right" x="100.2" y="144.2"/>
-  </g>
-
-  <g id="dark-windows" fill="#000">
-    <use href="#right" x="121.5" y="59.9"/>
-    <use href="#right" x="100.9" y="96.4"/>
-    <use href="#right" x="121.4" y="132.2"/>
-    <use href="#right" x="121.6" y="158"/>
-    <use href="#right" x="100.6" y="170"/>
+  <g id="tower" transform="translate(85 4) scale(.97)">
+    <g id="lower">
+      <path d="M-62 151.5L0 186V320L-62 285.5Z" fill="#d3d7cf"/>
+      <path d="M62 151.5L0 186V320L62 285.5Z" fill="#888a85"/>
+      <path d="M-62 151.5L0 186L62 151.5L0 116.9Z" fill="#eeeeec"/>
+      <g fill="#19aeff">
+        <use href="#left" x="-7.8" y="196.4"/><use href="#left" x="-23.2" y="187.8"/><use href="#left" x="-38.8" y="179.2"/>
+        <use href="#left" x="-54.2" y="170.5"/><use href="#left" x="-7.8" y="215.4"/><use href="#left" x="-23.2" y="206.8"/>
+        <use href="#left" x="-38.8" y="198.2"/><use href="#left" x="-54.2" y="189.5"/><use href="#left" x="-7.8" y="234.4"/>
+        <use href="#left" x="-23.2" y="225.8"/><use href="#left" x="-38.8" y="217.2"/><use href="#left" x="-54.2" y="208.5"/>
+        <use href="#left" x="-7.8" y="253.4"/><use href="#left" x="-23.2" y="244.8"/><use href="#left" x="-38.8" y="236.2"/>
+        <use href="#left" x="-54.2" y="227.5"/><use href="#left" x="-7.8" y="272.4"/><use href="#left" x="-23.2" y="263.8"/>
+        <use href="#left" x="-38.8" y="255.2"/><use href="#left" x="-54.2" y="246.5"/><use href="#left" x="-7.8" y="291.4"/>
+        <use href="#left" x="-23.2" y="282.8"/><use href="#left" x="-38.8" y="274.2"/><use href="#left" x="-54.2" y="265.5"/>
+      </g>
+      <g fill="#ffd84a">
+        <use href="#right" x="23.2" y="187.8"/><use href="#right" x="38.8" y="179.2"/><use href="#right" x="38.8" y="198.2"/>
+        <use href="#right" x="7.8" y="234.4"/><use href="#right" x="7.8" y="253.4"/><use href="#right" x="23.2" y="244.8"/>
+        <use href="#right" x="7.8" y="272.4"/><use href="#right" x="38.8" y="255.2"/><use href="#right" x="7.8" y="291.4"/>
+        <use href="#right" x="23.2" y="282.8"/><use href="#right" x="38.8" y="274.2"/><use href="#right" x="54.2" y="265.5"/>
+      </g>
+      <g fill="#15181f">
+        <use href="#right" x="7.8" y="196.4"/><use href="#right" x="54.2" y="170.5"/><use href="#right" x="7.8" y="215.4"/>
+        <use href="#right" x="23.2" y="206.8"/><use href="#right" x="54.2" y="189.5"/><use href="#right" x="23.2" y="225.8"/>
+        <use href="#right" x="38.8" y="217.2"/><use href="#right" x="54.2" y="208.5"/><use href="#right" x="38.8" y="236.2"/>
+        <use href="#right" x="54.2" y="227.5"/><use href="#right" x="23.2" y="263.8"/><use href="#right" x="54.2" y="246.5"/>
+      </g>
+    </g>
+    <g id="middle">
+      <path d="M-48 79.3L0 106V178.2L-48 151.5Z" fill="#d3d7cf"/>
+      <path d="M48 79.3L0 106V178.2L48 151.5Z" fill="#888a85"/>
+      <path d="M-48 79.3L0 106L48 79.3L0 52.5Z" fill="#eeeeec"/>
+      <g fill="#19aeff">
+        <use href="#left" x="-8" y="116.3"/><use href="#left" x="-24" y="107.4"/><use href="#left" x="-40" y="98.5"/>
+        <use href="#left" x="-8" y="135.3"/><use href="#left" x="-24" y="126.4"/><use href="#left" x="-40" y="117.5"/>
+        <use href="#left" x="-8" y="154.3"/><use href="#left" x="-24" y="145.4"/><use href="#left" x="-40" y="136.5"/>
+      </g>
+      <g fill="#ffd84a">
+        <use href="#right" x="8" y="116.3"/><use href="#right" x="24" y="107.4"/><use href="#right" x="8" y="135.3"/>
+        <use href="#right" x="40" y="117.5"/><use href="#right" x="8" y="154.3"/><use href="#right" x="24" y="145.4"/>
+        <use href="#right" x="40" y="136.5"/>
+      </g>
+      <g fill="#15181f">
+        <use href="#right" x="40" y="98.5"/><use href="#right" x="24" y="126.4"/>
+      </g>
+    </g>
+    <g id="upper">
+      <path d="M-35 44.5L0 64V98.8L-35 79.3Z" fill="#d3d7cf"/>
+      <path d="M35 44.5L0 64V98.8L35 79.3Z" fill="#888a85"/>
+      <path d="M-35 44.5L0 64L35 44.5L0 25Z" fill="#eeeeec"/>
+      <g fill="#19aeff">
+        <use href="#left" x="-8.8" y="71.9"/><use href="#left" x="-26.2" y="62.1"/>
+      </g>
+      <g fill="#ffd84a">
+        <use href="#right" x="8.8" y="71.9"/>
+      </g>
+      <g fill="#15181f">
+        <use href="#right" x="26.2" y="62.1"/>
+      </g>
+    </g>
+    <g id="water-tower">
+      <path d="M-9 33.5h2.4v11h-2.4ZM-1.2 33.5h2.4v15h-2.4ZM6.6 33.5h2.4v11h-2.4ZM-9 39.5h18v1.6h-18Z" fill="#3d3f3c"/>
+      <path d="M0 15.5H-13V33.5A13 4 0 0 0 0 37.5Z" fill="#d98b4f"/>
+      <path d="M0 15.5H13V33.5A13 4 0 0 1 0 37.5Z" fill="#8f5128"/>
+      <path d="M-13 23.5h26v1.6h-26Z" opacity=".2"/>
+      <path d="M-15 16.5L0 3.5V19.5Z" fill="#eeeeec"/>
+      <path d="M15 16.5L0 3.5V19.5Z" fill="#9a9c97"/>
+    </g>
   </g>
 </svg>

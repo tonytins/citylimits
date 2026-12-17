@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (0.8's plan) · **Stage:** beta
+> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (0.8, the new look's phase 1) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -80,7 +80,7 @@ Next, in order:
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
 | Yokohama (0.7): Online play | 88% | unestimated | Every phase but 3, which lacks only its try between two computers: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it, and spectators and AI models can watch. A region where each player has a city of their own, hosted from the game or by a server with no window |
-| 0.8 (unnamed): Files and polish | 50% | unestimated | The files are done: a package of their own, which the city reads and writes itself, in a finished format, with a program that moves the files of 0.6 and 0.7 to it. The new look's four phases are left |
+| 0.8 (unnamed): Files and polish | 63% | unestimated | The files are done: a package of their own, which the city reads and writes itself, in a finished format, with a program that moves the files of 0.6 and 0.7 to it. Of the new look's four phases, the icon is done |
 | | **Total** | **≈ 2–6, Yokohama and 0.8 unestimated** | |
 
 ## Upcoming work, ranked
@@ -455,7 +455,7 @@ The icon was drawn for a game about one building, and the loading screen only pa
 
 Phases, each leaving the game working:
 
-- [ ] Phase 1: the tower and the icon, with a simpler drawing for the smallest sizes.
+- [x] Phase 1: the tower and the icon, with a simpler drawing for the smallest sizes. `icon.svg` is the icon and `icon-small.svg` the one for 24 pixels and under, and `packaging/icons.sh` cuts the tower out for the menu, as `Assets/tower.png`.
 - [ ] Phase 2: the main menu and its skyline, which a setting can hold still.
 - [ ] Phase 3: loading, in steps between frames, with the lists of cities and scenarios read in the background.
 - [ ] Phase 4: the tow, and a setting to skip it.
@@ -483,6 +483,7 @@ Yokohama's phases go in order, as each needs the one before. All eight are done 
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | 0.8, the new look's phase 1: the icon's tower is a landmark, with a water tower on its roof and a skyline behind it. 0.8 is at 63%. |
 | 2026-12-17 | minor | 0.8 is no longer a long-term line, as Tony Bark chose, since 0.x is a prerelease, and its phase 5 is gone. A new icon, loading screen, and main menu take its place, in four phases. 0.8 is at 50%. |
 | 2026-12-17 | minor | 0.8, phase 4: version 1 of the city file is finished, with 7 boxes that can all grow, and `citylimits-converter` moves files and folders from 0.6 and 0.7 to it. The game opens none of them until they're moved. 0.8 is at 80%, four phases of five. |
 | 2026-12-17 | minor | 0.8, phase 3: the city reads and writes its boxes itself, with nothing of the 2.0 save left between, and every file compared came out the same. Checksums changed, so 0.8 can't replay a region's log from 0.7. 0.8 is at 60%, three phases of five. |
