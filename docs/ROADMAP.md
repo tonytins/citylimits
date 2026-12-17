@@ -29,17 +29,33 @@ Settled with Tony Bark on 2026-12-17: the news, the advisors, and the petitioner
 - [x] Phase 3: foreshadowing for every disaster (`DisasterRisk`), from the city's real risks, and half a year ahead of a scenario's dates, with false alarms for those that are pure chance. The simulation doesn't change.
 - [x] Phase 4: FNN, the Furry News Network, which covers a region (`RegionDesk`, `_24_fnn.cst`): cities founded, renamed, growing, and passing each other, and between them, the trouble of filling every hour. It knows only what anyone in the region can see, so the protocol doesn't change.
 
-**0.8.3xx: The advisors**
+Settled with Tony Bark later the same day: ordinances become data a mod can add to, and the settings are redesigned, before the advisors and the petitioners. CityLimits is meant to be a framework others can build an expansion or a mod on, so each band leaves its part open to mods.
+
+**0.8.3xx: Ordinances as data**
+
+- [ ] Phase 1: a mod adds ordinances of its own, from the effects the game has. A city with one its mods no longer give keeps it, switched off, says so, and writes it back.
+- [ ] Phase 2: when residents ask for an ordinance, as data beside it. The base game's order moves into its own files.
+- [ ] Phase 3: an ordinance's text, its name, what it does, and its petition, from a mod's `.cst` tables, or else from its XML.
+- [ ] Phase 4: the modding guide, the schema, and an example mod.
+
+**0.8.4xx: Settings**, after The Sims 4's options
+
+- [ ] Phase 1: a sidebar of pages, each with headings, and every setting's explanation shown under it. Off and On stay, and a change applies at once, as Apple's guidelines have it.
+- [ ] Phase 2: Restore Defaults.
+- [ ] Phase 3: a Mods page: what's installed, what's wrong with it, and a switch for each mod.
+
+**0.8.5xx: The advisors**
 
 - [ ] Phase 1: their window, with a plain silhouette for each, told apart by colour.
 - [ ] Phase 2: what they say of the city: Kit Welsh on its finances, Ciara Diamond on its planning, and Zack Casey on its transportation.
 - [ ] Phase 3: when they ask to be heard, and from where they're opened.
 
-**0.8.4xx: The petitioners**
+**0.8.6xx: The petitioners**, who ask for ordinances and tax cuts, as in SimCity 3000
 
-- [ ] Phase 1: a resident who argues for an ordinance, in a window to enact it or turn it down.
-- [ ] Phase 2: asking an advisor what they think of it.
-- [ ] Phase 3: Draxon Tigerpaw, who offers the city money for things it may regret.
+- [ ] Phase 1: a petition opens from the ticker, never by itself, in a window to enact it or turn it down. Turning one down costs nothing. Each issue has its own petitioner: Otis Mole for power, Margo Heron for crime, Dr. Priya Salamander for pollution, Fern Hedgehog for fire safety, Clement Magpie for money, Rosa Otter for business, Hank Moose for industry, and Doris Goose for taxes.
+- [ ] Phase 2: asking for a tax cut.
+- [ ] Phase 3: asking an advisor what they think of a petition.
+- [ ] Phase 4: Draxon Tigerpaw, whose company, TPaw, offers the city money for things it may regret.
 
 Left for after that: a warning seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
@@ -306,6 +322,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | Ordinances as data (0.8.3xx) and the settings (0.8.4xx) come before the advisors (0.8.5xx) and the petitioners (0.8.6xx), whose cast is named, as Tony Bark chose. |
 | 2026-12-17 | minor | 0.8.2xx, phase 4: FNN covers a region on the ticker. The band is done. |
 | 2026-12-17 | minor | 0.8.2xx, phase 3: every disaster can be hinted at on the ticker before it strikes. |
 | 2026-12-17 | minor | The ticker's headlines stop at the joke. Draxon Tigerpaw joins the petitioners, as Tony Bark chose. |
