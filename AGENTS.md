@@ -191,6 +191,16 @@ Trust the reader. Lead with the outcome or decision, explain only what matters, 
 - Keep questions for decisions the reader must make.
 - Don't make software or an agent talk about itself.
 
+#### Game
+
+How an agent writes text a player reads. Tony Bark and other developers write it however they like.
+
+- Keep it tight: no padding, no remedies, and no advice.
+- Say what the player can see happening, and add only the context they can't see. `Part of a zone` says why a tile won't clear, and stops there.
+- Say what a choice would lose, such as changes since the last save. That's context, not advice.
+- What's in-universe is the exception, such as the news ticker's headlines and the city's messages. The player is the mayor there, and the city can gossip, joke, and exaggerate.
+- The game's own notices are never in-universe, even on the ticker, such as `Autosaved Joffburg`.
+
 ### Credits
 
 Document software in its own terms. Describe what it does and why it exists without repeatedly naming larger works that inspired it.

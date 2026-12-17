@@ -26,18 +26,6 @@ Restart the game to see a change. In a build from source, run `swift build --pac
 
 Text that's missing shows as its table and name, such as `2.notSavedTitle`, or its table and number, such as `1#1`, in a `.uix` document, and the log says which. The game goes on without it.
 
-## The voice
-
-Dry and friendly, like a city hall that has seen it all. It follows the Voice section of [AGENTS.md](../AGENTS.md), and in the game that comes to this:
-
-- Say what's so, and stop. `The city has no fire station` is enough.
-- Don't nudge. The game reports, and the player decides. Advice would be an adviser's job, and the game has none.
-- Explain when the player tried something and it didn't work, and the way round isn't obvious, such as `Bulldoze its centre to clear it`. How the city works is explained in Help.
-- Put the playfulness in the choice of words, never in an extra clause. `Crime is having a very good year` still says that crime is high. A joke that needs a sentence of its own is a headline.
-- Keep disasters, and anything that could cost the player their city, plain.
-- Call a player of a region a mayor, as `Mayor Ann takes office in Port Town`. The server's lines and the docs say player.
-- Say what a choice would cost, such as what's lost by leaving a city.
-
 ## Using text in the code
 
 A `.uix` document asks for text by its table and number:
