@@ -54,6 +54,9 @@ final class CityScreen {
 
     /// The way to the region the city is in, beside the tools, if it's in one.
     var regionSwitch: RegionSwitch?
+    /// News from beyond the city, if it's in a region: a headline when one is due, or nil for the
+    /// city's own.
+    var regionNews: (() -> NewsItem?)?
     /// What the bar shows in place of the city's name, if anything.
     var barName: String?
     /// Told when Escape is pressed and there's no stroke or window for it to close.
@@ -95,7 +98,7 @@ final class CityScreen {
         drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
-        status.ticker.filler = { [unowned self] in newsDesk.next(for: city, random: &newsRandom) }
+        status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, random: &newsRandom) }
         city.onEvent = { [unowned self] event in hear(event) }
         cityPanel.onShowOffer = { [unowned self] in deal.open(in: windows) }
         cityPanel.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }

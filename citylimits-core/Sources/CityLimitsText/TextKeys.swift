@@ -659,6 +659,19 @@ public enum StoryText: String, TextKey {
     case tigerpaw
 }
 
+/// The Furry News Network's headlines, for a region. Each is a set the game picks from.
+public enum RegionNewsText: String, TextKey {
+    public static let table = 24
+
+    case founded
+    case renamed
+    case milestone
+    case largest
+    case flavour
+    case rivals
+    case mayorAway
+}
+
 /// Joining a region over a network, and playing in one.
 public enum RegionText: String, TextKey {
     public static let table = 22

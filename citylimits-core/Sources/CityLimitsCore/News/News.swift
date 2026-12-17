@@ -178,7 +178,7 @@ public struct NewsDesk {
         NewsItem(line.replacing("{city}", with: city.name).replacing("{year}", with: String(city.date.year)), kind: .headline)
     }
 
-    private static func milestonesPassed(_ population: Int) -> Int {
+    static func milestonesPassed(_ population: Int) -> Int {
         Headlines.populationMilestones.prefix { population >= $0 }.count
     }
 

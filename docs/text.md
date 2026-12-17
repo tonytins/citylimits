@@ -22,6 +22,8 @@ Tables are Caret-Separated Text, read with [swift-cst](https://github.com/tonyti
 
 The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from, but for `tow`, the one that brings the main menu in. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, and, in the population's milestone, `{count}`.
 
+A region's news, in `_24_fnn.cst`, works the same way, with `{city}`, `{other}`, and `{count}`. Its file says what each set is for.
+
 The sets ending in `Signs` hint at a disaster before it strikes, without saying so.
 
 The ticker's running stories are in `_23_stories.cst`. Lines with the same name are one story, told from its first line to its last, one line every few headlines. Add a line wherever it belongs, with a number of its own. A new story also needs a case in `StoryText`, in `TextKeys.swift`.

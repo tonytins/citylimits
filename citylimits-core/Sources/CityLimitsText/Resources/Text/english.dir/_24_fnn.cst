@@ -1,0 +1,40 @@
+// FNN, the Furry News Network: a region's cable news, on the ticker between a city's own papers.
+// It's on all day and night, so it's about the trouble of filling the time. Ordinary news is the papers'.
+// Lines with the same name are a set the game picks from: add more, with a new number each.
+// {city} is the city a line is about, {other} another in the region (for renamed, the old name,
+// and for largest, the city it passed), and {count} the population just reached.
+
+1.founded ^FNN Breaking: New City {city} Founded, Story Developing^
+2.founded ^FNN: Live Coverage Of {city}'s First Day Enters Hour Nine^
+3.renamed ^FNN Breaking: {other} Now {city}; Graphics Department Notified^
+4.renamed ^FNN Apologizes For Calling {city} '{other}' On Air^
+5.milestone ^FNN Breaking: {city} Reaches {count} People, Panel Asks Why^
+6.milestone ^FNN: {city} Tops {count} People; More After These Messages^
+7.largest ^FNN Breaking: {city} Passes {other}; Analysts Called In From Home^
+8.largest ^FNN: Is {city} Too Big? Tonight's Panel Says Yes And No^
+
+// The trouble with filling every hour.
+20.flavour ^FNN: Breaking News Continues To Break^
+21.flavour ^FNN: Panel Of Nine Agrees To Talk At Once^
+22.flavour ^FNN: Countdown To Next Countdown Begins^
+23.flavour ^FNN: Reporter Live Outside Building Where Something Might Happen^
+24.flavour ^FNN: Helicopter Films Other Helicopter^
+25.flavour ^FNN: Expert Disagrees With Earlier Self^
+26.flavour ^FNN: Anchor Shuffles Papers Meaningfully^
+27.flavour ^FNN: More On This Story When There Is More^
+28.flavour ^FNN: Hour Twenty-Three Of Coverage Recaps First Twenty-Two^
+29.flavour ^FNN: Breaking News Banner Now Permanent^
+30.flavour ^FNN: Weather Team Covers Cloud Live From Under Cloud^
+31.flavour ^FNN: Viewers Asked To Stay Tuned For Reasons To Stay Tuned^
+32.flavour ^FNN: Night Anchor Has Not Seen Daylight Since Spring^
+
+// About two cities of the region.
+40.rivals ^FNN: Panel Debates {city} Versus {other} For Sixth Straight Hour^
+41.rivals ^FNN Asks: Is {other} The New {city}?^
+42.rivals ^FNN: Split Screen Of {city} And {other} Shows Both Still There^
+43.rivals ^FNN Poll: Viewers Unsure Whether They Live In {city} Or {other}^
+
+// About a city whose mayor is away.
+60.mayorAway ^FNN: Day Three Outside Empty Office Of {city}'s Mayor^
+61.mayorAway ^FNN: Where Is {city}'s Mayor? Panel Speculates Until Mayor Returns^
+62.mayorAway ^FNN: Live Shot Of {city} Mayor's Empty Chair Draws Record Ratings^

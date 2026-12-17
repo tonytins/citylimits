@@ -19,6 +19,14 @@ extension GameText {
             stories: StoryText.allCases.map { lines($0) })
     }
 
+    /// What FNN has to say of a region.
+    public var regionHeadlines: RegionHeadlines {
+        RegionHeadlines(
+            founded: lines(RegionNewsText.founded), renamed: lines(RegionNewsText.renamed), milestone: lines(RegionNewsText.milestone),
+            largest: lines(RegionNewsText.largest), flavour: lines(RegionNewsText.flavour), rivals: lines(RegionNewsText.rivals),
+            mayorAway: lines(RegionNewsText.mayorAway))
+    }
+
     /// A line for the tile readout: what is on a tile and how it's doing.
     public func readout(_ x: Int, _ y: Int, on map: TileMap, definitions: CityDefinitions, hazards: Hazards? = nil) -> String {
         if let hazards {

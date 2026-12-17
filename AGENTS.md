@@ -211,7 +211,7 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 - Stop at the joke. `Rain Ends Toilet Paper Fort` is funny without the family inside, whom the reader can picture. Most headlines are one flat clause with the nonsense built in, and a second is only for a turn the first can't make, as in `Accordion Sales Up; Neighbours Down`.
 - Foreshadow with an ordinary story. `Campfire Season Opens In Woods Beside New Homes` never mentions a fire to come.
 - The citizens are animals, and they're people: nobody is a pet, and a species is only who someone is, as in `Local Badger Wins Pie Contest`.
-- Report nonsense with a straight face. The *Pawprint Press* is dignified about trifles, its rival the *Scratching Post* prints first and checks later, and a raccoon has a column.
+- Report nonsense with a straight face. The *Pawprint Press* is dignified about trifles, its rival the *Scratching Post* prints first and checks later, and a raccoon has a column. In a region, FNN, the cable news, is on day and night, and its jokes are about filling the time; ordinary news is the papers'.
 - Write new lines rather than borrowing another game's.
 
 ### Credits

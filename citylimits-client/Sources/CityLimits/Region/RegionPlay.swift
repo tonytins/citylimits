@@ -33,6 +33,9 @@ final class RegionPlay {
     private static let chatLink = "chat"
     // How often the region view asks how the cities look.
     private static let lookSeconds: Float = 5
+    // How often FNN does, while a city is on the screen. The pictures that come with it aren't needed,
+    // so it asks seldom.
+    private static let newsSeconds: Float = 60
 
     private let name: String
     private let region: KnownRegion
@@ -65,6 +68,10 @@ final class RegionPlay {
     /// Whether the region is on the screen, and not the player's city, which goes on meanwhile.
     private var isShowingRegion = false
     private var untilLook: Float = 0
+    // FNN covers the region, whichever of its cities is on the screen.
+    private var regionDesk = RegionDesk(headlines: gameText.regionHeadlines)
+    private var newsRandom = SystemRandomNumberGenerator()
+    private var untilNewsLook: Float = 0
     // What happened before there was a ticker to put it on.
     private var waitingNews: [(text: String, link: String?)] = []
 
@@ -275,6 +282,24 @@ final class RegionPlay {
         if let screen { screen.advise(text, link: link) } else { waitingNews.append((text, link)) }
     }
 
+    // FNN's headline for the ticker, when it has one. While the region can't be reached it has none.
+    private func nextRegionNews() -> NewsItem? {
+        guard link.stage == .playing else { return nil }
+        let sights = link.sights
+        let cities = link.settled.reduce(into: [RegionLand.Quarter: CityCoverage]()) { cities, city in
+            let sight = sights[city.key]
+            cities[city.key] = CityCoverage(name: city.value, people: sight?.people, isMayorAway: sight?.mayor?.isHere == false)
+        }
+        return regionDesk.next(covering: cities, shown: shown, random: &newsRandom)
+    }
+
+    // Nothing changes while the region is paused, or has no city but the one shown.
+    private func lookForNews(_ elapsed: Float) {
+        untilNewsLook = max(0, untilNewsLook - elapsed)
+        guard untilNewsLook == 0, link.speed != .paused, link.settled.count > 1 else { return }
+        if link.look() { untilNewsLook = Self.newsSeconds }
+    }
+
     // MARK: Each frame
 
     func update() {
@@ -294,6 +319,7 @@ final class RegionPlay {
             if IsKeyPressed(.escape) { onLeave?() }
             return
         }
+        lookForNews(elapsed)
         regionSwitch.show(region: false, hasCity: true)
         screen.handleInput(elapsed)
         if screen.takesKeys {
@@ -341,6 +367,7 @@ final class RegionPlay {
         opened.add(mods.frame, dims: true)
         opened.isTyping = { [unowned self] in chat?.isTyping == true }
         opened.regionSwitch = regionSwitch
+        opened.regionNews = { [unowned self] in nextRegionNews() }
         opened.onEscape = { [unowned self] in onEscape?() }
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
         opened.cityPanel.onNeighbours = { [unowned self] in link.look() }

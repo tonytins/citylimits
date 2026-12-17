@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.204
+
+- **Regions have cable news.** FNN, the Furry News Network, tells of cities founded, renamed, and outgrowing each other, and has a great deal of time to fill.
+
 ## 0.8.203
 
 - **The ticker drops hints.** Any disaster can have its omens now, from the risks your city is running or a challenge's plans for it. Some of them are nothing.
