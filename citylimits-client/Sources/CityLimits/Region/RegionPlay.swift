@@ -54,6 +54,7 @@ final class RegionPlay {
     private let progress = ProgressWindow()
     private let founding = FoundWindow()
     private let regionView = RegionView()
+    private let regionSwitch = RegionSwitch()
     private let notice = NoticeWindow()
     // The name of the city asked for, until the host has answered.
     private var foundingName: String?
@@ -61,7 +62,7 @@ final class RegionPlay {
     private var isNewToOffice = false
     private var arrivalLeft: Float = 0
     /// Whether the region is on the screen, and not the player's city, which goes on meanwhile.
-    private(set) var isShowingRegion = false
+    private var isShowingRegion = false
     private var untilLook: Float = 0
     // What happened before there was a ticker to put it on.
     private var waitingNews: [(text: String, link: String?)] = []
@@ -116,7 +117,8 @@ final class RegionPlay {
         regionView.onVisit = { [unowned self] quarter in go(to: quarter) }
         regionView.onChat = chat.map { _ in { [unowned self] in openChat() } }
         if solo != nil { (regionView.noMayor, progress.title, progress.stoppedTitle) = (nil, .menuTitle, .notHostedTitle) }
-        regionView.onLeave = { [unowned self] in if screen == nil { onLeave?() } else { show(region: false) } }
+        regionView.onLeave = { [unowned self] in onLeave?() }
+        regionSwitch.onPick = { [unowned self] region in show(region: region) }
     }
 
     /// Lets go of the region, and releases what it drew with. Call before `CloseWindow`.
@@ -128,8 +130,6 @@ final class RegionPlay {
     }
 
     // MARK: The region
-
-    func showRegion() { show(region: true) }
 
     // Each has windows of its own, and what's said goes along from one to the other.
     private func show(region: Bool) {
@@ -172,8 +172,10 @@ final class RegionPlay {
         windows.update()
         if windows.isOpen(founding.frame) { founding.refresh() }
         let isCovered = windows.contains(GetMousePosition())
-        let bottom = screen?.status.origin.y ?? Float(GetScreenHeight())
-        regionView.update(bottom: bottom, own: own, open: shown, canFound: canFound, about: gameText.string(about), takesInput: !windows.hasModal, isCovered: isCovered)
+        regionSwitch.show(region: true, hasCity: screen != nil)
+        if !windows.hasModal, !isCovered { regionSwitch.update(bottom: barTop) }
+        guard isShowingRegion else { return }
+        regionView.update(bottom: barTop - regionSwitch.height, own: own, hasCity: screen != nil, canFound: canFound, about: gameText.string(about), takesInput: !windows.hasModal, isCovered: isCovered)
         // What the city's bar opens is over the city.
         if isShowingRegion, let screen, let action = screen.updateBar(elapsed, takesInput: !windows.hasModal && !isCovered) {
             show(region: false)
@@ -190,6 +192,9 @@ final class RegionPlay {
             onEscape?()
         }
     }
+
+    // The top of the city's bar, or the bottom of the screen without one.
+    private var barTop: Float { screen?.status.origin.y ?? Float(GetScreenHeight()) }
 
     // MARK: Founding
 
@@ -286,6 +291,7 @@ final class RegionPlay {
             if IsKeyPressed(.escape) { onLeave?() }
             return
         }
+        regionSwitch.show(region: false, hasCity: true)
         screen.handleInput(elapsed)
         if screen.takesKeys {
             let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
@@ -324,6 +330,7 @@ final class RegionPlay {
         let opened = CityScreen(orders: orders, pace: HostPace(link: link, waitsForWindows: solo != nil) { [unowned self] speed in onSpeed?(speed) }, assets: assets)
         opened.add(progress.frame, dims: true, closesWithEscape: false)
         opened.isTyping = { [unowned self] in chat?.isTyping == true }
+        opened.regionSwitch = regionSwitch
         opened.onEscape = { [unowned self] in onEscape?() }
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
         opened.cityPanel.mayor = visiting == nil ? name : visiting.flatMap { link.sights[$0]?.mayor?.name } ?? (isSame ? old?.cityPanel.mayor : nil)
@@ -415,6 +422,7 @@ final class RegionPlay {
             splash.draw { [self] in
                 regionView.draw()
                 screen?.drawBar()
+                regionSwitch.drawAlone(bottom: barTop)
             }
         } else if let screen {
             screen.draw()

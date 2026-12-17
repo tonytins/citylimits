@@ -58,7 +58,6 @@ final class HostSession {
         menu.onChoice = { [unowned self] choice in
             switch choice {
             case .desk: desk.open(isAlone: false, in: windows)
-            case .region: play?.showRegion()
             case .chat: play?.openChat()
             case .leave: askToClose(.toMenu)
             case .quit: askToClose(.quit)
@@ -182,7 +181,7 @@ final class HostSession {
             version: version, definitions: definitions, splash: splash, chat: chat)
         own.onLeave = { [unowned self] in isDonePlaying = true }
         own.onSpeed = { [unowned self] speed in set(speed: speed) }
-        own.onEscape = { [unowned self] in menu.open(isOverRegion: play?.isShowingRegion == true, keyExchange: play?.keyExchange, in: windows) }
+        own.onEscape = { [unowned self] in menu.open(keyExchange: play?.keyExchange, in: windows) }
         own.onLink = { [unowned self] link in if link == Self.deskLink { desk.open(isAlone: false, in: windows) } }
         own.onScreen = { [unowned self] screen in
             for frame in [menu.frame, desk.frame, elect.frame, notice.frame] { screen.add(frame, dims: true) }

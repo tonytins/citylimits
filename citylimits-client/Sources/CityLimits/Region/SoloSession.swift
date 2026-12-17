@@ -54,7 +54,6 @@ final class SoloSession {
         }
         menu.onChoice = { [unowned self] choice in
             switch choice {
-            case .region: play?.showRegion()
             case .save: save()
             case .settings: settingsWindow.open(settings.settings, in: windows)
             case .leave: close(.toMenu)
@@ -146,7 +145,7 @@ final class SoloSession {
             version: version, definitions: definitions, splash: splash, chat: nil, dial: hosted.dial, solo: solo)
         alone.onLeave = { [unowned self] in close(.toMenu) }
         alone.onSpeed = { [unowned self] speed in ask { host throws(FormatError) in try host.set(speed: speed) } }
-        alone.onEscape = { [unowned self] in menu.open(isOverRegion: play?.isShowingRegion == true, keyExchange: nil, in: windows) }
+        alone.onEscape = { [unowned self] in menu.open(keyExchange: nil, in: windows) }
         alone.onScreen = { [unowned self] screen in
             for frame in [menu.frame, settingsWindow.frame] { screen.add(frame, dims: true) }
             screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }

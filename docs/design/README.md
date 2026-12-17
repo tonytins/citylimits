@@ -24,6 +24,8 @@ It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearanc
 
 The game has the tools on a strip over the bar, not in the mock-up's corner palette, which leaves the left of the map clear. Inspect and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
 
+In a region, a Region and City switch is at the left end of the strip, in the same place over both.
+
 The buttons are round, each with a plain icon in one colour, which the game tints: navy, or white on the accent while a group is open or a tool is held. A group is ringed while one of its tools is held and its row is closed. The icons' sources are the SVGs in `icons/`. After changing one, export it at 96 by 96 pixels to `citylimits-client/Sources/CityLimits/Resources/Assets/groups/`:
 
 ```sh

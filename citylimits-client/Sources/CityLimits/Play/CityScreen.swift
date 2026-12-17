@@ -47,6 +47,8 @@ final class CityScreen {
     // The windows only their own buttons close.
     private var staying: [WindowFrame] = []
 
+    /// The way to the region the city is in, beside the tools, if it's in one.
+    var regionSwitch: RegionSwitch?
     /// What the bar shows in place of the city's name, if anything.
     var barName: String?
     /// Told when Escape is pressed and there's no stroke or window for it to close.
@@ -278,6 +280,7 @@ final class CityScreen {
         // doesn't click it.
         let takesPointer = view.stroke == nil && !isOverWindow
         if takesPointer {
+            regionSwitch?.update(bottom: status.origin.y)
             overview.update(camera: view.camera, tileSize: Float(MapRenderer.tileSize))
             if IsMouseButtonPressed(.left), let icon = minimizedIcon(at: pointer) { windows.restore(icon) }
         }
@@ -389,6 +392,7 @@ final class CityScreen {
         drawBar()
         drawMinimizedIcons(pointer)
         tools.draw(pointer: windows.hasModal || windows.contains(pointer) ? nil : pointer, bottom: status.origin.y)
+        regionSwitch?.draw(bottom: status.origin.y)
         drawWindows()
 
         // Beside the pointer: what the stroke being dragged would cost, what the last one came

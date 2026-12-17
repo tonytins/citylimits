@@ -38,7 +38,7 @@
        chosen, and the game fills the one that is with the accent. -->
   <Style name="button" textColor="text" highlightedTextColor="accent" selectedTextColor="accent" disabledTextColor="#6B7A93" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
   <Style name="primary" textColor="#FFFFFF" highlightedTextColor="#C6DDEC" disabledTextColor="#9FB6C8" backgroundColor="accent" borderColor="accent" fontSize="body"/>
-  <Style name="option" textColor="text" selectedTextColor="#FFFFFF" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
+  <Style name="option" textColor="text" disabledTextColor="#6B7A93" selectedTextColor="#FFFFFF" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
   <Style name="mode" textColor="text" selectedTextColor="#FFFFFF" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
   <Style name="pick" textColor="text" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
   <Style name="step" textColor="accent" highlightedTextColor="text" backgroundColor="inputBackground" borderColor="border" fontSize="largeTitle"/>

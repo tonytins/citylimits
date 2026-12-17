@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The switch between a region and the city in it, at the left end of the strip the tools are on.
+     The one on the screen is held down. -->
+<UIScript version="1">
+  <Window width="160" height="38"/>
+
+  <String name="region" table="22" index="140"/>
+  <String name="city" table="22" index="145"/>
+
+  <Button name="region" x="10" y="6" width="72" height="26" string="region" style="option"/>
+  <Button name="city" x="84" y="6" width="72" height="26" string="city" style="option"/>
+</UIScript>

@@ -252,7 +252,7 @@ final class RegionMenuWindow {
         case desk
         /// What only a player who has the region to themselves has.
         case save, settings
-        case region, chat, leave, quit
+        case chat, leave, quit
     }
 
     let frame: WindowFrame
@@ -264,9 +264,8 @@ final class RegionMenuWindow {
         frame = WindowFrame(view: view, title: gameText.string(RegionText.menuTitle))
     }
 
-    /// Opens it, saying how the connection is sealed. From the region view there's no region to go to.
-    func open(isOverRegion: Bool, keyExchange: KeyExchange?, in windows: WindowManager) {
-        view.setDisabled(isOverRegion, named: "region")
+    /// Opens it, saying how the connection is sealed.
+    func open(keyExchange: KeyExchange?, in windows: WindowManager) {
         let sealed = keyExchange.map { gameText.string($0 == .hybrid ? RegionText.sealedHybrid : RegionText.sealedClassical) }
         view.setText(sealed ?? "", named: "sealed")
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in

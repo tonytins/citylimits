@@ -170,8 +170,7 @@ final class ToolStrip {
     func draw(pointer: Vector2?, bottom: Float) {
         let theme = Interface.theme
         let strip = bounds(bottom: bottom)
-        DrawRectangleRec(strip, theme.panel)
-        DrawRectangleRec(Rectangle(x: 0, y: strip.y, width: strip.width, height: 1), theme.border)
+        Interface.drawStrip(top: strip.y, height: strip.height)
         let hovered = pointer.flatMap { button(at: $0, bottom: bottom) }
         view.setText(selected.map(heading) ?? "", named: "held")
         view.draw(at: origin(bottom: bottom)) { [self] name, bounds in

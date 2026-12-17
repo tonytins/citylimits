@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.7.130
+
+The region is a click away.
+
+- **Region and City**, at the bottom left while you're in a region, switch between the two. They take the place of The region on the menu, and of the region's button back to your city.
+
 ## 0.7.129
 
 The tools move to the bottom.

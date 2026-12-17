@@ -100,6 +100,12 @@ enum Interface {
             y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size, color: Palette.onAccent)
     }
 
+    /// Draws the ground of the strip over the bar, across the screen.
+    static func drawStrip(top: Float, height: Float) {
+        DrawRectangleRec(Rectangle(x: 0, y: top, width: Float(GetScreenWidth()), height: height), theme.panel)
+        DrawRectangleRec(Rectangle(x: 0, y: top, width: Float(GetScreenWidth()), height: 1), theme.border)
+    }
+
     private static func empty(_ size: Vector2) -> UIScript {
         let text = #"<UIScript version="1"><Window width="\#(Int(size.x))" height="\#(Int(size.y))"/></UIScript>"#
         // A document this plain always reads; if it somehow didn't, there'd be nothing to show.

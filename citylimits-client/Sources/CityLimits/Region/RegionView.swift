@@ -19,8 +19,6 @@ final class RegionView {
     private var settled: [RegionLand.Quarter: String] = [:]
     private var sights: [RegionLand.Quarter: CitySight] = [:]
     private var own: RegionLand.Quarter?
-    // The city there's a screen of to go back to: the player's own, or the one they visit.
-    private var open: RegionLand.Quarter?
     private var canFound = false
     private var hovered: RegionLand.Quarter?
     // The bottom of the space the land has.
@@ -33,7 +31,7 @@ final class RegionView {
     var onChat: (() -> Void)? { didSet { bar.setHidden(onChat == nil, named: "chat") } }
     /// What a city with no mayor says of it, if anything.
     var noMayor: String? = gameText.string(RegionText.noMayor)
-    /// Told when the player goes back to the open city, or leaves the region when there's none.
+    /// Told when the player leaves the region, with no city open.
     var onLeave: (() -> Void)?
 
     /// Shows the region as it was last heard of. A city that hasn't been seen yet is bare land.
@@ -83,16 +81,17 @@ final class RegionView {
 
     /// Answers the pointer. `about` says what a click does, `isCovered` that a window is over it, and
     /// `bottom` is where the space for the region ends.
-    func update(bottom: Float, own: RegionLand.Quarter?, open: RegionLand.Quarter?, canFound: Bool, about: String, takesInput: Bool, isCovered: Bool) {
-        (self.bottom, self.own, self.open, self.canFound) = (bottom, own, open, canFound)
+    func update(bottom: Float, own: RegionLand.Quarter?, hasCity: Bool, canFound: Bool, about: String, takesInput: Bool, isCovered: Bool) {
+        (self.bottom, self.own, self.canFound) = (bottom, own, canFound)
         bar.setWindowSize(Vector2(x: screen.x, y: bar.windowSize.y))
-        let city = open.flatMap { settled[$0] }
-        bar.setText(city.map { gameText.string(RegionText.backTo, $0) } ?? gameText.string(RegionText.leave), named: "leave")
+        // With a city to go back to, leaving is on its menu.
+        bar.setHidden(hasCity || onChat == nil, named: "leave")
+        bar.setHidden(hasCity || onChat != nil, named: "leaveAlone")
         bar.setText(about, named: "about")
         hovered = nil
         guard takesInput, !isCovered else { return }
         for case .pressed(let name) in bar.update(at: .zero) {
-            if name == "chat" { onChat?() } else if name == "leave" { onLeave?() }
+            if name == "chat" { onChat?() } else { onLeave?() }
         }
         guard let quarter = quarter(at: GetMousePosition()), isOpen(quarter) else { return }
         hovered = quarter

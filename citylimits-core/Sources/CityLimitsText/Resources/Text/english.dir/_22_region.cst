@@ -130,12 +130,12 @@
 137.newLandAbout ^The cities here come from before a region had one land. They move to this one with their names, mayors, funds, taxes, and ordinances, but nothing that was built. The region as it was is kept beside it.^
 
 // The region view.
-140.theRegion ^The region^
+140.regionSide ^Region^
 141.people ^%s people in all^
 142.emptyQuarter ^Empty^
 143.foundHere ^Found a city here^
 144.noMayor ^No mayor^
-145.backTo ^Back to %s^
+145.citySide ^City^
 146.mayorAway ^Mayor %s, away^
 147.pickCity ^Pick a city to visit it^
 148.visiting ^Visiting %s^

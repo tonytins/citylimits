@@ -374,7 +374,7 @@ Phases:
   - [x] Step 3: the region view. All four quarters on one screen, each with its city, its mayor, and its people. An empty one can be founded, and a city visited. Offline play has regions too. The screen is there, for a region over the network: `RegionView` draws it from what the host tells of each city, and a new mayor founds a city on it. Another mayor's city can be visited, to look and not to touch. `SoloSession` plays a region alone: it's hosted with no port, the player moves from city to city, and the clock waits for their windows. The same region can be hosted later.
 - [ ] Phase 5: the interface. The tools are grouped along the bottom, the region is a click away, and the left side of the map is clear.
   - [x] Step 1: the strip. Round buttons on top of the bar, one for each group, open a row of its tools, which stays open while the player builds, as Tony Bark chose. `ToolStrip` is the strip, in play, the editor, and a region alike, and a visitor has Inspect alone. Minimized windows wait at the right. The map scrolls clear of the strip and the bar, which used to cover its southern rows.
-  - [ ] Step 2: a switch between the region and the city, at the bottom left, in place of the menu's The region and the region view's way back.
+  - [x] Step 2: a switch between the region and the city, at the bottom left, in place of the menu's The region and the region view's way back, as Tony Bark chose. `RegionSwitch` is the switch, for a region joined, hosted, or played alone. City waits until there's a city to go to.
   - [ ] Step 3: the rest. Small windows, many zone types, the Help window, and the design page.
 - [ ] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
 - [ ] Phase 7: mods fetched from the server into a folder of their own, never the player's.
@@ -407,6 +407,7 @@ Yokohama's phases go in order, as each needs the one before. Commands and the se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | patch | Yokohama, phase 5's step 2: a switch between the region and the city at the bottom left. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 5 begins: the tools move from the corner to a strip of groups along the bottom, as Tony Bark chose, with icons of their own, and the map scrolls clear of the bar. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, part of phase 3's step 5: a guide to hosting, and two games and a server run together, with a forwarded port and the server killed. A try between two computers is left, so phase 3 stays open. |
 | 2026-12-16 | minor | Yokohama, the last part of phase 4's step 3: a region can be played alone, with every city in it the player's and no port open, and the same region hosted later. Phase 4 is done, and Yokohama is at 37%, three phases of eight. Phase 3's last step, the guide to hosting, is next. |
