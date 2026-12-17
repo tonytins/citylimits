@@ -832,6 +832,35 @@ public final class CitySimulation {
         return true
     }
 
+    /// Sends the real city on a side what's missing from the total, and says why if it can't.
+    func sendMoney(to side: Side, total: Int) -> CommandRefusal? {
+        guard let other = neighbours.nextDoor[side] else { return .noCityThere }
+        let sent = neighbours.money[side]?.sent ?? 0
+        guard total > sent, total <= MoneyCrossed.most else { return .badAmount }
+        guard treasury.spend(total - sent) else { return .notEnoughMoney }
+        neighbours.money[side, default: MoneyCrossed()].sent = total
+        onEvent?(.money(MoneyNews(side: side, name: other.name, amount: total - sent, isReceived: false)))
+        return nil
+    }
+
+    /// Takes in what's missing from the total, or as much as the treasury has room for, so the rest
+    /// can come later. A total that's lower is from a city that began again, and takes nothing back.
+    func receiveMoney(from side: Side, total: Int) -> CommandRefusal? {
+        guard (0...MoneyCrossed.most).contains(total) else { return .badAmount }
+        let received = neighbours.money[side]?.received ?? 0
+        let owed = total - received
+        guard owed > 0 else {
+            neighbours.money[side, default: MoneyCrossed()].received = total
+            return nil
+        }
+        let amount = min(owed, MoneyCrossed.mostFunds - treasury.funds)
+        guard amount > 0 else { return .treasuryFull }
+        treasury.settle(amount)
+        neighbours.money[side, default: MoneyCrossed()].received = received + amount
+        if let other = neighbours.nextDoor[side] { onEvent?(.money(MoneyNews(side: side, name: other.name, amount: amount, isReceived: true))) }
+        return nil
+    }
+
     // Each month the deals over and an offer unanswered lapse; every six months, offset from the
     // petitions, a neighbour with a power line to the city may offer one.
     private func dealWithNeighbours() {

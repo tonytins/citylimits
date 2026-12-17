@@ -56,8 +56,8 @@ public final class Region {
     private(set) var failure: FormatError?
     /// Told a city's checksum every month, as it's written down.
     var onChecksum: ((_ id: String, _ step: Int, _ checksum: UInt64) -> Void)?
-    /// Told when a city has heard of the one next door.
-    var onNextDoor: ((_ id: String, _ step: Int, _ command: CityCommand) -> Void)?
+    /// Told what a city has heard of the others.
+    var onTold: ((_ id: String, _ step: Int, _ command: CityCommand) -> Void)?
 
     public var date: GameDate { CityCalendar.date(at: step / CityCalendar.stepsPerCount) }
 
@@ -110,7 +110,10 @@ public final class Region {
         // The clock is as far as any city got, and the others run up to it.
         step = cities.map(\.city.tickCount).max() ?? step
         guard !isAlone else {
-            for city in cities { try tellNextDoor(city) }
+            for city in cities {
+                try tellNextDoor(city)
+                try deliverMoney(to: city)
+            }
             return
         }
         if hadOwnDates, cities.contains(where: { $0.city.tickCount != step }) { throw FormatError("The region's cities are at different dates, and have to be brought together before they share a clock.") }
@@ -118,6 +121,7 @@ public final class Region {
             city.city.run(steps: step - city.city.tickCount)
             try city.journal.mark(city.city)
         }
+        for city in cities { try deliverMoney(to: city) }
     }
 
     /// What `region.json` says.
@@ -209,6 +213,9 @@ public final class Region {
         let result = city.city.perform(command)
         if result.wasTaken {
             try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount) }
+            // It's down as sent before it arrives, so a region stopped between the two delivers it
+            // once when it opens.
+            if case .sendMoney(let side, _) = command, let other = neighbour(of: city, to: side) { try deliverMoney(to: other) }
         }
         return result
     }
@@ -240,7 +247,12 @@ public final class Region {
         while now < end {
             // At the month's start and not its end, so a region stopped before they'd all heard tells
             // the rest when it goes on.
-            if now.isMultiple(of: CityCalendar.stepsPerMonth) { for city in cities { try tellNextDoor(city) } }
+            if now.isMultiple(of: CityCalendar.stepsPerMonth) {
+                for city in cities {
+                    try tellNextDoor(city)
+                    try deliverMoney(to: city)
+                }
+            }
             let month = (now / CityCalendar.stepsPerMonth + 1) * CityCalendar.stepsPerMonth
             let next = min(month, end)
             for city in cities {
@@ -259,16 +271,34 @@ public final class Region {
 
     private func tellNextDoor(_ city: RegionCity) throws(FormatError) {
         for side in Side.allCases {
-            let other = city.quarter.next(to: side).flatMap { quarter in cities.first { $0.quarter == quarter }?.city }
+            let other = neighbour(of: city, to: side)?.city
             let now = other.map { other in
                 CityNextDoor(name: other.name, people: max(0, other.census.cityPopulation), joined: CityNeighbours.joined(city.city.map, side, other.map))
             }
             guard city.city.neighbours.nextDoor[side] != now else { continue }
-            let command = CityCommand.setNextDoor(side, now)
-            guard city.city.perform(command).wasTaken else { continue }
-            try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount, synchronize: false) }
-            onNextDoor?(city.id, city.city.tickCount, command)
+            try tell(city, .setNextDoor(side, now))
         }
+    }
+
+    // Gives a city what the ones beside it have sent and it hasn't had, such as while it waited.
+    // What its treasury has no room for is tried again each month.
+    private func deliverMoney(to city: RegionCity) throws(FormatError) {
+        for side in Side.allCases {
+            guard let other = neighbour(of: city, to: side) else { continue }
+            let sent = other.city.neighbours.money[side.opposite]?.sent ?? 0
+            if sent != city.city.neighbours.money[side]?.received ?? 0 { try tell(city, .receiveMoney(side, total: sent)) }
+        }
+    }
+
+    private func neighbour(of city: RegionCity, to side: Side) -> RegionCity? {
+        city.quarter.next(to: side).flatMap { quarter in cities.first { $0.quarter == quarter } }
+    }
+
+    // It's worked out from the cities again if it's lost, so it needn't be on the disk at once.
+    private func tell(_ city: RegionCity, _ command: CityCommand) throws(FormatError) {
+        guard city.city.perform(command).wasTaken else { return }
+        try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount, synchronize: false) }
+        onTold?(city.id, city.city.tickCount, command)
     }
 
     /// Writes down how far the cities have run, between the marks of each month.

@@ -561,6 +561,23 @@ struct RegionHostTests {
         #expect(try table.isAlike(back) && back.client.city?.neighbours.nextDoor[.east]?.name == "Hill Town")
     }
 
+    @Test func moneyGoesFromOnePlayerToAnother() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let other = try table.settled(bob, name: "Bob", city: "Hill Town", in: .northeast)
+        try table.wait(40)
+        let before = try #require(other.client.city?.treasury.funds)
+        let sent = guest.client.request(.sendMoney(.east, total: 5000))
+        // Asked twice before it's answered, it's still sent once.
+        let again = guest.client.request(.sendMoney(.east, total: 5000))
+        let forged = guest.client.request(.receiveMoney(.east, total: 9000))
+        table.settle()
+        #expect(guest.answers[sent] == "taken" && guest.answers[again] == "badAmount" && guest.answers[forged] == "hostOnly")
+        #expect(guest.client.city?.neighbours.money[.east] == MoneyCrossed(sent: 5000))
+        #expect(other.client.city?.treasury.funds == before + 5000)
+        #expect(try table.isAlike(guest) && table.isAlike(other))
+    }
+
     @Test func aPlayerMovesBetweenCitiesNobodyElseHas() throws {
         let table = try table()
         let guest = try table.settled(ann)

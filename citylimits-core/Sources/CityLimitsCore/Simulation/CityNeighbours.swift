@@ -86,6 +86,29 @@ public struct CityNextDoor: Hashable, Sendable {
     var isValid: Bool { CitySimulation.isValidName(name) && (0...Self.mostPeople).contains(people) }
 }
 
+/// The money that has crossed a side of the map, to and from the real city there. Both only grow,
+/// so a region can always tell what's still on its way.
+public struct MoneyCrossed: Hashable, Sendable {
+    /// More than could ever be sent.
+    public static let most = 1_000_000_000_000_000
+    /// What a treasury can be filled to this way, well within what a save can hold.
+    static let mostFunds = 1_000_000_000
+
+    public var sent = 0
+    public var received = 0
+
+    public init(sent: Int = 0, received: Int = 0) { (self.sent, self.received) = (sent, received) }
+}
+
+/// Money sent to a real city next door, or received from it.
+public struct MoneyNews: Hashable, Sendable {
+    public let side: Side
+    /// The other city's name.
+    public let name: String
+    public let amount: Int
+    public let isReceived: Bool
+}
+
 /// A power deal in force, until its end step.
 public struct Deal: Hashable, Sendable {
     public var side: Side
@@ -157,6 +180,11 @@ public final class CityNeighbours {
     var grudgeUntil = [0, 0, 0, 0]
     /// The region's cities, on the sides that have one.
     public internal(set) var nextDoor: [Side: CityNextDoor] = [:]
+    /// What has been sent and received, on the sides where anything has.
+    public internal(set) var money: [Side: MoneyCrossed] = [:]
+
+    /// Forgets the real cities next door and the money between them, for a city that's played on its own.
+    public func leaveRegion() { (nextDoor, money) = ([:], [:]) }
 
     public init(map: TileMap, seed: Int32) {
         self.map = map

@@ -91,6 +91,11 @@ extension CitySimulation {
         if let zoneTypes { fields.append(("zoneTypes", zoneTypes)) }
         // Only in a region, so every other city keeps the checksums it has.
         if !neighbours.nextDoor.isEmpty { fields.append(("nextDoor", captureNextDoor())) }
+        if !neighbours.money.isEmpty {
+            fields.append(("money", .object([("sides", .array(Side.allCases.compactMap { side in
+                neighbours.money[side].map { .object([("side", .string(side.name)), ("sent", .int($0.sent)), ("received", .int($0.received))]) }
+            }))])))
+        }
         return .object(fields)
     }
 
@@ -338,6 +343,10 @@ extension CitySimulation {
             city.neighbours.nextDoor = try nextDoor.readNextDoor()
             try nextDoor.finish(noun: "the save's nextDoor has")
         }
+        if var money = section.money {
+            city.neighbours.money = try money.readMoney()
+            try money.finish(noun: "the save's money has")
+        }
         try section.finish()
         try fields.finish(noun: "a save has")
         return LoadedCity(city: city, notes: notes)
@@ -361,7 +370,7 @@ extension CitySimulation {
     }
 }
 
-/// The sections of a city being read. The last three are there only when the city has them.
+/// The sections of a city being read. The last four are there only when the city has them.
 private struct Sections {
     var budget, census, demand, power, services, community, cityMaps, cycle: JSONFields
     var traffic, roadTraffic, rail, pollution, crime, fire, flood, facilities, founding: JSONFields
@@ -369,6 +378,7 @@ private struct Sections {
     var challenge: JSONFields?
     var zoneTypes: JSONFields?
     var nextDoor: JSONFields?
+    var money: JSONFields?
 
     init(_ save: inout JSONFields) throws(FormatError) {
         func core(_ name: String) throws(FormatError) -> JSONFields {
@@ -400,6 +410,7 @@ private struct Sections {
         challenge = try save.object("challenge")
         zoneTypes = try save.object("zoneTypes")
         nextDoor = try save.object("nextDoor")
+        money = try save.object("money")
     }
 
     func finish() throws(FormatError) {
@@ -807,6 +818,20 @@ private extension JSONFields {
             try fields.finish(noun: "a city next door has")
         }
         return cities
+    }
+
+    mutating func readMoney() throws(FormatError) -> [Side: MoneyCrossed] {
+        var money: [Side: MoneyCrossed] = [:]
+        for (index, item) in try requiredArray("sides").enumerated() {
+            let at = "money.sides[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let name = try fields.requiredString("side")
+            guard let side = Side(name: name), money[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
+            money[side] = MoneyCrossed(
+                sent: try fields.requiredInt("sent", in: 0...MoneyCrossed.most), received: try fields.requiredInt("received", in: 0...MoneyCrossed.most))
+            try fields.finish(noun: "a side's money has")
+        }
+        return money
     }
 
     mutating func restoreConnections(_ city: CitySimulation) throws(FormatError) {

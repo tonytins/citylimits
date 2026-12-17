@@ -1,4 +1,4 @@
-// A neighbour's offer of a power deal, and the question before one is broken.
+// A neighbour's offer of a power deal, the question before one is broken, and sending money.
 
 1.decline ^Decline^
 2.accept ^Accept^
@@ -10,3 +10,10 @@
 8.breakCost ^It costs %s, a year of the deal's money, and %s won't deal again for %s years.^
 9.breakDeal ^Break^
 10.keepDeal ^Keep^
+11.amountLabel ^How much^
+12.send ^Send^
+13.sendTitle ^Money for %s^
+14.sendFunds ^%s has %s^
+15.badAmount ^Enter a whole number, such as 5,000^
+16.tooMuch ^That's more than %s has^
+17.notSent ^The money for %s wasn't sent^

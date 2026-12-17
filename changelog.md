@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.7.136
+
+Money for the neighbours.
+
+- **Send money to a city next door in your region**, as much as you have, with the Send button on the Neighbours tab. It gets there at once, and the news on both sides says so. The tab has what you've sent and received in all.
+
 ## 0.7.134
 
 The neighbours are real.

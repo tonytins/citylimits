@@ -31,6 +31,7 @@ final class CityScreen {
     private let budget: BudgetWindow
     private let demand: DemandWindow
     private let deal: DealWindow
+    private let sendMoney: SendMoneyWindow
     private let help = HelpWindow()
 
     private let orders: CityOrders
@@ -79,9 +80,10 @@ final class CityScreen {
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
         deal = DealWindow(orders: orders)
+        sendMoney = SendMoneyWindow(orders: orders)
         newsDesk = NewsDesk(city: city, headlines: gameText.headlines)
         staying = [confirm.frame]
-        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame]
+        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
         drawers[ObjectIdentifier(demand.frame)] = { [unowned self] bounds in
             demand.frame.draw(in: bounds)
@@ -94,6 +96,8 @@ final class CityScreen {
         city.onEvent = { [unowned self] event in hear(event) }
         cityPanel.onShowOffer = { [unowned self] in deal.open(in: windows) }
         cityPanel.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
+        cityPanel.onSendMoney = { [unowned self] side in sendMoney.open(to: side, in: windows) }
+        sendMoney.onProblem = { [unowned self] problem in advise(problem) }
         for problem in zoneTypeArt.problems {
             gameLog.warning("\(problem.text)\(problem.file.map { ": \($0)" } ?? "")")
             advise(problem.text)
@@ -162,6 +166,8 @@ final class CityScreen {
             ticker.post(CityNews.ordinance(news, city: city.name))
         case .neighbour(let news):
             ticker.post(CityNews.neighbour(news, city: city.name))
+        case .money(let news):
+            ticker.post(CityNews.money(news, city: city.name))
         case .yearSettled(let year):
             // A year that needs attention opens the budget by itself, unless a question is open.
             if orders.canBeGiven, let reason = BudgetWindow.reason(for: year), !windows.hasModal {
@@ -330,6 +336,7 @@ final class CityScreen {
         if windows.isOpen(budget.frame) { budget.show() }
         if windows.isOpen(demand.frame) { demand.show() }
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
+        if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
     }

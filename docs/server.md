@@ -20,6 +20,8 @@ Each city is still run on its own: a disaster stops at its border.
 
 Once a month each city hears of the ones beside it: their names, their people, and which roads, rail, and power lines meet at the border. Its other sides have made-up neighbours, as a city on its own does. In a region played alone, a city that waited hears when it's next opened.
 
+Money sent to the city next door arrives at once, even in a city that's waiting. Each city keeps the total it has sent and received on each side, and the sender's is written down first. A region stopped between the two pays the difference when it's opened, so nothing is lost or paid twice. A treasury takes in no more than $1,000,000,000 this way, and what's left is tried again each month.
+
 ### Regions from before 0.7.123
 
 Their cities each had land of their own, which can't be put side by side, so they need new land to open. The game asks first, with the land to choose, and the server waits to be told:
@@ -68,6 +70,7 @@ The commands are:
 | `ordinance <id> on` or `off` | |
 | `offer accept` or `decline` | A neighbour's offer |
 | `breakdeal <side>` | `north`, `east`, `south`, or `west` |
+| `send <side> <total>` | Sends money to the region's city there, until that much in all has gone to it |
 | `rename <name>` | |
 | `disasters none`, or the ones that may strike | Such as `disasters Fire Flood` |
 
@@ -148,7 +151,7 @@ my-region/
 
 A city is saved once a year, when the last player leaves, and when the server stops. The save is an ordinary [city file](./city-file.md), which the game opens if you copy it into your `Cities` folder. Saving waits until a disaster is over, and the log keeps the city until then.
 
-The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month. What the region tells a city of the one next door is there too, as `nextdoor east 19660 road,power Port Town`, which no player or host can send:
+The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month. What the region tells a city of the one next door is there too, as `nextdoor east 19660 road,power Port Town`, and the money that arrived from one, as `receive east 5000`, the total so far. No player or host can send those:
 
 ```
 citylimits-log 1

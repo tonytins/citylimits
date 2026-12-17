@@ -144,4 +144,9 @@ enum CityNews {
         }
         return NewsItem(text, kind: .neighbour, link: news.neighbour.side.name)
     }
+
+    static func money(_ news: MoneyNews, city: String) -> NewsItem {
+        let (from, to) = news.isReceived ? (news.name, city) : (city, news.name)
+        return NewsItem(gameText.string(NewsText.moneySent, from, Figures.money(news.amount), to), kind: .neighbour, link: news.side.name)
+    }
 }

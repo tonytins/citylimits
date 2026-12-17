@@ -15,11 +15,23 @@ public enum CityCommand: Hashable, Sendable {
     case setDisasters(Set<Disaster>)
     /// Which of a region's cities is on a side, or none. The region gives it, never a player.
     case setNextDoor(Side, CityNextDoor?)
+    /// Sends money to the real city on a side, until this much in all has gone there.
+    case sendMoney(Side, total: Int)
+    /// How much the city on a side has sent here in all. The region gives it, never a player.
+    case receiveMoney(Side, total: Int)
 
     /// Whether it's for whoever runs the city, such as a region's host, and not for its player.
     public var isHostOnly: Bool {
         switch self {
-        case .setDisasters, .setNextDoor: true
+        case .setDisasters: true
+        default: isRegionOnly
+        }
+    }
+
+    /// Whether it's what a region tells a city of the others, which not even its host may make up.
+    public var isRegionOnly: Bool {
+        switch self {
+        case .setNextDoor, .receiveMoney: true
         default: false
         }
     }
@@ -35,6 +47,13 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case noOffer
     case noDeal
     case badNeighbour
+    /// No real city on that side.
+    case noCityThere
+    case notEnoughMoney
+    /// No more than was sent before, or than can be.
+    case badAmount
+    /// The treasury holds no more.
+    case treasuryFull
 }
 
 /// What came of a command. One that wasn't taken changed nothing.
@@ -89,6 +108,10 @@ extension CitySimulation {
             guard city?.isValid != false else { return .refused(.badNeighbour) }
             neighbours.nextDoor[side] = city
             return .done
+        case .sendMoney(let side, let total):
+            return sendMoney(to: side, total: total).map(CommandResult.refused) ?? .done
+        case .receiveMoney(let side, let total):
+            return receiveMoney(from: side, total: total).map(CommandResult.refused) ?? .done
         }
     }
 }
@@ -130,6 +153,10 @@ extension CityCommand {
             guard let city else { return "nextdoor \(side.name) none" }
             let joined = city.joined.isEmpty ? "none" : city.joined.names.joined(separator: ",")
             return "nextdoor \(side.name) \(city.people) \(joined) \(city.name.trimmingWhitespace)"
+        case .sendMoney(let side, let total):
+            return "send \(side.name) \(total)"
+        case .receiveMoney(let side, let total):
+            return "receive \(side.name) \(total)"
         }
     }
 
@@ -208,6 +235,12 @@ extension CityCommand {
             let city = CityNextDoor(name: values[3...].joined(separator: " "), people: try number(1), joined: joined)
             guard city.isValid else { throw FormatError("nextdoor: needs people from 0 to \(CityNextDoor.mostPeople), and a city's name.") }
             self = .setNextDoor(try side(0), city)
+        case "send":
+            try expect(2...2, "send <side> <money sent there in all>")
+            self = .sendMoney(try side(0), total: try number(1))
+        case "receive":
+            try expect(2...2, "receive <side> <money received from there in all>")
+            self = .receiveMoney(try side(0), total: try number(1))
         default:
             throw FormatError("'\(words[0])' is not a command.")
         }

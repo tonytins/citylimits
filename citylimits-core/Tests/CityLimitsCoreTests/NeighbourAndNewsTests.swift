@@ -128,6 +128,70 @@ struct CityNextDoorTests {
     }
 }
 
+struct MoneyCrossedTests {
+    private static func city(funds: Int = 20_000) -> CitySimulation {
+        let city = CitySimulation(map: RegionLand(seed: 2000).map(of: .northwest), seed: 7)
+        city.treasury.restore(funds)
+        city.perform(.setNextDoor(.east, CityNextDoor(name: "Hill Town", people: 5, joined: [])))
+        return city
+    }
+
+    @Test func aCitySendsUpToWhatItHasAndATotalOnlyOnce() {
+        let city = Self.city()
+        var news: [MoneyNews] = []
+        city.onEvent = { if case .money(let item) = $0 { news.append(item) } }
+        #expect(city.perform(.sendMoney(.east, total: 5000)).wasTaken)
+        #expect(city.perform(.sendMoney(.east, total: 5000)) == .refused(.badAmount))
+        #expect(city.perform(.sendMoney(.east, total: -1)) == .refused(.badAmount))
+        #expect(city.perform(.sendMoney(.east, total: .max)) == .refused(.badAmount))
+        #expect(city.perform(.sendMoney(.east, total: 20_001)) == .refused(.notEnoughMoney))
+        #expect(city.perform(.sendMoney(.west, total: 5)) == .refused(.noCityThere))
+        #expect(city.treasury.funds == 15_000)
+        #expect(city.perform(.sendMoney(.east, total: 20_000)).wasTaken && city.treasury.funds == 0)
+        #expect(news.map(\.amount) == [5000, 15_000] && news.allSatisfy { !$0.isReceived && $0.name == "Hill Town" })
+    }
+
+    @Test func whatArrivesIsTheRestOfTheTotal() {
+        let city = Self.city()
+        for total in [300, 300, 1000] { city.perform(.receiveMoney(.east, total: total)) }
+        #expect(city.treasury.funds == 21_000 && city.neighbours.money[.east] == MoneyCrossed(received: 1000))
+        // One that began again takes nothing back.
+        city.perform(.receiveMoney(.east, total: 0))
+        city.perform(.receiveMoney(.east, total: 50))
+        #expect(city.treasury.funds == 21_050)
+    }
+
+    @Test func aFullTreasuryLeavesTheRestForLater() {
+        let city = Self.city(funds: MoneyCrossed.mostFunds - 100)
+        #expect(city.perform(.receiveMoney(.east, total: 250)).wasTaken)
+        #expect(city.perform(.receiveMoney(.east, total: 250)) == .refused(.treasuryFull))
+        #expect(city.treasury.funds == MoneyCrossed.mostFunds)
+        city.treasury.restore(0)
+        #expect(city.perform(.receiveMoney(.east, total: 250)).wasTaken && city.treasury.funds == 150)
+    }
+
+    @Test func aSaveKeepsItAndACityWithNoneHasNoBox() throws {
+        let city = Self.city()
+        #expect(try city.file()[CityBoxes.money.type] == nil)
+        city.perform(.sendMoney(.east, total: 5000))
+        city.perform(.receiveMoney(.south, total: 70))
+        let opened = try CityFiles.read(bytes: CityFiles.bytes(city), definitions: .base).city
+        #expect(opened.neighbours.money == [.east: MoneyCrossed(sent: 5000), .south: MoneyCrossed(received: 70)])
+        #expect(opened.checksum() == city.checksum())
+        opened.neighbours.leaveRegion()
+        #expect(try opened.file()[CityBoxes.money.type] == nil && opened.file()[CityBoxes.nextDoor.type] == nil)
+    }
+
+    @Test(arguments: [
+        #"[{"side":"up","sent":1,"received":1}]"#, #"[{"side":"east","sent":-1,"received":1}]"#, #"[{"side":"east","sent":1}]"#,
+        #"[{"side":"east","sent":1,"received":1000000000000001}]"#, #"[{"side":"east","sent":1,"received":1},{"side":"east","sent":1,"received":1}]"#,
+    ])
+    func badTotalsAreRefused(sides: String) throws {
+        let save = SimulationParityTests.scriptedTown().capture().setting("money", to: try JSON.parse(#"{"sides":"# + sides + "}"))
+        #expect(throws: FormatError.self) { try CitySimulation.restore(save, definitions: .base) }
+    }
+}
+
 struct NewsTests {
     @Test func urgentNewsGoesFirstAndHeadlinesMakeWay() {
         var queue = NewsQueue()

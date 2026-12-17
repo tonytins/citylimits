@@ -27,6 +27,8 @@ struct CityCommandTests {
         (.setNextDoor(.east, CityNextDoor(name: "New  Port Town", people: 19_660, joined: [.power, .road])), "nextdoor east 19660 road,power New  Port Town"),
         (.setNextDoor(.north, CityNextDoor(name: "none", people: 0, joined: [])), "nextdoor north 0 none none"),
         (.setNextDoor(.west, nil), "nextdoor west none"),
+        (.sendMoney(.east, total: 5000), "send east 5000"),
+        (.receiveMoney(.west, total: 0), "receive west 0"),
     ]
 
     @Test(arguments: commands)
@@ -42,6 +44,7 @@ struct CityCommandTests {
         "rename abcdefghijklmnopqrstuvwxyz0123456789", "rename a\tb", "disasters", "disasters none Fire", "disasters Locusts", "quit",
         "nextdoor", "nextdoor up none", "nextdoor east", "nextdoor east 5 none", "nextdoor east 5 none ", "nextdoor east -1 none Hill",
         "nextdoor east 99999999999 none Hill", "nextdoor east 5 road,road Hill", "nextdoor east 5 road, Hill", "nextdoor east 5 path Hill",
+        "send", "send east", "send up 5", "send east 5 6", "send east $5", "receive west",
     ])
     func aLineThatIsNoCommandIsRefused(line: String) {
         #expect(throws: FormatError.self) { try CityCommand(line: line) }
@@ -69,6 +72,7 @@ struct CityCommandTests {
         (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.acceptOffer, .noOffer), (.declineOffer, .noOffer),
         (.breakDeal(.north), .noDeal), (.rename("a\nb"), .badName),
         (.setNextDoor(.east, CityNextDoor(name: "", people: 5, joined: [])), .badNeighbour), (.setNextDoor(.east, CityNextDoor(name: "Hill", people: -1, joined: [])), .badNeighbour),
+        (.sendMoney(.east, total: 5), .noCityThere), (.receiveMoney(.east, total: -1), .badAmount), (.receiveMoney(.east, total: .max), .badAmount),
     ])
     func aRefusedCommandChangesNothing(command: CityCommand, refusal: CommandRefusal) {
         let city = SimulationParityTests.scriptedTown()

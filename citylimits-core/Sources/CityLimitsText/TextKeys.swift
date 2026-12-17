@@ -295,6 +295,7 @@ public enum CityPanelText: String, TextKey {
     case ordinancesNone
     case neighbourWithMayor
     case stopsShort
+    case moneyCrossed
 
     public var variables: Int {
         switch self {
@@ -302,14 +303,14 @@ public enum CityPanelText: String, TextKey {
             .noEffects, .residentialEffect, .commercialEffect, .industrialEffect, .crimeEffect, .pollutionEffect,
             .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand, .stopsShort: 1
         case .event, .effects, .offer: 2
-        case .ordinanceMoney, .neighbour: 3
+        case .ordinanceMoney, .neighbour, .moneyCrossed: 3
         case .sellsPower, .buysPower, .neighbourWithMayor: 4
         default: 0
         }
     }
 }
 
-/// A neighbour's offer of a power deal, and the question before one is broken.
+/// A neighbour's offer of a power deal, the question before one is broken, and sending money.
 public enum DealText: String, TextKey {
     public static let table = 13
 
@@ -321,10 +322,16 @@ public enum DealText: String, TextKey {
     case breakCost
     case breakDeal
     case keepDeal
+    case sendTitle
+    case sendFunds
+    case badAmount
+    case tooMuch
+    case notSent
 
     public var variables: Int {
         switch self {
-        case .title, .breakTitle: 1
+        case .title, .breakTitle, .sendTitle, .tooMuch, .notSent: 1
+        case .sendFunds: 2
         case .breakCost: 3
         case .offerToSell, .offerToBuy: 4
         case .message: 9
@@ -573,7 +580,7 @@ public enum TileText: String, TextKey {
     }
 }
 
-/// The ticker's news of ordinances and of deals with the neighbours.
+/// The ticker's news of ordinances, of deals with the neighbours, and of money between them.
 public enum NewsText: String, TextKey {
     public static let table = 20
 
@@ -587,11 +594,13 @@ public enum NewsText: String, TextKey {
     case offerLapsed
     case dealEnded
     case dealBroken
+    case moneySent
 
     public var variables: Int {
         switch self {
         case .offerLapsed: 1
         case .petition, .enacted, .repealed, .dealSigned, .dealDeclined, .dealEnded, .dealBroken: 2
+        case .moneySent: 3
         case .offerToSell, .offerToBuy: 4
         }
     }

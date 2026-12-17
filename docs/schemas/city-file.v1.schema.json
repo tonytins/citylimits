@@ -55,6 +55,7 @@
           { "$ref": "#/$defs/boxORDN" },
           { "$ref": "#/$defs/boxNBRS" },
           { "$ref": "#/$defs/boxNEXT" },
+          { "$ref": "#/$defs/boxMONY" },
           { "$ref": "#/$defs/boxCHAL" },
           { "$ref": "#/$defs/boxVHCL" },
           { "$ref": "#/$defs/boxZTYP" },
@@ -168,6 +169,16 @@
         "nextDoor": { "$ref": "#/$defs/nextDoor" }
       },
       "required": ["type", "flags", "nextDoor"],
+      "additionalProperties": false
+    },
+    "boxMONY": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "MONY" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "money": { "$ref": "#/$defs/money" }
+      },
+      "required": ["type", "flags", "money"],
       "additionalProperties": false
     },
     "boxCHAL": {
@@ -423,6 +434,31 @@
         }
       },
       "required": ["deals", "offer", "grudgeUntil", "incomeFund", "costFund", "lastYear", "estimated"],
+      "additionalProperties": false
+    },
+    "money": {
+      "description": "The money sent to and from the region's cities next door.",
+      "type": "object",
+      "properties": {
+        "sides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "side": {
+                "enum": ["north", "east", "south", "west"],
+                "type": "string"
+              },
+              "sent": { "type": "integer", "minimum": 0, "maximum": 1000000000000000 },
+              "received": { "type": "integer", "minimum": 0, "maximum": 1000000000000000 }
+            },
+            "required": ["side", "sent", "received"],
+            "additionalProperties": false
+          },
+          "maxItems": 4
+        }
+      },
+      "required": ["sides"],
       "additionalProperties": false
     },
     "nextDoor": {

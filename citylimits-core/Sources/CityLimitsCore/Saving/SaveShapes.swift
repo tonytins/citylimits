@@ -88,6 +88,7 @@ enum SaveShapes {
     static let nextDoor: [(String, Shape)] = [
         ("cities", .list(.object([("side", .string), ("name", .string), ("people", .int32), ("joined", .list(.string))]))),
     ]
+    static let money: [(String, Shape)] = [("sides", .list(.object([("side", .string), ("sent", .int64), ("received", .int64)])))]
     static let vehicles: [(String, Shape)] = [("plane", .ints), ("helicopter", .ints), ("ship", .ints)]
     static let menaces: [(String, Shape)] = [("tornado", .ints), ("monster", .ints)]
     static let goal: [(String, Shape)] = [

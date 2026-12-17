@@ -112,7 +112,7 @@ public final class RegionHost {
             if let city = book.players[index].city, !region.cities.contains(where: { $0.id == city }) { book.players[index].city = nil }
         }
         region.onChecksum = { [weak self] id, step, checksum in self?.tell(.check(step, checksum), ofCity: id) }
-        region.onNextDoor = { [weak self] id, step, command in self?.tell(.at(step, command), ofCity: id) }
+        region.onTold = { [weak self] id, step, command in self?.tell(.at(step, command), ofCity: id) }
         for city in region.cities { try setDisasters([], in: city.id) }
     }
 
