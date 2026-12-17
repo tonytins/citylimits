@@ -22,6 +22,23 @@ struct SavingTests {
     }
 
     // The JSON is for looking into, and a city's copy of it isn't another city.
+    @Test func anOrdinanceFromAModThatsGoneIsKeptOffAndComesBack() throws {
+        let curfew = try CityDefinitions.base.applying([
+            SpecFile("curfew.xml", #"<definitions version="1"><ordinance id="curfew" name="Curfew" category="safety"><effects><effect on="crime" amount="-10"/></effects></ordinance></definitions>"#)
+        ])
+        let city = CitySimulation(map: TileMap(width: TileMap.defaultWidth, height: TileMap.defaultHeight, terrain: Array(repeating: .grass, count: TileMap.defaultWidth * TileMap.defaultHeight)), seed: 1, funds: 1000, definitions: curfew)
+        #expect(city.setOrdinance("curfew", enacted: true) && city.setOrdinance("salesTax", enacted: true))
+
+        let without = try CityFiles.read(bytes: CityFiles.bytes(city))
+        #expect(without.city.ordinances.enacted == ["salesTax"] && without.city.ordinances.missing == ["curfew"])
+        #expect(without.city.ordinances.effect(.crime) == 0)
+        #expect(without.notes.contains { $0.contains("curfew") })
+
+        let back = try CityFiles.read(bytes: CityFiles.bytes(without.city), definitions: curfew)
+        #expect(back.city.ordinances.enacted == ["salesTax", "curfew"] && back.city.ordinances.missing.isEmpty)
+        #expect(back.city.ordinances.effect(.crime) == -10)
+    }
+
     @Test func aCityAsJSONIsntListed() throws {
         try Fixtures.withTemporaryFolder { folder in
             let file = folder.appendingPathComponent("Port.ctyf")

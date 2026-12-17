@@ -165,6 +165,24 @@ struct DefinitionTests {
         #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 7))
     }
 
+    @Test func aModAddsOrdinancesUpToTheMost() throws {
+        let changed = try CityDefinitions.base.applying([Self.xml("""
+            <ordinance id="curfew" name="Curfew" category="safety" money="-2"><effects><effect on="crime" amount="-10"/></effects></ordinance>
+            <ordinance id="salesTax" category="other"/>
+            """)])
+        #expect(changed.ordinances.count == CityDefinitions.base.ordinances.count + 1)
+        #expect(changed.ordinances.last == OrdinanceSpec(id: "curfew", name: "Curfew", money: -2, effects: [.crime: -10], category: .safety))
+        #expect(changed.ordinance("salesTax")?.category == .other && changed.ordinance("salesTax")?.money == 6)
+        // Written out and read again, as a region's rules are, it's the same.
+        #expect(try CityDefinitions.base.applying(changed.specFiles()) == changed)
+
+        let room = SpecFormat.maxOrdinances - CityDefinitions.base.ordinances.count
+        let many = (0...room).map { #"<ordinance id="extra\#($0)" name="Extra" category="other"/>"# }.joined(separator: "\n")
+        #expect(throws: FormatError("any-name.xml: line \(room + 2), <ordinance> id: 'extra\(room)' would be ordinance 65; the most is 64.")) {
+            try CityDefinitions.base.applying([Self.xml(many)])
+        }
+    }
+
     @Test func whatAReaderDoesntKnowIsIgnoredAndNoted() throws {
         let ignored = IgnoredParts()
         var root = try XMLFields.root(XMLTag.parse("""
@@ -196,6 +214,10 @@ struct DefinitionTests {
         (#"<zoneType id="hotel" on="commercial"/>"#, "line 2, <zoneType> name: is required."),
         (#"<zoneType id="hotel" on="commercial" name="Hotel" houses="3"/>"#, "line 2, <zoneType> houses: only a residential zone grows single houses."),
         (#"<zoneType id="hotel" on="commercial" name="Hotel"><art icon="a.png"/></zoneType>"#, "line 2, <art> icon: only definitions read from a file can name art."),
+        (#"<ordinance id="salesTx" money="3"/>"#, "line 2, <ordinance> id: 'salesTx' isn't an ordinance yet. A new one needs a name and a category."),
+        (#"<ordinance id="curfew" name="Curfew"/>"#, "line 2, <ordinance> id: 'curfew' isn't an ordinance yet. A new one needs a name and a category."),
+        (#"<ordinance id="late-night" name="Curfew" category="safety"/>"#, "line 2, <ordinance> id: 'late-night' needs 1 to 64 letters and digits, starting with a letter."),
+        (#"<ordinance id="curfew" name="Curfew" category="bedtime"/>"#, "line 2, <ordinance> category: 'bedtime' is not one of money, safety, environment, business, other."),
     ])
     func badXMLIsRefusedSayingWhere(entries: String, message: String) {
         #expect(throws: FormatError("any-name.xml: \(message)")) { try CityDefinitions.base.applying([Self.xml(entries)]) }

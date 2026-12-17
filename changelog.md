@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.8.300
+
+- **Mods can add ordinances.** The city panel's list scrolls when there are more than fit.
+- **A city keeps ordinances from missing mods.** They're off until the mod is back, and the ticker says which.
+
 ## 0.8.204
 
 - **Regions have cable news.** FNN, the Furry News Network, tells of cities founded, renamed, and outgrowing each other, and has a great deal of time to fill.

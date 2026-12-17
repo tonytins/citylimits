@@ -32,6 +32,14 @@ public final class CityOrdinances {
         enactedFlags = Array(repeating: false, count: all.count)
     }
 
+    /// The ids of ordinances a saved city had in force that its definitions don't have, as when the
+    /// mod that added one isn't installed. They do nothing, and are saved again, so they're back in
+    /// force when the mod is.
+    public internal(set) var missing: [String] = []
+
+    /// The ids a save lists as in force.
+    var saved: [String] { enacted + missing }
+
     /// The ids of the ordinances in force, in order.
     public var enacted: [String] { all.indices.filter { enactedFlags[$0] }.map { all[$0].id } }
 

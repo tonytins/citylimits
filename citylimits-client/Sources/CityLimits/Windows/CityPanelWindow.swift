@@ -26,6 +26,10 @@ final class CityPanelWindow {
     private static let editRow: Float = 36
     private static let neighboursHeight: Float = 226
     private static let ordinanceRow: Float = 26
+    // More than this and the list scrolls, rather than the window outgrowing the screen.
+    private static let shownOrdinances = 10
+    // The bar beside a list that scrolls.
+    private static let scrollBar: Float = 6
     private static let noteSeconds = 2.0
     private static let mostEvents = 5
 
@@ -146,8 +150,8 @@ final class CityPanelWindow {
                 x: hasChallenge ? Self.wideWidth : Self.narrowWidth,
                 y: (hasChallenge ? Self.challengeHeight : Self.cityHeight) + (isDraft && onEditScenario != nil ? Self.editRow : 0)))
         case .ordinances:
-            // The rows run as far as the city's ordinances go, mods' included, with the note under them.
-            let rows = Float(city.ordinances.all.count) * Self.ordinanceRow
+            // The rows run as far as the city's ordinances go, mods' included, up to a screenful, with the note under them.
+            let rows = Float(min(city.ordinances.all.count, Self.shownOrdinances)) * Self.ordinanceRow
             view.setBounds(Rectangle(x: 12, y: 8, width: Self.narrowWidth - 24, height: rows), named: "ordinances")
             view.setBounds(Rectangle(x: 12, y: 8 + rows + 8, width: Self.narrowWidth - 24, height: 12), named: "ordinanceNote")
             view.setWindowSize(Vector2(x: Self.narrowWidth, y: 8 + rows + 30))
@@ -241,10 +245,15 @@ final class CityPanelWindow {
 
     // MARK: Ordinances
 
+    // The first ordinance in view, when there are more than fit.
+    private var firstOrdinance = 0
+
+    private var lastFirstOrdinance: Int { max(0, city.ordinances.all.count - Self.shownOrdinances) }
+
     private func ordinanceRow(at point: Vector2) -> Int? {
         guard let region = regionBounds() else { return nil }
         guard CheckCollisionPointRec(point, region) else { return nil }
-        let row = Int((point.y - region.y) / Self.ordinanceRow)
+        let row = firstOrdinance + Int((point.y - region.y) / Self.ordinanceRow)
         return city.ordinances.all.indices.contains(row) ? row : nil
     }
 
@@ -260,6 +269,11 @@ final class CityPanelWindow {
     /// Toggles the ordinance under a press, on the Ordinances tab. Call while it's the front
     /// window, after the window manager's update.
     func handleOrdinances(isFront: Bool) {
+        firstOrdinance = min(firstOrdinance, lastFirstOrdinance)
+        if isFront, tab == .ordinances, let region = regionBounds(), CheckCollisionPointRec(GetMousePosition(), region) {
+            let wheel = GetMouseWheelMove()
+            if wheel != 0 { firstOrdinance = max(0, min(lastFirstOrdinance, firstOrdinance - Int(wheel.rounded(wheel > 0 ? .up : .down)))) }
+        }
         guard orders.canBeGiven, isFront, tab == .ordinances, IsMouseButtonPressed(.left), let row = ordinanceRow(at: GetMousePosition()) else { return }
         let ordinance = city.ordinances.all[row]
         orders.give(.setOrdinance(ordinance.id, enacted: !city.ordinances.isEnacted(ordinance.id)))
@@ -308,8 +322,13 @@ final class CityPanelWindow {
         guard tab == .ordinances, let region = regionBounds() else { return }
         let hovered = ordinanceRow(at: GetMousePosition())
         let theme = Interface.theme
-        for (index, ordinance) in city.ordinances.all.enumerated() {
-            let row = Rectangle(x: region.x, y: region.y + Float(index) * Self.ordinanceRow, width: region.width, height: Self.ordinanceRow - 4)
+        let all = city.ordinances.all
+        let scrolls = all.count > Self.shownOrdinances
+        let width = scrolls ? region.width - Self.scrollBar - 4 : region.width
+        let shown = firstOrdinance..<min(all.count, firstOrdinance + Self.shownOrdinances)
+        for index in shown {
+            let ordinance = all[index]
+            let row = Rectangle(x: region.x, y: region.y + Float(index - firstOrdinance) * Self.ordinanceRow, width: width, height: Self.ordinanceRow - 4)
             let enacted = city.ordinances.isEnacted(ordinance.id)
             theme.fillRectangle(row, enacted ? theme.accent : theme.inputBackground)
             theme.outlineRectangle(row, enacted ? theme.accent : index == hovered ? theme.secondaryText : theme.border)
@@ -318,6 +337,12 @@ final class CityPanelWindow {
             let money = gameText.string(CityPanelText.moneyPerThousand, Self.signedMoney(ordinance.money))
             theme.drawText(money, x: Int(row.x + row.width) - 8 - theme.textWidth(of: money, size: 12), y: textY + 2, size: 12, color: enacted ? Palette.onAccent : theme.secondaryText)
         }
+        guard scrolls else { return }
+        let track = Rectangle(x: region.x + region.width - Self.scrollBar, y: region.y, width: Self.scrollBar, height: region.height - 4)
+        let thumbHeight = track.height * Float(Self.shownOrdinances) / Float(all.count)
+        let thumbY = track.y + (track.height - thumbHeight) * Float(firstOrdinance) / Float(lastFirstOrdinance)
+        theme.fillRectangle(track, theme.inputBackground)
+        theme.fillRectangle(Rectangle(x: track.x, y: thumbY, width: track.width, height: thumbHeight), theme.secondaryText)
     }
 
     // MARK: Neighbours

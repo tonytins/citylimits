@@ -167,15 +167,25 @@ public enum OrdinanceEffect: Hashable, Sendable {
     case traffic
 }
 
+/// The group an ordinance is shown in.
+public enum OrdinanceCategory: String, CaseIterable, Sendable {
+    case money
+    case safety
+    case environment
+    case business
+    case other
+}
+
 /// A city ordinance, after SimCity 3000's: a rule the player enacts or repeals at any time, which
-/// earns or costs money each year by population and nudges the city. A mod can change what one
-/// does, but not add others, since the engine decides when each is asked for.
+/// earns or costs money each year by population and nudges the city. Mods can change the game's
+/// and add their own.
 public struct OrdinanceSpec: Hashable, Sendable {
     public var id: String
     public var name: String
     /// What it earns each year for every 1,000 people, or below zero what it costs.
     public var money: Int
     public var effects: [OrdinanceEffect: Int]
+    public var category: OrdinanceCategory = .other
 
     public func amount(of effect: OrdinanceEffect) -> Int { effects[effect] ?? 0 }
 

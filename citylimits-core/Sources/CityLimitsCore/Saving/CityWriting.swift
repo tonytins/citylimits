@@ -43,7 +43,7 @@ extension CitySimulation {
             ("ordinanceIncomeFund", .int(budget.ordinanceIncomeFund)), ("ordinanceCostFund", .int(budget.ordinanceCostFund)),
             ("dealIncomeFund", .int(budget.dealIncomeFund)), ("dealCostFund", .int(budget.dealCostFund)),
             ("cut", .bool(budget.cutThisYear)), ("lastYear", year(budget.lastYear)), ("estimated", year(budget.estimated)),
-            ("ordinances", .array(ordinances.enacted.map(JSON.string))),
+            ("ordinances", .array(ordinances.saved.map(JSON.string))),
         ])
     }
 

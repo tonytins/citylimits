@@ -211,7 +211,7 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `ordinanceIncomeFund`, `ordinanceCostFund`, `dealIncomeFund`, `dealCostFund` | 64-bit numbers | What the ordinances and the neighbours' deals have earned and cost this year, counted the same way |
 | `cut` | yes or no | Whether something went unpaid this year |
 | `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers; `cut`, yes or no; then `ordinanceIncome`, `ordinanceCost`, `dealIncome`, and `dealCost`, numbers. Missing in a city too young to have one |
-| `ordinances` | list of text | The ids of the ordinances in force |
+| `ordinances` | list of text | The ids of the ordinances in force. One that no installed definitions have, such as a missing mod's, is kept and written back, and is off until it's installed again |
 
 ### NBRS
 

@@ -24,6 +24,8 @@ public enum SpecFormat {
     public static let maxCapacity = 1_000_000
     public static let maxInfluence = 255
     public static let maxOrdinanceMoney = 1000
+    /// The most ordinances a city's definitions can hold, the game's and every mod's.
+    public static let maxOrdinances = 64
     static let maxNameLength = 80
     static let maxDescriptionLength = 500
 
@@ -57,6 +59,15 @@ public enum SpecFormat {
         default: -100...900
         }
     }
+
+    /// Whether an id can name an ordinance: 1 to 64 letters and digits, starting with a letter, as
+    /// `salesTax` does.
+    public static func isValidOrdinanceId(_ id: String) -> Bool {
+        guard (1...64).contains(id.utf8.count), let first = id.utf8.first, isLetter(first) else { return false }
+        return id.utf8.allSatisfy { isLetter($0) || (0x30...0x39).contains($0) }
+    }
+
+    private static func isLetter(_ byte: UInt8) -> Bool { (0x41...0x5A).contains(byte) || (0x61...0x7A).contains(byte) }
 
     /// Whether an id can name a mod or a scenario: lowercase letters, digits, and single hyphens.
     public static func isValidId(_ id: String) -> Bool {
@@ -327,37 +338,61 @@ extension CityDefinitions {
         if let rate = try fields.int("taxRate", in: 0...CityBudget.maxTaxRate) { economy.taxRate = rate }
     }
 
+    // An ordinance the definitions have is changed by what an entry gives. One they don't is added,
+    // and needs a name and a category, so a misspelt id is refused rather than taken for a new one.
     private mutating func applyOrdinances(_ entries: [XMLFields]) throws(FormatError) {
         var ordinances = self.ordinances
-        let known = CityDefinitions.base.ordinances.map(\.id)
         try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) -> String in
             let id = try entry.requiredString("id")
-            guard known.contains(id) else {
-                throw FormatError("\(entry.at("id")): '\(id)' is not one of \(known.joined(separator: ", ")).")
+            guard SpecFormat.isValidOrdinanceId(id) else {
+                throw FormatError("\(entry.at("id")): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
             }
             return id
         }) { (entry: inout XMLFields, id: String) throws(FormatError) in
-            let index = ordinances.firstIndex { $0.id == id }!
-            if let name = try Self.name(&entry) { ordinances[index].name = name }
-            if let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney) {
-                ordinances[index].money = money
+            let name = try Self.name(&entry)
+            let category = try Self.category(&entry)
+            let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
+            let effects = try Self.ordinanceEffects(&entry)
+            if let index = ordinances.firstIndex(where: { $0.id == id }) {
+                if let name { ordinances[index].name = name }
+                if let category { ordinances[index].category = category }
+                if let money { ordinances[index].money = money }
+                if let effects { ordinances[index].effects = effects }
+                return
             }
-            if let items = try entry.entries("effects", of: "effect") {
-                // Given effects replace the ordinance's whole.
-                var effects: [OrdinanceEffect: Int] = [:]
-                for var each in items {
-                    let name = try each.requiredString("on")
-                    guard let effect = SpecFormat.ordinanceEffects.first(where: { $0.key == name })?.value else {
-                        throw FormatError("\(each.at("on")): '\(name)' is not one of \(SpecFormat.ordinanceEffects.map(\.key).joined(separator: ", ")).")
-                    }
-                    guard effects[effect] == nil else { throw FormatError("\(each.at("on")): '\(name)' is given twice.") }
-                    effects[effect] = try each.requiredInt("amount", in: SpecFormat.range(of: effect))
-                    each.finish()
-                }
-                ordinances[index].effects = effects
+            guard let name, let category else {
+                throw FormatError("\(entry.at("id")): '\(id)' isn't an ordinance yet. A new one needs a name and a category.")
             }
+            guard ordinances.count < SpecFormat.maxOrdinances else {
+                throw FormatError("\(entry.at("id")): '\(id)' would be ordinance \(ordinances.count + 1); the most is \(SpecFormat.maxOrdinances).")
+            }
+            ordinances.append(OrdinanceSpec(id: id, name: name, money: money ?? 0, effects: effects ?? [:], category: category))
         }
         self.ordinances = ordinances
+    }
+
+    private static func category(_ entry: inout XMLFields) throws(FormatError) -> OrdinanceCategory? {
+        guard let name = entry.string("category") else { return nil }
+        guard let category = OrdinanceCategory(rawValue: name) else {
+            throw FormatError("\(entry.at("category")): '\(name)' is not one of \(OrdinanceCategory.allCases.map(\.rawValue).joined(separator: ", ")).")
+        }
+        return category
+    }
+
+    // Given effects replace an ordinance's whole.
+    private static func ordinanceEffects(_ entry: inout XMLFields) throws(FormatError) -> [OrdinanceEffect: Int]? {
+        guard let items = try entry.entries("effects", of: "effect") else { return nil }
+        var effects: [OrdinanceEffect: Int] = [:]
+        for var each in items {
+            let name = try each.requiredString("on")
+            guard let effect = SpecFormat.ordinanceEffects.first(where: { $0.key == name })?.value else {
+                throw FormatError("\(each.at("on")): '\(name)' is not one of \(SpecFormat.ordinanceEffects.map(\.key).joined(separator: ", ")).")
+            }
+            guard effects[effect] == nil else { throw FormatError("\(each.at("on")): '\(name)' is given twice.") }
+            effects[effect] = try each.requiredInt("amount", in: SpecFormat.range(of: effect))
+            each.finish()
+        }
+        return effects
     }
 
     // MARK: Writing
@@ -407,7 +442,7 @@ extension CityDefinitions {
                 infrastructureEntry("clearing", infrastructure.clearing),
             ]),
             ("ordinances", ordinances.map { ordinance in
-                XMLTag("ordinance", [("id", ordinance.id), ("name", ordinance.name), ("money", "\(ordinance.money)")], children: [
+                XMLTag("ordinance", [("id", ordinance.id), ("name", ordinance.name), ("category", ordinance.category.rawValue), ("money", "\(ordinance.money)")], children: [
                     XMLTag("effects", children: SpecFormat.ordinanceEffects.compactMap { pair in
                         ordinance.effects[pair.value].map { XMLTag("effect", [("on", pair.key), ("amount", "\($0)")]) }
                     })

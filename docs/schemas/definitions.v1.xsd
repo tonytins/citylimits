@@ -193,15 +193,19 @@
     </xs:sequence>
     <xs:attribute name="id" use="required">
       <xs:simpleType>
-        <xs:restriction base="xs:string">
-          <xs:enumeration value="salesTax"/><xs:enumeration value="incomeTax"/><xs:enumeration value="legalizedGambling"/>
-          <xs:enumeration value="parkingFines"/><xs:enumeration value="neighbourhoodWatch"/><xs:enumeration value="smokeDetectors"/>
-          <xs:enumeration value="pollutionControls"/><xs:enumeration value="energyConservation"/><xs:enumeration value="tourismPromotion"/>
-          <xs:enumeration value="industrialPromotion"/>
-        </xs:restriction>
+        <!-- One of the game's, such as salesTax, to change it, or a new one, which needs a name and a category. -->
+        <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9]{0,63}"/></xs:restriction>
       </xs:simpleType>
     </xs:attribute>
     <xs:attribute name="name" type="words"/>
+    <xs:attribute name="category">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="money"/><xs:enumeration value="safety"/><xs:enumeration value="environment"/>
+          <xs:enumeration value="business"/><xs:enumeration value="other"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
     <xs:attribute name="money">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-1000"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
     </xs:attribute>

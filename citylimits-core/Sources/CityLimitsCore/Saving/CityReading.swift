@@ -49,6 +49,9 @@ extension CitySimulation {
 
         if var budget = try fields("budget") { try budget.restoreBudget(city) }
         city.applyOrdinances()
+        if !city.ordinances.missing.isEmpty {
+            notes.append("Its ordinances \(city.ordinances.missing.joined(separator: ", ")) come from mods that aren't installed, so they're off until the mods are back.")
+        }
         if var neighbours = try fields("neighbours") { try neighbours.restoreNeighbours(city) }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
         if resume == nil { city.tracePowerNow() }
@@ -171,14 +174,25 @@ private extension JSONFields {
 
         let ordinances = city.ordinances
         for index in ordinances.enactedFlags.indices { ordinances.enactedFlags[index] = false }
-        for id in try strings("ordinances") ?? [] {
-            guard let index = ordinances.all.firstIndex(where: { $0.id == id }) else {
-                throw FormatError("\(at("ordinances")): '\(id)' is not an ordinance.")
+        ordinances.missing = []
+        let ids = try strings("ordinances") ?? []
+        guard ids.count <= Self.mostSavedOrdinances else {
+            throw FormatError("\(at("ordinances")): lists \(ids.count) ordinances; the most is \(Self.mostSavedOrdinances).")
+        }
+        for id in ids {
+            guard SpecFormat.isValidOrdinanceId(id) else { throw FormatError("\(at("ordinances")): '\(id)' can't name an ordinance.") }
+            if let index = ordinances.all.firstIndex(where: { $0.id == id }) {
+                ordinances.enactedFlags[index] = true
+            } else if !ordinances.missing.contains(id) {
+                ordinances.missing.append(id)
             }
-            ordinances.enactedFlags[index] = true
         }
         ordinances.sum()
     }
+
+    // Those in force, and those kept from mods that are gone, which can outnumber what one set of
+    // definitions holds.
+    static let mostSavedOrdinances = 4 * SpecFormat.maxOrdinances
 
     mutating func restoreNeighbours(_ city: CitySimulation) throws(FormatError) {
         func side(_ name: String, _ at: String) throws(FormatError) -> Side {

@@ -196,6 +196,11 @@ Turn both off for Micropolis' rule, where only lines, zones, and buildings carry
 ```xml
 <definitions version="1">
   <ordinance id="neighbourhoodWatch" name="Night patrols" money="-3"/>
+  <ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
+    <effects>
+      <effect on="traffic" amount="-5"/>
+    </effects>
+  </ordinance>
   <ordinance id="salesTax">
     <effects>
       <effect on="commercialDemand" amount="-20"/>
@@ -204,12 +209,15 @@ Turn both off for Micropolis' rule, where only lines, zones, and buildings carry
 </definitions>
 ```
 
-Ordinances are city-wide rules the player turns on and off at any time, after SimCity 3000's. While one is on, it earns the city money or costs it, by its population, and changes how the city behaves. Each `<ordinance>` names one of the game's by its id; a mod can change what it is called, what it costs, and what it does, but can't add new ones.
+Ordinances are city-wide rules the player turns on and off at any time, after SimCity 3000's. While one is on, it earns the city money or costs it, by its population, and changes how the city behaves. An `<ordinance>` with the id of one the game or an earlier mod has changes what it gives; one with a new id adds an ordinance, and needs a `name` and a `category`. There can be 64 in all.
+
+A city with an ordinance from a mod that isn't installed keeps it, switched off, and has it again when the mod is back.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
-| `id` | Which ordinance to change; see the table below | One of the ten |
+| `id` | Which ordinance to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `name` | Its name, as the player sees it | 1 to 80 characters |
+| `category` | Where it belongs: `money`, `safety`, `environment`, `business`, or `other` | One of those |
 | `money` | What it earns each year for every 1,000 people, or costs, below zero. A city of 10,000 collects about $500 a year in taxes at 7% | -1 000 to 1 000 |
 | `<effects>` | What it does while it is on: an `<effect>` each, with what it's `on` and its `amount`. The list replaces the game's whole, and an empty `<effects/>` takes them all away | Each effect at most once |
 
@@ -224,18 +232,18 @@ Ordinances are city-wide rules the player turns on and off at any time, after Si
 
 The game's ordinances, CityLimits' own:
 
-| `id` | Name | Money a year per 1,000 people | Effects |
-|---|---|---|---|
-| `salesTax` | Sales tax | +$6 | Commercial demand -40 |
-| `incomeTax` | Income tax | +$8 | Residential demand -60 |
-| `legalizedGambling` | Legalized gambling | +$10 | Crime +15 |
-| `parkingFines` | Parking fines | +$2 | Traffic -10% |
-| `neighbourhoodWatch` | Neighbourhood watch | -$5 | Crime -15 |
-| `smokeDetectors` | Smoke detectors | -$3 | Fires -50% |
-| `pollutionControls` | Pollution controls | -$6 | Industrial pollution -30%, industrial demand -40 |
-| `energyConservation` | Energy conservation | -$4 | Power capacity +15% |
-| `tourismPromotion` | Tourism promotion | -$5 | Commercial demand +50 |
-| `industrialPromotion` | Industrial promotion | -$5 | Industrial demand +50 |
+| `id` | Name | Category | Money a year per 1,000 people | Effects |
+|---|---|---|---|---|
+| `salesTax` | Sales tax | `money` | +$6 | Commercial demand -40 |
+| `incomeTax` | Income tax | `money` | +$8 | Residential demand -60 |
+| `legalizedGambling` | Legalized gambling | `money` | +$10 | Crime +15 |
+| `parkingFines` | Parking fines | `money` | +$2 | Traffic -10% |
+| `neighbourhoodWatch` | Neighbourhood watch | `safety` | -$5 | Crime -15 |
+| `smokeDetectors` | Smoke detectors | `safety` | -$3 | Fires -50% |
+| `pollutionControls` | Pollution controls | `environment` | -$6 | Industrial pollution -30%, industrial demand -40 |
+| `energyConservation` | Energy conservation | `environment` | -$4 | Power capacity +15% |
+| `tourismPromotion` | Tourism promotion | `business` | -$5 | Commercial demand +50 |
+| `industrialPromotion` | Industrial promotion | `business` | -$5 | Industrial demand +50 |
 
 When a city of 2,000 people or more could use one it hasn't turned on, the news ticker asks for it, once a quarter, the most pressing first: energy conservation for brownouts, a neighbourhood watch for crime, pollution controls for smog, smoke detectors while fires burn, a way to raise money after a year in the red, and promotion when business is slack. What an ordinance asks for stays the same when a mod changes what it does.
 

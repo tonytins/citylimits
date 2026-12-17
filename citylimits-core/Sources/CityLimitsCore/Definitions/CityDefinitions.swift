@@ -179,17 +179,17 @@ extension CityDefinitions {
         // 1,000 people a year, against a city of 10,000 collecting about $500 in taxes at 7%;
         // demand is in the units the tax rate pushes it by, a percent of tax being 20 to 30.
         ordinances: [
-            OrdinanceSpec(id: "salesTax", name: "Sales tax", money: 6, effects: [.commercialDemand: -40]),
-            OrdinanceSpec(id: "incomeTax", name: "Income tax", money: 8, effects: [.residentialDemand: -60]),
-            OrdinanceSpec(id: "legalizedGambling", name: "Legalized gambling", money: 10, effects: [.crime: 15]),
-            OrdinanceSpec(id: "parkingFines", name: "Parking fines", money: 2, effects: [.traffic: -10]),
-            OrdinanceSpec(id: "neighbourhoodWatch", name: "Neighbourhood watch", money: -5, effects: [.crime: -15]),
-            OrdinanceSpec(id: "smokeDetectors", name: "Smoke detectors", money: -3, effects: [.fires: -50]),
+            OrdinanceSpec(id: "salesTax", name: "Sales tax", money: 6, effects: [.commercialDemand: -40], category: .money),
+            OrdinanceSpec(id: "incomeTax", name: "Income tax", money: 8, effects: [.residentialDemand: -60], category: .money),
+            OrdinanceSpec(id: "legalizedGambling", name: "Legalized gambling", money: 10, effects: [.crime: 15], category: .money),
+            OrdinanceSpec(id: "parkingFines", name: "Parking fines", money: 2, effects: [.traffic: -10], category: .money),
+            OrdinanceSpec(id: "neighbourhoodWatch", name: "Neighbourhood watch", money: -5, effects: [.crime: -15], category: .safety),
+            OrdinanceSpec(id: "smokeDetectors", name: "Smoke detectors", money: -3, effects: [.fires: -50], category: .safety),
             OrdinanceSpec(
                 id: "pollutionControls", name: "Pollution controls", money: -6,
-                effects: [.industrialPollution: -30, .industrialDemand: -40]),
-            OrdinanceSpec(id: "energyConservation", name: "Energy conservation", money: -4, effects: [.powerCapacity: 15]),
-            OrdinanceSpec(id: "tourismPromotion", name: "Tourism promotion", money: -5, effects: [.commercialDemand: 50]),
-            OrdinanceSpec(id: "industrialPromotion", name: "Industrial promotion", money: -5, effects: [.industrialDemand: 50]),
+                effects: [.industrialPollution: -30, .industrialDemand: -40], category: .environment),
+            OrdinanceSpec(id: "energyConservation", name: "Energy conservation", money: -4, effects: [.powerCapacity: 15], category: .environment),
+            OrdinanceSpec(id: "tourismPromotion", name: "Tourism promotion", money: -5, effects: [.commercialDemand: 50], category: .business),
+            OrdinanceSpec(id: "industrialPromotion", name: "Industrial promotion", money: -5, effects: [.industrialDemand: 50], category: .business),
         ])
 }
