@@ -15,18 +15,23 @@ This file holds the rules every change follows. Read the guide for the work at h
 | The server, a region's folder, the network, or the agent | [docs/server.md](docs/server.md), [docs/network.md](docs/network.md), [docs/agent.md](docs/agent.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
-CityLimits is six Swift packages side by side, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone. Only its tests use the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
+CityLimits is seven Swift packages side by side, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone. Only its tests use the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
 
 In `citylimits-files/`:
 
-- `Sources/CityLimitsFiles` holds the city and challenge file, its boxes and their fields, its JSON, and the Micropolis city it starts with, described in [docs/city-file.md](docs/city-file.md). It knows what a file holds and nothing of what it means to a city: that's the core's `Saving/`. It depends on nothing, and the core passes on its `JSON` and `FormatError`.
+- `Sources/CityLimitsFiles` holds the city and challenge file, its boxes and their fields, its JSON, and the Micropolis city it starts with, described in [docs/city-file.md](docs/city-file.md). It knows what a file holds and nothing of what it means to a city: that's the core's `Saving/`. It depends on no other package, and the core passes on its `JSON` and `FormatError`.
 - `Tests/CityLimitsFilesTests` covers it, and holds the page and the schema to the code's own list of fields.
+
+In `citylimits-converter/`:
+
+- `Sources/CityLimitsConverter` is the program, `citylimits-converter`, which turns one kind of city or challenge file into another by moving what it holds. Anything that has to open a city belongs in the game.
+- `Tests/CityLimitsConverterTests` covers it and its command line.
 
 In `citylimits-core/`:
 
 - `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`.
 - `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of its `Resources/Text`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
-- `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run and the scenario command, which need no window, and the debug switches, read through swift-configuration.
+- `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run, the scenario command, and making a challenge of a scenario, which need no window, and the debug switches, read through swift-configuration.
 - `Tests/CityLimitsCoreTests` covers the core and the command line, and `Tests/CityLimitsTextTests` the text and its tables.
 
 In `citylimits-client/`:
@@ -69,6 +74,7 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 ```sh
 swift build --package-path citylimits-client # the game and the core; must build with no new warnings
 swift test --package-path citylimits-files   # the files' tests
+swift test --package-path citylimits-converter # the converter's
 swift test --package-path citylimits-core    # the core's, nearly all of them
 swift test --package-path citylimits-client  # the game's own tests
 swift test --package-path citylimits-network # the network's
@@ -83,6 +89,12 @@ The command line needs the game's name before its arguments, or SwiftPM takes th
 swift run citylimits --headless --ticks 768        # run a city for a year with no window and read the log
 swift run citylimits scenario list                 # the built-in scenarios
 swift run citylimits scenario demo-town --headless # run one; --json for its report, --file for your own
+```
+
+`citylimits-converter` turns one kind of city or challenge file into another, described in [docs/saving.md](docs/saving.md#a-city-as-json):
+
+```sh
+swift run --package-path citylimits-converter citylimits-converter Joffburg.ctyx Joffburg.ctyf
 ```
 
 The build must finish without new warnings, and every package's tests must pass; none includes another's. Each package but the files', which has no dependencies, has a `Package.resolved`: keep a dependency they share at the same version in all of them. Passing tests do not prove the game works.

@@ -250,7 +250,7 @@ struct CityFileTests {
         #expect(throws: FormatError.self) { try Self.open(Self.file(city, without: ["IDNT"], adding: [box])) }
     }
 
-    // MARK: Old saves
+    // MARK: Saving over a file that can't be read
 
     @Test func savingOverAnOldSaveKeepsACopyOfIt() throws {
         try Fixtures.withTemporaryFolder { folder in
@@ -274,6 +274,19 @@ struct CityFileTests {
         }
     }
 
+    // One from a version that added something this one can't do without.
+    @Test func savingOverANewerCityKeepsACopyOfIt() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let file = folder.appendingPathComponent("Port.ctyx"), city = SimulationParityTests.scriptedPort(fullSize: true)
+            let newer = try Self.file(city, adding: [CityContainer.Box(type: "DPTH", flags: 1, contents: [1])]).encoded()
+            try Data(newer).write(to: file)
+            #expect(CityFiles.list(folder).map(\.isUnreadable) == [true])
+            let copy = try #require(try CityFiles.write(city, to: file))
+            #expect(try Data(contentsOf: copy) == Data(newer))
+            #expect(CityFiles.list(folder).map(\.isUnreadable) == [false])
+        }
+    }
+
     @Test func anOldSaveThatCantBeCopiedIsLeftAlone() throws {
         try Fixtures.withTemporaryFolder { folder in
             let file = folder.appendingPathComponent("Port.ctyx")
@@ -283,38 +296,6 @@ struct CityFileTests {
             try Data().write(to: folder.appendingPathComponent(CityFiles.oldSavesFolder))
             #expect(throws: FormatError.self) { try CityFiles.write(SimulationParityTests.scriptedPort(fullSize: true), to: file) }
             #expect(try Data(contentsOf: file) == old)
-        }
-    }
-
-    // MARK: Converting
-
-    // To JSON and back, byte for byte, with a part this version doesn't know; and out as a
-    // Micropolis city.
-    @Test func aCityConvertsToJSONAndBackWithNothingLost() throws {
-        try Fixtures.withTemporaryFolder { folder in
-            func at(_ name: String) -> URL { folder.appendingPathComponent(name) }
-            let city = SimulationParityTests.scriptedPort(fullSize: true)
-            city.run(steps: 777)
-            let bytes = try Self.file(city, adding: [CityContainer.Box(type: "WTHR", flags: 0, contents: [1, 2, 3])]).encoded()
-            try Data(bytes).write(to: at("a.ctyx"))
-            #expect(try CityFiles.convert(at("a.ctyx"), to: at("a.ctyf")).isEmpty)
-            let notes = try CityFiles.convert(at("a.ctyf"), to: at("b.ctyx"))
-            #expect(notes.count == 1 && notes[0].contains("WTHR"))
-            #expect(try Data(contentsOf: at("b.ctyx")) == Data(bytes))
-            _ = try CityFiles.convert(at("a.ctyf"), to: at("a.cty"))
-            #expect(try Data(contentsOf: at("a.cty")) == Data(bytes.prefix(MicropolisBody.bytes)))
-
-            // The game doesn't open the JSON, and says what it is.
-            #expect(throws: FormatError("The file is a city file as JSON, for looking into. 'citylimits convert' makes it a city again.")) {
-                try CityFiles.read(at("a.ctyf"))
-            }
-            #expect(Set(CityFiles.list(folder).map(\.file.lastPathComponent)) == ["a.ctyx", "b.ctyx", "a.cty"])
-            // One changed so it couldn't open isn't made a city.
-            let text = try String(contentsOf: at("a.ctyf"), encoding: .utf8)
-            #expect(text.contains(#""founded": 1900"#))
-            try text.replacingOccurrences(of: #""founded": 1900"#, with: #""founded": 1850"#).write(to: at("c.ctyf"), atomically: true, encoding: .utf8)
-            #expect(throws: FormatError.self) { try CityFiles.convert(at("c.ctyf"), to: at("c.ctyx")) }
-            #expect(!FileManager.default.fileExists(atPath: at("c.ctyx").path))
         }
     }
 

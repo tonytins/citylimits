@@ -99,11 +99,11 @@ struct CityContainerTests {
         #expect(throws: FormatError("The file is a plain Micropolis city, with nothing of CityLimits' in it.")) {
             try CityContainer.read(Self.body().encoded(), as: .city)
         }
-        // A 2.0 save, which starts with its own name and is bigger than a Micropolis city.
-        let old = Array("CLCITY".utf8) + Array(repeating: 0, count: 40_000)
-        for bytes in [[], Array("FORM SCDH".utf8), old] {
+        for bytes in [[], Array("FORM SCDH".utf8)] {
             #expect(throws: FormatError("The file isn't a CityLimits city, or it's damaged.")) { try CityContainer.read(bytes, as: .city) }
         }
+        // A save from before version 1 is known by its start.
+        #expect(throws: CityContainer.older) { try CityContainer.read(Array("CLCITY".utf8) + Array(repeating: 0, count: 40_000), as: .city) }
     }
 
     @Test func aLaterVersionIsRefusedBeforeItsChecksum() throws {

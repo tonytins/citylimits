@@ -181,7 +181,7 @@ struct ScenarioTests {
                 if FileManager.default.fileExists(atPath: script) { scenarios.append(script) }
                 let challenge = Self.builtIn.appendingPathComponent("\(id).scn")
                 if FileManager.default.fileExists(atPath: challenge.path) {
-                    let file = try CityContainer.read(CityFiles.readBytes(challenge), as: .challenge)
+                    let file = try CityContainer.read(DiskFile.read(challenge), as: .challenge)
                     scenarios.append(try write("\(id)-scn.xml", ChallengeFile.text(file)))
                 }
             }

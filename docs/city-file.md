@@ -5,7 +5,7 @@ This page specifies the two files CityLimits keeps a city in, closely enough to 
 - `.ctyx`, a city being played;
 - `.scn`, a challenge: a city, and what's asked of the player.
 
-Both are a Micropolis city with CityLimits' own parts after it. For where the files go and how the game treats them, see [Saving cities](./saving.md) and [Scenarios](./scenarios.md). `citylimits convert city.ctyx city.ctyf` writes either as [JSON](#as-json), which is the easy way to look into one.
+Both are a Micropolis city with CityLimits' own parts after it. For where the files go and how the game treats them, see [Saving cities](./saving.md) and [Scenarios](./scenarios.md). `citylimits-converter city.ctyx city.ctyf` writes either as [JSON](#as-json), which is the easy way to look into one.
 
 ## Layout
 
@@ -354,11 +354,11 @@ To add something to the format:
 
 ## As JSON
 
-`citylimits convert` writes a file of either kind as JSON, `.ctyf`, and makes the same file of it again, byte for byte:
+[`citylimits-converter`](./saving.md#a-city-as-json) writes a file of either kind as JSON, `.ctyf`, and makes the same file of it again, byte for byte:
 
 ```sh
-citylimits convert Joffburg.ctyx Joffburg.ctyf
-citylimits convert Joffburg.ctyf Joffburg.ctyx
+citylimits-converter Joffburg.ctyx Joffburg.ctyf
+citylimits-converter Joffburg.ctyf Joffburg.ctyx
 ```
 
 ```json
@@ -380,7 +380,7 @@ citylimits convert Joffburg.ctyf Joffburg.ctyx
 - A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `identity`, `mods`, `budget`, `ordinances`, `neighbours`, `nextDoor`, `money`, `contracts`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
 - A box that isn't known, or wouldn't come back the same from its fields, has its bytes as base64 in `data`.
 
-[`city-file.v1.schema.json`](./schemas/city-file.v1.schema.json) describes it, and is the machine-readable list of every box's fields. JSON changed by hand has to open as a city before it's made into one.
+[`city-file.v1.schema.json`](./schemas/city-file.v1.schema.json) describes it, and is the machine-readable list of every box's fields. JSON changed by hand is made into a file when every box this version knows reads; the game refuses it on opening if what it says is wrong.
 
 ## In the code
 

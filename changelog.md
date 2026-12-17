@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.8.101
+
+- **Converting city files is a program of its own**, `citylimits-converter`, which needs no game. It writes a city or a challenge as JSON, back again, or as a `.cty` for Micropolis. It's built from the source for now; [its guide](docs/saving.md#a-city-as-json) has the rest.
+- **BREAKING:** `citylimits convert` is gone. Making a challenge of a scenario in XML is now `citylimits challenge`. To turn a `.cty` into a CityLimits city, open it in the game and save it.
+- **Load Game lists every city file it can't open**, damaged ones and those from a newer version too, and says why when you pick one. Saving over one keeps a copy in `Old saves`.
+
 ## 0.7.148
 
 - **Invite spectators and agents from the game.** The host's window has who the next invite is for, and what agents may do: stay out, watch, or watch and chat. [Hosting a region](docs/hosting.md#spectators-and-agents) has the rest.

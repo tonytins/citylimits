@@ -2,6 +2,7 @@
 /// bytes of big-endian 16-bit words. First six histories of 240, then a block of 120 settings,
 /// then the 120 by 100 map, column by column.
 public struct MicropolisBody: Equatable, Sendable {
+    public static let fileExtension = "cty"
     public static let bytes = (histories.count * historyLength + settingsLength + width * height) * 2
     public static let width = 120
     public static let height = 100

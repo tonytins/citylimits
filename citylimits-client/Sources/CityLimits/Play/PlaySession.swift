@@ -151,7 +151,7 @@ final class PlaySession {
         }
         (cityFile, savedText, autosavedText) = (file, text, text)
         if let kept {
-            gameLog.info("The 2.0 save \(name) replaced is kept as \(kept.path)")
+            gameLog.info("\(name) couldn't be read before it was replaced, and is kept as \(kept.path)")
             screen.advise(gameText.string(AlertText.savedKeepingOld, city.name, name, CityFiles.oldSavesFolder))
         } else {
             screen.advise(gameText.string(AlertText.saved, city.name, name))

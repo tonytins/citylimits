@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/city-file.v1.schema.json",
   "title": "A CityLimits city or challenge, version 1, as JSON (.ctyf)",
-  "description": "What citylimits convert writes of a .ctyx or a .scn. docs/city-file.md explains every value. Each box's fields are in the order the binary file has them.",
+  "description": "What citylimits-converter writes of a .ctyx or a .scn. docs/city-file.md explains every value. Each box's fields are in the order the binary file has them.",
   "type": "object",
   "properties": {
     "format": {

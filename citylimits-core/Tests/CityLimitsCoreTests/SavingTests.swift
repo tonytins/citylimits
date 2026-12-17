@@ -4,21 +4,32 @@ import Testing
 @testable import CityLimitsCore
 
 struct SavingTests {
-    // What 0.5 and early 0.6 saved: the binary save of each extension, and the JSON one.
-    @Test(arguments: ["Port.cl", "Port.ctyx", "Port.fcl", "Port.ctyf"])
-    func anOldSaveIsListedAndRefusedSayingWhatOpensIt(name: String) throws {
+    private static let older = FormatError("It's a save from before version 1 of the city file. CityLimits 0.6 opens it, and what it saves opens here.")
+
+    // Saves from before version 1, under their own names and the one a few early ones have, and
+    // files that are damaged: a player sees each in the list, and is told why it won't open.
+    @Test(arguments: [("Port.cl", older), ("Port.fcl", older), ("Port.ctyx", older), ("Port.CTYX", nil), ("Port.cty", nil)])
+    func aFileThatCantBeReadIsListedAndRefusedSayingWhy(name: String, refusal: FormatError?) throws {
         try Fixtures.withTemporaryFolder { folder in
             let file = folder.appendingPathComponent(name)
-            let isJSON = name.hasSuffix("f") || name.hasSuffix("fcl")
-            let old = isJSON ? Data(#"{ "format": "2.0", "name": "Port Town" }"#.utf8) : try Data(contentsOf: Fixtures.url("port-town-0.5.cl"))
+            let old = refusal == nil ? Data("not a city".utf8) : try Data(contentsOf: Fixtures.url("port-town-0.5.cl"))
             try old.write(to: file)
-            let refusal = FormatError(
-                "It was saved by 0.5 or an early 0.6, in a format CityLimits doesn't read any more. Open it in 0.6 and save it there, and it opens here.")
-            #expect(throws: refusal) { try CityFiles.read(file) }
-            #expect(throws: refusal) { try CityFiles.convert(file, to: folder.appendingPathComponent("New.ctyx")) }
-            #expect(CityFiles.list(folder).map(\.name) == ["Port"])
-            #expect(CityFiles.list(folder).map(\.isOld) == [true])
+            let thrown = #expect(throws: FormatError.self) { try CityFiles.read(file) }
+            if let refusal { #expect(thrown == refusal) }
+            #expect(CityFiles.list(folder).map(\.name) == ["Port"] && CityFiles.list(folder)[0].isUnreadable)
             #expect(try Data(contentsOf: file) == old)
+        }
+    }
+
+    // The JSON is for looking into, and a city's copy of it isn't another city.
+    @Test func aCityAsJSONIsntListed() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let file = folder.appendingPathComponent("Port.ctyf")
+            try Data("{}".utf8).write(to: file)
+            #expect(CityFiles.list(folder).isEmpty)
+            #expect(throws: FormatError("The file is a city file as JSON, for looking into. 'citylimits-converter' makes it a city again.")) {
+                try CityFiles.read(file)
+            }
         }
     }
 

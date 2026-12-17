@@ -57,7 +57,7 @@ final class LoadWindow {
     }
 
     private static func line(_ city: SavedCitySummary) -> String {
-        guard !city.isOld else { return "\(city.name)   \(gameText.string(LoadText.old))" }
+        guard !city.isUnreadable else { return "\(city.file.lastPathComponent)   \(gameText.string(LoadText.unreadable))" }
         let kind: String? = switch city.file.pathExtension.lowercased() {
         case MicropolisImport.fileExtension: gameText.string(LoadText.micropolis)
         case _ where Autosave.isAutosave(city.file): gameText.string(LoadText.autosave)

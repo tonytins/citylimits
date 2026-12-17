@@ -31,7 +31,7 @@ A played scenario is a city like any other, with its challenge (`Challenge`, kep
 | `hard-times` | 1972, about 21,000 people | 1982 | No police, and crime everywhere | Average crime 90 or less, 15,000 people |
 | `aftershock` | 1922, about 21,000 people | 1928 | Earthquakes in 1922 and 1924 | 10,000 people, out of debt |
 
-Each is a `.scn`. The last three were made with the editor's own machinery: a town laid out and grown on a seeded map, then saved through `ScenarioEdit`. `citylimits convert aftershock.scn aftershock.ctyf` shows what one holds as JSON, to compare two versions of it. Each is lost when left alone. Win or lose, the city plays on, so their numbers are a starting point, open to tuning in the editor.
+Each is a `.scn`. The last three were made with the editor's own machinery: a town laid out and grown on a seeded map, then saved through `ScenarioEdit`. `citylimits-converter aftershock.scn aftershock.ctyf` shows what one holds as JSON, to compare two versions of it. Each is lost when left alone. Win or lose, the city plays on, so their numbers are a starting point, open to tuning in the editor.
 
 ## Editing a scenario
 
@@ -97,13 +97,13 @@ A challenge is one file, `.scn`: the city it starts from, saved as any city is, 
 
 SimCity 2000's scenarios are `.scn` files too. One is refused, as not being CityLimits'.
 
-`citylimits convert` makes a scenario in XML into a challenge, with the city it starts from, whether saved or grown from its seed:
+`citylimits challenge` makes a scenario in XML into a challenge, with the city it starts from, whether saved or grown from its seed. [`citylimits-converter`](./saving.md#a-city-as-json) makes a challenge into other kinds of file. Neither writes over a file unless given `--replace`.
 
 ```sh
-citylimits convert my-town.xml my-town.scn      # a challenge of it
-citylimits convert my-town.scn my-town.ctyf     # a challenge as JSON, to look into or compare
-citylimits convert my-town.ctyf my-town.scn     # and back
-citylimits convert my-town.scn my-town.cty      # its city, for Micropolis
+citylimits challenge my-town.xml my-town.scn      # a challenge of it
+citylimits-converter my-town.scn my-town.ctyf     # a challenge as JSON, to look into or compare
+citylimits-converter my-town.ctyf my-town.scn     # and back
+citylimits-converter my-town.scn my-town.cty      # its city, for Micropolis
 ```
 
 ## The XML, version 1

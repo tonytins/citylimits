@@ -78,21 +78,20 @@ final class Console {
 }
 
 struct CommandLineTests {
-    @Test func convertWritesAFileAndReplacesOneOnlyWhenTold() throws {
+    @Test func challengeWritesAFileAndReplacesOneOnlyWhenTold() throws {
         try Fixtures.withTemporaryFolder { folder in
-            let source = Fixtures.bridgeport.path, file = folder.appendingPathComponent("Bridgeport.ctyx").path
-            func convert(_ arguments: [String]) -> (Invocation, Console) {
+            let source = folder.appendingPathComponent("demo.xml"), file = folder.appendingPathComponent("demo.scn").path
+            try DemoTown.text.write(to: source, atomically: true, encoding: .utf8)
+            func challenge(_ arguments: [String]) -> (Invocation, Console) {
                 let console = Console()
-                return (console.runner(folders: .beside(folder)).run(["convert"] + arguments), console)
+                return (console.runner(folders: .beside(folder)).run(["challenge"] + arguments), console)
             }
-            let (done, console) = convert([source, file])
+            let (done, console) = challenge([source.path, file])
             #expect(done == .exit(ExitCode.success) && console.error.isEmpty && console.output == ["Wrote \(file)"])
-            let city = try CityFiles.read(URL(fileURLWithPath: file)).city
-            #expect(city.name == "Bridgeport")
-            let (again, refused) = convert([source, file])
+            #expect(try ScenarioLoader.load(URL(fileURLWithPath: file)).name == DemoTown.scenario.name)
+            let (again, refused) = challenge([source.path, file])
             #expect(again == .exit(ExitCode.failure) && refused.error == ["error: \(file) is already there; --replace writes over it."])
-            #expect(convert([source, file, "--replace"]).0 == .exit(ExitCode.success))
-            #expect(convert([source, folder.appendingPathComponent("a.json").path]).0 == .exit(ExitCode.failure))
+            #expect(challenge([source.path, file, "--replace"]).0 == .exit(ExitCode.success))
         }
     }
 
@@ -116,9 +115,10 @@ struct CommandLineTests {
         ("scenario Demo_Town --headless", .exit(ExitCode.usage)),
         ("scenario demo-town --file x.json --headless", .exit(ExitCode.usage)),
         ("scenario list --json", .exit(ExitCode.usage)),
-        ("convert a.ctyx", .exit(ExitCode.usage)),
-        ("convert a.ctyx b.cty --seed 5", .exit(ExitCode.usage)),
-        ("convert no-such-city.ctyx b.cty", .exit(ExitCode.failure)),
+        ("challenge a.xml", .exit(ExitCode.usage)),
+        ("challenge a.xml b.scn --seed 5", .exit(ExitCode.usage)),
+        ("challenge no-such-scenario.xml b.scn", .exit(ExitCode.failure)),
+        ("convert a.ctyx b.cty", .exit(ExitCode.usage)),
         ("scenario no-such-thing --headless", .exit(ExitCode.failure)),
         ("scenario demo-town --headless --ticks 10", .exit(ExitCode.usage)),
         ("--seed -5", .window(seed: -5)),

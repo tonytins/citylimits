@@ -18,10 +18,10 @@ struct RootCommand: ParsableCommand {
             citylimits scenario <id> --headless [--ticks <count>] [--json] [--verbose]
             citylimits scenario --file <path> --headless [--ticks <count>] [--json] [--verbose]
             citylimits scenario list
-            citylimits convert <from> <to> [--replace]
+            citylimits challenge <scenario> <challenge> [--replace]
             """,
         discussion: exitCodes,
-        subcommands: [ScenarioCommand.self, ConvertCommand.self])
+        subcommands: [ScenarioCommand.self, ChallengeCommand.self])
 
     @Flag(help: "Run with no window: grow a city from a seed and log it month by month, or run a scenario.")
     var headless = false
@@ -95,34 +95,28 @@ struct ScenarioCommand: ParsableCommand {
     }
 }
 
-/// `citylimits convert`: write a city or a challenge file as another kind, by extension.
-struct ConvertCommand: ParsableCommand {
+/// `citylimits challenge`: make a challenge file of a scenario in XML. It grows the city a scenario
+/// starts from, so it's the game's; `citylimits-converter` turns one kind of file into another.
+struct ChallengeCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "convert",
-        abstract: "Write a city or a challenge file as another kind.",
-        usage: "citylimits convert <from> <to> [--replace]",
-        discussion: """
-            The extensions say what each is: .ctyx a CityLimits city, .scn a challenge, .cty a \
-            Micropolis city, and .ctyf a city or a challenge as JSON, to look into or to compare. \
-            A scenario in XML can be converted too, and becomes a challenge with the city it \
-            starts from.
+        commandName: "challenge",
+        abstract: "Make a challenge, .scn, of a scenario in XML, with the city it starts from.",
+        usage: "citylimits challenge <scenario> <challenge> [--replace]",
+        discussion: exitCodes)
 
-            \(exitCodes)
-            """)
-
-    @Argument(help: ArgumentHelp("The file to read.", valueName: "from"))
+    @Argument(help: ArgumentHelp("The scenario to read, .xml.", valueName: "scenario"))
     var source: String
 
-    @Argument(help: ArgumentHelp("The file to write.", valueName: "to"))
+    @Argument(help: ArgumentHelp("The challenge to write, .scn.", valueName: "challenge"))
     var destination: String
 
-    @Flag(help: "Replace the file to write if it's there.")
+    @Flag(help: "Replace the challenge if it's there.")
     var replace = false
 
     @ParentCommand var root: RootCommand
 
     func validate() throws {
-        guard root.seed == nil, root.ticks == nil, !root.version else { throw ValidationError("'convert' takes no seed, ticks, or version.") }
+        guard root.seed == nil, root.ticks == nil, !root.version else { throw ValidationError("'challenge' takes no seed, ticks, or version.") }
     }
 }
 

@@ -1,0 +1,24 @@
+{
+  "originHash" : "d443539a53d65d8a89adb0e53af00bc91fc383451aaa54b6ffc8378e8ada54e3",
+  "pins" : [
+    {
+      "identity" : "gitversion",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tonytins/GitVersion.git",
+      "state" : {
+        "revision" : "5b4f0ebf19f5003696b8e1a4ac8ad0a7507b12d7",
+        "version" : "0.3.3"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    }
+  ],
+  "version" : 3
+}

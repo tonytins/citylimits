@@ -62,8 +62,8 @@ public struct CommandLineRunner {
             switch command {
             case let scenario as ScenarioCommand:
                 return self.scenario(scenario)
-            case let convert as ConvertCommand:
-                return self.convert(convert)
+            case let challenge as ChallengeCommand:
+                return self.challenge(challenge)
             case let root as RootCommand:
                 return self.root(root)
             default:
@@ -188,18 +188,16 @@ public struct CommandLineRunner {
         return (left, top)
     }
 
-    // MARK: Converting
+    // MARK: Challenges
 
-    private func convert(_ command: ConvertCommand) -> Invocation {
-        let (source, file) = (URL(fileURLWithPath: command.source), URL(fileURLWithPath: command.destination))
+    private func challenge(_ command: ChallengeCommand) -> Invocation {
+        let file = URL(fileURLWithPath: command.destination)
         if !command.replace, FileManager.default.fileExists(atPath: file.path) {
             error("error: \(command.destination) is already there; --replace writes over it.")
             return .exit(ExitCode.failure)
         }
-        let (definitions, problems) = folders.definitions(build: version)
-        for problem in problems { error("warning: \(problem)") }
         do throws(FormatError) {
-            for note in try CityFiles.convert(source, to: file, definitions: definitions) { error("note: \(note)") }
+            for note in try ChallengeFile.write(URL(fileURLWithPath: command.source), to: file) { error("note: \(note)") }
         } catch let problem {
             error("error: \(problem.message)")
             return .exit(ExitCode.failure)

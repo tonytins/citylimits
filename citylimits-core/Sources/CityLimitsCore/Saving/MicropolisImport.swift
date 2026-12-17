@@ -3,7 +3,7 @@ import CityLimitsFiles
 /// Opens the city files of Micropolis and SimCity Classic, `.cty`: a `MicropolisBody`, after a
 /// 128-byte header in some editions. What CityLimits keeps beyond it starts as in a new city.
 public enum MicropolisImport {
-    public static let fileExtension = "cty"
+    public static let fileExtension = MicropolisBody.fileExtension
     public static let fileBytes = MicropolisBody.bytes
     public static let headerBytes = 128
 

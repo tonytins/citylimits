@@ -47,6 +47,15 @@ public struct CityContainer: Equatable, Sendable {
 
     /// The most a file may be, so one from outside can't fill the memory.
     public static let maxBytes = 16 * 1024 * 1024
+
+    /// What the saves before version 1 were called. A few early ones are a `.ctyx`, and start with
+    /// a name of their own.
+    public static let olderExtensions = ["cl", "fcl"]
+    private static let olderSignature = Array("CLCITY".utf8)
+    /// Why one of those isn't read, and what opens it.
+    public static let older = FormatError(
+        "It's a save from before version 1 of the city file. CityLimits 0.6 opens it, and what it saves opens here.")
+
     private static let boxOverhead = 9
     private static let checksumBytes = 4
 
@@ -100,6 +109,7 @@ public struct CityContainer: Equatable, Sendable {
     /// Reads a file of one kind, refusing it whole when it's another kind, a later version, or damaged.
     public static func read(_ bytes: [UInt8], as kind: Kind) throws(FormatError) -> CityContainer {
         guard bytes.count <= maxBytes else { throw tooBig }
+        guard !bytes.starts(with: olderSignature) else { throw older }
         guard bytes.count != MicropolisBody.bytes else { throw FormatError("The file is a plain Micropolis city, with nothing of CityLimits' in it.") }
         guard bytes.count > MicropolisBody.bytes, let found = Kind.allCases.first(where: { bytes[MicropolisBody.bytes...].starts(with: $0.signature) }) else {
             throw FormatError("The file isn't a CityLimits \(kind.name), or it's damaged.")

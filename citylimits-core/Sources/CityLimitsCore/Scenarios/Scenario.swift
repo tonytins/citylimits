@@ -247,7 +247,7 @@ public enum ScenarioLoader {
     public static func load(_ file: URL) throws(FormatError) -> Scenario {
         guard FileManager.default.fileExists(atPath: file.path) else { throw FormatError("There is no scenario file at '\(file.path)'.") }
         guard file.pathExtension.lowercased() != challengeExtension else {
-            return try read(CityContainer.read(CityFiles.readBytes(file), as: .challenge), file: file)
+            return try read(CityContainer.read(DiskFile.read(file), as: .challenge), file: file)
         }
         guard file.pathExtension.lowercased() != oldFileExtension else {
             throw FormatError("It's a JSON scenario from 0.5, which CityLimits doesn't read any more. 0.6 can save it as a .\(challengeExtension) with 'citylimits convert'.")

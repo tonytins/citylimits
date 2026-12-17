@@ -29,6 +29,8 @@ jobs:
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev libgl1-mesa-dev
       - name: Test the files' package
         run: swift test --package-path citylimits-files
+      - name: Test the converter's package
+        run: swift test --package-path citylimits-converter
       - name: Test the core's package
         run: swift test --package-path citylimits-core
       - name: Build the game

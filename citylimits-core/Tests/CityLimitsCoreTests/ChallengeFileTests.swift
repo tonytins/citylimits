@@ -9,7 +9,7 @@ struct ChallengeFileTests {
     private static let file = ScenarioTests.builtIn.appendingPathComponent("aftershock.scn")
 
     private static func container() throws -> CityContainer {
-        try CityContainer.read(CityFiles.readBytes(file), as: .challenge)
+        try CityContainer.read(DiskFile.read(file), as: .challenge)
     }
 
     private static func read(_ xml: String) throws -> Scenario {
@@ -85,7 +85,7 @@ struct ChallengeFileTests {
             let city = try edit.openCity()
             #expect(edit.notes == ["A newer CityLimits saved this challenge with parts this version doesn't use (WTHR). They're kept when you save it."])
             try edit.save(city)
-            #expect(try CityContainer.read(CityFiles.readBytes(file), as: .challenge)["WTHR"] == newer)
+            #expect(try CityContainer.read(DiskFile.read(file), as: .challenge)["WTHR"] == newer)
         }
     }
 
@@ -123,18 +123,16 @@ struct ChallengeFileTests {
         }
     }
 
-    @Test func aScenarioConvertsToAChallengeAndToJSONAndBack() throws {
+    @Test func aScenarioInXMLBecomesAChallengeThatRunsTheSame() throws {
         try Fixtures.withTemporaryFolder { folder in
             func at(_ name: String) -> URL { folder.appendingPathComponent(name) }
             try DemoTown.text.write(to: at("demo.xml"), atomically: true, encoding: .utf8)
-            #expect(try CityFiles.convert(at("demo.xml"), to: at("demo.scn")).isEmpty)
+            #expect(try ChallengeFile.write(at("demo.xml"), to: at("demo.scn")).isEmpty)
             let (script, challenge) = (try ScenarioRunner().run(DemoTown.scenario, source: "a"), try ScenarioRunner().run(ScenarioLoader.load(at("demo.scn")), source: "a"))
             #expect(challenge.passed && challenge.json() == script.json())
-            _ = try CityFiles.convert(at("demo.scn"), to: at("demo.ctyf"))
-            _ = try CityFiles.convert(at("demo.ctyf"), to: at("again.scn"))
-            #expect(try Data(contentsOf: at("again.scn")) == Data(contentsOf: at("demo.scn")))
-            #expect(throws: FormatError("demo.scn is a challenge, not a city.")) { try CityFiles.convert(at("demo.scn"), to: at("a.ctyx")) }
-            #expect(throws: FormatError.self) { try CityFiles.convert(Fixtures.bridgeport, to: at("a.scn")) }
+
+            #expect(throws: FormatError("demo.scn isn't a scenario in XML.")) { try ChallengeFile.write(at("demo.scn"), to: at("b.scn")) }
+            #expect(throws: FormatError("b.ctyx: a challenge is a .scn.")) { try ChallengeFile.write(at("demo.xml"), to: at("b.ctyx")) }
         }
     }
 }
