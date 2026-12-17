@@ -19,6 +19,7 @@ final class CityScreen {
     let city: CitySimulation
     let view: CityView
     let windows = WindowManager()
+    private lazy var wholeWindows = WholeWindows(windows)
     let confirm = ConfirmWindow()
     let notice = NoticeWindow()
     let status = StatusBar()
@@ -222,6 +223,9 @@ final class CityScreen {
         return windows.minimizedWindows.enumerated().first { CheckCollisionPointRec(point, iconBounds($0.offset)) }?.element
     }
 
+    /// Handles the frame's input in the windows alone, for a session that shows them over something else.
+    func updateWindows() { wholeWindows.update() }
+
     /// Handles the frame's input: the windows first, then, while no window holds the city, the
     /// keys and the pointer on the map and the HUD.
     func handleInput(_ elapsed: Float) {
@@ -230,7 +234,7 @@ final class CityScreen {
         // While a name is typed, Escape drops the edit, not the window.
         let wasTyping = isTyping() || cityPanel.isTyping
         // Windows sit above everything else, so they take the pointer first; their handlers act.
-        windows.update()
+        updateWindows()
         cityPanel.handleOrdinances(isFront: windows.frontWindow === cityPanel.frame)
         if windows.hasModal {
             view.cancelStroke()

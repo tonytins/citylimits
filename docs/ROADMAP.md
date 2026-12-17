@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, the region's shared land) · **Stage:** beta
+> **Last reviewed:** 2026-12-16 · **Last updated:** 2026-12-16 · **Change:** minor (Yokohama, the interface) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -57,7 +57,7 @@ Next, in order:
    - N4, ordinances after SimCity 3000: city-wide rules the player turns on and off at any time, each earning or costing money and nudging the city, with the ones the city needs asked for on the ticker. Done.
    - N5, neighbours after SimCity 3000: connections at the map's edges, and deals offered as SimCity 3000 offers them, in what the game already has. After N4, whose clickable ticker and panel the deals reuse. Done.
    - N6, oversights found on the way.
-2. **Yokohama, 0.7**, online play: a region of players' cities, in six phases: commands, the server, joining, neighbours, the region view, and a client for agents. Hakone, which it waited on, is done. See [its checklist](#yokohama-online-play).
+2. **Yokohama, 0.7**, online play: a region of players' cities, in eight phases: commands, the server, joining, the region's land, the interface, neighbours, mods from the server, and a client for agents. Hakone, which it waited on, is done. See [its checklist](#yokohama-online-play).
 
 ## Milestones
 
@@ -78,7 +78,7 @@ Next, in order:
 | The port to Swift (0.6) | 100% | 0 | The core, the game, the formats, the editor, and the docs are ported, and the C# projects are off `main`. Next, the formats are reviewed against the forward compatibility rule |
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
-| Yokohama (0.7): Online play | 37% | unestimated | Phases 1, 2, and 4 of 8, and most of 3: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
+| Yokohama (0.7): Online play | 50% | unestimated | Phases 1, 2, 4, and 5 of 8, and most of 3: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it. A region where each player has a city of their own, hosted from the game or by a server with no window |
 | | **Total** | **≈ 2–6, Yokohama unestimated** | |
 
 ## Upcoming work, ranked
@@ -372,11 +372,11 @@ Phases:
   - [x] Step 1: the network in a package of its own, `citylimits-network`, for the server, the game, and the agent client alike, with no change in what it does.
   - [x] Step 2: shared land. A region grows one map from its seed, 240 by 200 tiles, and each quarter is a city's 120 by 100. A player founds a city by choosing a quarter. A region made before this moves to shared land when its host says so, with a copy of the old one kept. `RegionLand` is the land, and `RegionMove` takes an older region to it. A city goes by its quarter, so a region has nothing more to keep than its seed. `RegionMoveTests` moves a version 1 region, and one that a 0.7.122 server made moved on the server and in the game.
   - [x] Step 3: the region view. All four quarters on one screen, each with its city, its mayor, and its people. An empty one can be founded, and a city visited. Offline play has regions too. The screen is there, for a region over the network: `RegionView` draws it from what the host tells of each city, and a new mayor founds a city on it. Another mayor's city can be visited, to look and not to touch. `SoloSession` plays a region alone: it's hosted with no port, the player moves from city to city, and the clock waits for their windows. The same region can be hosted later.
-- [ ] Phase 5: the interface. The tools are grouped along the bottom, the region is a click away, and the left side of the map is clear.
+- [x] Phase 5: the interface. The tools are grouped along the bottom, the region is a click away, and the left side of the map is clear.
   - [x] Step 1: the strip. Round buttons on top of the bar, one for each group, open a row of its tools, which stays open while the player builds, as Tony Bark chose. `ToolStrip` is the strip, in play, the editor, and a region alike, and a visitor has Inspect alone. Minimized windows wait at the right. The map scrolls clear of the strip and the bar, which used to cover its southern rows.
   - [x] Step 2: a switch between the region and the city, at the bottom left, in place of the menu's The region and the region view's way back, as Tony Bark chose. `RegionSwitch` is the switch, for a region joined, hosted, or played alone. City waits until there's a city to go to.
   - [x] Step 3: a mini map and data views, in place of the overview, after Tony Bark's idea. `MiniMap` shows the city at the bottom right, and `DataWindow` the simulation's maps in a window, with what their colours mean. `CityPicture` draws both.
-  - [ ] Step 4: the rest. Small windows, many zone types, the Help window, and the design page.
+  - [x] Step 4: the rest. `WholeWindows` brings a window back onto the screen when the game's own gets smaller or the window is opened again. The zones row fits as many zone types as a city can have, 255, at 800 by 600. The Help window and [the design page](./design/README.md) describe the new interface.
 - [ ] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
 - [ ] Phase 7: mods fetched from the server into a folder of their own, never the player's.
 - [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
@@ -393,7 +393,7 @@ The engine, the alpha gate, and the beta's scenarios, their editor, and its firs
 
 Hakone came before Yokohama, since online play sends and keeps cities, and they should be in the formats that stay. It is done. Senri has only its oversights left, in the C# build.
 
-Yokohama's phases go in order, as each needs the one before. Commands and the server are done, and joining is next.
+Yokohama's phases go in order, as each needs the one before. The first five are done but for joining's try between two computers, and neighbours are next.
 
 ## Risks most likely to push estimates up
 
@@ -408,6 +408,7 @@ Yokohama's phases go in order, as each needs the one before. Commands and the se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Yokohama, phase 5's step 4: windows stay whole on a smaller screen, the zones row fits every zone type a city can have, and Help and the design page are brought up to date. Phase 5 is done, and Yokohama is at 50%, four phases of eight. Phase 3's try between two computers is still left; neighbours, phase 6, are next. |
 | 2026-12-16 | patch | Yokohama, phase 5's step 3: the overview becomes a mini map at the bottom right and a window of data views, as Tony Bark asked, and phase 5 has four steps. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 5's step 2: a switch between the region and the city at the bottom left. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 5 begins: the tools move from the corner to a strip of groups along the bottom, as Tony Bark chose, with icons of their own, and the map scrolls clear of the bar. No milestone moves. |

@@ -715,6 +715,8 @@ public enum RegionText: String, TextKey {
     case pickToPlay
     case regionSaved
     case leave
+    case host
+    case play
 
     public var variables: Int {
         switch self {

@@ -93,19 +93,21 @@ final class FoundWindow {
 }
 
 /// The land for a region that's about to be made, or for an older one that has to move to one.
-/// `onHost` gets the seed.
+/// Its button says what comes next, Play or Host, and `onStart` gets the seed.
 @MainActor
 final class LandWindow {
     let frame: WindowFrame
     private let view = Interface.view("land", fallbackSize: Vector2(x: 388, y: 500))
     private let land = LandPreview()
-    private var onHost: ((Int32) -> Void)?
+    private var onStart: ((Int32) -> Void)?
 
     init() { frame = WindowFrame(view: view) }
 
-    /// Opens it for a region by its name. `isMoving` says that it has cities to move.
-    func open(for region: String, isMoving: Bool, in windows: WindowManager, then host: @escaping (Int32) -> Void) {
-        onHost = host
+    /// Opens it for a region by its name. `isMoving` says that it has cities to move, and
+    /// `isHosting` that it's to be hosted rather than played alone.
+    func open(for region: String, isMoving: Bool, isHosting: Bool, in windows: WindowManager, then begin: @escaping (Int32) -> Void) {
+        onStart = begin
+        view.setText(gameText.string(isHosting ? RegionText.host : .play), named: "start")
         frame.title = gameText.string(isMoving ? RegionText.newLandTitle : .landTitle, region)
         view.setWrapped(gameText.string(isMoving ? RegionText.newLandAbout : .landAbout), named: "about", fontSize: Interface.theme.textSizes.tooltip)
         pickSeed()
@@ -115,7 +117,7 @@ final class LandWindow {
                 windows.close(frame)
             case .view(.pressed(control: "generate")):
                 pickSeed()
-            case .view(.pressed(control: "host")):
+            case .view(.pressed(control: "start")):
                 start(in: windows)
             case .view(.submitted(control: let field, let text)):
                 // Enter empties a field.
@@ -134,7 +136,7 @@ final class LandWindow {
     private func start(in windows: WindowManager) {
         guard let seed else { return }
         windows.close(frame)
-        onHost?(seed)
+        onStart?(seed)
     }
 
     /// Grows the land for a seed that changed. Call each frame while it's open, before
@@ -143,7 +145,7 @@ final class LandWindow {
         if let seed { land.show(seed) } else { land.show(note: gameText.string(NewCityText.noMap)) }
         land.refresh()
         view.setText(seed == nil ? gameText.string(NewCityText.badSeed) : "", named: "problem")
-        view.setDisabled(seed == nil, named: "host")
+        view.setDisabled(seed == nil, named: "start")
     }
 
     func draw(in bounds: Rectangle) {

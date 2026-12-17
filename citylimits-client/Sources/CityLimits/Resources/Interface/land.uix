@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The land of a region that's being made, or moved to new land: its seed, with the map that seed
-     makes. The game draws the map into its region. -->
+     makes. The game draws the map into its region, and the last button says Play or
+     Host, by which was asked for. -->
 <UIScript version="1">
   <Window width="388" height="500"/>
 
@@ -16,5 +17,5 @@
   <Region name="land" x="14" y="130" width="360" height="300"/>
   <Text name="problem" x="14" y="438" width="360" height="12" style="smallWarning"/>
   <Button name="back" x="174" y="460" width="96" height="28" string="back" style="button"/>
-  <Button name="host" x="278" y="460" width="96" height="28" string="host" style="primary"/>
+  <Button name="start" x="278" y="460" width="96" height="28" string="host" style="primary"/>
 </UIScript>

@@ -7,7 +7,7 @@
 5.pause ^Pause, or play at the last speed^
 6.speedControl ^, and .^
 7.speed ^Slow down and speed up^
-8.budgetControl ^B^
+8.budgetControl ^B, or the funds^
 9.budget ^Open the budget^
 10.saveControl ^Ctrl+S^
 11.save ^Save the city^
@@ -16,7 +16,7 @@
 14.helpControl ^F1^
 15.help ^Open or close this help^
 16.escapeControl ^Escape^
-17.escape ^Cancel a stroke, close a window, or open the menu^
+17.escape ^Cancel a stroke, close what's open, or open the menu^
 18.mouseHeading ^Mouse^
 19.toolControl ^A tool's button^
 20.tool ^Pick the tool up; again to put it down^
@@ -26,16 +26,14 @@
 24.inspect ^Point at a tile to read what it is^
 25.zoomControl ^Wheel^
 26.zoom ^Zoom in and out^
-27.overviewControl ^Mini map^
-28.overview ^Click or drag to move the view there^
+27.miniMapControl ^Mini map^
+28.miniMap ^Click or drag to move the view there^
 29.cityPanelControl ^City name^
 30.cityPanel ^Open the city, its goals, ordinances, and neighbours^
 31.newsControl ^Blue news^
 32.news ^Open the ordinances, or a neighbour's offer^
 33.demandControl ^Demand meter^
 34.demand ^Open the demand chart^
-35.fundsControl ^Funds^
-36.funds ^Open the budget^
 37.windowsControl ^Title bars^
 38.windows ^Drag a window to move it^
 39.editingGuide
@@ -53,6 +51,14 @@ Play to test it: the city is kept as it stands, and the scenario runs on it as a
 
 Saving
 Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, city and all, as one file.^
+42.chatControl ^T^
+43.chat ^Talk to the other mayors in a region^
+44.groupControl ^A group's button^
+45.group ^Open its tools; again to close them^
+46.dataControl ^Map button^
+47.data ^Open the data views: power, crime, traffic, and more^
+48.switchControl ^Region, City^
+49.switch ^Go between a region and your city^
 40.title ^Help^
 41.cityGuide
 ^Ground

@@ -5,10 +5,14 @@ import Raylib
 @MainActor
 final class SplashWindows {
     let manager = WindowManager()
+    private lazy var wholeWindows = WholeWindows(manager)
     private var drawers: [ObjectIdentifier: (Rectangle) -> Void] = [:]
 
     /// Says how to draw a window the frame alone can't, as with a map in a region.
     func add(_ frame: WindowFrame, draw: @escaping (Rectangle) -> Void) { drawers[ObjectIdentifier(frame)] = draw }
+
+    /// Handles the frame's input in the windows.
+    func update() { wholeWindows.update() }
 
     /// Draws the windows, over the splash colour or whatever `behind` draws.
     func draw(behind: (() -> Void)? = nil) {

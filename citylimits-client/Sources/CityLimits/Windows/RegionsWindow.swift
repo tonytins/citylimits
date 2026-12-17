@@ -108,14 +108,14 @@ final class RegionsWindow {
     // Only hosting needs one.
     private var port: Int? { Int(field("port")).flatMap { (1...65535).contains($0) ? $0 : nil } }
 
-    private func play(in windows: WindowManager) { start(in: windows) { [unowned self] region in onPlay?(region) } }
+    private func play(in windows: WindowManager) { start(in: windows, isHosting: false) { [unowned self] region in onPlay?(region) } }
 
     private func host(in windows: WindowManager) {
         guard let port else { return }
-        start(in: windows) { [unowned self] region in onHost?(region, port) }
+        start(in: windows, isHosting: true) { [unowned self] region in onHost?(region, port) }
     }
 
-    private func start(in windows: WindowManager, _ go: @escaping (OwnRegion) -> Void) {
+    private func start(in windows: WindowManager, isHosting: Bool, _ go: @escaping (OwnRegion) -> Void) {
         guard case .ready(let wanted) = read() else { return }
         let start = { [unowned self, unowned windows] (start: HostedRegion.Start) in
             windows.close(frame)
@@ -124,7 +124,7 @@ final class RegionsWindow {
         }
         let isOld = !wanted.isNew && Region.needsNewLand(wanted.folder)
         guard wanted.isNew || isOld else { return start(.asItIs) }
-        land.open(for: wanted.folder.lastPathComponent, isMoving: isOld, in: windows) { seed in start(isOld ? .newLand(seed: seed) : .new(seed: seed)) }
+        land.open(for: wanted.folder.lastPathComponent, isMoving: isOld, isHosting: isHosting, in: windows) { seed in start(isOld ? .newLand(seed: seed) : .new(seed: seed)) }
     }
 
     /// Says what's still missing. Call each frame while it's open.

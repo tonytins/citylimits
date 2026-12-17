@@ -232,7 +232,7 @@ final class HostSession {
             if isDonePlaying { stopPlaying() }
             return
         }
-        splash.manager.update()
+        splash.update()
         guard IsKeyPressed(.escape), let front = splash.manager.frontWindow else { return }
         if front === desk.frame {
             askToClose(.toMenu)

@@ -17,7 +17,7 @@ CityLimits has been written in Swift from 0.6. The [Swift port](#the-swift-port-
 | [Economy](#economy-and-services) | 5 | 1 | 0 | $20 000 in the treasury, 7% tax, 700 and 2 000 tile plants, the budget panel, the data views' eight maps, a stadium, a seaport, and an airport that big cities need |
 | [Traffic](#traffic-and-commuting) | 4 | 1 | 0 | 1 road network, trips of up to 30 tiles, traffic up to 240 a block, light from 64 and heavy from 192, jams above an average of 60, rail at $20 a tile counting as two road tiles |
 | [Environment](#land-value-pollution-and-disasters) | 5 | 0 | 0 | land value from distance, terrain, pollution, and crime; pollution 50 an industry tile and 100 a coal plant tile; fire, floods, and earthquakes, a disaster 1 cycle in 481 |
-| [Interface](#player-interface) | 3 | 2 | 1 | 16 tools with icons, the bar along the bottom, a news ticker, a help window, the demand panel, the budget panel, the mini map and the data views, a loading screen and start menu |
+| [Interface](#player-interface) | 3 | 2 | 1 | 16 tools with icons, the tools and the bar along the bottom, a news ticker, a help window, the demand panel, the budget panel, the mini map and the data views, a loading screen and start menu |
 | [Platform](#platform) | 8 | 0 | 2 | Swift 6.3, raylib-swift and Hudini from 0.6 (Raylib-cs 8.1.0 and .NET 10 to 0.5), data mods, versioned formats with schemas |
 | [Online play](#online-play-07) | 5 | 1 | 0 | 53 tests of the server and 34 of the network; a region killed 19 to 24 times a run came out the same |
 | [The Swift port](#the-swift-port-06) | 13 | 1 | 0 | 229 Swift tests in the core's and the game's packages; the C# build's terrain, towns, scenarios, saves, and headless log matched |

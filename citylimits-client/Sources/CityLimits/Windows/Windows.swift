@@ -305,7 +305,7 @@ final class DemandWindow {
 @MainActor
 final class HelpWindow {
     let frame: WindowFrame
-    private let view = Interface.view("help", fallbackSize: Vector2(x: 520, y: 420))
+    private let view = Interface.view("help", fallbackSize: Vector2(x: 520, y: 480))
     private let keyControls: [String]
 
     init() {

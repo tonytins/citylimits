@@ -26,6 +26,8 @@ The game has the tools on a strip over the bar, not in the mock-up's corner pale
 
 In a region, a Region and City switch is at the left end of the strip, in the same place over both.
 
+Mods can add zone types, which go under the game's own zones, eight to a line. When there are too many for the screen, the lines get longer, and then the buttons smaller, so nothing has to scroll.
+
 The buttons are round, each with a plain icon in one colour, which the game tints: navy, or white on the accent while a group is open or a tool is held. A group is ringed while one of its tools is held and its row is closed. The icons' sources are the SVGs in `icons/`. After changing one, export it at 96 by 96 pixels to `citylimits-client/Sources/CityLimits/Resources/Assets/groups/`:
 
 ```sh
@@ -64,7 +66,11 @@ The key bindings move from the bottom of the screen into a help window of their 
 
 The whole city is on a small map at the bottom right, at a pixel a tile, with what's on the screen outlined. The simulation's maps, such as crime and land value, are in a window of their own, opened by the round button at the right end of the strip. Between them they take the place of the mock-up's overview, so nothing is over the top of the city.
 
-The data views' colours run from low to high with no figures, since the simulation's scores have no unit.
+The data views' colours run from low to high with no figures, since the simulation's scores have no unit. Power is blue where there is some and red where there's none.
+
+### Windows
+
+A window can be dragged partly off the screen, and stays there. It's brought back whole when it's opened again or the game's window changes size. Minimized windows wait at the bottom right, beside the mini map. Every window fits at 800 by 600, the smallest the game's window goes.
 
 ## The top bar
 

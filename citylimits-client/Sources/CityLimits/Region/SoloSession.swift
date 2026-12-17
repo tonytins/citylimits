@@ -186,7 +186,7 @@ final class SoloSession {
             if closing == nil, let reason = reason ?? problem { stop(reason) } else { leaving = closing ?? .toMenu }
         }
         guard let play else {
-            splash.manager.update()
+            splash.update()
             return
         }
         play.update()

@@ -95,6 +95,7 @@ final class StartMenu {
     private let version: String
     private let settings: SettingsKeeper
     private let windows = WindowManager()
+    private lazy var wholeWindows = WholeWindows(windows)
     private let newCity = NewCityWindow()
     private let newScenario = NewCityWindow()
     private let notice = NoticeWindow()
@@ -186,7 +187,7 @@ final class StartMenu {
     private func update() {
         glide = min(glide + GetFrameTime(), Self.glideSeconds)
         let wasOverWindow = windows.contains(GetMousePosition())
-        windows.update()
+        wholeWindows.update()
         if windows.isOpen(newCity.frame) { newCity.refresh() }
         if windows.isOpen(newScenario.frame) { newScenario.refresh() }
         if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: windows) }

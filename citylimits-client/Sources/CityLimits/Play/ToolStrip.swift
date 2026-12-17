@@ -40,6 +40,9 @@ final class ToolStrip {
     // Between the strip and the row over it, or the name of a button.
     private static let lift: Float = 4
     private static let toolsPerLine = 8
+    // The most a tool's name widens its row, and the biggest a zone type's icon is drawn.
+    private static let titleWidth: Float = 360
+    private static let typeIconSize = Vector2(x: 34, y: 50)
     private static let iconSize: Float = 20
     private static let missingIconSize: Float = 34
     private static let heldWidth: Float = 190
@@ -53,6 +56,9 @@ final class ToolStrip {
     private let buttons: [Button]
     private static let dataSize: Float = 30
     private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 38))
+
+    private typealias Contents = (tools: [PaletteTool], titleWidth: Float)
+    private var contents: [ToolGroup: Contents] = [:]
 
     /// Told when the data views are asked for.
     var onData: (() -> Void)?
@@ -107,18 +113,32 @@ final class ToolStrip {
         var tools: [(tool: PaletteTool, bounds: Rectangle)]
     }
 
+    // A group's tools, and how wide the longest of their names is. They're the same for as long as
+    // the city is open, so the names are measured once.
+    private func contents(of group: ToolGroup) -> Contents {
+        if let known = contents[group] { return known }
+        let tools = group.tools(definitions)
+        let widest = (tools.map(heading) + [group.name]).map { Float(Interface.theme.textWidth(of: $0, size: Self.fontSize)) }.max() ?? 0
+        let found = (tools, min(widest, Self.titleWidth))
+        contents[group] = found
+        return found
+    }
+
     private func row(bottom: Float) -> Row? {
         guard let open, let button = view.bounds(named: open.rawValue, at: origin(bottom: bottom)) else { return nil }
-        let tools = open.tools(definitions)
+        let (tools, titleWidth) = contents(of: open)
         // The zone types start a line of their own.
         let own = tools.filter { $0.zoneType == nil }, types = tools.filter { $0.zoneType != nil }
-        let lines = [own] + stride(from: 0, to: types.count, by: Self.toolsPerLine).map { Array(types[$0..<min($0 + Self.toolsPerLine, types.count)]) }
-        let sizes = lines.map { line in line.map(iconSize) }
+        let room = Vector2(
+            x: Float(GetScreenWidth()) - Self.padding * 4,
+            y: top(bottom: bottom) - Self.lift - Self.padding * 3 - Self.lineHeight - Self.gap * 2 - (own.map { iconSize($0).y }.max() ?? 0))
+        let (perLine, scale) = Self.grid(of: types.count, in: room)
+        let lines = [own] + stride(from: 0, to: types.count, by: perLine).map { Array(types[$0..<min($0 + perLine, types.count)]) }
+        let sizes = lines.map { line in line.map { $0.zoneType == nil ? iconSize($0) : typeIconSize($0, scale: scale) } }
         let widths = sizes.map { $0.reduce(-Self.gap) { $0 + $1.x + Self.gap } }
         let heights = sizes.map { $0.reduce(0) { max($0, $1.y) } }
 
-        let headings = tools.map(heading) + [open.name]
-        let width = max(widths.max() ?? 0, Float(headings.map { Interface.theme.textWidth(of: $0, size: Self.fontSize) }.max() ?? 0)) + Self.padding * 2
+        let width = max(widths.max() ?? 0, titleWidth) + Self.padding * 2
         let height = heights.reduce(Self.padding * 2 + Self.lineHeight) { $0 + $1 + Self.gap }
         let left = min(max(button.x + (button.width - width) / 2, Self.padding), Float(GetScreenWidth()) - width - Self.padding).rounded()
         let panel = Rectangle(x: left, y: top(bottom: bottom) - Self.lift - height, width: width, height: height)
@@ -145,6 +165,26 @@ final class ToolStrip {
     private func iconSize(_ tool: PaletteTool) -> Vector2 {
         guard let icon = icon(tool, selected: false)?.texture else { return Vector2(x: Self.missingIconSize, y: Self.missingIconSize) }
         return Vector2(x: Float(icon.width), y: Float(icon.height))
+    }
+
+    /// How many zone types go on a line, and how far their icons shrink, so that all of them fit on
+    /// the screen: more to a line first, and then smaller, for as many as a city can have.
+    private static func grid(of count: Int, in room: Vector2) -> (perLine: Int, scale: Float) {
+        var scale: Float = 1
+        while true {
+            let most = max(1, Int((room.x + gap) / (typeIconSize.x * scale + gap)))
+            let lines = max(1, Int(room.y / (typeIconSize.y * scale + gap)))
+            let needed = (count + lines - 1) / lines
+            if needed <= most || scale <= 0.25 { return (min(max(needed, toolsPerLine), most), scale) }
+            scale -= 0.125
+        }
+    }
+
+    // A mod's icon may be any size, and one too big for the row is drawn smaller.
+    private func typeIconSize(_ tool: PaletteTool, scale: Float) -> Vector2 {
+        let size = iconSize(tool)
+        let fit = min(1, Self.typeIconSize.x / size.x, Self.typeIconSize.y / size.y) * scale
+        return Vector2(x: (size.x * fit).rounded(), y: (size.y * fit).rounded())
     }
 
     private func heading(_ tool: PaletteTool) -> String {
@@ -246,15 +286,15 @@ final class ToolStrip {
         theme.fillRectangle(row.bounds, theme.panel)
         theme.outlineRectangle(row.bounds, theme.border)
         let shown = pointer.flatMap { point in row.tools.first { CheckCollisionPointRec(point, $0.bounds) } }?.tool ?? row.tools.first { $0.tool == selected }?.tool
-        let title = shown.map(heading) ?? open?.name ?? ""
+        let title = Interface.shortened(shown.map(heading) ?? open?.name ?? "", size: Self.fontSize, to: row.bounds.width - Self.padding * 2)
         let titleX = Int(row.bounds.x + (row.bounds.width - Float(theme.textWidth(of: title, size: Self.fontSize))) / 2)
         theme.drawText(title, x: titleX, y: Int(row.bounds.y + Self.padding), size: Self.fontSize, color: theme.text)
         for (tool, button) in row.tools {
             // The held tool shows its highlighted icon, as Micropolis' pressed button does.
             let isSelected = tool == selected
             if let (icon, own) = icon(tool, selected: isSelected) {
-                DrawTexture(icon, Int(button.x), Int(button.y), .white)
-                if !own, let badge = tool.badge { drawBadge(badge, on: button) }
+                DrawTexturePro(icon, Rectangle(x: 0, y: 0, width: Float(icon.width), height: Float(icon.height)), button, .zero, 0, .white)
+                if !own, button.width >= Self.badgeSize * 2, let badge = tool.badge { drawBadge(badge, on: button) }
             } else {
                 // A missing icon keeps the tool's label, so the button still says what it is.
                 DrawRectangleLinesEx(button, 1, theme.secondaryText)

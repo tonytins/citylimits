@@ -1,5 +1,15 @@
 # CityLimits Changelog
 
+## 0.7.132
+
+The interface, tidied up.
+
+- **Windows come back onto the screen** when the game's window gets smaller, and when you open one again that hung past the edge. You can still drag one partly off.
+- **Every zone a mod adds fits on the screen.** With a lot of them, there are more to a line, and then smaller buttons.
+- **In the power view, blue has power and red has none.** It was the other way around.
+- **Help** covers the groups of tools, the data views, the region, and chat.
+- **A new region's land** has Play as its button when you're playing alone, and Host when you're hosting.
+
 ## 0.7.131
 
 A clear view of the city.
