@@ -123,7 +123,7 @@ struct RegionMoveTests {
         _ = try ownLands()
         func run(_ arguments: [String]) -> (code: Int32, error: [String], output: [String]) {
             var (error, output): ([String], [String]) = ([], [])
-            let code = ServerRunner(version: "test", definitions: { (.base, []) }, input: { nil }, output: { output.append($0) }, error: { error.append($0) }).run(arguments)
+            let code = ServerRunner(version: "test", definitions: { _ in (.base, []) }, input: { nil }, output: { output.append($0) }, error: { error.append($0) }).run(arguments)
             return (code, error, output)
         }
         let refused = run([folder.path])

@@ -25,6 +25,8 @@ public final class HostedRegion {
         public let speed: GameSpeed
         public let disasters: Set<Disaster>
         public let requiresHybrid: Bool
+        /// What its cities run on, with the art in the region's folder.
+        public let definitions: CityDefinitions
     }
 
     public enum Stage: Equatable, Sendable {
@@ -78,7 +80,7 @@ public final class HostedRegion {
 
     /// Begins to open a region to players on a port, or on any that's free for 0. With no port it's
     /// only for players in this program, who reach it with `dial`, and only the city its player is in
-    /// runs.
+    /// runs. `definitions` are for a region that keeps no rules yet.
     public init(_ place: Place, port: Int?, version: String, definitions: CityDefinitions) {
         Thread.detachNewThread { [shared] in
             var problem: FormatError?
@@ -119,7 +121,7 @@ public final class HostedRegion {
         return Standing(
             port: server.port, host: host.identity.publicIdentity, players: players,
             cities: host.region.cities.map { city in City(id: city.id, name: city.city.name, mayor: players.first { $0.city == city.id }?.fingerprint) },
-            speed: host.speed, disasters: host.disasters, requiresHybrid: host.requiresHybrid)
+            speed: host.speed, disasters: host.disasters, requiresHybrid: host.requiresHybrid, definitions: host.region.definitions)
     }
 
     /// Connects a player in this program to a region with no port, for a `RegionLink` to use.

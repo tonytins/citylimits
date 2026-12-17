@@ -34,6 +34,17 @@ public struct CommandLog: Equatable, Sendable {
         entries.append((city.tickCount, .checksum(city.checksum())))
     }
 
+    /// Whether nothing has happened since the log began, so there's nothing to play again.
+    public var isFresh: Bool {
+        entries.allSatisfy { step, entry in
+            if step != startStep { return false }
+            return switch entry {
+            case .checksum, .command(.setDisasters): true
+            case .command: false
+            }
+        }
+    }
+
     /// Plays the log again on the city it began from, and leaves the city at the last entry's
     /// step. It stops at the first thing that doesn't go as it went, and says what.
     public func replay(on city: CitySimulation) throws(FormatError) {

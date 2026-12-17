@@ -10,7 +10,7 @@ swift run --package-path citylimits-server citylimits-server my-region         #
 swift run --package-path citylimits-server citylimits-server my-region --listen 4321   # open it to players
 ```
 
-`--year` sets the year a new region begins in, 1900 unless you say otherwise, and `--seed` what its land grows from, any unless you say. The cities run on the same game data and mods as the game does on that computer.
+`--year` sets the year a new region begins in, 1900 unless you say otherwise, and `--seed` what its land grows from, any unless you say. The cities run on [the rules the region keeps](#the-regions-rules), which it takes from the game data and mods on that computer when it begins.
 
 ## The land
 
@@ -45,6 +45,34 @@ citylimits-server my-region --catch-up
 
 The cities that are behind run up to the latest one's date, with no mayor and no disasters. The region as it was is kept beside it as `my-region (offline)`. The copy has ids and a key of its own and no invites, so it's another region, and both can be played.
 
+## The region's rules
+
+A region keeps what its cities run on: the game's numbers, its mods' zone types and their art. It takes them when it begins, or the first time it's opened in 0.7.140 or later, and they stay as they are. Mods added, changed, or removed on the computer afterwards make no difference to it, and neither do the numbers of a newer CityLimits.
+
+To change them, close the region and open it with the mods in a folder, such as the game's own:
+
+```sh
+citylimits-server my-region --mods ~/Documents/CityLimits/Mods
+```
+
+It then runs on this version's numbers, the changes in [`common`](./modding/README.md#the-base-games-files), and those mods alone, so an empty folder takes every mod away. Zones of a type that's gone play as their core zone until it's back. The cities are saved first, so it's refused while one is in a disaster. The game can't do this yet.
+
+They are `rules.xml`, every value written out, as [tuning mods](./modding/tuning.md) describes each, with the mods they came from:
+
+```xml
+<rules version="1">
+  <mod id="tourism" name="Tourism" author="Tony Bark"/>
+  <definitions>
+    <zone id="commercial" name="Commercial zone" price="100" ... />
+    <zoneType id="hotel" on="commercial" name="Hotel zone" price="150" ...>
+      <art drawings="<hash>.png" .../>
+    </zoneType>
+  </definitions>
+</rules>
+```
+
+Art is in `art/`, each file named by its SHA-256 hash, so no name from the mods' folders is in there. It has to be PNG, at most 1 MB a file and 16 MB in all, and an icon at most 512 by 512 pixels. What doesn't fit is left out with a warning, and the zone type looks like its core zone.
+
 ## Lines
 
 Each line in is a JSON object that asks for one thing with `do`, and gets one line back, in order. A line is at most 8,192 bytes, and empty ones are skipped. Warnings go to stderr.
@@ -55,7 +83,7 @@ Each line in is a JSON object that asks for one thing with `do`, and gets one li
 | `{"do":"command","city":"northwest","command":"tax 9"}` | Has a city do what a player can, at the step the clock is at. | `taken`, then `cost` for something built, or the `reason` it wasn't taken |
 | `{"do":"run","steps":768}` | Runs every city, up to 100,000 steps. A month is 64 steps, and a year 768. | `step`, `date` |
 | `{"do":"save"}` | Saves every city that isn't in a disaster. | `unsaved`, the ids of the cities that weren't |
-| `{"do":"status"}` | Tells how the region is. | `step`, `date`, the land's `seed`, `definitions`, a checksum of the game data and mods it runs on, and `cities`, each with `city`, `name`, `population`, `funds`, `disaster`, `savedStep`, and `checksum` |
+| `{"do":"status"}` | Tells how the region is. | `step`, `date`, the land's `seed`, `definitions`, a checksum of its rules, `mods`, each with `id`, `name`, and `author` if it has one, and `cities`, each with `city`, `name`, `population`, `funds`, `disaster`, `savedStep`, and `checksum` |
 | `{"do":"stop"}` | Saves and stops. Without `--listen`, the end of the input does too. | |
 
 `"ok":false` comes with an `error`, and the server goes on. A command the city refuses, such as a road with no money for it, is still `"ok":true`, with `"taken":false`.
@@ -156,6 +184,8 @@ A region is the same either way, so one played alone can be hosted later, and th
 ```
 my-region/
   region.json              what the folder is, its id, the year it began in, and its land's seed
+  rules.xml                what its cities run on
+  art/                     the art its rules name
   lock                     keeps a second server out
   identity.json            who the host is, once the region has listened
   host.json                the host's settings, who they trust, and the invites not used yet
@@ -183,14 +213,15 @@ A command is in the log, on the disk, before it's answered. Opening a region ope
 
 ### When something goes wrong
 
-- **A log can't be replayed.** The server won't open the region, and names the log. The city didn't come out as it was played, most likely because CityLimits or the mods changed since. Open it with the version and mods it was played with and stop the server there, which saves it. Or move the log away, which loses what happened after the last save.
+- **A log can't be replayed.** The server won't open the region, and names the log. The city didn't come out as it was played, most likely because CityLimits changed since. Open it with the version it was played with and stop the server there, which saves it. Or move the log away, which loses what happened after the last save.
+- **`rules.xml` can't be read.** The region doesn't open, and nothing in it is changed. Put back a copy of it. Or move it away, for the region to take the mods installed here, which have to be the ones it was played with if a city's log goes on past its save.
 - **A log can't be written**, as on a full disk. The region stops taking commands and the server ends with exit code 1. Make room and open it again.
 - **A save can't be written.** The server warns, and goes on with the last save and the log.
 
-So before updating CityLimits or changing mods, stop the server while no city is in a disaster. Every city is then saved, and there's nothing to replay.
+So before updating CityLimits, stop the server while no city is in a disaster. Every city is then saved, and there's nothing to replay.
 
 The exit codes are 0 for done, 1 when the region couldn't be opened or kept, and 2 for a wrong command line.
 
 ## In the code
 
-`citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `RegionMove` what takes an older one to new land, `RegionDates` what brings cities at different dates together, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.
+`citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `RegionRules`, in `CityLimitsNetwork`, the rules it keeps and `RulesFile` in the core their file, `RegionMove` what takes an older one to new land, `RegionDates` what brings cities at different dates together, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.

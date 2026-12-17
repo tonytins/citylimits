@@ -188,4 +188,6 @@ public struct AppliedMod: Hashable, Sendable {
     public var id: String
     public var name: String
     public var version: String?
+    /// Who made it, if the mod says.
+    public var author: String?
 }

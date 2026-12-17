@@ -209,7 +209,7 @@ struct DefinitionTests {
                 try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try text.write(to: file, atomically: true, encoding: .utf8)
             }
-            try write("tourism/mod.xml", #"<mod version="1" id="tourism" name="Tourism"><description>Hotels.</description></mod>"#)
+            try write("tourism/mod.xml", #"<mod version="1" id="tourism" name="Tourism" author="Ann"><description>Hotels.</description></mod>"#)
             try write("tourism/zones/hotels.xml", """
                 <definitions version="1">
                   <zoneType id="hotel" on="commercial" name="Hotel" price="150">
@@ -224,7 +224,7 @@ struct DefinitionTests {
             try write("tourism/._hidden.xml", "not XML")
             let one = SpecFolders.loadMods(folder, onto: .base)
             #expect(one.problems == [])
-            #expect(one.definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil)])
+            #expect(one.definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Ann")])
             let hotel = try #require(one.definitions.zoneTypes["hotel"])
             #expect(hotel.use == .commercial && hotel.price == 150 && hotel.populations == [2, 4, 6, 8, 10])
             #expect(hotel.drawings?.hasSuffix("/tourism/art/hotel.png") == true && hotel.selectedIcon == nil)

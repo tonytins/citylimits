@@ -392,10 +392,14 @@ Phases:
   - [x] Step 3: money. One city can send another money, and a server stopped partway neither loses it nor pays it twice. Each city keeps the totals that crossed each side, and the region gives the other the difference. The Send button on the Neighbours tab came with it.
   - [x] Step 4: power contracts. An offer to buy or sell has an amount, a price, and years, and waits until it's answered or withdrawn. It's billed each month for what arrived. Breaking one costs a year's money, paid to the other mayor. Each city keeps its own side of the contract, and the region tells each what the other did.
   - [x] Step 5: the windows, the news, and the markers at the map's edges. Offers are made, answered, and broken from the Neighbours tab. The ticker tells what becomes of them, and of power that falls short, and the budget has a line for them. Each edge of the map has its neighbour's name, with an arrow where a road, rail, or power line leaves.
-- [ ] Phase 7: mods fetched from the server into a folder of their own, never the player's.
+- [ ] Phase 7: mods from the server. A player who joins gets what the region runs on from its host: the finished rules as one file, and the art they name, never the mods' own files. The player's mods are set aside while they're there, and nothing is put in their folder.
+  - [x] Step 1: the rules file. A region writes down everything it runs on, zone types included, and keeps it with its art until the host changes it, so a mod updated or removed since doesn't stop the region opening. A mod can name its author. `RulesFile` is the file and `RegionRules` what a region keeps.
+  - [ ] Step 2: fetching. The rules come first, then the art the player doesn't have, each file by its hash and checked against it, and only once the host has let the player in. Without the rules a player can't join, as their game runs the city too; without some art, those zones look like their core zone.
+  - [ ] Step 3: in the game. The window that shows how joining goes shows the fetching too, fetched art is kept once for every region, with a limit, the host can have a region take their mods, and the region's window names its mods and who made them.
+  - [ ] Step 4: the guides, and all of it together: two games and a server, with a connection cut partway through a fetch.
 - [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
 
-The way of playing together comes from SimCity 2000 Network Edition, fetched mods from the SimCity 4 Multiplayer Project, and the region from SimCity 4 and SimCity (2013).
+The way of playing together comes from SimCity 2000 Network Edition, fetched mods from the SimCity 4 Multiplayer Project and [Luanti](https://www.luanti.org/), which sends a server's finished definitions and its media by their hashes, and the region from SimCity 4 and SimCity (2013).
 
 ## Critical path
 
@@ -418,6 +422,7 @@ Yokohama's phases go in order, as each needs the one before. The first six are d
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | minor | Phase 7 has four steps and its design is settled: a region sends its finished rules and their art, not its mods, after Luanti. Its step 1 is done: a region keeps its own rules. Yokohama stays at 62%. |
 | 2026-12-16 | minor | Yokohama, phase 6's step 5: power contracts have their windows, their news, and a line in the budget, and the map's edges have their neighbours' names. Phase 6 is done, and Yokohama is at 62%, five phases of eight. Phase 3's try between two computers is still left; mods from the server, phase 7, are next. |
 | 2026-12-16 | patch | Yokohama, phase 6's step 4: cities next door can sell each other power under contracts, paid monthly, so far by command alone. A city with no plant can live on what it buys. |
 | 2026-12-16 | patch | Yokohama, phase 6's step 3: a city can send money to the one next door, from a Send button on the Neighbours tab. |

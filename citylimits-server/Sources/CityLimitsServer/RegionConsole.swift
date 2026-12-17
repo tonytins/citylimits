@@ -71,7 +71,10 @@ public struct RegionConsole {
             return [("unsaved", .array(try region.save().map(JSON.string)))]
         case "status":
             try fields.finish(noun: noun)
-            return time + [("seed", .int(Int(region.land.seed))), ("definitions", .string(region.definitions.checksum().hex)), ("cities", .array(region.cities.map(status)))]
+            return time + [
+                ("seed", .int(Int(region.land.seed))), ("definitions", .string(region.definitions.checksum().hex)),
+                ("mods", .array(region.definitions.mods.map(mod))), ("cities", .array(region.cities.map(status))),
+            ]
         case "invite":
             let host = try listening()
             let address = try fields.requiredString("address")
@@ -139,6 +142,10 @@ public struct RegionConsole {
     }
 
     private var time: [(key: String, value: JSON)] { [("step", .int(region.step)), ("date", .string("\(region.date)"))] }
+
+    private func mod(_ mod: AppliedMod) -> JSON {
+        .object([("id", .string(mod.id)), ("name", .string(mod.name))] + (mod.author.map { [("author", .string($0))] } ?? []))
+    }
 
     private func status(_ city: RegionCity) -> JSON {
         .object([

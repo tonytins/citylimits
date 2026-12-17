@@ -6,9 +6,15 @@ For the server's commands and the region's folder see [The server](./server.md),
 
 ## Before you start
 
-- **Everyone runs the same version** of CityLimits, down to the last number, with the same mods. The version is in the corner of the start menu. The game says which of the two differs.
+- **Everyone runs the same version** of CityLimits, down to the last number, with the mods the region has. The version is in the corner of the start menu. The game says which of the two differs.
 - **The region is open while you host it.** Closing the game closes it, and nobody's city moves until you open it again.
 - **It takes little of your connection**: under 1 KB a second for each mayor at play, and a little more when they join or look at the region.
+
+## Its mods
+
+A region takes the mods installed on your computer when it begins, or the first time you open it in 0.7.140 or later, and keeps them. Changing yours later doesn't change the region, so you can play other cities with other mods. Your friends need the region's mods installed for now.
+
+To give the region others, close it and [open it with the server](./server.md#the-regions-rules) once.
 
 ## Open it
 
@@ -115,7 +121,7 @@ Their key is the first 16 digits of the fingerprint. Run it in `tmux` or `screen
 | Nobody answered at... | The region isn't open, the address or port is wrong, or a firewall or router is in the way. Try [the table above](#how-friends-reach-you) from the top. |
 | Waiting for the host to let you in | They've reached you. Let them in from the host's window within 10 minutes, or they have to try again. |
 | The region runs CityLimits... | One of you needs to update. |
-| The region runs on other mods, or without your mods | Your mods have to match. |
+| The region runs on other mods, or without your mods | Their mods have to be [the region's](#its-mods), which may not be the ones you have now. |
 | The invite has been used, or the host doesn't know you | Send a new invite. |
 | The host isn't the one expected | Whatever answered at that address isn't your region. Check the address, and send a new invite if you've made the region again or lost its `identity.json`. |
 | The connection broke. Trying again | Nothing to do. The game goes on trying, and picks the city up where the region has it. |

@@ -109,7 +109,7 @@ struct RegionDatesTests {
         try apart()
         func run(_ arguments: [String]) -> (code: Int32, error: [String]) {
             var error: [String] = []
-            let code = ServerRunner(version: "test", definitions: { (.base, []) }, input: { nil }, output: { _ in }, error: { error.append($0) }).run(arguments)
+            let code = ServerRunner(version: "test", definitions: { _ in (.base, []) }, input: { nil }, output: { _ in }, error: { error.append($0) }).run(arguments)
             return (code, error)
         }
         let refused = run([folder.path])

@@ -15,7 +15,7 @@ private final class Program: Sendable {
     init(_ arguments: [String]) {
         Thread.detachNewThread { [input, output, code] in
             let runner = ServerRunner(
-                version: "0.7.1+abc", definitions: { (.base, []) }, input: { input.next(before: .now() + 600) ?? nil }, output: { output.put($0) },
+                version: "0.7.1+abc", definitions: { _ in (.base, []) }, input: { input.next(before: .now() + 600) ?? nil }, output: { output.put($0) },
                 error: { output.put($0) })
             code.put(runner.run(arguments))
         }

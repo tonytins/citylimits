@@ -217,7 +217,7 @@ struct ZoneTypeTests {
     static func tourism() throws -> CityDefinitions {
         let (definitions, problems) = SpecFolders.loadMods(modding.appendingPathComponent("examples"), onto: .base)
         #expect(problems == [])
-        #expect(definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil)])
+        #expect(definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Tony Bark")])
         return definitions
     }
 

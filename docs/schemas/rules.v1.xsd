@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A region's rules.xml: everything its cities run on, written by the server. docs/server.md
+     explains it. Art goes by its SHA-256 hash, as 64 hexadecimal digits and .png. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="definitions.v1.xsd"/>
+  <xs:element name="rules">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="mod" minOccurs="0" maxOccurs="64">
+          <xs:complexType>
+            <xs:attribute name="id" type="id" use="required"/>
+            <xs:attribute name="name" type="words" use="required"/>
+            <xs:attribute name="author" type="words"/>
+            <xs:attribute name="version" type="words"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="definitions" type="definitionEntries"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:positiveInteger" use="required" fixed="1"/>
+      <xs:attribute name="requires" type="names"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

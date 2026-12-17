@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsNetwork
 import Foundation
 
 /// A city in a region, in its quarter of the land.
@@ -80,7 +81,8 @@ public final class Region {
         }
     }
 
-    /// Opens a region, with its cities as they were when it stopped. `warn` hears what its host
+    /// Opens a region, with its cities as they were when it stopped. It runs on the rules it keeps,
+    /// and one that has none yet takes `definitions` as its own. `warn` hears what its host
     /// should know, such as a mod that's missing. `isAlone` opens it with each city at its own date;
     /// otherwise cities that have been apart are refused, as they need `bringTogether` first.
     public init(opening folder: URL, definitions: CityDefinitions, isAlone: Bool = false, warn: @escaping (String) -> Void) throws(FormatError) {
@@ -89,6 +91,10 @@ public final class Region {
         year = basics.year
         land = RegionLand(seed: seed)
         lock = try FolderLock(folder.appendingPathComponent(Self.lockName))
+        var rules = try RegionRules.kept(in: folder)
+        let taken = rules == nil ? RegionRules(of: definitions, warn: warn) : nil
+        if let taken { rules = try taken.definitions(in: folder) }
+        let definitions = rules ?? definitions
         (self.folder, self.definitions, self.isAlone, self.warn) = (folder, definitions, isAlone, warn)
         let givenID = basics.id ?? UUID()
         id = givenID
@@ -107,6 +113,8 @@ public final class Region {
             let (journal, city) = try CityJournal.open(cityFolder, definitions: definitions, warn: warn)
             cities.append(RegionCity(quarter: quarter, city: city, journal: journal))
         }
+        // Only now, as the cities of an older region may have been played with other mods.
+        try taken?.keep(in: folder)
         // The clock is as far as any city got, and the others run up to it.
         step = cities.map(\.city.tickCount).max() ?? step
         guard !isAlone else {
@@ -122,6 +130,19 @@ public final class Region {
             try city.journal.mark(city.city)
         }
         for city in cities { try settle(city) }
+    }
+
+    /// Has a region run on other definitions from now on. Its cities are saved first, under the
+    /// rules they were played by, so it can't be done while one can't be saved, as in a disaster.
+    /// `installed` is what a region takes if it keeps no rules yet.
+    public static func changeRules(of folder: URL, to definitions: CityDefinitions, installed: CityDefinitions, warn: @escaping (String) -> Void) throws(FormatError) {
+        let region = try Region(opening: folder, definitions: installed, isAlone: Basics(of: folder).hasOwnDates, warn: warn)
+        defer { withExtendedLifetime(region) {} }
+        let unsaved = try region.save()
+        guard unsaved.isEmpty else {
+            throw FormatError("The region's mods can't change until \(unsaved.joined(separator: " and ")) can be saved, once any disaster there is over.")
+        }
+        try RegionRules(of: definitions, warn: warn).keep(in: folder)
     }
 
     /// What `region.json` says.

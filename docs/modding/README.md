@@ -47,7 +47,7 @@ This mod makes commercial zones cost $40, calls them markets, and adds a zone of
 
    ```xml
    <?xml version="1.0" encoding="UTF-8"?>
-   <mod version="1" id="cheap-commerce" name="Cheap commerce"
+   <mod version="1" id="cheap-commerce" name="Cheap commerce" author="Your name"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/mod.v1.xsd">
      <description>Commercial zones cost $40 and are called markets, and there are hotels.</description>
@@ -84,6 +84,7 @@ Every mod needs one. It names the mod; the changes go in the other files.
 | `version` | yes | The version of the file format, `1`. It isn't your mod's version |
 | `id` | yes | The mod's id: lowercase letters, digits, and single hyphens, such as `cheap-commerce`. The mod's folder must have the same name |
 | `name` | yes | The mod's name, 1 to 80 characters |
+| `author` | no | Who made it, 1 to 80 characters. A region that uses the mod keeps this with it |
 | `requires` | no | Extensions to the format the mod can't do without, separated by spaces. There are none yet, so a mod that names one is skipped, with a message |
 | `<description>` | no | What the mod does, up to 500 characters |
 
@@ -100,6 +101,7 @@ Mods made for 0.5, with a `mod.json` and files such as `zones.json`, stopped wor
 - **Zone types replace each other whole.** When two mods add a zone type with the same id, the later mod's takes the earlier one's place, with nothing of the earlier one left in it. Pick an id of your own, such as `seaside-hotel`, if you don't mean to.
 - **Found in folders.** A mod's spec files are every `.xml` file in it but `mod.xml`, whatever their names. They may sit in folders of their own within it, up to 8 deep, and are read in the order of their paths; at most 64 are read from one mod. Files whose names start with a dot are left alone.
 - **A city keeps its mods.** A city runs on the mods it started with. The same mods, the same map seed, and the same building give the same city. Open one without a mod whose zone type it uses, and those zones play as the core zone they're based on until the mod is back.
+- **A region keeps its own copy.** [A region](../server.md#the-regions-rules) takes the installed mods when it begins, and stays on them whatever is in `Mods` later, until its host changes them.
 - **Scenarios don't use mods.** A scenario always runs on the base game, so it gives the same result on every machine, whatever is in `Mods`. A scenario can hold definitions of its own, zone types included. See [Scenarios](../scenarios.md#its-own-definitions).
 
 ## The base game's files
@@ -128,12 +130,13 @@ The definitions live in `citylimits-core/Sources/CityLimitsCore/Definitions/`:
 - `SpecFiles.swift` reads and checks every spec file (`SpecFile`), reporting the first problem with where it is. `CityDefinitions.applying(_:folder:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes the base game's own.
 - `XMLFields`, in `citylimits-core/Sources/CityLimitsCore/Formats/XML.swift`, gives a file's values by name, and keeps what wasn't read, for the log.
 - `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`).
+- `RulesFile.swift` writes definitions whole, zone types and mods included, as the one file a region keeps, and reads it back. `RegionRules`, in `citylimits-network`, gathers and checks the art that goes with it.
 - The game reads the folders `GameFolders` works out (`citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `definitions(build:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
 
 To make something moddable:
 
 1. Put the value in a spec instead of a constant.
-2. Give it an attribute on the element it belongs to, its base value in `CityDefinitions.base`, and a line in `specFiles()`, so `common/` shows it; add it to `docs/schemas/definitions.v1.xsd` too.
+2. Give it an attribute on the element it belongs to, its base value in `CityDefinitions.base`, and a line in `specTags()`, or `numbers(of:)` for a zone, so `common/` and a region's rules have it; add it to `docs/schemas/definitions.v1.xsd` too.
 3. Check it where `SpecFiles.swift` reads it, with a range and a message that says where the problem is.
 4. Let the mod's patch change it, so a mod sets only what it lists.
 5. Add tests: that a mod can change it, and that a bad value is refused with the right message.

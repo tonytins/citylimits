@@ -68,8 +68,9 @@ public struct GameFolders: Sendable {
         return nil
     }
 
-    /// The base game with `common/` written for this build and read back, then the mods applied.
-    public func definitions(build: String) -> (definitions: CityDefinitions, problems: [String]) {
+    /// The base game with `common/` written for this build and read back, then the mods applied: the
+    /// installed ones, or those in another folder.
+    public func definitions(build: String, mods folder: URL? = nil) -> (definitions: CityDefinitions, problems: [String]) {
         var problems: [String] = []
         do throws(FormatError) {
             try SpecFolders.refreshBase(commonFolder, build: build)
@@ -78,7 +79,7 @@ public struct GameFolders: Sendable {
         }
         let base = SpecFolders.loadBase(commonFolder)
         if let problem = base.problem { problems.append(problem) }
-        let mods = SpecFolders.loadMods(modsFolder, onto: base.definitions)
+        let mods = SpecFolders.loadMods(folder ?? modsFolder, onto: base.definitions)
         return (mods.definitions, problems + mods.problems)
     }
 }

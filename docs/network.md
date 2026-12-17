@@ -82,7 +82,7 @@ The player says:
 
 | Line | |
 |---|---|
-| `join <version> <definitions> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`, and `definitions` a checksum of the game's data and mods, as 16 hexadecimal digits. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
+| `join <version> <definitions> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`, and `definitions` a checksum of the rules the region runs on, its game data and mods, as 16 hexadecimal digits. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
 | `found <number> <quarter> <name>` | Founds the player's city in a quarter of [the region's land](./server.md#the-land) that has none: `northwest`, `northeast`, `southwest`, or `southeast` |
 | `open <number> <city>` | Asks for any city in the region, the player's own or another's, and for what happens to it from then on. It takes the place of the city that was open. |
 | `close` | Closes the open city, so nothing more comes of it. It has no number and no answer. |

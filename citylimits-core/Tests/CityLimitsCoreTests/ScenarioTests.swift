@@ -185,7 +185,8 @@ struct ScenarioTests {
                 }
             }
             try check("scenario.v1.xsd", scenarios)
-            try check("mod.v1.xsd", [try write("mod.xml", #"<mod version="1" id="a" name="A"><description>B</description></mod>"#)])
+            try check("mod.v1.xsd", [try write("mod.xml", #"<mod version="1" id="a" name="A" author="C"><description>B</description></mod>"#)])
+            try check("rules.v1.xsd", [try write("base-rules.xml", CityDefinitions.base.rules { _ in nil }), try write("rules.xml", RulesFileTests.changed().rules { _ in RulesFileTests.art })])
         }
     }
 

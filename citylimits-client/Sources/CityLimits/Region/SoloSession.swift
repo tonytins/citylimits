@@ -142,7 +142,7 @@ final class SoloSession {
             save: { [unowned self] in save() })
         let alone = RegionPlay(
             KnownRegion(address: "localhost", port: 0, host: standing.host), code: nil, name: region.name, identity: identity, assets: assets,
-            version: version, definitions: definitions, splash: splash, chat: nil, dial: hosted.dial, solo: solo)
+            version: version, definitions: standing.definitions, splash: splash, chat: nil, dial: hosted.dial, solo: solo)
         alone.onLeave = { [unowned self] in close(.toMenu) }
         alone.onSpeed = { [unowned self] speed in ask { host throws(FormatError) in try host.set(speed: speed) } }
         alone.onEscape = { [unowned self] in menu.open(keyExchange: nil, in: windows) }

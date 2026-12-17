@@ -1,0 +1,90 @@
+import CityLimitsCore
+import Foundation
+import Testing
+
+@testable import CityLimitsNetwork
+
+struct RegionRulesTests {
+    private static let example = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
+
+    private func withFolder(_ body: (URL) throws -> Void) throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-rules-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try body(folder)
+    }
+
+    @Test func aRegionKeepsItsRulesAndTheirArt() throws {
+        try withFolder { folder in
+            #expect(try RegionRules.kept(in: folder) == nil)
+            let installed = SpecFolders.loadMods(Self.example, onto: .base).definitions
+            let rules = RegionRules(of: installed) { Issue.record("\($0)") }
+            #expect(rules.art.count == 3)
+            try rules.keep(in: folder)
+            let kept = try #require(try RegionRules.kept(in: folder))
+            #expect(try kept.checksum() == installed.checksum() && kept == rules.definitions(in: folder))
+            #expect(kept.mods.map(\.name) == ["Tourism"] && kept.mods.map(\.author) == ["Tony Bark"])
+            let (old, new) = (try #require(installed.zoneTypes["hotel"]), try #require(kept.zoneTypes["hotel"]))
+            for (from, to) in zip(old.artFiles, new.artFiles) { #expect(FileManager.default.contentsEqual(atPath: from, andPath: to)) }
+            // Taken again from what's kept, they're the same.
+            #expect(RegionRules(of: kept) { Issue.record("\($0)") }.text == rules.text)
+
+            // Others in their place leave none of the old art, and nothing that isn't art is touched.
+            try Data("mine".utf8).write(to: folder.appendingPathComponent("art/notes.txt"))
+            try RegionRules(of: .base) { _ in }.keep(in: folder)
+            #expect(try RegionRules.kept(in: folder) == .base)
+            #expect(try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent("art").path) == ["notes.txt"])
+
+            try Data("<rules".utf8).write(to: folder.appendingPathComponent(RegionRules.fileName))
+            #expect(throws: FormatError.self) { try RegionRules.kept(in: folder) }
+        }
+    }
+
+    @Test func artThatCantBeUsedIsLeftOutAndSaidSo() throws {
+        let good = try Data(contentsOf: Self.example.appendingPathComponent("tourism/art/hotel.png"))
+        // The sizes are in the header, so a file can claim any.
+        func resized(_ width: UInt8) -> Data {
+            var data = good
+            data.replaceSubrange(16..<20, with: [width, 0, 0, 240])
+            return data
+        }
+        let cases: [(data: Data?, reason: String)] = [
+            (nil, "missing"), (Data(), "can't be read"), (good.prefix(20), "isn't a PNG"), (Data("GIF89a, and then some more of it".utf8), "isn't a PNG"),
+            (resized(0x7F), "needs to be 240 by 240"), (resized(0xFF), "needs to be 240 by 240"), (good + Data(count: RegionRules.maxArtFileBytes), "bigger than 1024 KB"),
+        ]
+        for (data, reason) in cases {
+            try withFolder { folder in
+                let mod = folder.appendingPathComponent("tourism")
+                try FileManager.default.copyItem(at: Self.example.appendingPathComponent("tourism"), to: mod)
+                let file = mod.appendingPathComponent("art/hotel.png")
+                try FileManager.default.removeItem(at: file)
+                try data?.write(to: file)
+                var warnings: [String] = []
+                let rules = RegionRules(of: SpecFolders.loadMods(folder, onto: .base).definitions) { warnings.append($0) }
+                #expect(warnings.count == 1 && warnings[0].contains(reason), "\(warnings)")
+                let hotel = try #require(try rules.definitions(in: folder).zoneTypes["hotel"])
+                #expect(rules.art.count == 2 && hotel.drawings == nil && hotel.icon != nil)
+            }
+        }
+        #expect(throws: FormatError.self) { try RegionRules.check(resized(1), as: nil) }
+    }
+
+    @Test func aRegionHasRoomForSoMuchArt() throws {
+        try withFolder { folder in
+            var definitions = CityDefinitions.base
+            let icon = try Data(contentsOf: Self.example.appendingPathComponent("tourism/art/icon.png"))
+            for number in 1...17 {
+                let file = folder.appendingPathComponent("\(number).png")
+                var data = icon + Data(count: RegionRules.maxArtFileBytes - icon.count)
+                data[data.count - 1] = UInt8(number)
+                try data.write(to: file)
+                var type = definitions.zone(.commercial)
+                (type.id, type.name, type.icon) = ("type-\(number + 10)", "Type \(number)", file.path)
+                try definitions.addZoneType(type)
+            }
+            var warnings: [String] = []
+            let rules = RegionRules(of: definitions) { warnings.append($0) }
+            #expect(rules.art.count == 16 && warnings.count == 1 && warnings[0].hasPrefix("Type 17 goes without") && warnings[0].contains("16 MB"))
+        }
+    }
+}

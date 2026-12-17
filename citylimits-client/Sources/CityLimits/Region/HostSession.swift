@@ -178,7 +178,7 @@ final class HostSession {
         for frame in splash.manager.windows { splash.manager.close(frame) }
         let own = RegionPlay(
             KnownRegion(address: "localhost", port: port, host: standing.host), code: nil, name: region.name, identity: identity, assets: assets,
-            version: version, definitions: definitions, splash: splash, chat: chat)
+            version: version, definitions: standing.definitions, splash: splash, chat: chat)
         own.onLeave = { [unowned self] in isDonePlaying = true }
         own.onSpeed = { [unowned self] speed in set(speed: speed) }
         own.onEscape = { [unowned self] in menu.open(keyExchange: play?.keyExchange, in: windows) }

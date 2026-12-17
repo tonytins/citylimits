@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.7.140
+
+- **A region keeps its mods.** It takes the ones you have when it begins, or the first time you open it in this version, and stays on them whatever you install, update, or remove later. Before, a region whose mods had changed could refuse to open. Newer versions' numbers don't reach it by themselves either. To give it other mods, [open it with the server](docs/server.md#the-regions-rules) once; a button in the game is coming.
+- **Modders can sign their work**, with `author` in `mod.xml`.
+
 ## 0.7.139
 
 Power for the neighbours.

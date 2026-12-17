@@ -132,14 +132,7 @@ extension CityDefinitions {
         return use
     }
 
-    private static func name(_ entry: inout XMLFields) throws(FormatError) -> String? {
-        guard let text = entry.string("name") else { return nil }
-        let name = text.trimmingWhitespace
-        guard (1...SpecFormat.maxNameLength).contains(name.count) else {
-            throw FormatError("\(entry.at("name")): needs 1 to \(SpecFormat.maxNameLength) characters, not \(name.count).")
-        }
-        return name
-    }
+    private static func name(_ entry: inout XMLFields) throws(FormatError) -> String? { try entry.shortText("name") }
 
     private static func price(_ entry: inout XMLFields, _ key: String = "price") throws(FormatError) -> Int? {
         try entry.int(key, in: 0...SpecFormat.maxPrice)
@@ -372,28 +365,27 @@ extension CityDefinitions {
     /// The base game's definitions as XML spec files with every value written out, as the
     /// `common/` folder holds them. Zone types aren't the base game's, so they aren't written.
     public func specFiles() -> [SpecFile] {
-        func file(_ name: String, _ entries: [XMLTag]) -> SpecFile {
+        specTags().map { name, entries in
             SpecFile("\(name).xml", XMLTag("definitions", SchemaLinks.attributes(for: "definitions"), children: entries).document())
         }
-        func id(_ use: TileUse) -> String { SpecFormat.id(of: use)! }
-        func words(_ numbers: [Int]) -> String { numbers.map(String.init).joined(separator: " ") }
-        return [
-            file("zones", zones.values.sorted { $0.use < $1.use }.map { zone in
-                XMLTag("zone", [
-                    ("id", zone.id), ("name", zone.name), ("price", "\(zone.price)"), ("populations", words(zone.populations)),
-                    ("houses", "\(zone.houses)"), ("trips", zone.tripsTo.map(id).joined(separator: " ")),
-                ])
+    }
+
+    /// Every value but the zone types', by the file of `common/` each kind is in.
+    func specTags() -> [(file: String, entries: [XMLTag])] {
+        [
+            ("zones", zones.values.sorted { $0.use < $1.use }.map { zone in
+                XMLTag("zone", [("id", zone.id)] + Self.numbers(of: zone))
             }),
-            file("power", plants.values.sorted { $0.use < $1.use }.map { plant in
+            ("power", plants.values.sorted { $0.use < $1.use }.map { plant in
                 XMLTag("plant", [("id", plant.id), ("name", plant.name), ("price", "\(plant.price)"), ("capacity", "\(plant.capacity)")])
             }),
-            file("services", services.values.sorted { $0.use < $1.use }.map { service in
+            ("services", services.values.sorted { $0.use < $1.use }.map { service in
                 XMLTag("service", [
                     ("id", service.id), ("name", service.name), ("price", "\(service.price)"), ("upkeep", "\(service.upkeep)"),
                     ("strength", "\(service.strength)"), ("reach", "\(service.reach)"),
                 ])
             }),
-            file("facilities", facilities.values.sorted { $0.use < $1.use }.map { facility in
+            ("facilities", facilities.values.sorted { $0.use < $1.use }.map { facility in
                 XMLTag("facility", [
                     ("id", facility.id), ("name", facility.name), ("price", "\(facility.price)"), ("demandCap", "\(facility.demandCap)"),
                     ("pollution", "\(facility.pollution)"),
@@ -403,7 +395,7 @@ extension CityDefinitions {
                     ])
                 })])
             }),
-            file("infrastructure", [
+            ("infrastructure", [
                 infrastructureEntry("road", infrastructure.road, carries: infrastructure.roadCarriesPower),
                 infrastructureEntry("bridge", infrastructure.bridge),
                 infrastructureEntry("rail", infrastructure.rail, carries: infrastructure.railCarriesPower),
@@ -414,14 +406,14 @@ extension CityDefinitions {
                 infrastructureEntry("bulldozer", infrastructure.bulldozer),
                 infrastructureEntry("clearing", infrastructure.clearing),
             ]),
-            file("ordinances", ordinances.map { ordinance in
+            ("ordinances", ordinances.map { ordinance in
                 XMLTag("ordinance", [("id", ordinance.id), ("name", ordinance.name), ("money", "\(ordinance.money)")], children: [
                     XMLTag("effects", children: SpecFormat.ordinanceEffects.compactMap { pair in
                         ordinance.effects[pair.value].map { XMLTag("effect", [("on", pair.key), ("amount", "\($0)")]) }
                     })
                 ])
             }),
-            file("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
+            ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
         ]
     }
 
@@ -446,6 +438,17 @@ extension CityDefinitions {
 
     private func infrastructureEntry(_ id: String, _ price: Int, carries: Bool? = nil) -> XMLTag {
         XMLTag("infrastructure", [("id", id), ("price", "\(price)"), ("carriesPower", carries.map { "\($0)" })])
+    }
+}
+
+extension XMLFields {
+    /// A name, or something else as short.
+    mutating func shortText(_ key: String) throws(FormatError) -> String? {
+        guard let text = string(key)?.trimmingWhitespace else { return nil }
+        guard (1...SpecFormat.maxNameLength).contains(text.count) else {
+            throw FormatError("\(at(key)): needs 1 to \(SpecFormat.maxNameLength) characters, not \(text.count).")
+        }
+        return text
     }
 }
 

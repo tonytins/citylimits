@@ -172,7 +172,14 @@ final class CityJournal {
             if whole < bytes.count { try log.truncate(atOffset: UInt64(whole)) }
             try log.seekToEnd()
             guard let text = String(validating: bytes[..<whole], as: UTF8.self) else { throw FormatError("It isn't text.") }
-            try CommandLog(text: text).replay(on: loaded.city)
+            let played = try CommandLog(text: text)
+            // The region's rules were changed since it was saved, which its checksum covers.
+            if played.isFresh, played.startStep == savedStep, played.startChecksum != loaded.city.checksum() {
+                for case (_, .command(let command)) in played.entries { loaded.city.perform(command) }
+                try? log.close()
+                return (CityJournal(folder: folder, number: number, savedStep: savedStep, log: try write(loaded.city, as: number, in: folder)), loaded.city)
+            }
+            try played.replay(on: loaded.city)
         } catch {
             let reason = (error as? FormatError)?.message ?? error.localizedDescription
             throw FormatError(

@@ -1,5 +1,6 @@
 import ArgumentParser
 import CityLimitsCore
+import CityLimitsNetwork
 import Foundation
 
 /// `citylimits-server`: opens a region and does what the lines it's given ask, with no window.
@@ -7,7 +8,7 @@ struct ServerCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "citylimits-server",
         abstract: "Runs a region of cities with no window.",
-        usage: "citylimits-server <folder> [--new [--year <year>] | --new-land | --catch-up] [--seed <seed>] [--listen <port>]",
+        usage: "citylimits-server <folder> [--new [--year <year>] | --new-land | --catch-up] [--seed <seed>] [--mods <folder>] [--listen <port>]",
         discussion: """
             It reads a line of JSON at a time, such as {"do":"status"}, and answers each with one; \
             docs/server.md lists them. Warnings go to stderr. It stops at {"do":"stop"} or the end \
@@ -37,6 +38,9 @@ struct ServerCommand: ParsableCommand {
     @Option(help: ArgumentHelp("What the land grows from, with --new or --new-land (default any).", valueName: "seed"))
     var seed: Int32?
 
+    @Option(help: ArgumentHelp("Have the region run on the mods in a folder from now on.", valueName: "folder"))
+    var mods: String?
+
     @Option(help: ArgumentHelp("Let players join on a port. 0 takes any that's free, and says which.", valueName: "port"))
     var listen: Int?
 
@@ -60,15 +64,16 @@ public struct ServerRunner {
     private enum Exit { static let success: Int32 = 0, failure: Int32 = 1, usage: Int32 = 2 }
 
     public var version: String
-    /// The game's data and the mods every city runs on, and what there is to say about them.
-    public var definitions: () -> (definitions: CityDefinitions, problems: [String])
+    /// The game's data with the mods in a folder, or the installed ones for nil, and what there is
+    /// to say about them.
+    public var definitions: (URL?) -> (definitions: CityDefinitions, problems: [String])
     /// The next line, or nil at the end. A region that listens calls it on a thread of its own.
     public var input: @Sendable () -> String?
     public var output: (String) -> Void
     public var error: (String) -> Void
 
     public init(
-        version: String, definitions: @escaping () -> (definitions: CityDefinitions, problems: [String]),
+        version: String, definitions: @escaping (URL?) -> (definitions: CityDefinitions, problems: [String]),
         input: @escaping @Sendable () -> String?, output: @escaping (String) -> Void, error: @escaping (String) -> Void
     ) {
         (self.version, self.definitions, self.input, self.output, self.error) = (version, definitions, input, output, error)
@@ -92,8 +97,9 @@ public struct ServerRunner {
         let warn = { (line: String) in self.error("warning: \(line)") }
         let folder = URL(fileURLWithPath: path)
         do throws(FormatError) {
-            let (definitions, problems) = definitions()
-            problems.forEach(warn)
+            let (definitions, problems) = definitions(nil)
+            // A region that keeps its own rules has no use for what's installed.
+            if try RegionRules.kept(in: folder) == nil { problems.forEach(warn) }
             let seed = command.seed ?? Int32.random(in: 0...Int32.max)
             if command.new { try Region.create(at: folder, year: command.year ?? CityCalendar.startYear, seed: seed) }
             if command.newLand {
@@ -109,6 +115,13 @@ public struct ServerRunner {
             } else if Region.datesApart(folder) != nil {
                 throw FormatError(
                     "The region was played alone, and its cities are at different dates. Open it with --catch-up to run the ones behind up to the latest, with no mayor and no disasters. A copy of it as it is now is kept beside it.")
+            }
+            if let path = command.mods {
+                let modsFolder = URL(fileURLWithPath: path)
+                guard (try? modsFolder.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { throw FormatError("There's no folder of mods at \(modsFolder.path).") }
+                let (chosen, problems) = self.definitions(modsFolder)
+                problems.forEach(warn)
+                try Region.changeRules(of: folder, to: chosen, installed: definitions, warn: warn)
             }
             let region = try Region(opening: folder, definitions: definitions, warn: warn)
             if let port = command.listen {

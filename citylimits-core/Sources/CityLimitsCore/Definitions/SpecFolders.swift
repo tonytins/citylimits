@@ -4,6 +4,8 @@ import Foundation
 public struct ModManifest: Hashable, Sendable {
     public var id: String
     public var name: String
+    /// Who made it, if the mod says.
+    public var author: String?
     public var description: String?
 
     /// Reads a mod's `mod.xml`, which must name the folder it's in.
@@ -14,17 +16,15 @@ public struct ModManifest: Hashable, Sendable {
         guard SpecFormat.isValidId(id), id == folder else {
             throw FormatError("\(fields.at("id")): '\(id)' must be the mod's folder name, '\(folder)', in lowercase letters, digits, and single hyphens.")
         }
-        let name = try fields.requiredString("name").trimmingWhitespace
-        guard (1...SpecFormat.maxNameLength).contains(name.count) else {
-            throw FormatError("\(fields.at("name")): needs 1 to \(SpecFormat.maxNameLength) characters, not \(name.count).")
-        }
+        guard let name = try fields.shortText("name") else { throw FormatError("\(fields.at("name")): is required.") }
+        let author = try fields.shortText("author")
         let description = try fields.prose("description")?.trimmingWhitespace
         if let description, description.count > SpecFormat.maxDescriptionLength {
             throw FormatError("\(fields.at("description")): needs at most \(SpecFormat.maxDescriptionLength) characters, not \(description.count).")
         }
         fields.finish()
         ignored.log("\(folder)/\(SpecFolders.manifest)")
-        return ModManifest(id: id, name: name, description: description)
+        return ModManifest(id: id, name: name, author: author, description: description)
     }
 }
 
@@ -114,7 +114,7 @@ public enum SpecFolders {
             do throws(FormatError) {
                 let (info, files) = try readMod(mod)
                 var applied = try definitions.applying(files, folder: mod)
-                applied.mods.append(AppliedMod(id: info.id, name: info.name, version: nil))
+                applied.mods.append(AppliedMod(id: info.id, name: info.name, version: nil, author: info.author))
                 definitions = applied
             } catch {
                 problems.append("The mod '\(name)' was skipped: \(error.message)")

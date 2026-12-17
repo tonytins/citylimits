@@ -210,7 +210,7 @@ struct ServerRunnerTests {
         var (output, error): ([String], [String]) = ([], [])
         let waiting = Mutex(lines[...])
         let runner = ServerRunner(
-            version: "test", definitions: { (.base, []) }, input: { waiting.withLock { $0.popFirst() } }, output: { output.append($0) }, error: { error.append($0) })
+            version: "test", definitions: { _ in (.base, []) }, input: { waiting.withLock { $0.popFirst() } }, output: { output.append($0) }, error: { error.append($0) })
         let code = runner.run(arguments)
         return (code, output, error)
     }
