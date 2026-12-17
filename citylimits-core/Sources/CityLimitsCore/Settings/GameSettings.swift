@@ -26,6 +26,8 @@ public struct GameSettings: Equatable, Sendable {
     public var monsters = true
     /// Whether the city behind the main menu scrolls by.
     public var movingSkyline = true
+    /// Whether the main menu comes up as soon as the game has loaded.
+    public var skipIntro = false
     /// The fields of the file this build doesn't use, such as the C# build's SaveOlderFormats,
     /// written back unchanged.
     public var kept: [(key: String, value: JSON)] = []
@@ -43,7 +45,7 @@ public struct GameSettings: Equatable, Sendable {
             ("Fullscreen", \.fullscreen), ("Disasters", \.disasters), ("Fires", \.fires), ("Floods", \.floods),
             ("Earthquakes", \.earthquakes), ("Meltdowns", \.meltdowns), ("AirCrashes", \.airCrashes),
             ("Shipwrecks", \.shipwrecks), ("Tornadoes", \.tornadoes), ("Monsters", \.monsters),
-            ("MovingSkyline", \.movingSkyline),
+            ("MovingSkyline", \.movingSkyline), ("SkipIntro", \.skipIntro),
         ]
     }
 

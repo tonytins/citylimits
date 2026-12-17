@@ -20,7 +20,7 @@ Tables are Caret-Separated Text, read with [swift-cst](https://github.com/tonyti
 - `%s` is filled in by the game, such as with a city's name. Keep as many as you found, in the same order: they're filled from first to last, so they can't be swapped round yet.
 - A percent sign is written `%%`.
 
-The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, and, in the population's milestone, `{count}`.
+The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from, but for `tow`, the one that brings the main menu in. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, and, in the population's milestone, `{count}`.
 
 Restart the game to see a change. In a build from source, run `swift build --package-path citylimits-client` first, which copies the tables.
 

@@ -29,6 +29,7 @@ final class SettingsWindow {
             get: { $0.autosaveSlots }, set: { $0.autosaveSlots = $1 }),
         toggle("disasters", gameText.string(SettingsText.disastersAbout), \.disasters, tab: "gameTab"),
         toggle("movingSkyline", gameText.string(SettingsText.movingSkylineAbout), \.movingSkyline, tab: "gameTab"),
+        toggle("skipIntro", gameText.string(SettingsText.skipIntroAbout), \.skipIntro, tab: "gameTab"),
         toggle("fires", gameText.string(SettingsText.firesAbout), \.fires),
         toggle("floods", gameText.string(SettingsText.floodsAbout), \.floods),
         toggle("earthquakes", gameText.string(SettingsText.earthquakesAbout), \.earthquakes),

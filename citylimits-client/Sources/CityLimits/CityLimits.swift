@@ -63,7 +63,8 @@ struct CityLimits {
         for problem in gameText.problems { warn(problem) }
         _ = Interface.theme
         let skyline = Skyline()
-        let loading = LoadingScreen(skyline: skyline, isMoving: settings.settings.movingSkyline)
+        let (skipsIntro, isMoving) = (settings.settings.skipIntro, settings.settings.movingSkyline)
+        let loading = LoadingScreen(skyline: skyline, isMoving: isMoving, shortest: skipsIntro ? 0 : LoadingScreen.moment)
 
         let assets = GameAssets(folder: assetsFolder ?? URL(fileURLWithPath: "Assets"))
         // The game's own challenges, then the player's.
@@ -104,7 +105,8 @@ struct CityLimits {
         }
         for problem in assets.problems { warn(problem) }
         guard isLoaded, let menu = made else { return close() }
-        menu.show(seed: seed, found: found.value)
+        // With the skyline held still, nothing that big moves across it either.
+        menu.show(seed: seed, found: found.value, phrases: skipsIntro || !isMoving ? nil : loading.phrases)
         // Both need to know who the player is first, and show the menu again afterwards.
         func playInRegion(_ play: (Identity) -> RegionLeave?) -> RegionLeave? {
             let identity: Identity

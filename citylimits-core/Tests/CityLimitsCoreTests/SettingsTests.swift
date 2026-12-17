@@ -41,10 +41,12 @@ struct SettingsTests {
         #expect(named.contains("Fires that isn't true or false"))
     }
 
-    @Test func theSkylineMovesUntilItsTurnedOff() {
-        #expect(GameSettings.read("{}").settings.movingSkyline)
+    @Test func theIntroPlaysAndTheSkylineMovesUntilTheyreTurnedOff() {
+        let usual = GameSettings.read("{}").settings
+        #expect(usual.movingSkyline && !usual.skipIntro)
         var settings = GameSettings()
         settings.movingSkyline = false
+        settings.skipIntro = true
         #expect(GameSettings.read(settings.text()).settings == settings)
     }
 

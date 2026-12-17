@@ -9,6 +9,8 @@ import Raylib
 struct MainMenuLayout {
     let width: Float
     let height: Float
+    /// How far to the right of its place it all is, while it's towed in.
+    var offset: Float = 0
 
     // A smaller window has smaller text, closer together.
     private var isRoomy: Bool { width >= 1000 && height >= 700 }
@@ -16,7 +18,7 @@ struct MainMenuLayout {
     var optionSize: Int { isRoomy ? 24 : 20 }
     private var spacing: Float { isRoomy ? 48 : 38 }
 
-    var left: Float { (width * 0.08).rounded() }
+    var left: Float { (width * 0.08 + offset).rounded() }
     var titleTop: Float { (height * 0.14).rounded() }
 
     /// The top of the text of the option at `index`.
@@ -34,7 +36,7 @@ struct MainMenuLayout {
         let scaled = Skyline.scale(width: width, height: height) * Skyline.designHeight
         let towerHeight = scaled * 0.92
         return Rectangle(
-            x: width * 0.74 - towerHeight * shape / 2, y: height + scaled * 0.05 - towerHeight, width: towerHeight * shape, height: towerHeight)
+            x: width * 0.74 + offset - towerHeight * shape / 2, y: height + scaled * 0.05 - towerHeight, width: towerHeight * shape, height: towerHeight)
     }
 }
 
@@ -96,6 +98,9 @@ final class MainMenu {
     private let ownRegions: RegionsWindow
     private var commandLineSeed: Int32?
     private var choice: Choice?
+    // What brings the menu in, and the phrases that are left on the rooftops afterwards.
+    private var tow: Tow?
+    private var phrases: LoadingPhrases?
 
     /// A menu that loads cities from `load` and lists challenges from `scenarios`.
     init(
@@ -159,8 +164,10 @@ final class MainMenu {
     }
 
     /// Shows the menu afresh, with the cities and challenges in the folders now, or those already
-    /// `found` there.
-    func show(seed: Int32?, found: Found? = nil) {
+    /// `found` there. One of the `phrases` tows it in, if there are any.
+    func show(seed: Int32?, found: Found? = nil, phrases: LoadingPhrases? = nil) {
+        self.phrases = phrases
+        tow = phrases?.startTow()
         commandLineSeed = seed
         choice = nil
         // Load Game and Scenarios are dimmed while there's nothing to open.
@@ -181,6 +188,12 @@ final class MainMenu {
 
     private func update() {
         if settings.settings.movingSkyline { skyline.update(GetFrameTime()) }
+        // The click that ends the tow isn't also one on the menu.
+        guard !updateTow() else { return }
+        if let phrases {
+            phrases.update(GetFrameTime())
+            if phrases.isEmpty { self.phrases = nil }
+        }
         let wasOverWindow = windows.contains(GetMousePosition())
         wholeWindows.update()
         if windows.isOpen(newCity.frame) { newCity.refresh() }
@@ -208,6 +221,21 @@ final class MainMenu {
         }
     }
 
+    // Brings the menu further in, all at once if the player is in a hurry. False if it's there.
+    private func updateTow() -> Bool {
+        guard var tow, !tow.isDone else { return false }
+        if LoadingScreen.isSkipped {
+            skyline.follow(tow.finish())
+            phrases = nil
+        } else {
+            let moved = tow.advance(GetFrameTime())
+            skyline.follow(moved)
+            phrases?.move(by: moved)
+        }
+        self.tow = tow
+        return true
+    }
+
     private func isEnabled(_ item: Item) -> Bool {
         switch item {
         case .loadGame: load.hasCities
@@ -220,7 +248,9 @@ final class MainMenu {
         Item.allCases.first { isEnabled($0) && CheckCollisionPointRec(point, bounds(of: $0)) }
     }
 
-    private var layout: MainMenuLayout { MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight())) }
+    private var layout: MainMenuLayout {
+        MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight()), offset: tow?.offset ?? 0)
+    }
 
     private func bounds(of item: Item) -> Rectangle {
         let layout = layout
@@ -245,15 +275,19 @@ final class MainMenu {
             DrawTexturePro(tower, Rectangle(x: 0, y: 0, width: width, height: height), layout.tower(shape: width / height), .zero, 0, .white)
         }
         skyline.drawInFront()
+        phrases?.draw()
         drawTitle(layout)
         let pointer = GetMousePosition()
-        let hovered = windows.hasModal ? nil : item(at: pointer)
+        let hovered = windows.hasModal || layout.offset > 0 ? nil : item(at: pointer)
         for (index, item) in Item.allCases.enumerated() {
             let color = !isEnabled(item) ? Palette.splashTextDim : item == hovered ? Palette.splashTextHover : Palette.splashText
             Interface.theme.drawText(item.title, x: Int(layout.left), y: Int(layout.optionTop(index)), size: layout.optionSize, color: color)
         }
-        let size = 12
-        Interface.theme.drawText(version, x: GetScreenWidth() - Interface.theme.textWidth(of: version, size: size) - 16, y: GetScreenHeight() - size - 16, size: size, color: Palette.splashText)
+        // The phrases go by where the version is.
+        if phrases == nil {
+            let size = 12
+            Interface.theme.drawText(version, x: GetScreenWidth() - Interface.theme.textWidth(of: version, size: size) - 16, y: GetScreenHeight() - size - 16, size: size, color: Palette.splashText)
+        }
 
         for frame in windows.windows where !windows.isMinimized(frame) {
             guard let bounds = windows.bounds(of: frame) else { continue }

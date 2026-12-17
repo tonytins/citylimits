@@ -26,7 +26,9 @@ The game's name and the options are down the left, and the tower from `icon.svg`
 
 The loading screen is the same skyline without the tower, and its phrases run along the nearest rooftops, which keep a strip clear of windows for them.
 
-The rows are laid out for a window 800 pixels high and scale with it. `Shell/Skyline.swift` picks the buildings from a seed, so it's the same city every time. **Moving skyline** in the settings holds it still.
+The menu comes in from the right behind one of those phrases, the title and options first and then the tower, with the skyline going by faster while it does. That phrase (`tow` in `_21_headlines.cst`) is in among the others, with two more after it, and nothing points it out: it's a joke for whoever catches it. It isn't in the set the others are picked from, so it never goes by without the menu behind it. A key or a click while loading starts the tow early, and another puts the menu in its place.
+
+The rows are laid out for a window 800 pixels high and scale with it. `Shell/Skyline.swift` picks the buildings from a seed, so it's the same city every time. **Moving skyline** in the settings holds it still, and the menu then appears in its place rather than being towed. **Skip intro** brings the menu up as soon as the game has loaded.
 
 ### The tools
 

@@ -15,7 +15,7 @@ final class NewsTicker {
     static let gameFontSize = 14
 
     // Pixels a second: slow enough to read a line as it passes.
-    private static let speed: Float = 90
+    nonisolated static let speed: Float = 90
     // The space between one line and the next, with a dot in the middle of it.
     private static let spacing: Float = 48
     private static let dotRadius: Float = 2
@@ -39,6 +39,17 @@ final class NewsTicker {
 
     func post(_ item: NewsItem) { queue.post(item) }
 
+    var isEmpty: Bool { showing.isEmpty }
+
+    /// Puts a line right behind the last one showing, but no nearer than the right edge of a strip
+    /// `width` wide, and gives where it ends.
+    func add(_ item: NewsItem, width: Float) -> Float {
+        let x = max(width, showing.last.map { $0.x + $0.width + Self.spacing } ?? width)
+        let textWidth = Float(Interface.theme.textWidth(of: item.text, size: fontSize))
+        showing.append((item, x, textWidth))
+        return x + textWidth
+    }
+
     /// Queues a line from the game, such as a save or a warning, in yellow.
     func advise(_ text: String) { queue.post(NewsItem(text, kind: .notice)) }
 
@@ -48,8 +59,12 @@ final class NewsTicker {
     /// disasters under way.
     func update(_ elapsed: Float, width: Float, startShare: Float = 1, disasters: [NewsItem] = []) {
         // A long frame moves the lines on at most a screen, so a stall doesn't skip the news.
-        let step = min(Self.speed * max(0, elapsed.isNaN ? 0 : elapsed), width)
-        for index in showing.indices { showing[index].x -= step }
+        move(by: min(Self.speed * max(0, elapsed.isNaN ? 0 : elapsed), width), width: width, startShare: startShare, disasters: disasters)
+    }
+
+    /// Moves the lines `pixels` to the left, as `update` does by the time.
+    func move(by pixels: Float, width: Float, startShare: Float = 1, disasters: [NewsItem] = []) {
+        for index in showing.indices { showing[index].x -= pixels }
         showing.removeAll { $0.x + $0.width < 0 }
         giveWay(to: disasters, width: width)
 

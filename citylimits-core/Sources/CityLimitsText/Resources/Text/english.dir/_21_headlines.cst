@@ -1,5 +1,6 @@
-// The ticker's headlines, and the lines under the logo while the game loads.
+// The ticker's headlines, and the lines on the rooftops while the game loads.
 // Lines with the same name are a set the game picks from: add more, with a new number each.
+// tow is the one line of the loading screen's that brings the main menu in behind it.
 // {city} is the city's name, {year} the year, and {count} the population just reached.
 
 1.flavour ^{city} News Ticker: Moving Left Since It Was Switched On^
@@ -127,3 +128,4 @@
 123.flavour ^Council Forms Committee To Count Committees^
 124.flavour ^Suggestion Box Full; Second Box Suggested^
 125.flavour ^Traffic Light Turns Green, Nobody Ready^
+126.tow ^Towing in one landmark^

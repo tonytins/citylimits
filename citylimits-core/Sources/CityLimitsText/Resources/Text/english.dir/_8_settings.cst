@@ -30,3 +30,5 @@
 28.disastersOff ^Disasters are off on the Game tab.^
 29.movingSkylineLabel ^Moving skyline^
 30.movingSkylineAbout ^The city behind the main menu drifts by.^
+31.skipIntroLabel ^Skip intro^
+32.skipIntroAbout ^Straight to the main menu, as soon as the game has loaded.^

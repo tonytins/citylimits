@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.8.109
+
+- **The main menu makes an entrance.** Keep an eye on the loading screen. A click hurries it along.
+- **Skip intro**, on the settings' Game tab, goes straight to the menu once the game has loaded.
+
 ## 0.8.108
 
 - **The loading screen loads the game.** It comes up sooner, and the game no longer pauses before the main menu when you have a lot of saved cities. A click still skips it, once everything's ready.

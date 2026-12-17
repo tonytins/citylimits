@@ -78,6 +78,8 @@ final class Skyline {
     }
 
     private static let windowSize = SIMD2(4, 6)
+    // How many pixels something moves for the rows to go on by a second.
+    private static let followed: Float = 80
 
     private var behind = [
         Layer(
@@ -99,8 +101,20 @@ final class Skyline {
     func update(_ elapsed: Float) {
         // A long frame doesn't make the city jump.
         let elapsed = min(max(0, elapsed.isNaN ? 0 : elapsed), 0.1)
-        for index in behind.indices { Self.scroll(&behind[index], elapsed) }
-        Self.scroll(&front, elapsed)
+        advance(elapsed)
+    }
+
+    /// Scrolls the rows on as something in the city moves `pixels` to the left, so they seem to go
+    /// by with it.
+    func follow(_ pixels: Float) {
+        let scale = Self.scale(width: Float(GetScreenWidth()), height: Float(GetScreenHeight()))
+        guard scale > 0 else { return }
+        advance(pixels / scale / Self.followed)
+    }
+
+    private func advance(_ seconds: Float) {
+        for index in behind.indices { Self.scroll(&behind[index], seconds) }
+        Self.scroll(&front, seconds)
     }
 
     private static func scroll(_ layer: inout Layer, _ elapsed: Float) {

@@ -178,6 +178,7 @@ public enum SettingsText: String, TextKey {
     case autosaveAbout
     case disastersOff
     case movingSkylineAbout
+    case skipIntroAbout
 }
 
 /// Help: what each key and press does, and how a scenario is made.
@@ -646,6 +647,7 @@ public enum HeadlineText: String, TextKey {
     case populationMilestone
     case newYear
     case loading
+    case tow
 }
 
 /// Joining a region over a network, and playing in one.
