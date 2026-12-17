@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.8.102
+
+- **BREAKING:** Close your region in the version you played it in, with no city in a disaster, before you open it in this one. If it wasn't closed properly, after a crash say, this version can't read what happened after its last save. Open and close it once more in the old version first.
+- Resetting a test in the scenario editor keeps anything a newer version left in the city's file. It used to be lost.
+
 ## 0.8.101
 
 - **Converting city files is a program of its own**, `citylimits-converter`, which needs no game. It writes a city or a challenge as JSON, back again, or as a `.cty` for Micropolis. It's built from the source for now; [its guide](docs/saving.md#a-city-as-json) has the rest.

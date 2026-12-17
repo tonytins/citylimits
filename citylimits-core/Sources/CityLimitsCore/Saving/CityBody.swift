@@ -1,8 +1,15 @@
 import CityLimitsFiles
 
 /// The numbers a city keeps in the Micropolis city its file starts with, where Micropolis keeps
-/// them: the histories, the settings, and the map.
-enum CityBody {
+/// them: the histories, the settings, and the map. Micropolis' own are always 120 by 100 tiles;
+/// these can be any size.
+struct CityBody: Equatable, Sendable {
+    let width: Int
+    let height: Int
+    let histories: [[Int]]
+    let settings: [Int]
+    let map: [Int]
+
     // Each setting's place in the block. Money, time, and the funding levels are 32 bits, in two.
     private static let residentsAt = 2, commerceAt = 3, industryAt = 4
     private static let residentialValveAt = 5, commercialValveAt = 6, industrialValveAt = 7
@@ -21,18 +28,23 @@ enum CityBody {
 
     // MARK: Writing
 
-    /// A city as Micropolis keeps it. What CityLimits has no use for is set as Micropolis sets it
-    /// in a new city, so the body opens there as it is. Throws during a disaster: the body would keep
-    /// the fires and the flooding, but not how long the water rises, or a tornado or a monster.
-    static func body(of city: CitySimulation) throws(FormatError) -> MicropolisBody {
+    /// A city as Micropolis keeps it, for a file. Throws during a disaster: it would keep the fires
+    /// and the flooding, but not how long the water rises, or a tornado or a monster.
+    static func micropolis(_ city: CitySimulation) throws(FormatError) -> MicropolisBody {
         guard !city.holdsSaving else { throw FormatError("The city can't be saved during a disaster.") }
         let map = city.map
         guard map.width == MicropolisBody.width, map.height == MicropolisBody.height else {
             throw FormatError("A saved city is \(MicropolisBody.width) by \(MicropolisBody.height) tiles, and this one is \(map.width) by \(map.height).")
         }
         guard city.cityTime <= Int(Int32.max) else { throw FormatError("The city is too old to save: its file has no room for its date.") }
+        let body = CityBody(of: city)
+        return try MicropolisBody(histories: body.histories, settings: body.settings, map: body.map)
+    }
 
-        func word(_ value: Int) -> Int { min(max(value, 0), wordMax) }
+    /// What CityLimits has no use for is set as Micropolis sets it in a new city, so it opens
+    /// there as it is.
+    init(of city: CitySimulation) {
+        func word(_ value: Int) -> Int { min(max(value, 0), Self.wordMax) }
         func history(_ months: [Int]) -> [Int] {
             months.map(word) + Array(repeating: 0, count: MicropolisBody.historyLength - months.count)
         }
@@ -45,76 +57,86 @@ enum CityBody {
             (settings[at], settings[at + 1]) = (bits >> 16, bits & 0xFFFF)
         }
         func setFunding(_ at: Int, _ percent: Int) {
-            setLong(at, (percent * fullFundingFixed + CityBudget.fullFunding / 2) / CityBudget.fullFunding)
+            setLong(at, (percent * Self.fullFundingFixed + CityBudget.fullFunding / 2) / CityBudget.fullFunding)
         }
-        setSigned(residentsAt, city.census.residentPopulation / peoplePerResident)
-        setSigned(commerceAt, city.census.commercialPopulation / peoplePerBusiness)
-        setSigned(industryAt, city.census.industrialPopulation / peoplePerBusiness)
-        setSigned(residentialValveAt, city.demand.residential)
-        setSigned(commercialValveAt, city.demand.commercial)
-        setSigned(industrialValveAt, city.demand.industrial)
-        setLong(cityTimeAt, city.cityTime)
-        for at in [crimeTrendAt, crimeAverageAt] { setSigned(at, city.maps.crimeAverage) }
-        for at in [pollutionTrendAt, pollutionAverageAt] { setSigned(at, city.maps.pollutionAverage) }
-        setSigned(landValueAverageAt, city.maps.landValueAverage)
-        setLong(fundsAt, city.treasury.funds)
-        for at in [autoBulldozeAt, autoBudgetAt, autoGotoAt, soundAt] { settings[at] = 1 }
-        setSigned(taxAt, city.budget.taxRate)
-        settings[speedAt] = fastSpeed
-        setFunding(policeFundingAt, city.budget.policeFunding)
-        setFunding(fireFundingAt, city.budget.fireFunding)
-        setFunding(roadFundingAt, city.budget.roadFunding)
+        setSigned(Self.residentsAt, city.census.residentPopulation / Self.peoplePerResident)
+        setSigned(Self.commerceAt, city.census.commercialPopulation / Self.peoplePerBusiness)
+        setSigned(Self.industryAt, city.census.industrialPopulation / Self.peoplePerBusiness)
+        setSigned(Self.residentialValveAt, city.demand.residential)
+        setSigned(Self.commercialValveAt, city.demand.commercial)
+        setSigned(Self.industrialValveAt, city.demand.industrial)
+        setLong(Self.cityTimeAt, city.cityTime)
+        for at in [Self.crimeTrendAt, Self.crimeAverageAt] { setSigned(at, city.maps.crimeAverage) }
+        for at in [Self.pollutionTrendAt, Self.pollutionAverageAt] { setSigned(at, city.maps.pollutionAverage) }
+        setSigned(Self.landValueAverageAt, city.maps.landValueAverage)
+        setLong(Self.fundsAt, city.treasury.funds)
+        for at in [Self.autoBulldozeAt, Self.autoBudgetAt, Self.autoGotoAt, Self.soundAt] { settings[at] = 1 }
+        setSigned(Self.taxAt, city.budget.taxRate)
+        settings[Self.speedAt] = Self.fastSpeed
+        setFunding(Self.policeFundingAt, city.budget.policeFunding)
+        setFunding(Self.fireFundingAt, city.budget.fireFunding)
+        setFunding(Self.roadFundingAt, city.budget.roadFunding)
 
-        return try MicropolisBody(
-            histories: [
-                history(city.census.residentialHistory), history(city.census.commercialHistory), history(city.census.industrialHistory),
-                flat(0), flat(0), flat(noCashFlow),
-            ],
-            settings: settings, map: MicropolisTiles.words(map, city.hazards, city.traffic))
+        (width, height) = (city.map.width, city.map.height)
+        histories = [
+            history(city.census.residentialHistory), history(city.census.commercialHistory), history(city.census.industrialHistory),
+            flat(0), flat(0), flat(Self.noCashFlow),
+        ]
+        self.settings = settings
+        map = MicropolisTiles.words(city.map, city.hazards, city.traffic)
     }
 
     // MARK: Reading
 
-    private static func signed(_ body: MicropolisBody, _ at: Int) -> Int { Int(Int16(truncatingIfNeeded: body.settings[at])) }
-    private static func long(_ body: MicropolisBody, _ at: Int) -> Int { Int(Int32(truncatingIfNeeded: body.settings[at] << 16 | body.settings[at + 1])) }
-
-    static func cityTime(_ body: MicropolisBody) -> Int { max(0, long(body, cityTimeAt)) }
-    static func funds(_ body: MicropolisBody) -> Int { long(body, fundsAt) }
-
-    /// The people in each kind of zone.
-    static func populations(_ body: MicropolisBody) -> (residents: Int, commerce: Int, industry: Int) {
-        (max(0, signed(body, residentsAt)) * peoplePerResident, max(0, signed(body, commerceAt)) * peoplePerBusiness,
-         max(0, signed(body, industryAt)) * peoplePerBusiness)
+    init(_ body: MicropolisBody) {
+        (width, height) = (MicropolisBody.width, MicropolisBody.height)
+        (histories, settings, map) = (body.histories, body.settings, body.map)
     }
 
-    /// Sets what a body holds over a save. Many real cities have leftovers in their settings, so
-    /// a number out of range is put right rather than refused, as Micropolis does.
-    static func lay(_ body: MicropolisBody, over save: JSON) -> JSON {
-        func within(_ value: Int, _ limit: Int) -> JSON { .int(min(max(value, -limit), limit)) }
-        func history(_ index: Int) -> JSON {
-            .array(body.histories[index].prefix(CityCensus.historyMonths).map { .int(max(0, Int(Int16(truncatingIfNeeded: $0)))) })
+    private func signed(_ at: Int) -> Int { Int(Int16(truncatingIfNeeded: settings[at])) }
+    private func long(_ at: Int) -> Int { Int(Int32(truncatingIfNeeded: settings[at] << 16 | settings[at + 1])) }
+
+    var cityTime: Int { max(0, long(Self.cityTimeAt)) }
+    var funds: Int { long(Self.fundsAt) }
+
+    /// The people in each kind of zone.
+    var residents: Int { max(0, signed(Self.residentsAt)) * Self.peoplePerResident }
+    var commerce: Int { max(0, signed(Self.commerceAt)) * Self.peoplePerBusiness }
+    var industry: Int { max(0, signed(Self.industryAt)) * Self.peoplePerBusiness }
+
+    /// Puts what it holds, but for the map, on a city that has just been made with that map. Many
+    /// real cities have leftovers in their settings, so a number out of range is put right rather
+    /// than refused, as Micropolis does.
+    func lay(on city: CitySimulation) {
+        func within(_ at: Int, _ limit: Int) -> Int { min(max(signed(at), -limit), limit) }
+        func history(_ index: Int) -> [Int] {
+            histories[index].prefix(CityCensus.historyMonths).map { max(0, Int(Int16(truncatingIfNeeded: $0))) }
         }
-        func funding(_ at: Int) -> JSON {
-            let fixed = long(body, at)
-            guard (0...fullFundingFixed).contains(fixed) else { return .int(CityBudget.fullFunding) }
-            return .int((fixed * CityBudget.fullFunding + fullFundingFixed / 2) / fullFundingFixed)
+        func funding(_ at: Int) -> Int {
+            let fixed = long(at)
+            guard (0...Self.fullFundingFixed).contains(fixed) else { return CityBudget.fullFunding }
+            return (fixed * CityBudget.fullFunding + Self.fullFundingFixed / 2) / Self.fullFundingFixed
         }
-        let tax = signed(body, taxAt)
-        let taxRate = (0...CityBudget.maxTaxRate).contains(tax) ? tax : CityBudget.defaultTaxRate
-        let people = populations(body)
-        let changes: [(String, JSON)] = [
-            ("cityTime", .int(cityTime(body))), ("tick", .int(cityTime(body) * CityCalendar.stepsPerCount)), ("funds", .int(funds(body))),
-            ("budget.taxRate", .int(taxRate)), ("budget.taxEffect", .int(taxRate)),
-            ("budget.roadFunding", funding(roadFundingAt)), ("budget.fireFunding", funding(fireFundingAt)),
-            ("budget.policeFunding", funding(policeFundingAt)),
-            ("census.residentPopulation", .int(people.residents)), ("census.commercialPopulation", .int(people.commerce)),
-            ("census.industrialPopulation", .int(people.industry)),
-            ("census.residentialHistory", history(0)), ("census.commercialHistory", history(1)), ("census.industrialHistory", history(2)),
-            ("demand.residential", within(signed(body, residentialValveAt), CityDemand.residentialLimit)),
-            ("demand.commercial", within(signed(body, commercialValveAt), CityDemand.businessLimit)),
-            ("demand.industrial", within(signed(body, industrialValveAt), CityDemand.businessLimit)),
-            ("cityMaps.landValueAverage", .int(min(max(signed(body, landValueAverageAt), 0), CityMaps.maxLandValue))),
-        ]
-        return changes.reduce(save) { $0.setting($1.0, to: $1.1) }
+        city.cityTime = cityTime
+        city.tickCount = cityTime * CityCalendar.stepsPerCount
+        city.treasury.restore(funds)
+
+        let tax = signed(Self.taxAt)
+        city.budget.taxRate = (0...CityBudget.maxTaxRate).contains(tax) ? tax : CityBudget.defaultTaxRate
+        city.budget.taxEffect = city.budget.taxRate
+        city.budget.roadFunding = funding(Self.roadFundingAt)
+        city.budget.fireFunding = funding(Self.fireFundingAt)
+        city.budget.policeFunding = funding(Self.policeFundingAt)
+
+        (city.census.residentPopulation, city.census.commercialPopulation, city.census.industrialPopulation) = (residents, commerce, industry)
+        city.census.countPeople()
+        city.census.residentialHistory = history(0)
+        city.census.commercialHistory = history(1)
+        city.census.industrialHistory = history(2)
+
+        city.demand.residential = within(Self.residentialValveAt, CityDemand.residentialLimit)
+        city.demand.commercial = within(Self.commercialValveAt, CityDemand.businessLimit)
+        city.demand.industrial = within(Self.industrialValveAt, CityDemand.businessLimit)
+        city.maps.landValueAverage = min(max(signed(Self.landValueAverageAt), 0), CityMaps.maxLandValue)
     }
 }

@@ -199,7 +199,7 @@ struct PowerContractTests {
         #"{"side":"east","offered":null,"asked":null,"agreed":1,"broken":0,"contract":{"number":1,"terms":{"kind":"cityBuys","power":1,"money":1,"years":1},"startStep":0,"months":0,"delivered":2,"paid":0}}"#,
     ])
     func badContractsAreRefused(side: String) throws {
-        let save = SimulationParityTests.scriptedTown().capture().setting("contracts", to: try JSON.parse(#"{"sides":["# + side + "]}"))
-        #expect(throws: FormatError.self) { try CitySimulation.restore(save, definitions: .base) }
+        let part = try JSON.parse(#"{"sides":["# + side + "]}")
+        #expect(throws: FormatError.self) { try Fixtures.open(SimulationParityTests.scriptedTown(), with: "contracts", as: part) }
     }
 }

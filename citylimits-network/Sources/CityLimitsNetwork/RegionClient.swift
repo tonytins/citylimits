@@ -300,7 +300,7 @@ public final class RegionClient {
             (cityID, visiting) = (own, nil)
             open(own)
         case .city(let id, let step, let save, let log):
-            guard let number = openings.first, (1...CitySaveFormat.maxBytes).contains(save), (1...Self.maxLogBytes).contains(log) else { throw FormatError("The host sent a city nobody asked for.") }
+            guard let number = openings.first, (1...CityFiles.maxBytes).contains(save), (1...Self.maxLogBytes).contains(log) else { throw FormatError("The host sent a city nobody asked for.") }
             arriving = (id, step, save, log, Data())
             // The player has gone on to another since.
             isPassing = number != opening

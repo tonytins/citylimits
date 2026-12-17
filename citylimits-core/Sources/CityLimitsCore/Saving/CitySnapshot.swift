@@ -1,0 +1,57 @@
+import CityLimitsFiles
+
+/// Everything a city is at one moment, held in memory: what its file would hold, and what a file
+/// can't, so it can be taken at any size and during a disaster. Two are equal when their cities
+/// would run on the same. Which city it is isn't part of it.
+public struct CitySnapshot: Equatable, Sendable {
+    let body: CityBody
+    /// The boxes' fields, by the boxes' names.
+    let parts: [String: JSON]
+    /// The boxes a newer version left in the city's file.
+    let keptBoxes: [CityContainer.Box]
+    // The city's money, which has no limit here and has 32 bits in a file.
+    let funds: Int
+    let floodCyclesLeft: Int
+    let tornado: Tornado?
+    let monster: Monster?
+
+    public init(of city: CitySimulation) {
+        body = CityBody(of: city)
+        parts = Dictionary(uniqueKeysWithValues: city.parts().map { ($0.box.name, $0.value) })
+        keptBoxes = city.keptBoxes
+        funds = city.treasury.funds
+        floodCyclesLeft = city.hazards.floodCyclesLeft
+        (tornado, monster) = (city.menaces.tornado, city.menaces.monster)
+    }
+
+    /// Another city just like the one it was taken of, with an id of its own.
+    public func city(definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
+        let loaded = try CitySimulation.open(body, parts, fileName: "", definitions: definitions)
+        let city = loaded.city
+        city.keptBoxes = keptBoxes
+        city.treasury.restore(funds)
+        city.hazards.restoreFloodCyclesLeft(floodCyclesLeft)
+        (city.menaces.tornado, city.menaces.monster) = (tornado, monster)
+        return loaded
+    }
+
+    /// A number equal snapshots share, the same on every machine. The boxes a newer version left
+    /// aren't in it, since nothing in the city goes by them.
+    var checksum: UInt64 {
+        var hash = FNV1a()
+        func add(_ numbers: [Int]) { for number in numbers { hash.add(number: UInt64(bitPattern: Int64(number))) } }
+        add([body.width, body.height])
+        for numbers in body.histories + [body.settings, body.map] { add(numbers) }
+        for box in CityBoxes.all {
+            guard let part = parts[box.name] else { continue }
+            for byte in "\(box.type)\(part.line())".utf8 { hash.add(byte) }
+        }
+        add([funds, floodCyclesLeft])
+        // Each with whether it's there, so one can't pass for the other.
+        add(tornado.map { [1, $0.x, $0.y, $0.frame, $0.movesLeft, $0.rising ? 1 : 0] } ?? [0])
+        add(monster.map {
+            [1, $0.x, $0.y, $0.frame, $0.destinationX, $0.destinationY, $0.homeX, $0.homeY, $0.step, $0.headingHome ? 1 : 0]
+        } ?? [0])
+        return hash.value
+    }
+}

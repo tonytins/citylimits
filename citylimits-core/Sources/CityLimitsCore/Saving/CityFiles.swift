@@ -19,6 +19,8 @@ public struct SavedCitySummary: Hashable, Sendable {
 public enum CityFiles {
     public static let fileExtension = "ctyx"
     public static let maxListed = 200
+    /// More than any city's file comes to, so a bigger one isn't read.
+    public static let maxBytes = CityContainer.maxBytes
     /// The folder beside a city's file that keeps what was there when a city is saved over
     /// one that can't be read. Load Game doesn't look in it.
     public static let oldSavesFolder = "Old saves"
@@ -30,16 +32,7 @@ public enum CityFiles {
     public static func bytes(_ city: CitySimulation) throws(FormatError) -> [UInt8] { try city.file().encoded() }
 
     /// The city as Micropolis opens it, and as `.cty` files hold it.
-    public static func micropolisBytes(_ city: CitySimulation) throws(FormatError) -> [UInt8] { try CityBody.body(of: city).encoded() }
-
-    /// Everything the city is, as text, at any size. No file is written as it: it tells whether a
-    /// city has changed, and puts one back after a test.
-    public static func snapshot(_ city: CitySimulation) -> String { city.capture().text() }
-
-    /// The city a snapshot was taken of.
-    public static func restore(snapshot: String, definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
-        try CitySimulation.restore(JSON.parse(snapshot), definitions: definitions)
-    }
+    public static func micropolisBytes(_ city: CitySimulation) throws(FormatError) -> [UInt8] { try CityBody.micropolis(city).encoded() }
 
     // MARK: Reading
 

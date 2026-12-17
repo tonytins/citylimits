@@ -384,8 +384,8 @@ citylimits-converter Joffburg.ctyf Joffburg.ctyx
 
 ## In the code
 
-The file itself is the `citylimits-files` package, which knows nothing of the simulation. In its `Sources/CityLimitsFiles/`: `CityContainer.swift` is the layout, `MicropolisBody.swift` the Micropolis city's words, `BoxShape.swift` how a box's fields are written, `CityBoxes.swift` and `SaveShapes.swift` which fields each has, and `CityMirror.swift` the JSON.
+The file itself is the `citylimits-files` package, which knows nothing of the simulation. In its `Sources/CityLimitsFiles/`: `CityContainer.swift` is the layout, `MicropolisBody.swift` the Micropolis city's words, `BoxShape.swift` how a box's fields are written, `CityBoxes.swift` and `BoxFields.swift` which fields each has, and `CityMirror.swift` the JSON.
 
-What it means to a city is in `citylimits-core/Sources/CityLimitsCore/Saving/`: `CityBody.swift` for the Micropolis city, and `CityFile.swift` and `ChallengeFile.swift` for the two kinds of file. `World/MicropolisTiles.swift` is the table of tiles.
+What it means to a city is in `citylimits-core/Sources/CityLimitsCore/Saving/`: `CityBody.swift` for the Micropolis city, `CityWriting.swift` and `CityReading.swift` for what goes in each box and what's made of it, and `CityFile.swift` and `ChallengeFile.swift` for the two kinds of file. `CitySnapshot.swift` is a city held in memory, with what a file can't hold, such as a tornado: the check for unsaved changes, the editor's tests, and a region's checksums go by it. `World/MicropolisTiles.swift` is the table of tiles.
 
 The files package's `CityContainerTests` and the core's `CityFileTests` and `ChallengeFileTests` check the layout byte by byte, damage, files from newer versions, and that a saved city runs on in step with the one it was saved from. `CitySchemaTests` checks this page and the schema against the code's own list of fields.

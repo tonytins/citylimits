@@ -124,8 +124,8 @@ struct CityNextDoorTests {
         #"[{"side":"east","name":"Hill","people":1,"joined":[]},{"side":"east","name":"Port","people":1,"joined":[]}]"#,
     ])
     func aBadCityNextDoorIsRefused(cities: String) throws {
-        let save = SimulationParityTests.scriptedTown().capture().setting("nextDoor", to: try JSON.parse(#"{"cities":"# + cities + "}"))
-        #expect(throws: FormatError.self) { try CitySimulation.restore(save, definitions: .base) }
+        let part = try JSON.parse(#"{"cities":"# + cities + "}")
+        #expect(throws: FormatError.self) { try Fixtures.open(SimulationParityTests.scriptedTown(), with: "nextDoor", as: part) }
     }
 }
 
@@ -188,8 +188,8 @@ struct MoneyCrossedTests {
         #"[{"side":"east","sent":1,"received":1000000000000001}]"#, #"[{"side":"east","sent":1,"received":1},{"side":"east","sent":1,"received":1}]"#,
     ])
     func badTotalsAreRefused(sides: String) throws {
-        let save = SimulationParityTests.scriptedTown().capture().setting("money", to: try JSON.parse(#"{"sides":"# + sides + "}"))
-        #expect(throws: FormatError.self) { try CitySimulation.restore(save, definitions: .base) }
+        let part = try JSON.parse(#"{"sides":"# + sides + "}")
+        #expect(throws: FormatError.self) { try Fixtures.open(SimulationParityTests.scriptedTown(), with: "money", as: part) }
     }
 }
 

@@ -105,7 +105,7 @@ extension CommandLog {
 
     private static func entry(_ line: String, at number: Int) throws(FormatError) -> (step: Int, entry: Entry) {
         let parts = line.utf8.split(separator: UInt8(ascii: " "), maxSplits: 1).map { String(Substring($0)) }
-        guard parts.count == 2, let step = Int(parts[0]), (0...CitySaveFormat.int32Max).contains(step) else {
+        guard parts.count == 2, let step = Int(parts[0]), (0...Int(Int32.max)).contains(step) else {
             throw FormatError("line \(number): needs a step, then what happened at it.")
         }
         let checksumWord = "checksum "
@@ -128,23 +128,10 @@ extension CommandLog {
 
 extension CitySimulation {
     /// A number two copies of a city share while they're the same, and almost surely don't once
-    /// they aren't. It covers everything a save does, and the map tile by tile. Which disasters
-    /// may strike is a rule of play, and isn't in it. It takes some milliseconds, so take it now
-    /// and then rather than each step.
-    public func checksum() -> UInt64 {
-        var hash = FNV1a()
-        for byte in capture().text().utf8 { hash.add(byte) }
-        // A save writes some holes in buildings as whole, so the tiles are added as they stand.
-        for y in 0..<map.height {
-            for x in 0..<map.width {
-                let tile = map[x, y]
-                hash.add(UInt8(truncatingIfNeeded: tile.kind.rawValue))
-                hash.add(UInt8(truncatingIfNeeded: tile.use.rawValue))
-                hash.add(UInt8(truncatingIfNeeded: tile.zonePart))
-            }
-        }
-        return hash.value
-    }
+    /// they aren't. It covers everything a save does but the city's id. Which disasters may strike
+    /// is a rule of play, and isn't in it. It takes some milliseconds, so take it now and then
+    /// rather than each step.
+    public func checksum() -> UInt64 { CitySnapshot(of: self).checksum }
 }
 
 /// The 64-bit FNV-1a hash. Swift's own `Hasher` gives other numbers in every process.
@@ -153,6 +140,11 @@ struct FNV1a {
 
     mutating func add(_ byte: UInt8) {
         value = (value ^ UInt64(byte)) &* 0x100_0000_01B3
+    }
+
+    /// Adds a number's eight bytes, the lowest first.
+    mutating func add(number: UInt64) {
+        for shift in stride(from: 0, to: 64, by: 8) { add(UInt8(truncatingIfNeeded: number >> UInt64(shift))) }
     }
 }
 

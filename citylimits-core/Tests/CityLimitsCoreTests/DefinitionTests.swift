@@ -13,6 +13,14 @@ enum Fixtures {
     static let bridgeport = folder
         .appendingPathComponent("../../../../citylimits-files/Tests/CityLimitsFilesTests/Fixtures/Bridgeport.cty").standardized
 
+    /// Opens a copy of a city in which one of its parts, by its box's name, says something else.
+    static func open(
+        _ city: CitySimulation, with part: String, as value: JSON, definitions: CityDefinitions = .base
+    ) throws(FormatError) -> LoadedCity {
+        let parts = CitySnapshot(of: city).parts.merging([part: value]) { $1 }
+        return try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: definitions)
+    }
+
     /// A new, empty folder for a test to write in, removed when `body` returns.
     static func withTemporaryFolder<T>(_ body: (URL) throws -> T) rethrows -> T {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-tests-\(UUID().uuidString)")

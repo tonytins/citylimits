@@ -1,0 +1,509 @@
+import CityLimitsFiles
+
+/// Puts what a file's boxes say on a city that has just been made, as `CityWriting.swift` wrote it.
+/// A box's fields are all there and of their kinds by now, so what's checked here is what they say:
+/// each is refused on the first thing that can't be so.
+extension CitySimulation {
+    /// Opens a city from its parts, the boxes' by their names. A part that isn't there is as in a
+    /// city just opened from Micropolis. `fileName` is the city's name when it has none, and `seed`
+    /// its seed.
+    static func open(
+        _ body: CityBody, _ parts: [String: JSON], fileName: String, seed: Int32 = 0, definitions: CityDefinitions
+    ) throws(FormatError) -> LoadedCity {
+        func fields(_ part: String) throws(FormatError) -> JSONFields? {
+            guard let value = parts[part] else { return nil }
+            return try JSONFields(value, at: part)
+        }
+        var name = cityName(fileName), seed = seed, founded = CityCalendar.startYear
+        if var city = try fields("city") {
+            name = try city.requiredString("name")
+            guard isValidName(name) else { throw FormatError("city.name: needs 1 to \(maxNameLength) characters and no control characters.") }
+            seed = Int32(try city.requiredInt("seed", in: Int(Int32.min)...Int(Int32.max)))
+            founded = try city.requiredInt("founded")
+        }
+        var notes: [String] = []
+        // The mods it was played with, which may differ from the ones it opens with.
+        var mods = try fields("mods")
+        let playedWith = try mods?.readMods() ?? []
+        let differs = playedWith.map(\.id) != definitions.mods.map(\.id)
+        if differs {
+            notes.append("It was played with \(describe(playedWith)), and opens with \(describe(definitions.mods)), so it may play differently.")
+        }
+
+        let tiles = try MicropolisTiles.read(body.map, width: body.width, height: body.height)
+        if var zoneTypes = try fields("zoneTypes") { notes += try zoneTypes.applyZoneTypes(to: tiles.map, definitions) }
+        do throws(FormatError) {
+            try checkZones(tiles.map, definitions)
+        } catch where differs {
+            throw FormatError("\(error.message) It was played with \(describe(playedWith)); install them to open it.")
+        }
+
+        let city = CitySimulation(map: tiles.map, seed: seed, funds: 0, definitions: definitions)
+        city.name = name.trimmingWhitespace
+        city.traffic.levels = tiles.traffic
+        city.hazards.restore(tiles.hazards)
+        body.lay(on: city)
+        var resume = try fields("resume")
+        try resume?.restoreClock(city)
+        city.foundedYear = try JSONFields.check(founded, in: CityCalendar.startYear...max(CityCalendar.startYear, city.date.year), at: "city.founded")
+
+        if var budget = try fields("budget") { try budget.restoreBudget(city.budget) }
+        if var ordinances = try fields("ordinances") { try ordinances.restoreOrdinances(city) }
+        city.applyOrdinances()
+        if var neighbours = try fields("neighbours") { try neighbours.restoreNeighbours(city) }
+        if var nextDoor = try fields("nextDoor") { city.neighbours.nextDoor = try nextDoor.readNextDoor() }
+        if var money = try fields("money") { city.neighbours.money = try money.readMoney() }
+        if var contracts = try fields("contracts") { city.neighbours.power = try contracts.readContracts() }
+        if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
+        if var vehicles = try fields("vehicles") { try vehicles.restoreVehicles(city.vehicles) }
+        if resume == nil { city.tracePowerNow() }
+        try resume?.restoreRunning(city)
+        return LoadedCity(city: city, notes: notes)
+    }
+
+    static func cityName(_ fileName: String) -> String {
+        let name = String(fileName.trimmingWhitespace.prefix(maxNameLength)).trimmingWhitespace
+        return isValidName(name) ? name : "Micropolis city"
+    }
+
+    private static func describe(_ mods: [AppliedMod]) -> String {
+        mods.isEmpty ? "no mods" : mods.map { mod in mod.version.map { "\(mod.name) \($0)" } ?? mod.name }.joined(separator: ", ")
+    }
+
+    // A zone's building can't be a level or a land-value class its spec doesn't have.
+    private static func checkZones(_ map: TileMap, _ definitions: CityDefinitions) throws(FormatError) {
+        for y in 0..<map.height {
+            for x in 0..<map.width where map[x, y].isZoneCenter {
+                let state = map[x, y]
+                let spec = definitions.zone(of: state, on: map)
+                if state.development > spec.levels || state.valueClass >= max(spec.valueClasses, 1) {
+                    throw FormatError("map: the \(spec.name) at \(x), \(y) is level \(state.development), class \(state.valueClass); its spec has \(spec.levels) levels and \(spec.valueClasses) classes.")
+                }
+            }
+        }
+    }
+}
+
+private extension JSONFields {
+    /// A list of whole numbers that must be exactly as long as the part it fills.
+    mutating func exactInts(_ key: String, count: Int, in range: ClosedRange<Int> = Int.min...Int.max) throws(FormatError) -> [Int] {
+        let values = try ints(key, in: range) ?? []
+        guard values.count == count else { throw FormatError("\(at(key)): needs \(count) numbers, not \(values.count).") }
+        return values
+    }
+
+    /// A count of something, which fits the 32 bits a file has for one.
+    mutating func requiredCount(_ key: String) throws(FormatError) -> Int { try requiredInt(key, in: 0...Int(Int32.max)) }
+
+    mutating func readMods() throws(FormatError) -> [AppliedMod] {
+        var mods: [AppliedMod] = []
+        for (index, item) in try requiredArray("mods").enumerated() {
+            var mod = try JSONFields(item, at: "mods.mods[\(index)]")
+            let id = try mod.string("id")?.trimmingWhitespace ?? "", name = try mod.string("name")?.trimmingWhitespace ?? ""
+            guard !id.isEmpty, !name.isEmpty else { throw FormatError("\(mod.path): needs an id and a name.") }
+            mods.append(AppliedMod(id: id, name: name, version: try mod.string("version")))
+        }
+        return mods
+    }
+
+    /// Marks each zone's centre with its zone type, and says which types play as their core zone
+    /// because the definitions don't have them on it. Those zones keep their type, so it's back once
+    /// its mod is. A zone that no longer stands on the core zone it was on is left out: a version that
+    /// keeps this box without knowing it has bulldozed or rezoned it.
+    mutating func applyZoneTypes(to map: TileMap, _ definitions: CityDefinitions) throws(FormatError) -> [String] {
+        // The types whose zones play as their core zone, each once, with that zone.
+        var playAsCore: [(id: String, core: TileUse)] = []
+        var marked = Set<Int>()
+        for (index, item) in try requiredArray("types").enumerated() {
+            var type = try JSONFields(item, at: "zoneTypes.types[\(index)]")
+            let id = try type.requiredString("id"), core = try type.requiredString("core"), zones = try type.ints("zones") ?? []
+            guard zones.count.isMultiple(of: 2) else { throw FormatError("\(type.at("zones")): needs the x and y of each zone's centre in turn.") }
+            let standing = stride(from: 0, to: zones.count, by: 2).map { (x: zones[$0], y: zones[$0 + 1]) }
+                .filter { map.contains($0.x, $0.y) && map[$0.x, $0.y].isZoneCenter && "\(map[$0.x, $0.y].use)" == core }
+            guard let first = standing.first else { continue }
+            guard !id.isEmpty, id == id.trimmingWhitespace, id.count <= SpecFormat.maxNameLength else {
+                throw FormatError("\(type.at("id")): needs 1 to \(SpecFormat.maxNameLength) characters, with no space at either end.")
+            }
+            guard let number = map.zoneTypeNumber(for: id) else {
+                throw FormatError("\(type.path): a map can hold \(TileState.maxZoneType) zone types at most.")
+            }
+            for (x, y) in standing {
+                guard marked.insert(y * map.width + x).inserted else { throw FormatError("\(type.at("zones")): the zone at \(x), \(y) is listed twice.") }
+                map.setState(x, y, map[x, y].typed(number))
+            }
+            let use = map[first.x, first.y].use
+            if definitions.zoneTypes[id]?.use != use {
+                playAsCore.removeAll { $0.id == id }
+                playAsCore.append((id, use))
+            }
+        }
+        return playAsCore.map { id, core in
+            "Its '\(id)' zones play as \(definitions.zone(core).name.lowercased())s, since no mod installed adds that type to them. They keep it, for when one does."
+        }
+    }
+
+    mutating func restoreBudget(_ budget: CityBudget) throws(FormatError) {
+        func year(_ key: String) throws(FormatError) -> BudgetYear? {
+            guard var fields = try object(key) else { return nil }
+            let result = BudgetYear(
+                taxRate: try fields.requiredInt("taxRate", in: 0...CityBudget.maxTaxRate), taxIncome: try fields.requiredInt("taxIncome"),
+                roadRequest: try fields.requiredInt("roadRequest"), roadFunded: try fields.requiredInt("roadFunded"),
+                fireRequest: try fields.requiredInt("fireRequest"), fireFunded: try fields.requiredInt("fireFunded"),
+                policeRequest: try fields.requiredInt("policeRequest"), policeFunded: try fields.requiredInt("policeFunded"),
+                cut: try fields.bool("cut") ?? false)
+            return result
+        }
+        budget.taxEffect = try requiredInt("taxEffect", in: 0...CityBudget.maxTaxRate)
+        budget.roadEffect = try requiredInt("roadEffect", in: 0...CityBudget.fullRoadEffect)
+        budget.fireEffect = try requiredInt("fireEffect", in: 0...CityBudget.fullServiceEffect)
+        budget.policeEffect = try requiredInt("policeEffect", in: 0...CityBudget.fullServiceEffect)
+        budget.taxFund = try requiredInt("taxFund", in: 0...Int.max)
+        budget.roadFund = try requiredInt("roadFund", in: 0...Int.max)
+        budget.fireFund = try requiredInt("fireFund", in: 0...Int.max)
+        budget.policeFund = try requiredInt("policeFund", in: 0...Int.max)
+        budget.cutThisYear = try bool("cut") ?? false
+        budget.lastYear = try year("lastYear")
+        budget.estimated = try year("estimated")
+    }
+
+    // A part's share of last year's and the latest estimate's money, as income and cost.
+    private mutating func money(_ key: String) throws(FormatError) -> (income: Int, cost: Int)? {
+        guard let values = try ints(key), !values.isEmpty else { return nil }
+        guard values.count == 2, values[0] >= 0, values[1] >= 0 else {
+            throw FormatError("\(at(key)): needs the income and the cost, each 0 or more.")
+        }
+        return (values[0], values[1])
+    }
+
+    mutating func restoreOrdinances(_ city: CitySimulation) throws(FormatError) {
+        let ordinances = city.ordinances
+        for index in ordinances.enactedFlags.indices { ordinances.enactedFlags[index] = false }
+        for id in try strings("enacted") ?? [] {
+            guard let index = ordinances.all.firstIndex(where: { $0.id == id }) else {
+                throw FormatError("ordinances.enacted: '\(id)' is not an ordinance.")
+            }
+            ordinances.enactedFlags[index] = true
+        }
+        ordinances.sum()
+        let budget = city.budget
+        budget.ordinanceIncomeFund = try requiredInt("incomeFund", in: 0...Int.max)
+        budget.ordinanceCostFund = try requiredInt("costFund", in: 0...Int.max)
+        if let last = try money("lastYear"), budget.lastYear != nil {
+            budget.lastYear!.ordinanceIncome = last.income
+            budget.lastYear!.ordinanceCost = last.cost
+        }
+        if let estimated = try money("estimated"), budget.estimated != nil {
+            budget.estimated!.ordinanceIncome = estimated.income
+            budget.estimated!.ordinanceCost = estimated.cost
+        }
+    }
+
+    mutating func restoreNeighbours(_ city: CitySimulation) throws(FormatError) {
+        func side(_ name: String, _ at: String) throws(FormatError) -> Side {
+            guard let side = Side(name: name) else {
+                throw FormatError("\(at): '\(name)' is not north, east, south, or west.")
+            }
+            return side
+        }
+        func kind(_ name: String, _ at: String) throws(FormatError) -> DealKind {
+            switch name {
+            case "cityBuys": return .cityBuys
+            case "citySells": return .citySells
+            default: throw FormatError("\(at): '\(name)' is not cityBuys or citySells.")
+            }
+        }
+        let neighbours = city.neighbours
+        neighbours.deals = []
+        for (index, item) in (try array("deals") ?? []).enumerated() {
+            let at = "neighbours.deals[\(index)]"
+            var deal = try JSONFields(item, at: at)
+            let dealSide = try side(try deal.requiredString("side"), "\(at).side")
+            guard neighbours.deal(with: dealSide) == nil else { throw FormatError("\(at).side: '\(dealSide.name)' has two deals.") }
+            neighbours.deals.append(Deal(
+                side: dealSide, kind: try kind(try deal.requiredString("kind"), "\(at).kind"),
+                power: try deal.requiredInt("power", in: 1...Int(Int32.max)),
+                money: try deal.requiredCount("money"), endStep: try deal.requiredInt("endStep")))
+        }
+        if var offer = try object("offer") {
+            neighbours.offer = Offer(
+                side: try side(try offer.requiredString("side"), "neighbours.offer.side"),
+                kind: try kind(try offer.requiredString("kind"), "neighbours.offer.kind"),
+                power: try offer.requiredInt("power", in: 1...Int(Int32.max)),
+                money: try offer.requiredCount("money"),
+                years: try offer.requiredInt("years", in: 1...100), expiresStep: try offer.requiredInt("expiresStep"))
+        } else {
+            neighbours.offer = nil
+        }
+        let grudges = try ints("grudgeUntil") ?? [0, 0, 0, 0]
+        guard grudges.count == 4 else { throw FormatError("neighbours.grudgeUntil: needs a step for each of the four sides.") }
+        neighbours.grudgeUntil = grudges
+        let budget = city.budget
+        budget.dealIncomeFund = try int("incomeFund", in: 0...Int.max) ?? 0
+        budget.dealCostFund = try int("costFund", in: 0...Int.max) ?? 0
+        if let last = try money("lastYear"), budget.lastYear != nil {
+            budget.lastYear!.dealIncome = last.income
+            budget.lastYear!.dealCost = last.cost
+        }
+        if let estimated = try money("estimated"), budget.estimated != nil {
+            budget.estimated!.dealIncome = estimated.income
+            budget.estimated!.dealCost = estimated.cost
+        }
+    }
+
+    mutating func readNextDoor() throws(FormatError) -> [Side: CityNextDoor] {
+        var cities: [Side: CityNextDoor] = [:]
+        for (index, item) in try requiredArray("cities").enumerated() {
+            let at = "nextDoor.cities[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let name = try fields.requiredString("side")
+            guard let side = Side(name: name), cities[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
+            guard let joined = Connections(names: try fields.strings("joined") ?? []) else {
+                throw FormatError("\(at).joined: needs road, rail, and power, each at most once.")
+            }
+            let city = CityNextDoor(name: try fields.requiredString("name"), people: try fields.requiredInt("people", in: 0...CityNextDoor.mostPeople), joined: joined)
+            guard city.isValid else { throw FormatError("\(at).name: isn't a city's name.") }
+            cities[side] = city
+        }
+        return cities
+    }
+
+    mutating func readMoney() throws(FormatError) -> [Side: MoneyCrossed] {
+        var money: [Side: MoneyCrossed] = [:]
+        for (index, item) in try requiredArray("sides").enumerated() {
+            let at = "money.sides[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let name = try fields.requiredString("side")
+            guard let side = Side(name: name), money[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
+            money[side] = MoneyCrossed(
+                sent: try fields.requiredInt("sent", in: 0...MoneyCrossed.most), received: try fields.requiredInt("received", in: 0...MoneyCrossed.most))
+        }
+        return money
+    }
+
+    mutating func readContracts() throws(FormatError) -> [Side: PowerDealings] {
+        let count = 0...Int(Int32.max)
+        func read(_ fields: JSONFields?, _ at: String) throws(FormatError) -> PowerTerms? {
+            guard var fields else { return nil }
+            let kind = try fields.requiredString("kind")
+            guard ["cityBuys", "citySells"].contains(kind) else { throw FormatError("\(at).kind: '\(kind)' is not cityBuys or citySells.") }
+            let terms = PowerTerms(
+                kind == "cityBuys" ? .cityBuys : .citySells, power: try fields.requiredInt("power", in: 1...PowerTerms.mostPower),
+                money: try fields.requiredInt("money", in: 0...PowerTerms.mostMoney), years: try fields.requiredInt("years", in: 1...PowerTerms.mostYears))
+            return terms
+        }
+        var sides: [Side: PowerDealings] = [:]
+        for (index, item) in try requiredArray("sides").enumerated() {
+            let at = "contracts.sides[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let name = try fields.requiredString("side")
+            guard let side = Side(name: name), sides[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
+            var dealings = PowerDealings()
+            dealings.offered = try read(try fields.object("offered"), "\(at).offered")
+            dealings.asked = try read(try fields.object("asked"), "\(at).asked")
+            dealings.agreed = try fields.requiredInt("agreed", in: count)
+            dealings.broken = try fields.requiredInt("broken", in: 0...dealings.agreed)
+            if var saved = try fields.object("contract") {
+                guard let terms = try read(try saved.object("terms"), "\(at).contract.terms") else { throw FormatError("\(at).contract.terms: is required.") }
+                // The latest one agreed, and not broken, or there'd be none.
+                let number = try saved.requiredInt("number", in: count)
+                guard number == dealings.agreed, number > dealings.broken else { throw FormatError("\(at).contract.number: isn't the last one agreed.") }
+                // Within reach of any date, so its end can be worked out.
+                var contract = PowerContract(number: number, terms: terms, startStep: try saved.requiredInt("startStep", in: 0...Int.max / 2))
+                contract.months = try saved.requiredInt("months", in: 0...terms.years * 12)
+                contract.delivered = try saved.requiredInt("delivered", in: 0...terms.power)
+                contract.paid = try saved.requiredInt("paid", in: 0...MoneyCrossed.most)
+                dealings.contract = contract
+            }
+            sides[side] = dealings
+        }
+        return sides
+    }
+
+    // A list of numbers for a sprite: empty when it isn't about, else exactly so long.
+    private mutating func sprite(_ key: String, count: Int) throws(FormatError) -> [Int]? {
+        let values = try ints(key) ?? []
+        if values.isEmpty { return nil }
+        guard values.count == count else { throw FormatError("\(at(key)): needs \(count) numbers.") }
+        return values
+    }
+
+    private static func range(_ value: Int, _ range: ClosedRange<Int>, _ at: String) throws(FormatError) -> Int {
+        try JSONFields.check(value, in: range, at: at)
+    }
+
+    mutating func restoreVehicles(_ vehicles: Vehicles) throws(FormatError) {
+        vehicles.plane = try sprite("plane", count: 5).map { n throws(FormatError) in
+            Plane(x: n[0], y: n[1], frame: try Self.range(n[2], 1...11, "vehicles.plane frame"), destinationX: n[3], destinationY: n[4])
+        }
+        vehicles.helicopter = try sprite("helicopter", count: 8).map { n throws(FormatError) in
+            Helicopter(
+                x: n[0], y: n[1], frame: try Self.range(n[2], 1...8, "vehicles.helicopter frame"), destinationX: n[3], destinationY: n[4],
+                homeX: n[5], homeY: n[6], movesLeft: try Self.range(n[7], 0...Vehicles.helicopterFlight, "vehicles.helicopter moves left"))
+        }
+        vehicles.ship = try sprite("ship", count: 6).map { n throws(FormatError) in
+            Ship(
+                x: n[0], y: n[1], frame: try Self.range(n[2], 1...8, "vehicles.ship frame"),
+                newDirection: try Self.range(n[3], 1...8, "vehicles.ship new direction"),
+                wayBack: try Self.range(n[4], 1...10, "vehicles.ship way back"), count: try Self.range(n[5], 0...9, "vehicles.ship count"))
+        }
+    }
+
+    // MARK: Where the simulation had got to
+
+    /// The dice, and the step within the count the Micropolis city's date gives.
+    mutating func restoreClock(_ city: CitySimulation) throws(FormatError) {
+        let text = try requiredString("random")
+        guard text.utf8.count == 16, let state = UInt64(text, radix: 16) else { throw FormatError("\(at("random")): needs 16 hexadecimal digits.") }
+        city.random = SeededGenerator(state: state)
+        city.tickCount = city.cityTime * CityCalendar.stepsPerCount + (try requiredInt("phase", in: 0...(CityCalendar.stepsPerCount - 1)))
+    }
+
+    /// The rest. A section that's missing leaves its part of the city as it is.
+    mutating func restoreRunning(_ city: CitySimulation) throws(FormatError) {
+        func section(_ name: String, _ restore: (inout JSONFields) throws(FormatError) -> Void) throws(FormatError) {
+            guard var fields = try object(name) else { return }
+            try restore(&fields)
+        }
+        let maps = city.maps
+        try section("census") { fields throws(FormatError) in try fields.restoreCensus(city.census) }
+        try section("demand") { fields throws(FormatError) in try fields.restoreDemand(city.demand) }
+        try section("power") { fields throws(FormatError) in try fields.restorePower(city.power, city.map) }
+        try section("services") { fields throws(FormatError) in try fields.restoreServices(city.services) }
+        try section("community") { fields throws(FormatError) in try fields.restoreCommunity(city.community) }
+        try section("cityMaps") { fields throws(FormatError) in try fields.restoreCityMaps(maps, city.map) }
+        try section("cycle") { fields throws(FormatError) in try fields.restoreCycle(city) }
+        try section("traffic") { fields throws(FormatError) in
+            city.traffic.blocks = try fields.exactInts("density", count: city.traffic.blocks.count, in: 0...TrafficMap.most)
+        }
+        try section("roadTraffic") { fields throws(FormatError) in
+            city.traffic.average = try fields.requiredInt("average", in: 0...Int((Double(TrafficMap.most) * 2.4).rounded(.up)))
+        }
+        try section("rail") { fields throws(FormatError) in
+            city.railTiles = try fields.requiredCount("tiles")
+            city.budgetedRailTiles = try fields.requiredCount("budgetedTiles")
+        }
+        try section("pollution") { fields throws(FormatError) in
+            try fields.restoreBlocks(&maps.pollution, average: &maps.pollutionAverage, most: CityMaps.mostPollution)
+        }
+        try section("crime") { fields throws(FormatError) in
+            try fields.restoreBlocks(&maps.crime, average: &maps.crimeAverage, most: CityMaps.mostCrime)
+        }
+        try section("facilities") { fields throws(FormatError) in try fields.restoreFacilities(city.facilities) }
+    }
+
+    mutating func restoreCensus(_ census: CityCensus) throws(FormatError) {
+        census.residential = try requiredCount("residential")
+        census.commercial = try requiredCount("commercial")
+        census.industrial = try requiredCount("industrial")
+        census.residentPopulation = try requiredCount("residentPopulation")
+        census.commercialPopulation = try requiredCount("commercialPopulation")
+        census.industrialPopulation = try requiredCount("industrialPopulation")
+        census.countPeople()
+    }
+
+    mutating func restoreDemand(_ demand: CityDemand) throws(FormatError) {
+        demand.residential = try requiredInt("residential", in: -CityDemand.residentialLimit...CityDemand.residentialLimit)
+        demand.commercial = try requiredInt("commercial", in: -CityDemand.businessLimit...CityDemand.businessLimit)
+        demand.industrial = try requiredInt("industrial", in: -CityDemand.businessLimit...CityDemand.businessLimit)
+        demand.taxablePopulation = try requiredCount("taxablePopulation")
+        demand.residentialPull = try requiredInt("residentialPull")
+        demand.commercialPull = try requiredInt("commercialPull")
+        demand.industrialPull = try requiredInt("industrialPull")
+        demand.taxPushApplied = try requiredInt("taxPushApplied")
+        guard let jobs = try double("jobsPerResident") else { throw FormatError("\(at("jobsPerResident")): needs a number.") }
+        guard let workers = try double("workersPerJob") else { throw FormatError("\(at("workersPerJob")): needs a number.") }
+        demand.jobsPerResident = jobs
+        demand.workersPerJob = workers
+        demand.historyCount = try requiredInt("historyCount", in: 0...CityDemand.historyLength)
+        demand.residentialHistory = try exactInts("residentialHistory", count: CityDemand.historyLength)
+        demand.commercialHistory = try exactInts("commercialHistory", count: CityDemand.historyLength)
+        demand.industrialHistory = try exactInts("industrialHistory", count: CityDemand.historyLength)
+    }
+
+    mutating func restorePower(_ power: PowerGrid, _ map: TileMap) throws(FormatError) {
+        let plants = try ints("plants") ?? []
+        guard plants.count % 2 == 0 else { throw FormatError("resume.power.plants: needs x and y pairs.") }
+        power.plants = []
+        for index in stride(from: 0, to: plants.count, by: 2) {
+            guard map.contains(plants[index], plants[index + 1]) else {
+                throw FormatError("resume.power.plants: \(plants[index]), \(plants[index + 1]) is off the map.")
+            }
+            power.plants.append((plants[index], plants[index + 1]))
+        }
+        // A map that hasn't been traced yet has no rows.
+        let rows = try strings("powered") ?? []
+        if rows.isEmpty {
+            (power.poweredTiles, power.width) = ([], 0)
+        } else {
+            guard rows.count == map.height else { throw FormatError("resume.power.powered: needs \(map.height) rows, not \(rows.count).") }
+            power.width = map.width
+            power.poweredTiles = []
+            power.poweredTiles.reserveCapacity(map.width * map.height)
+            for (y, row) in rows.enumerated() {
+                let characters = Array(row)
+                guard characters.count == map.width, characters.allSatisfy({ $0 == "0" || $0 == "1" }) else {
+                    throw FormatError("resume.power.powered[\(y)]: needs \(map.width) characters, each 0 or 1.")
+                }
+                power.poweredTiles += characters.map { $0 == "1" }
+            }
+        }
+        power.coalPlants = try requiredCount("coalPlants")
+        power.nuclearPlants = try requiredCount("nuclearPlants")
+        power.zones = try requiredCount("zones")
+        power.poweredBuildings = try requiredCount("poweredBuildings")
+        power.unpoweredBuildings = try requiredCount("unpoweredBuildings")
+        power.capacity = try requiredCount("capacity")
+        power.poweredTileCount = try requiredCount("poweredTiles")
+        power.isBrownedOut = try bool("brownedOut") ?? false
+    }
+
+    mutating func restoreServices(_ services: ServiceCoverage) throws(FormatError) {
+        let blocks = services.width * services.height
+        services.fireStations = try requiredCount("fireStations")
+        services.policeStations = try requiredCount("policeStations")
+        services.fireRaw = try exactInts("fireRaw", count: blocks)
+        services.policeRaw = try exactInts("policeRaw", count: blocks)
+        services.fire = try exactInts("fire", count: blocks)
+        services.police = try exactInts("police", count: blocks)
+    }
+
+    mutating func restoreCommunity(_ community: CommunityBuildings) throws(FormatError) {
+        community.hospitals = try requiredCount("hospitals")
+        community.churches = try requiredCount("churches")
+        community.hospitalNeed = try requiredInt("hospitalNeed", in: -1...1)
+        community.churchNeed = try requiredInt("churchNeed", in: -1...1)
+    }
+
+    mutating func restoreCityMaps(_ maps: CityMaps, _ map: TileMap) throws(FormatError) {
+        maps.centerX = try requiredInt("centerX", in: 0...map.width)
+        maps.centerY = try requiredInt("centerY", in: 0...map.height)
+        maps.landValueAverage = try requiredInt("landValueAverage", in: 0...CityMaps.maxLandValue)
+        maps.landValues = try exactInts("landValue", count: maps.halfWidth * maps.halfHeight)
+        maps.density = try exactInts("density", count: maps.halfWidth * maps.halfHeight)
+        maps.terrain = try exactInts("terrain", count: maps.quarterWidth * maps.quarterHeight)
+        maps.commercialRates = try exactInts("commercialRate", count: maps.commercialRates.count)
+    }
+
+    mutating func restoreBlocks(_ blocks: inout [Int], average: inout Int, most: Int) throws(FormatError) {
+        average = try requiredInt("average", in: 0...most)
+        blocks = try exactInts("blocks", count: blocks.count, in: 0...most)
+    }
+
+    mutating func restoreCycle(_ city: CitySimulation) throws(FormatError) {
+        city.roadTiles = try requiredCount("roadTiles")
+        city.budgetedRoadTiles = try requiredCount("budgetedRoadTiles")
+        city.budgetedFireStations = try requiredCount("budgetedFireStations")
+        city.budgetedPoliceStations = try requiredCount("budgetedPoliceStations")
+    }
+
+    mutating func restoreFacilities(_ facilities: Facilities) throws(FormatError) {
+        facilities.stadiums = try requiredCount("stadiums")
+        facilities.seaports = try requiredCount("seaports")
+        facilities.airports = try requiredCount("airports")
+        var caps: DemandCaps = []
+        if try bool("residentialCapped") == true { caps.insert(.residential) }
+        if try bool("commercialCapped") == true { caps.insert(.commercial) }
+        if try bool("industrialCapped") == true { caps.insert(.industrial) }
+        facilities.caps = caps
+    }
+}

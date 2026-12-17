@@ -30,8 +30,8 @@ final class PlaySession {
     // The file Ctrl+S saves to, once the city has one, and the city as last saved, as a
     // snapshot, which later saves and leaving are compared with.
     private var cityFile: URL?
-    private var savedText: String?
-    private var autosavedText: String?
+    private var savedCity: CitySnapshot?
+    private var autosavedCity: CitySnapshot?
     private var autosave = Autosave()
     private var autosaveDue = false
 
@@ -63,8 +63,8 @@ final class PlaySession {
         city.neighbours.leaveRegion()
         if let file {
             cityFile = file
-            savedText = CityFiles.snapshot(city)
-            autosavedText = savedText
+            savedCity = CitySnapshot(of: city)
+            autosavedCity = savedCity
         }
         if let challenge = city.challenge, challenge.won == nil {
             screen.advise(gameText.string(AlertText.meetGoals, challenge.name, challenge.ends))
@@ -115,7 +115,7 @@ final class PlaySession {
         }
     }
 
-    private var hasUnsavedChanges: Bool { savedText == nil || CityFiles.snapshot(city) != savedText }
+    private var hasUnsavedChanges: Bool { savedCity == nil || CitySnapshot(of: city) != savedCity }
 
     /// Saves the city under its name. Saving over its own file is plain saving, an autosave's
     /// city counting as its own; replacing another city's file of the same name asks first. While
@@ -140,7 +140,7 @@ final class PlaySession {
             }
             return
         }
-        let text = CityFiles.snapshot(city)
+        let snapshot = CitySnapshot(of: city)
         let kept: URL?
         do throws(FormatError) {
             kept = try CityFiles.write(city, to: file)
@@ -149,7 +149,7 @@ final class PlaySession {
             screen.advise(error.message)
             return
         }
-        (cityFile, savedText, autosavedText) = (file, text, text)
+        (cityFile, savedCity, autosavedCity) = (file, snapshot, snapshot)
         if let kept {
             gameLog.info("\(name) couldn't be read before it was replaced, and is kept as \(kept.path)")
             screen.advise(gameText.string(AlertText.savedKeepingOld, city.name, name, CityFiles.oldSavesFolder))
@@ -210,8 +210,8 @@ final class PlaySession {
     // An autosave is a save beside the city's own, written only when the city has changed since it
     // was last saved either way. It doesn't count as the player saving, so leaving still asks.
     private func autosaveNow(slots: Int) {
-        let text = CityFiles.snapshot(city)
-        guard text != savedText, text != autosavedText else { return }
+        let snapshot = CitySnapshot(of: city)
+        guard snapshot != savedCity, snapshot != autosavedCity else { return }
         guard let file = Autosave.nextFile(in: citiesFolder, cityName: city.name, slots: slots) else { return }
         do throws(FormatError) {
             try CityFiles.write(city, to: file)
@@ -220,7 +220,7 @@ final class PlaySession {
             screen.advise(gameText.string(AlertText.autosaveFailed, error.message))
             return
         }
-        autosavedText = text
+        autosavedCity = snapshot
         screen.advise(gameText.string(AlertText.autosaved, city.name))
     }
 

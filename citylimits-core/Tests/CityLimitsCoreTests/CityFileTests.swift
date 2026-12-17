@@ -31,7 +31,7 @@ struct CityFileTests {
         let loaded = try Self.reopened(original)
         #expect(loaded.notes.isEmpty)
         for _ in 0..<8 {
-            #expect(CityFiles.snapshot(loaded.city) == CityFiles.snapshot(original))
+            #expect(CitySnapshot(of: loaded.city) == CitySnapshot(of: original))
             #expect(try CityFiles.bytes(loaded.city) == CityFiles.bytes(original))
             for city in [original, loaded.city] { city.run(steps: CityCalendar.stepsPerYear / 8) }
         }
@@ -43,7 +43,7 @@ struct CityFileTests {
     @Test func aCityInRuinsComesBackTileForTile() throws {
         let city = SimulationParityTests.scriptedTown(nuclear: true, fullSize: true)
         city.run(steps: 2 * CityCalendar.stepsPerYear)
-        // A hole that has gone back to bare ground, which a snapshot turns to rubble.
+        // A hole that has gone back to bare ground.
         city.hazards.contaminate(7, 7)
         city.hazards.decay(7, 7)
         #expect(city.hazards.isHole(7, 7) && city.map[7, 7] == .grass)
@@ -89,9 +89,9 @@ struct CityFileTests {
         city.run(steps: 1)
         let saved = try Self.reopened(city, definitions: scenario.definitions).city
         #expect(saved.challenge?.actions.map(\.action.zoneType) == ["hotel", nil])
-        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
+        #expect(CitySnapshot(of: saved) == CitySnapshot(of: city))
         for each in [city, saved] { each.run(steps: 2 * CityCalendar.stepsPerYear) }
-        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
+        #expect(CitySnapshot(of: saved) == CitySnapshot(of: city))
     }
 
     @Test func aCityOfAnotherSizeIsntSaved() {
@@ -105,9 +105,9 @@ struct CityFileTests {
         for percent in 0...CityBudget.fullFunding {
             city.budget.roadFunding = percent
             city.treasury.restore((percent - 50) * 1_400_000)
-            let laid = CityBody.lay(try CityBody.body(of: city), over: .object([]))
-            #expect(laid.field("budget").field("roadFunding") == .int(percent))
-            #expect(laid.field("funds") == .int((percent - 50) * 1_400_000))
+            let laid = CitySimulation(map: city.map, seed: 3)
+            CityBody(try CityBody.micropolis(city)).lay(on: laid)
+            #expect(laid.budget.roadFunding == percent && laid.treasury.funds == city.treasury.funds)
         }
     }
 
@@ -167,6 +167,15 @@ struct CityFileTests {
         #expect(loaded.notes == ["A newer CityLimits added to its city part, and what it added is lost when you save it here."])
     }
 
+    // What a newer version left in a city's file isn't lost by testing it as a scenario.
+    @Test func aSnapshotKeepsTheBoxesOfANewerVersionAndGivesAnIDOfItsOwn() throws {
+        let city = SimulationParityTests.scriptedTown()
+        city.keptBoxes = [try CityContainer.Box(type: "WTHR", flags: 0, contents: [1, 2, 3])]
+        let copy = try CitySnapshot(of: city).city().city
+        #expect(copy.keptBoxes == city.keptBoxes && copy.id != city.id)
+        #expect(CitySnapshot(of: copy) == CitySnapshot(of: city))
+    }
+
     // MARK: Zone types
 
     private static func hotels() -> CitySimulation {
@@ -183,10 +192,10 @@ struct CityFileTests {
         #expect(city.map[10, 10].zoneType == 1)
         let with = try Self.reopened(city, definitions: ZoneTypeTests.withHotels)
         #expect(with.notes.isEmpty)
-        #expect(CityFiles.snapshot(with.city) == CityFiles.snapshot(city))
+        #expect(CitySnapshot(of: with.city) == CitySnapshot(of: city))
         let without = try Self.reopened(city)
         #expect(without.notes.count == 1 && without.notes[0].hasPrefix("Its 'hotel' zones play as commercial zones"))
-        #expect(CityFiles.snapshot(try Self.reopened(without.city, definitions: ZoneTypeTests.withHotels).city) == CityFiles.snapshot(city))
+        #expect(CitySnapshot(of: try Self.reopened(without.city, definitions: ZoneTypeTests.withHotels).city) == CitySnapshot(of: city))
     }
 
     // As when a version that doesn't know zone types bulldozes one hotel and builds an industrial
@@ -205,6 +214,13 @@ struct CityFileTests {
 
     // MARK: Damage
 
+    // An object with the field at a path of keys changed.
+    private static func setting(_ object: JSON, _ path: ArraySlice<String>, to value: JSON) -> JSON {
+        guard let key = path.first else { return value }
+        guard case .object(let fields) = object else { return object }
+        return .object(fields.map { ($0.key, $0.key == key ? setting($0.value, path.dropFirst(), to: value) : $0.value) })
+    }
+
     @Test func everyDamagedByteIsFound() throws {
         let bytes = try CityFiles.bytes(SimulationParityTests.scriptedTown(fullSize: true))
         for at in stride(from: 0, to: bytes.count, by: 997) {
@@ -221,8 +237,8 @@ struct CityFileTests {
     @Test func aPartWithAWrongNumberIsRefused() throws {
         let city = SimulationParityTests.scriptedTown(fullSize: true)
         let resume = try CityBoxes.resume.read(#require(try city.file()["RSME"])).value
-        for (path, value) in [("phase", JSON.int(16)), ("census.residential", .int(-1)), ("cityMaps.landValue", .array([])), ("random", .string("zz"))] {
-            let box = try CityBoxes.resume.box(resume.setting(path, to: value))
+        for (path, value) in [(["phase"], JSON.int(16)), (["census", "residential"], .int(-1)), (["cityMaps", "landValue"], .array([])), (["random"], .string("zz"))] {
+            let box = try CityBoxes.resume.box(Self.setting(resume, path[...], to: value))
             #expect(throws: FormatError.self, "\(path)") { try Self.open(Self.file(city, without: ["RSME"], adding: [box])) }
         }
         let box = try CityBoxes.city.box(.object([("name", .string("")), ("seed", .int(1)), ("founded", .int(1900))]))
@@ -233,14 +249,14 @@ struct CityFileTests {
 
     @Test func aCityKeepsItsIDAndACopyGetsItsOwn() throws {
         let city = SimulationParityTests.scriptedPort(fullSize: true)
-        let (id, checksum, snapshot) = (city.id, city.checksum(), CityFiles.snapshot(city))
+        let (id, checksum, snapshot) = (city.id, city.checksum(), CitySnapshot(of: city))
         city.perform(.rename("Porto"))
         #expect(try Self.reopened(city).city.id == id)
         city.perform(.rename(CitySimulation.defaultName))
 
         // An id is no part of the city itself.
         city.renewID()
-        #expect(city.id != id && city.checksum() == checksum && CityFiles.snapshot(city) == snapshot)
+        #expect(city.id != id && city.checksum() == checksum && CitySnapshot(of: city) == snapshot)
 
         // One from before ids gets one, and keeps it from then on.
         let older = try Self.open(Self.file(city, without: ["IDNT"])).city

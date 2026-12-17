@@ -130,26 +130,26 @@ struct CommandLogTests {
     }
 
     /// The scripted town played once for the tests that only read it.
-    private static let town: (log: CommandLog, snapshot: String) = {
+    private static let town: (log: CommandLog, snapshot: CitySnapshot) = {
         let city = SimulationParityTests.scriptedTown()
-        return (play(city), CityFiles.snapshot(city))
+        return (play(city), CitySnapshot(of: city))
     }()
 
     @Test func aCityReplayedFromItsLogIsTheCityThatWasPlayed() throws {
         let replayed = SimulationParityTests.scriptedTown()
         try CommandLog(text: Self.town.log.text()).replay(on: replayed)
         #expect(replayed.tickCount == 6 * CityCalendar.stepsPerYear)
-        #expect(CityFiles.snapshot(replayed) == Self.town.snapshot)
+        #expect(CitySnapshot(of: replayed) == Self.town.snapshot)
     }
 
     /// The same numbers on every machine: these were written on ARM, and CI runs on x86.
     @Test func checksumsAreTheSameOnEveryMachine() {
-        #expect(Self.town.log.startChecksum.hex == "2ff5c33b909e9449")
+        #expect(Self.town.log.startChecksum.hex == "9e0d6629e87b1556")
         guard case .checksum(let end)? = Self.town.log.entries.last?.entry else {
             Issue.record("the log ends with no checksum")
             return
         }
-        #expect(end.hex == "30b2cffa2422146a")
+        #expect(end.hex == "ee3da734194e2640")
     }
 
     @Test func aLogReadsBackFromItsText() throws {

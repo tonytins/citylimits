@@ -74,7 +74,7 @@ public struct Neighbour: Hashable, Sendable {
 
 /// A region's city next door, as it was when the region last told of it, which is once a month.
 public struct CityNextDoor: Hashable, Sendable {
-    public static let mostPeople = CitySaveFormat.int32Max
+    public static let mostPeople = Int(Int32.max)
 
     public let name: String
     public let people: Int

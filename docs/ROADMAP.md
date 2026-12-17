@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (0.8, phase 1) · **Stage:** beta
+> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (0.8, phase 3) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -80,7 +80,7 @@ Next, in order:
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
 | Yokohama (0.7): Online play | 88% | unestimated | Every phase but 3, which lacks only its try between two computers: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it, and spectators and AI models can watch. A region where each player has a city of their own, hosted from the game or by a server with no window |
-| 0.8 (unnamed, long-term): Files and the long-term line | 40% | unestimated | Two phases of five are done: the files are a package of their own, and a program turns one kind into another |
+| 0.8 (unnamed, long-term): Files and the long-term line | 60% | unestimated | Three phases of five are done: the files are a package of their own, a program turns one kind into another, and the city reads and writes its boxes itself |
 | | **Total** | **≈ 2–6, Yokohama and 0.8 unestimated** | |
 
 ## Upcoming work, ranked
@@ -412,7 +412,7 @@ The way of playing together comes from SimCity 2000 Network Edition, fetched mod
 
 Version 0.8, not yet named: the next long-term line, and likely the last 0.x. It tidies the architecture and settles the file format, so what comes after can add to both without taking them apart.
 
-Version 1 of the city file left 0.5's layout behind, but the code didn't. Every save is still built as the sections of a 2.0 save, with the map as rows of characters, and the boxes are cut from that; opening one goes the same way back. Yokohama then added a box for nearly every feature, the habit [the archive](./archive/README.md#what-happened) describes.
+Version 1 of the city file left 0.5's layout behind, but the code didn't. Until phase 3, every save was built as the sections of a 2.0 save, with the map as rows of characters, and the boxes were cut from that; opening one went the same way back. Yokohama then added a box for nearly every feature, the habit [the archive](./archive/README.md#what-happened) describes.
 
 Settled with Tony Bark on 2026-12-17:
 
@@ -435,14 +435,14 @@ Phases, each leaving the game working:
 
 - [x] Phase 1: the package. The container, the boxes' shapes, JSON, and the Micropolis city's words move to `citylimits-files`, and the core depends on it. No file changes: the built-in challenges, Bridgeport, and a region run for 3,000 steps came out byte for byte as the build before wrote them, but for the ids, which are new each time.
 - [x] Phase 2: the program, `citylimits-converter`, in a package of its own. It takes over from `citylimits convert` between a city or a challenge, its JSON, and to a `.cty`; `FileConversionTests` covers it, and the built-in challenges and Bridgeport came out byte for byte as the game's command wrote them. Making a `.scn` from XML stays with the game, as `citylimits challenge`, since it grows a city, and so does opening a `.cty`, since it mends one. The game knows a 0.5 city only to say where to turn. Any file it can't open is listed, and kept when a city is saved over it, which phase 4 needs for early version 1 files.
-- [ ] Phase 3: the city reads and writes its boxes itself, and the 2.0 sections go, from checksums and the check for unsaved changes too. Done when every file comes out byte for byte as before.
+- [x] Phase 3: the city reads and writes its boxes itself, and the 2.0 sections are gone, from checksums and the check for unsaved changes too. `CityWriting.swift` and `CityReading.swift` do it, and `CitySnapshot` is a city in memory. 392 files came out byte for byte as the build before wrote them: cities of every kind, after each disaster, in a region, opened again and run on, and with each box missing in turn. The built-in challenges gave the same reports.
 - [ ] Phase 4: the finished version 1, its page and schema, and the program's move to it, all at once: cities, challenges, and the cities of a region. The built-in challenges are moved with it. The game refuses an early version 1 file, naming the program that moves it, and never saves over one.
 - [ ] Phase 5: the long-term line. A pass over the seven packages for what else is left from the port, the guides, and the `release/0.8` branch.
 
 Breaking, and to be told in the changelog:
 
 - From phase 4, 0.8 doesn't open a city or a challenge from 0.6 or 0.7 until it's been moved.
-- A region's log is checked against checksums that change in phase 3, so 0.8 can't replay one from 0.7. A region has to be closed in 0.7, with no city in a disaster, before it's moved.
+- A region's log is checked against checksums, which changed in phase 3, so 0.8 can't replay one from 0.7. A region has to be closed in 0.7, with no city in a disaster, before it's moved.
 
 ## Critical path
 
@@ -452,7 +452,7 @@ Hakone came before Yokohama, since online play sends and keeps cities, and they 
 
 Yokohama's phases go in order, as each needs the one before. All eight are done but for joining's try between two computers, which is Tony Bark's to make.
 
-0.8 doesn't wait for that. Its phases go in order too: the program needs the package, and the boxes only change once the code no longer goes through the old sections.
+0.8 doesn't wait for that. Its phases go in order too: the program needs the package, and the boxes could only change once the code no longer went through the old sections.
 
 ## Risks most likely to push estimates up
 
@@ -467,6 +467,7 @@ Yokohama's phases go in order, as each needs the one before. All eight are done 
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | 0.8, phase 3: the city reads and writes its boxes itself, with nothing of the 2.0 save left between, and every file compared came out the same. Checksums changed, so 0.8 can't replay a region's log from 0.7. 0.8 is at 60%, three phases of five. |
 | 2026-12-17 | minor | 0.8, phase 2: `citylimits-converter` converts city and challenge files in place of the game, which keeps `citylimits challenge` and opens a `.cty` itself. The game lists and keeps any city file it can't open. 0.8 is at 40%, two phases of five. |
 | 2026-12-17 | minor | 0.8 begins, with its phase 1: the files are a package of their own, `citylimits-files`, below the core. The finished city file stays version 1, as Tony Bark chose, since CityLimits is a prerelease. |
 | 2026-12-17 | minor | 0.8 is planned in five phases, as Tony Bark set it out: the files in a package of their own with a program that moves older ones, the last of 0.5's layout out of the code, and the city file with 7 boxes in place of 14. |

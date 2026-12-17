@@ -1,5 +1,5 @@
-/// The shapes of the sections the boxes are made from.
-enum SaveShapes {
+/// The fields of the bigger boxes, and of what's inside them, in the order they're written.
+enum BoxFields {
     static let mod: [(String, Shape)] = [("id", .string), ("name", .string), ("version", .string)]
     static let mods: [(String, Shape)] = [("mods", .list(.object(mod)))]
 
@@ -8,7 +8,6 @@ enum SaveShapes {
         ("fireRequest", .int32), ("fireFunded", .int32), ("policeRequest", .int32), ("policeFunded", .int32), ("cut", .bool),
     ]
     static let budget: [(String, Shape)] = [
-        ("taxRate", .int32), ("roadFunding", .int32), ("fireFunding", .int32), ("policeFunding", .int32),
         ("taxEffect", .int32), ("roadEffect", .int32), ("fireEffect", .int32), ("policeEffect", .int32),
         ("taxFund", .int64), ("roadFund", .int64), ("fireFund", .int64), ("policeFund", .int64), ("cut", .bool),
         ("lastYear", .object(budgetYear)), ("estimated", .object(budgetYear)),
@@ -16,7 +15,6 @@ enum SaveShapes {
     static let census: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32),
         ("residentPopulation", .int32), ("commercialPopulation", .int32), ("industrialPopulation", .int32),
-        ("residentialHistory", .ints), ("commercialHistory", .ints), ("industrialHistory", .ints),
     ]
     static let demand: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32), ("taxablePopulation", .int32),
@@ -40,13 +38,12 @@ enum SaveShapes {
         ("roadTiles", .int32), ("budgetedRoadTiles", .int32), ("budgetedFireStations", .int32), ("budgetedPoliceStations", .int32),
     ]
     static let traffic: [(String, Shape)] = [("density", .ints)]
-    static let roadTraffic: [(String, Shape)] = [("levels", .list(.string)), ("average", .int32)]
-    static let rail: [(String, Shape)] = [("track", .list(.string)), ("tiles", .int32), ("budgetedTiles", .int32)]
+    static let roadTraffic: [(String, Shape)] = [("average", .int32)]
+    static let rail: [(String, Shape)] = [("tiles", .int32), ("budgetedTiles", .int32)]
     static let blockMap: [(String, Shape)] = [("blocks", .ints), ("average", .int32)]
     static let facilities: [(String, Shape)] = [
         ("stadiums", .int32), ("seaports", .int32), ("airports", .int32),
         ("residentialCapped", .bool), ("commercialCapped", .bool), ("industrialCapped", .bool),
-        ("buildings", .list(.object([("use", .string), ("x", .int32), ("y", .int32), ("powered", .bool), ("holes", .ints)]))),
     ]
     static let ordinances: [(String, Shape)] = [
         ("enacted", .list(.string)), ("incomeFund", .int64), ("costFund", .int64), ("lastYear", .ints), ("estimated", .ints),
@@ -55,7 +52,7 @@ enum SaveShapes {
     static let offer: [(String, Shape)] = [
         ("side", .string), ("kind", .string), ("power", .int32), ("money", .int32), ("years", .int32), ("expiresStep", .int64),
     ]
-    static let connections: [(String, Shape)] = [
+    static let neighbours: [(String, Shape)] = [
         ("deals", .list(.object(deal))), ("offer", .object(offer)), ("grudgeUntil", .list(.int64)),
         ("incomeFund", .int64), ("costFund", .int64), ("lastYear", .ints), ("estimated", .ints),
     ]
@@ -83,9 +80,12 @@ enum SaveShapes {
         ("events", .list(.object([("step", .int64), ("disaster", .string)]))),
     ]
 
-    /// The sections the simulation needs to carry on, in the order they're written.
-    static let core: [(name: String, shape: [(String, Shape)])] = [
-        ("budget", budget), ("census", census), ("demand", demand), ("power", power),
-        ("services", services), ("community", community), ("cityMaps", cityMaps), ("cycle", cycle),
+    /// Where the simulation had got to, a section for each thing that runs it. The histories and what
+    /// each tile shows are in the Micropolis city.
+    static let resume: [(String, Shape)] = [
+        ("random", .string), ("phase", .int32), ("census", .object(census)), ("demand", .object(demand)), ("power", .object(power)),
+        ("services", .object(services)), ("community", .object(community)), ("cityMaps", .object(cityMaps)), ("cycle", .object(cycle)),
+        ("traffic", .object(traffic)), ("roadTraffic", .object(roadTraffic)), ("rail", .object(rail)), ("pollution", .object(blockMap)),
+        ("crime", .object(blockMap)), ("facilities", .object(facilities)),
     ]
 }

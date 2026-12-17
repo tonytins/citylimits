@@ -1,5 +1,5 @@
-/// The shape of a section of a city: its fields in order and the kind of each. A box writes its
-/// fields in this order, and the JSON mirror writes the same ones by name.
+/// The kind of a field in a box. A box writes its fields in their order, and the JSON mirror writes
+/// the same ones by name.
 ///
 /// In a box, whole numbers are zigzag varints (seven bits a byte), a yes or no a byte, text its
 /// UTF-8 length then its bytes (-1 for none), a list its count then its items, a nested section a
@@ -21,7 +21,7 @@ public indirect enum Shape: Sendable {
     case optional(Shape)
 }
 
-/// What one type of box holds: its fields in order, by the shapes a save's sections use. Only
+/// What one type of box holds: its fields in order. Only
 /// the box itself can gain fields, at its end, each with the value an older file is read as
 /// having; the entries of a list inside it can't, since nothing says where each ends.
 public struct BoxShape: Sendable {

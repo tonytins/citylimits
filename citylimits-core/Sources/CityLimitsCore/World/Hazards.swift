@@ -100,6 +100,20 @@ public final class Hazards {
             || radiation.anyIn(map, centerX: centerX, centerY: centerY)
     }
 
+    /// Marks a saved city's hazards, a tile at a time row by row, on a map that already has the
+    /// ground under them.
+    func restore(_ hazards: [Hazard?]) {
+        for (index, hazard) in hazards.enumerated() {
+            let (x, y) = (index % map.width, index / map.width)
+            switch hazard {
+            case .fire: fires.mark(x, y)
+            case .flood: floods.mark(x, y)
+            case .radiation: radiation.mark(x, y)
+            case nil: break
+            }
+        }
+    }
+
     /// Why a hazard on a tile refuses work there, or nil when there's none.
     public func refusal(_ x: Int, _ y: Int) -> BuildRefusal? {
         if isBurning(x, y) { return .onFire }
@@ -145,8 +159,6 @@ public final class Hazards {
     }
 
     public func putOut(_ x: Int, _ y: Int) { fires.clear(x, y) }
-
-    func restoreBurning(_ x: Int, _ y: Int) { fires.mark(x, y) }
 
     // A house, a zone's building, or any tile of a plant, station, hospital, or church; not the
     // empty lot of a zone with no building.
@@ -197,8 +209,6 @@ public final class Hazards {
 
     public func drain(_ x: Int, _ y: Int) { floods.clear(x, y) }
 
-    func restoreFlooded(_ x: Int, _ y: Int) { floods.mark(x, y) }
-
     func restoreFloodCyclesLeft(_ cycles: Int) { floodCyclesLeft = min(max(cycles, 0), Self.floodDuration) }
 
     private func setFlooded(_ x: Int, _ y: Int) {
@@ -216,8 +226,6 @@ public final class Hazards {
     }
 
     public func decay(_ x: Int, _ y: Int) { radiation.clear(x, y) }
-
-    func restoreRadioactive(_ x: Int, _ y: Int) { radiation.mark(x, y) }
 
     // MARK: Holes
 

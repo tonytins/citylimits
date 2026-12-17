@@ -7,20 +7,20 @@ public enum CityBoxes {
     /// Which city it is. A box of its own, so a version that doesn't know it keeps it.
     public static let identity = BoxShape("IDNT", "identity", fields: [("id", .string)])
     /// The mods it was played with.
-    public static let mods = BoxShape("MODS", "mods", fields: SaveShapes.mods)
+    public static let mods = BoxShape("MODS", "mods", fields: BoxFields.mods)
     /// The budget beyond the tax rate and the three funding levels, which the Micropolis city holds.
-    public static let budget = BoxShape("BUDG", "budget", fields: SaveShapes.budget.filter { !bodyBudget.contains($0.0) })
-    public static let ordinances = BoxShape("ORDN", "ordinances", fields: SaveShapes.ordinances)
-    public static let neighbours = BoxShape("NBRS", "neighbours", fields: SaveShapes.connections)
+    public static let budget = BoxShape("BUDG", "budget", fields: BoxFields.budget)
+    public static let ordinances = BoxShape("ORDN", "ordinances", fields: BoxFields.ordinances)
+    public static let neighbours = BoxShape("NBRS", "neighbours", fields: BoxFields.neighbours)
     /// The region's cities next door. A box of its own, so a version that doesn't know it keeps it.
-    public static let nextDoor = BoxShape("NEXT", "nextDoor", fields: SaveShapes.nextDoor)
+    public static let nextDoor = BoxShape("NEXT", "nextDoor", fields: BoxFields.nextDoor)
     /// The money that has crossed to and from those cities.
-    public static let money = BoxShape("MONY", "money", fields: SaveShapes.money)
+    public static let money = BoxShape("MONY", "money", fields: BoxFields.money)
     /// The power contracts with those cities.
-    public static let contracts = BoxShape("CTRC", "contracts", fields: SaveShapes.contracts)
+    public static let contracts = BoxShape("CTRC", "contracts", fields: BoxFields.contracts)
     /// The challenge it's played as.
-    public static let challenge = BoxShape("CHAL", "challenge", fields: SaveShapes.challenge)
-    public static let vehicles = BoxShape("VHCL", "vehicles", fields: SaveShapes.vehicles)
+    public static let challenge = BoxShape("CHAL", "challenge", fields: BoxFields.challenge)
+    public static let vehicles = BoxShape("VHCL", "vehicles", fields: BoxFields.vehicles)
     /// The zones of a type beyond their core zone, which the map holds them as, each type with
     /// its zones' centres as x and y in turn.
     public static let zoneTypes = BoxShape("ZTYP", "zoneTypes", fields: [
@@ -28,9 +28,7 @@ public enum CityBoxes {
     ])
     /// Where the simulation had got to, so the city runs on step for step. Without it, what it
     /// holds is worked out again.
-    public static let resume = BoxShape("RSME", "resume", fields: [("random", .string), ("phase", .int32)] + resumeSections.map { section in
-        (section.name, .object(section.shape))
-    })
+    public static let resume = BoxShape("RSME", "resume", fields: BoxFields.resume)
 
     public static let all = [city, identity, mods, budget, ordinances, neighbours, nextDoor, money, contracts, challenge, vehicles, zoneTypes, resume]
 
@@ -40,22 +38,6 @@ public enum CityBoxes {
 
     /// The boxes each kind of file can hold.
     public static func shapes(of kind: CityContainer.Kind) -> [BoxShape] { kind == .city ? all : [scenario] + all }
-
-    private static let bodyBudget: Set<String> = ["taxRate", "roadFunding", "fireFunding", "policeFunding"]
-
-    // The parts of the running city `resume` holds, without the fields that are elsewhere in the
-    // file: the histories in the Micropolis city, and what each tile shows in its map.
-    public static let resumeSections: [(name: String, shape: [(String, Shape)])] = {
-        let elsewhere = ["residentialHistory", "commercialHistory", "industrialHistory"]
-        let core = SaveShapes.core.filter { $0.name != "budget" }.map { part in
-            (part.name, part.name == "census" ? part.shape.filter { !elsewhere.contains($0.0) } : part.shape)
-        }
-        return core + [
-            ("traffic", SaveShapes.traffic), ("roadTraffic", SaveShapes.roadTraffic.filter { $0.0 != "levels" }),
-            ("rail", SaveShapes.rail.filter { $0.0 != "track" }), ("pollution", SaveShapes.blockMap), ("crime", SaveShapes.blockMap),
-            ("facilities", SaveShapes.facilities.filter { $0.0 != "buildings" }),
-        ]
-    }()
 
     /// The city's boxes as JSON by their names, and the types it has that this version doesn't know,
     /// with what the player should be told about the two.

@@ -41,7 +41,7 @@ struct ScenarioTests {
         let saved = try CityFiles.read(bytes: CityFiles.bytes(city)).city
         #expect(saved.challenge?.name == "First Town")
         #expect(saved.challenge?.endStep == city.challenge?.endStep)
-        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
+        #expect(CitySnapshot(of: saved) == CitySnapshot(of: city))
 
         city.run(steps: scenario.ticks / 2 + 1)
         #expect(finished?.won == false)
@@ -54,7 +54,7 @@ struct ScenarioTests {
 
         // The loaded city reaches the same end.
         saved.run(steps: scenario.ticks / 2 + 1 + 100)
-        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
+        #expect(CitySnapshot(of: saved) == CitySnapshot(of: city))
     }
 
     @Test func challengesAreListedAndTestsAreNot() {
@@ -126,9 +126,9 @@ struct ScenarioTests {
         let scenario = try ScenarioLoader.parse(Self.hotels)
         let city = try CitySimulation.begin(scenario)
         city.run(steps: 1)
-        let saved = try CityFiles.restore(snapshot: CityFiles.snapshot(city), definitions: scenario.definitions).city
+        let saved = try CitySnapshot(of: city).city(definitions: scenario.definitions).city
         #expect(saved.challenge?.actions.map(\.action.zoneType) == ["hotel", nil])
-        #expect(CityFiles.snapshot(saved) == CityFiles.snapshot(city))
+        #expect(CitySnapshot(of: saved) == CitySnapshot(of: city))
         city.run(steps: 2 * CityCalendar.countsPerMonth * CityCalendar.stepsPerCount)
         #expect(city.map[40, 48].zoneType == 1)
         #expect(city.challenge?.actions.isEmpty == true)

@@ -164,12 +164,12 @@ public final class ScenarioEdit {
     public private(set) var file: URL
     public let saveFolder: URL
 
-    // The city as it was when the test began, as a snapshot; nil while it isn't tested.
-    private var checkpoint: String?
+    // The city as it was when the test began, nil while it isn't tested.
+    private var checkpoint: CitySnapshot?
     // The scenario and its city as last read or saved; nil for a new scenario not saved yet, or
     // a city not yet opened.
     private var savedScenario: String?
-    private var savedCity: String?
+    private var savedCity: CitySnapshot?
     /// What to tell the player about the city last opened, as Load Game does.
     public private(set) var notes: [String] = []
 
@@ -215,14 +215,14 @@ public final class ScenarioEdit {
         }
         // The first city opened is the one the scenario was read with; a new scenario's has never
         // been saved.
-        if savedScenario != nil, savedCity == nil { savedCity = CityFiles.snapshot(city) }
+        if savedScenario != nil, savedCity == nil { savedCity = CitySnapshot(of: city) }
         return city
     }
 
     public func hasChanges(_ city: CitySimulation) -> Bool {
         guard let savedScenario, let savedCity else { return true }
         return (try? ScenarioWriter.text(scenario)) != savedScenario
-            || CityFiles.snapshot(city) != savedCity
+            || CitySnapshot(of: city) != savedCity
     }
 
     /// Whether the scenario's start and money can move: always from a seed, and from a saved
@@ -242,7 +242,7 @@ public final class ScenarioEdit {
             guard canMoveStart(city) || (moved == 0 && details.funds == scenario.funds) else {
                 throw FormatError("Its city has run since it was founded, so its start and its money are its own.")
             }
-            let copy = try CityFiles.restore(snapshot: CityFiles.snapshot(city), definitions: city.definitions).city
+            let copy = try CitySnapshot(of: city).city(definitions: city.definitions).city
             copy.treasury.restore(details.funds)
             if moved != 0 { copy.moveFounding(to: details.startYear) }
             savedCity = (cityFile, { _ in copy })
@@ -297,13 +297,13 @@ public final class ScenarioEdit {
         try CityFiles.replace(path, with: container.encoded())
         (scenario, file) = (saved, path)
         savedScenario = try? ScenarioWriter.text(saved)
-        savedCity = CityFiles.snapshot(city)
+        savedCity = CitySnapshot(of: city)
     }
 
     /// Starts testing: the city as it stands is kept, and the scenario runs on it as a challenge.
     public func beginTest(_ city: CitySimulation) {
         precondition(!isTesting, "the scenario is already being tested")
-        checkpoint = CityFiles.snapshot(city)
+        checkpoint = CitySnapshot(of: city)
         city.challenge = Challenge.begin(scenario, on: city)
     }
 
@@ -312,7 +312,7 @@ public final class ScenarioEdit {
         guard let checkpoint else { throw FormatError("The scenario isn't being tested.") }
         let city: CitySimulation
         do throws(FormatError) {
-            city = try CityFiles.restore(snapshot: checkpoint, definitions: scenario.definitions).city
+            city = try checkpoint.city(definitions: scenario.definitions).city
         } catch {
             throw FormatError("The city from before the test couldn't be read back: \(error.message)")
         }

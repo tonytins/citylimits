@@ -49,9 +49,9 @@ struct SavingTests {
     func aRestoredCityRunsOnInStepWithTheOriginal(steps: Int) throws {
         let original = SimulationParityTests.scriptedPort()
         original.run(steps: steps)
-        let restored = try CityFiles.restore(snapshot: CityFiles.snapshot(original)).city
+        let restored = try CitySnapshot(of: original).city().city
         for _ in 0..<8 {
-            #expect(CityFiles.snapshot(restored) == CityFiles.snapshot(original))
+            #expect(CitySnapshot(of: restored) == CitySnapshot(of: original))
             for city in [original, restored] { city.run(steps: CityCalendar.stepsPerYear / 8) }
         }
         #expect(SimulationParityTests.hash(restored.map) == SimulationParityTests.hash(original.map))
@@ -63,41 +63,25 @@ struct SavingTests {
         for disaster in Disaster.allCases { city.strike(disaster) }
         #expect(city.hazards.fires.count > 0 && city.hazards.radiation.count > 0)
         #expect(city.menaces.tornado != nil)
-        let restored = try CityFiles.restore(snapshot: CityFiles.snapshot(city)).city
+        let restored = try CitySnapshot(of: city).city().city
         #expect(restored.hazards.fires.count == city.hazards.fires.count)
         #expect(restored.hazards.floods.count == city.hazards.floods.count)
         #expect(restored.hazards.radiation.count == city.hazards.radiation.count)
         #expect(restored.menaces.tornado == city.menaces.tornado)
         #expect(restored.menaces.monster == city.menaces.monster)
-        #expect(CityFiles.snapshot(restored) == CityFiles.snapshot(city))
-    }
-
-    @Test(arguments: [
-        (#""funds": "#, #""cheats": true, "funds": "#, "cheats: is not a field a save has."),
-        (#""random": ""#, #""random": "zz"#, "random: needs 16 hexadecimal digits."),
-        (#""tick": 100"#, #""tick": 101"#, "cityTime: a city 101 steps old is at count 6, not 6."),
-    ])
-    func aBadSnapshotIsRefusedSayingWhere(find: String, replace: String, message: String) throws {
-        let city = SimulationParityTests.scriptedTown()
-        city.run(steps: 100)
-        let text = CityFiles.snapshot(city)
-        #expect(text.contains(find))
-        let broken = text.replacingOccurrences(of: find, with: replace)
-        if message.hasPrefix("cityTime") {
-            // 101 steps is still count 6, so it loads; one count further is refused.
-            #expect(throws: Never.self) { try CityFiles.restore(snapshot: broken) }
-            #expect(throws: FormatError("cityTime: a city 116 steps old is at count 7, not 6.")) {
-                try CityFiles.restore(snapshot: text.replacingOccurrences(of: find, with: #""tick": 116"#))
-            }
-        } else {
-            #expect(throws: FormatError(message)) { try CityFiles.restore(snapshot: broken) }
+        for _ in 0..<4 {
+            #expect(CitySnapshot(of: restored) == CitySnapshot(of: city) && restored.checksum() == city.checksum())
+            for each in [city, restored] { each.run(steps: 100) }
         }
     }
 
-    @Test func aMapThatIsntWholeIsRefused() throws {
+    // Money has no limit in play, and 32 bits in a file.
+    @Test func aSnapshotHoldsWhatAFileHasNoRoomFor() throws {
         let city = SimulationParityTests.scriptedTown()
-        let text = CityFiles.snapshot(city).replacingOccurrences(of: "\"map\": {\n    \"width\": 64", with: "\"map\": {\n    \"width\": 2000")
-        #expect(throws: FormatError("map.width: needs a number from 1 to 1024, not 2000.")) { try CityFiles.restore(snapshot: text) }
+        let before = city.checksum()
+        city.treasury.restore(5_000_000_000)
+        let copy = try CitySnapshot(of: city).city().city
+        #expect(copy.treasury.funds == 5_000_000_000 && copy.checksum() == city.checksum() && city.checksum() != before)
     }
 
     @Test func filesAreWrittenReadAndListed() throws {
@@ -110,7 +94,7 @@ struct SavingTests {
             try CityFiles.write(city, to: file)
             try CityFiles.write(city, to: file)
             try CityFiles.write(city, to: export)
-            #expect(CityFiles.snapshot(try CityFiles.read(file).city) == CityFiles.snapshot(city))
+            #expect(CitySnapshot(of: try CityFiles.read(file).city) == CitySnapshot(of: city))
             let listed = CityFiles.list(folder)
             #expect(listed.count == 2)
             #expect(listed.allSatisfy { $0.name == "Riverton" && $0.funds == city.treasury.funds && $0.date == city.date })

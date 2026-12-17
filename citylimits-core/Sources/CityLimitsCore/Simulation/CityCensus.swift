@@ -43,8 +43,11 @@ public final class CityCensus {
         residentPopulation = residential * 20
         commercialPopulation = commercial * 8 * 20
         industrialPopulation = industrial * 8 * 20
-        cityPopulation = residentPopulation + commercialPopulation + industrialPopulation
+        countPeople()
     }
+
+    /// The whole city's people, from each kind of zone's.
+    func countPeople() { cityPopulation = min(residentPopulation + commercialPopulation + industrialPopulation, Int(Int32.max)) }
 
     private static func push(_ value: Int, onto history: inout [Int]) {
         history.removeLast()

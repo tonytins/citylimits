@@ -157,7 +157,7 @@ struct CityContainerTests {
     }
 
     @Test func anOlderVersionReadsTheFieldsItKnowsAndSaysThereAreMore() throws {
-        let newer = try Self.newerCityShape.box(Self.city.setting("motto", to: .string("Hot springs")))
+        let newer = try Self.newerCityShape.box(.object([("name", .string("Hakone")), ("seed", .int(-7)), ("motto", .string("Hot springs"))]))
         let (value, hasNewerFields) = try Self.cityShape.read(newer)
         #expect(value == Self.city)
         #expect(hasNewerFields)

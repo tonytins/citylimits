@@ -406,7 +406,6 @@ public final class Challenge {
             guard (1...ScenarioLoader.maxGoalTextLength).contains(text.count), atLeast != nil || atMost != nil else {
                 throw FormatError("\(goal.path): needs words of 1 to \(ScenarioLoader.maxGoalTextLength) characters, and atLeast, atMost, or both.")
             }
-            try goal.finish(noun: "a goal has")
             goals.append(ScenarioGoal(index: index, measure: measure, atLeast: atLeast, atMost: atMost, text: text))
         }
         var actions: [(Int, ScenarioAction)] = []
@@ -423,7 +422,6 @@ public final class Challenge {
                 guard tool.laysZones else { throw FormatError("\(action.at("zoneType")): only a zone tool lays a zone type, not \(tool.fileName).") }
                 made.zoneType = type
             }
-            try action.finish(noun: "an action has")
             actions.append((step, made))
         }
         var events: [(Int, Disaster)] = []
@@ -431,7 +429,6 @@ public final class Challenge {
             var event = try JSONFields(item, at: "challenge.events[\(index)]")
             let disaster = try Disaster.named(try event.requiredString("disaster"), at: event.at("disaster"))
             events.append((try event.requiredInt("step", in: 0...Int.max), disaster))
-            try event.finish(noun: "an event has")
         }
         return Challenge(
             name: name, description: description?.isEmpty == false ? description : nil, goals: goals, endStep: endStep,
