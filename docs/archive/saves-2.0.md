@@ -2,14 +2,16 @@
 
 The city saves CityLimits wrote up to 0.5, and in 0.6 before 0.6.302. There were two kinds, which hold the same city:
 
-| Kind | Up to 0.6.214 | From 0.6.215 |
-|---|---|---|
-| Binary | `.cl` | `.ctyx` |
-| Flat, as JSON | `.fcl` | `.ctyf` |
+| Kind | File |
+|---|---|
+| Binary | `.cl` |
+| Flat, as JSON | `.fcl` |
+
+0.6.215 to 0.6.301 wrote these same two kinds as `.ctyx` and `.ctyf`. Those names were meant for [version 1](../city-file.md), which arrived in 0.6.302, and the game took them up a little early. This page was written in between, so below, `.ctyx` is the binary kind and `.ctyf` the flat one, whichever name a file has.
 
 0.6 is the last version to open 2.0 saves, and CityLimits writes neither kind. Open one in 0.6 and save it, or run its `citylimits convert`, to have it as a [version 1 city](../city-file.md). A save of format 1 opens in 0.5, on the `legacy/csharp` branch, which saves it again as 2.0.
 
-A 2.0 `.ctyx` starts with the six bytes `CLCITY`, and a version 1 city has `89 43 54 59 58 0D 0A 1A 0A` at byte 27,120. A 2.0 `.ctyf` has `"format": "2.0"`, and a version 1 city's JSON has `"format": "ctyx"`.
+What's inside tells them from version 1. A 2.0 `.ctyx` starts with the six bytes `CLCITY`, and a version 1 city has `89 43 54 59 58 0D 0A 1A 0A` at byte 27,120. A 2.0 `.ctyf` has `"format": "2.0"`, and a version 1 city's JSON has `"format": "ctyx"`.
 
 ## What a 2.0 save holds
 

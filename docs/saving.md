@@ -8,7 +8,7 @@ CityLimits saves a city to a file and loads it back exactly: a loaded city runs 
 | `.scn` | [A challenge](./scenarios.md#the-challenge-file), with the city it starts from inside | from Scenarios | by the scenario editor |
 | `.cty` | [A Micropolis city](#micropolis-cities) | yes | by Export for Micropolis |
 | `.ctyf` | [A city as JSON](#a-city-as-json), for looking into | no | by `citylimits convert` |
-| `.ctyx`, `.cl`, `.ctyf`, `.fcl` | [A 2.0 save](#older-saves), from 0.5 or 0.6 before 0.6.302 | no, only in 0.6 | no |
+| `.cl`, `.fcl` | [An older save](#older-saves), from before version 1 | no, only in 0.5 or 0.6 | no |
 
 ## Where saves go
 
@@ -77,7 +77,11 @@ It's for people working on CityLimits: the game doesn't list it, and says what i
 
 ## Older saves
 
-A 2.0 save, from 0.5 or from 0.6 before 0.6.302, doesn't open from 0.7 on. Load Game lists it as too old to open, and picking it says why. Open it in 0.6 and save it there, or run 0.6's `citylimits convert old.cl new.ctyx`, and it's a version 1 city. A save from 0.4 or before opens in 0.5, the C# build on the `legacy/csharp` branch, which saves it again as 2.0.
+`.cl` and `.fcl` are the saves CityLimits wrote up to early 0.6, in format 2.0 from 0.5 on: `.cl` the binary kind and `.fcl` the same city as JSON. `.ctyx` and `.ctyf` belong to version 1, which replaced them.
+
+**A few 2.0 saves have the new names.** 0.6 was the move from one format to the other, and the names changed shortly before the format did. So 0.6.215 to 0.6.301 wrote 2.0 saves as `.ctyx` and `.ctyf`, and version 1 arrived in 0.6.302. CityLimits tells them apart by what's inside, and treats them as it does a `.cl` or a `.fcl`.
+
+A 2.0 save doesn't open from 0.7 on, whatever it's called. Load Game lists it as too old to open, and picking it says why. Open it in 0.6 and save it there, or run 0.6's `citylimits convert old.cl new.ctyx`, and it's a version 1 city. A save from 0.4 or before opens in 0.5, the C# build on the `legacy/csharp` branch, which saves it again as 2.0.
 
 The old formats are described in [the archive](./archive/saves-2.0.md).
 

@@ -2,7 +2,7 @@
 
 CityLimits' first file formats, and the changelog from when it was written in C#.
 
-**The numbers look backwards.** City format 2.0 is older than version 1, and both have used the name `.ctyx`. Version 1 isn't an update to 2.0; it's a new format that starts its own count.
+**The numbers look backwards.** City format 2.0 is older than version 1. Version 1 isn't an update to 2.0; it's a new format that starts its own count, with names of its own: `.ctyx` and `.ctyf` in place of `.cl` and `.fcl`. The names came in shortly before the format, so [a few 2.0 saves](./saves-2.0.md) have them too.
 
 ## What happened
 
@@ -18,7 +18,7 @@ What it came down to: **compatibility comes from how a file is laid out, not fro
 
 ## What's here
 
-- [City saves, formats 1.0 to 2.0](./saves-2.0.md): the `.cl`, `.fcl`, and first `.ctyx` and `.ctyf` files. Formats 1.x are from before 0.5, and 2.0 from 0.5 until 0.6.301. Today's are in [The city file](../city-file.md).
+- [City saves, formats 1.0 to 2.0](./saves-2.0.md): the `.cl` and `.fcl` files. Formats 1.x are from before 0.5, and 2.0 from 0.5 until 0.6.301. Today's are in [The city file](../city-file.md).
 - [JSON scenarios, formats 1.0 to 3.0](./scenarios-3.0.md): today's are in [Scenarios](../scenarios.md).
 - [Changelog, 0.1 to 0.5](./changelog-0.5.md): the C# build. [The changelog](../../changelog.md) has 0.6 on.
 
