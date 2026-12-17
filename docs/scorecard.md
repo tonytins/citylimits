@@ -19,7 +19,7 @@ CityLimits has been written in Swift from 0.6. The [Swift port](#the-swift-port-
 | [Environment](#land-value-pollution-and-disasters) | 5 | 0 | 0 | land value from distance, terrain, pollution, and crime; pollution 50 an industry tile and 100 a coal plant tile; fire, floods, and earthquakes, a disaster 1 cycle in 481 |
 | [Interface](#player-interface) | 3 | 2 | 1 | 16 tools with icons, the tools and the bar along the bottom, a news ticker, a help window, the demand panel, the budget panel, the mini map and the data views, a loading screen and start menu |
 | [Platform](#platform) | 8 | 0 | 2 | Swift 6.3, raylib-swift and Hudini from 0.6 (Raylib-cs 8.1.0 and .NET 10 to 0.5), data mods, versioned formats with schemas |
-| [Online play](#online-play-07) | 10 | 1 | 0 | 84 tests of the server and 42 of the network; a region killed 19 to 24 times a run came out the same |
+| [Online play](#online-play-07) | 10 | 2 | 0 | 91 tests of the server and 42 of the network; a region killed 19 to 24 times a run came out the same |
 | [The Swift port](#the-swift-port-06) | 13 | 1 | 0 | 229 Swift tests in the core's and the game's packages; the C# build's terrain, towns, scenarios, saves, and headless log matched |
 | [Reliability](#reliability) | 5 | 1 | 0 | 828 tests, all passing, CI green |
 | [Documentation](#documentation) | 4 | 0 | 2 | 4 of 6 documents exist |
