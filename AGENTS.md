@@ -209,6 +209,8 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 - Write it as a newspaper's headline, in the present tense and in title case: `Police Department Underfunded; Officers Share One Car`. That goes for the city's messages, disasters, and deals with neighbours too.
 - News that needs the player's attention says what's wrong first, and jokes after, if at all.
 - Foreshadow with an ordinary story. `Campfire Season Opens In Woods Beside New Homes` never mentions a fire to come.
+- The citizens are animals, and they're people: nobody is a pet, and a species is only who someone is, as in `Local Badger Wins Pie Contest`.
+- Report nonsense with a straight face. The *Pawprint Press* is dignified about trifles, its rival the *Scratching Post* prints first and checks later, and a raccoon has a column.
 - Write new lines rather than borrowing another game's.
 
 ### Credits

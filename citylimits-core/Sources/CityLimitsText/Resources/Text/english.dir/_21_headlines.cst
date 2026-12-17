@@ -3,23 +3,23 @@
 // tow is the one line of the loading screen's that brings the main menu in behind it.
 // {city} is the city's name, {year} the year, and {count} the population just reached.
 
-1.flavour ^{city} News Ticker: Moving Left Since It Was Switched On^
-2.flavour ^{city} News Ticker: All The News That Fits On One Line^
-3.flavour ^{city} News Ticker: Read It Before It Goes^
-4.flavour ^{city} News Ticker: Now With Fewer Typos Than Last Week^
-5.flavour ^{city} News Ticker: Faster Than A Newspaper, Slower Than Gossip^
-6.flavour ^{city} News Ticker: If You Missed It, It'll Be Back^
-7.flavour ^Local Man Wins Pie Contest, Loses Appetite^
-8.flavour ^Pigeons Elect New Leader; Statue Declines To Comment^
+1.flavour ^Pawprint Press: Moving Left Since It Was Switched On^
+2.flavour ^Pawprint Press: All The News That Fits On One Line^
+3.flavour ^Pawprint Press: Read It Before It Goes^
+4.flavour ^Pawprint Press: Now With Fewer Typos Than Last Week^
+5.flavour ^The Scratching Post: Faster Than A Newspaper, Slower Than Gossip^
+6.flavour ^The Scratching Post: If You Missed It, It'll Be Back^
+7.flavour ^Local Badger Wins Pie Contest, Loses Appetite^
+8.flavour ^Pigeon Joins Statue Committee; Statue Declines To Comment^
 9.flavour ^Library Fines Forgiven For Book Returned 40 Years Late^
-10.flavour ^Mayor's Cat Seen Napping In Council Chamber, Again^
+10.flavour ^Councillor Seen Napping In Council Chamber, Again^
 11.flavour ^Garden Club Feud Over Prize Squash Enters Third Year^
-12.flavour ^Lost Dog Finds Owner, Who Had Also Been Lost^
+12.flavour ^Search Party Found; Second Search Party Still Missing^
 13.flavour ^Survey: 8 In 10 Residents Have Opinions About Survey^
 14.flavour ^Town Clock Fixed; Residents Unsure What To Complain About^
 15.flavour ^Bake Sale Raises Record Funds, Crumbs^
 16.flavour ^Local Choir Hits High Note, Window^
-17.flavour ^Squirrel Population Declares Park Its Own^
+17.flavour ^Squirrel Family Reserves Park Until Further Notice^
 18.flavour ^Ice Cream Truck Jingle Stuck In Heads Citywide^
 19.flavour ^Bus Arrives On Time; Passengers Suspicious^
 20.flavour ^Retired Letter Carrier Still Walks Route Out Of Habit^
@@ -34,7 +34,7 @@
 29.flavour ^Marching Band Practice Marches Into River^
 30.flavour ^Local Inventor Patents Self-Buttering Toast^
 31.flavour ^Chess Club Match Ends In Polite Stalemate^
-32.flavour ^Goldfish Named Employee Of The Month At Pet Shop^
+32.flavour ^Sloth Named Employee Of The Month; Award Arrives Next Month^
 33.flavour ^{city} Spelling Bee Won On The Word 'Bee'^
 34.flavour ^Night Owls And Early Birds Agree To Disagree^
 35.flavour ^Snail Race Results Expected Sometime Next Week^
@@ -51,7 +51,7 @@
 46.flavour ^Diner Introduces Breakfast For Dinner; Dinner Fans Outraged^
 47.flavour ^Mystery Of The Missing Garden Gnome Deepens^
 48.flavour ^Garden Gnome Returns With Postcards From Abroad^
-49.flavour ^Fishing Contest Won By Man Who Bought Fish^
+49.flavour ^Fishing Contest Won By Bear Who Bought Fish^
 50.flavour ^Roundabout Proves Popular With Drivers Going Nowhere^
 51.flavour ^Ballroom Dance Night Steps On Few Toes^
 52.flavour ^Scientists Confirm Mondays Feel Longer^
@@ -59,13 +59,13 @@
 54.flavour ^Bicycle Built For Two Ridden By Three^
 55.flavour ^Town Historian Discovers {city} Was Here All Along^
 56.flavour ^Shop Sign Misspelling Becomes Beloved Landmark^
-57.flavour ^Cat Show Judges Ignored By Every Contestant^
+57.flavour ^Cat Lands On Feet; Judges Award Nine Out Of Nine^
 58.flavour ^Lighthouse Keeper Retires Inland^
 59.flavour ^Carpenters Strike, Nail It^
 60.flavour ^Psychic Fair Cancelled Due To Unforeseen Circumstances^
 61.flavour ^Model Railway Club Announces Very Small Expansion^
 62.flavour ^Pancake Flipping Record Falls, Pancake Too^
-63.flavour ^Local Parrot Learns Weather Report, Gets Better Ratings^
+63.flavour ^Parrot Hired To Read Weather, Repeats Yesterday's^
 64.flavour ^Accordion Sales Up; Neighbours Down^
 65.populationMilestone ^{city} Tops {count} People; Welcome Signs Updated^
 66.newYear ^Happy New Year From {city}: Welcome To {year}^
@@ -93,7 +93,7 @@
 88.unpowered ^Residents Read By Candlelight As Power Fails To Reach Homes^
 89.unpowered ^Candle Makers Report Record Sales In {city}^
 90.nuclearPower ^Nuclear Plant Workers Glow With Pride^
-91.fireStation ^Firefighters Rescue Cat From Tree; Cat Unimpressed^
+91.fireStation ^Firefighters Rescue Tabby From Tree; Tabby 'Was Fine Up There'^
 92.firesOutOfReach ^Fire Drill In Outer Neighbourhoods Ends Before Engine Arrives^
 93.firesOutOfReach ^Insurers Raise Rates For Homes Far From Fire Station^
 94.fireFundingCut ^Fire Engine Sets Off With Crew Of One, Who Also Drives^
@@ -131,3 +131,16 @@
 126.tow ^Towing in one landmark^
 127.nuclearPower ^Nuclear Plant Assures Public That Humming Is Normal^
 128.nuclearPower ^Nuclear Plant Orders Smaller 'Days Since Last Incident' Sign^
+129.flavour ^The Scratching Post: We Said It First, Then Checked^
+130.flavour ^The Scratching Post: Sources Close To Sources Confirm Sources^
+131.flavour ^From The Desk Of A Raccoon: I Have Read Your Mail. You Should Reply To Your Mother^
+132.flavour ^From The Desk Of A Raccoon: Never Argue With An Owl After Dark^
+133.flavour ^From The Desk Of A Raccoon: Your Recycling Says You Are Trying. I Respect That^
+134.flavour ^From The Desk Of A Raccoon: The Second Bird Gets The Coffee^
+135.flavour ^Tortoise Wins Race; Hare Demands Recount^
+136.flavour ^Chameleon Reported Missing, Then Present^
+137.flavour ^Beavers Finish Dam Ahead Of Schedule, Ask What It Was For^
+138.flavour ^Moose Stuck In Revolving Door Enters Third Hour^
+139.flavour ^Hedgehog Group Hug Postponed^
+140.flavour ^Bear Wakes From Winter Nap To 412 Messages^
+141.flavour ^Census Taker Retires After Visit To Rabbit Household^

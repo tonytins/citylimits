@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.200
+
+- **The city has two newspapers**, the Pawprint Press and the Scratching Post, and a raccoon with a column. The locals turn out to be animals.
+
 ## 0.8.112
 
 - **The ticker reads like a newspaper.** The city's messages, disasters, ordinances, and deals with neighbours are headlines now, with a few new ones to watch for.
