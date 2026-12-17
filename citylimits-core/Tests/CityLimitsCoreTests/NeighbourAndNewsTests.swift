@@ -284,6 +284,49 @@ struct NewsTests {
         #expect(told == ["flavour", "story", "homes", "shops", "jobs"])
     }
 
+    // A desk with the occasion's name for each of its lines, and what it tells in so many headlines.
+    private static func told(_ city: CitySimulation, headlines count: Int) -> [String] {
+        let reactive = Dictionary(uniqueKeysWithValues: Disaster.allCases.map { (HeadlineOccasion.signs(of: $0), ["\($0)"]) })
+        var desk = NewsDesk(city: city, headlines: Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: reactive))
+        var random = SeededGenerator(seed: 5)
+        return (0..<count).compactMap { _ in desk.next(for: city, random: &random)?.text }.filter { $0 != "flavour" }
+    }
+
+    @Test func onlyDisastersThatCouldStrikeAreHintedAt() {
+        let city = SimulationParityTests.scriptedTown()
+        city.census.cityPopulation = 100
+        #expect(Set(Self.told(city, headlines: 300)) == ["fire", "flood", "earthquake", "tornado"])
+
+        city.maps.pollutionAverage = CitySimulation.monsterPollution + 1
+        city.power.nuclearPlants = 1
+        city.vehicles.plane = Plane(x: 0, y: 0, frame: 1, destinationX: 0, destinationY: 0)
+        city.vehicles.ship = Ship(x: 0, y: 0, frame: 1, newDirection: 1, wayBack: 1, count: 1)
+        #expect(Set(Self.told(city, headlines: 300)) == Set(Disaster.allCases.map { "\($0)" }))
+
+        city.perform(.setDisasters([.tornado]))
+        #expect(Set(Self.told(city, headlines: 300)) == ["tornado"])
+        city.census.cityPopulation = 0
+        #expect(Self.told(city, headlines: 300).isEmpty)
+    }
+
+    @Test func aChallengesDisasterIsHintedAtBeforeItsDate() {
+        let city = SimulationParityTests.scriptedTown()
+        city.perform(.setDisasters([]))
+        let strike = city.tickCount + DisasterRisk.stepsAhead + 1
+        city.challenge = Challenge(name: "", description: nil, goals: [], endStep: strike * 2, actions: [], events: [(strike, .earthquake)], won: nil)
+        #expect(Self.told(city, headlines: 50).isEmpty)
+
+        city.run(steps: 1)
+        let before = city.checksum()
+        #expect(Self.told(city, headlines: 1) == ["earthquake"])
+        #expect(Self.told(city, headlines: 13) == ["earthquake", "earthquake"])
+        #expect(city.checksum() == before)
+
+        city.run(steps: DisasterRisk.stepsAhead + 1)
+        #expect(city.challenge?.upcomingEvents.isEmpty == true)
+        #expect(Self.told(city, headlines: 50).isEmpty)
+    }
+
     @Test func aDeskWithNoLinesHasNoNews() {
         let city = SimulationParityTests.scriptedTown()
         var desk = NewsDesk(city: city, headlines: Headlines(flavour: [], populationMilestone: "", newYear: "", reactive: [.winter: []]))

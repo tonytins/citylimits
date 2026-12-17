@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.203
+
+- **The ticker drops hints.** Any disaster can have its omens now, from the risks your city is running or a challenge's plans for it. Some of them are nothing.
+
 ## 0.8.202
 
 - **Shorter headlines.** The ticker leaves more to the imagination.

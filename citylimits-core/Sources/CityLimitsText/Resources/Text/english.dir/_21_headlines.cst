@@ -129,8 +129,8 @@
 124.flavour ^Suggestion Box Full; Second Box Suggested^
 125.flavour ^Traffic Light Turns Green, Nobody Ready^
 126.tow ^Towing in one landmark^
-127.nuclearPower ^Nuclear Plant Assures Public That Humming Is Normal^
-128.nuclearPower ^Nuclear Plant Orders Smaller 'Days Since Last Incident' Sign^
+127.meltdownSigns ^Nuclear Plant Assures Public That Humming Is Normal^
+128.meltdownSigns ^Nuclear Plant Orders Smaller 'Days Since Last Incident' Sign^
 129.flavour ^The Scratching Post: We Said It First, Then Checked^
 130.flavour ^The Scratching Post: Sources Close To Sources Confirm Sources^
 131.flavour ^From The Desk Of A Raccoon: I Have Read Your Mail. You Should Reply To Your Mother^
@@ -147,3 +147,30 @@
 142.flavour ^Finance Advisor Kit Welsh Wins Medical Prize^
 143.flavour ^Kit Welsh Accepts Another Medical Prize^
 144.flavour ^Doctors Hail Kit Welsh Breakthrough^
+
+// Signs of a disaster, told before one can strike. They never say so.
+145.fireSigns ^Smoke Detector Chirps For Third Week^
+146.fireSigns ^Toaster Enthusiasts Hold Annual Meet^
+147.fireSigns ^Residents Enjoy Smell Of Neighbour's Barbecue^
+148.floodSigns ^Ducks Seen House Hunting Downtown^
+149.floodSigns ^Water Level 'Lovely', Says Otter^
+150.floodSigns ^Rowboat Sales Up For No Reason^
+151.floodSigns ^Damp Basement Traced To Otter's Bath^
+152.earthquakeSigns ^Every Picture In Town Hangs Crooked^
+153.earthquakeSigns ^Moles Move Out Overnight^
+154.earthquakeSigns ^Geologist Cancels Picnic^
+155.earthquakeSigns ^Rumbling Traced To Bear's Stomach^
+156.meltdownSigns ^Canary Asks For Transfer From Nuclear Plant^
+157.planeCrashSigns ^Airport Asks Pilots To Please Look Up^
+158.planeCrashSigns ^Air Traffic Controller Finishes Entire Crossword^
+159.planeCrashSigns ^Pigeon Files Complaint Over Near Miss^
+160.shipwreckSigns ^Ship's Captain Asks Which Side Is Port^
+161.shipwreckSigns ^Harbour Map Found To Be Placemat^
+162.shipwreckSigns ^Gulls Gather On Rocks With Popcorn^
+163.tornadoSigns ^Weathervane Points In All Directions^
+164.tornadoSigns ^Laundry Found Two Towns Over^
+165.tornadoSigns ^Cow Arrives Ahead Of Schedule^
+166.tornadoSigns ^Funnel Cloud Turns Out To Be Cotton Candy^
+167.monsterSigns ^Smog Reported To Have Footsteps^
+168.monsterSigns ^Factory Smoke Seen Walking Upwind^
+169.monsterSigns ^Fishing Boats Return Early^

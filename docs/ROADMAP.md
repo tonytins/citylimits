@@ -26,7 +26,7 @@ Settled with Tony Bark on 2026-12-17: the news, the advisors, and the petitioner
 
 - [x] Phase 1: the local papers, the *Pawprint Press* and its rival the *Scratching Post*, a raccoon's column, and the headlines gone over for who lives here: animals who are people, with no pets.
 - [x] Phase 2: running stories, told in order between the other headlines (`_23_stories.cst`, `NewsDesk`): the masked hero Ishard, whose real name is never told; a toilet paper shortage; and the tycoon Draxon Tigerpaw. Kit Welsh wins medical prizes nobody explains.
-- [ ] Phase 3: foreshadowing for every disaster, from the city's real risks and a scenario's dates, with false alarms for those that are pure chance. The simulation doesn't change.
+- [x] Phase 3: foreshadowing for every disaster (`DisasterRisk`), from the city's real risks, and half a year ahead of a scenario's dates, with false alarms for those that are pure chance. The simulation doesn't change.
 - [ ] Phase 4: FNN, the Furry News Network, which covers a region's news.
 
 **0.8.3xx: The advisors**
@@ -306,6 +306,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | 0.8.2xx, phase 3: every disaster can be hinted at on the ticker before it strikes. |
 | 2026-12-17 | minor | The ticker's headlines stop at the joke. Draxon Tigerpaw joins the petitioners, as Tony Bark chose. |
 | 2026-12-17 | minor | 0.8.2xx, phase 2: running stories on the ticker. A city with nobody in it no longer reports shortages. |
 | 2026-12-17 | minor | 0.8.2xx begins, with its phase 1: the local papers, and headlines about the animals who live here. |

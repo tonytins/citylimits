@@ -67,16 +67,20 @@ public struct NewsQueue: Sendable {
 }
 
 /// Writes the ticker's headlines from what the city is up to: a population milestone, the new
-/// year, the next line of a running story, a line the city's state has earned, or flavour. It uses the game's own random numbers,
-/// never the city's, since headlines are for show.
+/// year, a hint of a disaster to come, the next line of a running story, a line the city's state has
+/// earned, or flavour. It uses the game's own random numbers, never the city's, since headlines are
+/// for show.
 public struct NewsDesk {
-    // A reactive line, once shown, rests for this many headlines before it can be news again.
-    private static let reactiveRest = 12
     /// Every so many headlines, one tells the next line of a running story.
     static let storyEvery = 6
 
+    // How many headlines go by before a challenge's disaster is hinted at again.
+    private static let hintRest = 12
+
     private let headlines: Headlines
     private var resting: [HeadlineOccasion: Int] = [:]
+    // Hints at a challenge's disasters rest apart from the rest, so a false alarm can't hold one back.
+    private var hinted: [HeadlineOccasion: Int] = [:]
     private var flavourBag: [Int]
     private var flavourNext: Int
     // The stories in the order they're told, over and over, and how far the one being told has come.
@@ -97,6 +101,7 @@ public struct NewsDesk {
     /// The next headline, or nil when there are no lines to write one from.
     public mutating func next<Random: RandomNumberGenerator>(for city: CitySimulation, random: inout Random) -> NewsItem? {
         resting = resting.mapValues { $0 - 1 }.filter { $0.value > 0 }
+        hinted = hinted.mapValues { $0 - 1 }.filter { $0.value > 0 }
 
         let passed = Self.milestonesPassed(city.census.cityPopulation)
         if passed > milestonesPassed {
@@ -111,9 +116,22 @@ public struct NewsDesk {
             return headline(headlines.newYear, city)
         }
 
+        if let hint = hint(city, &random) { return hint }
         if let line = nextStoryLine(city, &random) { return headline(line, city) }
         if Bool.random(using: &random), let reactive = reactive(city, &random) { return reactive }
         return nextFlavour(&random).map { headline($0, city) }
+    }
+
+    // A challenge's disasters are sure to come, so their hints don't wait on chance as others do.
+    private mutating func hint<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> NewsItem? {
+        for disaster in DisasterRisk.dated(in: city) {
+            let signs = HeadlineOccasion.signs(of: disaster)
+            if hinted[signs] == nil, let line = headlines.reactive[signs]?.randomElement(using: &random) {
+                hinted[signs] = Self.hintRest
+                return headline(line, city)
+            }
+        }
+        return nil
     }
 
     // One of the lines whose state the city is in, and which hasn't been news lately.
@@ -124,7 +142,7 @@ public struct NewsDesk {
         guard let pick = eligible.randomElement(using: &random), let line = headlines.reactive[pick]?.randomElement(using: &random) else {
             return nil
         }
-        resting[pick] = Self.reactiveRest
+        resting[pick] = pick.rest
         return headline(line, city)
     }
 

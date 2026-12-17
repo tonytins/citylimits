@@ -64,7 +64,7 @@ public final class CitySimulation {
     private static let tornadoKind = 5
     private static let earthquakeKind = 6
     private static let firstMonsterKind = 7
-    private static let monsterPollution = 60
+    static let monsterPollution = 60
     // A flood looks this many times for a shore to rise onto; a flooded tile spreads to each side
     // one time in eight while the flood lasts, and drains one time in sixteen after.
     private static let floodSearches = 300

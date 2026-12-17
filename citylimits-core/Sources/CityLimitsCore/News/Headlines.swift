@@ -42,6 +42,14 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
     case firesOutOfReach
     case fireFundingCut
     case homesByWoods
+    case fireSigns
+    case floodSigns
+    case earthquakeSigns
+    case meltdownSigns
+    case planeCrashSigns
+    case shipwreckSigns
+    case tornadoSigns
+    case monsterSigns
     case policeStation
     case emptyCity
     case winter
@@ -50,6 +58,24 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
     /// Whether its lines are about people who want something, which a city with nobody in it can't
     /// report, however high its demand.
     var isAboutResidents: Bool { [.housingShortage, .shopsWanted, .jobsWanted].contains(self) }
+
+    /// The occasion that hints at a disaster before it strikes.
+    static func signs(of disaster: Disaster) -> HeadlineOccasion {
+        switch disaster {
+        case .fire: .fireSigns
+        case .flood: .floodSigns
+        case .earthquake: .earthquakeSigns
+        case .meltdown: .meltdownSigns
+        case .planeCrash: .planeCrashSigns
+        case .shipwreck: .shipwreckSigns
+        case .tornado: .tornadoSigns
+        case .monster: .monsterSigns
+        }
+    }
+
+    /// How many headlines go by before it can be news again. Fires, floods, earthquakes, and
+    /// tornadoes strike by pure chance, so their signs are mostly false alarms, and kept rare.
+    var rest: Int { [.fireSigns, .floodSigns, .earthquakeSigns, .tornadoSigns].contains(self) ? 60 : 12 }
 
     /// Whether the city is in this state.
     public func holds(in city: CitySimulation) -> Bool {
@@ -71,11 +97,55 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
         case .firesOutOfReach: FireRisk.zonesOutOfReach(city)
         case .fireFundingCut: FireRisk.fundingIsCut(city)
         case .homesByWoods: FireRisk.homesAgainstWoods(city)
+        case .fireSigns: DisasterRisk.threatens(.fire, city)
+        case .floodSigns: DisasterRisk.threatens(.flood, city)
+        case .earthquakeSigns: DisasterRisk.threatens(.earthquake, city)
+        case .meltdownSigns: DisasterRisk.threatens(.meltdown, city)
+        case .planeCrashSigns: DisasterRisk.threatens(.planeCrash, city)
+        case .shipwreckSigns: DisasterRisk.threatens(.shipwreck, city)
+        case .tornadoSigns: DisasterRisk.threatens(.tornado, city)
+        case .monsterSigns: DisasterRisk.threatens(.monster, city)
         case .policeStation: city.services.policeStations > 0
         case .emptyCity: city.census.cityPopulation == 0
         case .winter: [12, 1, 2].contains(city.date.month)
         case .summer: [6, 7, 8].contains(city.date.month)
         }
+    }
+}
+
+/// What the ticker hints at before it strikes: the disasters chance could bring the city as it
+/// stands, and those a challenge has dated. It only reads the city, so a hint changes nothing.
+enum DisasterRisk {
+    /// How long before its date a challenge's disaster is hinted at: half a year, time for a hint
+    /// to cross the screen at the fast speed.
+    static let stepsAhead = 6 * CityCalendar.stepsPerMonth
+
+    /// Whether chance could bring a disaster on the city as it stands. An empty city isn't news.
+    static func threatens(_ disaster: Disaster, _ city: CitySimulation) -> Bool {
+        guard city.randomDisasters.contains(disaster), city.census.cityPopulation > 0 else { return false }
+        return switch disaster {
+        case .fire, .earthquake, .tornado: true
+        case .flood: hasShore(city.map)
+        case .meltdown: city.power.nuclearPlants > 0
+        case .planeCrash: city.vehicles.plane != nil
+        case .shipwreck: city.vehicles.ship != nil
+        case .monster: city.maps.pollutionAverage > CitySimulation.monsterPollution
+        }
+    }
+
+    /// The disasters the city's challenge has coming soon, the soonest first.
+    static func dated(in city: CitySimulation) -> [Disaster] {
+        guard let challenge = city.challenge else { return [] }
+        return challenge.events.prefix { $0.step <= city.tickCount + stepsAhead }.map(\.disaster)
+    }
+
+    private static func hasShore(_ map: TileMap) -> Bool {
+        for y in 0..<map.height {
+            for x in 0..<map.width where map[x, y].kind == .water {
+                if Sides.steps.contains(where: { map.contains(x + $0.dx, y + $0.dy) && map[x + $0.dx, y + $0.dy].kind != .water }) { return true }
+            }
+        }
+        return false
     }
 }
 
