@@ -18,7 +18,7 @@ It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearanc
 
 - **Loading:** a strip of text scrolling along the bottom, as the news ticker does. Clicking moves on.
 - **Start Menu**, now the main menu: New Game, Load Game, and the rest, and the version in the bottom right.
-- **Game:** the city, with the bar along the bottom and a news strip under it. The bar has what the top bar had, the play and pause button and the `MM/YYYY` date among it, and a green question mark after them, all together in the middle. The tool strip is over the bar, with the mini map above its right end. The frame rate is in red at the top right, over everything, as an aid for debugging.
+- **Game:** the city, with the bar along the bottom and a news strip under it. The bar has its controls and figures together in the middle, as [The bar](#the-bar) lists them. The tool strip is over the bar, with the mini map above its right end. The frame rate is in red at the top right, over everything, as an aid for debugging.
 
 ### The main menu
 
@@ -76,6 +76,21 @@ The key bindings move from the bottom of the screen into a help window of their 
 
 The city beyond each edge has its name there while that edge is in sight. An arrow on the edge shows where a road, rail, or power line leaves the map: yellow, or grey where it stops at the border of a region's city with nothing to meet it. They're in every city, not only a region's.
 
+### The bar
+
+Left to right:
+
+- a pause and play button
+- the date, as a month and a year (`MM/YYYY`), since the calendar counts quarters of a month and not days
+- three speed buttons that double as a meter: one lit is Normal, two Fast, three Super fast
+- the city's name, which opens the city panel
+- a residential, commercial, and industrial demand meter, in the zones' own colours, whose bars rise above or fall below a middle line; it opens the demand chart
+- the funds, which open the budget
+- the population
+- a green question mark, which opens Help
+
+Its first mock-up, as a strip along the top, is in [the archive](../archive/design/README.md).
+
 ### The mini map and the data views
 
 The whole city is on a small map at the bottom right, at a pixel a tile, with what's on the screen outlined. The simulation's maps, such as crime and land value, are in a window of their own, opened by the round button at the right end of the strip. Between them they take the place of the mock-up's overview, so nothing is over the top of the city.
@@ -85,33 +100,6 @@ The data views' colours run from low to high with no figures, since the simulati
 ### Windows
 
 A window can be dragged partly off the screen, and stays there. It's brought back whole when it's opened again or the game's window changes size. Minimized windows wait at the bottom right, beside the mini map. Every window fits at 800 by 600, the smallest the game's window goes.
-
-## The top bar
-
-`citylimits-toolbar.figcraft` is the source, made in FigCraft, a Figma-like design tool. `citylimits-toolbar.svg` and `citylimits-toolbar.png` are exports of it.
-
-The aim is a modern, streamlined top bar: a thin strip that shows the city's state at a glance and holds the controls players reach for most, rather than a line of text. Left to right:
-
-- a pause and play button
-- the month and year
-- three speed buttons that double as a meter: one lit is Normal, two Fast, three Super fast
-- the city's name
-- a small residential, commercial, and industrial demand meter, in the zones' own colours, which opens a bigger demand panel when clicked
-- the funds
-- the population
-- on the far right, the step count and the frame rate
-
-The mock-up shows only the top bar. The tool palette and the overview map are outlined where they sit, and the rest of the screen is left as it was.
-
-### Where the game differs from the mock-up
-
-The mock-up is a guide, not a specification:
-
-- **The date** is month and year (`MM/YYYY`). The simulation's calendar counts quarter-months, not days, so there is no day to show.
-- **The font** is Figtree, as [the look](#the-look) says. The mock-up's font is only FigCraft's default.
-- **Sizes** follow the game's layout rather than the mock-up's pixels.
-- **The demand meter**'s bars rise above or fall below a middle line, as the demand panel's always have, rather than standing at full height.
-- **The step count** is a stopgap. It is meant to move into a future cheat system.
 
 ## Credits
 
