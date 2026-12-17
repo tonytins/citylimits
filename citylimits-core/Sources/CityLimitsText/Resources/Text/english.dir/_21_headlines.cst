@@ -13,7 +13,7 @@
 8.flavour ^Pigeons Elect New Leader; Statue Declines To Comment^
 9.flavour ^Library Fines Forgiven For Book Returned 40 Years Late^
 10.flavour ^Mayor's Cat Seen Napping In Council Chamber, Again^
-11.flavour ^Garden Club Feud Over Prize Marrow Enters Third Year^
+11.flavour ^Garden Club Feud Over Prize Squash Enters Third Year^
 12.flavour ^Lost Dog Finds Owner, Who Had Also Been Lost^
 13.flavour ^Survey: 8 In 10 Residents Have Opinions About Survey^
 14.flavour ^Town Clock Fixed; Residents Unsure What To Complain About^
@@ -22,7 +22,7 @@
 17.flavour ^Squirrel Population Declares Park Its Own^
 18.flavour ^Ice Cream Truck Jingle Stuck In Heads Citywide^
 19.flavour ^Bus Arrives On Time; Passengers Suspicious^
-20.flavour ^Retired Postman Still Walks Route Out Of Habit^
+20.flavour ^Retired Letter Carrier Still Walks Route Out Of Habit^
 21.flavour ^Crossword Setter Admits 7 Down Had No Answer^
 22.flavour ^Weather Forecast Correct For Third Day Running^
 23.flavour ^Annual Duck Race Won By Duck^
@@ -69,44 +69,44 @@
 64.flavour ^Accordion Sales Up; Neighbours Down^
 65.populationMilestone ^{city} Tops {count} People; Welcome Signs Updated^
 66.newYear ^Happy New Year From {city}: Welcome To {year}^
-67.highTaxes ^Residents Grumble As Tax Bills Land On Doormats^
+67.highTaxes ^Residents Grumble As Tax Bills Land In Mailboxes^
 68.highTaxes ^Tax Rate Tops Dinner Table Conversation In {city}^
 69.highTaxes ^Businesses Eye Neighbouring Towns As Taxes Bite^
 70.lowTaxes ^Low Taxes Draw Newcomers To {city}^
 71.lowTaxes ^Accountants Bored As Tax Season Passes In Minutes^
-72.housingShortage ^Housing Shortage: Families Queue For Every New Home^
-73.housingShortage ^Estate Agents Report Bidding Wars Over Garden Sheds^
+72.housingShortage ^Housing Shortage: Families Line Up For Every New Home^
+73.housingShortage ^Realtors Report Bidding Wars Over Garden Sheds^
 74.housingShortage ^Newcomers Sleep In Cars As {city} Runs Out Of Homes^
 75.emptyHomes ^For Sale Signs Outnumber Lawn Gnomes In {city}^
-76.emptyHomes ^Landlords Offer Free Pizza To Fill Empty Flats^
+76.emptyHomes ^Landlords Offer Free Pizza To Fill Empty Apartments^
 77.shopsWanted ^Shoppers Travel Out Of Town For Basic Groceries^
 78.shopsWanted ^Entrepreneurs Look For Space To Open Shops In {city}^
 79.jobsWanted ^Factories Seek Land As Workers Wait For Jobs^
 80.jobsWanted ^Job Hunters Outnumber Jobs, Say Unemployment Office Staff^
 81.inTheRed ^City Hall Checks Sofa Cushions As Treasury Runs Dry^
 82.inTheRed ^{city} In The Red; Accountants Reach For Red Pens^
-83.fundsLow ^Treasury Running Low, Council Cancels Biscuits At Meetings^
+83.fundsLow ^Treasury Running Low, Council Cancels Doughnuts At Meetings^
 84.fullTreasury ^Treasury Overflows; Mayor Considers Gold-Plated Benches^
 85.heavyTraffic ^Commuters Swap Recipes While Stuck In Traffic^
-86.heavyTraffic ^Rush Hour Now Lasts Most Of The Day, Drivers Say^
+86.heavyTraffic ^Rush Hour Now Lasts Most Of The Day, Say Drivers^
 87.heavyTraffic ^Car Horn Symphony Performed Nightly On {city} Roads^
 88.unpowered ^Residents Read By Candlelight As Power Fails To Reach Homes^
 89.unpowered ^Candle Makers Report Record Sales In {city}^
 90.nuclearPower ^Nuclear Plant Workers Glow With Pride^
 91.fireStation ^Firefighters Rescue Cat From Tree; Cat Unimpressed^
 92.firesOutOfReach ^Fire Drill In Outer Neighbourhoods Ends Before Engine Arrives^
-93.firesOutOfReach ^Nearest Fire Station Is A Bus Ride Away, Say Residents On Bus^
+93.firesOutOfReach ^Insurers Raise Rates For Homes Far From Fire Station^
 94.fireFundingCut ^Fire Engine Sets Off With Crew Of One, Who Also Drives^
 95.fireFundingCut ^Fire Station Holds Bake Sale To Pay For New Hoses^
-96.homesByWoods ^Barbecue By The Woods Attended Mostly By Firefighters^
-97.homesByWoods ^Brush Reaches Back Doors; Homeowners Blame Garden Gnomes^
-98.policeStation ^Police Recover Stolen Bicycle, Return It With Fresh Air In Tyres^
+96.homesByWoods ^Dry Brush Piles Up Behind Homes; Officials 'Keeping An Eye On It'^
+97.homesByWoods ^Campfire Season Opens In Woods Beside New Homes^
+98.policeStation ^Police Recover Stolen Bicycle, Return It With Fresh Air In Tires^
 99.emptyCity ^Population Of {city}: Tumbleweeds, Mostly^
 100.emptyCity ^Town Planners Gaze At Empty Fields, Dream Big^
 101.winter ^Snow Day Declared; Snowball Fights Break Out Downtown^
 102.winter ^Hot Chocolate Stands Do Brisk Winter Trade^
-103.summer ^Heatwave Melts Ice Cream Faster Than It Can Be Eaten^
-104.summer ^Summer Fair Opens; Candyfloss Shortage Feared^
+103.summer ^Heat Wave Melts Ice Cream Faster Than It Can Be Eaten^
+104.summer ^Summer Fair Opens; Cotton Candy Shortage Feared^
 105.loading ^Reticulating splines^
 106.loading ^Zoning the zoning board^
 107.loading ^Untangling power lines^
@@ -129,3 +129,5 @@
 124.flavour ^Suggestion Box Full; Second Box Suggested^
 125.flavour ^Traffic Light Turns Green, Nobody Ready^
 126.tow ^Towing in one landmark^
+127.nuclearPower ^Nuclear Plant Assures Public That Humming Is Normal^
+128.nuclearPower ^Nuclear Plant Orders Smaller 'Days Since Last Incident' Sign^

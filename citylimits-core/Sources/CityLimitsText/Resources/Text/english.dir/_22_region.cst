@@ -12,7 +12,7 @@
 10.foundTitle ^Found your city^
 11.progressTitle ^Joining the region^
 12.connecting ^Looking for %s^
-13.securing ^Sealing the connection^
+13.securing ^Securing the connection^
 14.waitingForTrust ^Waiting for the host to let you in, Mayor %s^
 15.founding ^Founding %s^
 16.receiving ^Fetching the city^
@@ -24,40 +24,40 @@
 22.unreachable ^Nobody answered at %s, port %s.^
 23.lost ^The connection broke.^
 24.version ^The region runs CityLimits %s, and this is %s.^
-27.hybrid ^The host wants a key exchange this system doesn't have. On a Mac it needs macOS 26.^
+27.hybrid ^The host requires a key exchange this system doesn't have. Macs have it from macOS 26.^
 28.notInvited ^The invite has been used, or the host doesn't know you.^
 29.badName ^The host wouldn't take that name.^
-30.busy ^The region has no room at the door just now.^
+30.busy ^The host has too many connections.^
 31.denied ^The host didn't let you in.^
 32.removed ^The host has removed you from the region.^
 33.replaced ^You've joined from somewhere else.^
-34.garbled ^The host couldn't make sense of this game.^
+34.garbled ^The host couldn't read what this game sent.^
 35.closing ^The host has closed the region.^
 36.otherReason ^The host ended the connection: %s^
-37.drifted ^The city doesn't come out the same here as on the host's computer.^
+37.drifted ^This copy of the city no longer matches the host's.^
 38.hostSetsSpeed ^The host sets the speed^
 39.hostKeepsCity ^The host keeps the city, and saves it^
 40.hostOpensCities ^No other city can be opened in a region^
-41.tooFast ^Too much at once for the host. That wasn't done^
-42.notDone ^The host didn't do that: %s^
+41.tooFast ^Too many changes at once. The last wasn't made^
+42.notDone ^The host refused that: %s^
 43.mayor ^Mayor %s^
-44.took ^Mayor %s takes office in %s^
+44.took ^Mayor %s Takes Office In %s^
 45.back ^Mayor %s is back in %s^
 46.leave ^Leave the region^
 47.menuTitle ^Region^
 48.notFounded ^The city wasn't founded^
-49.keepTrying ^The city stands still here until it's back.^
+49.keepTrying ^The city is stopped until the connection is back.^
 50.nameLength ^A mayor's name needs 1 to %s characters^
-51.sealedHybrid ^Sealed with X25519 and ML-KEM-768^
-52.sealedClassical ^Sealed with X25519 alone^
+51.sealedHybrid ^Encrypted with X25519 and ML-KEM-768^
+52.sealedClassical ^Encrypted with X25519 alone^
 53.yourKey ^Your key is %s^
 54.chatTitle ^Region chat^
 55.said ^Mayor %s: %s^
 56.hostSaid ^The host: %s^
-57.unsayable ^That can't be said. It takes 1 to %s characters^
-58.saidTooFast ^Too much at once. That wasn't said^
-59.notSaid ^The connection broke. That may not have been said^
-60.elected ^Mayor %s is elected in %s^
+57.unsayable ^Messages take 1 to %s characters^
+58.saidTooFast ^Too many messages at once. Not sent^
+59.notSaid ^The connection broke. The message may not have been sent^
+60.elected ^Mayor %s Elected In %s^
 61.chat ^Chat^
 62.sayPlaceholder ^Say something to the region^
 
@@ -76,8 +76,8 @@
 81.deskTitle ^%s, on port %s^
 82.addressLabel ^Where players reach you^
 83.invite ^Copy an invite^
-84.inviteAbout ^Each invite lets one in, once you've agreed^
-85.inviteCopied ^Copied. It's for one person^
+84.inviteAbout ^Each invite lets in one person, with your approval^
+85.inviteCopied ^Copied, for one person^
 86.mayorsLabel ^Mayors, spectators, and agents^
 87.rowWaiting ^%s wants to come in^
 88.rowHere ^%s, %s^
@@ -94,7 +94,7 @@
 99.fast ^Fast^
 100.superFast ^Fastest^
 101.disastersLabel ^Disasters^
-102.hybridLabel ^Only the stronger seal^
+102.hybridLabel ^Stronger encryption only^
 103.hybridAbout ^Turns away Macs older than macOS 26^
 104.off ^Off^
 105.on ^On^
@@ -103,7 +103,7 @@
 108.mayorsAndInvites ^Players and invites^
 110.arrivedNews ^Mayor %s is in the region^
 111.leftNews ^Mayor %s has left the region^
-112.foundedNews ^Mayor %s founds %s^
+112.foundedNews ^Mayor %s Founds %s^
 113.closeTitle ^Close the region?^
 114.closeCost ^%s is playing here. Their city is kept, and stands still until you host again.^
 115.closeCostMany ^%s mayors are playing here. Their cities are kept, and stand still until you host again.^
@@ -119,9 +119,9 @@
 
 // The land a region's cities share.
 131.pickQuarter ^Pick an empty quarter for your city^
-132.noQuarters ^Every quarter has a city. The host can have you elected to one^
+132.noQuarters ^Every quarter has a city^
 133.landTitle ^The land of %s^
-134.seedLabel ^Seed, which the land grows from^
+134.seedLabel ^Map seed^
 135.landAbout ^Up to four cities share this land, a quarter each. Rivers run on from one to the next.^
 136.newLandTitle ^New land for %s^
 137.newLandAbout ^The cities here come from before a region had one land. They move to this one with their names, mayors, funds, taxes, and ordinances, but nothing that was built. The region as it was is kept beside it.^
@@ -163,15 +163,15 @@
 179.changingMods ^Saving the cities and changing the mods^
 180.modsChanged ^The region runs on your mods now^
 181.loseModsTitle ^Use your mods?^
-182.loseMods ^The region loses %s, which you don't have. You'd need to install it to put it back.^
+182.loseMods ^The region loses %s, which you don't have installed.^
 
 // Those who watch a region. Neither is a mayor, and an agent is always marked as one.
 183.spectatorNews ^%s is here as a spectator^
 184.agentNews ^%s is here as an agent^
 185.spectatorSaid ^%s, spectator: %s^
 186.agentSaid ^%s, agent: %s^
-187.wrongRole ^The invite is for an agent, and this isn't one.^
-188.noAgents ^The host lets no agents in.^
+187.wrongRole ^That invite is for an agent.^
+188.noAgents ^The host doesn't allow agents.^
 189.spectatorWaiting ^%s wants to come in as a spectator^
 190.agentWaiting ^%s wants to come in as an agent^
 191.isSpectator ^spectator^
@@ -187,5 +187,5 @@
 199.agentsOff ^Stay out^
 200.agentsWatch ^Watch^
 201.agentsChat ^Watch, chat^
-202.agentsAbout ^Agents may pass on what they see and hear. Ask the others first^
-203.agentInviteCopied ^Copied. It's for one agent, whose program joins with it^
+202.agentsAbout ^Agents may pass on what they see and hear^
+203.agentInviteCopied ^Copied, for one agent^

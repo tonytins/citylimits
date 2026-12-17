@@ -35,10 +35,10 @@
 32.badMoney ^Money is $0 to %s a year^
 33.badYears ^Years are 1 to %s^
 34.couldntBeDone ^City hall couldn't do that^
-35.offerGone ^The offer has been taken back^
-36.offerChanged ^The offer has changed since. Have another look^
-37.dealStanding ^There's a power deal there already^
-38.linesDontMeet ^No power line meets one across the border^
-39.notEnoughMoney ^The city hasn't the money for that^
-40.dealOver ^The deal is over already^
+35.offerGone ^The offer was withdrawn^
+36.offerChanged ^The offer has changed^
+37.dealStanding ^There's already a power deal there^
+38.linesDontMeet ^No power lines meet at the border^
+39.notEnoughMoney ^The city can't afford that^
+40.dealOver ^The deal is already over^
 41.noCityThere ^There's no city there^

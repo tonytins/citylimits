@@ -8,11 +8,11 @@
 6.editScenario ^Edit scenario^
 7.break ^Break^
 8.event ^%s, %s^
-9.renameKeys ^Enter renames the city, Escape leaves it^
+9.renameKeys ^Enter to rename, Escape to cancel^
 10.renameHint ^Click the name to rename the city^
 11.thisYear ^This year, as it stands: %s^
 12.lastYear ^Last year: %s^
-13.noYearYet ^Last year: none on the books^
+13.noYearYet ^Last year: none yet^
 14.seed ^Seed %s^
 15.copied ^copied^
 16.scenarioLabel ^Scenario^
@@ -27,9 +27,9 @@
 25.goalMet ^%s, met^
 26.goalNotYet ^%s, not yet^
 27.goalMissed ^%s, missed^
-28.ordinanceHint ^Yearly, for every 1,000 people. Click one to enact it^
+28.ordinanceHint ^Per year, for every 1,000 people. Click to enact or repeal^
 29.ordinanceMoney ^Those enacted earn %s and cost %s a year at %s people^
-30.noEffects ^%s: money, and nothing else^
+30.noEffects ^%s: money only^
 31.effects ^%s: %s^
 32.residentialEffect ^residential demand %s^
 33.commercialEffect ^commercial demand %s^
@@ -49,7 +49,7 @@
 47.roadLink ^road^
 48.railLink ^rail^
 49.powerLink ^power^
-50.ordinancesNone ^None is enacted^
+50.ordinancesNone ^None enacted^
 51.neighbourWithMayor ^%s, to the %s: %s people, Mayor %s^
 52.stopsShort ^%s up to the border^
 53.moneyCrossed ^%s. Sent %s, received %s^

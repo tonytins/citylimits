@@ -136,13 +136,18 @@ final class NewsTicker {
 /// What the ticker says about the city's ordinances and its neighbours.
 enum CityNews {
     static func ordinance(_ news: OrdinanceNews, city: String) -> NewsItem {
-        let name = news.ordinance.name
+        let name = headlineCase(news.ordinance.name)
         let text = switch news.kind {
         case .petition: gameText.string(NewsText.petition, city, name)
         case .enacted: gameText.string(NewsText.enacted, name, city)
         case .repealed: gameText.string(NewsText.repealed, name, city)
         }
         return NewsItem(text, kind: .ordinance, link: news.ordinance.id)
+    }
+
+    // "Smoke detectors" as "Smoke Detectors", leaving the rest of each word as a mod wrote it.
+    private static func headlineCase(_ name: String) -> String {
+        name.split(separator: " ", omittingEmptySubsequences: false).map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
     }
 
     static func neighbour(_ news: NeighbourNews, city: String) -> NewsItem {

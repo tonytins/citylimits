@@ -12,7 +12,7 @@ Everything planned for 0.8 is in, and 0.8 carries on as CityLimits' Snow Leopard
 
 What's known to be open, in no order:
 
-- [ ] **The game's voice.** The rules are settled, in [AGENTS.md](../AGENTS.md#game), and the text is still to be brought in line with them.
+- [ ] **The game's voice.** The rules are in [AGENTS.md](../AGENTS.md#game), and the text has had a first pass, for Tony Bark to judge.
 - [ ] **Online play between two computers**, at home and over the internet, the last step of [Yokohama](#yokohama-online-play). It's Tony Bark's to try.
 - [ ] **An AI model watching a region** through `citylimits-agent`. MCP's own clients have, and no model yet.
 - [ ] **The C# build's rows, gone through on the Swift build.** The port was checked as a whole, not against each row of [the old scorecard](./archive/scorecard-0.5.md).

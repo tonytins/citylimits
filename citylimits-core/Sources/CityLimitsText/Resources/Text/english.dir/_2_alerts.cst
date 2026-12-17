@@ -18,7 +18,7 @@
 16.leaveForCity ^Leave %s for %s?^
 17.unsavedDuringDisaster ^Changes since the last save will be lost. The city can't be saved until the disaster is over.^
 18.unsaved ^Changes since the last save will be lost.^
-19.modsSkipped ^Mods skipped: %s. The log says why^
+19.modsSkipped ^Mods skipped: %s. Details are in the log^
 20.savedKeepingOld ^Saved %s to %s. The old file is in %s^
 21.exported ^Exported %s for Micropolis to %s^
 22.replaceExportTitle ^Replace an exported city?^

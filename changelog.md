@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.8.112
+
+- **The ticker reads like a newspaper.** The city's messages, disasters, ordinances, and deals with neighbours are headlines now, with a few new ones to watch for.
+- **Windows, tools, and settings say less.** Hints such as why a tile can't be built on are down to a few words.
+
+For scripts and agents: a headless run's log tells the city's messages in the new words.
+
 ## 0.8.109
 
 - **The main menu makes an entrance.** Keep an eye on the loading screen. A click hurries it along.

@@ -1,17 +1,17 @@
 // The ticker's news of ordinances and of deals with the neighbours, and contracts and money between them.
 
-1.petition ^Petition in %s: residents ask for %s^
-2.enacted ^%s enacted in %s^
-3.repealed ^%s repealed in %s^
-4.offerToSell ^%s offers to sell %s %s power for %s a year^
-5.offerToBuy ^%s offers to buy %s of %s's spare power for %s a year^
-6.dealSigned ^%s signs a power deal with %s^
-7.dealDeclined ^%s turns down %s's offer^
-8.offerLapsed ^%s's offer lapses unanswered^
-9.dealEnded ^%s's power deal with %s comes to its end^
-10.dealBroken ^%s breaks its power deal with %s^
-11.moneySent ^%s sends %s to %s^
-12.offerWithdrawn ^%s takes back its offer to %s^
-13.powerShort ^%s of the %s tiles of power %s sells %s arrive^
-14.powerWhole ^All %s tiles of power %s sells %s arrive again^
-15.powerUnpaid ^%s can't pay for %s's power, and gets none this month^
+1.petition ^Residents Of %s Petition City Hall: %s^
+2.enacted ^%s Enacted In %s^
+3.repealed ^%s Repealed In %s^
+4.offerToSell ^%s Offers %s %s Tiles Of Power For %s A Year^
+5.offerToBuy ^%s Offers To Buy %s Tiles Of %s's Spare Power For %s A Year^
+6.dealSigned ^%s Signs Power Deal With %s^
+7.dealDeclined ^%s Turns Down %s's Offer^
+8.offerLapsed ^%s's Offer Expires Unanswered^
+9.dealEnded ^%s's Power Deal With %s Ends^
+10.dealBroken ^%s Breaks Power Deal With %s^
+11.moneySent ^%s Sends %s To %s^
+12.offerWithdrawn ^%s Withdraws Offer To %s^
+13.powerShort ^Only %s Of The %s Tiles Of Power %s Sells %s Arrive^
+14.powerWhole ^All %s Tiles Of Power %s Sells %s Arrive Again^
+15.powerUnpaid ^%s Misses Payment To %s; Power Cut For The Month^

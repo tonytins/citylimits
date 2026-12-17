@@ -19,9 +19,9 @@
 17.escape ^Cancel a stroke, close what's open, or open the menu^
 18.mouseHeading ^Mouse^
 19.toolControl ^A tool's button^
-20.tool ^Pick the tool up; again to put it down^
+20.tool ^Select the tool; click again to deselect^
 21.buildControl ^Drag on the map^
-22.build ^Build with the tool you hold^
+22.build ^Build with the selected tool^
 23.inspectControl ^Inspect tool^
 24.inspect ^Point at a tile to read what it is^
 25.zoomControl ^Wheel^
@@ -54,7 +54,7 @@ Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, c
 42.chatControl ^T^
 43.chat ^Talk to the other mayors in a region^
 44.groupControl ^A group's button^
-45.group ^Open its tools; again to close them^
+45.group ^Open its tools; click again to close^
 46.dataControl ^Map button^
 47.data ^Open the data views: power, crime, traffic, and more^
 48.switchControl ^Region, City^

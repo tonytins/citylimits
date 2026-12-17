@@ -105,7 +105,7 @@ sudo firewall-cmd --permanent --add-port=4321/tcp && sudo firewall-cmd --reload 
 - **Disasters** only strike a city while its mayor is in it. Cities whose mayors are away or visiting go on without.
 - **A mayor who's gone for good**, or who lost their key, leaves a city behind. Pick someone without one and press **Elect mayor...** to give it to them.
 - **Remove** stops trusting someone. Their city stays, and they need a new invite to come back.
-- **Only the stronger seal** turns away Macs older than macOS 26, whose connections have no protection against a future quantum computer.
+- **Stronger encryption only** turns away Macs older than macOS 26, whose connections have no protection against a future quantum computer.
 
 A mayor is known by a key kept on their computer, `identity.json` beside the game's settings (`~/.config/CityLimits` on Linux). On another computer they're someone else, and need an invite and an election.
 

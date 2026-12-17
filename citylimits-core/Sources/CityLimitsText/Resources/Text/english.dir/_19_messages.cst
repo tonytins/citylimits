@@ -1,29 +1,29 @@
 // What the city tells the player on the ticker, and the headless run writes in its log.
 
-1.needPower ^The city has no power plant^
-2.blackouts ^Blackouts across the city^
-3.brownouts ^Brownouts across the city^
-4.highTaxes ^Residents are fed up with taxes^
-5.roadsNeedFunding ^The roads are underfunded^
-6.needFireStation ^The city has no fire station^
-7.needPoliceStation ^The city has no police station^
-8.fireNeedsFunding ^The fire department is underfunded^
-9.policeNeedsFunding ^The police department is underfunded^
-10.trafficJams ^Traffic is going nowhere^
-11.needRail ^Commuters want more rail^
-12.highPollution ^The air has developed a flavour^
-13.highCrime ^Crime is having a very good year^
-14.fireReported ^Fire!^
-15.explosionReported ^Explosion!^
-16.floodReported ^Flood!^
-17.earthquakeReported ^Earthquake!^
-18.needStadium ^Residents want a stadium^
-19.needSeaport ^Industry wants a seaport^
-20.needAirport ^Commerce wants an airport^
-21.meltdownReported ^Nuclear meltdown!^
-22.planeCrashReported ^Plane crash!^
-23.helicopterCrashReported ^Helicopter crash!^
-24.shipwreckReported ^Shipwreck!^
-25.heavyTrafficReported ^Heavy traffic reported^
-26.tornadoReported ^Tornado!^
-27.monsterReported ^Monster sighted!^
+1.needPower ^City Has No Power Plant; Candle Sales Soar^
+2.blackouts ^Blackouts Sweep City^
+3.brownouts ^Brownouts Dim City As Power Plants Fall Short^
+4.highTaxes ^Taxpayers March On City Hall Over High Taxes^
+5.roadsNeedFunding ^Potholes Spread As Road Budget Falls Short^
+6.needFireStation ^City Has No Fire Station; Residents Share Garden Hose^
+7.needPoliceStation ^City Has No Police Station; Burglars Keep Regular Hours^
+8.fireNeedsFunding ^Fire Department Underfunded; Crew Takes The Bus^
+9.policeNeedsFunding ^Police Department Underfunded; Officers Share One Car^
+10.trafficJams ^Traffic Jams Bring City To Standstill^
+11.needRail ^Commuters Call For More Rail^
+12.highPollution ^Smog Settles Over City; Laundry Comes In Grey^
+13.highCrime ^Crime Wave Grips City^
+14.fireReported ^Fire In The City!^
+15.explosionReported ^Explosion Rocks City!^
+16.floodReported ^Floodwaters Rise!^
+17.earthquakeReported ^Earthquake Strikes City!^
+18.needStadium ^Sports Fans Demand Stadium^
+19.needSeaport ^Industry Leaders Demand Seaport^
+20.needAirport ^Business Leaders Demand Airport^
+21.meltdownReported ^Nuclear Plant Melts Down!^
+22.planeCrashReported ^Plane Crashes!^
+23.helicopterCrashReported ^Helicopter Crashes!^
+24.shipwreckReported ^Ship Wrecked!^
+25.heavyTrafficReported ^Traffic Copter Reports Heavy Traffic^
+26.tornadoReported ^Tornado Touches Down!^
+27.monsterReported ^Monster Sighted!^

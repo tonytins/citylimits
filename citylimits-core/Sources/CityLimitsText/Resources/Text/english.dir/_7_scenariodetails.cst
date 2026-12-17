@@ -2,16 +2,16 @@
 
 1.nameLabel ^Name^
 2.startLabel ^Starts in the year^
-3.endsLabel ^Ends, judged in the month^
+3.endsLabel ^Ends in the month^
 4.fundsLabel ^Funds to start with^
 5.fundsSet ^Set by its city^
-6.descriptionLabel ^Description, the briefing^
+6.descriptionLabel ^Briefing^
 7.goalsHeading ^Goals^
 8.add ^+ Add^
 9.goalMeasureLabel ^measure^
 10.goalLeastLabel ^at least^
 11.goalMostLabel ^at most^
-12.goalTextLabel ^its words: blank to word it from the measure^
+12.goalTextLabel ^text (blank for automatic)^
 13.eventsHeading ^Disasters^
 14.eventAtLabel ^in the month^
 15.eventWeekLabel ^week^
@@ -20,7 +20,7 @@
 18.eventTimesLabel ^times^
 19.apply ^Apply^
 20.title ^Scenario^
-21.hint ^A disaster with no repeat strikes once; a blank week is the month's first.^
+21.hint ^No repeat: strikes once. No week: the month's first.^
 22.startSet ^%s, set by its city^
 23.tooMany ^Only the first %s goals and disasters can be edited here. Apply drops the rest.^
 24.badStart ^Starts: not a year, such as 1900.^

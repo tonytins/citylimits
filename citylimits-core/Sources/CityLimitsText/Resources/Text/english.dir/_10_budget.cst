@@ -16,7 +16,7 @@
 14.cashFlowCut ^Cash flow %s: the money runs out^
 15.cashFlow ^Cash flow %s^
 16.lastYear ^Collected %s, paid %s, cash flow %s^
-17.noYearYet ^No full year on the books^
+17.noYearYet ^No full year yet^
 18.moneyRanOut ^The money ran out, and funding was cut^
 19.upkeepOverTaxes ^Upkeep came to %s, more than the %s in taxes^
 20.contracts ^Power contracts earn %s, cost %s a year, paid monthly^

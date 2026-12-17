@@ -195,11 +195,21 @@ Trust the reader. Lead with the outcome or decision, explain only what matters, 
 
 How an agent writes text a player reads. Tony Bark and other developers write it however they like.
 
+CityLimits is a tool and a game, and each has its own voice. Both are in Canadian English: `neighbour` and `centre`, but `tire`, `apartment`, and `realtor`.
+
+**The tool** is the windows, the tools, the settings, and the game's own notices. It reads like map-making software.
+
 - Keep it tight: no padding, no remedies, and no advice.
-- Say what the player can see happening, and add only the context they can't see. `Part of a zone` says why a tile won't clear, and stops there.
+- Say what the player can see happening, and add only the context they can't see. `Part of a zone or building` says why a tile won't clear, and stops there.
 - Say what a choice would lose, such as changes since the last save. That's context, not advice.
-- What's in-universe is the exception, such as the news ticker's headlines and the city's messages. The player is the mayor there, and the city can gossip, joke, and exaggerate.
-- The game's own notices are never in-universe, even on the ticker, such as `Autosaved Joffburg`.
+- Use the game's own words where they're part of playing, such as calling a player in a region a mayor.
+
+**The game** is what's in-universe, where the player is the mayor and the city speaks for itself. Most of it is on the news ticker, which also carries the tool's notices, such as `Autosaved Joffburg`.
+
+- Write it as a newspaper's headline, in the present tense and in title case: `Police Department Underfunded; Officers Share One Car`. That goes for the city's messages, disasters, and deals with neighbours too.
+- News that needs the player's attention says what's wrong first, and jokes after, if at all.
+- Foreshadow with an ordinary story. `Campfire Season Opens In Woods Beside New Homes` never mentions a fire to come.
+- Write new lines rather than borrowing another game's.
 
 ### Credits
 
