@@ -23,7 +23,8 @@ tools/icrail.png     rail
 tools/icstad.png     stadium
 tools/icseap.png     seaport
 tools/icairp.png     airport
-groups/              the round buttons' icons, white, which the game tints: inspect, bulldozer, and
+groups/              the round buttons' icons, white, which the game tints: inspect, bulldozer, data
+                     (the data views), and
                      the groups, roads, zones, power, safety, leisure, and ports
 sprites/obj1-0.png   the train running north or south; obj1-1 east or west, obj1-2 turning
                      between north and west, obj1-3 between north and east, obj1-4 in a tunnel

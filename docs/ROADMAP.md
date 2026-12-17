@@ -375,7 +375,8 @@ Phases:
 - [ ] Phase 5: the interface. The tools are grouped along the bottom, the region is a click away, and the left side of the map is clear.
   - [x] Step 1: the strip. Round buttons on top of the bar, one for each group, open a row of its tools, which stays open while the player builds, as Tony Bark chose. `ToolStrip` is the strip, in play, the editor, and a region alike, and a visitor has Inspect alone. Minimized windows wait at the right. The map scrolls clear of the strip and the bar, which used to cover its southern rows.
   - [x] Step 2: a switch between the region and the city, at the bottom left, in place of the menu's The region and the region view's way back, as Tony Bark chose. `RegionSwitch` is the switch, for a region joined, hosted, or played alone. City waits until there's a city to go to.
-  - [ ] Step 3: the rest. Small windows, many zone types, the Help window, and the design page.
+  - [x] Step 3: a mini map and data views, in place of the overview, after Tony Bark's idea. `MiniMap` shows the city at the bottom right, and `DataWindow` the simulation's maps in a window, with what their colours mean. `CityPicture` draws both.
+  - [ ] Step 4: the rest. Small windows, many zone types, the Help window, and the design page.
 - [ ] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
 - [ ] Phase 7: mods fetched from the server into a folder of their own, never the player's.
 - [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
@@ -407,6 +408,7 @@ Yokohama's phases go in order, as each needs the one before. Commands and the se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | patch | Yokohama, phase 5's step 3: the overview becomes a mini map at the bottom right and a window of data views, as Tony Bark asked, and phase 5 has four steps. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 5's step 2: a switch between the region and the city at the bottom left. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, phase 5 begins: the tools move from the corner to a strip of groups along the bottom, as Tony Bark chose, with icons of their own, and the map scrolls clear of the bar. No milestone moves. |
 | 2026-12-16 | patch | Yokohama, part of phase 3's step 5: a guide to hosting, and two games and a server run together, with a forwarded port and the server killed. A try between two computers is left, so phase 3 stays open. |

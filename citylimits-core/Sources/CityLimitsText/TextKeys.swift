@@ -331,7 +331,19 @@ public enum DealText: String, TextKey {
     }
 }
 
-/// The overview map and the status bar.
+/// The data views: their title, and what their colours mean.
+public enum DataText: String, TextKey {
+    public static let table = 14
+
+    case title
+    case high
+    case low
+    case powered
+    case noPower
+    case powerLine
+}
+
+/// The status bar.
 public enum StatusText: String, TextKey {
     public static let table = 14
 

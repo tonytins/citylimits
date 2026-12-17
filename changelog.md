@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.7.131
+
+A clear view of the city.
+
+- **A mini map** sits at the bottom right and takes the place of the big overview. Click or drag on it to move around.
+- **Data views** is a window for power, fire, police, crime, land value, people, traffic, and pollution, with what the colours mean. Open it with the map button above the help button. It can stay open beside the city.
+
 ## 0.7.130
 
 The region is a click away.

@@ -34,7 +34,7 @@ final class GameAssets {
             selectedIcons[tool] = load(tools.appendingPathComponent("\(tool.iconName)hi.png"), "The \(tool.name) tool's highlighted icon")
         }
         let groups = folder.appendingPathComponent("groups")
-        for name in ["inspect", "bulldozer"] + ToolGroup.allCases.map(\.rawValue) {
+        for name in ["inspect", "bulldozer", "data"] + ToolGroup.allCases.map(\.rawValue) {
             guard var icon = load(groups.appendingPathComponent("\(name).png"), "The \(name) button's icon") else { continue }
             // Drawn far smaller than it's kept, so it needs smoothing.
             GenTextureMipmaps(&icon)

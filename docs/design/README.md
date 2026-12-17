@@ -60,6 +60,12 @@ The key bindings move from the bottom of the screen into a help window of their 
 - **New Game** opens a panel for the city's name and a seed, which the mock-up doesn't show.
 - **The play and pause button** is blue, as the mock-up has it, in both states, so it doubles as a sign the city is running.
 
+### The mini map and the data views
+
+The whole city is on a small map at the bottom right, at a pixel a tile, with what's on the screen outlined. The simulation's maps, such as crime and land value, are in a window of their own, opened by the round button at the right end of the strip. Between them they take the place of the mock-up's overview, so nothing is over the top of the city.
+
+The data views' colours run from low to high with no figures, since the simulation's scores have no unit.
+
 ## The top bar
 
 `citylimits-toolbar.figcraft` is the source, made in FigCraft, a Figma-like design tool. `citylimits-toolbar.svg` and `citylimits-toolbar.png` are exports of it.

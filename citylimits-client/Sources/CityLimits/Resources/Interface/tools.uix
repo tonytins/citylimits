@@ -15,5 +15,5 @@
   <Region name="safety" x="442" y="4" width="30" height="30"/>
   <Region name="leisure" x="480" y="4" width="30" height="30"/>
   <Region name="ports" x="518" y="4" width="30" height="30"/>
-  <Text name="held" x="562" y="12" width="230" height="14" style="figure"/>
+  <Text name="held" x="562" y="12" width="190" height="14" style="figure"/>
 </UIScript>

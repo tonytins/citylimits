@@ -106,6 +106,15 @@ enum Interface {
         DrawRectangleRec(Rectangle(x: 0, y: top, width: Float(GetScreenWidth()), height: 1), theme.border)
     }
 
+    /// Text cut short to fit `width`, with an ellipsis when it was.
+    static func shortened(_ text: String, size: Int, to width: Float) -> String {
+        func fits(_ text: String) -> Bool { Float(theme.textWidth(of: text, size: size)) <= width }
+        guard !fits(text) else { return text }
+        var kept = text
+        while !kept.isEmpty, !fits(kept + "…") { kept.removeLast() }
+        return kept + "…"
+    }
+
     private static func empty(_ size: Vector2) -> UIScript {
         let text = #"<UIScript version="1"><Window width="\#(Int(size.x))" height="\#(Int(size.y))"/></UIScript>"#
         // A document this plain always reads; if it somehow didn't, there'd be nothing to show.

@@ -13,11 +13,14 @@ final class ToolStrip {
     private enum Button: Hashable {
         case tool(Tool)
         case group(ToolGroup)
+        /// Opens the data views, at the strip's right end.
+        case data
 
         var name: String {
             switch self {
             case .tool(let tool): tool == .inspect ? "inspect" : "bulldozer"
             case .group(let group): group.rawValue
+            case .data: "data"
             }
         }
 
@@ -25,6 +28,7 @@ final class ToolStrip {
             switch self {
             case .tool(let tool): tool.name
             case .group(let group): group.name
+            case .data: gameText.string(DataText.title)
             }
         }
     }
@@ -38,6 +42,7 @@ final class ToolStrip {
     private static let toolsPerLine = 8
     private static let iconSize: Float = 20
     private static let missingIconSize: Float = 34
+    private static let heldWidth: Float = 190
     private static let badgeSize: Float = 12
     private static let badgeFontSize = 10
 
@@ -46,7 +51,13 @@ final class ToolStrip {
     private let definitions: CityDefinitions
     private let canBuild: Bool
     private let buttons: [Button]
+    private static let dataSize: Float = 30
     private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 38))
+
+    /// Told when the data views are asked for.
+    var onData: (() -> Void)?
+    /// Whether the data views are on the screen, which lights their button.
+    var showsData: () -> Bool = { false }
 
     /// The tool held, or nil for none.
     private(set) var selected: PaletteTool?
@@ -80,9 +91,14 @@ final class ToolStrip {
     }
 
     private func button(at point: Vector2, bottom: Float) -> Button? {
-        buttons.first { button in
-            view.bounds(named: button.name, at: origin(bottom: bottom)).map { CheckCollisionPointRec(point, $0) } == true
-        }
+        (buttons + [.data]).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
+    }
+
+    // The tools' buttons are where the document has them, and the data views' is at the screen's edge.
+    private func place(of button: Button, bottom: Float) -> Rectangle? {
+        guard button == .data else { return view.bounds(named: button.name, at: origin(bottom: bottom)) }
+        let strip = bounds(bottom: bottom)
+        return Rectangle(x: strip.width - Self.dataSize - 10, y: strip.y + (strip.height - Self.dataSize) / 2, width: Self.dataSize, height: Self.dataSize)
     }
 
     /// The open group's tools, laid out over its button and kept on the screen.
@@ -146,6 +162,7 @@ final class ToolStrip {
         switch button(at: point, bottom: bottom) {
         case .tool(let tool): toggle(PaletteTool(tool))
         case .group(let group): open = open == group ? nil : group
+        case .data: onData?()
         case nil: break
         }
     }
@@ -172,7 +189,7 @@ final class ToolStrip {
         let strip = bounds(bottom: bottom)
         Interface.drawStrip(top: strip.y, height: strip.height)
         let hovered = pointer.flatMap { button(at: $0, bottom: bottom) }
-        view.setText(selected.map(heading) ?? "", named: "held")
+        view.setText(selected.map { Interface.shortened(heading($0), size: Self.fontSize, to: Self.heldWidth) } ?? "", named: "held")
         view.draw(at: origin(bottom: bottom)) { [self] name, bounds in
             if name == "divider" {
                 if canBuild { DrawRectangleRec(bounds, theme.border) }
@@ -180,8 +197,9 @@ final class ToolStrip {
                 draw(button, in: bounds, isHovered: button == hovered)
             }
         }
+        if let place = place(of: .data, bottom: bottom) { draw(.data, in: place, isHovered: hovered == .data) }
         if let row = row(bottom: bottom) { draw(row, pointer: pointer) }
-        if let hovered, hovered != open.map(Button.group), let bounds = view.bounds(named: hovered.name, at: origin(bottom: bottom)) {
+        if let hovered, hovered != open.map(Button.group), let bounds = place(of: hovered, bottom: bottom) {
             drawTitle(hovered.title, over: bounds, top: strip.y)
         }
     }
@@ -193,6 +211,7 @@ final class ToolStrip {
         let (isOn, holds) = switch button {
         case .tool(let tool): (selected?.tool == tool, false)
         case .group(let group): (open == group, selected?.tool.group == group)
+        case .data: (showsData(), false)
         }
         let center = Vector2(x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2)
         let radius = bounds.width / 2
@@ -215,7 +234,8 @@ final class ToolStrip {
     private func drawTitle(_ title: String, over button: Rectangle, top: Float) {
         let theme = Interface.theme
         let width = Float(theme.textWidth(of: title, size: Self.fontSize)) + Self.padding * 2
-        let box = Rectangle(x: (button.x + (button.width - width) / 2).rounded(), y: top - Self.lift - 24, width: width, height: 24)
+        let left = min(button.x + (button.width - width) / 2, Float(GetScreenWidth()) - width - Self.padding)
+        let box = Rectangle(x: left.rounded(), y: top - Self.lift - 24, width: width, height: 24)
         theme.fillRectangle(box, theme.panel)
         theme.outlineRectangle(box, theme.border)
         theme.drawText(title, x: Int(box.x + Self.padding), y: Int(box.y) + 5, size: Self.fontSize, color: theme.text)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The mini map in the bottom-right corner, over the tools: the whole city at a pixel a tile,
+     which the game draws into its region. -->
+<UIScript version="1">
+  <Window width="128" height="108"/>
+
+  <Region name="map" x="4" y="4" width="120" height="100"/>
+</UIScript>

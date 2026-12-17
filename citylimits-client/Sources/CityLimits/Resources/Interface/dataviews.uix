@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The data views, a window that stays open beside the map and can be minimized: one of the
+     simulation's maps at a time, which the game draws into its region, what its colours mean, and
+     a button for each map. A button is named after its map. -->
+<UIScript version="1">
+  <Window width="392" height="280"/>
+
+  <String name="power" table="14" index="2"/>
+  <String name="fire" table="14" index="3"/>
+  <String name="police" table="14" index="4"/>
+  <String name="value" table="14" index="5"/>
+  <String name="people" table="14" index="6"/>
+  <String name="traffic" table="14" index="7"/>
+  <String name="pollution" table="14" index="8"/>
+  <String name="crime" table="14" index="9"/>
+
+  <Region name="map" x="12" y="12" width="240" height="200"/>
+  <Text name="shown" x="264" y="14" width="116" height="14" style="figure"/>
+  <Region name="legend" x="264" y="38" width="116" height="80"/>
+
+  <Button name="power" x="12" y="222" width="89" height="20" style="mode" string="power"/>
+  <Button name="fire" x="105" y="222" width="89" height="20" style="mode" string="fire"/>
+  <Button name="police" x="198" y="222" width="89" height="20" style="mode" string="police"/>
+  <Button name="crime" x="291" y="222" width="89" height="20" style="mode" string="crime"/>
+  <Button name="value" x="12" y="248" width="89" height="20" style="mode" string="value"/>
+  <Button name="people" x="105" y="248" width="89" height="20" style="mode" string="people"/>
+  <Button name="traffic" x="198" y="248" width="89" height="20" style="mode" string="traffic"/>
+  <Button name="pollution" x="291" y="248" width="89" height="20" style="mode" string="pollution"/>
+</UIScript>

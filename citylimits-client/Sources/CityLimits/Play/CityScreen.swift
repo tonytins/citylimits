@@ -4,8 +4,8 @@ import Foundation
 import Hudini
 import Raylib
 
-/// A city on the screen: its map in a camera, the tools, the bar and ticker, the overview, the
-/// windows about the city (budget, demand, help, the city panel, deals, questions, and notices),
+/// A city on the screen: its map in a camera, the tools, the bar and ticker, the mini map, the
+/// windows about the city (budget, demand, the data views, help, the city panel, deals, questions, and notices),
 /// and the pace it runs at. Playing and editing are sessions that each own
 /// one and add their own rules around it; it knows nothing of saving or of either session.
 ///
@@ -25,7 +25,8 @@ final class CityScreen {
     let cityPanel: CityPanelWindow
     private let tools: ToolStrip
     private let zoneTypeArt: ZoneTypeArt
-    private let overview: OverviewMap
+    private let miniMap: MiniMap
+    private let data: DataWindow
     private let budget: BudgetWindow
     private let demand: DemandWindow
     private let deal: DealWindow
@@ -71,7 +72,8 @@ final class CityScreen {
         zoneTypeArt = ZoneTypeArt(city: city)
         view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt)
         tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
-        overview = OverviewMap(city: city)
+        miniMap = MiniMap(city: city)
+        data = DataWindow(city: city)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
@@ -84,6 +86,9 @@ final class CityScreen {
             demand.frame.draw(in: bounds)
             demand.drawChart(window: bounds)
         }
+        drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
+        tools.onData = { [unowned self] in data.toggle(in: windows) }
+        tools.showsData = { [unowned self] in data.isShown(in: windows) }
         status.ticker.filler = { [unowned self] in newsDesk.next(for: city, random: &newsRandom) }
         city.onEvent = { [unowned self] event in hear(event) }
         cityPanel.onShowOffer = { [unowned self] in deal.open(in: windows) }
@@ -106,7 +111,8 @@ final class CityScreen {
     func unload() {
         city.onEvent = nil
         status.ticker.filler = nil
-        overview.unload()
+        miniMap.unload()
+        data.unload()
         view.unload()
         zoneTypeArt.unload()
     }
@@ -200,13 +206,13 @@ final class CityScreen {
 
     private func isOverInterface(_ point: Vector2) -> Bool {
         windows.contains(point) || minimizedIcon(at: point) != nil
-            || tools.contains(point, bottom: status.origin.y) || overview.contains(point) || status.contains(point)
+            || tools.contains(point, bottom: status.origin.y) || CheckCollisionPointRec(point, miniMap.bounds(bottom: mapBottom)) || status.contains(point)
     }
 
-    // Minimized windows wait as icons above the tools, from the right; a click restores one.
+    // Minimized windows wait as icons above the tools, leftwards from the mini map; a click restores one.
     private func iconBounds(_ index: Int) -> Rectangle {
         Rectangle(
-            x: Float(GetScreenWidth()) - 8 - Self.iconSize.x - Float(index) * (Self.iconSize.x + 6), y: mapBottom - Self.iconSize.y - 6,
+            x: miniMap.bounds(bottom: mapBottom).x - 8 - Self.iconSize.x - Float(index) * (Self.iconSize.x + 6), y: mapBottom - Self.iconSize.y - 6,
             width: Self.iconSize.x, height: Self.iconSize.y)
     }
 
@@ -281,9 +287,10 @@ final class CityScreen {
         let takesPointer = view.stroke == nil && !isOverWindow
         if takesPointer {
             regionSwitch?.update(bottom: status.origin.y)
-            overview.update(camera: view.camera, tileSize: Float(MapRenderer.tileSize))
             if IsMouseButtonPressed(.left), let icon = minimizedIcon(at: pointer) { windows.restore(icon) }
         }
+        miniMap.update(view, bottom: mapBottom, takesPress: takesPointer && !tools.contains(pointer, bottom: status.origin.y))
+        data.update(view, bottom: mapBottom, in: windows)
         if let action = status.update(city: city, name: barName, speed: speed, elapsed: elapsed, takesInput: takesPointer) { carryOut(action) }
 
         if view.stroke != nil || !isOverWindow { handleStroke(pointer) }
@@ -381,14 +388,15 @@ final class CityScreen {
     /// Draws the frame. `beforeFrame` draws the session's textures, which can't be drawn inside it.
     func draw(beforeFrame: () -> Void = {}) {
         view.refresh()
-        overview.refresh()
+        miniMap.refresh()
+        data.refresh(in: windows)
         beforeFrame()
         BeginDrawing()
         ClearBackground(Palette.background)
         let pointer = GetMousePosition()
         let hover = isOverInterface(pointer) || windows.hasModal ? nil : view.tile(at: pointer)
         view.drawMap(hover: hover)
-        overview.draw(camera: view.camera, tileSize: Float(MapRenderer.tileSize))
+        miniMap.draw(view, bottom: mapBottom)
         drawBar()
         drawMinimizedIcons(pointer)
         tools.draw(pointer: windows.hasModal || windows.contains(pointer) ? nil : pointer, bottom: status.origin.y)

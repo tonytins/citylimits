@@ -1,13 +1,18 @@
-// The overview map and the status bar.
+// The data views and the status bar.
 
-1.cityMap ^City^
+1.title ^Data views^
 2.powerMap ^Power^
 3.fireMap ^Fire^
 4.policeMap ^Police^
-5.valueMap ^Value^
+5.valueMap ^Land value^
 6.peopleMap ^People^
 7.trafficMap ^Traffic^
 8.pollutionMap ^Pollution^
 9.crimeMap ^Crime^
 10.population ^%s Pop^
 11.frameRate ^%s FPS^
+12.high ^High^
+13.low ^Low^
+14.powered ^Powered^
+15.noPower ^No power^
+16.powerLine ^Power line^

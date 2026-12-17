@@ -2,7 +2,7 @@ import CityLimitsCore
 import CityLimitsText
 import Raylib
 
-/// A map drawn small in flat colours, as the overview's City mode draws it, for the windows that
+/// A map drawn small in flat colours, as the mini map draws it, for the windows that
 /// show a city before it's opened. It's drawn into a texture once per map; without the texture,
 /// or without a map, it says why in place of the picture.
 @MainActor

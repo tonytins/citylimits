@@ -134,7 +134,7 @@ final class RegionView {
         } else {
             lines.append((gameText.string(quarter == hovered ? RegionText.foundHere : .emptyQuarter), Self.lineSize, theme.secondaryText))
         }
-        lines = lines.map { (shortened($0.text, $0.size, to: tile.width - 40), $0.size, $0.color) }
+        lines = lines.map { (Interface.shortened($0.text, size: $0.size, to: tile.width - 40), $0.size, $0.color) }
         let width = Float(lines.map { theme.textWidth(of: $0.text, size: $0.size) }.max() ?? 0) + 24
         let height = Float(lines.reduce(0) { $0 + $1.size + 4 }) + 8
         // At the top, so what's built shows under it.
@@ -152,14 +152,6 @@ final class RegionView {
 
     private func mayorLine(_ mayor: CitySight.Mayor?) -> String? {
         mayor.map { gameText.string($0.isHere ? RegionText.mayor : .mayorAway, $0.name) } ?? noMayor
-    }
-
-    // A long name is cut short rather than run into the next quarter.
-    private func shortened(_ text: String, _ size: Int, to width: Float) -> String {
-        guard Float(Interface.theme.textWidth(of: text, size: size)) > width else { return text }
-        var kept = text
-        while !kept.isEmpty, Float(Interface.theme.textWidth(of: kept + "…", size: size)) > width { kept.removeLast() }
-        return kept + "…"
     }
 
     /// Releases what it drew with. Call before `CloseWindow`.
