@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.7.147
+
+- **Let an AI model watch your region.** `citylimits-agent mcp` gives a model that speaks MCP five tools: to read the region, a city, its map, and the news, and to say a line if the host lets agents talk. It can't join a region itself or change anything there. [The agent's guide](docs/agent.md#for-an-ai-model) has the setup, and what to think of first.
+
 ## 0.7.146
 
 - **Have a program watch your region.** `citylimits-agent` joins with an agent's invite and prints the region, a city, its map, or the news as JSON, for scripts and AI models. It's built from the source for now; [its guide](docs/agent.md) has the rest.

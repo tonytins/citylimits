@@ -42,7 +42,7 @@ In `citylimits-server/`:
 
 In `citylimits-agent/`:
 
-- `Sources/CityLimitsAgent` holds an agent that watches a region and tells what it sees as JSON, described in [docs/agent.md](docs/agent.md). What players wrote goes under `fromPlayers` and nowhere else.
+- `Sources/CityLimitsAgent` holds an agent that watches a region and tells what it sees as JSON, to scripts and, over MCP, to an AI model, described in [docs/agent.md](docs/agent.md). What players or a host wrote goes under `fromPlayers` and nowhere else, errors included.
 - `Sources/AgentMain` is the program, `citylimits-agent`.
 - `Tests/CityLimitsAgentTests` hosts a region and runs the command line against it.
 

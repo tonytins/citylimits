@@ -16,7 +16,7 @@ struct AgentCommand: ParsableCommand {
 
             Exit codes: 0 done; 1 the region couldn't be reached or read; 2 the command line was wrong.
             """,
-        subcommands: [JoinCommand.self, RegionCommand.self, CityReadCommand.self, MapCommand.self, NewsCommand.self])
+        subcommands: [JoinCommand.self, RegionCommand.self, CityReadCommand.self, MapCommand.self, NewsCommand.self, MCPCommand.self])
 
     @Flag(help: "Print the version.")
     var version = false
@@ -44,7 +44,7 @@ struct JoinCommand: AgentTask {
     func carryOut(_ runner: AgentRunner) throws(FormatError) {
         let invite = try Invite(text: invite)
         let region = KnownRegion(invite)
-        let watch = try RegionWatch(region, runner.folder, code: invite.code, name: name, version: runner.version)
+        let watch = try RegionWatch(region, runner.folder, code: invite.code, name: name, version: runner.version, log: runner.error)
         try watch.enter { runner.error("Waiting for the host to let the agent in.") }
         try runner.folder.remember(region, name: name)
         runner.output(try watch.region().line())
@@ -109,6 +109,36 @@ struct NewsCommand: AgentTask {
     }
 }
 
+struct MCPCommand: AgentTask {
+    static let configuration = CommandConfiguration(
+        commandName: "mcp", abstract: "Offer the region to an AI model as MCP tools, over stdin and stdout.",
+        discussion: "An MCP client runs this itself. It connects at the first call, stays connected, and ends with its input.")
+
+    func carryOut(_ runner: AgentRunner) throws(FormatError) {
+        let (lines, calls) = (Inbox<String?>(), MCPCalls())
+        Thread.detachNewThread { [input = runner.input] in
+            while let line = input() {
+                calls.note(line)
+                lines.put(line)
+            }
+            calls.end()
+            lines.put(nil)
+        }
+        let tools = AgentTools(runner.folder, version: runner.version, calls: calls, log: runner.error)
+        let server = MCPServer(tools, calls: calls, version: playingVersion(runner.version))
+        while true {
+            if let next = lines.next(before: .now() + Self.beatSeconds) {
+                guard let line = next else { break }
+                if let answer = server.answer(line) { runner.output(answer) }
+            }
+            tools.idle()
+        }
+        tools.leave()
+    }
+
+    private static let beatSeconds = 0.05
+}
+
 struct QuarterArgument: ParsableArguments {
     @Argument(help: ArgumentHelp("Where the city is: northwest, northeast, southwest, or southeast.", valueName: "city"))
     var city: String
@@ -131,11 +161,13 @@ public struct AgentRunner {
 
     let version: String
     let folder: AgentFolder
+    /// The next line, or nil at the end. It's called on a thread of its own.
+    let input: @Sendable () -> String?
     let output: (String) -> Void
     let error: (String) -> Void
 
-    public init(version: String, folder: AgentFolder, output: @escaping (String) -> Void, error: @escaping (String) -> Void) {
-        (self.version, self.folder, self.output, self.error) = (version, folder, output, error)
+    public init(version: String, folder: AgentFolder, input: @escaping @Sendable () -> String? = { nil }, output: @escaping (String) -> Void, error: @escaping (String) -> Void) {
+        (self.version, self.folder, self.input, self.output, self.error) = (version, folder, input, output, error)
     }
 
     /// Runs the command line, without the program's name, and returns the exit code.
@@ -164,7 +196,7 @@ public struct AgentRunner {
     /// Goes to the region, reads from it, and leaves.
     func read<Value>(onNews: ((JSON) -> Void)? = nil, _ work: (RegionWatch) throws(FormatError) -> Value) throws(FormatError) -> Value {
         let (region, name) = try folder.region()
-        let watch = try RegionWatch(region, folder, name: name, version: version)
+        let watch = try RegionWatch(region, folder, name: name, version: version, log: error)
         watch.onNews = onNews
         defer { watch.leave() }
         try watch.enter()

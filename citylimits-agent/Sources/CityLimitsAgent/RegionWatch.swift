@@ -7,23 +7,29 @@ import Foundation
 /// on the thread that calls it, and only while a call runs.
 final class RegionWatch {
     /// How long anything but the host's trust may take.
-    static let answerSeconds = 60.0
+    static let answerSeconds = 45.0
     // A little more than a host waits, so the host is the one to say no.
     static let trustSeconds = 630.0
     private static let napSeconds = 0.01
+    // A little more than the host wants between two lines from an agent.
+    private static let talkSeconds = 10.5
 
     private let link: RegionLink
     private let name: String
     private let version: String
+    private let log: (String) -> Void
     private var last = DispatchTime.now()
     private var messages = CityMessageFilter()
     private var listeningTo: CitySimulation?
 
     /// Told what happens in the region, and what the open city says.
     var onNews: ((JSON) -> Void)?
+    /// Asked while something is waited for: whether whoever wants it has given up.
+    var isOver: () -> Bool = { false }
 
-    init(_ region: KnownRegion, _ folder: AgentFolder, code: String? = nil, name: String, version: String) throws(FormatError) {
-        (self.name, self.version) = (name, playingVersion(version))
+    /// `log` gets what an error leaves out, for the person who runs the agent: where the region is, and words a host chose.
+    init(_ region: KnownRegion, _ folder: AgentFolder, code: String? = nil, name: String, version: String, log: @escaping (String) -> Void) throws(FormatError) {
+        (self.name, self.version, self.log) = (name, playingVersion(version), log)
         link = RegionLink(region, try folder.identity(), code: code, name: name, isAgent: true, version: version, art: folder.art)
         link.onNews = { [unowned self] news in tell(news) }
     }
@@ -45,16 +51,25 @@ final class RegionWatch {
         _ = try run(seconds ?? .infinity) { false }
     }
 
+    /// Hears what has come in, and lets the open city run on. Throws once the region is gone for good.
+    func update() throws(FormatError) {
+        let now = DispatchTime.now()
+        link.update(Double(now.uptimeNanoseconds - last.uptimeNanoseconds) / 1e9)
+        last = now
+        hearCity()
+        if case .ended(let end) = link.stage { throw FormatError(text(for: end)) }
+    }
+
+    /// Whether the region is gone for good, and not only for a moment.
+    var hasEnded: Bool { if case .ended = link.stage { true } else { false } }
+
     private func run(_ seconds: Double, until isSo: () -> Bool) throws(FormatError) -> Bool {
         let start = DispatchTime.now()
         while !isSo() {
-            let now = DispatchTime.now()
-            link.update(Double(now.uptimeNanoseconds - last.uptimeNanoseconds) / 1e9)
-            last = now
-            hearCity()
-            if case .ended(let end) = link.stage { throw FormatError(text(for: end)) }
+            try update()
             if isSo() { return true }
-            if Double(now.uptimeNanoseconds - start.uptimeNanoseconds) / 1e9 > seconds { return false }
+            if isOver() { throw FormatError("It was called off.") }
+            if Double(last.uptimeNanoseconds - start.uptimeNanoseconds) / 1e9 > seconds { return false }
             // There's no time to lose while a city is on its way.
             switch link.stage {
             case .receiving, .catchingUp: break
@@ -64,7 +79,12 @@ final class RegionWatch {
         return true
     }
 
-    private var late: FormatError { FormatError("The region at \(link.region.address), port \(link.region.port), took too long to answer.") }
+    private var late: FormatError {
+        detail("no answer in time")
+        return FormatError("The region took too long to answer.")
+    }
+
+    private func detail(_ text: String) { log("\(link.region.address), port \(link.region.port): \(text)") }
 
     // MARK: Reading
 
@@ -79,6 +99,7 @@ final class RegionWatch {
             guard try run(Self.answerSeconds, until: { hasAnswered }), answer == nil else { break }
             try enter()
         }
+        if case .refused = answer { throw FormatError("The host is being asked for too much at once. Try again in a moment.") }
         guard case .city = answer, let land = link.land else { throw late }
         let cities = RegionLand.Quarter.allCases.compactMap { quarter in link.settled[quarter].map { (quarter, $0, link.sights[quarter]) } }
         return .object([
@@ -112,6 +133,29 @@ final class RegionWatch {
         return city
     }
 
+    // MARK: Talking
+
+    /// Says a line to everyone in the region, after waiting for the agent's turn if it has to.
+    func say(_ text: String) throws(FormatError) {
+        var answer: RegionClient.Answer?
+        for isLast in [false, true] {
+            var hasAnswered = false
+            link.chat(text) { (answer, hasAnswered) = ($0, true) }
+            guard try run(Self.answerSeconds, until: { hasAnswered }) else { throw late }
+            guard answer == .refused("tooFast"), !isLast else { break }
+            _ = try run(Self.talkSeconds) { false }
+        }
+        switch answer {
+        case .city: return
+        case .refused("agentsOnlyWatch"): throw FormatError("The host lets agents watch here, and not talk.")
+        case .refused("tooFast"): throw FormatError("The host wants agents to wait longer between lines. It wasn't said.")
+        case .refused(let reason):
+            detail("a line was refused: \(reason)")
+            throw FormatError("The host wouldn't take the line.")
+        case nil: throw FormatError("The connection broke. It may not have been said.")
+        }
+    }
+
     // MARK: News
 
     private func tell(_ news: RegionClient.News) {
@@ -136,13 +180,20 @@ final class RegionWatch {
 
     // MARK: Why it ended
 
+    // An error isn't under `fromPlayers`, so nothing a host could have written goes in one.
     private func text(for end: RegionLink.End) -> String {
         switch end {
-        case .unreachable: "Nobody answered at \(link.region.address), port \(link.region.port)."
+        case .unreachable: detail("nobody answered")
+        case .failed(let reason): detail(reason)
+        case .refused(let refusal): detail("the host said no: \(refusal.text)")
+        case .lost, .left, .drifted: break
+        }
+        return switch end {
+        case .unreachable: "Nobody answered at the region's address."
         case .lost, .left, .refused(.silent): "The connection broke."
-        case .failed(let reason): reason
+        case .failed: "Something from the host made no sense here, so the connection was ended."
         case .drifted: "The city doesn't come out the same here as on the host's computer."
-        case .refused(.version(let theirs)): "The region runs CityLimits \(theirs), and this is \(version)."
+        case .refused(.version): "The region runs another version of CityLimits. This is \(version)."
         case .refused(.hybrid): "The host wants a key exchange this system doesn't have. On a Mac it needs macOS 26."
         case .refused(.invite): "The invite has been used, or the host doesn't know this agent."
         case .refused(.role): "The invite isn't an agent's. Ask the host for one that is."
@@ -154,7 +205,7 @@ final class RegionWatch {
         case .refused(.replaced): "The agent has joined from somewhere else. Only one of it can be there at a time."
         case .refused(.garbled): "The host couldn't make sense of this agent."
         case .refused(.closing): "The host has closed the region."
-        case .refused(.other(let word)): "The host ended the connection: \(word)"
+        case .refused(.other): "The host ended the connection."
         }
     }
 }

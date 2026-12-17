@@ -400,7 +400,7 @@ Phases:
 - [ ] Phase 8: spectators and the agent client. Anyone can be invited to watch a region without playing in it, as Tony Bark asked, and `citylimits-agent`, a separate program, joins as a spectator and offers what it sees to an agent over MCP.
   - [x] Step 1: spectators, in the region, the protocol, and the server's commands. They have invites of their own, take no mayor's place, change nothing, and don't keep the clock running. An agent is a spectator that's marked as one. `RegionRole` is what someone is, and the server tests cover it.
   - [x] Step 2: the program, in a package of its own over the core and the network. A person has it join once, and it reads the region, a city, its map, and the news as JSON. Whatever players wrote is kept apart from the rest. `RegionWatch` is the agent in a region, and [the guide](./agent.md) describes it.
-  - [ ] Step 3: MCP, written by hand, for clients from before and after its 2026-07-28 version. Its five tools read the region, a city, part of the map, and the news, and say a line. The agent has no way to join, and never sees the invite or the key.
+  - [x] Step 3: MCP, written by hand, for clients from before and after its 2026-07-28 version. Its five tools read the region, a city, part of the map, and the news, and say a line. A model has no way to join, and never sees the invite, the key, or the address. `MCPServer` is the protocol and `AgentTools` the tools.
   - [ ] Step 4: in the game. The host invites spectators and agents and chooses what agents may do, players can spectate from the game, and agents are marked in the list, the chat, and the news. As Tony Bark chose, a player has a bust in silhouette beside their name and an agent a robot, drawn in the style of the tool strip's icons and not as emoji.
   - [ ] Step 5: the guide, and all of it together: two games, a server, and an agent.
 
@@ -427,6 +427,7 @@ Yokohama's phases go in order, as each needs the one before. The first seven are
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | Yokohama, phase 8's step 3: an AI model watches a region over MCP, and talks there if the host allows it. No model has tried it yet, which is Tony Bark's to do. |
 | 2026-12-17 | minor | Yokohama, phase 8's step 2: `citylimits-agent` joins a region once and reads it as JSON. Tony Bark chose how players and agents are told apart in the game, for step 4. |
 | 2026-12-17 | minor | Yokohama, phase 8 is planned in five steps, and watching is open to every player and not only to agents, as Tony Bark asked. Step 1 is done: spectators and agents in the region, the protocol, and the server's commands. |
 | 2026-12-17 | minor | Yokohama, phase 7's step 4: the hosting and modding guides cover mods in a region, and two games and a server were run together with a connection cut partway through the art. Phase 7 is done, and Yokohama is at 75%, six phases of eight. Phase 3's try between two computers is still left; the agent client, phase 8, is next. |

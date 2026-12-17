@@ -8,7 +8,7 @@ import Testing
 @testable import CityLimitsNetwork
 
 /// Runs a program on a thread of its own, with the lines it says.
-private final class Running: Sendable {
+final class Running: Sendable {
     let output = Inbox<String>()
     let errors = Inbox<String>()
     private let code = Inbox<Int32>()
@@ -27,10 +27,11 @@ private final class Running: Sendable {
 }
 
 /// A region, really hosted on a port, with a small city in it, and an agent's folder.
-private final class Scene {
+final class Scene {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-agent-\(UUID().uuidString)")
     private let input = Inbox<String>()
     let server: Running
+    var home: AgentFolder { AgentFolder(folder.appendingPathComponent("agent"), artFolder: folder.appendingPathComponent("art")) }
     let port: Int
 
     init() throws {
@@ -63,8 +64,7 @@ private final class Scene {
     }
 
     func agent(_ arguments: String..., version: String = "0.7.1+def") -> Running {
-        let home = AgentFolder(folder.appendingPathComponent("agent"), artFolder: folder.appendingPathComponent("art"))
-        return Running { output, errors in AgentRunner(version: version, folder: home, output: { output.put($0) }, error: { errors.put($0) }).run(arguments) }
+        Running { [home] output, errors in AgentRunner(version: version, folder: home, output: { output.put($0) }, error: { errors.put($0) }).run(arguments) }
     }
 
     func invite() throws -> String {
@@ -87,7 +87,22 @@ private final class Scene {
 struct AgentTests {
     private func error(_ agent: Running) throws -> String {
         #expect(agent.exitCode() == 1 && agent.output.next() == nil)
-        return try #require(agent.errors.next())
+        var lines: [String] = []
+        while let line = agent.errors.next() { lines.append(line) }
+        #expect(lines.last?.hasPrefix("error: ") == true)
+        return lines.joined(separator: "\n")
+    }
+
+    @Test func whatAModCallsItsOrdinancesIsMarkedToo() throws {
+        var rules = CityDefinitions.base
+        var ordinance = try #require(rules.ordinances.first)
+        let own = ordinance.id
+        ordinance.id = "obey-this-mod"
+        rules.ordinances.append(ordinance)
+        let city = CitySimulation(map: TileMap(width: TileMap.defaultWidth, height: TileMap.defaultHeight, terrain: Array(repeating: .grass, count: TileMap.defaultWidth * TileMap.defaultHeight)), seed: 1, definitions: rules)
+        for id in [own, "obey-this-mod"] { #expect(city.perform(.setOrdinance(id, enacted: true)) == .done) }
+        let report = Report.city(.northwest, city).line()
+        #expect(report.contains(#""ordinances":["\#(own)"],"#) && report.contains(#""fromPlayers":{"name":"\#(city.name)","ordinances":["obey-this-mod"]}}"#), "\(report)")
     }
 
     @Test func anAgentJoinsOnceAndReadsTheRegionAfterThat() throws {

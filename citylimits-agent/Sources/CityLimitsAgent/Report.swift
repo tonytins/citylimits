@@ -4,15 +4,18 @@ import CityLimitsNetwork
 /// What an agent is told, as JSON. Whatever players wrote themselves, down to a city's name, is
 /// under `fromPlayers` and nowhere else, so it can always be told from what the game says.
 enum Report {
-    static func fromPlayers(_ texts: [(String, String?)], mods: [String] = []) -> (key: String, value: JSON) {
+    static func fromPlayers(_ texts: [(String, String?)], mods: [String] = [], ordinances: [String] = []) -> (key: String, value: JSON) {
         let fields = texts.compactMap { key, text in text.map { (key: key, value: JSON.string($0)) } }
-        return ("fromPlayers", .object(fields + (mods.isEmpty ? [] : [(key: "mods", value: .array(mods.map(JSON.string)))])))
+        let lists = [("mods", mods), ("ordinances", ordinances)].filter { !$0.1.isEmpty }.map { (key: $0.0, value: JSON.array($0.1.map(JSON.string))) }
+        return ("fromPlayers", .object(fields + lists))
     }
 
     private static func numbers(_ fields: [(String, Int)]) -> JSON { .object(fields.map { ($0.0, .int($0.1)) }) }
 
     static func city(_ quarter: RegionLand.Quarter, _ city: CitySimulation) -> JSON {
         let (budget, year, buildings) = (city.budget, city.estimateBudget(), Buildings(on: city.map))
+        // A mod's author named its ordinances.
+        let isOwn = { (id: String) in CityDefinitions.base.ordinance(id) != nil }
         return .object([
             ("city", .string(quarter.rawValue)), ("date", .string("\(city.date)")), ("people", .int(city.census.cityPopulation)), ("funds", .int(city.treasury.funds)),
             ("budget", numbers([
@@ -28,7 +31,7 @@ enum Report {
             ("averages", numbers([
                 ("landValue", city.maps.landValueAverage), ("pollution", city.maps.pollutionAverage), ("crime", city.maps.crimeAverage), ("traffic", city.traffic.average),
             ])),
-            ("ordinances", .array(city.ordinances.enacted.map(JSON.string))),
+            ("ordinances", .array(city.ordinances.enacted.filter(isOwn).map(JSON.string))),
             ("problems", .array(problems(of: city, buildings).map(JSON.string))),
             ("disasters", .array(city.disastersUnderWay.map { .string($0.rawValue) })),
             ("neighbours", .array(Side.allCases.compactMap { side in
@@ -39,7 +42,7 @@ enum Report {
                     ])
                 }
             })),
-            fromPlayers([("name", city.name)]),
+            fromPlayers([("name", city.name)], ordinances: city.ordinances.enacted.filter { !isOwn($0) }),
         ])
     }
 
