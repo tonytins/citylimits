@@ -14,8 +14,9 @@ final class SplashWindows {
     /// Handles the frame's input in the windows.
     func update() { wholeWindows.update() }
 
-    /// Draws the windows, over the splash colour or whatever `behind` draws.
-    func draw(behind: (() -> Void)? = nil) {
+    /// Draws the windows, over the splash colour or whatever `behind` draws, with
+    /// a bar `barHeight` tall along the top if it has one.
+    func draw(barHeight: Float = 0, behind: (() -> Void)? = nil) {
         BeginDrawing()
         ClearBackground(Palette.splash)
         behind?()
@@ -29,6 +30,7 @@ final class SplashWindows {
             if let drawer = drawers[ObjectIdentifier(frame)] { drawer(bounds) } else { frame.draw(in: bounds) }
         }
         manager.drawTooltip()
+        FrameRate.draw(below: barHeight)
         EndDrawing()
     }
 }

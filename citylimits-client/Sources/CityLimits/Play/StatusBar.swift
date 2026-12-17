@@ -5,7 +5,7 @@ import Raylib
 
 /// The bar along the bottom of the screen (`Interface/status.uix`), with the news ticker under it:
 /// the pause or play button, the month, the speed, the city's name, the demand meter, the funds,
-/// and the population, with the frame rate and the help button on the right.
+/// the population, and the help button, together in the middle.
 @MainActor
 final class StatusBar {
     static let height: Float = 54
@@ -23,19 +23,23 @@ final class StatusBar {
 
     private static let speeds: [GameSpeed] = [.normal, .fast, .superFast]
     private static let meterBarWidth: Float = 6
+    private static let figuresWidth: Float = 732
+    private static let tickerTop: Float = 30
 
     let ticker: NewsTicker
     private let view: UIView
 
     init() {
         ticker = NewsTicker()
-        view = Interface.view("status", fallbackSize: Vector2(x: 1024, y: Self.height))
+        view = Interface.view("status", fallbackSize: Vector2(x: Self.figuresWidth, y: Self.height))
     }
 
-    // Where its document pins it. Without the document, the bar is left empty along the bottom.
+    // The document's panel, in the middle of the bar, or at its left on a screen too small for it.
+    // Without the document, the bar is left empty along the bottom.
     var origin: Vector2 {
         let screen = Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight()))
-        return view.panelOrigin(onScreen: screen) ?? Vector2(x: 0, y: screen.y - Self.height)
+        let left = max(0, ((screen.x - Self.figuresWidth) / 2).rounded())
+        return view.panelOrigin(onScreen: screen, x: left) ?? Vector2(x: left, y: screen.y - Self.height)
     }
 
     func contains(_ point: Vector2) -> Bool { point.y >= origin.y }
@@ -43,7 +47,7 @@ final class StatusBar {
     /// Fits the bar to the screen, shows the city, under `name` in place of its own when one is
     /// given, moves the ticker on, and answers a click.
     func update(city: CitySimulation, name: String? = nil, speed: GameSpeed, elapsed: Float, takesInput: Bool) -> Action? {
-        view.setWindowSize(Vector2(x: Float(GetScreenWidth()), y: Self.height))
+        view.setBounds(Rectangle(x: -origin.x, y: Self.tickerTop, width: Float(GetScreenWidth()), height: Self.height - Self.tickerTop), named: "ticker")
         let date = city.date
         view.setText(Figures.month(date), named: "date")
         view.setText(name ?? city.name, named: "cityName")
@@ -52,7 +56,6 @@ final class StatusBar {
         view.setHidden(funds < 0, named: "funds")
         view.setHidden(funds >= 0, named: "debt")
         view.setText(gameText.string(StatusText.population, Figures.count(city.census.cityPopulation)), named: "population")
-        view.setText(gameText.string(StatusText.frameRate, GetFPS()), named: "rate")
 
         if let tickerBounds = bounds("ticker") {
             ticker.update(

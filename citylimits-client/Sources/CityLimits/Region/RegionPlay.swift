@@ -423,7 +423,7 @@ final class RegionPlay {
     func draw() {
         if isShowingRegion {
             regionView.refresh()
-            splash.draw { [self] in
+            splash.draw(barHeight: regionView.barHeight) { [self] in
                 regionView.draw()
                 screen?.drawBar()
                 regionSwitch.drawAlone(bottom: barTop)

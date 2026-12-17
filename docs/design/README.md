@@ -18,11 +18,11 @@ It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearanc
 
 - **Loading:** the logo in the middle of the blue screen, and a strip of text scrolling along the bottom, as the news ticker does. Clicking moves on, and the logo glides up to its place on the start menu.
 - **Start Menu:** the logo near the top, New Game and Load Game under it, and the version in the bottom right.
-- **Game:** the city, with the bar along the bottom and a news strip under it. The bar has what the top bar had, the play and pause button and the `MM/YYYY` date among it, and a green question mark at its right end. The tool palette and the overview map sit in the top corners.
+- **Game:** the city, with the bar along the bottom and a news strip under it. The bar has what the top bar had, the play and pause button and the `MM/YYYY` date among it, and a green question mark after them, all together in the middle. The tool strip is over the bar, with the mini map above its right end. The frame rate is in red at the top right, over everything, as an aid for debugging.
 
 ### The tools
 
-The game has the tools on a strip over the bar, not in the mock-up's corner palette, which leaves the left of the map clear. Inspect and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
+The game has the tools on a strip over the bar, as in the mock-up. Inspect and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
 
 In a region, a Region and City switch is at the left end of the strip, in the same place over both.
 

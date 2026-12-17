@@ -423,6 +423,7 @@ final class CityScreen {
                 gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards), bottom: Int(mapBottom))
         }
         windows.drawTooltip()
+        FrameRate.draw()
         EndDrawing()
     }
 

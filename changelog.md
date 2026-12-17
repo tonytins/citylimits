@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.7.137
+
+- **The bar's figures are in the middle**, with the help button beside them.
+- **The frame rate is off the bar.** It was only ever for working on the game.
+
 ## 0.7.136
 
 Money for the neighbours.

@@ -17,6 +17,7 @@ enum Palette {
     /// Round work the host has been asked for and hasn't answered.
     static let waiting = rgb(235, 240, 246)
     static let error = rgb(232, 106, 96)
+    static let frameRate = rgb(255, 0, 0)
 
     /// Text on the theme's accent.
     static let onAccent = rgb(255, 255, 255)

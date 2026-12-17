@@ -102,6 +102,8 @@ final class RegionView {
     /// Draws the land's picture when it has changed. Call before `BeginDrawing`.
     func refresh() { preview.refresh() }
 
+    var barHeight: Float { bar.windowSize.y }
+
     func draw() {
         let theme = Interface.theme
         ClearBackground(Palette.background)
