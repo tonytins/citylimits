@@ -248,7 +248,7 @@ struct NewsTests {
         var desk = NewsDesk(city: city, headlines: GameText.english.headlines)
         var random = SeededGenerator(seed: 5)
         city.census.cityPopulation = 1200
-        #expect(desk.next(for: city, random: &random)?.text == "Riverton Tops 1,000 People; Welcome Signs Updated")
+        #expect(desk.next(for: city, random: &random)?.text == "Riverton Tops 1,000 People")
         city.run(steps: CityCalendar.stepsPerYear)
         #expect(desk.next(for: city, random: &random)?.text == "Happy New Year From Riverton: Welcome To 1901")
         for _ in 0..<200 {

@@ -39,6 +39,7 @@ Settled with Tony Bark on 2026-12-17: the news, the advisors, and the petitioner
 
 - [ ] Phase 1: a resident who argues for an ordinance, in a window to enact it or turn it down.
 - [ ] Phase 2: asking an advisor what they think of it.
+- [ ] Phase 3: Draxon Tigerpaw, who offers the city money for things it may regret.
 
 Left for after that: a warning seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
@@ -305,6 +306,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | The ticker's headlines stop at the joke. Draxon Tigerpaw joins the petitioners, as Tony Bark chose. |
 | 2026-12-17 | minor | 0.8.2xx, phase 2: running stories on the ticker. A city with nobody in it no longer reports shortages. |
 | 2026-12-17 | minor | 0.8.2xx begins, with its phase 1: the local papers, and headlines about the animals who live here. |
 | 2026-12-17 | minor | The news, the advisors, and the petitioners are planned for 0.8, in three feature bands, as Tony Bark chose. The game's text has a first pass in its new voice. |

@@ -9,8 +9,8 @@
 4.flavour ^Pawprint Press: Now With Fewer Typos Than Last Week^
 5.flavour ^The Scratching Post: Faster Than A Newspaper, Slower Than Gossip^
 6.flavour ^The Scratching Post: If You Missed It, It'll Be Back^
-7.flavour ^Local Badger Wins Pie Contest, Loses Appetite^
-8.flavour ^Pigeon Joins Statue Committee; Statue Declines To Comment^
+7.flavour ^Local Badger Wins Pie Contest^
+8.flavour ^Pigeon Joins Statue Committee^
 9.flavour ^Library Fines Forgiven For Book Returned 40 Years Late^
 10.flavour ^Councillor Seen Napping In Council Chamber, Again^
 11.flavour ^Garden Club Feud Over Prize Squash Enters Third Year^
@@ -21,16 +21,16 @@
 16.flavour ^Local Choir Hits High Note, Window^
 17.flavour ^Squirrel Family Reserves Park Until Further Notice^
 18.flavour ^Ice Cream Truck Jingle Stuck In Heads Citywide^
-19.flavour ^Bus Arrives On Time; Passengers Suspicious^
+19.flavour ^Bus Arrives On Time^
 20.flavour ^Retired Letter Carrier Still Walks Route Out Of Habit^
 21.flavour ^Crossword Setter Admits 7 Down Had No Answer^
 22.flavour ^Weather Forecast Correct For Third Day Running^
 23.flavour ^Annual Duck Race Won By Duck^
 24.flavour ^Kite Festival Grounded By Lack Of Wind^
-25.flavour ^Hardware Store Runs Out Of Duct Tape; Repairs Halt^
+25.flavour ^Hardware Store Runs Out Of Duct Tape^
 26.flavour ^Opinion: Pineapple On Pizza Divides {city} Households^
 27.flavour ^Barber Shop Quartet Splits Over Barber^
-28.flavour ^Lemonade Stand Turns Profit, Hires Younger Brother^
+28.flavour ^Lemonade Stand Hires Younger Brother^
 29.flavour ^Marching Band Practice Marches Into River^
 30.flavour ^Local Inventor Patents Self-Buttering Toast^
 31.flavour ^Chess Club Match Ends In Polite Stalemate^
@@ -48,14 +48,14 @@
 43.flavour ^Free Concert In Park Draws Crowd, Mosquitoes^
 44.flavour ^Toddler Elected Honorary Mayor For A Day, Bans Naps^
 45.flavour ^Brass Band Plays On Through Rain, Rust^
-46.flavour ^Diner Introduces Breakfast For Dinner; Dinner Fans Outraged^
+46.flavour ^Diner Introduces Breakfast For Dinner^
 47.flavour ^Mystery Of The Missing Garden Gnome Deepens^
 48.flavour ^Garden Gnome Returns With Postcards From Abroad^
 49.flavour ^Fishing Contest Won By Bear Who Bought Fish^
 50.flavour ^Roundabout Proves Popular With Drivers Going Nowhere^
 51.flavour ^Ballroom Dance Night Steps On Few Toes^
 52.flavour ^Scientists Confirm Mondays Feel Longer^
-53.flavour ^Dentist Recommends Brushing, Shocking Nobody^
+53.flavour ^Dentist Recommends Brushing^
 54.flavour ^Bicycle Built For Two Ridden By Three^
 55.flavour ^Town Historian Discovers {city} Was Here All Along^
 56.flavour ^Shop Sign Misspelling Becomes Beloved Landmark^
@@ -67,7 +67,7 @@
 62.flavour ^Pancake Flipping Record Falls, Pancake Too^
 63.flavour ^Parrot Hired To Read Weather, Repeats Yesterday's^
 64.flavour ^Accordion Sales Up; Neighbours Down^
-65.populationMilestone ^{city} Tops {count} People; Welcome Signs Updated^
+65.populationMilestone ^{city} Tops {count} People^
 66.newYear ^Happy New Year From {city}: Welcome To {year}^
 67.highTaxes ^Residents Grumble As Tax Bills Land In Mailboxes^
 68.highTaxes ^Tax Rate Tops Dinner Table Conversation In {city}^
@@ -84,29 +84,29 @@
 79.jobsWanted ^Factories Seek Land As Workers Wait For Jobs^
 80.jobsWanted ^Job Hunters Outnumber Jobs, Say Unemployment Office Staff^
 81.inTheRed ^City Hall Checks Sofa Cushions As Treasury Runs Dry^
-82.inTheRed ^{city} In The Red; Accountants Reach For Red Pens^
-83.fundsLow ^Treasury Running Low, Council Cancels Doughnuts At Meetings^
-84.fullTreasury ^Treasury Overflows; Mayor Considers Gold-Plated Benches^
+82.inTheRed ^City Hall Runs Out Of Red Ink^
+83.fundsLow ^Council Cuts Doughnuts From Budget^
+84.fullTreasury ^City Treasury Orders Bigger Vault^
 85.heavyTraffic ^Commuters Swap Recipes While Stuck In Traffic^
 86.heavyTraffic ^Rush Hour Now Lasts Most Of The Day, Say Drivers^
 87.heavyTraffic ^Car Horn Symphony Performed Nightly On {city} Roads^
 88.unpowered ^Residents Read By Candlelight As Power Fails To Reach Homes^
 89.unpowered ^Candle Makers Report Record Sales In {city}^
 90.nuclearPower ^Nuclear Plant Workers Glow With Pride^
-91.fireStation ^Firefighters Rescue Tabby From Tree; Tabby 'Was Fine Up There'^
+91.fireStation ^Tabby Rescued From Tree 'Was Fine Up There'^
 92.firesOutOfReach ^Fire Drill In Outer Neighbourhoods Ends Before Engine Arrives^
 93.firesOutOfReach ^Insurers Raise Rates For Homes Far From Fire Station^
 94.fireFundingCut ^Fire Engine Sets Off With Crew Of One, Who Also Drives^
 95.fireFundingCut ^Fire Station Holds Bake Sale To Pay For New Hoses^
 96.homesByWoods ^Dry Brush Piles Up Behind Homes; Officials 'Keeping An Eye On It'^
 97.homesByWoods ^Campfire Season Opens In Woods Beside New Homes^
-98.policeStation ^Police Recover Stolen Bicycle, Return It With Fresh Air In Tires^
+98.policeStation ^Police Return Stolen Bicycle With Fresh Air In Tires^
 99.emptyCity ^Population Of {city}: Tumbleweeds, Mostly^
-100.emptyCity ^Town Planners Gaze At Empty Fields, Dream Big^
-101.winter ^Snow Day Declared; Snowball Fights Break Out Downtown^
+100.emptyCity ^Town Planners Gaze At Empty Fields^
+101.winter ^Snowball Fights Break Out Downtown^
 102.winter ^Hot Chocolate Stands Do Brisk Winter Trade^
 103.summer ^Heat Wave Melts Ice Cream Faster Than It Can Be Eaten^
-104.summer ^Summer Fair Opens; Cotton Candy Shortage Feared^
+104.summer ^Summer Fair Fears Cotton Candy Shortage^
 105.loading ^Reticulating splines^
 106.loading ^Zoning the zoning board^
 107.loading ^Untangling power lines^
@@ -139,11 +139,11 @@
 134.flavour ^From The Desk Of A Raccoon: The Second Bird Gets The Coffee^
 135.flavour ^Tortoise Wins Race; Hare Demands Recount^
 136.flavour ^Chameleon Reported Missing, Then Present^
-137.flavour ^Beavers Finish Dam Ahead Of Schedule, Ask What It Was For^
+137.flavour ^Beavers Finish Dam, Ask What It Was For^
 138.flavour ^Moose Stuck In Revolving Door Enters Third Hour^
 139.flavour ^Hedgehog Group Hug Postponed^
 140.flavour ^Bear Wakes From Winter Nap To 412 Messages^
 141.flavour ^Census Taker Retires After Visit To Rabbit Household^
-142.flavour ^Finance Advisor Kit Welsh Wins Medical Prize; Budget Unaffected^
-143.flavour ^Kit Welsh Accepts Another Medical Prize, Asks To Discuss Parking Revenue^
-144.flavour ^Doctors Hail Kit Welsh Breakthrough; Kit Welsh Busy With Receipts^
+142.flavour ^Finance Advisor Kit Welsh Wins Medical Prize^
+143.flavour ^Kit Welsh Accepts Another Medical Prize^
+144.flavour ^Doctors Hail Kit Welsh Breakthrough^

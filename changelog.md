@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.202
+
+- **Shorter headlines.** The ticker leaves more to the imagination.
+
 ## 0.8.201
 
 - **The ticker tells stories**, a headline at a time. Keep an eye on the toilet paper.
