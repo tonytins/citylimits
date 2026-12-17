@@ -74,11 +74,11 @@
 79.saving ^Saving the region^
 80.notHostedTitle ^The region isn't open^
 81.deskTitle ^%s, on port %s^
-82.addressLabel ^Where mayors reach you^
+82.addressLabel ^Where players reach you^
 83.invite ^Copy an invite^
-84.inviteAbout ^Each invite lets one person in, once you've agreed^
+84.inviteAbout ^Each invite lets one in, once you've agreed^
 85.inviteCopied ^Copied. It's for one person^
-86.mayorsLabel ^Mayors^
+86.mayorsLabel ^Mayors, spectators, and agents^
 87.rowWaiting ^%s wants to come in^
 88.rowHere ^%s, %s^
 89.rowAway ^%s, %s, away^
@@ -100,8 +100,7 @@
 105.on ^On^
 106.playToo ^Play here too^
 107.closeRegion ^Close the region^
-108.mayorsAndInvites ^Mayors and invites^
-109.waitingNews ^%s wants to come into the region^
+108.mayorsAndInvites ^Players and invites^
 110.arrivedNews ^Mayor %s is in the region^
 111.leftNews ^Mayor %s has left the region^
 112.foundedNews ^Mayor %s founds %s^
@@ -168,8 +167,25 @@
 
 // Those who watch a region. Neither is a mayor, and an agent is always marked as one.
 183.spectatorNews ^%s is here as a spectator^
-184.agentNews ^An agent is watching: %s^
+184.agentNews ^%s is here as an agent^
 185.spectatorSaid ^%s, spectator: %s^
-186.agentSaid ^%s, an agent: %s^
+186.agentSaid ^%s, agent: %s^
 187.wrongRole ^The invite is for an agent, and this isn't one.^
 188.noAgents ^The host lets no agents in.^
+189.spectatorWaiting ^%s wants to come in as a spectator^
+190.agentWaiting ^%s wants to come in as an agent^
+191.isSpectator ^spectator^
+192.isAgent ^agent^
+193.watchCity ^You're here to watch. Pick a city to visit it^
+
+// What a host decides about them.
+194.inviteAs ^Invite as^
+195.asMayor ^Mayor^
+196.asSpectator ^Spectator^
+197.asAgent ^Agent^
+198.agentsLabel ^Agents may^
+199.agentsOff ^Stay out^
+200.agentsWatch ^Watch^
+201.agentsChat ^Watch, chat^
+202.agentsAbout ^Agents may pass on what they see and hear. Ask the others first^
+203.agentInviteCopied ^Copied. It's for one agent, whose program joins with it^

@@ -11,21 +11,24 @@ import Raylib
 @MainActor
 final class HostDeskWindow {
     enum Choice {
-        case invite(address: String, port: Int)
+        case invite(RegionRole, address: String, port: Int)
         case letIn(RegionHost.Player)
         case remove(RegionHost.Player)
         case elect(RegionHost.Player)
         case speed(GameSpeed)
         case disasters(Bool)
+        case agents(AgentAccess)
         case requiresHybrid(Bool)
         case play, mods, chat, close
     }
 
     let frame: WindowFrame
-    private let view = Interface.view("hostdesk", fallbackSize: Vector2(x: 480, y: 412))
+    private let view = Interface.view("hostdesk", fallbackSize: Vector2(x: 480, y: 478))
     private let me: String
     private var standing: HostedRegion.Standing?
     private var pickedKey: String?
+    // What the next invite is for.
+    private var invitesAs = RegionRole.mayor
     var onChoice: ((Choice) -> Void)?
     /// Told when its close button is pressed.
     var onClose: (() -> Void)?
@@ -38,6 +41,12 @@ final class HostDeskWindow {
         view.setText(String(port), named: "port")
         view.setWrapped(gameText.string(RegionText.hybridAbout), named: "hybridAbout", fontSize: Interface.theme.textSizes.tooltip)
         say(gameText.string(RegionText.inviteAbout))
+        chooseRole(.mayor)
+    }
+
+    private func chooseRole(_ role: RegionRole) {
+        invitesAs = role
+        for other in RegionRole.allCases { view.setSelected(other == role, named: "as-\(other.rawValue)") }
     }
 
     private var picked: RegionHost.Player? { standing?.players.first { $0.fingerprint == pickedKey } }
@@ -63,7 +72,7 @@ final class HostDeskWindow {
         case "invite":
             let address = (view.text(named: "address") ?? "").trimmingCharacters(in: .whitespaces)
             guard let port = Int(view.text(named: "port") ?? ""), (1...65535).contains(port) else { return say(gameText.string(RegionText.badPort), isProblem: true) }
-            onChoice?(.invite(address: address, port: port))
+            onChoice?(.invite(invitesAs, address: address, port: port))
         case "letIn": if let picked { onChoice?(.letIn(picked)) }
         case "remove": if let picked { onChoice?(.remove(picked)) }
         case "elect": if let picked { onChoice?(.elect(picked)) }
@@ -74,6 +83,8 @@ final class HostDeskWindow {
         case "chat": onChoice?(.chat)
         case "close": onChoice?(.close)
         default:
+            if name.hasPrefix("as-"), let role = RegionRole(rawValue: String(name.dropFirst(3))) { chooseRole(role) }
+            if name.hasPrefix("agents-"), let access = AgentAccess(rawValue: String(name.dropFirst(7))) { onChoice?(.agents(access)) }
             if name.hasPrefix("speed"), let speed = Int(name.dropFirst(5)).flatMap(GameSpeed.init(rawValue:)) { onChoice?(.speed(speed)) }
         }
     }
@@ -92,6 +103,7 @@ final class HostDeskWindow {
         list?.items = new.players.map(row)
         list?.selectedIndex = new.players.firstIndex { $0.fingerprint == pickedKey }
         for speed in GameSpeed.allCases { view.setSelected(new.speed == speed, named: "speed\(speed.rawValue)") }
+        for access in AgentAccess.allCases { view.setSelected(new.agents == access, named: "agents-\(access.rawValue)") }
         for (name, isOn) in [("disasters", !new.disasters.isEmpty), ("hybrid", new.requiresHybrid)] {
             view.setSelected(!isOn, named: name + "0")
             view.setSelected(isOn, named: name + "1")
@@ -101,12 +113,17 @@ final class HostDeskWindow {
     }
 
     private func row(_ player: RegionHost.Player) -> String {
-        let city = player.city.flatMap { id in standing?.cities.first { $0.id == id }?.name } ?? gameText.string(RegionText.noCity)
-        if player.fingerprint == me { return gameText.string(RegionText.rowYou, player.name, city) }
+        let role = player.role
+        let place = switch role {
+        case .mayor: player.city.flatMap { id in standing?.cities.first { $0.id == id }?.name } ?? gameText.string(RegionText.noCity)
+        case .spectator: gameText.string(RegionText.isSpectator)
+        case .agent: gameText.string(RegionText.isAgent)
+        }
+        if player.fingerprint == me { return role.line(.rowYou, player.name, place) }
         return switch player.state {
-        case .waiting: gameText.string(RegionText.rowWaiting, player.name)
-        case .here: gameText.string(RegionText.rowHere, player.name, city)
-        case .away: gameText.string(RegionText.rowAway, player.name, city)
+        case .waiting: role.waiting(player.name)
+        case .here: role.line(.rowHere, player.name, place)
+        case .away: role.line(.rowAway, player.name, place)
         }
     }
 

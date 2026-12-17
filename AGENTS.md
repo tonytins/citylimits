@@ -27,7 +27,7 @@ In `citylimits-core/`:
 In `citylimits-client/`:
 
 - `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that the sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions, with `Region/RegionSession.swift` for joining a region over a network, `Region/HostSession.swift` for hosting one, and `Region/SoloSession.swift` for playing one alone, which share `Region/RegionPlay.swift`, the city a player has open in it, their own or one they're visiting; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
-- `Tests/CityLimitsTests` reads the interface documents as the game does.
+- `Tests/CityLimitsTests` covers what can be tested without a window: the interface documents, read as the game reads them, and how people and agents are marked.
 
 In `citylimits-network/`:
 

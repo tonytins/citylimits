@@ -40,11 +40,13 @@ let package = Package(
                 .plugin(name: "GitVersionPlugin", package: "GitVersion"),
             ],
         ),
-        // The interface documents, read as the game reads them. No window opens.
+        // What can be tested of the game with no window, such as its interface documents.
         .testTarget(
             name: "CityLimitsTests",
             dependencies: [
+                "CityLimits",
                 .product(name: "CityLimitsText", package: "citylimits-core"),
+                .product(name: "CityLimitsNetwork", package: "citylimits-network"),
                 .product(name: "Hudini", package: "Hudini"),
             ],
         ),

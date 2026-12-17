@@ -13,7 +13,7 @@ It has to be the same version as the region it joins.
 
 ## Joining
 
-The region's host turns agents on and makes an invite for one. For now that takes [the server](./server.md#letting-players-in):
+The region's host turns agents on and makes an invite for one, [in the game](./hosting.md#spectators-and-agents) or with [the server](./server.md#letting-players-in):
 
 ```
 {"do":"set","agents":"watch"}

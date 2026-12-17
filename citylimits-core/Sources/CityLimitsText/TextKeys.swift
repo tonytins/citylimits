@@ -719,7 +719,6 @@ public enum RegionText: String, TextKey {
     case noCity
     case key
     case hybridAbout
-    case waitingNews
     case arrivedNews
     case leftNews
     case foundedNews
@@ -772,6 +771,13 @@ public enum RegionText: String, TextKey {
     case agentSaid
     case wrongRole
     case noAgents
+    case spectatorWaiting
+    case agentWaiting
+    case isSpectator
+    case isAgent
+    case watchCity
+    case agentsAbout
+    case agentInviteCopied
     case leave
     case host
     case play
@@ -779,8 +785,8 @@ public enum RegionText: String, TextKey {
     public var variables: Int {
         switch self {
         case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .otherReason, .notDone, .mayor, .nameLength,
-            .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .waitingNews, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
-            .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .regionSaved, .togetherTitle, .modsTitle, .loseMods, .spectatorNews, .agentNews: 1
+            .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
+            .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .regionSaved, .togetherTitle, .modsTitle, .loseMods, .spectatorNews, .agentNews, .spectatorWaiting, .agentWaiting: 1
         case .region, .unreachable, .version, .took, .back,
             .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway, .togetherAbout, .modBy, .spectatorSaid, .agentSaid: 2
         default: 0

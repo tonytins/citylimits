@@ -193,7 +193,7 @@ final class ProgressWindow {
     }
 }
 
-/// What the region's mayors say to each other. What's said while it's open is only in here; the
+/// What those in the region say to each other. What's said while it's open is only in here; the
 /// session puts the rest on the ticker.
 @MainActor
 final class ChatWindow {
@@ -213,7 +213,7 @@ final class ChatWindow {
     func add(_ line: String) {
         lines.append(line)
         if lines.count > Self.maxLines { lines.removeFirst() }
-        view.setWrapped(lines.joined(separator: "\n"), named: "lines", fontSize: Interface.theme.textSizes.input)
+        view.list(named: "lines")?.items = lines
     }
 
     func open(in windows: WindowManager) {

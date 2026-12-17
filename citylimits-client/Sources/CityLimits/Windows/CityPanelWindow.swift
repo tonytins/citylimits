@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsNetwork
 import CityLimitsText
 import Hudini
 import Raylib
@@ -182,7 +183,7 @@ final class CityPanelWindow {
             named: "renameNote")
 
         view.setText(Figures.monthAndAge(city), named: "date")
-        view.setText(mayor.map { gameText.string(RegionText.mayor, $0) } ?? "", named: "mayor")
+        view.setText(mayor.map { RegionRole.mayor.line(.mayor, $0) } ?? "", named: "mayor")
         let census = city.census
         view.setText(gameText.string(SharedText.population, Figures.count(census.cityPopulation)), named: "population")
         view.setText(Figures.breakdown(census), named: "breakdown")

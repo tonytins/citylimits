@@ -179,7 +179,7 @@ Agents are off until you say otherwise, for the whole region:
 
 What an agent sees, it may pass on to whoever runs it: the cities, the mayors' names, and what they say. Ask your players before you turn agents on.
 
-The game joins with a spectator's invite as with any other, but only the server makes one so far. [The agent](./agent.md) is CityLimits' own, and reads a region as JSON, or for an AI model over MCP.
+The game joins with a spectator's invite as with any other, and [a host in the game](./hosting.md#spectators-and-agents) has the same choices. [The agent](./agent.md) is CityLimits' own, and reads a region as JSON, or for an AI model over MCP.
 
 ## Hosting from the game
 
@@ -187,7 +187,7 @@ The game joins with a spectator's invite as with any other, but only the server 
 
 Regions on the start menu lists your regions, and makes new ones. Pick one and **Host** to open it, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
 
-One window has what the host decides: an invite to copy, who may come in, who leaves, who is elected mayor of a city whose own isn't there, the speed, the disasters, and whether the hybrid is required. **Play here too** gives the host a city of their own, under the same rules as anyone's. The region is open for as long as the game is hosting it, and closing it saves every city.
+One window has what the host decides: an invite to copy for a mayor, a spectator, or an agent, who may come in, who leaves, who is elected mayor of a city whose own isn't there, the speed, the disasters, what agents may do, and whether the hybrid is required. **Play here too** gives the host a city of their own, under the same rules as anyone's. The region is open for as long as the game is hosting it, and closing it saves every city.
 
 The address in the window is this computer's on its own network. Change it to the one players reach you by if they aren't on it.
 

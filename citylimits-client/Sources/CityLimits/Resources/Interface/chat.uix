@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- What the region's mayors say to each other. The city goes on behind it. -->
+<!-- What's said in the region. The city goes on behind it. The lines are in a list, as a text area
+     takes no accents and no icons. -->
 <UIScript version="1">
   <Window width="380" height="246"/>
 
   <String name="sayPlaceholder" table="22" index="62"/>
 
-  <TextArea name="lines" x="12" y="12" width="356" height="160" style="list" readOnly="true" follows="true"/>
+  <List name="lines" x="12" y="12" width="356" height="160" style="list"/>
   <TextField name="text" x="12" y="180" width="356" height="28" maximumLength="200" placeholderString="sayPlaceholder"/>
   <Text name="problem" x="12" y="218" width="356" height="12" style="smallWarning"/>
 </UIScript>

@@ -25,6 +25,7 @@ public final class HostedRegion {
         public let speed: GameSpeed
         public let disasters: Set<Disaster>
         public let requiresHybrid: Bool
+        public let agents: AgentAccess
         /// The mods it runs on.
         public let mods: [AppliedMod]
     }
@@ -121,7 +122,7 @@ public final class HostedRegion {
         return Standing(
             port: server.port, host: host.identity.publicIdentity, players: players,
             cities: host.region.cities.map { city in City(id: city.id, name: city.city.name, mayor: players.first { $0.city == city.id }?.fingerprint) },
-            speed: host.speed, disasters: host.disasters, requiresHybrid: host.requiresHybrid, mods: host.region.definitions.mods)
+            speed: host.speed, disasters: host.disasters, requiresHybrid: host.requiresHybrid, agents: host.agents, mods: host.region.definitions.mods)
     }
 
     /// Connects a player in this program to a region with no port, for a `RegionLink` to use.

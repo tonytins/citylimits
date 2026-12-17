@@ -209,12 +209,13 @@ final class RegionPlay {
     // What the region view says a click does.
     private var about: RegionText {
         let isFull = link.settled.count == RegionLand.Quarter.allCases.count
+        if link.role == .spectator { return .watchCity }
         if solo != nil { return isFull ? .pickToPlay : link.settled.isEmpty ? .pickQuarter : .pickOrFound }
         return !canFound ? .pickCity : isFull ? .noQuarters : .pickQuarter
     }
 
     // Someone without a city may be visiting one.
-    private var canFound: Bool { (own == nil || solo != nil) && foundingName == nil && (link.stage == .withoutCity || link.stage == .playing) }
+    private var canFound: Bool { link.role == .mayor && (own == nil || solo != nil) && foundingName == nil && (link.stage == .withoutCity || link.stage == .playing) }
 
     private func found(_ name: String, in quarter: RegionLand.Quarter) {
         foundingName = name
@@ -255,10 +256,10 @@ final class RegionPlay {
     private func hear() {
         link.onNews = { [unowned self] news in
             switch news {
-            case .said(let name, let role, let text): hearSaid(gameText.string(role.said, name, text))
-            case .watching(let name, let role): advise(gameText.string(role == .agent ? RegionText.agentNews : RegionText.spectatorNews, name))
-            case .announced(let text): hearSaid(gameText.string(RegionText.hostSaid, text))
-            case .elected(let name, let city): advise(gameText.string(RegionText.elected, name, city))
+            case .said(let name, let role, let text): hearSaid(role.saying(text, by: name))
+            case .watching(let name, let role): advise(role.line(role == .agent ? .agentNews : .spectatorNews, name))
+            case .announced(let text): hearSaid(gameText.string(RegionText.hostSaid, RegionRole.withoutIcons(text)))
+            case .elected(let name, let city): advise(RegionRole.mayor.line(.elected, name, city))
             }
         }
     }
@@ -360,7 +361,7 @@ final class RegionPlay {
         if let look = shown.flatMap({ looks[$0] }) { opened.look(as: look) }
         old?.unload()
         if !isSame {
-            opened.advise(visiting == nil ? gameText.string(isNewToOffice ? RegionText.took : .back, name, city.name) : gameText.string(RegionText.visitingNews, city.name))
+            opened.advise(visiting == nil ? RegionRole.mayor.line(isNewToOffice ? .took : .back, name, city.name) : gameText.string(RegionText.visitingNews, city.name))
             if visiting == nil { isNewToOffice = false }
             gameLog.info("\(visiting == nil ? "Playing" : "Visiting") \(city.name) in the region, over the \(link.keyExchange?.rawValue ?? "unknown") key exchange")
         }
@@ -481,15 +482,4 @@ final class HostPace: CityPace {
     var resumeSpeed: GameSpeed { speed == .paused ? .normal : speed }
     func choose(_ speed: GameSpeed) { onAsked(speed) }
     func run(_ city: CitySimulation, _ elapsed: Float) {}
-}
-
-extension RegionRole {
-    /// The text for what one of them says. An agent's always tells that it's one.
-    var said: RegionText {
-        switch self {
-        case .mayor: .said
-        case .spectator: .spectatorSaid
-        case .agent: .agentSaid
-        }
-    }
 }

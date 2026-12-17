@@ -153,7 +153,7 @@ final class RegionView {
     }
 
     private func mayorLine(_ mayor: CitySight.Mayor?) -> String? {
-        mayor.map { gameText.string($0.isHere ? RegionText.mayor : .mayorAway, $0.name) } ?? noMayor
+        mayor.map { RegionRole.mayor.line($0.isHere ? .mayor : .mayorAway, $0.name) } ?? noMayor
     }
 
     /// Releases what it drew with. Call before `CloseWindow`.

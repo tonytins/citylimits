@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.7.148
+
+- **Invite spectators and agents from the game.** The host's window has who the next invite is for, and what agents may do: stay out, watch, or watch and chat. [Hosting a region](docs/hosting.md#spectators-and-agents) has the rest.
+- **See who's who.** A bust goes before the name of anyone who plays or watches, and a robot before an agent's, in the host's list, the region, the chat, and the news. Nobody can fake one.
+- A spectator is no longer asked to pick a quarter for a city.
+
 ## 0.7.147
 
 - **Let an AI model watch your region.** `citylimits-agent mcp` gives a model that speaks MCP five tools: to read the region, a city, its map, and the news, and to say a line if the host lets agents talk. It can't join a region itself or change anything there. [The agent's guide](docs/agent.md#for-an-ai-model) has the setup, and what to think of first.

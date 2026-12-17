@@ -10,8 +10,8 @@ import Raylib
 @MainActor
 enum Interface {
     // Letters, accents, and the punctuation a name or a mod's text may hold. raylib loads only
-    // ASCII unless told.
-    private static let characters: [Int32] = [0x20...0x7E, 0xA0...0x17F, 0x2013...0x2026, 0x20AC...0x20AC].flatMap { Array($0) }
+    // ASCII unless told. The last two are the icons for players and agents.
+    private static let characters: [Int32] = [0x20...0x7E, 0xA0...0x17F, 0x2013...0x2026, 0x20AC...0x20AC, 0xE000...0xE001].flatMap { Array($0) }
 
     private static var fonts: [UIScript.FontResource: Font] = [:]
 

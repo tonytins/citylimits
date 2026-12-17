@@ -32,11 +32,11 @@ While a region is open, **Mods** shows what it runs on: in the host's window, an
 
 If you've played the region alone, its cities may be at different dates. The game asks before it brings them together: the ones behind run up to the latest with no mayor and no disasters, and the region as it was stays in your list as `(offline)`.
 
-That opens the host's window. **Play here too** gives you a city of your own. To come back to the window while you play, press Escape and choose **Mayors and invites**.
+That opens the host's window. **Play here too** gives you a city of your own. To come back to the window while you play, press Escape and choose **Players and invites**.
 
 ## Let a friend in
 
-1. In the host's window, check **Where mayors reach you**. It starts as your address on your own network, and [the next section](#how-friends-reach-you) says what to put there for a friend elsewhere.
+1. In the host's window, check **Where players reach you**. It starts as your address on your own network, and [the next section](#how-friends-reach-you) says what to put there for a friend elsewhere.
 2. Press **Copy an invite** and send it to them, somewhere private. An invite is for one person, so make one each.
 3. They choose **Join Region** on the start menu, paste it, and press Join.
 4. Their name shows up in your list. Pick it, and compare the key under the list with the one on their screen, over a call or a chat you trust. If they match, press **Let in**.
@@ -44,6 +44,20 @@ That opens the host's window. **Play here too** gives you a city of your own. To
 Comparing keys is worth the few seconds: whoever reads an invite first can use it, and can call themselves anything. The key can't be faked.
 
 Your friend picks an empty quarter and founds a city. From then on they come back from the list in Join Region, with no invite.
+
+## Spectators and agents
+
+Someone can come to watch. Under the address, choose who the next invite is for:
+
+- **Mayor**: someone who plays.
+- **Spectator**: they look at every city and chat, and change nothing. There's room for 8, beside the four mayors.
+- **Agent**: a program that watches, such as [one for an AI model](./agent.md). There's room for 4.
+
+A spectator joins as anyone does, from Join Region. To play later they need a mayor's invite.
+
+Agents stay out until you say otherwise. **Agents may** has the choice for all of them: **Stay out**, **Watch**, or **Watch, chat**. What an agent sees and hears, it may pass on to whoever runs it, and from there to a company whose AI it is, so ask your players first. Choosing **Stay out** again sends away any who are there.
+
+Everyone can tell who's who. A bust goes before the name of anyone who plays or watches, and a robot before an agent's, in your list, the chat, and the news. The game leaves those icons out of names and messages, so nobody can write one themselves.
 
 ## How friends reach you
 
@@ -134,6 +148,7 @@ Their key is the first 16 digits of the fingerprint. Run it in `tmux` or `screen
 | Fetching the region's rules, for a while | The region's mods have a lot of art, and it's the first time they've joined since it changed. If the connection breaks, it goes on with what's left. |
 | The host's rules can't be used | Your region's `rules.xml` is damaged, or was changed by hand. Put back a copy from a backup. |
 | An icon or a zone's drawings are missing | Your region has lost a file of its art, and the zones look like ordinary ones. Close it and [give it your mods](#its-mods) again. |
+| The invite is for an agent, and this isn't one | Copy them an invite with Mayor or Spectator chosen. |
 | The host has closed the region | They can press Try again once it's open. |
 | The connection broke. Trying again | Nothing to do. The game goes on trying, and picks the city up where the region has it. |
 

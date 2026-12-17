@@ -10,7 +10,8 @@
          tooltipSize="12" problemSize="12" largeTitleSize="20"
          cornerRadius="6" fontSpacing="0"/>
 
-  <!-- Figtree, under the SIL Open Font License in fonts/OFL.txt. -->
+  <!-- Figtree, under the SIL Open Font License in fonts/OFL.txt, with CityLimits' icons for
+       players and agents added. -->
   <Font name="figtree" path="fonts/Figtree-SemiBold.ttf" size="28"/>
   <Fonts default="figtree"/>
 

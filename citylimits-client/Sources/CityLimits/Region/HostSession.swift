@@ -88,15 +88,15 @@ final class HostSession {
         hosted.onWarning = { text in warn(text) }
         hosted.onNotice = { [unowned self] notice in
             switch notice {
-            case .waiting(let visitor): play?.advise(gameText.string(RegionText.waitingNews, visitor.name), link: Self.deskLink)
+            case .waiting(let visitor): play?.advise(visitor.role.waiting(visitor.name), link: Self.deskLink)
             // Who comes to watch is news to every player, the host among them.
-            case .joined(let visitor) where visitor.fingerprint != me && visitor.role == .mayor: play?.advise(gameText.string(RegionText.arrivedNews, visitor.name))
-            case .left(let visitor) where visitor.fingerprint != me && visitor.role == .mayor: play?.advise(gameText.string(RegionText.leftNews, visitor.name))
+            case .joined(let visitor) where visitor.fingerprint != me && visitor.role == .mayor: play?.advise(visitor.role.line(.arrivedNews, visitor.name))
+            case .left(let visitor) where visitor.fingerprint != me && visitor.role == .mayor: play?.advise(visitor.role.line(.leftNews, visitor.name))
             case .founded(let visitor, _, let name) where visitor.fingerprint != me:
-                play?.advise(gameText.string(RegionText.foundedNews, visitor.name, name))
+                play?.advise(visitor.role.line(.foundedNews, visitor.name, name))
             // A host who plays hears it as a mayor does.
             case .said(let visitor, let text) where play == nil:
-                let line = gameText.string(visitor.role.said, visitor.name, text)
+                let line = visitor.role.saying(text, by: visitor.name)
                 chat.add(line)
                 if !windows.isOpen(chat.frame) { desk.say(line) }
             default: break
@@ -120,10 +120,10 @@ final class HostSession {
 
     private func carryOut(_ choice: HostDeskWindow.Choice) {
         switch choice {
-        case .invite(let address, let port):
-            ask { host throws(FormatError) in try host.invite(address: address, port: port).text } then: { [unowned self] invite in
+        case .invite(let role, let address, let port):
+            ask { host throws(FormatError) in try host.invite(address: address, port: port, as: role).text } then: { [unowned self] invite in
                 SetClipboardText(invite)
-                desk.say(gameText.string(RegionText.inviteCopied))
+                desk.say(gameText.string(role == .agent ? RegionText.agentInviteCopied : .inviteCopied))
             }
         case .letIn(let player): ask { host throws(FormatError) in try host.trust(player.fingerprint) }
         case .remove(let player):
@@ -142,6 +142,10 @@ final class HostSession {
             }
         case .speed(let speed): set(speed: speed)
         case .disasters(let isOn): ask { host throws(FormatError) in try host.set(disasters: isOn ? Set(Disaster.allCases) : []) }
+        case .agents(let access):
+            ask { host throws(FormatError) in try host.set(agents: access) } then: { [unowned self] in
+                if access != .off { desk.say(gameText.string(RegionText.agentsAbout)) }
+            }
         case .requiresHybrid(let isOn): ask { host throws(FormatError) in try host.set(requiresHybrid: isOn) }
         case .play:
             let (me, name) = (me, region.name)
@@ -201,7 +205,7 @@ final class HostSession {
     // MARK: Closing
 
     private func askToClose(_ leave: RegionLeave) {
-        let others = hosted.standing?.players.filter { $0.state == .here && $0.fingerprint != me } ?? []
+        let others = hosted.standing?.players.filter { $0.state == .here && $0.role == .mayor && $0.fingerprint != me } ?? []
         guard let first = others.first else { return close(leave) }
         confirm.ask(
             gameText.string(RegionText.closeTitle),
