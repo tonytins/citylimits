@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The mods a region runs on and who made them, for anyone in it. -->
+<UIScript version="1">
+  <Window width="380" height="172"/>
+
+  <String name="modsLabel" table="22" index="171"/>
+  <String name="ok" table="1" index="1"/>
+
+  <Text name="modsLabel" x="14" y="11" width="352" height="12" style="small" string="modsLabel"/>
+  <List name="mods" x="14" y="26" width="352" height="94" style="list"/>
+  <Button name="ok" x="270" y="132" width="96" height="28" string="ok" style="primary"/>
+</UIScript>

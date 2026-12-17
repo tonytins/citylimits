@@ -31,6 +31,7 @@ final class HostSession {
     private let elect = ElectWindow()
     private let confirm = ConfirmWindow()
     private let notice = NoticeWindow()
+    private let mods = ModsWindow()
     private let menu = RegionMenuWindow(document: "hostmenu")
     // Set once the host has chosen to close the region.
     private var closing: RegionLeave?
@@ -61,7 +62,7 @@ final class HostSession {
             case .chat: play?.openChat()
             case .leave: askToClose(.toMenu)
             case .quit: askToClose(.quit)
-            case .save, .settings: break
+            case .save, .settings, .mods: break
             }
         }
         gameLog.info("Hosting \(region.regionName) on port \(port)")
@@ -144,6 +145,7 @@ final class HostSession {
         case .play:
             let (me, name) = (me, region.name)
             ask { host throws(FormatError) in try host.admit(me, name: name) } then: { [unowned self] in startPlaying() }
+        case .mods: if let standing = hosted.standing { mods.open(standing.mods, of: region.regionName, in: windows) }
         case .chat:
             guard let play else { return chat.open(in: windows) }
             windows.close(desk.frame)
@@ -184,7 +186,7 @@ final class HostSession {
         own.onEscape = { [unowned self] in menu.open(keyExchange: play?.keyExchange, in: windows) }
         own.onLink = { [unowned self] link in if link == Self.deskLink { desk.open(isAlone: false, in: windows) } }
         own.onScreen = { [unowned self] screen in
-            for frame in [menu.frame, desk.frame, elect.frame, notice.frame] { screen.add(frame, dims: true) }
+            for frame in [menu.frame, desk.frame, elect.frame, notice.frame, mods.frame] { screen.add(frame, dims: true) }
             screen.add(confirm.frame, dims: true, closesWithEscape: false)
         }
         play = own

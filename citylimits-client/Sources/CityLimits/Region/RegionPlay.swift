@@ -56,6 +56,7 @@ final class RegionPlay {
     private let regionView = RegionView()
     private let regionSwitch = RegionSwitch()
     private let notice = NoticeWindow()
+    private let mods = ModsWindow()
     // The name of the city asked for, until the host has answered.
     private var foundingName: String?
     // Whether the player came in with no city, so the one they get is new to them.
@@ -124,7 +125,7 @@ final class RegionPlay {
     /// Lets go of the region, and releases what it drew with. Call before `CloseWindow`.
     func unload() {
         link.leave()
-        for frame in [progress.frame, founding.frame, notice.frame, chat?.frame].compactMap(\.self) { splash.manager.close(frame) }
+        for frame in [progress.frame, founding.frame, notice.frame, mods.frame, chat?.frame].compactMap(\.self) { splash.manager.close(frame) }
         regionView.unload()
         screen?.unload()
     }
@@ -302,6 +303,12 @@ final class RegionPlay {
         screen.run(elapsed)
     }
 
+    /// Shows the mods the region runs on, once its rules have come.
+    func openMods() {
+        guard let running = link.mods, let land = link.land else { return }
+        mods.open(running, of: solo?.name ?? land.name, in: windows)
+    }
+
     func openChat() {
         guard let chat else { return }
         screen?.view.cancelStroke()
@@ -329,6 +336,7 @@ final class RegionPlay {
         let orders = visiting == nil ? CityOrders(city: city) { [unowned self] command, answer in order(command, then: answer) } : CityOrders(visiting: city)
         let opened = CityScreen(orders: orders, pace: HostPace(link: link, waitsForWindows: solo != nil) { [unowned self] speed in onSpeed?(speed) }, assets: assets)
         opened.add(progress.frame, dims: true, closesWithEscape: false)
+        opened.add(mods.frame, dims: true)
         opened.isTyping = { [unowned self] in chat?.isTyping == true }
         opened.regionSwitch = regionSwitch
         opened.onEscape = { [unowned self] in onEscape?() }

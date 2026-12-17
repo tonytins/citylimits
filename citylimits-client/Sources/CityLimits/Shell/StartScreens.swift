@@ -110,7 +110,10 @@ final class StartMenu {
     private var choice: Choice?
 
     /// A menu that loads cities from `load` and lists challenges from `scenarios`.
-    init(assets: GameAssets, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper, regionsFolder: URL) {
+    init(
+        assets: GameAssets, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper, regionsFolder: URL,
+        installed: @escaping () -> (definitions: CityDefinitions, problems: [String])
+    ) {
         self.assets = assets
         self.scenariosFolder = scenariosFolder
         self.version = version
@@ -118,7 +121,7 @@ final class StartMenu {
         self.load = load
         self.scenarios = scenarios
         join = JoinWindow(regions: regions)
-        ownRegions = RegionsWindow(regions: regions, folder: regionsFolder)
+        ownRegions = RegionsWindow(regions: regions, folder: regionsFolder, installed: installed)
         join.onJoin = { [unowned self] request in choice = .joinRegion(request) }
         ownRegions.onPlay = { [unowned self] region in choice = .playRegion(region) }
         ownRegions.onHost = { [unowned self] region, port in choice = .hostRegion(region, port: port) }
@@ -195,9 +198,10 @@ final class StartMenu {
         if windows.isOpen(join.frame) { join.refresh() }
         if windows.isOpen(ownRegions.frame) { ownRegions.refresh() }
         if windows.isOpen(ownRegions.land.frame) { ownRegions.land.refresh() }
+        ownRegions.mods.refresh()
         load.refresh()
         scenarios.refresh()
-        if IsKeyPressed(.escape), let front = windows.frontWindow {
+        if IsKeyPressed(.escape), let front = windows.frontWindow, front !== ownRegions.mods.frame || !ownRegions.mods.isWorking {
             windows.close(front)
             if front === settingsWindow.frame { settings.save() }
         }

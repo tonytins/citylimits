@@ -395,7 +395,7 @@ Phases:
 - [ ] Phase 7: mods from the server. A player who joins gets what the region runs on from its host: the finished rules as one file, and the art they name, never the mods' own files. The player's mods are set aside while they're there, and nothing is put in their folder.
   - [x] Step 1: the rules file. A region writes down everything it runs on, zone types included, and keeps it with its art until the host changes it, so a mod updated or removed since doesn't stop the region opening. A mod can name its author. `RulesFile` is the file and `RegionRules` what a region keeps.
   - [x] Step 2: fetching. The rules come first, then the art the player doesn't have, each file by its hash and checked against it, and only once the host has let the player in. Without the rules a player can't join, as their game runs the city too; without some art, those zones look like their core zone. Fetched art is kept once for every region, with a limit, and the window that shows how joining goes shows the fetching too. `RulesFetch` is the player's side and `ArtCache` where the art is kept.
-  - [ ] Step 3: in the game. The host can have a region take their mods, and the region's window names its mods and who made them.
+  - [x] Step 3: in the game. Mods, in the Regions window, shows what a closed region runs on beside what its host has, and Use my mods swaps one for the other. In an open region everyone can see its mods and who made them. `ModWindows.swift` has both windows, and `RulesChange` does the swap on a thread of its own.
   - [ ] Step 4: the guides, and all of it together: two games and a server, with a connection cut partway through a fetch.
 - [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
 
@@ -422,6 +422,7 @@ Yokohama's phases go in order, as each needs the one before. The first six are d
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | patch | Yokohama, phase 7's step 3: the host gives a closed region their own mods from the Regions window, and everyone in a region can see its mods and who made them. |
 | 2026-12-16 | patch | Yokohama, phase 7's step 2: a player who joins gets the region's rules and art from its host, and needs none of its mods. The art cache came with it, from step 3. |
 | 2026-12-16 | minor | Phase 7 has four steps and its design is settled: a region sends its finished rules and their art, not its mods, after Luanti. Its step 1 is done: a region keeps its own rules. Yokohama stays at 62%. |
 | 2026-12-16 | minor | Yokohama, phase 6's step 5: power contracts have their windows, their news, and a line in the budget, and the map's edges have their neighbours' names. Phase 6 is done, and Yokohama is at 62%, five phases of eight. Phase 3's try between two computers is still left; mods from the server, phase 7, are next. |

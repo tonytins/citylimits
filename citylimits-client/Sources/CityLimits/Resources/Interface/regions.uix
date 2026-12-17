@@ -11,6 +11,7 @@
   <String name="host" table="22" index="74"/>
   <String name="play" table="22" index="161"/>
   <String name="about" table="22" index="162"/>
+  <String name="mods" table="22" index="170"/>
   <String name="back" table="1" index="2"/>
 
   <Text name="mayorLabel" x="14" y="11" width="432" height="12" style="small" string="mayorLabel"/>
@@ -23,6 +24,7 @@
   <TextField name="port" x="362" y="226" width="84" height="28" maximumLength="5"/>
   <Text name="about" x="14" y="266" width="432" height="14" style="small" string="about"/>
   <Text name="problem" x="14" y="286" width="432" height="28" style="smallWarning"/>
+  <Button name="mods" x="14" y="326" width="96" height="28" string="mods" style="button"/>
   <Button name="back" x="142" y="326" width="96" height="28" string="back" style="button"/>
   <Button name="host" x="246" y="326" width="96" height="28" string="host" style="button"/>
   <Button name="play" x="350" y="326" width="96" height="28" string="play" style="primary"/>

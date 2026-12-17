@@ -96,6 +96,34 @@ struct RegionKeepsItsRulesTests {
         #expect(checksums(again) == checksums(first))
     }
 
+    @Test func theGameChangesTheRulesOnAThreadOfItsOwn() throws {
+        do { _ = try hotels() }
+        func change(to definitions: CityDefinitions) throws -> RulesChange.Done {
+            let change = RulesChange(of: folder, to: definitions)
+            let end = ContinuousClock.now + .seconds(60)
+            while change.result == nil, .now < end { Thread.sleep(forTimeInterval: 0.01) }
+            return try #require(change.result).get()
+        }
+        func mods() throws -> [String]? { try RegionRules.kept(in: folder)?.definitions.mods.map(\.id) }
+        #expect(try change(to: .base).leftOut.isEmpty)
+        #expect(try mods() == [])
+
+        // Its cities still say which mods they were saved with, which isn't something left out.
+        var damaged = CityDefinitions.base
+        var hotel = try #require(Self.modded.zoneTypes["hotel"])
+        hotel.drawings = temporary.url.appendingPathComponent("gone.png").path
+        try damaged.addZoneType(hotel)
+        damaged.mods = Self.modded.mods
+        let done = try change(to: damaged)
+        #expect(done.leftOut.count == 1 && done.leftOut[0].contains("gone.png"), "\(done.leftOut)")
+        #expect(done.warnings.count > 1)
+        #expect(try mods() == ["tourism"])
+
+        let region = try open(.base)
+        #expect(throws: FormatError.self, "It's open.") { _ = try change(to: .base) }
+        #expect(try mods() == ["tourism"] && region.cities.count == 2)
+    }
+
     @Test func theRulesCantChangeDuringADisaster() throws {
         do {
             let region = try hotels()

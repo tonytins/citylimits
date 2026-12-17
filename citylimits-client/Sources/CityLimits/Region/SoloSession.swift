@@ -56,6 +56,7 @@ final class SoloSession {
             switch choice {
             case .save: save()
             case .settings: settingsWindow.open(settings.settings, in: windows)
+            case .mods: play?.openMods()
             case .leave: close(.toMenu)
             case .quit: close(.quit)
             case .desk, .chat: break

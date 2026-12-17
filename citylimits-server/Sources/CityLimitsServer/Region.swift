@@ -142,14 +142,20 @@ public final class Region {
     /// Has a region run on other definitions from now on. Its cities are saved first, under the
     /// rules they were played by, so it can't be done while one can't be saved, as in a disaster.
     /// `installed` is what a region takes if it keeps no rules yet.
-    public static func changeRules(of folder: URL, to definitions: CityDefinitions, installed: CityDefinitions, warn: @escaping (String) -> Void) throws(FormatError) {
+    /// Returns what of the new mods was left out, which `warn` hears too.
+    @discardableResult
+    public static func changeRules(of folder: URL, to definitions: CityDefinitions, installed: CityDefinitions, warn: @escaping (String) -> Void) throws(FormatError) -> [String] {
         let region = try Region(opening: folder, definitions: installed, isAlone: Basics(of: folder).hasOwnDates, warn: warn)
         defer { withExtendedLifetime(region) {} }
         let unsaved = try region.save()
         guard unsaved.isEmpty else {
             throw FormatError("The region's mods can't change until \(unsaved.joined(separator: " and ")) can be saved, once any disaster there is over.")
         }
-        try RegionRules(of: definitions, warn: warn).keep(in: folder)
+        var leftOut: [String] = []
+        let rules = RegionRules(of: definitions) { leftOut.append($0) }
+        leftOut.forEach(warn)
+        try rules.keep(in: folder)
+        return leftOut
     }
 
     /// What `region.json` says.

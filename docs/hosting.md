@@ -14,7 +14,15 @@ For the server's commands and the region's folder see [The server](./server.md),
 
 A region takes the mods installed on your computer when it begins, or the first time you open it in 0.7.140 or later, and keeps them. Changing yours later doesn't change the region, so you can play other cities with other mods. Your friends needn't install anything: their game gets the region's rules and art from yours when they join. Their own mods have no part in your region, and nothing is put in their Mods folder.
 
-To give the region others, close it and [open it with the server](./server.md#the-regions-rules) once.
+To give the region the mods you have now:
+
+1. Close it, and on the start menu choose **Regions**.
+2. Pick the region and press **Mods**. It lists what the region runs on, who made each, and what you have.
+3. Press **Use my mods**. It takes all of yours, and the prices and balance of your version with them.
+
+Zones from a mod the region loses play as ordinary ones until it's back. It can't change while a city is in a disaster.
+
+While a region is open, **Mods** shows what it runs on: in the host's window, and for everyone else in the menu Escape opens.
 
 ## Open it
 

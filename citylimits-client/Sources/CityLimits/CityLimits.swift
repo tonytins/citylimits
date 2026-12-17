@@ -76,7 +76,7 @@ struct CityLimits {
             load: LoadWindow(folder: folders.citiesFolder, definitions: definitions),
             // The game's own challenges, then the player's.
             scenarios: ScenarioWindow(folders: [builtInScenarios, folders.scenariosFolder]), scenariosFolder: folders.scenariosFolder, regions: regions,
-            regionsFolder: folders.regionsFolder)
+            regionsFolder: folders.regionsFolder, installed: { folders.definitions(build: GitVersion.version) })
         menu.show(fromLoading: true, seed: seed)
         // Both need to know who the player is first, and show the menu again afterwards.
         func playInRegion(_ play: (Identity) -> RegionLeave?) -> RegionLeave? {

@@ -252,7 +252,7 @@ final class RegionMenuWindow {
         case desk
         /// What only a player who has the region to themselves has.
         case save, settings
-        case chat, leave, quit
+        case mods, chat, leave, quit
     }
 
     let frame: WindowFrame

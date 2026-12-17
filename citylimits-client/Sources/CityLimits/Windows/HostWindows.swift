@@ -18,7 +18,7 @@ final class HostDeskWindow {
         case speed(GameSpeed)
         case disasters(Bool)
         case requiresHybrid(Bool)
-        case play, chat, close
+        case play, mods, chat, close
     }
 
     let frame: WindowFrame
@@ -70,6 +70,7 @@ final class HostDeskWindow {
         case "disasters0", "disasters1": onChoice?(.disasters(name.hasSuffix("1")))
         case "hybrid0", "hybrid1": onChoice?(.requiresHybrid(name.hasSuffix("1")))
         case "play": onChoice?(.play)
+        case "mods": onChoice?(.mods)
         case "chat": onChoice?(.chat)
         case "close": onChoice?(.close)
         default:

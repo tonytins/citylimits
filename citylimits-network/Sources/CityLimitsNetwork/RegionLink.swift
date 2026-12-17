@@ -60,6 +60,8 @@ public final class RegionLink {
     public private(set) var visiting: RegionLand.Quarter?
     /// What the region's land grows from and what it's called, once the player is in.
     public var land: (seed: Int32, name: String)? { client?.land }
+    /// The mods the region runs on, once its rules have come.
+    public var mods: [AppliedMod]? { client?.definitions?.mods }
     /// The quarters of the land that have a city, and its name.
     public var settled: [RegionLand.Quarter: String] { client?.settled ?? [:] }
     /// How each city looked when `look` last asked.

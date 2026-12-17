@@ -28,6 +28,7 @@ final class RegionSession {
         play.onLetIn = { [unowned self] city in remember(city: city) }
         menu.onChoice = { [unowned self] choice in
             switch choice {
+            case .mods: play.openMods()
             case .chat: play.openChat()
             case .leave: leave(.toMenu)
             case .quit: leave(.quit)

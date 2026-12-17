@@ -150,3 +150,18 @@
 166.togetherTitle ^Bring %s together?^
 167.togetherAbout ^Its cities are at dates from %s to %s. To share a clock, the ones behind catch up, with no mayor and no disasters. A copy of the region as it is now is kept.^
 168.fetching ^Fetching the region's rules^
+
+// The mods a region runs on.
+170.mods ^Mods^
+171.modsLabel ^The region runs on^
+172.yoursLabel ^You have^
+173.useMyMods ^Use my mods^
+174.modsTitle ^Mods in %s^
+175.modBy ^%s, by %s^
+176.noMods ^No mods^
+177.changeModsAbout ^Use my mods gives the region the ones you have now, and this version's prices and balance. Zones from a mod it loses play as ordinary ones until it's back.^
+178.modsWhenOpened ^The region takes the mods you have when it's first opened.^
+179.changingMods ^Saving the cities and changing the mods^
+180.modsChanged ^The region runs on your mods now^
+181.loseModsTitle ^Use your mods?^
+182.loseMods ^The region loses %s, which you don't have. You'd need to install it to put it back.^

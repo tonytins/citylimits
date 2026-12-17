@@ -22,6 +22,7 @@
   <String name="on" table="22" index="105"/>
   <String name="play" table="22" index="106"/>
   <String name="chat" table="22" index="61"/>
+  <String name="mods" table="22" index="170"/>
   <String name="close" table="22" index="107"/>
 
   <Text name="addressLabel" x="14" y="11" width="240" height="12" style="small" string="addressLabel"/>
@@ -53,6 +54,7 @@
   <Text name="hybridAbout" x="328" y="327" width="138" height="28" style="small"/>
 
   <Button name="play" x="14" y="372" width="128" height="28" string="play" style="primary"/>
+  <Button name="mods" x="166" y="372" width="72" height="28" string="mods" style="button"/>
   <Button name="chat" x="246" y="372" width="72" height="28" string="chat" style="button"/>
   <Button name="close" x="326" y="372" width="140" height="28" string="close" style="button"/>
 </UIScript>

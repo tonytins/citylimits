@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The menu Escape opens in a region the player has to themselves. The region waits behind it. -->
 <UIScript version="1">
-  <Window width="220" height="190"/>
+  <Window width="220" height="224"/>
 
   <String name="resume" table="3" index="2"/>
   <String name="save" table="3" index="3"/>
   <String name="settings" table="3" index="5"/>
+  <String name="mods" table="22" index="170"/>
   <String name="leave" table="3" index="6"/>
   <String name="quit" table="3" index="7"/>
 
   <Button name="resume" x="14" y="12" width="192" height="28" string="resume" style="primary"/>
   <Button name="save" x="14" y="46" width="192" height="28" string="save" style="button"/>
   <Button name="settings" x="14" y="80" width="192" height="28" string="settings" style="button"/>
-  <Button name="leave" x="14" y="114" width="192" height="28" string="leave" style="button"/>
-  <Button name="quit" x="14" y="148" width="192" height="28" string="quit" style="button"/>
+  <Button name="mods" x="14" y="114" width="192" height="28" string="mods" style="button"/>
+  <Button name="leave" x="14" y="148" width="192" height="28" string="leave" style="button"/>
+  <Button name="quit" x="14" y="182" width="192" height="28" string="quit" style="button"/>
 </UIScript>

@@ -43,10 +43,12 @@ final class RegionsWindow {
     /// Where a region that needs land gets its seed.
     let land = LandWindow()
     private let confirm = ConfirmWindow()
+    let mods: ChangeModsWindow
     var onPlay: ((OwnRegion) -> Void)?
     var onHost: ((OwnRegion, _ port: Int) -> Void)?
 
-    init(regions: RegionsKeeper, folder: URL) {
+    init(regions: RegionsKeeper, folder: URL, installed: @escaping () -> (definitions: CityDefinitions, problems: [String])) {
+        mods = ChangeModsWindow(installed: installed)
         (self.regions, self.folder) = (regions, folder)
         frame = WindowFrame(view: view, title: gameText.string(RegionText.regionsTitle))
     }
@@ -66,6 +68,8 @@ final class RegionsWindow {
             case .view(.selected(control: "regions", let index, item: _)):
                 picked = folders.indices.contains(index) ? folders[index] : nil
                 view.setText("", named: "new")
+            case .view(.pressed(control: "mods")):
+                if let picked { mods.open(for: picked, in: windows) }
             case .view(.pressed(control: "host")):
                 host(in: windows)
             case .view(.pressed(control: "play")), .view(.submitted(control: "regions", text: _)):
@@ -146,6 +150,7 @@ final class RegionsWindow {
         var problem = ""
         if case .notYet(let missing) = read() { problem = missing }
         view.setText(problem.isEmpty && port == nil ? gameText.string(RegionText.badPort) : problem, named: "problem")
+        view.setDisabled(picked == nil, named: "mods")
         view.setDisabled(!problem.isEmpty, named: "play")
         view.setDisabled(!problem.isEmpty || port == nil, named: "host")
     }

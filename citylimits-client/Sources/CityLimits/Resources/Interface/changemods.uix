@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The mods a closed region runs on, beside the ones its host has, to swap one for the other. -->
+<UIScript version="1">
+  <Window width="460" height="352"/>
+
+  <String name="modsLabel" table="22" index="171"/>
+  <String name="yoursLabel" table="22" index="172"/>
+  <String name="use" table="22" index="173"/>
+  <String name="back" table="1" index="2"/>
+
+  <Text name="modsLabel" x="14" y="11" width="432" height="12" style="small" string="modsLabel"/>
+  <List name="mods" x="14" y="26" width="432" height="76" style="list"/>
+  <Text name="yoursLabel" x="14" y="113" width="432" height="12" style="small" string="yoursLabel"/>
+  <List name="yours" x="14" y="128" width="432" height="76" style="list"/>
+  <Text name="about" x="14" y="214" width="432" height="42" style="small"/>
+  <Text name="note" x="14" y="262" width="432" height="42" style="note"/>
+  <Text name="problem" x="14" y="262" width="432" height="42" style="smallWarning"/>
+  <Button name="back" x="214" y="312" width="96" height="28" string="back" style="button"/>
+  <Button name="use" x="318" y="312" width="128" height="28" string="use" style="primary"/>
+</UIScript>

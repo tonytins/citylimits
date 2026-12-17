@@ -55,7 +55,7 @@ To change them, close the region and open it with the mods in a folder, such as 
 citylimits-server my-region --mods ~/Documents/CityLimits/Mods
 ```
 
-It then runs on this version's numbers, the changes in [`common`](./modding/README.md#the-base-games-files), and those mods alone, so an empty folder takes every mod away. Zones of a type that's gone play as their core zone until it's back. The cities are saved first, so it's refused while one is in a disaster. The game can't do this yet.
+It then runs on this version's numbers, the changes in [`common`](./modding/README.md#the-base-games-files), and those mods alone, so an empty folder takes every mod away. Zones of a type that's gone play as their core zone until it's back. The cities are saved first, so it's refused while one is in a disaster. In the game it's [Use my mods](./hosting.md#its-mods).
 
 They are `rules.xml`, every value written out, as [tuning mods](./modding/tuning.md) describes each, with the mods they came from:
 

@@ -1,12 +1,17 @@
 # CityLimits Changelog
 
+## 0.7.142
+
+- **Give a region your mods from the game.** In Regions, pick one and press Mods to see what it runs on beside what you have, and Use my mods to swap them. It takes your version's prices and balance too.
+- **See what a region runs on while you're in it**, and who made each mod: Mods is in the menu Escape opens, and in the host's window.
+
 ## 0.7.141
 
 - **Join a modded region without its mods.** Your game gets the region's rules and zone art from its host as you join, and keeps the art for next time. Your own mods wait until you leave, and nothing is put in your Mods folder. Only the version has to match now.
 
 ## 0.7.140
 
-- **A region keeps its mods.** It takes the ones you have when it begins, or the first time you open it in this version, and stays on them whatever you install, update, or remove later. Before, a region whose mods had changed could refuse to open. Newer versions' numbers don't reach it by themselves either. To give it other mods, [open it with the server](docs/server.md#the-regions-rules) once; a button in the game is coming.
+- **A region keeps its mods.** It takes the ones you have when it begins, or the first time you open it in this version, and stays on them whatever you install, update, or remove later. Before, a region whose mods had changed could refuse to open. Newer versions' numbers don't reach it by themselves either. To give it other mods, [open it with the server](docs/server.md#the-regions-rules) once.
 - **Modders can sign their work**, with `author` in `mod.xml`.
 
 ## 0.7.139
