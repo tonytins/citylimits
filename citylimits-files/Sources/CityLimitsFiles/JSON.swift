@@ -353,6 +353,41 @@ public enum JSON: Equatable, Sendable {
     }
 }
 
+extension JSON {
+    // MARK: Fields
+
+    /// An object's field, or null.
+    public func field(_ name: String) -> JSON {
+        guard case .object(let fields) = self else { return .null }
+        return fields.first { $0.key == name }?.value ?? .null
+    }
+
+    /// An object with only the fields a shape has, in its order.
+    public func fields(of shape: [(String, Shape)]) -> JSON { .object(shape.map { ($0.0, field($0.0)) }) }
+
+    /// An object with another's fields set over its own.
+    public func merging(_ other: JSON) -> JSON {
+        guard case .object(let fields) = other else { return self }
+        return fields.reduce(self) { $0.setting([$1.key][...], to: $1.value) }
+    }
+
+    /// The value with the field at a path of object keys set; missing objects along it are made.
+    private func setting(_ path: ArraySlice<String>, to value: JSON) -> JSON {
+        guard let key = path.first else { return value }
+        var fields: [(key: String, value: JSON)] = if case .object(let existing) = self { existing } else { [] }
+        if let index = fields.firstIndex(where: { $0.key == key }) {
+            fields[index].value = fields[index].value.setting(path.dropFirst(), to: value)
+        } else {
+            fields.append((key, JSON.null.setting(path.dropFirst(), to: value)))
+        }
+        return .object(fields)
+    }
+
+    public func setting(_ path: String, to value: JSON) -> JSON {
+        setting(path.split(separator: ".").map(String.init)[...], to: value)
+    }
+}
+
 /// Reads the fields of a JSON object strictly: each field is asked for by name and type, a
 /// problem names where it is, and `finish` refuses any field nobody asked for.
 public struct JSONFields {

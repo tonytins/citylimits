@@ -2,15 +2,15 @@ import Foundation
 
 /// A city or challenge file as JSON, and back with nothing lost, for looking into one and for
 /// comparing two. It's for people working on CityLimits: the game neither lists nor saves it.
-enum CityMirror {
+public enum CityMirror {
     /// Whether a file's JSON is a mirror rather than a 2.0 city, whose format is a version.
-    static func isMirror(_ value: JSON) -> Bool {
+    public static func isMirror(_ value: JSON) -> Bool {
         CityContainer.Kind.allCases.contains { value.field("format") == .string($0.rawValue) }
     }
 
     /// The file as JSON. A box in `shapes` is written as its fields; any other, or one its fields
     /// wouldn't bring back exactly, as its bytes in base64.
-    static func json(_ file: CityContainer, shapes: [BoxShape]) throws(FormatError) -> JSON {
+    public static func json(_ file: CityContainer, shapes: [BoxShape]) throws(FormatError) -> JSON {
         let body = file.body
         let rows = (0..<MicropolisBody.height).map { y in
             JSON.array(body.map[(y * MicropolisBody.width)..<((y + 1) * MicropolisBody.width)].map(JSON.int))
@@ -36,7 +36,7 @@ enum CityMirror {
     }
 
     /// The file a mirror describes. It's checked as it's read, since it may have been changed by hand.
-    static func file(_ value: JSON, shapes: [BoxShape]) throws(FormatError) -> CityContainer {
+    public static func file(_ value: JSON, shapes: [BoxShape]) throws(FormatError) -> CityContainer {
         var fields = try JSONFields(value, at: "")
         let format = try fields.requiredString("format")
         guard let kind = CityContainer.Kind(rawValue: format) else {

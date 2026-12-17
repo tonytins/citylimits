@@ -1,7 +1,13 @@
 import Foundation
 import Testing
 
-@testable import CityLimitsCore
+@testable import CityLimitsFiles
+
+enum Fixtures {
+    static func url(_ name: String) -> URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/\(name)")
+    }
+}
 
 /// The file cities and challenges are kept in from Hakone, and its JSON mirror. The boxes here are
 /// made up, since the container doesn't care what is in them.
@@ -27,7 +33,7 @@ struct CityContainerTests {
     // The bytes with a right checksum, so what is wrong with them is what is found.
     static func sealed(_ bytes: [UInt8]) -> [UInt8] {
         var bytes = Array(bytes.dropLast(4))
-        CityFiles.appendUInt32(CRC32.compute(bytes), to: &bytes)
+        BigEndian.append32(CRC32.compute(bytes), to: &bytes)
         return bytes
     }
 
@@ -93,7 +99,8 @@ struct CityContainerTests {
         #expect(throws: FormatError("The file is a plain Micropolis city, with nothing of CityLimits' in it.")) {
             try CityContainer.read(Self.body().encoded(), as: .city)
         }
-        let old = [UInt8](try Data(contentsOf: Fixtures.url("port-town-0.5.cl")))
+        // A 2.0 save, which starts with its own name and is bigger than a Micropolis city.
+        let old = Array("CLCITY".utf8) + Array(repeating: 0, count: 40_000)
         for bytes in [[], Array("FORM SCDH".utf8), old] {
             #expect(throws: FormatError("The file isn't a CityLimits city, or it's damaged.")) { try CityContainer.read(bytes, as: .city) }
         }

@@ -1,3 +1,4 @@
+import CityLimitsFiles
 import Foundation
 import Testing
 
@@ -133,7 +134,7 @@ struct ChallengeFileTests {
             _ = try CityFiles.convert(at("demo.ctyf"), to: at("again.scn"))
             #expect(try Data(contentsOf: at("again.scn")) == Data(contentsOf: at("demo.scn")))
             #expect(throws: FormatError("demo.scn is a challenge, not a city.")) { try CityFiles.convert(at("demo.scn"), to: at("a.ctyx")) }
-            #expect(throws: FormatError.self) { try CityFiles.convert(Fixtures.url("Bridgeport.cty"), to: at("a.scn")) }
+            #expect(throws: FormatError.self) { try CityFiles.convert(Fixtures.bridgeport, to: at("a.scn")) }
         }
     }
 }

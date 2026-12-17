@@ -1,3 +1,4 @@
+import CityLimitsFiles
 import Foundation
 import Logging
 
@@ -51,19 +52,7 @@ public enum CityFiles {
         try CitySimulation.restore(JSON.parse(snapshot), definitions: definitions)
     }
 
-    static func appendUInt32(_ value: UInt32, to bytes: inout [UInt8]) {
-        for shift in stride(from: 24, through: 0, by: -8) { bytes.append(UInt8(truncatingIfNeeded: value >> UInt32(shift))) }
-    }
-
-    static func readUInt32(_ bytes: [UInt8], _ at: Int) -> UInt32 {
-        bytes[at..<(at + 4)].reduce(0) { $0 << 8 | UInt32($1) }
-    }
-
     // MARK: Reading
-
-    static var tooBig: FormatError {
-        FormatError("The file is bigger than \(CitySaveFormat.maxBytes / (1024 * 1024)) MB, so it isn't a city CityLimits saved.")
-    }
 
     /// Reads a city from its file. `fileName` is the city's name if the file holds none.
     public static func read(bytes: [UInt8], fileName: String = "", definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {

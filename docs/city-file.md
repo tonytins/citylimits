@@ -384,6 +384,8 @@ citylimits convert Joffburg.ctyf Joffburg.ctyx
 
 ## In the code
 
-In `citylimits-core/Sources/CityLimitsCore/Saving/`: `CityContainer.swift` is the layout, `MicropolisBody.swift` the Micropolis city's words and `CityBody.swift` what they mean, `CityBoxes.swift` and `SaveShapes.swift` the boxes' fields, `CityFile.swift` and `ChallengeFile.swift` the two kinds of file, and `CityMirror.swift` the JSON. `World/MicropolisTiles.swift` is the table of tiles.
+The file itself is the `citylimits-files` package, which knows nothing of the simulation. In its `Sources/CityLimitsFiles/`: `CityContainer.swift` is the layout, `MicropolisBody.swift` the Micropolis city's words, `BoxShape.swift` how a box's fields are written, `CityBoxes.swift` and `SaveShapes.swift` which fields each has, and `CityMirror.swift` the JSON.
 
-`CityContainerTests`, `CityFileTests`, and `ChallengeFileTests` check the layout byte by byte, damage, files from newer versions, and that a saved city runs on in step with the one it was saved from. `CitySchemaTests` checks this page and the schema against the code's own list of fields.
+What it means to a city is in `citylimits-core/Sources/CityLimitsCore/Saving/`: `CityBody.swift` for the Micropolis city, and `CityFile.swift` and `ChallengeFile.swift` for the two kinds of file. `World/MicropolisTiles.swift` is the table of tiles.
+
+The files package's `CityContainerTests` and the core's `CityFileTests` and `ChallengeFileTests` check the layout byte by byte, damage, files from newer versions, and that a saved city runs on in step with the one it was saved from. `CitySchemaTests` checks this page and the schema against the code's own list of fields.

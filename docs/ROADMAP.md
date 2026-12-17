@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (0.8 planned) · **Stage:** beta
+> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** minor (0.8, phase 1) · **Stage:** beta
 
 Forward-looking: where CityLimits stands, what blocks the next milestone, and what comes next. Verified status and evidence are in the [scorecard](./scorecard.md).
 
@@ -18,8 +18,8 @@ Each minor version is a line, and some lines are kept for the long term, in the 
 | 0.4 | Happy Isle, Kyoto | kept | The beta: scenarios to play and their editor. It stays playable after 0.5 |
 | 0.5 | Senri | long-term | The last C# build, on `legacy/csharp`. Every format moves to a new major version, the base game becomes data a mod can change, and the game is packaged for each platform. It reads and writes 0.4's formats and its own, 0.4's chosen in the settings |
 | 0.6 | the port to Swift, Kobe, Hakone | | The game in Swift, zone types as data, definitions and scenarios in XML, and the city and scenario formats at version 1. It opens 0.5's cities, scenarios, and mods, and writes only its own formats |
-| 0.7 | Yokohama | current | Online play, after SimCity 2000 Network Edition. It doesn't read 0.5's formats |
-| 0.8 | unnamed | long-term | The next long-term line, and likely the last 0.x: the architecture tidied, and the city file at version 3, with a program of its own to move older files. See [its checklist](#08-files-and-the-long-term-line) |
+| 0.7 | Yokohama | | Online play, after SimCity 2000 Network Edition. It doesn't read 0.5's formats |
+| 0.8 | unnamed | current, long-term | The next long-term line, and likely the last 0.x: the architecture tidied, and the city file finished, with a program of its own to move older files. See [its checklist](#08-files-and-the-long-term-line) |
 
 0.6 began as the port from C# to Swift, as Tony Bark chose on 2026-11-12, before online play. On 2026-12-15 Tony Bark moved Yokohama to 0.7, and the next long-term line to 0.8.
 
@@ -80,7 +80,7 @@ Next, in order:
 | Kobe (0.6.2xx): Zone types and XML | 100% | 0 | Zone types are data over the core zones, recorded on the map, saved, laid from the palette, drawn with their own art, and added by mods in XML, as scenarios now are, with a tourism mod as the example |
 | Hakone (0.6.3xx): City and scenario formats | 100% | 0 | Cities are saved as `.ctyx` version 1, a Micropolis `.cty` body with a CityLimits trailer, and exported for Micropolis; 2.0 saves open in 0.6 alone, and the first save over one keeps a copy. Challenges are `.scn`, a city and its challenge in one file, which the editor saves and the game's own are. Both are specified byte by byte, with a schema a test holds to the code, and the older formats' pages are archived |
 | Yokohama (0.7): Online play | 88% | unestimated | Every phase but 3, which lacks only its try between two computers: everything a player does is a checked command, and a server runs a region of cities, keeps it through being stopped, and lets players in. The game can join one or host it, and spectators and AI models can watch. A region where each player has a city of their own, hosted from the game or by a server with no window |
-| 0.8 (unnamed, long-term): Files and the long-term line | 0% | unestimated | Planned in five phases |
+| 0.8 (unnamed, long-term): Files and the long-term line | 20% | unestimated | Planned in five phases, and the first is done: the files are a package of their own |
 | | **Total** | **≈ 2–6, Yokohama and 0.8 unestimated** | |
 
 ## Upcoming work, ranked
@@ -427,21 +427,21 @@ Settled with Tony Bark on 2026-12-17:
 
 - **Everything can grow.** In version 1 only a box can gain a field, and an older CityLimits loses it on saving. A group gets a length, so it can gain fields too, and fields a reader doesn't know are kept and written back, as unknown boxes are.
 - **Names are reserved, not boxes.** A box a reader doesn't know is already kept, so an empty one would hold a place nothing needs. The format's page lists the names set aside for later, and a prefix for boxes mods may add. The header, whose places are fixed, gets a few spare bytes.
-- **It's version 3**, for cities and challenges alike. 2 is skipped, since 2.0 is what 0.5's saves are called.
-- **Moving files between versions leaves the game.** `citylimits-files` is a package below the core that knows the files and nothing of the simulation, and its program moves version 1 files to version 3 by rearranging what they hold. It keeps the originals.
-- **It reads version 1 only.** A 2.0 save still goes through 0.6 first. Its map would have to be translated, not moved, which would bring its old reader back for good.
+- **It's still version 1**, as Tony Bark chose: CityLimits is a prerelease, and this finishes the format rather than starting another. The spare bytes come right after the version, where an early version 1 file has its first box. They're zeros, which no box's type is, so a reader can tell the two apart, and 0.7 refuses the new file rather than misreading it.
+- **Moving files between versions leaves the game.** `citylimits-files` is a package below the core that knows the files and nothing of the simulation, and its program moves early version 1 files to the finished layout by rearranging what they hold. It keeps the originals. That takes the last of the older formats out of the game, as far as it can go.
+- **It reads early version 1 and nothing older.** A 2.0 save still goes through 0.6 first. Its map would have to be translated, not moved, which would bring its old reader back for good.
 
 Phases, each leaving the game working:
 
-- [ ] Phase 1: the package. The container, the boxes' shapes, JSON, and the Micropolis city's words move to `citylimits-files`, and the core depends on it. No file changes.
-- [ ] Phase 2: the program. It takes over `citylimits convert` between a city, its JSON, and a `.cty`. Making a `.scn` from XML stays with the game's command line, as it grows a city.
+- [x] Phase 1: the package. The container, the boxes' shapes, JSON, and the Micropolis city's words move to `citylimits-files`, and the core depends on it. No file changes: the built-in challenges, Bridgeport, and a region run for 3,000 steps came out byte for byte as the build before wrote them, but for the ids, which are new each time.
+- [ ] Phase 2: the program. It takes over `citylimits convert` between a city, its JSON, and a `.cty`. Making a `.scn` from XML stays with the game's command line, as it grows a city. What the game still knows of 0.5's files goes, and it only says it can't read one and where to turn.
 - [ ] Phase 3: the city reads and writes its boxes itself, and the 2.0 sections go, from checksums and the check for unsaved changes too. Done when every file comes out byte for byte as before.
-- [ ] Phase 4: version 3, its page and schema, and the program's move from version 1, all at once: cities, challenges, and the cities of a region. The built-in challenges are moved with it. The game refuses a version 1 file, naming the program that moves it, and never saves over one.
-- [ ] Phase 5: the long-term line. A pass over the five packages for what else is left from the port, the guides, and the `release/0.8` branch.
+- [ ] Phase 4: the finished version 1, its page and schema, and the program's move to it, all at once: cities, challenges, and the cities of a region. The built-in challenges are moved with it. The game refuses an early version 1 file, naming the program that moves it, and never saves over one.
+- [ ] Phase 5: the long-term line. A pass over the six packages for what else is left from the port, the guides, and the `release/0.8` branch.
 
 Breaking, and to be told in the changelog:
 
-- 0.8 doesn't open a version 1 city or challenge until it's been moved.
+- From phase 4, 0.8 doesn't open a city or a challenge from 0.6 or 0.7 until it's been moved.
 - A region's log is checked against checksums that change in phase 3, so 0.8 can't replay one from 0.7. A region has to be closed in 0.7, with no city in a disaster, before it's moved.
 
 ## Critical path
@@ -452,7 +452,7 @@ Hakone came before Yokohama, since online play sends and keeps cities, and they 
 
 Yokohama's phases go in order, as each needs the one before. All eight are done but for joining's try between two computers, which is Tony Bark's to make.
 
-0.8 follows it. Its phases go in order too: the program needs the package, and version 3 is only written once the code no longer goes through the old sections.
+0.8 doesn't wait for that. Its phases go in order too: the program needs the package, and the boxes only change once the code no longer goes through the old sections.
 
 ## Risks most likely to push estimates up
 
@@ -467,7 +467,8 @@ Yokohama's phases go in order, as each needs the one before. All eight are done 
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-17 | minor | 0.8 is planned in five phases, as Tony Bark set it out: the files in a package of their own with a program that moves older ones, the last of 0.5's layout out of the code, and the city file at version 3 with 7 boxes in place of 14. |
+| 2026-12-17 | minor | 0.8 begins, with its phase 1: the files are a package of their own, `citylimits-files`, below the core. The finished city file stays version 1, as Tony Bark chose, since CityLimits is a prerelease. |
+| 2026-12-17 | minor | 0.8 is planned in five phases, as Tony Bark set it out: the files in a package of their own with a program that moves older ones, the last of 0.5's layout out of the code, and the city file with 7 boxes in place of 14. |
 | 2026-12-17 | minor | Yokohama, phase 8's step 5: two games, a server, and an agent were run together, through a server that died, a mayor who left, and a spectator who became a mayor. Phase 8 is done, and Yokohama is at 88%, seven phases of eight. Phase 3's try between two computers is all that's left of it. |
 | 2026-12-17 | minor | Yokohama, phase 8's step 4: a host invites spectators and agents from the game and chooses what agents may do, and everyone has an icon for what they are. |
 | 2026-12-17 | minor | Yokohama, phase 8's step 3: an AI model watches a region over MCP, and talks there if the host allows it. No model has tried it yet, which is Tony Bark's to do. |

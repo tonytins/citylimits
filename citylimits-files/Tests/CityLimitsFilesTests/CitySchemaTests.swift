@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import CityLimitsCore
+@testable import CityLimitsFiles
 
 /// The written spec of the city file, `docs/city-file.md`, and its JSON schema, against the fields
 /// the code reads and writes. A box or a field added to the code has to be added to both.

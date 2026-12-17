@@ -13,6 +13,7 @@ let package = Package(
         .library(name: "CityLimitsCommands", targets: ["CityLimitsCommands"]),
     ],
     dependencies: [
+        .package(path: "../citylimits-files"),
         .package(url: "https://github.com/tonytins/swift-cst.git", from: "0.4.1"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.0"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.17.0"),
@@ -23,7 +24,10 @@ let package = Package(
         // It logs through swift-log's API; the program it runs in decides where the log goes.
         .target(
             name: "CityLimitsCore",
-            dependencies: [.product(name: "Logging", package: "swift-log")],
+            dependencies: [
+                .product(name: "CityLimitsFiles", package: "citylimits-files"),
+                .product(name: "Logging", package: "swift-log"),
+            ],
             resources: [.copy("Resources/Scenarios")],
         ),
         // The game's text, looked up in the tables of Resources/Text.
@@ -45,7 +49,10 @@ let package = Package(
         ),
         .testTarget(
             name: "CityLimitsCoreTests",
-            dependencies: ["CityLimitsCore", "CityLimitsCommands", "CityLimitsText"],
+            dependencies: [
+                "CityLimitsCore", "CityLimitsCommands", "CityLimitsText",
+                .product(name: "CityLimitsFiles", package: "citylimits-files"),
+            ],
             exclude: ["Fixtures"],
         ),
         .testTarget(

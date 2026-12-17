@@ -1,4 +1,5 @@
 import CityLimitsText
+import CityLimitsFiles
 import Testing
 
 @testable import CityLimitsCore

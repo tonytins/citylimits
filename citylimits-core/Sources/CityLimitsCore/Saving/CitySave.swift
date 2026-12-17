@@ -1,8 +1,10 @@
+import CityLimitsFiles
+
 /// What a city is made of, in sections: everything it needs to carry on exactly where it was, so a
 /// city taken at any step, paused or not, runs on step for step as if it had never stopped. The
 /// city file is written from it and read through it, and a snapshot is all of it as text.
 public enum CitySaveFormat {
-    public static let maxBytes = 16 * 1024 * 1024
+    public static let maxBytes = CityContainer.maxBytes
     static let int32Max = Int(Int32.max)
 }
 

@@ -1,3 +1,5 @@
+import CityLimitsFiles
+
 /// A challenge as its file, `.scn`: the city it starts from, as a `.ctyx` holds one, with a box
 /// saying what's asked of the player.
 enum ChallengeFile {

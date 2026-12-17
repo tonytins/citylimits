@@ -1,5 +1,6 @@
 import CityLimitsCommands
 import CityLimitsText
+import CityLimitsFiles
 import Foundation
 import Logging
 import Testing
@@ -10,7 +11,7 @@ struct MicropolisImportTests {
     // Bridgeport, a city Tony Bark built, in Micropolis' format. The C# build imported it
     // too, and a year on it was at step 3888 with these funds, people, and map.
     @Test func bridgeportImportsAsItDidInTheCSharpBuild() throws {
-        let imported = try CityFiles.read(Fixtures.url("Bridgeport.cty"))
+        let imported = try CityFiles.read(Fixtures.bridgeport)
         #expect(imported.notes.isEmpty)
         let city = imported.city
         city.run(steps: CityCalendar.stepsPerYear)
@@ -79,7 +80,7 @@ final class Console {
 struct CommandLineTests {
     @Test func convertWritesAFileAndReplacesOneOnlyWhenTold() throws {
         try Fixtures.withTemporaryFolder { folder in
-            let source = Fixtures.url("Bridgeport.cty").path, file = folder.appendingPathComponent("Bridgeport.ctyx").path
+            let source = Fixtures.bridgeport.path, file = folder.appendingPathComponent("Bridgeport.ctyx").path
             func convert(_ arguments: [String]) -> (Invocation, Console) {
                 let console = Console()
                 return (console.runner(folders: .beside(folder)).run(["convert"] + arguments), console)

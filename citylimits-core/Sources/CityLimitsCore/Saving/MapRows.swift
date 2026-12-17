@@ -168,13 +168,6 @@ enum MapRows {
         }
     }
 
-    static func appendUInt16(_ value: Int, to bytes: inout [UInt8]) {
-        bytes.append(UInt8(truncatingIfNeeded: value >> 8))
-        bytes.append(UInt8(truncatingIfNeeded: value))
-    }
-
-    static func readUInt16(_ bytes: ArraySlice<UInt8>, _ at: Int) -> Int { Int(bytes[at]) << 8 | Int(bytes[at + 1]) }
-
     // MARK: Per-tile layers
 
     /// A layer as rows of characters, one for each tile.

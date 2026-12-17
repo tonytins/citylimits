@@ -1,3 +1,4 @@
+import CityLimitsFiles
 import Foundation
 
 extension CitySimulation {
@@ -11,7 +12,7 @@ extension CitySimulation {
         let save = capture()
         var boxes = [try CityBoxes.city.box(.object([("name", .string(name)), ("seed", .int(Int(seed))), ("founded", .int(foundedYear))]))]
         boxes.append(try CityBoxes.identity.box(.object([("id", .string(id.uuidString.lowercased()))])))
-        if !definitions.mods.isEmpty { boxes.append(try CityBoxes.mods.box(save.fields(of: SaveShapes.mods))) }
+        if !definitions.mods.isEmpty { boxes.append(try CityBoxes.mods.box(save.fields(of: CityBoxes.mods.fields))) }
         boxes.append(try CityBoxes.budget.box(save.field("budget").fields(of: CityBoxes.budget.fields)))
         boxes.append(try Self.box(CityBoxes.ordinances, save.field("ordinances")))
         boxes.append(try Self.box(CityBoxes.neighbours, save.field("connections")))

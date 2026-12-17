@@ -1,3 +1,5 @@
+import CityLimitsFiles
+
 /// The numbers a city keeps in the Micropolis city its file starts with, where Micropolis keeps
 /// them: the histories, the settings, and the map.
 enum CityBody {

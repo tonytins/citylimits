@@ -60,7 +60,7 @@ struct MicropolisTilesTests {
     }
 
     @Test func aRealCityAndEveryKindOfTerrainComeBackWhole() throws {
-        let bytes = [UInt8](try Data(contentsOf: Fixtures.url("Bridgeport.cty")))
+        let bytes = [UInt8](try Data(contentsOf: Fixtures.bridgeport))
         let bridgeport = try MicropolisImport.read(bytes, name: "Bridgeport").city
         try Self.expectRoundTrip(bridgeport, "as imported")
         bridgeport.run(steps: CityCalendar.stepsPerYear)

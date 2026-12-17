@@ -1,20 +1,4 @@
-extension JSON {
-    /// The value with the field at a path of object keys set; missing objects along it are made.
-    func setting(_ path: ArraySlice<String>, to value: JSON) -> JSON {
-        guard let key = path.first else { return value }
-        var fields: [(key: String, value: JSON)] = if case .object(let existing) = self { existing } else { [] }
-        if let index = fields.firstIndex(where: { $0.key == key }) {
-            fields[index].value = fields[index].value.setting(path.dropFirst(), to: value)
-        } else {
-            fields.append((key, JSON.null.setting(path.dropFirst(), to: value)))
-        }
-        return .object(fields)
-    }
-
-    func setting(_ path: String, to value: JSON) -> JSON {
-        setting(path.split(separator: ".").map(String.init)[...], to: value)
-    }
-}
+import CityLimitsFiles
 
 /// Opens the city files of Micropolis and SimCity Classic, `.cty`: a `MicropolisBody`, after a
 /// 128-byte header in some editions. What CityLimits keeps beyond it starts as in a new city.

@@ -9,6 +9,10 @@ enum Fixtures {
 
     static func url(_ name: String) -> URL { folder.appendingPathComponent(name) }
 
+    /// Bridgeport, a Micropolis city Tony Bark built, which is kept with the files package's tests.
+    static let bridgeport = folder
+        .appendingPathComponent("../../../../citylimits-files/Tests/CityLimitsFilesTests/Fixtures/Bridgeport.cty").standardized
+
     /// A new, empty folder for a test to write in, removed when `body` returns.
     static func withTemporaryFolder<T>(_ body: (URL) throws -> T) rethrows -> T {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-tests-\(UUID().uuidString)")
