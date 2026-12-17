@@ -650,6 +650,15 @@ public enum HeadlineText: String, TextKey {
     case tow
 }
 
+/// The ticker's running stories. Each is every line of its name, in the table's order.
+public enum StoryText: String, TextKey {
+    public static let table = 23
+
+    case ishard
+    case toiletPaper
+    case tigerpaw
+}
+
 /// Joining a region over a network, and playing in one.
 public enum RegionText: String, TextKey {
     public static let table = 22

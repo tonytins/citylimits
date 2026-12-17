@@ -257,6 +257,33 @@ struct NewsTests {
         }
     }
 
+    @Test func storiesAreToldInOrderAndNeverTwiceRunning() {
+        let city = SimulationParityTests.scriptedTown()
+        city.census.cityPopulation = 100
+        let stories = [["a1", "a2", "a3"], ["b1", "b2"], []]
+        let headlines = Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: [:], stories: stories)
+        var desk = NewsDesk(city: city, headlines: headlines)
+        var random = SeededGenerator(seed: 5)
+        let told = (0..<NewsDesk.storyEvery * 10).map { _ in desk.next(for: city, random: &random)?.text }
+        let lines = told.compactMap { $0 == "flavour" ? nil : $0 }
+        #expect(told[NewsDesk.storyEvery - 1] != "flavour")
+        #expect(lines == ["a1", "a2", "a3", "b1", "b2", "a1", "a2", "a3", "b1", "b2"] || lines == ["b1", "b2", "a1", "a2", "a3", "b1", "b2", "a1", "a2", "a3"])
+    }
+
+    @Test func aCityWithNobodyInItHasNoStoriesOrShortages() {
+        let city = SimulationParityTests.scriptedTown()
+        city.census.cityPopulation = 0
+        (city.demand.residential, city.demand.commercial, city.demand.industrial) = (CityDemand.residentialLimit, CityDemand.businessLimit, CityDemand.businessLimit)
+        let shortages: [HeadlineOccasion: [String]] = [.housingShortage: ["homes"], .shopsWanted: ["shops"], .jobsWanted: ["jobs"]]
+        let headlines = Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: shortages, stories: [["story"]])
+        var desk = NewsDesk(city: city, headlines: headlines)
+        var random = SeededGenerator(seed: 5)
+        for _ in 0..<50 { #expect(desk.next(for: city, random: &random)?.text == "flavour") }
+        city.census.cityPopulation = 100
+        let told = Set((0..<50).map { _ in desk.next(for: city, random: &random)?.text })
+        #expect(told == ["flavour", "story", "homes", "shops", "jobs"])
+    }
+
     @Test func aDeskWithNoLinesHasNoNews() {
         let city = SimulationParityTests.scriptedTown()
         var desk = NewsDesk(city: city, headlines: Headlines(flavour: [], populationMilestone: "", newYear: "", reactive: [.winter: []]))

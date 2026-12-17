@@ -1,0 +1,30 @@
+// The ticker's running stories, told in order, a line every few headlines.
+// Lines with the same name are one story, from first to last: a line can be added anywhere in it,
+// with a new number. {city} is the city's name, and {year} the year.
+// Who Ishard is under the mask is never told.
+
+1.ishard ^Getaway Car Found Frozen To Road; Police Thank Weather^
+2.ishard ^Weather Denies Involvement; Masked Hero Ishard Takes Credit^
+3.ishard ^Who Is Ishard, And Where Did He Come From?^
+4.ishard ^The Scratching Post: Ishard Is A Fraud^
+5.ishard ^Ishard Thaws Town Fountain, Apologizes For Freezing It^
+6.ishard ^The Scratching Post: We Always Believed In Ishard^
+7.ishard ^Ishard Declines To Unmask, Citing Wind Chill^
+
+20.toiletPaper ^Rumours Of Toilet Paper Shortage Unfounded, Say Grocers^
+21.toiletPaper ^Residents Stock Up On Toilet Paper In Case Others Do^
+22.toiletPaper ^Toilet Paper Sold Out; Grocers Blame Rumours^
+23.toiletPaper ^Family Builds Fort Out Of Toilet Paper; Neighbours Request Tour^
+24.toiletPaper ^Toilet Paper Fort Passes Building Inspection^
+25.toiletPaper ^Draxon Tigerpaw Denies Owning All The Toilet Paper^
+26.toiletPaper ^Ishard Freezes Tigerpaw Warehouse; Toilet Paper Unharmed, Chilly^
+27.toiletPaper ^Toilet Paper Back On Shelves; Nobody Needs Any^
+28.toiletPaper ^Rain Ends Toilet Paper Fort; Family Safe, Very Dry^
+
+40.tigerpaw ^Draxon Tigerpaw Donates Library To {city}, Wrote Every Book In It^
+41.tigerpaw ^Tigerpaw Industries Buys Rights To Sunrise; Mornings To Continue^
+42.tigerpaw ^Draxon Tigerpaw Asks Public To Stop Calling It A Lair^
+43.tigerpaw ^Giant Machine Is For Charity, Says Draxon Tigerpaw^
+44.tigerpaw ^Giant Machine Found Frozen; Charity Unavailable For Comment^
+45.tigerpaw ^Draxon Tigerpaw Challenges Ishard To Debate; Ishard Sends Snowman^
+46.tigerpaw ^Snowman Wins Debate^

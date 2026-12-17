@@ -15,7 +15,8 @@ extension GameText {
         Headlines(
             flavour: lines(HeadlineText.flavour), populationMilestone: string(HeadlineText.populationMilestone),
             newYear: string(HeadlineText.newYear),
-            reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.allCases.map { ($0, lines($0)) }))
+            reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.allCases.map { ($0, lines($0)) }),
+            stories: StoryText.allCases.map { lines($0) })
     }
 
     /// A line for the tile readout: what is on a tile and how it's doing.

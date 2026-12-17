@@ -9,12 +9,17 @@ public struct Headlines: Sendable {
     public var newYear: String
     /// The lines for each occasion. One with no lines is never news.
     public var reactive: [HeadlineOccasion: [String]]
+    /// Running stories, each told from its first line to its last.
+    public var stories: [[String]]
 
-    public init(flavour: [String], populationMilestone: String, newYear: String, reactive: [HeadlineOccasion: [String]]) {
+    public init(
+        flavour: [String], populationMilestone: String, newYear: String, reactive: [HeadlineOccasion: [String]], stories: [[String]] = []
+    ) {
         self.flavour = flavour
         self.populationMilestone = populationMilestone
         self.newYear = newYear
         self.reactive = reactive
+        self.stories = stories.filter { !$0.isEmpty }
     }
 }
 
@@ -41,6 +46,10 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
     case emptyCity
     case winter
     case summer
+
+    /// Whether its lines are about people who want something, which a city with nobody in it can't
+    /// report, however high its demand.
+    var isAboutResidents: Bool { [.housingShortage, .shopsWanted, .jobsWanted].contains(self) }
 
     /// Whether the city is in this state.
     public func holds(in city: CitySimulation) -> Bool {

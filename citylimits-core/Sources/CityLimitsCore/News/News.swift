@@ -67,16 +67,22 @@ public struct NewsQueue: Sendable {
 }
 
 /// Writes the ticker's headlines from what the city is up to: a population milestone, the new
-/// year, a line the city's state has earned, or flavour. It uses the game's own random numbers,
+/// year, the next line of a running story, a line the city's state has earned, or flavour. It uses the game's own random numbers,
 /// never the city's, since headlines are for show.
 public struct NewsDesk {
     // A reactive line, once shown, rests for this many headlines before it can be news again.
     private static let reactiveRest = 12
+    /// Every so many headlines, one tells the next line of a running story.
+    static let storyEvery = 6
 
     private let headlines: Headlines
     private var resting: [HeadlineOccasion: Int] = [:]
     private var flavourBag: [Int]
     private var flavourNext: Int
+    // The stories in the order they're told, over and over, and how far the one being told has come.
+    private var stories: [[String]] = []
+    private var storyLine = 0
+    private var untilStory = storyEvery
     private var milestonesPassed: Int
     private var newYearShown: Int
 
@@ -105,6 +111,7 @@ public struct NewsDesk {
             return headline(headlines.newYear, city)
         }
 
+        if let line = nextStoryLine(city, &random) { return headline(line, city) }
         if Bool.random(using: &random), let reactive = reactive(city, &random) { return reactive }
         return nextFlavour(&random).map { headline($0, city) }
     }
@@ -112,13 +119,30 @@ public struct NewsDesk {
     // One of the lines whose state the city is in, and which hasn't been news lately.
     private mutating func reactive<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> NewsItem? {
         let eligible = HeadlineOccasion.allCases.filter { occasion in
-            resting[occasion] == nil && headlines.reactive[occasion]?.isEmpty == false && occasion.holds(in: city)
+            resting[occasion] == nil && (!occasion.isAboutResidents || city.census.cityPopulation > 0) && headlines.reactive[occasion]?.isEmpty == false && occasion.holds(in: city)
         }
         guard let pick = eligible.randomElement(using: &random), let line = headlines.reactive[pick]?.randomElement(using: &random) else {
             return nil
         }
         resting[pick] = Self.reactiveRest
         return headline(line, city)
+    }
+
+    // The stories wait for someone to live here. They're shuffled once and then told in turn, so
+    // none follows itself.
+    private mutating func nextStoryLine<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> String? {
+        guard !headlines.stories.isEmpty, city.census.cityPopulation > 0 else { return nil }
+        untilStory -= 1
+        guard untilStory == 0 else { return nil }
+        untilStory = Self.storyEvery
+        if stories.isEmpty { stories = headlines.stories.shuffled(using: &random) }
+        let line = stories[0][storyLine]
+        storyLine += 1
+        if storyLine == stories[0].count {
+            storyLine = 0
+            stories.append(stories.removeFirst())
+        }
+        return line
     }
 
     // Every flavour line once, in a shuffled order, before any comes round again.

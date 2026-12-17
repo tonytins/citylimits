@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.8.201
+
+- **The ticker tells stories**, a headline at a time. Keep an eye on the toilet paper.
+- **An empty city is quiet.** It no longer reports families queueing for homes before anyone has moved in.
+
 ## 0.8.200
 
 - **The city has two newspapers**, the Pawprint Press and the Scratching Post, and a raccoon with a column. The locals turn out to be animals.

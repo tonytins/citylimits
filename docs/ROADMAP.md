@@ -25,7 +25,7 @@ Settled with Tony Bark on 2026-12-17: the news, the advisors, and the petitioner
 **0.8.2xx: The news**
 
 - [x] Phase 1: the local papers, the *Pawprint Press* and its rival the *Scratching Post*, a raccoon's column, and the headlines gone over for who lives here: animals who are people, with no pets.
-- [ ] Phase 2: running stories, told in order between the other headlines.
+- [x] Phase 2: running stories, told in order between the other headlines (`_23_stories.cst`, `NewsDesk`): the masked hero Ishard, whose real name is never told; a toilet paper shortage; and the tycoon Draxon Tigerpaw. Kit Welsh wins medical prizes nobody explains.
 - [ ] Phase 3: foreshadowing for every disaster, from the city's real risks and a scenario's dates, with false alarms for those that are pure chance. The simulation doesn't change.
 - [ ] Phase 4: FNN, the Furry News Network, which covers a region's news.
 
@@ -305,6 +305,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | 0.8.2xx, phase 2: running stories on the ticker. A city with nobody in it no longer reports shortages. |
 | 2026-12-17 | minor | 0.8.2xx begins, with its phase 1: the local papers, and headlines about the animals who live here. |
 | 2026-12-17 | minor | The news, the advisors, and the petitioners are planned for 0.8, in three feature bands, as Tony Bark chose. The game's text has a first pass in its new voice. |
 | 2026-12-17 | major | 0.8 turns to polish with no fixed end, until 0.9 caps 0.x, as Tony Bark chose. The roadmap is cut down to what's open and the milestones since 0.6, without percentages or estimates, and the C# build's milestones, history, and scorecard go to [the archive](./archive/README.md). |
