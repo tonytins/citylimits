@@ -112,7 +112,7 @@ public final class Region {
         guard !isAlone else {
             for city in cities {
                 try tellNextDoor(city)
-                try deliverMoney(to: city)
+                try settle(city)
             }
             return
         }
@@ -121,7 +121,7 @@ public final class Region {
             city.city.run(steps: step - city.city.tickCount)
             try city.journal.mark(city.city)
         }
-        for city in cities { try deliverMoney(to: city) }
+        for city in cities { try settle(city) }
     }
 
     /// What `region.json` says.
@@ -206,16 +206,19 @@ public final class Region {
         cities.insert(RegionCity(quarter: quarter, city: city, journal: journal), at: place)
     }
 
-    /// Has a city do what its player asked, at the step it's at.
-    public func perform(_ command: CityCommand, in id: String) throws(FormatError) -> CommandResult {
+    /// Has a city do what its player asked, at the step it's at. `taken` hears of it once the city
+    /// has, before the cities next door hear of it.
+    public func perform(_ command: CityCommand, in id: String, taken: () -> Void = {}) throws(FormatError) -> CommandResult {
         if let failure { throw failure }
         let city = try city(id)
+        if isAlone, case .power(let side, .offer) = command, let other = neighbour(of: city, to: side), !other.city.neighbours.isFreeForContract(side.opposite) {
+            return .refused(.dealStanding)
+        }
         let result = city.city.perform(command)
         if result.wasTaken {
             try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount) }
-            // It's down as sent before it arrives, so a region stopped between the two delivers it
-            // once when it opens.
-            if case .sendMoney(let side, _) = command, let other = neighbour(of: city, to: side) { try deliverMoney(to: other) }
+            taken()
+            try tellOthers(of: command, by: city)
         }
         return result
     }
@@ -250,8 +253,9 @@ public final class Region {
             if now.isMultiple(of: CityCalendar.stepsPerMonth) {
                 for city in cities {
                     try tellNextDoor(city)
-                    try deliverMoney(to: city)
+                    try settle(city)
                 }
+                for city in cities { try bill(city) }
             }
             let month = (now / CityCalendar.stepsPerMonth + 1) * CityCalendar.stepsPerMonth
             let next = min(month, end)
@@ -280,6 +284,79 @@ public final class Region {
         }
     }
 
+    // What a city did is on the disk before the one next door hears of it, so a region stopped between
+    // the two settles it when it opens.
+    private func tellOthers(of command: CityCommand, by city: RegionCity) throws(FormatError) {
+        switch command {
+        case .sendMoney(let side, _), .breakDeal(let side):
+            guard let other = neighbour(of: city, to: side) else { return }
+            try settle(other)
+        case .power(let side, let asked):
+            guard let other = neighbour(of: city, to: side) else { return }
+            if asked == .decline { try tell(other, .power(side.opposite, .declined)) }
+            try settle(other)
+            // Both cities are the player's, so the offer is as good as accepted.
+            if isAlone, case .offer(let terms) = asked {
+                try tellNextDoor(other)
+                try tell(other, .power(side.opposite, .accept(terms.mirrored)), synchronize: true)
+                try settle(city)
+            }
+        default:
+            return
+        }
+    }
+
+    private func settle(_ city: RegionCity) throws(FormatError) {
+        try deliverMoney(to: city)
+        for side in Side.allCases {
+            if let other = neighbour(of: city, to: side) { try settlePower(of: city, side, with: other) }
+        }
+    }
+
+    // Tells each of two cities what the other knows and it doesn't: that a contract was agreed or
+    // broken, what's offered, and what the buyer got and paid.
+    private func settlePower(of city: RegionCity, _ side: Side, with other: RegionCity) throws(FormatError) {
+        let ends = [(city, side, other), (other, side.opposite, city)]
+        func power(_ city: RegionCity, _ side: Side) -> PowerDealings { city.city.neighbours.power[side] ?? PowerDealings() }
+        for (here, side, there) in ends {
+            let (known, told) = (power(here, side), power(there, side.opposite))
+            if known.agreed > told.agreed {
+                try tell(there, .power(side.opposite, known.contract.map { .agreed($0.number, $0.terms.mirrored) } ?? .broken(known.agreed)))
+            }
+            if known.broken > told.broken { try tell(there, .power(side.opposite, .broken(known.broken))) }
+        }
+        for (here, side, there) in ends {
+            let offered = power(here, side).offered?.mirrored
+            if power(there, side.opposite).asked != offered { try tell(there, .power(side.opposite, .asked(offered))) }
+            if let sold = power(here, side).contract, sold.terms.kind == .citySells, let bought = power(there, side.opposite).contract,
+                bought.number == sold.number, (bought.delivered, bought.paid) != (sold.delivered, sold.paid)
+            {
+                try tell(here, .power(side, .supply(tiles: bought.delivered, paid: bought.paid)))
+            }
+        }
+    }
+
+    // Bills the buyer for the month that's beginning in each of a city's contracts. Of two cities at
+    // dates of their own, the first to reach a month of the contract brings its bill.
+    private func bill(_ city: RegionCity) throws(FormatError) {
+        for side in Side.allCases {
+            guard let contract = city.city.neighbours.power[side]?.contract, let other = neighbour(of: city, to: side),
+                let theirs = other.city.neighbours.power[side.opposite]?.contract, theirs.number == contract.number
+            else { continue }
+            let buys = contract.terms.kind == .cityBuys
+            let (buyer, bought, buyerSide) = buys ? (city, contract, side) : (other, theirs, side.opposite)
+            let seller = buys ? other : city
+            let since = city.city.tickCount - contract.startStep
+            let month = since / CityCalendar.stepsPerMonth
+            guard since >= 0, month >= bought.months, month < contract.terms.years * 12 else { continue }
+            let meets = CityNeighbours.joined(buyer.city.map, buyerSide, seller.city.map).contains(.power)
+            let tiles = meets ? min(contract.terms.power, seller.city.spareToSell(on: buyerSide.opposite)) : 0
+            // On the disk before the seller is paid.
+            try tell(buyer, .power(buyerSide, .bill(month: month, tiles: tiles)), synchronize: true)
+            try settlePower(of: city, side, with: other)
+        }
+    }
+
     // Gives a city what the ones beside it have sent and it hasn't had, such as while it waited.
     // What its treasury has no room for is tried again each month.
     private func deliverMoney(to city: RegionCity) throws(FormatError) {
@@ -294,10 +371,10 @@ public final class Region {
         city.quarter.next(to: side).flatMap { quarter in cities.first { $0.quarter == quarter } }
     }
 
-    // It's worked out from the cities again if it's lost, so it needn't be on the disk at once.
-    private func tell(_ city: RegionCity, _ command: CityCommand) throws(FormatError) {
+    // Most of it is worked out from the cities again if it's lost, so it needn't be on the disk at once.
+    private func tell(_ city: RegionCity, _ command: CityCommand, synchronize: Bool = false) throws(FormatError) {
         guard city.city.perform(command).wasTaken else { return }
-        try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount, synchronize: false) }
+        try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount, synchronize: synchronize) }
         onTold?(city.id, city.city.tickCount, command)
     }
 

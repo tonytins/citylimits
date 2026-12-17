@@ -140,12 +140,13 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | [`NBRS`](#nbrs) | The neighbours' deals | No deals |
 | [`NEXT`](#next) | The region's cities next door | Every neighbour is made up |
 | [`MONY`](#mony) | The money sent to and from them | None has been |
+| [`CTRC`](#ctrc) | The power contracts with them | There are none |
 | [`CHAL`](#chal) | The challenge a city is being played as | Not a challenge |
 | [`VHCL`](#vhcl) | The plane, the helicopter, and the ship | None about |
 | [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
 | [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
 
-`MODS`, `NEXT`, `MONY`, `CHAL`, `VHCL`, and `ZTYP` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, and a checksum after it is a whole `.ctyx`.
+`MODS`, `NEXT`, `MONY`, `CTRC`, `CHAL`, `VHCL`, and `ZTYP` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, and a checksum after it is a whole `.ctyx`.
 
 ### How fields are written
 
@@ -253,6 +254,27 @@ Only in a city from a region that has sent money next door or received some, and
 
 They're totals since the city was founded, so a region that was stopped can tell what one city sent and the other hasn't had. Opened on its own, outside a region, a city forgets them.
 
+### CTRC
+
+Only in a city from a region that has had a power contract with the city next door, or an offer of one, and never in a `.scn`.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `sides` | list of groups | One a side at most |
+
+A side has:
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `side` | text | As in `NBRS` |
+| `offered`, `asked` | group | What this city has offered, and what the other has. May be missing. Each has `kind`, `cityBuys` or `citySells`, as this city has it; `power`, 1 to 10,000 tiles; `money`, 0 to 1,000,000 a year; and `years`, 1 to 100 |
+| `agreed`, `broken` | number | The number of the last contract agreed here, from 1, and of the last one broken. 0 is none |
+| `contract` | group | The contract in force. May be missing |
+
+A contract has its `number`, the last one agreed; its `terms`, as an offer has them; `startStep`, the step its first month begins at; `months`, how many the buyer has been billed for, 0 in the seller's; `delivered`, the tiles of power crossing now; and `paid`, the money the buyer has paid for it so far, or the seller has received.
+
+Both cities have the contract, each from its own side and with its own steps, as cities may be at different dates. Opened on its own, outside a region, a city forgets them.
+
 ### CHAL
 
 Only in a `.ctyx`.
@@ -355,7 +377,7 @@ citylimits convert Joffburg.ctyf Joffburg.ctyx
 
 - `format` is `"ctyx"` or `"scn"`.
 - The histories, the settings, and the map hold the words as they are, 0 to 65,535. The map is 100 rows of 120, turned from the file's columns.
-- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `identity`, `mods`, `budget`, `ordinances`, `neighbours`, `nextDoor`, `money`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
+- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `identity`, `mods`, `budget`, `ordinances`, `neighbours`, `nextDoor`, `money`, `contracts`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
 - A box that isn't known, or wouldn't come back the same from its fields, has its bytes as base64 in `data`.
 
 [`city-file.v1.schema.json`](./schemas/city-file.v1.schema.json) describes it, and is the machine-readable list of every box's fields. JSON changed by hand has to open as a city before it's made into one.

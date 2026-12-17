@@ -29,6 +29,14 @@ struct CityCommandTests {
         (.setNextDoor(.west, nil), "nextdoor west none"),
         (.sendMoney(.east, total: 5000), "send east 5000"),
         (.receiveMoney(.west, total: 0), "receive west 0"),
+        (.power(.east, .offer(PowerTerms(.cityBuys, power: 300, money: 180, years: 10))), "power east offer buy 300 180 10"),
+        (.power(.east, .accept(PowerTerms(.citySells, power: 300, money: 0, years: 1))), "power east accept sell 300 0 1"),
+        (.power(.east, .withdraw), "power east withdraw"), (.power(.north, .decline), "power north decline"),
+        (.power(.east, .asked(nil)), "power east asked none"), (.power(.east, .declined), "power east declined"),
+        (.power(.east, .asked(PowerTerms(.citySells, power: 1, money: 2, years: 3))), "power east asked sell 1 2 3"),
+        (.power(.west, .agreed(4, PowerTerms(.citySells, power: 1, money: 2, years: 3))), "power west agreed 4 sell 1 2 3"),
+        (.power(.west, .broken(4)), "power west broken 4"), (.power(.west, .bill(month: 11, tiles: 250)), "power west bill 11 250"),
+        (.power(.west, .supply(tiles: 250, paid: 99)), "power west supply 250 99"),
     ]
 
     @Test(arguments: commands)
@@ -45,6 +53,9 @@ struct CityCommandTests {
         "nextdoor", "nextdoor up none", "nextdoor east", "nextdoor east 5 none", "nextdoor east 5 none ", "nextdoor east -1 none Hill",
         "nextdoor east 99999999999 none Hill", "nextdoor east 5 road,road Hill", "nextdoor east 5 road, Hill", "nextdoor east 5 path Hill",
         "send", "send east", "send up 5", "send east 5 6", "send east $5", "receive west",
+        "power", "power east", "power up withdraw", "power east cheat", "power east offer", "power east offer buy 1 2", "power east offer take 1 2 3",
+        "power east offer buy 1 2 3 4", "power east withdraw 5", "power east decline now", "power east agreed buy 1 2 3", "power east broken", "power east bill 1",
+        "power east supply 1 2 3", "power east asked",
     ])
     func aLineThatIsNoCommandIsRefused(line: String) {
         #expect(throws: FormatError.self) { try CityCommand(line: line) }

@@ -89,6 +89,15 @@ enum SaveShapes {
         ("cities", .list(.object([("side", .string), ("name", .string), ("people", .int32), ("joined", .list(.string))]))),
     ]
     static let money: [(String, Shape)] = [("sides", .list(.object([("side", .string), ("sent", .int64), ("received", .int64)])))]
+    static let terms: [(String, Shape)] = [("kind", .string), ("power", .int32), ("money", .int32), ("years", .int32)]
+    static let contracts: [(String, Shape)] = [
+        ("sides", .list(.object([
+            ("side", .string), ("offered", .object(terms)), ("asked", .object(terms)), ("agreed", .int32), ("broken", .int32),
+            ("contract", .object([
+                ("number", .int32), ("terms", .object(terms)), ("startStep", .int64), ("months", .int32), ("delivered", .int32), ("paid", .int64),
+            ])),
+        ]))),
+    ]
     static let vehicles: [(String, Shape)] = [("plane", .ints), ("helicopter", .ints), ("ship", .ints)]
     static let menaces: [(String, Shape)] = [("tornado", .ints), ("monster", .ints)]
     static let goal: [(String, Shape)] = [

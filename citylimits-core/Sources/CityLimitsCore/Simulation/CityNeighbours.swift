@@ -183,8 +183,11 @@ public final class CityNeighbours {
     /// What has been sent and received, on the sides where anything has.
     public internal(set) var money: [Side: MoneyCrossed] = [:]
 
-    /// Forgets the real cities next door and the money between them, for a city that's played on its own.
-    public func leaveRegion() { (nextDoor, money) = ([:], [:]) }
+    /// The power contracts with the region's cities, and the offers of them, on the sides that have had any.
+    public internal(set) var power: [Side: PowerDealings] = [:]
+
+    /// Forgets the real cities next door and what's between them, for a city that's played on its own.
+    public func leaveRegion() { (nextDoor, money, power) = ([:], [:], [:]) }
 
     public init(map: TileMap, seed: Int32) {
         self.map = map
@@ -218,16 +221,26 @@ public final class CityNeighbours {
         }
     }
 
+    /// The power lines along a side's edge.
+    func powerLines(on side: Side) -> [(x: Int, y: Int)] {
+        (0..<Self.length(of: side, map)).map { Self.tile(at: $0, on: side, map) }.filter { map[$0.x, $0.y].hasPowerLine }
+    }
+
+    // The tile that many along the edge, from the north or the west.
+    private static func tile(at index: Int, on side: Side, _ map: TileMap) -> (x: Int, y: Int) {
+        switch side {
+        case .north: (index, 0)
+        case .south: (index, map.height - 1)
+        case .west: (0, index)
+        case .east: (map.width - 1, index)
+        }
+    }
+
     private static func length(of side: Side, _ map: TileMap) -> Int { side == .north || side == .south ? map.width : map.height }
 
-    // What's on the tile that many along the edge, from the north or the west.
     private static func network(at index: Int, on side: Side, _ map: TileMap) -> Connections {
-        let state = switch side {
-        case .north: map[index, 0]
-        case .south: map[index, map.height - 1]
-        case .west: map[0, index]
-        case .east: map[map.width - 1, index]
-        }
+        let tile = tile(at: index, on: side, map)
+        let state = map[tile.x, tile.y]
         var found: Connections = []
         if state.hasRoad { found.insert(.road) }
         if state.isRail { found.insert(.rail) }
@@ -249,10 +262,12 @@ public final class CityNeighbours {
         return (0, commercial, industrial)
     }
 
-    /// The power the deals bring in, or send out below zero, over lines still connected.
+    /// The power the deals and contracts bring in, or send out below zero. A deal's lines have to be
+    /// connected still, and the region sees to a contract's.
     func powerTraded() -> Int {
         deals.filter { connections(to: $0.side).contains(.power) }
             .reduce(0) { $0 + ($1.kind == .cityBuys ? $1.power : -$1.power) }
+            + power.values.compactMap(\.contract).reduce(0) { $0 + ($1.terms.kind == .cityBuys ? $1.delivered : -$1.delivered) }
     }
 
     /// A year's money from the deals over lines still connected.

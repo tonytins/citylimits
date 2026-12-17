@@ -16,6 +16,8 @@ enum CityBoxes {
     static let nextDoor = BoxShape("NEXT", "nextDoor", fields: SaveShapes.nextDoor)
     /// The money that has crossed to and from those cities.
     static let money = BoxShape("MONY", "money", fields: SaveShapes.money)
+    /// The power contracts with those cities.
+    static let contracts = BoxShape("CTRC", "contracts", fields: SaveShapes.contracts)
     /// The challenge it's played as.
     static let challenge = BoxShape("CHAL", "challenge", fields: SaveShapes.challenge)
     static let vehicles = BoxShape("VHCL", "vehicles", fields: SaveShapes.vehicles)
@@ -30,7 +32,7 @@ enum CityBoxes {
         (section.name, .object(section.shape))
     })
 
-    static let all = [city, identity, mods, budget, ordinances, neighbours, nextDoor, money, challenge, vehicles, zoneTypes, resume]
+    static let all = [city, identity, mods, budget, ordinances, neighbours, nextDoor, money, contracts, challenge, vehicles, zoneTypes, resume]
 
     /// The challenge a `.scn` is, as the XML a test script is written in. The rest of the file is
     /// the city it starts from, so the XML doesn't say. Critical: without it, it's only a city.

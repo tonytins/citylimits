@@ -19,6 +19,8 @@ public enum CityCommand: Hashable, Sendable {
     case sendMoney(Side, total: Int)
     /// How much the city on a side has sent here in all. The region gives it, never a player.
     case receiveMoney(Side, total: Int)
+    /// Something about a power contract with the real city on a side.
+    case power(Side, PowerCommand)
 
     /// Whether it's for whoever runs the city, such as a region's host, and not for its player.
     public var isHostOnly: Bool {
@@ -32,6 +34,7 @@ public enum CityCommand: Hashable, Sendable {
     public var isRegionOnly: Bool {
         switch self {
         case .setNextDoor, .receiveMoney: true
+        case .power(_, let command): command.isRegionOnly
         default: false
         }
     }
@@ -54,6 +57,13 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case badAmount
     /// The treasury holds no more.
     case treasuryFull
+    case badTerms
+    /// The offer isn't the one that was accepted.
+    case offerChanged
+    /// There's a deal or a contract on that side already.
+    case dealStanding
+    /// No power line meets one across the border.
+    case linesDontMeet
 }
 
 /// What came of a command. One that wasn't taken changed nothing.
@@ -98,7 +108,7 @@ extension CitySimulation {
         case .declineOffer:
             return declineOffer() ? .done : .refused(.noOffer)
         case .breakDeal(let side):
-            return breakDeal(with: side) ? .done : .refused(.noDeal)
+            return breakDeal(with: side) ? .done : breakContract(with: side).map(CommandResult.refused) ?? .done
         case .rename(let name):
             return rename(name) ? .done : .refused(.badName)
         case .setDisasters(let disasters):
@@ -112,6 +122,8 @@ extension CitySimulation {
             return sendMoney(to: side, total: total).map(CommandResult.refused) ?? .done
         case .receiveMoney(let side, let total):
             return receiveMoney(from: side, total: total).map(CommandResult.refused) ?? .done
+        case .power(let side, let command):
+            return carryOut(command, on: side).map(CommandResult.refused) ?? .done
         }
     }
 }
@@ -157,6 +169,8 @@ extension CityCommand {
             return "send \(side.name) \(total)"
         case .receiveMoney(let side, let total):
             return "receive \(side.name) \(total)"
+        case .power(let side, let command):
+            return "power \(side.name) \(command.words)"
         }
     }
 
@@ -241,6 +255,9 @@ extension CityCommand {
         case "receive":
             try expect(2...2, "receive <side> <money received from there in all>")
             self = .receiveMoney(try side(0), total: try number(1))
+        case "power":
+            try expect(2...7, "power <side> offer|accept buy|sell <tiles> <money a year> <years>, or power <side> withdraw|decline")
+            self = .power(try side(0), try PowerCommand(words: values.dropFirst()))
         default:
             throw FormatError("'\(words[0])' is not a command.")
         }

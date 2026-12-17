@@ -69,10 +69,26 @@ The commands are:
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
 | `ordinance <id> on` or `off` | |
 | `offer accept` or `decline` | A neighbour's offer |
-| `breakdeal <side>` | `north`, `east`, `south`, or `west` |
+| `breakdeal <side>` | `north`, `east`, `south`, or `west`. Breaks a power contract with the region's city there too |
 | `send <side> <total>` | Sends money to the region's city there, until that much in all has gone to it |
+| `power <side> offer buy` or `sell <tiles> <money a year> <years>` | Offers the region's city there [a power contract](#power-contracts), such as `power west offer buy 300 180 10`. A new offer replaces the last |
+| `power <side> withdraw` | Takes the offer back |
+| `power <side> accept` and the offer | Such as `power east accept sell 300 180 10`, as this city would have it, in case the offer has changed since |
+| `power <side> decline` | |
 | `rename <name>` | |
 | `disasters none`, or the ones that may strike | Such as `disasters Fire Flood` |
+
+### Power contracts
+
+Two cities side by side can sell power from one to the other, when their power lines meet at the border. Offers wait until they're answered or withdrawn. In a region played alone both cities are the player's, so an offer is accepted at once.
+
+A contract begins with the next month, and each month the buyer pays for what it gets:
+
+- The seller's own city goes short before the buyer does. The buyer gets less only when the seller's plants make less than it has sold.
+- A buyer who can't pay gets no power that month and owes nothing. The same goes when the lines no longer meet.
+- Power comes in along the lines at the border, so a city with no plant can live on it.
+- Breaking a contract costs a year's money, which goes to the other city. A city without that much can't break it.
+- In a region played alone, a city that waits buys and sells as it was left. Each month of a contract is paid once, when the first of the two cities gets to it, and the years end on each city's own clock.
 
 ### Comparing two runs
 
@@ -151,7 +167,7 @@ my-region/
 
 A city is saved once a year, when the last player leaves, and when the server stops. The save is an ordinary [city file](./city-file.md), which the game opens if you copy it into your `Cities` folder. Saving waits until a disaster is over, and the log keeps the city until then.
 
-The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month. What the region tells a city of the one next door is there too, as `nextdoor east 19660 road,power Port Town`, and the money that arrived from one, as `receive east 5000`, the total so far. No player or host can send those:
+The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month. What the region tells a city of the one next door is there too, as `nextdoor east 19660 road,power Port Town`, and the money that arrived from one, as `receive east 5000`, the total so far. What becomes of a power contract is there as well, such as `power west bill 0 300`, the month and the tiles of power the buyer pays for. No player or host can send those:
 
 ```
 citylimits-log 1

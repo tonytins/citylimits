@@ -390,7 +390,7 @@ Phases:
   - [x] Step 1: offline time. In a region played alone only the open city runs, and hosting it catches the others up. Cities and regions have ids. `RegionDates` brings the cities together.
   - [x] Step 2: real neighbours. Each month the server tells a city who is next door, their people, and what meets at the border, and the city panel shows them and their mayor. It's a command only the region gives, `nextdoor`, kept in the city's log and its save.
   - [x] Step 3: money. One city can send another money, and a server stopped partway neither loses it nor pays it twice. Each city keeps the totals that crossed each side, and the region gives the other the difference. The Send button on the Neighbours tab came with it.
-  - [ ] Step 4: power contracts. An offer to buy or sell has an amount, a price, and years, and waits until it's answered or withdrawn. It's billed each month for what arrived. Breaking one costs a year's money, paid to the other mayor.
+  - [x] Step 4: power contracts. An offer to buy or sell has an amount, a price, and years, and waits until it's answered or withdrawn. It's billed each month for what arrived. Breaking one costs a year's money, paid to the other mayor. Each city keeps its own side of the contract, and the region tells each what the other did. The game has no window for them yet, only the server's commands.
   - [ ] Step 5: the windows, the news, and the markers at the map's edges.
 - [ ] Phase 7: mods fetched from the server into a folder of their own, never the player's.
 - [ ] Phase 8: the agent client, a separate program that joins as a watcher and offers what it sees to an agent over MCP. The host turns agents on, they're marked as agents in the player list and chat, they're held to a rate limit, and they don't keep a region running. Players' messages reach an agent marked as content, not instructions.
@@ -418,6 +418,7 @@ Yokohama's phases go in order, as each needs the one before. The first five are 
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | patch | Yokohama, phase 6's step 4: cities next door can sell each other power under contracts, paid monthly, so far by command alone. A city with no plant can live on what it buys. |
 | 2026-12-16 | patch | Yokohama, phase 6's step 3: a city can send money to the one next door, from a Send button on the Neighbours tab. |
 | 2026-12-16 | patch | Yokohama, phase 6's step 2: the cities of a region are each other's neighbours, with made-up ones on the sides that have none. Nothing is traded between them yet. |
 | 2026-12-16 | minor | Yokohama, phase 6's step 1: a region played alone runs one city at a time, as in SimCity 4, at Tony Bark's request, and its cities come to one date before it's hosted. Cities and regions have ids. Phase 6 has five steps and its design is settled, with power as the only thing traded. Yokohama stays at 50%. |

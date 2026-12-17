@@ -249,9 +249,9 @@ public final class RegionHost {
 
     /// Has a city do something, and tells whoever has it open.
     public func perform(_ command: CityCommand, in id: String) throws(FormatError) -> CommandResult {
-        let result = try region.perform(command, in: id)
+        let step = try region.city(id).city.tickCount
+        let result = try region.perform(command, in: id) { tell(.at(step, command), ofCity: id) }
         if result.wasTaken {
-            tell(.at(try region.city(id).city.tickCount, command), ofCity: id)
             if case .rename = command { tellSettled(try region.city(id)) }
         }
         return result

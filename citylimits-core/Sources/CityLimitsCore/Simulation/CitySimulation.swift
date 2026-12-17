@@ -257,7 +257,7 @@ public final class CitySimulation {
             traffic.fade()
             sendMessages()
         case Self.powerPhase:
-            power.trace(map, definitions: definitions, capacityPercent: ordinances.scaled(.powerCapacity, 100), traded: neighbours.powerTraded())
+            power.trace(map, definitions: definitions, capacityPercent: ordinances.scaled(.powerCapacity, 100), traded: neighbours.powerTraded(), entries: neighbours.powerEntries())
             if power.isBrownedOut { send(.brownouts) }
         case Self.landValuePhase:
             influences.update(.landValue)
@@ -469,7 +469,7 @@ public final class CitySimulation {
         case .needRail:
             return power.zones > Self.zonesBeforeRailIsNeeded && power.zones > railTiles
         case .needPower:
-            return power.zones > Self.zonesBeforePowerIsNeeded && power.coalPlants + power.nuclearPlants == 0
+            return power.zones > Self.zonesBeforePowerIsNeeded && power.coalPlants + power.nuclearPlants == 0 && neighbours.powerEntries().isEmpty
         case .needStadium:
             return facilities.checkStadium(census, cap: definitions.facility(.stadium).demandCap)
         case .needSeaport:
@@ -864,6 +864,7 @@ public final class CitySimulation {
     // Each month the deals over and an offer unanswered lapse; every six months, offset from the
     // petitions, a neighbour with a power line to the city may offer one.
     private func dealWithNeighbours() {
+        endContracts()
         let (ended, lapsed) = neighbours.expire(at: tickCount)
         for deal in ended { tell(.ended, deal.side, deal.kind, deal.power, deal.money) }
         if let lapsed { tell(.lapsed, lapsed.side, lapsed.kind, lapsed.power, lapsed.money) }

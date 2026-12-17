@@ -578,6 +578,33 @@ struct RegionHostTests {
         #expect(try table.isAlike(guest) && table.isAlike(other))
     }
 
+    @Test func playersAgreeOnPowerAndTheirCopiesWithThem() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let other = try table.settled(bob, name: "Bob", city: "Hill Town", in: .northeast)
+        func build(_ action: BuildAction, _ x1: Int, _ x2: Int) -> CityCommand {
+            var stroke = BuildStroke(action, x1, 30)
+            stroke.drag(to: x2, 30)
+            return .build(stroke)
+        }
+        let built = [guest.client.request(build(.powerLine, 110, 119)), guest.client.request(build(.coalPowerPlant, 107, 107))]
+        _ = other.client.request(build(.powerLine, 0, 9))
+        try table.wait(40)
+        #expect(built.allSatisfy { guest.answers[$0] == "taken" })
+        let terms = PowerTerms(.citySells, power: 300, money: 180, years: 1)
+        let offer = guest.client.request(.power(.east, .offer(terms)))
+        table.settle()
+        #expect(guest.answers[offer] == "taken" && other.client.city?.neighbours.power[.west]?.asked == terms.mirrored)
+        let forged = other.client.request(.power(.west, .agreed(1, terms.mirrored)))
+        let early = other.client.request(.power(.west, .accept(PowerTerms(.cityBuys, power: 300, money: 0, years: 1))))
+        let accepted = other.client.request(.power(.west, .accept(terms.mirrored)))
+        table.settle()
+        #expect(other.answers[forged] == "hostOnly" && other.answers[early] == "offerChanged" && other.answers[accepted] == "taken")
+        try table.wait(60)
+        #expect((other.client.city?.neighbours.power[.west]?.contract?.delivered ?? 0) == 300)
+        #expect(try table.isAlike(guest) && table.isAlike(other))
+    }
+
     @Test func aPlayerMovesBetweenCitiesNobodyElseHas() throws {
         let table = try table()
         let guest = try table.settled(ann)

@@ -17,6 +17,7 @@ extension CitySimulation {
         boxes.append(try Self.box(CityBoxes.neighbours, save.field("connections")))
         if !neighbours.nextDoor.isEmpty { boxes.append(try CityBoxes.nextDoor.box(save.field("nextDoor"))) }
         if !neighbours.money.isEmpty { boxes.append(try CityBoxes.money.box(save.field("money"))) }
+        if !neighbours.power.isEmpty { boxes.append(try CityBoxes.contracts.box(save.field("contracts"))) }
         if challenge != nil { boxes.append(try Self.box(CityBoxes.challenge, save.field("challenge"))) }
         if vehicles.plane != nil || vehicles.helicopter != nil || vehicles.ship != nil {
             boxes.append(try Self.box(CityBoxes.vehicles, save.field("vehicles")))
@@ -82,7 +83,7 @@ extension CitySimulation {
         for (box, section) in [("budget", "budget"), ("ordinances", "ordinances"), ("neighbours", "connections"), ("vehicles", "vehicles")] {
             if let value = contents.values[box] { save = save.setting(section, to: save.field(section).merging(value)) }
         }
-        for part in ["challenge", "nextDoor", "money"] {
+        for part in ["challenge", "nextDoor", "money", "contracts"] {
             if let value = contents.values[part] { save = save.setting(part, to: value) }
         }
         if let types = try contents.values["zoneTypes"].flatMap({ value throws(FormatError) in try standing(value, on: tiles.map) }) {

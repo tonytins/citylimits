@@ -96,6 +96,7 @@ extension CitySimulation {
                 neighbours.money[side].map { .object([("side", .string(side.name)), ("sent", .int($0.sent)), ("received", .int($0.received))]) }
             }))])))
         }
+        if !neighbours.power.isEmpty { fields.append(("contracts", captureContracts())) }
         return .object(fields)
     }
 
@@ -234,8 +235,30 @@ extension CitySimulation {
         }))])
     }
 
+    private static func word(for kind: DealKind) -> JSON { .string(kind == .cityBuys ? "cityBuys" : "citySells") }
+
+    private func captureContracts() -> JSON {
+        func terms(_ terms: PowerTerms) -> JSON {
+            .object([("kind", Self.word(for: terms.kind)), ("power", .int(terms.power)), ("money", .int(terms.money)), ("years", .int(terms.years))])
+        }
+        return .object([("sides", .array(Side.allCases.compactMap { side in
+            neighbours.power[side].map { dealings in
+                .object([
+                    ("side", .string(side.name)), ("offered", dealings.offered.map(terms) ?? .null), ("asked", dealings.asked.map(terms) ?? .null),
+                    ("agreed", .int(dealings.agreed)), ("broken", .int(dealings.broken)),
+                    ("contract", dealings.contract.map { contract in
+                        .object([
+                            ("number", .int(contract.number)), ("terms", terms(contract.terms)), ("startStep", .int(contract.startStep)),
+                            ("months", .int(contract.months)), ("delivered", .int(contract.delivered)), ("paid", .int(contract.paid)),
+                        ])
+                    } ?? .null),
+                ])
+            }
+        }))])
+    }
+
     private func captureConnections() -> JSON {
-        func kind(_ kind: DealKind) -> JSON { .string(kind == .cityBuys ? "cityBuys" : "citySells") }
+        func kind(_ kind: DealKind) -> JSON { Self.word(for: kind) }
         return .object([
             ("deals", .array(neighbours.deals.map { deal in
                 .object([
@@ -347,6 +370,10 @@ extension CitySimulation {
             city.neighbours.money = try money.readMoney()
             try money.finish(noun: "the save's money has")
         }
+        if var contracts = section.contracts {
+            city.neighbours.power = try contracts.readContracts()
+            try contracts.finish(noun: "the save's contracts have")
+        }
         try section.finish()
         try fields.finish(noun: "a save has")
         return LoadedCity(city: city, notes: notes)
@@ -370,7 +397,7 @@ extension CitySimulation {
     }
 }
 
-/// The sections of a city being read. The last four are there only when the city has them.
+/// The sections of a city being read. The last five are there only when the city has them.
 private struct Sections {
     var budget, census, demand, power, services, community, cityMaps, cycle: JSONFields
     var traffic, roadTraffic, rail, pollution, crime, fire, flood, facilities, founding: JSONFields
@@ -379,6 +406,7 @@ private struct Sections {
     var zoneTypes: JSONFields?
     var nextDoor: JSONFields?
     var money: JSONFields?
+    var contracts: JSONFields?
 
     init(_ save: inout JSONFields) throws(FormatError) {
         func core(_ name: String) throws(FormatError) -> JSONFields {
@@ -411,6 +439,7 @@ private struct Sections {
         zoneTypes = try save.object("zoneTypes")
         nextDoor = try save.object("nextDoor")
         money = try save.object("money")
+        contracts = try save.object("contracts")
     }
 
     func finish() throws(FormatError) {
@@ -832,6 +861,48 @@ private extension JSONFields {
             try fields.finish(noun: "a side's money has")
         }
         return money
+    }
+
+    mutating func readContracts() throws(FormatError) -> [Side: PowerDealings] {
+        let count = 0...CitySaveFormat.int32Max
+        func read(_ fields: JSONFields?, _ at: String) throws(FormatError) -> PowerTerms? {
+            guard var fields else { return nil }
+            let kind = try fields.requiredString("kind")
+            guard ["cityBuys", "citySells"].contains(kind) else { throw FormatError("\(at).kind: '\(kind)' is not cityBuys or citySells.") }
+            let terms = PowerTerms(
+                kind == "cityBuys" ? .cityBuys : .citySells, power: try fields.requiredInt("power", in: 1...PowerTerms.mostPower),
+                money: try fields.requiredInt("money", in: 0...PowerTerms.mostMoney), years: try fields.requiredInt("years", in: 1...PowerTerms.mostYears))
+            try fields.finish(noun: "a contract's terms have")
+            return terms
+        }
+        var sides: [Side: PowerDealings] = [:]
+        for (index, item) in try requiredArray("sides").enumerated() {
+            let at = "contracts.sides[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let name = try fields.requiredString("side")
+            guard let side = Side(name: name), sides[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
+            var dealings = PowerDealings()
+            dealings.offered = try read(try fields.object("offered"), "\(at).offered")
+            dealings.asked = try read(try fields.object("asked"), "\(at).asked")
+            dealings.agreed = try fields.requiredInt("agreed", in: count)
+            dealings.broken = try fields.requiredInt("broken", in: 0...dealings.agreed)
+            if var saved = try fields.object("contract") {
+                guard let terms = try read(try saved.object("terms"), "\(at).contract.terms") else { throw FormatError("\(at).contract.terms: is required.") }
+                // The latest one agreed, and not broken, or there'd be none.
+                let number = try saved.requiredInt("number", in: count)
+                guard number == dealings.agreed, number > dealings.broken else { throw FormatError("\(at).contract.number: isn't the last one agreed.") }
+                // Within reach of any date, so its end can be worked out.
+                var contract = PowerContract(number: number, terms: terms, startStep: try saved.requiredInt("startStep", in: 0...Int.max / 2))
+                contract.months = try saved.requiredInt("months", in: 0...terms.years * 12)
+                contract.delivered = try saved.requiredInt("delivered", in: 0...terms.power)
+                contract.paid = try saved.requiredInt("paid", in: 0...MoneyCrossed.most)
+                dealings.contract = contract
+                try saved.finish(noun: "a contract has")
+            }
+            sides[side] = dealings
+            try fields.finish(noun: "a side's contracts have")
+        }
+        return sides
     }
 
     mutating func restoreConnections(_ city: CitySimulation) throws(FormatError) {

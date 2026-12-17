@@ -64,8 +64,9 @@ public final class PowerGrid {
         return powered
     }
 
-    /// Traces power from every plant the scan counted.
-    public func trace(_ map: TileMap, definitions: CityDefinitions, capacityPercent: Int = 100, traded: Int = 0) {
+    /// Traces power from every plant the scan counted, and then from the `entries`, the lines at
+    /// the map's edges that bring in power a region's other city sells.
+    public func trace(_ map: TileMap, definitions: CityDefinitions, capacityPercent: Int = 100, traded: Int = 0, entries: [(x: Int, y: Int)] = []) {
         let tiles = map.width * map.height
         if stack.count != tiles || poweredTiles.count != tiles {
             poweredTiles = Array(repeating: false, count: tiles)
@@ -95,6 +96,7 @@ public final class PowerGrid {
                 trace(map, from: plant.x, plant.y)
             }
         }
+        for entry in entries where !isBrownedOut { trace(map, from: entry.x, entry.y) }
     }
 
     // A tile is marked as it is reached, so each is powered, and counted, once, and the stack
