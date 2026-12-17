@@ -112,6 +112,7 @@ public final class RegionHost {
             if let city = book.players[index].city, !region.cities.contains(where: { $0.id == city }) { book.players[index].city = nil }
         }
         region.onChecksum = { [weak self] id, step, checksum in self?.tell(.check(step, checksum), ofCity: id) }
+        region.onNextDoor = { [weak self] id, step, command in self?.tell(.at(step, command), ofCity: id) }
         for city in region.cities { try setDisasters([], in: city.id) }
     }
 
@@ -210,6 +211,8 @@ public final class RegionHost {
             for index in book.players.indices where book.players[index].fingerprint == fingerprint { book.players[index].city = id }
         }
         if let left = player.city { try setDisasters([], in: left) }
+        // It may have waited while the others went on.
+        if region.isAlone { try region.tellNextDoor(id) }
         if let connection = connections.values.first(where: { $0.isHere && $0.fingerprint == fingerprint }) {
             say(.welcome(city: id), to: connection)
             try settleDisasters(for: connection)
@@ -411,7 +414,7 @@ public final class RegionHost {
             guard spend(1, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
             guard let city = city(of: connection) else { return say(.refused(number, reason: "noCity"), to: connection) }
             guard connection.open == city else { return say(.refused(number, reason: "notOpen"), to: connection) }
-            if case .setDisasters = command { return say(.refused(number, reason: "hostOnly"), to: connection) }
+            if command.isHostOnly { return say(.refused(number, reason: "hostOnly"), to: connection) }
             switch try perform(command, in: city) {
             case .built(let result) where !result.changed: say(.refused(number, reason: "\(result.reason)"), to: connection)
             case .refused(let reason): say(.refused(number, reason: "\(reason)"), to: connection)

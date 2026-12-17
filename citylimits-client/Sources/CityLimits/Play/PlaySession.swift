@@ -59,6 +59,8 @@ final class PlaySession {
         settingsWindow.onClose = { [unowned settings] _ in settings.save() }
         settings.onProblem = { [unowned screen] problem in screen.advise(problem) }
         city.perform(.setDisasters(settings.settings.randomDisasters))
+        // A city copied out of a region has made-up neighbours again.
+        for side in city.neighbours.nextDoor.keys { city.perform(.setNextDoor(side, nil)) }
         if let file {
             cityFile = file
             savedText = CityFiles.snapshot(city)

@@ -50,6 +50,7 @@ public struct RegionConsole {
         case "command":
             let id = try fields.requiredString("city")
             let command = try CityCommand(line: fields.requiredString("command"))
+            if case .setNextDoor = command { throw FormatError("command: the region itself tells a city who's next door.") }
             try fields.finish(noun: noun)
             let result = if let host { try host.perform(command, in: id) } else { try region.perform(command, in: id) }
             switch result {

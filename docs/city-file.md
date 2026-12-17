@@ -138,12 +138,13 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | [`BUDG`](#budg) | The budget | A new city's |
 | [`ORDN`](#ordn) | The ordinances | None in force |
 | [`NBRS`](#nbrs) | The neighbours' deals | No deals |
+| [`NEXT`](#next) | The region's cities next door | Every neighbour is made up |
 | [`CHAL`](#chal) | The challenge a city is being played as | Not a challenge |
 | [`VHCL`](#vhcl) | The plane, the helicopter, and the ship | None about |
 | [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
 | [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
 
-`MODS`, `CHAL`, `VHCL`, and `ZTYP` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, and a checksum after it is a whole `.ctyx`.
+`MODS`, `NEXT`, `CHAL`, `VHCL`, and `ZTYP` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, and a checksum after it is a whole `.ctyx`.
 
 ### How fields are written
 
@@ -230,6 +231,16 @@ A side is `north`, `east`, `south`, or `west`. A kind is `cityBuys` or `citySell
 | `incomeFund`, `costFund`, `lastYear`, `estimated` | as in `ORDN` | The deals' money |
 
 The neighbours' names and sizes come from the seed, and the roads to them from the map.
+
+### NEXT
+
+Only in a city from a region with another beside it, and never in a `.scn`.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `cities` | list of groups | One a side at most: `side`, as in `NBRS`; `name`, 1 to 32 characters; `people`; and `joined`, a list of texts, which of `road`, `rail`, and `power` meet at the border |
+
+The region tells a city of these once a month, so they're as of the last time. A side with a real city offers no made-up deals, and a deal already made there runs to its end. Opened on its own, outside a region, a city has made-up neighbours on every side again.
 
 ### CHAL
 
@@ -333,7 +344,7 @@ citylimits convert Joffburg.ctyf Joffburg.ctyx
 
 - `format` is `"ctyx"` or `"scn"`.
 - The histories, the settings, and the map hold the words as they are, 0 to 65,535. The map is 100 rows of 120, turned from the file's columns.
-- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `identity`, `mods`, `budget`, `ordinances`, `neighbours`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
+- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `identity`, `mods`, `budget`, `ordinances`, `neighbours`, `nextDoor`, `challenge`, `vehicles`, `zoneTypes`, and `resume`. What may be missing is `null`.
 - A box that isn't known, or wouldn't come back the same from its fields, has its bytes as base64 in `data`.
 
 [`city-file.v1.schema.json`](./schemas/city-file.v1.schema.json) describes it, and is the machine-readable list of every box's fields. JSON changed by hand has to open as a city before it's made into one.

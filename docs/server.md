@@ -16,7 +16,9 @@ swift run --package-path citylimits-server citylimits-server my-region --listen 
 
 A region has one map, 240 by 200 tiles, grown from its seed as a city's is. Each city has a quarter of it, the usual 120 by 100: `northwest`, `northeast`, `southwest`, or `southeast`, which is also the city's id. A river that leaves one city's map runs on into the next. A quarter can be dry, or mostly sea on an island.
 
-Each city is still run on its own: a disaster stops at its border, and its neighbours are made up.
+Each city is still run on its own: a disaster stops at its border.
+
+Once a month each city hears of the ones beside it: their names, their people, and which roads, rail, and power lines meet at the border. Its other sides have made-up neighbours, as a city on its own does. In a region played alone, a city that waited hears when it's next opened.
 
 ### Regions from before 0.7.123
 
@@ -146,7 +148,7 @@ my-region/
 
 A city is saved once a year, when the last player leaves, and when the server stops. The save is an ordinary [city file](./city-file.md), which the game opens if you copy it into your `Cities` folder. Saving waits until a disaster is over, and the log keeps the city until then.
 
-The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month:
+The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month. What the region tells a city of the one next door is there too, as `nextdoor east 19660 road,power Port Town`, which no player or host can send:
 
 ```
 citylimits-log 1

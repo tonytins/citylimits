@@ -388,7 +388,7 @@ Phases:
   - [x] Step 4: the rest. `WholeWindows` brings a window back onto the screen when the game's own gets smaller or the window is opened again. The zones row fits as many zone types as a city can have, 255, at 800 by 600. The Help window and [the design page](./design/README.md) describe the new interface.
 - [ ] Phase 6: neighbours. Other players' cities stand at a city's edges in place of made-up ones, which fill the sides with no player. Players offer each other contracts, power first, as Senri's neighbours do, and can send each other money. A deal is paid and delivered by the server, so neither side can be charged for what didn't arrive.
   - [x] Step 1: offline time. In a region played alone only the open city runs, and hosting it catches the others up. Cities and regions have ids. `RegionDates` brings the cities together.
-  - [ ] Step 2: real neighbours. Each month the server tells a city who is next door, their people, and what connects them, and the city panel shows them and their mayor.
+  - [x] Step 2: real neighbours. Each month the server tells a city who is next door, their people, and what meets at the border, and the city panel shows them and their mayor. It's a command only the region gives, `nextdoor`, kept in the city's log and its save.
   - [ ] Step 3: money. One city can send another money, and a server stopped partway neither loses it nor pays it twice.
   - [ ] Step 4: power contracts. An offer to buy or sell has an amount, a price, and years, and waits until it's answered or withdrawn. It's billed each month for what arrived. Breaking one costs a year's money, paid to the other mayor.
   - [ ] Step 5: the windows, the news, and the markers at the map's edges.
@@ -418,6 +418,7 @@ Yokohama's phases go in order, as each needs the one before. The first five are 
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-16 | patch | Yokohama, phase 6's step 2: the cities of a region are each other's neighbours, with made-up ones on the sides that have none. Nothing is traded between them yet. |
 | 2026-12-16 | minor | Yokohama, phase 6's step 1: a region played alone runs one city at a time, as in SimCity 4, at Tony Bark's request, and its cities come to one date before it's hosted. Cities and regions have ids. Phase 6 has five steps and its design is settled, with power as the only thing traded. Yokohama stays at 50%. |
 | 2026-12-16 | minor | Yokohama, phase 5's step 4: windows stay whole on a smaller screen, the zones row fits every zone type a city can have, and Help and the design page are brought up to date. Phase 5 is done, and Yokohama is at 50%, four phases of eight. Phase 3's try between two computers is still left; neighbours, phase 6, are next. |
 | 2026-12-16 | patch | Yokohama, phase 5's step 3: the overview becomes a mini map at the bottom right and a window of data views, as Tony Bark asked, and phase 5 has four steps. No milestone moves. |

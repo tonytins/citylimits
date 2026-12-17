@@ -12,6 +12,8 @@ enum CityBoxes {
     static let budget = BoxShape("BUDG", "budget", fields: SaveShapes.budget.filter { !bodyBudget.contains($0.0) })
     static let ordinances = BoxShape("ORDN", "ordinances", fields: SaveShapes.ordinances)
     static let neighbours = BoxShape("NBRS", "neighbours", fields: SaveShapes.connections)
+    /// The region's cities next door. A box of its own, so a version that doesn't know it keeps it.
+    static let nextDoor = BoxShape("NEXT", "nextDoor", fields: SaveShapes.nextDoor)
     /// The challenge it's played as.
     static let challenge = BoxShape("CHAL", "challenge", fields: SaveShapes.challenge)
     static let vehicles = BoxShape("VHCL", "vehicles", fields: SaveShapes.vehicles)
@@ -26,7 +28,7 @@ enum CityBoxes {
         (section.name, .object(section.shape))
     })
 
-    static let all = [city, identity, mods, budget, ordinances, neighbours, challenge, vehicles, zoneTypes, resume]
+    static let all = [city, identity, mods, budget, ordinances, neighbours, nextDoor, challenge, vehicles, zoneTypes, resume]
 
     /// The challenge a `.scn` is, as the XML a test script is written in. The rest of the file is
     /// the city it starts from, so the XML doesn't say. Critical: without it, it's only a city.

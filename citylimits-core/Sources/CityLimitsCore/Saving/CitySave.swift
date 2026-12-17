@@ -89,6 +89,8 @@ extension CitySimulation {
         // Only a city being played as a challenge has one.
         if let challenge { fields.append(("challenge", challenge.capture())) }
         if let zoneTypes { fields.append(("zoneTypes", zoneTypes)) }
+        // Only in a region, so every other city keeps the checksums it has.
+        if !neighbours.nextDoor.isEmpty { fields.append(("nextDoor", captureNextDoor())) }
         return .object(fields)
     }
 
@@ -216,6 +218,17 @@ extension CitySimulation {
         }
     }
 
+    private func captureNextDoor() -> JSON {
+        .object([("cities", .array(Side.allCases.compactMap { side in
+            neighbours.nextDoor[side].map { city in
+                .object([
+                    ("side", .string(side.name)), ("name", .string(city.name)), ("people", .int(city.people)),
+                    ("joined", .array(city.joined.names.map(JSON.string))),
+                ])
+            }
+        }))])
+    }
+
     private func captureConnections() -> JSON {
         func kind(_ kind: DealKind) -> JSON { .string(kind == .cityBuys ? "cityBuys" : "citySells") }
         return .object([
@@ -321,6 +334,10 @@ extension CitySimulation {
             city.challenge = try Challenge.restore(&challenge)
             try challenge.finish(noun: "a challenge has")
         }
+        if var nextDoor = section.nextDoor {
+            city.neighbours.nextDoor = try nextDoor.readNextDoor()
+            try nextDoor.finish(noun: "the save's nextDoor has")
+        }
         try section.finish()
         try fields.finish(noun: "a save has")
         return LoadedCity(city: city, notes: notes)
@@ -344,13 +361,14 @@ extension CitySimulation {
     }
 }
 
-/// The sections of a city being read. The last two are there only when the city has them.
+/// The sections of a city being read. The last three are there only when the city has them.
 private struct Sections {
     var budget, census, demand, power, services, community, cityMaps, cycle: JSONFields
     var traffic, roadTraffic, rail, pollution, crime, fire, flood, facilities, founding: JSONFields
     var ordinances, connections, radiation, vehicles, menaces: JSONFields
     var challenge: JSONFields?
     var zoneTypes: JSONFields?
+    var nextDoor: JSONFields?
 
     init(_ save: inout JSONFields) throws(FormatError) {
         func core(_ name: String) throws(FormatError) -> JSONFields {
@@ -381,6 +399,7 @@ private struct Sections {
         menaces = try core("menaces")
         challenge = try save.object("challenge")
         zoneTypes = try save.object("zoneTypes")
+        nextDoor = try save.object("nextDoor")
     }
 
     func finish() throws(FormatError) {
@@ -772,9 +791,27 @@ private extension JSONFields {
         }
     }
 
+    mutating func readNextDoor() throws(FormatError) -> [Side: CityNextDoor] {
+        var cities: [Side: CityNextDoor] = [:]
+        for (index, item) in try requiredArray("cities").enumerated() {
+            let at = "nextDoor.cities[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let name = try fields.requiredString("side")
+            guard let side = Side(name: name), cities[side] == nil else { throw FormatError("\(at).side: '\(name)' is not a side, or is there twice.") }
+            guard let joined = Connections(names: try fields.strings("joined") ?? []) else {
+                throw FormatError("\(at).joined: needs road, rail, and power, each at most once.")
+            }
+            let city = CityNextDoor(name: try fields.requiredString("name"), people: try fields.requiredInt("people", in: 0...CityNextDoor.mostPeople), joined: joined)
+            guard city.isValid else { throw FormatError("\(at).name: isn't a city's name.") }
+            cities[side] = city
+            try fields.finish(noun: "a city next door has")
+        }
+        return cities
+    }
+
     mutating func restoreConnections(_ city: CitySimulation) throws(FormatError) {
         func side(_ name: String, _ at: String) throws(FormatError) -> Side {
-            guard let side = Side.allCases.first(where: { $0.name == name }) else {
+            guard let side = Side(name: name) else {
                 throw FormatError("\(at): '\(name)' is not north, east, south, or west.")
             }
             return side

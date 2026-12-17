@@ -108,9 +108,10 @@ final class CityJournal {
         }
     }
 
-    /// Adds a command the city took, and waits for it to be on the disk.
-    func add(_ command: CityCommand, at step: Int) throws(FormatError) {
-        try append(CommandLog.line(.command(command), at: step), synchronize: true)
+    /// Adds a command the city took, and waits for it to be on the disk unless it's one that would
+    /// be given again anyway.
+    func add(_ command: CityCommand, at step: Int, synchronize: Bool = true) throws(FormatError) {
+        try append(CommandLog.line(.command(command), at: step), synchronize: synchronize)
     }
 
     /// Adds the city's checksum, which also says how far it ran, and returns it.

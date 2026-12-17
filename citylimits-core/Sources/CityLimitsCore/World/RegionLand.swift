@@ -9,6 +9,17 @@ public struct RegionLand {
         public var row: Int { self == .southwest || self == .southeast ? 1 : 0 }
         /// Its place among them all, from 0.
         public var number: Int { row * RegionLand.across + column }
+
+        /// The quarter on a side of this one, or nil at the region's edge.
+        public func next(to side: Side) -> Quarter? {
+            let (column, row) = switch side {
+            case .north: (column, row - 1)
+            case .east: (column + 1, row)
+            case .south: (column, row + 1)
+            case .west: (column - 1, row)
+            }
+            return Self.allCases.first { $0.column == column && $0.row == row }
+        }
     }
 
     /// How many quarters fit side by side, either way.

@@ -14,6 +14,20 @@ public enum Side: Int, CaseIterable, Sendable {
         case .west: "west"
         }
     }
+
+    public init?(name: String) {
+        guard let side = Self.allCases.first(where: { $0.name == name }) else { return nil }
+        self = side
+    }
+
+    public var opposite: Side {
+        switch self {
+        case .north: .south
+        case .east: .west
+        case .south: .north
+        case .west: .east
+        }
+    }
 }
 
 /// What runs from the city to a neighbour across a side of the map.
@@ -24,6 +38,20 @@ public struct Connections: OptionSet, Hashable, Sendable {
     public static let road = Connections(rawValue: 1)
     public static let rail = Connections(rawValue: 2)
     public static let power = Connections(rawValue: 4)
+
+    /// Each with its name in saves and commands.
+    static let named: [(Connections, name: String)] = [(.road, "road"), (.rail, "rail"), (.power, "power")]
+
+    var names: [String] { Self.named.filter { contains($0.0) }.map(\.name) }
+
+    /// Nil for a name that isn't one, or one that's there twice.
+    init?(names: [String]) {
+        self = []
+        for name in names {
+            guard let each = Self.named.first(where: { $0.name == name })?.0, !contains(each) else { return nil }
+            insert(each)
+        }
+    }
 }
 
 /// Which way the power goes in a deal.
@@ -42,6 +70,20 @@ public struct Neighbour: Hashable, Sendable {
     public let share: Int
 
     public func population(beside population: Int) -> Int { start + max(0, population) * share / 100 }
+}
+
+/// A region's city next door, as it was when the region last told of it, which is once a month.
+public struct CityNextDoor: Hashable, Sendable {
+    public static let mostPeople = CitySaveFormat.int32Max
+
+    public let name: String
+    public let people: Int
+    /// What runs across the border, meeting on both sides of it.
+    public let joined: Connections
+
+    public init(name: String, people: Int, joined: Connections) { (self.name, self.people, self.joined) = (name, people, joined) }
+
+    var isValid: Bool { CitySimulation.isValidName(name) && (0...Self.mostPeople).contains(people) }
 }
 
 /// A power deal in force, until its end step.
@@ -84,7 +126,9 @@ public struct NeighbourNews: Hashable, Sendable {
 }
 
 /// The cities beyond the map's edges, after SimCity 3000's neighbours: roads and rail to them lift
-/// demand, and a power line to one lets the city trade power under deals they offer.
+/// demand, and a power line to one lets the city trade power under deals they offer. In a region a
+/// side may have a real city instead, which offers none of those; a deal made there before it came
+/// runs to its end.
 public final class CityNeighbours {
     public static let dealPopulation = 2000
     public static let termYears = 10
@@ -106,11 +150,13 @@ public final class CityNeighbours {
     ]
 
     private let map: TileMap
-    /// The four neighbours, by side.
+    /// The four made-up neighbours, by side, real city there or not.
     public let all: [Neighbour]
     public internal(set) var deals: [Deal] = []
     public internal(set) var offer: Offer?
     var grudgeUntil = [0, 0, 0, 0]
+    /// The region's cities, on the sides that have one.
+    public internal(set) var nextDoor: [Side: CityNextDoor] = [:]
 
     public init(map: TileMap, seed: Int32) {
         self.map = map
@@ -133,20 +179,31 @@ public final class CityNeighbours {
 
     /// What runs off the map on one side.
     public func connections(to side: Side) -> Connections {
-        var found: Connections = []
-        let count = side == .north || side == .south ? map.width : map.height
-        for index in 0..<count {
-            let (x, y) = switch side {
-            case .north: (index, 0)
-            case .south: (index, map.height - 1)
-            case .west: (0, index)
-            case .east: (map.width - 1, index)
-            }
-            let state = map[x, y]
-            if state.hasRoad { found.insert(.road) }
-            if state.isRail { found.insert(.rail) }
-            if state.hasPowerLine { found.insert(.power) }
+        (0..<Self.length(of: side, map)).reduce(into: []) { $0.formUnion(Self.network(at: $1, on: side, map)) }
+    }
+
+    /// What runs on from a city to the one on a side of it, each tile of the border against the one
+    /// across it.
+    public static func joined(_ map: TileMap, _ side: Side, _ other: TileMap) -> Connections {
+        (0..<min(length(of: side, map), length(of: side.opposite, other))).reduce(into: []) { joined, index in
+            joined.formUnion(network(at: index, on: side, map).intersection(network(at: index, on: side.opposite, other)))
         }
+    }
+
+    private static func length(of side: Side, _ map: TileMap) -> Int { side == .north || side == .south ? map.width : map.height }
+
+    // What's on the tile that many along the edge, from the north or the west.
+    private static func network(at index: Int, on side: Side, _ map: TileMap) -> Connections {
+        let state = switch side {
+        case .north: map[index, 0]
+        case .south: map[index, map.height - 1]
+        case .west: map[0, index]
+        case .east: map[map.width - 1, index]
+        }
+        var found: Connections = []
+        if state.hasRoad { found.insert(.road) }
+        if state.isRail { found.insert(.rail) }
+        if state.hasPowerLine { found.insert(.power) }
         return found
     }
 
@@ -205,7 +262,7 @@ public final class CityNeighbours {
             return nil
         }
         guard let neighbour = all.first(where: {
-            deal(with: $0.side) == nil && !holdsGrudge($0.side, at: step) && connections(to: $0.side).contains(.power)
+            nextDoor[$0.side] == nil && deal(with: $0.side) == nil && !holdsGrudge($0.side, at: step) && connections(to: $0.side).contains(.power)
         }) else { return nil }
         let money = power / 100 * (kind == .cityBuys ? Self.buyPricePer100 : Self.sellPricePer100)
         offer = Offer(

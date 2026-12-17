@@ -544,6 +544,23 @@ struct RegionHostTests {
         #expect(table.host.players.map(\.state) == [.here])
     }
 
+    @Test func aPlayersCopyHearsWhoIsNextDoorAsTheHostsDoes() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let other = try table.settled(bob, name: "Bob", city: "Hill Town", in: .northeast)
+        try table.wait(40)
+        #expect(guest.client.city?.neighbours.nextDoor[.east]?.name == "Hill Town" && other.client.city?.neighbours.nextDoor[.west]?.name == "Port Town")
+        #expect(try table.isAlike(guest) && table.isAlike(other))
+        // A player can't say who's beside them.
+        let forged = guest.client.request(.setNextDoor(.north, CityNextDoor(name: "Atlantis", people: 1, joined: [])))
+        table.settle()
+        #expect(guest.answers[forged] == "hostOnly" && guest.client.city?.neighbours.nextDoor[.north] == nil)
+        // One who joins now gets it with the city.
+        table.drop(guest)
+        let back = try table.connect(ann, table.invite())
+        #expect(try table.isAlike(back) && back.client.city?.neighbours.nextDoor[.east]?.name == "Hill Town")
+    }
+
     @Test func aPlayerMovesBetweenCitiesNobodyElseHas() throws {
         let table = try table()
         let guest = try table.settled(ann)

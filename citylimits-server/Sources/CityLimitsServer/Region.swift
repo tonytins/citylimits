@@ -56,6 +56,8 @@ public final class Region {
     private(set) var failure: FormatError?
     /// Told a city's checksum every month, as it's written down.
     var onChecksum: ((_ id: String, _ step: Int, _ checksum: UInt64) -> Void)?
+    /// Told when a city has heard of the one next door.
+    var onNextDoor: ((_ id: String, _ step: Int, _ command: CityCommand) -> Void)?
 
     public var date: GameDate { CityCalendar.date(at: step / CityCalendar.stepsPerCount) }
 
@@ -107,7 +109,10 @@ public final class Region {
         }
         // The clock is as far as any city got, and the others run up to it.
         step = cities.map(\.city.tickCount).max() ?? step
-        guard !isAlone else { return }
+        guard !isAlone else {
+            for city in cities { try tellNextDoor(city) }
+            return
+        }
         if hadOwnDates, cities.contains(where: { $0.city.tickCount != step }) { throw FormatError("The region's cities are at different dates, and have to be brought together before they share a clock.") }
         for city in cities where city.city.tickCount < step {
             city.city.run(steps: step - city.city.tickCount)
@@ -209,7 +214,8 @@ public final class Region {
     }
 
     /// Runs every city a number of steps. Each writes down its checksum every month, and is saved
-    /// every year, or once it's calm again after that. `mark` writes down where a run ended.
+    /// every year, or once it's calm again after that. Each month begins with what the cities next
+    /// door are like. `mark` writes down where a run ended.
     public func run(steps: Int) throws(FormatError) {
         if let failure { throw failure }
         try JSONFields.check(steps, in: 0...Self.maxSteps, at: "steps")
@@ -232,6 +238,9 @@ public final class Region {
         var now = start
         let end = start + steps
         while now < end {
+            // At the month's start and not its end, so a region stopped before they'd all heard tells
+            // the rest when it goes on.
+            if now.isMultiple(of: CityCalendar.stepsPerMonth) { for city in cities { try tellNextDoor(city) } }
             let month = (now / CityCalendar.stepsPerMonth + 1) * CityCalendar.stepsPerMonth
             let next = min(month, end)
             for city in cities {
@@ -242,6 +251,23 @@ public final class Region {
             }
             now = next
             step = max(step, now)
+        }
+    }
+
+    /// Tells a city how the ones beside it are now, where that has changed.
+    func tellNextDoor(_ id: String) throws(FormatError) { try tellNextDoor(try city(id)) }
+
+    private func tellNextDoor(_ city: RegionCity) throws(FormatError) {
+        for side in Side.allCases {
+            let other = city.quarter.next(to: side).flatMap { quarter in cities.first { $0.quarter == quarter }?.city }
+            let now = other.map { other in
+                CityNextDoor(name: other.name, people: max(0, other.census.cityPopulation), joined: CityNeighbours.joined(city.city.map, side, other.map))
+            }
+            guard city.city.neighbours.nextDoor[side] != now else { continue }
+            let command = CityCommand.setNextDoor(side, now)
+            guard city.city.perform(command).wasTaken else { continue }
+            try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount, synchronize: false) }
+            onNextDoor?(city.id, city.city.tickCount, command)
         }
     }
 

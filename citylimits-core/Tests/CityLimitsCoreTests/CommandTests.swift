@@ -24,6 +24,9 @@ struct CityCommandTests {
         (.rename("\u{301}abc"), "rename \u{301}abc"),
         (.setDisasters([]), "disasters none"),
         (.setDisasters([.monster, .fire]), "disasters Fire Monster"),
+        (.setNextDoor(.east, CityNextDoor(name: "New  Port Town", people: 19_660, joined: [.power, .road])), "nextdoor east 19660 road,power New  Port Town"),
+        (.setNextDoor(.north, CityNextDoor(name: "none", people: 0, joined: [])), "nextdoor north 0 none none"),
+        (.setNextDoor(.west, nil), "nextdoor west none"),
     ]
 
     @Test(arguments: commands)
@@ -37,6 +40,8 @@ struct CityCommandTests {
         "build Castle 1 2 3 4", "build Road 1 2 3 x", "build Road 1 2 3 4 row-houses", "build ZoneResidential 1 2 3 4 a b",
         "funding 1 2", "ordinance a", "ordinance a yes", "offer", "offer take", "breakdeal up", "rename", "rename ",
         "rename abcdefghijklmnopqrstuvwxyz0123456789", "rename a\tb", "disasters", "disasters none Fire", "disasters Locusts", "quit",
+        "nextdoor", "nextdoor up none", "nextdoor east", "nextdoor east 5 none", "nextdoor east 5 none ", "nextdoor east -1 none Hill",
+        "nextdoor east 99999999999 none Hill", "nextdoor east 5 road,road Hill", "nextdoor east 5 road, Hill", "nextdoor east 5 path Hill",
     ])
     func aLineThatIsNoCommandIsRefused(line: String) {
         #expect(throws: FormatError.self) { try CityCommand(line: line) }
@@ -63,6 +68,7 @@ struct CityCommandTests {
         (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),
         (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.acceptOffer, .noOffer), (.declineOffer, .noOffer),
         (.breakDeal(.north), .noDeal), (.rename("a\nb"), .badName),
+        (.setNextDoor(.east, CityNextDoor(name: "", people: 5, joined: [])), .badNeighbour), (.setNextDoor(.east, CityNextDoor(name: "Hill", people: -1, joined: [])), .badNeighbour),
     ])
     func aRefusedCommandChangesNothing(command: CityCommand, refusal: CommandRefusal) {
         let city = SimulationParityTests.scriptedTown()

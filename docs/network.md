@@ -141,7 +141,7 @@ A later version may have others, so a reason a player doesn't know still ends th
 - A stranger without an invite that works is told only that, and not the version or the mods.
 - A code belongs to the first player to use it. They can come back with it while they wait, and nobody else can.
 - Everyone in the region may see each city from above, with its name, its people, and its mayor. Anyone who's in may also open it, and then has a whole copy of it, with its funds, its taxes, and its news.
-- A player changes only the city that's theirs, which they founded or were given, and only while it's the one they have open. Which disasters may strike is the host's to set, and none strike a city whose mayor is away or visiting another.
+- A player changes only the city that's theirs, which they founded or were given, and only while it's the one they have open. Which disasters may strike is the host's to set, and none strike a city whose mayor is away or visiting another. The region alone says who's next door, with `nextdoor <side> <people> <what joins them> <name>`, or `nextdoor <side> none`. What joins them is `none`, or `road`, `rail`, and `power` with commas between.
 - One player can ask for about 20 commands a second, and a burst of 60. Founding, opening, or looking at cities, or saying something, counts as ten. Past that the answer is `refused <number> tooFast`.
 - What's said goes to the players who are in, not to those still waiting. A name in it is only what its player calls themselves.
 - At most 32 are connected, 8 of them waiting for up to 10 minutes. The handshake has 10 seconds.

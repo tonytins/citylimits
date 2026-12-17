@@ -333,6 +333,10 @@ final class RegionPlay {
         opened.regionSwitch = regionSwitch
         opened.onEscape = { [unowned self] in onEscape?() }
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
+        opened.cityPanel.onNeighbours = { [unowned self] in link.look() }
+        if let quarter = visiting ?? own {
+            opened.cityPanel.mayorNextDoor = { [unowned self] side in quarter.next(to: side).flatMap { link.sights[$0]?.mayor?.name } }
+        }
         opened.cityPanel.mayor = visiting == nil ? name : visiting.flatMap { link.sights[$0]?.mayor?.name } ?? (isSame ? old?.cityPanel.mayor : nil)
         // A player who was looking at the region goes to the city that has come, and stays where
         // they are for one that's only sent again.

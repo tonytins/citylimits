@@ -17,6 +17,8 @@ final class CityPanelWindow {
 
     private static let narrowWidth: Float = 420
     private static let wideWidth: Float = 720
+    // With room for a city's name and its mayor's on one line.
+    private static let nextDoorWidth: Float = 600
     private static let cityHeight: Float = 226
     private static let challengeHeight: Float = 380
     // The Edit scenario button's row, under a draft's goals.
@@ -56,6 +58,10 @@ final class CityPanelWindow {
 
     /// The name the city's player goes by, in a region.
     var mayor: String?
+    /// The mayor of a region's city on a side, if it has one.
+    var mayorNextDoor: ((Side) -> String?)?
+    /// Told when the neighbours are shown, to find out who their mayors are.
+    var onNeighbours: (() -> Void)?
 
     private var challenge: Challenge? { city.challenge ?? draft }
     private var isDraft: Bool { city.challenge == nil && draft != nil }
@@ -135,7 +141,8 @@ final class CityPanelWindow {
             view.setBounds(Rectangle(x: 12, y: 8 + rows + 8, width: Self.narrowWidth - 24, height: 12), named: "ordinanceNote")
             view.setWindowSize(Vector2(x: Self.narrowWidth, y: 8 + rows + 30))
         case .neighbours:
-            view.setWindowSize(Vector2(x: Self.narrowWidth, y: Self.neighboursHeight))
+            layNeighbours(width: city.neighbours.nextDoor.isEmpty ? Self.narrowWidth : Self.nextDoorWidth)
+            onNeighbours?()
         }
         refresh()
     }
@@ -304,26 +311,56 @@ final class CityPanelWindow {
 
     // MARK: Neighbours
 
+    // The document has them at the narrow width, and the rest of each line is the window's.
+    private func layNeighbours(width: Float) {
+        for side in Side.allCases {
+            let (index, y) = (side.rawValue, Float(side.rawValue) * 48)
+            view.setBounds(Rectangle(x: 12, y: 10 + y, width: width - 24, height: 14), named: "neighbour\(index)")
+            for line in ["links", "deal"] { view.setBounds(Rectangle(x: 12, y: 30 + y, width: width - 90, height: 12), named: "\(line)\(index)") }
+            view.setBounds(Rectangle(x: width - 70, y: 24 + y, width: 58, height: 20), named: "break\(index)")
+        }
+        view.setBounds(Rectangle(x: 12, y: 200, width: width - 24, height: 18), named: "offer")
+        view.setWindowSize(Vector2(x: width, y: Self.neighboursHeight))
+    }
+
+    // What runs off the map, and for a real city next door, which of it stops at the border.
+    private static func links(_ connections: Connections, joined: Connections?) -> String {
+        func list(_ connections: Connections) -> String {
+            [(Connections.road, CityPanelText.roadLink), (.rail, .railLink), (.power, .powerLink)]
+                .filter { connections.contains($0.0) }.map { gameText.string($0.1) }.joined(separator: ", ")
+        }
+        let across = connections.intersection(joined ?? connections)
+        let short = connections.subtracting(across)
+        var parts: [String] = []
+        if !across.isEmpty { parts.append(list(across)) }
+        if !short.isEmpty { parts.append(gameText.string(CityPanelText.stopsShort, list(short))) }
+        let text = parts.isEmpty ? gameText.string(CityPanelText.notConnected) : parts.joined(separator: "; ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
     private func showNeighbours() {
         let neighbours = city.neighbours
         let population = city.census.cityPopulation
         for side in Side.allCases {
             let index = side.rawValue
             let neighbour = neighbours.neighbour(side)
+            let nextDoor = neighbours.nextDoor[side]
+            let (name, people) = nextDoor.map { ($0.name, $0.people) } ?? (neighbour.name, neighbour.population(beside: population))
+            let mayor = nextDoor == nil ? nil : mayorNextDoor?(side)
             view.setText(
-                gameText.string(CityPanelText.neighbour, neighbour.name, side.title, Figures.count(neighbour.population(beside: population))),
+                mayor.map { gameText.string(CityPanelText.neighbourWithMayor, name, side.title, Figures.count(people), $0) }
+                    ?? gameText.string(CityPanelText.neighbour, name, side.title, Figures.count(people)),
                 named: "neighbour\(index)")
             let connections = neighbours.connections(to: side)
-            let names = [(Connections.road, CityPanelText.roadLink), (.rail, .railLink), (.power, .powerLink)]
-                .filter { connections.contains($0.0) }.map { gameText.string($0.1) }
-            var links = names.isEmpty ? gameText.string(CityPanelText.notConnected) : names.joined(separator: ", ")
-            links = links.prefix(1).uppercased() + links.dropFirst()
+            let links = Self.links(connections, joined: nextDoor?.joined)
             let deal = neighbours.deal(with: side)
             if let deal {
                 let ends = CityCalendar.date(at: deal.endStep / CityCalendar.stepsPerCount)
+                // A deal from before a real city came is still with the one that made it.
+                let about = nextDoor == nil ? links : neighbour.name
                 let terms = deal.kind == .cityBuys
-                    ? gameText.string(CityPanelText.sellsPower, links, Figures.count(deal.power), Figures.money(deal.money), ends)
-                    : gameText.string(CityPanelText.buysPower, links, Figures.count(deal.power), Figures.money(deal.money), ends)
+                    ? gameText.string(CityPanelText.sellsPower, about, Figures.count(deal.power), Figures.money(deal.money), ends)
+                    : gameText.string(CityPanelText.buysPower, about, Figures.count(deal.power), Figures.money(deal.money), ends)
                 view.setText(terms, named: "deal\(index)")
             } else {
                 view.setText(links, named: "links\(index)")

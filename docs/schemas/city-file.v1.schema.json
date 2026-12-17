@@ -54,6 +54,7 @@
           { "$ref": "#/$defs/boxBUDG" },
           { "$ref": "#/$defs/boxORDN" },
           { "$ref": "#/$defs/boxNBRS" },
+          { "$ref": "#/$defs/boxNEXT" },
           { "$ref": "#/$defs/boxCHAL" },
           { "$ref": "#/$defs/boxVHCL" },
           { "$ref": "#/$defs/boxZTYP" },
@@ -157,6 +158,16 @@
         "neighbours": { "$ref": "#/$defs/neighbours" }
       },
       "required": ["type", "flags", "neighbours"],
+      "additionalProperties": false
+    },
+    "boxNEXT": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "NEXT" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "nextDoor": { "$ref": "#/$defs/nextDoor" }
+      },
+      "required": ["type", "flags", "nextDoor"],
       "additionalProperties": false
     },
     "boxCHAL": {
@@ -412,6 +423,37 @@
         }
       },
       "required": ["deals", "offer", "grudgeUntil", "incomeFund", "costFund", "lastYear", "estimated"],
+      "additionalProperties": false
+    },
+    "nextDoor": {
+      "description": "The region's cities next door.",
+      "type": "object",
+      "properties": {
+        "cities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "side": {
+                "enum": ["north", "east", "south", "west"],
+                "type": "string"
+              },
+              "name": { "type": "string", "minLength": 1 },
+              "people": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+              "joined": {
+                "description": "What meets at the border.",
+                "type": "array",
+                "items": { "enum": ["road", "rail", "power"], "type": "string" },
+                "uniqueItems": true
+              }
+            },
+            "required": ["side", "name", "people", "joined"],
+            "additionalProperties": false
+          },
+          "maxItems": 4
+        }
+      },
+      "required": ["cities"],
       "additionalProperties": false
     },
     "challenge": {

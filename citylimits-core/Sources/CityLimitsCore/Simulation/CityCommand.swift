@@ -13,6 +13,16 @@ public enum CityCommand: Hashable, Sendable {
     case rename(String)
     /// Which disasters may strike on their own.
     case setDisasters(Set<Disaster>)
+    /// Which of a region's cities is on a side, or none. The region gives it, never a player.
+    case setNextDoor(Side, CityNextDoor?)
+
+    /// Whether it's for whoever runs the city, such as a region's host, and not for its player.
+    public var isHostOnly: Bool {
+        switch self {
+        case .setDisasters, .setNextDoor: true
+        default: false
+        }
+    }
 }
 
 /// Why a command other than a stroke was refused.
@@ -24,6 +34,7 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case ordinanceUnchanged
     case noOffer
     case noDeal
+    case badNeighbour
 }
 
 /// What came of a command. One that wasn't taken changed nothing.
@@ -74,6 +85,10 @@ extension CitySimulation {
         case .setDisasters(let disasters):
             randomDisasters = disasters
             return .done
+        case .setNextDoor(let side, let city):
+            guard city?.isValid != false else { return .refused(.badNeighbour) }
+            neighbours.nextDoor[side] = city
+            return .done
         }
     }
 }
@@ -111,6 +126,10 @@ extension CityCommand {
         case .setDisasters(let disasters):
             let names = Disaster.allCases.filter(disasters.contains).map(\.fileName)
             return "disasters \(names.isEmpty ? "none" : names.joined(separator: " "))"
+        case .setNextDoor(let side, let city):
+            guard let city else { return "nextdoor \(side.name) none" }
+            let joined = city.joined.isEmpty ? "none" : city.joined.names.joined(separator: ",")
+            return "nextdoor \(side.name) \(city.people) \(joined) \(city.name.trimmingWhitespace)"
         }
     }
 
@@ -127,6 +146,13 @@ extension CityCommand {
         func number(_ index: Int) throws(FormatError) -> Int {
             guard let value = Int(values[index]) else { throw FormatError("\(words[0]): '\(values[index])' is not a whole number.") }
             return value
+        }
+
+        func side(_ index: Int) throws(FormatError) -> Side {
+            guard let side = Side(name: values[index]) else {
+                throw FormatError("\(words[0]): '\(values[index])' is not one of \(Side.allCases.map(\.name).joined(separator: ", ")).")
+            }
+            return side
         }
 
         switch words[0] {
@@ -157,10 +183,7 @@ extension CityCommand {
             }
         case "breakdeal":
             try expect(1...1, "breakdeal <side>")
-            guard let side = Side.allCases.first(where: { $0.name == values[0] }) else {
-                throw FormatError("breakdeal: '\(values[0])' is not one of \(Side.allCases.map(\.name).joined(separator: ", ")).")
-            }
-            self = .breakDeal(side)
+            self = .breakDeal(try side(0))
         case "rename":
             let name = values.joined(separator: " ")
             guard CitySimulation.isValidName(name) else {
@@ -172,6 +195,19 @@ extension CityCommand {
             var disasters: Set<Disaster> = []
             if values != ["none"] { for value in values { disasters.insert(try Disaster.named(value, at: "disasters")) } }
             self = .setDisasters(disasters)
+        case "nextdoor":
+            let usage = "nextdoor <side> none, or nextdoor <side> <people> <what joins them> <name>"
+            guard values.count == 2 || values.count >= 4 else { throw FormatError("'nextdoor' is written: \(usage)") }
+            if values.count == 2 {
+                guard values[1] == "none" else { throw FormatError("'nextdoor' is written: \(usage)") }
+                self = .setNextDoor(try side(0), nil)
+                return
+            }
+            let names = values[2] == "none" ? [] : values[2].split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+            guard let joined = Connections(names: names) else { throw FormatError("nextdoor: '\(values[2])' isn't none, or road, rail, and power with commas between.") }
+            let city = CityNextDoor(name: values[3...].joined(separator: " "), people: try number(1), joined: joined)
+            guard city.isValid else { throw FormatError("nextdoor: needs people from 0 to \(CityNextDoor.mostPeople), and a city's name.") }
+            self = .setNextDoor(try side(0), city)
         default:
             throw FormatError("'\(words[0])' is not a command.")
         }

@@ -293,15 +293,17 @@ public enum CityPanelText: String, TextKey {
     case railLink
     case powerLink
     case ordinancesNone
+    case neighbourWithMayor
+    case stopsShort
 
     public var variables: Int {
         switch self {
         case .thisYear, .lastYear, .seed, .ends, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
             .noEffects, .residentialEffect, .commercialEffect, .industrialEffect, .crimeEffect, .pollutionEffect,
-            .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand: 1
+            .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand, .stopsShort: 1
         case .event, .effects, .offer: 2
         case .ordinanceMoney, .neighbour: 3
-        case .sellsPower, .buysPower: 4
+        case .sellsPower, .buysPower, .neighbourWithMayor: 4
         default: 0
         }
     }

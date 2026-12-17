@@ -50,3 +50,5 @@
 48.railLink ^rail^
 49.powerLink ^power^
 50.ordinancesNone ^None is enacted^
+51.neighbourWithMayor ^%s, to the %s: %s people, Mayor %s^
+52.stopsShort ^%s up to the border^

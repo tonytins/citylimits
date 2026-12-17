@@ -243,7 +243,8 @@ struct ServerRunnerTests {
             #"{"do":"run","steps":1,"fast":true}"#, #"{"do":"found","city":"../x","name":"X"}"#,
             #"{"do":"found","city":"northeast","name":""}"#, #"{"do":"found","city":"northeast","name":"X","seed":5}"#,
             #"{"do":"found","city":"northwest","name":"X"}"#, #"{"do":"command","city":"x","command":"tax 9"}"#,
-            #"{"do":"command","city":"northwest","command":"cheat"}"#, String(repeating: " ", count: 9000) + "{}",
+            #"{"do":"command","city":"northwest","command":"cheat"}"#,
+            #"{"do":"command","city":"northwest","command":"nextdoor east 5 none Hill"}"#, String(repeating: " ", count: 9000) + "{}",
         ]
         let status = #"{"do":"status"}"#
         let result = run([folder, "--new"], [Self.script[0], status] + bad + [status])

@@ -9,8 +9,10 @@ enum ChallengeFile {
         let saved = try city.file()
         let text = try ScenarioWriter.text(scenario, citySaved: true)
         try ScenarioLoader.checkSize(text)
+        // Nothing that ties the city to where it was played goes along.
+        let left = [CityBoxes.challenge, CityBoxes.identity, CityBoxes.nextDoor].map(\.type)
         let box = try CityBoxes.scenario.box(.object([("xml", .string(text))]))
-        return try CityContainer(.challenge, body: saved.body, boxes: [box] + saved.boxes.filter { ![CityBoxes.challenge.type, CityBoxes.identity.type].contains($0.type) })
+        return try CityContainer(.challenge, body: saved.body, boxes: [box] + saved.boxes.filter { !left.contains($0.type) })
     }
 
     /// The scenario's XML in a file.

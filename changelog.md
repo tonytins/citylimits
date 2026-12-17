@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.7.134
+
+The neighbours are real.
+
+- **In a region, the cities next door are your neighbours.** The Neighbours tab has each one's name, people, and mayor, as of this month, and what joins you. A road, rail, or power line that only comes up to the border says so.
+- **Sides with no city** still have the made-up neighbours you know, with their power deals. A deal with one runs to its end when a real city moves in, but there are no new ones on that side.
+
 ## 0.7.133
 
 A region of your own, one city at a time.

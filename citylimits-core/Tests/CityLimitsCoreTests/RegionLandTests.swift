@@ -3,6 +3,13 @@ import Testing
 @testable import CityLimitsCore
 
 struct RegionLandTests {
+    @Test func aQuarterTouchesTwoOthers() {
+        let next = RegionLand.Quarter.allCases.map { quarter in Side.allCases.map { quarter.next(to: $0) } }
+        #expect(next == [
+            [nil, .northeast, .southwest, nil], [nil, nil, .southeast, .northwest], [.northwest, .southeast, nil, nil], [.northeast, nil, nil, .southwest],
+        ])
+    }
+
     @Test func theQuartersAreTheLand() {
         let land = RegionLand(seed: 2000)
         #expect(land.map.width == 240 && land.map.height == 200)

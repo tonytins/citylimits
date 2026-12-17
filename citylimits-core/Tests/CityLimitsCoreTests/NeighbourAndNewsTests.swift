@@ -69,6 +69,65 @@ struct NeighbourTests {
     }
 }
 
+struct CityNextDoorTests {
+    private static let hill = CityNextDoor(name: "Hill Town", people: 1200, joined: [.road, .power])
+
+    private static func line(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int) -> BuildStroke {
+        var stroke = BuildStroke(action, x1, y1)
+        stroke.drag(to: x2, y2)
+        return stroke
+    }
+
+    @Test func onlyWhatMeetsAtTheBorderIsJoined() {
+        let (here, there) = (TestCity(size: 16), TestCity(size: 16))
+        here.builder.apply(Self.line(.road, 10, 5, 15, 5))
+        here.builder.apply(Self.line(.rail, 10, 8, 15, 8))
+        there.builder.apply(Self.line(.road, 0, 5, 4, 5))
+        there.builder.apply(Self.line(.rail, 0, 9, 4, 9))
+        there.builder.apply(Self.line(.powerLine, 0, 2, 4, 2))
+        #expect(CityNeighbours.joined(here.map, .east, there.map) == [.road])
+        #expect(CityNeighbours.joined(there.map, .west, here.map) == [.road])
+        #expect(CityNeighbours.joined(here.map, .west, there.map) == [])
+    }
+
+    @Test func aRealCityOffersNoMadeUpDealsAndAnOldOneRunsOn() {
+        let city = TestCity(size: 16)
+        city.builder.apply(Self.line(.powerLine, 10, 5, 15, 5))
+        let neighbours = CityNeighbours(map: city.map, seed: 1)
+        _ = neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 0)
+        _ = neighbours.accept(at: 0)
+        neighbours.nextDoor[.east] = Self.hill
+        #expect(neighbours.powerTraded() == CityNeighbours.powerSold)
+
+        neighbours.deals = []
+        #expect(neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 0) == nil)
+        neighbours.nextDoor[.east] = nil
+        #expect(neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 0) != nil)
+    }
+
+    @Test func aSaveKeepsWhoIsNextDoorAndACityWithNobodyHasNoBox() throws {
+        let city = CitySimulation(map: RegionLand(seed: 2000).map(of: .northwest), seed: 7)
+        let alone = city.checksum()
+        #expect(try city.file()[CityBoxes.nextDoor.type] == nil)
+        #expect(city.perform(.setNextDoor(.east, Self.hill)).wasTaken && city.perform(.setNextDoor(.south, CityNextDoor(name: "Port", people: 0, joined: []))).wasTaken)
+        let opened = try CityFiles.read(bytes: CityFiles.bytes(city), definitions: .base).city
+        #expect(opened.neighbours.nextDoor == city.neighbours.nextDoor && opened.checksum() == city.checksum())
+        #expect(city.checksum() != alone)
+        for side in [Side.east, .south] { city.perform(.setNextDoor(side, nil)) }
+        #expect(city.checksum() == alone)
+    }
+
+    @Test(arguments: [
+        #"[{"side":"up","name":"Hill","people":1,"joined":[]}]"#, #"[{"side":"east","name":"","people":1,"joined":[]}]"#,
+        #"[{"side":"east","name":"Hill","people":-1,"joined":[]}]"#, #"[{"side":"east","name":"Hill","people":1,"joined":["path"]}]"#,
+        #"[{"side":"east","name":"Hill","people":1,"joined":[]},{"side":"east","name":"Port","people":1,"joined":[]}]"#,
+    ])
+    func aBadCityNextDoorIsRefused(cities: String) throws {
+        let save = SimulationParityTests.scriptedTown().capture().setting("nextDoor", to: try JSON.parse(#"{"cities":"# + cities + "}"))
+        #expect(throws: FormatError.self) { try CitySimulation.restore(save, definitions: .base) }
+    }
+}
+
 struct NewsTests {
     @Test func urgentNewsGoesFirstAndHeadlinesMakeWay() {
         var queue = NewsQueue()
