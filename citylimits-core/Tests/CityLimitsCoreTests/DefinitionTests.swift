@@ -134,6 +134,46 @@ struct DefinitionTests {
         }
     }
 
+    // Nights words an ordinance Bylaws adds, so it can't go on without it.
+    @Test func aModSwitchedOffIsLeftOut() throws {
+        try Fixtures.withTemporaryFolder { root in
+            let folders = GameFolders.beside(root)
+            let examples = ZoneTypeTests.modding.appendingPathComponent("examples")
+            try FileManager.default.createDirectory(at: folders.modsFolder, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(at: examples.appendingPathComponent("bylaws"), to: folders.modsFolder.appendingPathComponent("bylaws"))
+            for (path, text) in [
+                ("nights/mod.xml", #"<mod version="1" id="nights" name="Nights" author="Ann"/>"#),
+                ("nights/english.dir/_1_ordinances.cst", "1.nightMarket.name ^Moonlight market^"), ("odd/readme.txt", ""),
+            ] {
+                let file = folders.modsFolder.appendingPathComponent(path)
+                try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try text.write(to: file, atomically: true, encoding: .utf8)
+            }
+            func states(off: Set<String>) -> [String: InstalledMod.State] {
+                let (mods, problems) = folders.installedMods(build: "test", off: off)
+                #expect(problems.isEmpty && mods.map(\.folder) == ["bylaws", "nights", "odd"])
+                return Dictionary(uniqueKeysWithValues: mods.map { ($0.folder, $0.state) })
+            }
+            let unread = InstalledMod.State.skipped("it has no mod.xml.")
+            #expect(states(off: []) == ["bylaws": .on, "nights": .on, "odd": unread])
+            #expect(states(off: ["nights", "odd"]) == ["bylaws": .on, "nights": .off, "odd": .off])
+            let alone = states(off: ["bylaws"])
+            #expect(alone["bylaws"] == .off && alone["odd"] == unread)
+            guard case .skipped(let problem)? = alone["nights"] else { Issue.record("Nights still plays"); return }
+            #expect(problem.contains("nightMarket"))
+            #expect(folders.installedMods(build: "test", off: ["nights"]).mods[1].info?.author == "Ann")
+
+            // With nothing said, it's what the settings file has, as a run with no window uses.
+            var settings = GameSettings()
+            settings.modsOff = ["bylaws", "nights"]
+            try settings.save(to: folders.settingsFile)
+            #expect(folders.definitions(build: "test").definitions.mods.isEmpty)
+            #expect(folders.definitions(build: "test", off: ["nights"]).definitions.mods.map(\.id) == ["bylaws"])
+            // A folder named outright is used whole.
+            #expect(folders.definitions(build: "test", mods: folders.modsFolder).definitions.mods.map(\.id) == ["bylaws", "nights"])
+        }
+    }
+
     @Test func aModsTableWordsItsOrdinancesOverItsXML() throws {
         try Fixtures.withTemporaryFolder { folder in
             func mod(_ id: String, _ words: String) throws {

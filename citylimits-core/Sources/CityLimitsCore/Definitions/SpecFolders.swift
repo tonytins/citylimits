@@ -28,6 +28,23 @@ public struct ModManifest: Hashable, Sendable {
     }
 }
 
+/// A mod in the mods folder, whether or not the game plays with it.
+public struct InstalledMod: Equatable, Sendable {
+    public enum State: Equatable, Sendable {
+        case on
+        /// The player switched it off.
+        case off
+        /// It has a mistake, so it's left out whole; what's wrong with it.
+        case skipped(String)
+    }
+
+    /// The name of its folder, which is its id if it's a mod the game can read.
+    public var folder: String
+    /// Nil if its `mod.xml` is missing or can't be read.
+    public var info: ModManifest?
+    public var state: State
+}
+
 /// Reads spec files and mods from folders on disk.
 public enum SpecFolders {
     public static let maxMods = 64
@@ -96,16 +113,33 @@ public enum SpecFolders {
     /// Applies every valid mod in a folder, in id order, on top of `start`. A mod with any problem
     /// is skipped whole, and the problems say which and why.
     public static func loadMods(_ folder: URL, onto start: CityDefinitions) -> (definitions: CityDefinitions, problems: [String]) {
+        let loaded = installedMods(folder, onto: start, off: [])
+        return (loaded.definitions, loaded.problems + skipped(loaded.mods))
+    }
+
+    /// Which mods were left out for a mistake, and why, for a log or the ticker.
+    static func skipped(_ mods: [InstalledMod]) -> [String] {
+        mods.compactMap { mod in
+            if case .skipped(let problem) = mod.state { "The mod '\(mod.folder)' was skipped: \(problem)" } else { nil }
+        }
+    }
+
+    /// Every mod in a folder, in id order, and `start` with those applied that have no mistake and
+    /// aren't in `off`, which names them by folder. The problems are the folder's own.
+    static func installedMods(
+        _ folder: URL, onto start: CityDefinitions, off: Set<String>
+    ) -> (definitions: CityDefinitions, mods: [InstalledMod], problems: [String]) {
         var definitions = start
+        var installed: [InstalledMod] = []
         var problems: [String] = []
-        guard FileManager.default.fileExists(atPath: folder.path) else { return (definitions, problems) }
+        guard FileManager.default.fileExists(atPath: folder.path) else { return (definitions, installed, problems) }
         var mods: [URL]
         do {
             mods = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey])
                 .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
                 .sorted { $0.lastPathComponent.utf8.lexicographicallyPrecedes($1.lastPathComponent.utf8) }
         } catch {
-            return (definitions, ["The mods folder '\(folder.path)' could not be read: \(error.localizedDescription)"])
+            return (definitions, installed, ["The mods folder '\(folder.path)' could not be read: \(error.localizedDescription)"])
         }
         if mods.count > maxMods {
             problems.append("The mods folder holds \(mods.count) mods; only the first \(maxMods) by name are read.")
@@ -113,23 +147,32 @@ public enum SpecFolders {
         }
         for mod in mods {
             let name = mod.lastPathComponent
+            var info: ModManifest?
             do throws(FormatError) {
-                let (info, files) = try readMod(mod)
+                guard !off.contains(name) else {
+                    info = try? readManifest(mod)
+                    installed.append(InstalledMod(folder: name, info: info, state: .off))
+                    continue
+                }
+                let manifest = try readManifest(mod)
+                info = manifest
+                let files = try read(mod)
                 var applied = try definitions.applying(files, folder: mod)
                 let words = mod.appendingPathComponent(ModText.ordinances)
                 if FileManager.default.fileExists(atPath: words.path) {
                     applied = try applied.worded(by: SpecFile(ModText.ordinances, try readBounded(words)))
                 }
-                applied.mods.append(AppliedMod(id: info.id, name: info.name, version: nil, author: info.author))
+                applied.mods.append(AppliedMod(id: manifest.id, name: manifest.name, version: nil, author: manifest.author))
                 definitions = applied
+                installed.append(InstalledMod(folder: name, info: info, state: .on))
             } catch {
-                problems.append("The mod '\(name)' was skipped: \(error.message)")
+                installed.append(InstalledMod(folder: name, info: info, state: .skipped(error.message)))
             }
         }
-        return (definitions, problems)
+        return (definitions, installed, problems)
     }
 
-    private static func readMod(_ mod: URL) throws(FormatError) -> (ModManifest, [SpecFile]) {
+    private static func readManifest(_ mod: URL) throws(FormatError) -> ModManifest {
         let name = mod.lastPathComponent
         let url = mod.appendingPathComponent(manifest)
         guard FileManager.default.fileExists(atPath: url.path) else {
@@ -139,13 +182,11 @@ public enum SpecFolders {
             throw FormatError("it has no \(manifest).")
         }
         let text = try readBounded(url)
-        let info: ModManifest
         do throws(FormatError) {
-            info = try ModManifest.read(xml: text, folder: name)
+            return try ModManifest.read(xml: text, folder: name)
         } catch {
             throw FormatError("\(manifest): \(error.message)")
         }
-        return (info, try read(mod))
     }
 
     /// Writes the base game's spec files into `common/`, once for each build, by the stamp in

@@ -55,7 +55,7 @@ final class SoloSession {
         menu.onChoice = { [unowned self] choice in
             switch choice {
             case .save: save()
-            case .settings: settingsWindow.open(settings.settings, in: windows)
+            case .settings: settingsWindow.open(settings, in: windows)
             case .mods: play?.openMods()
             case .leave: close(.toMenu)
             case .quit: close(.quit)

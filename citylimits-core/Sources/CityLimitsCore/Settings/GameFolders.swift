@@ -76,8 +76,33 @@ public struct GameFolders: Sendable {
     }
 
     /// The base game with `common/` written for this build and read back, then the mods applied: the
-    /// installed ones, or those in another folder.
-    public func definitions(build: String, mods folder: URL? = nil) -> (definitions: CityDefinitions, problems: [String]) {
+    /// installed ones, but for those in `off`, or all those in another folder. Left out, `off` is
+    /// what the settings file says.
+    public func definitions(build: String, mods folder: URL? = nil, off: Set<String>? = nil) -> (definitions: CityDefinitions, problems: [String]) {
+        if let folder {
+            let loaded = load(build: build, folder, off: [])
+            return (loaded.definitions, loaded.problems + SpecFolders.skipped(loaded.mods))
+        }
+        var problems: [String] = []
+        let switchedOff: Set<String>
+        if let off {
+            switchedOff = off
+        } else {
+            let (settings, warning) = GameSettings.load(settingsFile)
+            switchedOff = settings.modsOff
+            if let warning { problems.append(warning) }
+        }
+        let loaded = load(build: build, modsFolder, off: switchedOff)
+        return (loaded.definitions, problems + loaded.problems + SpecFolders.skipped(loaded.mods))
+    }
+
+    /// The mods installed, with those in `off` switched off, and any problem that isn't one mod's.
+    public func installedMods(build: String, off: Set<String>) -> (mods: [InstalledMod], problems: [String]) {
+        let loaded = load(build: build, modsFolder, off: off)
+        return (loaded.mods, loaded.problems)
+    }
+
+    private func load(build: String, _ folder: URL, off: Set<String>) -> (definitions: CityDefinitions, mods: [InstalledMod], problems: [String]) {
         var problems: [String] = []
         do throws(FormatError) {
             try SpecFolders.refreshBase(commonFolder, build: build)
@@ -86,7 +111,7 @@ public struct GameFolders: Sendable {
         }
         let base = SpecFolders.loadBase(commonFolder)
         if let problem = base.problem { problems.append(problem) }
-        let mods = SpecFolders.loadMods(folder ?? modsFolder, onto: base.definitions)
-        return (mods.definitions, problems + mods.problems)
+        let loaded = SpecFolders.installedMods(folder, onto: base.definitions, off: off)
+        return (loaded.definitions, loaded.mods, problems + loaded.problems)
     }
 }

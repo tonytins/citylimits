@@ -122,7 +122,7 @@ final class EditorSession {
                 if isYes { reopen("started over", saying: .didStartOver) { () throws(FormatError) in try edit.openCity() } }
             }
         case .settings:
-            settingsWindow.open(settings.settings, in: screen.windows)
+            settingsWindow.open(settings, in: screen.windows)
         case .mainMenu:
             leaveOrAsk(.toMenu)
         case .quit:

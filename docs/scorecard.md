@@ -46,6 +46,7 @@ Rows that began on the C# build and have changed since. What the Swift build doe
 | MOD-2 | A mod decides when residents ask for an ordinance | done | `DefinitionTests.aModAddsOrdinancesUpToTheMost`, and `SimulationTests.aModsPetitionReachesTheNews`, which runs a city with one for half a year. `residentsAskForTheMostPressingOrdinanceFirst` holds the game's own to the order they had in code |
 | MOD-3 | A mod words its ordinances, in a table or its XML | done | `DefinitionTests.aModsTableWordsItsOrdinancesOverItsXML`, which also has a region's rules carry the words. A mod's headline and its descriptions, one of them on two lines, were seen on the ticker and in the city panel, on a virtual display |
 | MOD-4 | An example mod shows how to add ordinances | done | [Bylaws](./modding/examples/bylaws/README.md), loaded as a player's mod by `ZoneTypeTests.theExampleModsOrdinancesAreAskedForInTheirOwnWords` and checked against the schemas. Played on a virtual display, a city asked for its bike lanes, and its night market was enacted |
+| MOD-5 | The settings list the mods installed, with what's wrong and a switch for each | done | `DefinitionTests.aModSwitchedOffIsLeftOut`, with a mod that builds on another, and the switches read from the settings file, and `SettingsTests.theModsSwitchedOffAreKept`. On 2026-12-18, on a virtual display, nine mods were listed and scrolled, two of them with mistakes; switching Bylaws off had one that words its night market skipped at once, and a run with no window left both out |
 
 ## Online play, 0.7
 

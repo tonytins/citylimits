@@ -49,7 +49,7 @@ The cities that are behind run up to the latest one's date, with no mayor and no
 
 A region keeps what its cities run on: the game's numbers, its mods' zone types and their art. It takes them when it begins, or the first time it's opened in 0.7.140 or later, and they stay as they are. Mods added, changed, or removed on the computer afterwards make no difference to it, and neither do the numbers of a newer CityLimits.
 
-To change them, close the region and open it with the mods in a folder, such as the game's own:
+To change them, close the region and open it with the mods in a folder, such as the game's own, whatever is switched off in Settings:
 
 ```sh
 citylimits-server my-region --mods ~/Documents/CityLimits/Mods

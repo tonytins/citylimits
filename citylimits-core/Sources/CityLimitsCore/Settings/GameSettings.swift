@@ -28,6 +28,9 @@ public struct GameSettings: Equatable, Sendable {
     public var movingSkyline = true
     /// Whether the main menu comes up as soon as the game has loaded.
     public var skipIntro = false
+    /// The mods switched off, by their folders' names. One that isn't installed stays, in case it
+    /// comes back.
+    public var modsOff: Set<String> = []
     /// The fields of the file this build doesn't use, such as the C# build's SaveOlderFormats,
     /// written back unchanged.
     public var kept: [(key: String, value: JSON)] = []
@@ -36,7 +39,7 @@ public struct GameSettings: Equatable, Sendable {
 
     public static func == (lhs: GameSettings, rhs: GameSettings) -> Bool {
         lhs.switches == rhs.switches && lhs.windowWidth == rhs.windowWidth && lhs.windowHeight == rhs.windowHeight
-            && lhs.speed == rhs.speed && lhs.autosaveSlots == rhs.autosaveSlots && JSON.object(lhs.kept) == JSON.object(rhs.kept)
+            && lhs.speed == rhs.speed && lhs.autosaveSlots == rhs.autosaveSlots && lhs.modsOff == rhs.modsOff && JSON.object(lhs.kept) == JSON.object(rhs.kept)
     }
 
     // The on-or-off settings, by their names in the file.
@@ -48,6 +51,8 @@ public struct GameSettings: Equatable, Sendable {
             ("MovingSkyline", \.movingSkyline), ("SkipIntro", \.skipIntro),
         ]
     }
+
+    private static let modsOffName = "ModsOff"
 
     private var switches: [Bool] { Self.switchNames.map { self[keyPath: $0.path] } }
 
@@ -62,11 +67,12 @@ public struct GameSettings: Equatable, Sendable {
     }
 
     /// These settings with everything the player chooses in the settings window back to its default.
-    /// The window's size, the speed a city opens at, and what this build doesn't know stay.
+    /// The mods switched off stay off, and the window's size, the speed a city opens at, and what
+    /// this build doesn't know stay too.
     public var withDefaults: GameSettings {
         var settings = GameSettings()
         (settings.windowWidth, settings.windowHeight) = (windowWidth, windowHeight)
-        (settings.speed, settings.kept) = (speed, kept)
+        (settings.speed, settings.modsOff, settings.kept) = (speed, modsOff, kept)
         return settings
     }
 
@@ -103,6 +109,15 @@ public struct GameSettings: Equatable, Sendable {
                     continue
                 }
                 settings[keyPath: path] = on
+            } else if key == modsOffName {
+                guard case .array(let names) = value else {
+                    if value != .null { refused.append("\(key) that isn't a list") }
+                    continue
+                }
+                for name in names {
+                    if case .string(let folder) = name { settings.modsOff.insert(folder) }
+                }
+                if !names.allSatisfy({ if case .string = $0 { true } else { false } }) { refused.append("a name in \(key) that isn't text") }
             } else {
                 settings.kept.append((key, value))
             }
@@ -119,6 +134,7 @@ public struct GameSettings: Equatable, Sendable {
             ("AutosaveSlots", .int(autosaveSlots)),
         ]
         fields += Self.switchNames.map { ($0.name, .bool(self[keyPath: $0.path])) }
+        fields.append((Self.modsOffName, .array(modsOff.sorted().map(JSON.string))))
         fields += kept
         return JSON.object(fields).text()
     }

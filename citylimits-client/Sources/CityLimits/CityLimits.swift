@@ -45,7 +45,9 @@ struct CityLimits {
                 warn("\(folder.path) couldn't be made: \(error.localizedDescription)")
             }
         }
-        let settings = SettingsKeeper(file: folders.settingsFile)
+        let settings = SettingsKeeper(
+            file: folders.settingsFile,
+            mods: ModsFolder(path: folders.modsFolder.path) { off in folders.installedMods(build: GitVersion.version, off: off) })
 
         SetConfigFlags([.vsyncHint, .windowResizable])
         InitWindow(settings.settings.windowWidth, settings.settings.windowHeight, "CityLimits")
@@ -75,8 +77,10 @@ struct CityLimits {
         let found = InBackground {
             MainMenu.Found(cities: CityFiles.list(folders.citiesFolder), challenges: ScenarioCatalog(folders: scenarioFolders).challenges())
         }
-        // Saved cities are read with the definitions a new city would get, mods included.
-        let definitions = { folders.definitions(build: GitVersion.version).definitions }
+        // The base game with the mods switched on now, for any city opened next: a new one, a saved
+        // one, or a region's.
+        let installed = { folders.definitions(build: GitVersion.version, off: settings.settings.modsOff) }
+        let definitions = { installed().definitions }
         let regions = RegionsKeeper(file: folders.regionsFile)
         var made: MainMenu?
 
@@ -100,7 +104,7 @@ struct CityLimits {
                     assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
                     load: LoadWindow(folder: folders.citiesFolder, definitions: definitions),
                     scenarios: ScenarioWindow(folders: scenarioFolders), scenariosFolder: folders.scenariosFolder, regions: regions,
-                    regionsFolder: folders.regionsFolder, installed: { folders.definitions(build: GitVersion.version) })
+                    regionsFolder: folders.regionsFolder, installed: installed)
                 return false
             }
             return found.value != nil
@@ -134,7 +138,7 @@ struct CityLimits {
                 // choose it; the line printed keeps it, so the city can be grown again with --seed.
                 let chosen = wanted ?? Int32.random(in: 0...Int32.max)
                 gameLog.info("A new city, \(name), from seed \(chosen)")
-                let (definitions, problems) = folders.definitions(build: GitVersion.version)
+                let (definitions, problems) = installed()
                 let city = CitySimulation(map: TerrainGenerator.generate(seed: chosen), seed: chosen, definitions: definitions)
                 city.perform(.rename(name))
                 for problem in problems { warn(problem) }

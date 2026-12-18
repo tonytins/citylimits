@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.402
+
+- **Mods have a page in Settings.** It lists what's installed, who made it, and what's wrong with any that were skipped, with a switch for each. A switch takes effect from the next city opened.
+
 ## 0.8.401
 
 - **Restore Defaults**, in Settings, puts every page's settings back, after asking.

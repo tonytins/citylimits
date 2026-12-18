@@ -33,7 +33,9 @@ Mods are plain XML text, so they're safe to share: a mod can't run code, and a b
        zones.xml
    ```
 
-3. Start the game. It reads every mod in `Mods` when it starts, and says on screen if any were skipped.
+3. Start the game, and open **Settings**, then **Mods**. It lists every mod in `Mods`, who made it, and what's wrong with any that was skipped. A new one is on.
+
+To play without a mod, switch it off there. The next city you open goes without it, and the one you're in carries on as it is. [A region](../hosting.md#its-mods) keeps the mods it has.
 
 Older versions of CityLimits read mods from a `Mods` folder beside the program. Move any mods you had there into the new folder.
 
@@ -111,7 +113,8 @@ Mods made for 0.5, with a `mod.json` and files such as `zones.json`, stopped wor
 - **In order of id.** Mods apply one after another, sorted by id, each on top of the last. When two mods change the same value, the one whose id comes later wins.
 - **Checked first.** Every file is checked before the game uses it, and every number must be within its limits. Files over 1 MiB are refused, and at most 64 mods are read.
 - **Unknown parts are ignored.** An element or attribute the game doesn't know, because it's misspelt or meant for a later version, is left out and named in the log; the rest of the mod still works. If a change does nothing, look there first, or check the file in an editor, whose schema catches misspellings as you type.
-- **Whole or not at all.** A mod with any problem is skipped entirely, never half-applied, and the game carries on with the rest. The game shows which mod was skipped when it starts, and the log says why and in which file, as in `zones.xml: line 4, <zone> price: needs a number from 0 to 1000000, not -5.`
+- **Only those switched on.** One switched off in Settings is left out, with no window too: `--headless` and `citylimits-server` read the same switches, kept as `ModsOff` in `settings.json`. A mod that builds on it, such as one that words an ordinance it adds, is skipped until it's back on.
+- **Whole or not at all.** A mod with any problem is skipped entirely, never half-applied, and the game carries on with the rest. Settings shows which mod was skipped, and why, and the log says why and in which file, as in `zones.xml: line 4, <zone> price: needs a number from 0 to 1000000, not -5.`
 - **Zone types replace each other whole.** When two mods add a zone type with the same id, the later mod's takes the earlier one's place, with nothing of the earlier one left in it. Pick an id of your own, such as `seaside-hotel`, if you don't mean to.
 - **Words may be apart.** An ordinance's name, description, and headline can sit in `english.dir/_1_ordinances.cst` instead of the XML; see [Its words](./tuning.md#its-words). Other `.cst` files are ignored, and the log names them.
 - **Found in folders.** A mod's spec files are every `.xml` file in it but `mod.xml`, whatever their names. They may sit in folders of their own within it, up to 8 deep, and are read in the order of their paths; at most 64 are read from one mod. Files whose names start with a dot are left alone.
@@ -145,7 +148,7 @@ The definitions live in `citylimits-core/Sources/CityLimitsCore/Definitions/`:
 - `SpecFiles.swift` reads and checks every spec file (`SpecFile`), reporting the first problem with where it is. `CityDefinitions.applying(_:folder:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes the base game's own.
 - `ModText.swift` reads a mod's table of ordinances' words, and puts them in the definitions after its XML, so a region's rules carry them.
 - `XMLFields`, in `citylimits-core/Sources/CityLimitsCore/Formats/XML.swift`, gives a file's values by name, and keeps what wasn't read, for the log.
-- `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`).
+- `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`). `installedMods` also says which are on, off, or skipped, for the settings' Mods page.
 - `RulesFile.swift` writes definitions whole, zone types and mods included, as the one file a region keeps, and reads it back. `RegionRules`, in `citylimits-network`, gathers and checks the art that goes with it.
 - The game reads the folders `GameFolders` works out (`citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `definitions(build:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
 

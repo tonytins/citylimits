@@ -6,10 +6,10 @@ import Testing
 struct SettingsTests {
     @Test func restoringDefaultsLeavesWhatTheWindowDoesNotShow() {
         let changed = GameSettings.read(
-            #"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "AutosaveSlots": 2, "Fullscreen": true, "Disasters": false, "Fires": false, "Monsters": false, "MovingSkyline": false, "SkipIntro": true, "SaveOlderFormats": true}"#
+            #"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "AutosaveSlots": 2, "Fullscreen": true, "Disasters": false, "Fires": false, "Monsters": false, "MovingSkyline": false, "SkipIntro": true, "ModsOff": ["bylaws"], "SaveOlderFormats": true}"#
         ).settings
         let restored = changed.withDefaults
-        let expected = GameSettings.read(#"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "SaveOlderFormats": true}"#).settings
+        let expected = GameSettings.read(#"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "ModsOff": ["bylaws"], "SaveOlderFormats": true}"#).settings
         #expect(restored == expected && restored != changed)
         #expect(restored.withDefaults == restored)
     }
@@ -39,6 +39,17 @@ struct SettingsTests {
         #expect(warning == nil)
         #expect(settings.speed == .paused)
         #expect(settings.windowWidth == 1280 && settings.autosaveSlots == 1 && settings.disasters)
+    }
+
+    @Test func theModsSwitchedOffAreKept() {
+        var settings = GameSettings()
+        settings.modsOff = ["tourism", "bylaws"]
+        #expect(GameSettings.read(settings.text()).settings == settings)
+
+        let (some, warning) = GameSettings.read(#"{"ModsOff": ["bylaws", 3]}"#)
+        #expect(some.modsOff == ["bylaws"] && warning?.contains("ModsOff") == true)
+        let (none, wrong) = GameSettings.read(#"{"ModsOff": "bylaws", "AutosaveSlots": 2}"#)
+        #expect(none.modsOff.isEmpty && none.autosaveSlots == 2 && wrong?.contains("ModsOff") == true)
     }
 
     @Test func aBadSettingTakesItsDefaultAndIsNamed() {

@@ -30,41 +30,56 @@ struct RowScroll: Equatable {
     mutating func scroll(to row: Int) { first = max(0, min(last, row)) }
 }
 
-/// A page of a window's document, whose rows of controls scroll under the wheel or its bar. The
-/// document's `page` region is the room it has, and `scrollBar` where the bar goes.
+/// A page of a window's document that scrolls under the wheel or its bar. The document's `page`
+/// region is the room it has, and `scrollBar` where the bar goes. `place` puts its rows where the
+/// scroll has them, and is called each time that changes.
 @MainActor
 final class ScrollingPage {
     private let view: UIView
-    private let rows: [[(name: String, bounds: Rectangle)]]
+    private let place: (RowScroll) -> Void
     private var scroll: RowScroll
     private var isDragging = false
 
-    /// `rows` are the names of each row's controls, from the top down.
-    init(_ rows: [[String]], of view: UIView) {
-        self.view = view
+    private static func room(of view: UIView) -> Float { view.bounds(named: "page", at: .zero)?.height ?? 0 }
+
+    init(_ view: UIView, place: @escaping (RowScroll) -> Void) {
+        (self.view, self.place) = (view, place)
+        scroll = RowScroll(rows: [], room: Self.room(of: view))
+    }
+
+    /// A page whose every row is in the document, at its place on the whole page. `rows` are the
+    /// names of each row's controls, from the top down.
+    convenience init(_ view: UIView, rows names: [[String]]) {
         // A document that couldn't be read has none of them.
-        self.rows = rows.map { names in names.compactMap { name in view.bounds(named: name, at: .zero).map { (name, $0) } } }.filter { !$0.isEmpty }
-        let spans = self.rows.map { controls in
+        let rows = names.map { names in
+            names.compactMap { name in view.bounds(named: name, at: .zero).map { (name: name, bounds: $0) } }
+        }.filter { !$0.isEmpty }
+        self.init(view) { scroll in
+            for (index, controls) in rows.enumerated() {
+                for (name, bounds) in controls {
+                    view.setHidden(!scroll.shows(index), named: name)
+                    view.setBounds(Rectangle(x: bounds.x, y: bounds.y - scroll.offset, width: bounds.width, height: bounds.height), named: name)
+                }
+            }
+        }
+        setRows(rows.map { controls in
             let top = controls.map(\.bounds.y).min() ?? 0
             return top...(controls.map { $0.bounds.y + $0.bounds.height }.max() ?? top)
-        }
-        scroll = RowScroll(rows: spans, room: view.bounds(named: "page", at: .zero)?.height ?? 0)
-        place()
+        })
+    }
+
+    /// Gives it new rows, scrolled as near to where it was as they go.
+    func setRows(_ rows: [ClosedRange<Float>]) {
+        let first = scroll.first
+        scroll = RowScroll(rows: rows, room: Self.room(of: view))
+        scroll.scroll(to: first)
+        place(scroll)
     }
 
     func scroll(to row: Int) {
         let before = scroll
         scroll.scroll(to: row)
-        if scroll != before { place() }
-    }
-
-    private func place() {
-        for (index, controls) in rows.enumerated() {
-            for (name, bounds) in controls {
-                view.setHidden(!scroll.shows(index), named: name)
-                view.setBounds(Rectangle(x: bounds.x, y: bounds.y - scroll.offset, width: bounds.width, height: bounds.height), named: name)
-            }
-        }
+        if scroll != before { place(scroll) }
     }
 
     /// Follows the wheel over the page, and the mouse on its bar, with the view's corner at `origin`.

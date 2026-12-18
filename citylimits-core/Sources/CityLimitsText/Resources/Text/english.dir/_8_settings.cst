@@ -37,5 +37,10 @@
 36.randomHeading ^At random^
 37.kindsHeading ^Kinds^
 38.restoreTitle ^Restore Defaults^
-39.restoreQuestion ^Every setting on every page goes back to its default.^
+39.restoreQuestion ^Every setting on every page goes back to its default. Mods stay as they are.^
 40.restoreYes ^Restore^
+41.modsHeading ^Installed^
+42.modsNote ^A change waits for the next city opened. A region keeps its own mods.^
+43.noMods ^No mods in %s^
+44.modBy ^By %s^
+45.modSkipped ^Skipped: %s^

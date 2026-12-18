@@ -4,8 +4,8 @@ import Hudini
 import Raylib
 
 /// The settings, in a modal window with a page for each kind. A change applies at once through
-/// `onChange`, Restore Defaults' too once it's confirmed, and closing the window calls `onClose`, which writes them, so a crash later can't
-/// lose them.
+/// `onChange`, as Restore Defaults does once it's confirmed. Closing the window calls `onClose`,
+/// which writes them, so a crash later can't lose them.
 @MainActor
 final class SettingsWindow {
     // A setting's controls in the document are its name with "Label", "About", and each option's number.
@@ -54,6 +54,8 @@ final class SettingsWindow {
     private let confirm = ConfirmWindow()
     private let view = Interface.view("settings", fallbackSize: Vector2(x: 470, y: 408))
     private let pages: [String: ScrollingPage]
+    private let modsPage: ModsPage
+    private var modsFolder: ModsFolder?
     private var settings = GameSettings()
     var onChange: ((GameSettings) -> Void)?
     var onClose: ((GameSettings) -> Void)?
@@ -61,7 +63,9 @@ final class SettingsWindow {
     init() {
         frame = WindowFrame(view: view, title: gameText.string(SettingsText.title))
         var pages: [String: ScrollingPage] = [:]
-        for page in Self.pages { pages[page.name] = ScrollingPage(page.rows.map(\.controls), of: view) }
+        for page in Self.pages { pages[page.name] = ScrollingPage(view, rows: page.rows.map(\.controls)) }
+        modsPage = ModsPage(view)
+        pages["modsPage"] = modsPage.scrolling
         self.pages = pages
         frame.drawRegion = { [unowned self] name, bounds in
             if name == "scrollBar" { page?.drawBar(in: bounds) }
@@ -70,8 +74,10 @@ final class SettingsWindow {
 
     private var page: ScrollingPage? { view.selectedPane.flatMap { pages[$0] } }
 
-    func open(_ current: GameSettings, in windows: WindowManager) {
-        settings = current
+    func open(_ keeper: SettingsKeeper, in windows: WindowManager) {
+        settings = keeper.settings
+        modsFolder = keeper.mods
+        modsPage.show(keeper.mods, off: settings.modsOff)
         view.setSelected(true, named: Self.pages[0].name)
         for page in pages.values { page.scroll(to: 0) }
         showChoices()
@@ -93,6 +99,13 @@ final class SettingsWindow {
     private static let settings: [Setting] = pages.flatMap(\.rows).compactMap { if case .setting(let setting) = $0 { setting } else { nil } }
 
     private func choose(_ button: String) {
+        if let (folder, isOn) = modsPage.choice(for: button), let modsFolder {
+            if isOn { settings.modsOff.remove(folder) } else { settings.modsOff.insert(folder) }
+            // Switching one off can break another that builds on it, so they're all looked at again.
+            modsPage.show(modsFolder, off: settings.modsOff)
+            onChange?(settings)
+            return
+        }
         for setting in Self.settings {
             guard let option = (0..<setting.options).first(where: { button == "\(setting.name)\($0)" }) else { continue }
             setting.set(&settings, option)

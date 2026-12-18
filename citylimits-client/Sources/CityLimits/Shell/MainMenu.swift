@@ -225,7 +225,7 @@ final class MainMenu {
         guard !windows.hasModal, !wasOverWindow, IsMouseButtonPressed(.left), let item = item(at: GetMousePosition()) else { return }
         switch item {
         case .newGame: newCity.open(seed: commandLineSeed, in: windows)
-        case .settings: settingsWindow.open(settings.settings, in: windows)
+        case .settings: settingsWindow.open(settings, in: windows)
         case .quit: choice = .quit
         case .loadGame: load.open(in: windows)
         case .scenarios: scenarios.open(in: windows)
@@ -329,11 +329,12 @@ final class MainMenu {
 final class SettingsKeeper {
     var settings: GameSettings
     let file: URL
+    let mods: ModsFolder
     /// Told what went wrong when the settings couldn't be saved.
     var onProblem: ((String) -> Void)?
 
-    init(file: URL) {
-        self.file = file
+    init(file: URL, mods: ModsFolder) {
+        (self.file, self.mods) = (file, mods)
         let (loaded, warning) = GameSettings.load(file)
         settings = loaded
         if let warning { warn(warning) }

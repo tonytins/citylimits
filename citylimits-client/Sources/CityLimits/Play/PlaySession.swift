@@ -109,7 +109,7 @@ final class PlaySession {
         case .save: save(confirmed: false)
         case .load: load.open(in: screen.windows)
         case .export: export(confirmed: false)
-        case .settings: settingsWindow.open(settings.settings, in: screen.windows)
+        case .settings: settingsWindow.open(settings, in: screen.windows)
         case .mainMenu: leaveOrAsk(.toMenu)
         case .quit: leaveOrAsk(.quit)
         }

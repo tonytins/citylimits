@@ -168,6 +168,17 @@ public enum SettingsText: String, TextKey {
     case restoreTitle
     case restoreQuestion
     case restoreYes
+    case modsNote
+    case noMods
+    case modBy
+    case modSkipped
+
+    public var variables: Int {
+        switch self {
+        case .noMods, .modBy, .modSkipped: 1
+        default: 0
+        }
+    }
 }
 
 /// Help: what each key and press does, and how a scenario is made.

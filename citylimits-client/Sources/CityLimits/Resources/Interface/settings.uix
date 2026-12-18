@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The settings, a modal window with a page for each kind, picked in its sidebar. Each setting is a
      row of buttons, the one in force held down, with what it does under it. A page is laid out at
-     its whole length, however tall, and scrolls past `page`, the part of it that shows. Restore Defaults is for every page, so it's in none. -->
+     its whole length, however tall, and scrolls past `page`, the part of it that shows. Restore
+     Defaults is for every page, so it's in none. The Mods page has places for as many mods as show
+     at once, which the game fills and moves, as it's their text that makes them taller. -->
 <UIScript version="1">
   <Window width="470" height="408"/>
 
@@ -43,6 +45,8 @@
   <String name="tornadoesAbout" table="8" index="25"/>
   <String name="monstersLabel" table="8" index="15"/>
   <String name="monstersAbout" table="8" index="26"/>
+
+  <String name="modsHeading" table="8" index="41"/>
 
   <Region name="page" x="0" y="0" width="470" height="360"/>
   <Region name="scrollBar" x="456" y="14" width="6" height="344"/>
@@ -114,5 +118,50 @@
     <Button name="monsters0" x="322" y="424" width="60" height="26" style="option" string="off"/>
     <Button name="monsters1" x="386" y="424" width="60" height="26" style="option" string="on"/>
     <Text name="monstersAbout" x="14" y="440" width="432" height="12" style="small" string="monstersAbout"/>
+  </Pane>
+  <Pane name="modsPage" title="Mods">
+    <Text name="modsHeading" x="14" y="14" width="432" height="14" style="accent" string="modsHeading"/>
+    <Text name="modsNote" x="14" y="34" width="432" height="12" style="small"/>
+    <Text name="modsProblem" x="14" y="50" width="432" height="12" style="smallWarning"/>
+    <Text name="modName0" x="14" y="14" width="300" height="14" style="figure"/>
+    <Button name="modOff0" x="322" y="14" width="60" height="26" style="option" string="off"/>
+    <Button name="modOn0" x="386" y="14" width="60" height="26" style="option" string="on"/>
+    <Text name="modAbout0" x="14" y="32" width="300" height="12" style="small"/>
+    <Text name="modProblem0" x="14" y="46" width="300" height="12" style="smallWarning"/>
+    <Text name="modName1" x="14" y="14" width="300" height="14" style="figure"/>
+    <Button name="modOff1" x="322" y="14" width="60" height="26" style="option" string="off"/>
+    <Button name="modOn1" x="386" y="14" width="60" height="26" style="option" string="on"/>
+    <Text name="modAbout1" x="14" y="32" width="300" height="12" style="small"/>
+    <Text name="modProblem1" x="14" y="46" width="300" height="12" style="smallWarning"/>
+    <Text name="modName2" x="14" y="14" width="300" height="14" style="figure"/>
+    <Button name="modOff2" x="322" y="14" width="60" height="26" style="option" string="off"/>
+    <Button name="modOn2" x="386" y="14" width="60" height="26" style="option" string="on"/>
+    <Text name="modAbout2" x="14" y="32" width="300" height="12" style="small"/>
+    <Text name="modProblem2" x="14" y="46" width="300" height="12" style="smallWarning"/>
+    <Text name="modName3" x="14" y="14" width="300" height="14" style="figure"/>
+    <Button name="modOff3" x="322" y="14" width="60" height="26" style="option" string="off"/>
+    <Button name="modOn3" x="386" y="14" width="60" height="26" style="option" string="on"/>
+    <Text name="modAbout3" x="14" y="32" width="300" height="12" style="small"/>
+    <Text name="modProblem3" x="14" y="46" width="300" height="12" style="smallWarning"/>
+    <Text name="modName4" x="14" y="14" width="300" height="14" style="figure"/>
+    <Button name="modOff4" x="322" y="14" width="60" height="26" style="option" string="off"/>
+    <Button name="modOn4" x="386" y="14" width="60" height="26" style="option" string="on"/>
+    <Text name="modAbout4" x="14" y="32" width="300" height="12" style="small"/>
+    <Text name="modProblem4" x="14" y="46" width="300" height="12" style="smallWarning"/>
+    <Text name="modName5" x="14" y="14" width="300" height="14" style="figure"/>
+    <Button name="modOff5" x="322" y="14" width="60" height="26" style="option" string="off"/>
+    <Button name="modOn5" x="386" y="14" width="60" height="26" style="option" string="on"/>
+    <Text name="modAbout5" x="14" y="32" width="300" height="12" style="small"/>
+    <Text name="modProblem5" x="14" y="46" width="300" height="12" style="smallWarning"/>
+    <Text name="modName6" x="14" y="14" width="300" height="14" style="figure"/>
+    <Button name="modOff6" x="322" y="14" width="60" height="26" style="option" string="off"/>
+    <Button name="modOn6" x="386" y="14" width="60" height="26" style="option" string="on"/>
+    <Text name="modAbout6" x="14" y="32" width="300" height="12" style="small"/>
+    <Text name="modProblem6" x="14" y="46" width="300" height="12" style="smallWarning"/>
+    <Text name="modName7" x="14" y="14" width="300" height="14" style="figure"/>
+    <Button name="modOff7" x="322" y="14" width="60" height="26" style="option" string="off"/>
+    <Button name="modOn7" x="386" y="14" width="60" height="26" style="option" string="on"/>
+    <Text name="modAbout7" x="14" y="32" width="300" height="12" style="small"/>
+    <Text name="modProblem7" x="14" y="46" width="300" height="12" style="smallWarning"/>
   </Pane>
 </UIScript>
