@@ -165,20 +165,6 @@ public enum SettingsText: String, TextKey {
     public static let table = 8
 
     case title
-    case fullscreenAbout
-    case disastersAbout
-    case firesAbout
-    case floodsAbout
-    case earthquakesAbout
-    case meltdownsAbout
-    case airCrashesAbout
-    case shipwrecksAbout
-    case tornadoesAbout
-    case monstersAbout
-    case autosaveAbout
-    case disastersOff
-    case movingSkylineAbout
-    case skipIntroAbout
 }
 
 /// Help: what each key and press does, and how a scenario is made.

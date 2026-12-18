@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-17 · **Last updated:** 2026-12-17 · **Change:** major (0.8 turns to polish, and everything before 0.6 is archived) · **Stage:** beta
+> **Last reviewed:** 2026-12-18 · **Last updated:** 2026-12-18 · **Change:** major (0.8 turns to polish, and everything before 0.6 is archived) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -40,9 +40,9 @@ Settled with Tony Bark later the same day: ordinances become data a mod can add 
 
 **0.8.4xx: Settings**, after The Sims 4's options
 
-- [ ] Phase 1: a sidebar of pages, each with headings, and every setting's explanation shown under it. Off and On stay, and a change applies at once, as Apple's guidelines have it.
-- [ ] Phase 2: Restore Defaults.
-- [ ] Phase 3: a Mods page: what's installed, what's wrong with it, and a switch for each mod.
+- [x] Phase 1: a sidebar of pages, Game, Display, and Disasters, each with headings, and every setting's explanation shown under it. Off and On stay, and a change applies at once, as Apple's guidelines have it. A page longer than the window scrolls.
+- [ ] Phase 2: Restore Defaults, for every page at once, which asks first.
+- [ ] Phase 3: a Mods page: what's installed, what's wrong with it, and a switch for each mod. A new mod is on, and a switch takes effect from the next city opened, in runs with no window too.
 
 **0.8.5xx: The advisors**
 
@@ -322,6 +322,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-18 | minor | 0.8.4xx begins, with its phase 1: the settings' pages. |
 | 2026-12-17 | minor | 0.8.3xx, phase 4: the bylaws example mod, and a modding guide that covers adding ordinances. The band is done; the settings, 0.8.4xx, are next. |
 | 2026-12-17 | minor | 0.8.3xx, phase 3: a mod words its ordinances, in a table or its XML. |
 | 2026-12-17 | minor | 0.8.3xx, phase 2: when residents ask for an ordinance is data a mod can set. |

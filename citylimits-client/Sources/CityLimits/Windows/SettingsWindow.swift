@@ -1,0 +1,119 @@
+import CityLimitsCore
+import CityLimitsText
+import Hudini
+import Raylib
+
+/// The settings, in a modal window with a page for each kind. A change applies at once through
+/// `onChange`, and closing the window calls `onClose`, which writes them, so a crash later can't
+/// lose them.
+@MainActor
+final class SettingsWindow {
+    // A setting's controls in the document are its name with "Label", "About", and each option's number.
+    private struct Setting {
+        let name: String
+        let options: Int
+        let get: (GameSettings) -> Int
+        let set: (inout GameSettings, Int) -> Void
+
+        var controls: [String] { [name + "Label", name + "About"] + (0..<options).map { "\(name)\($0)" } }
+    }
+
+    private enum Row {
+        case heading(String)
+        case setting(Setting)
+
+        var controls: [String] {
+            switch self {
+            case .heading(let name): [name]
+            case .setting(let setting): setting.controls
+            }
+        }
+    }
+
+    private static func toggle(_ name: String, _ path: WritableKeyPath<GameSettings, Bool>) -> Row {
+        .setting(Setting(name: name, options: 2, get: { $0[keyPath: path] ? 1 : 0 }, set: { $0[keyPath: path] = $1 == 1 }))
+    }
+
+    private static let kindsOfDisaster: [Row] = [
+        toggle("fires", \.fires), toggle("floods", \.floods), toggle("earthquakes", \.earthquakes), toggle("meltdowns", \.meltdowns),
+        toggle("airCrashes", \.airCrashes), toggle("shipwrecks", \.shipwrecks), toggle("tornadoes", \.tornadoes), toggle("monsters", \.monsters),
+    ]
+    private static let pages: [(name: String, rows: [Row])] = [
+        ("gamePage", [
+            .heading("savingHeading"),
+            .setting(Setting(name: "autosave", options: 3, get: { $0.autosaveSlots }, set: { $0.autosaveSlots = $1 })),
+        ]),
+        ("displayPage", [
+            .heading("windowHeading"), toggle("fullscreen", \.fullscreen),
+            .heading("mainMenuHeading"), toggle("movingSkyline", \.movingSkyline), toggle("skipIntro", \.skipIntro),
+        ]),
+        ("disastersPage", [.heading("randomHeading"), toggle("disasters", \.disasters), .heading("kindsHeading")] + kindsOfDisaster),
+    ]
+
+    let frame: WindowFrame
+    private let view = Interface.view("settings", fallbackSize: Vector2(x: 470, y: 372))
+    private let pages: [String: ScrollingPage]
+    private var settings = GameSettings()
+    var onChange: ((GameSettings) -> Void)?
+    var onClose: ((GameSettings) -> Void)?
+
+    init() {
+        frame = WindowFrame(view: view, title: gameText.string(SettingsText.title))
+        var pages: [String: ScrollingPage] = [:]
+        for page in Self.pages { pages[page.name] = ScrollingPage(page.rows.map(\.controls), of: view) }
+        self.pages = pages
+        frame.drawRegion = { [unowned self] name, bounds in
+            if name == "scrollBar" { page?.drawBar(in: bounds) }
+        }
+    }
+
+    private var page: ScrollingPage? { view.selectedPane.flatMap { pages[$0] } }
+
+    func open(_ current: GameSettings, in windows: WindowManager) {
+        settings = current
+        view.setSelected(true, named: Self.pages[0].name)
+        for page in pages.values { page.scroll(to: 0) }
+        showChoices()
+        windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
+            switch event {
+            case .closeRequested:
+                windows.close(frame)
+                onClose?(settings)
+            case .view(.pressed(control: let name)):
+                choose(name)
+            default:
+                break
+            }
+        }
+    }
+
+    private static let settings: [Setting] = pages.flatMap(\.rows).compactMap { if case .setting(let setting) = $0 { setting } else { nil } }
+
+    private func choose(_ button: String) {
+        for setting in Self.settings {
+            guard let option = (0..<setting.options).first(where: { button == "\(setting.name)\($0)" }) else { continue }
+            setting.set(&settings, option)
+            showChoices()
+            onChange?(settings)
+            return
+        }
+    }
+
+    private func showChoices() {
+        for setting in Self.settings {
+            let chosen = setting.get(settings)
+            for option in 0..<setting.options { view.setSelected(option == chosen, named: "\(setting.name)\(option)") }
+        }
+        // A disaster can't happen with Disasters off, whatever its own row says.
+        for row in Self.kindsOfDisaster {
+            for control in row.controls { view.setDisabled(!settings.disasters, named: control) }
+        }
+    }
+
+    /// Scrolls the page. Call each frame while it's open, after the window manager's update.
+    func refresh(in windows: WindowManager) {
+        guard let bounds = windows.bounds(of: frame) else { return }
+        let content = frame.viewBounds(in: bounds)
+        page?.update(at: Vector2(x: content.x, y: content.y))
+    }
+}
