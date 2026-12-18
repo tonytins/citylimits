@@ -28,6 +28,9 @@ final class CityPanelWindow {
     private static let ordinanceRow: Float = 26
     // More than this and the list scrolls, rather than the window outgrowing the screen.
     private static let shownOrdinances = 10
+    // A mod's description of an ordinance, under the note, a control to a line.
+    private static let aboutControls = ["ordinanceAbout0", "ordinanceAbout1"]
+    private static let aboutRow: Float = 14
     // The bar beside a list that scrolls.
     private static let scrollBar: Float = 6
     private static let noteSeconds = 2.0
@@ -143,6 +146,7 @@ final class CityPanelWindow {
         for name in Self.neighbourControls { view.setHidden(chosen != .neighbours, named: name) }
         view.setHidden(chosen != .ordinances, named: "ordinances")
         view.setHidden(chosen != .ordinances, named: "ordinanceNote")
+        for name in Self.aboutControls { view.setHidden(chosen != .ordinances, named: name) }
 
         switch chosen {
         case .city:
@@ -154,7 +158,12 @@ final class CityPanelWindow {
             let rows = Float(min(city.ordinances.all.count, Self.shownOrdinances)) * Self.ordinanceRow
             view.setBounds(Rectangle(x: 12, y: 8, width: Self.narrowWidth - 24, height: rows), named: "ordinances")
             view.setBounds(Rectangle(x: 12, y: 8 + rows + 8, width: Self.narrowWidth - 24, height: 12), named: "ordinanceNote")
-            view.setWindowSize(Vector2(x: Self.narrowWidth, y: 8 + rows + 30))
+            for (index, name) in Self.aboutControls.enumerated() {
+                view.setBounds(Rectangle(x: 12, y: 8 + rows + 8 + Float(index + 1) * Self.aboutRow, width: Self.narrowWidth - 24, height: 12), named: name)
+            }
+            // The base game's say what they do by their effects alone.
+            let about = city.ordinances.all.contains { $0.description != nil } ? Float(Self.aboutControls.count) * Self.aboutRow : 0
+            view.setWindowSize(Vector2(x: Self.narrowWidth, y: 8 + rows + 30 + about))
         case .neighbours:
             layNeighbours()
             onNeighbours?()
@@ -280,8 +289,9 @@ final class CityPanelWindow {
     }
 
     private func showOrdinanceNote() {
-        let pointer = GetMousePosition()
-        if let row = ordinanceRow(at: pointer) {
+        let row = ordinanceRow(at: GetMousePosition())
+        showAbout(row.flatMap { city.ordinances.all[$0].description })
+        if let row {
             view.setText(Self.effects(of: city.ordinances.all[row]), named: "ordinanceNote")
             return
         }
@@ -292,6 +302,16 @@ final class CityPanelWindow {
                 ? gameText.string(orders.canBeGiven ? CityPanelText.ordinanceHint : .ordinancesNone)
                 : gameText.string(CityPanelText.ordinanceMoney, Figures.money(income), Figures.money(cost), Figures.count(population)),
             named: "ordinanceNote")
+    }
+
+    // Wrapped when it changes, not each frame.
+    private var shownAbout: String?
+
+    private func showAbout(_ text: String?) {
+        guard text != shownAbout else { return }
+        shownAbout = text
+        let lines = text.map { Interface.theme.wrappedLines(for: $0, size: 12, maximumWidth: Int(Self.narrowWidth) - 24) } ?? []
+        for (index, name) in Self.aboutControls.enumerated() { view.setText(index < lines.count ? lines[index] : "", named: name) }
     }
 
     private static func effects(of ordinance: OrdinanceSpec) -> String {

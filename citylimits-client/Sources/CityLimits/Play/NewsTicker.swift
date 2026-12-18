@@ -145,7 +145,7 @@ enum CityNews {
     static func ordinance(_ news: OrdinanceNews, city: String) -> NewsItem {
         let name = headlineCase(news.ordinance.name)
         let text = switch news.kind {
-        case .petition: gameText.string(NewsText.petition, city, name)
+        case .petition: news.ordinance.petition?.headline(in: city) ?? gameText.string(NewsText.petition, city, name)
         case .enacted: gameText.string(NewsText.enacted, name, city)
         case .repealed: gameText.string(NewsText.repealed, name, city)
         }

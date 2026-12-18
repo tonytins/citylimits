@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.306
+
+- **Mods can write their ordinances' own headlines and descriptions.** The city panel shows a description when you point at its ordinance.
+
 ## 0.8.305
 
 - **Mods can decide when residents ask for an ordinance**, for their own and the game's. The game's are asked for as before.

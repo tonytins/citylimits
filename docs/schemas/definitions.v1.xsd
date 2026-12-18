@@ -32,6 +32,9 @@
   <xs:simpleType name="words">
     <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="80"/></xs:restriction>
   </xs:simpleType>
+  <xs:simpleType name="line">
+    <xs:restriction base="xs:string"><xs:maxLength value="120"/></xs:restriction>
+  </xs:simpleType>
   <xs:simpleType name="id">
     <xs:restriction base="xs:string"><xs:pattern value="[a-z0-9]+(-[a-z0-9]+)*"/><xs:maxLength value="64"/></xs:restriction>
   </xs:simpleType>
@@ -191,8 +194,11 @@
         </xs:complexType>
       </xs:element>
       <!-- When residents ask for it. brownout, budgetTrouble, and never take no limit; the rest need above or below, not both. -->
+      <!-- Its text is what the news says, with {city} for the city's name. -->
       <xs:element name="petition" minOccurs="0">
         <xs:complexType>
+          <xs:simpleContent>
+          <xs:extension base="line">
           <xs:attribute name="when" use="required">
             <xs:simpleType>
               <xs:restriction base="xs:string">
@@ -208,8 +214,12 @@
           <xs:attribute name="priority">
             <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType>
           </xs:attribute>
+          </xs:extension>
+          </xs:simpleContent>
         </xs:complexType>
       </xs:element>
+      <!-- What it does, in a line. -->
+      <xs:element name="description" type="line" minOccurs="0"/>
     </xs:all>
     <xs:attribute name="id" use="required">
       <xs:simpleType>

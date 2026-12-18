@@ -27,6 +27,8 @@ let package = Package(
             dependencies: [
                 .product(name: "CityLimitsFiles", package: "citylimits-files"),
                 .product(name: "Logging", package: "swift-log"),
+                // A mod's words.
+                .product(name: "SwiftCST", package: "swift-cst"),
             ],
             resources: [.copy("Resources/Scenarios")],
         ),

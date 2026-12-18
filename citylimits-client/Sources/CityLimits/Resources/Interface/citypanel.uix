@@ -57,6 +57,8 @@
   <!-- Ordinances -->
   <Region name="ordinances" x="12" y="8" width="396" height="10"/>
   <Text name="ordinanceNote" x="12" y="19" width="396" height="12" style="small"/>
+  <Text name="ordinanceAbout0" x="12" y="33" width="396" height="12" style="small"/>
+  <Text name="ordinanceAbout1" x="12" y="47" width="396" height="12" style="small"/>
 
   <!-- Neighbours -->
   <Text name="neighbour0" x="12" y="10" width="396" height="14" style="figure"/>

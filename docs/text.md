@@ -53,4 +53,4 @@ A text with placeholders says how many in its key's `variables`. Given another n
 
 A headless run's log tells the city's messages in the same words as the ticker.
 
-Logs, the rest of the command line's output, and what's wrong with a file stay in the code. A mod's or a scenario's own names and descriptions stay in its files.
+Logs, the rest of the command line's output, and what's wrong with a file stay in the code. A mod's or a scenario's own names and descriptions stay in its files; a mod may keep its ordinances' in [a table of its own](./modding/tuning.md#its-words).

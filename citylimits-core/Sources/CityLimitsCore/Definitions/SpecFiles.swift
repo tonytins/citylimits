@@ -32,6 +32,8 @@ public enum SpecFormat {
     static let noPetition = "never"
     static let maxNameLength = 80
     static let maxDescriptionLength = 500
+    /// The longest an ordinance's description or its petition's headline may be.
+    static let maxLineLength = 120
 
     static let zoneIds: KeyValuePairs<String, TileUse> = ["residential": .residential, "commercial": .commercial, "industrial": .industrial]
     static let plantIds: KeyValuePairs<String, TileUse> = ["coal": .coalPowerPlant, "nuclear": .nuclearPowerPlant]
@@ -72,6 +74,13 @@ public enum SpecFormat {
     }
 
     private static func isLetter(_ byte: UInt8) -> Bool { (0x41...0x5A).contains(byte) || (0x61...0x7A).contains(byte) }
+
+    /// Words the game shows on a line: any run of space or line break in them is one space.
+    static func line(_ text: String, atMost most: Int, at path: String) throws(FormatError) -> String {
+        let line = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        guard (1...most).contains(line.count) else { throw FormatError("\(path): needs 1 to \(most) characters, not \(line.count).") }
+        return line
+    }
 
     /// Whether an id can name a mod or a scenario: lowercase letters, digits, and single hyphens.
     public static func isValidId(_ id: String) -> Bool {
@@ -358,12 +367,14 @@ extension CityDefinitions {
             let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
             let effects = try Self.ordinanceEffects(&entry)
             let petition = try Self.petition(&entry)
+            let description = try Self.description(&entry)
             if let index = ordinances.firstIndex(where: { $0.id == id }) {
                 if let name { ordinances[index].name = name }
                 if let category { ordinances[index].category = category }
                 if let money { ordinances[index].money = money }
                 if let effects { ordinances[index].effects = effects }
                 if let petition { ordinances[index].petition = petition }
+                if let description { ordinances[index].description = description }
                 return
             }
             guard let name, let category else {
@@ -373,7 +384,7 @@ extension CityDefinitions {
                 throw FormatError("\(entry.at("id")): '\(id)' would be ordinance \(ordinances.count + 1); the most is \(SpecFormat.maxOrdinances).")
             }
             ordinances.append(OrdinanceSpec(
-                id: id, name: name, money: money ?? 0, effects: effects ?? [:], category: category, petition: petition ?? nil))
+                id: id, name: name, money: money ?? 0, effects: effects ?? [:], category: category, description: description, petition: petition ?? nil))
         }
         self.ordinances = ordinances
     }
@@ -402,7 +413,14 @@ extension CityDefinitions {
         let limit = try Self.limit(&fields, of: condition)
         let priority = try fields.int("priority", in: PetitionSpec.priorities) ?? PetitionSpec.usualPriority
         fields.finish()
-        return PetitionSpec(condition: condition, limit: limit, priority: priority)
+        let headline = fields.tag.text.isEmpty ? nil : try SpecFormat.line(fields.tag.text, atMost: SpecFormat.maxLineLength, at: fields.path)
+        return PetitionSpec(condition: condition, limit: limit, priority: priority, headline: headline)
+    }
+
+    private static func description(_ entry: inout XMLFields) throws(FormatError) -> String? {
+        guard let element = try entry.object("description") else { return nil }
+        element.finish()
+        return try SpecFormat.line(element.tag.text, atMost: SpecFormat.maxLineLength, at: element.path)
     }
 
     private static func limit(_ fields: inout XMLFields, of condition: PetitionCondition) throws(FormatError) -> PetitionSpec.Limit {
@@ -489,7 +507,7 @@ extension CityDefinitions {
                         ordinance.effects[pair.value].map { XMLTag("effect", [("on", pair.key), ("amount", "\($0)")]) }
                     }),
                     Self.petitionTag(ordinance.petition),
-                ])
+                ] + (ordinance.description.map { [XMLTag("description", text: $0)] } ?? []))
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
         ]
@@ -521,7 +539,7 @@ extension CityDefinitions {
         case .above(let number): ("above", "\(number)")
         case .below(let number): ("below", "\(number)")
         }
-        return XMLTag("petition", [("when", petition.condition.rawValue), limit, ("priority", "\(petition.priority)")])
+        return XMLTag("petition", [("when", petition.condition.rawValue), limit, ("priority", "\(petition.priority)")], text: petition.headline ?? "")
     }
 
     private func infrastructureEntry(_ id: String, _ price: Int, carries: Bool? = nil) -> XMLTag {

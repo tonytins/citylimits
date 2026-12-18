@@ -56,6 +56,8 @@ public enum SpecFolders {
                 let path = relative.isEmpty ? name : "\(relative)/\(name)"
                 if (try? entry.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
                     try walk(entry, path, depth: depth + 1)
+                } else if name.lowercased().hasSuffix(".cst"), !name.hasPrefix("."), path != ModText.ordinances {
+                    coreLog.warning("\(folder.lastPathComponent)/\(path): isn't a table this version knows, so it's ignored. An ordinance's words are in \(ModText.ordinances).")
                 } else if isXML(name) && path != manifest {
                     paths.append(path)
                     guard paths.count <= maxFiles else { throw FormatError("it holds more than \(maxFiles) spec files.") }
@@ -114,6 +116,10 @@ public enum SpecFolders {
             do throws(FormatError) {
                 let (info, files) = try readMod(mod)
                 var applied = try definitions.applying(files, folder: mod)
+                let words = mod.appendingPathComponent(ModText.ordinances)
+                if FileManager.default.fileExists(atPath: words.path) {
+                    applied = try applied.worded(by: SpecFile(ModText.ordinances, try readBounded(words)))
+                }
                 applied.mods.append(AppliedMod(id: info.id, name: info.name, version: nil, author: info.author))
                 definitions = applied
             } catch {

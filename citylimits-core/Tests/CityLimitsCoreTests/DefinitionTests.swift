@@ -134,6 +134,60 @@ struct DefinitionTests {
         }
     }
 
+    @Test func aModsTableWordsItsOrdinancesOverItsXML() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            func mod(_ id: String, _ words: String) throws {
+                let directory = folder.appendingPathComponent(id)
+                try FileManager.default.createDirectory(at: directory.appendingPathComponent("english.dir"), withIntermediateDirectories: true)
+                for (path, text) in [
+                    ("mod.xml", #"<mod version="1" id="\#(id)" name="Mod"/>"#), ("english.dir/_1_ordinances.cst", words),
+                    ("rules.xml", """
+                        <definitions version="1">
+                          <ordinance id="curfew" name="Curfew" category="safety">
+                            <petition when="crime" above="80">Night Owls Grounded</petition>
+                            <description>Everyone home by ten</description>
+                          </ordinance>
+                          <ordinance id="parkingFines"><petition when="never"/></ordinance>
+                        </definitions>
+                        """),
+                ] { try text.write(to: directory.appendingPathComponent(path), atomically: true, encoding: .utf8) }
+            }
+            try mod("a-good", """
+                // The words of a curfew.
+                1.curfew.name ^Bedtime^
+                2.curfew.petition ^{city} 100%%
+                 Awake At Night^
+                3.salesTax.description ^A little off every sale^
+                4.curfew.motto ^Zzz^
+                5.parkingFines.petition ^Never Asked^
+                """)
+            try mod("b-typo", "1.curfoo.name ^Bedtime^")
+            try mod("c-open", "1.curfew.name ^Bedtime")
+            try mod("d-twice", "1.curfew.name ^A^\n2.curfew.name ^B^")
+            try mod("e-plain", "1.curfew ^Bedtime^")
+            try mod("f-long", "1.curfew.name ^\(String(repeating: "z", count: 81))^")
+
+            let (definitions, problems) = SpecFolders.loadMods(folder, onto: .base)
+            let curfew = try #require(definitions.ordinance("curfew"))
+            #expect(curfew.name == "Bedtime" && curfew.description == "Everyone home by ten")
+            #expect(curfew.petition?.headline(in: "Joffburg") == "Joffburg 100% Awake At Night")
+            #expect(definitions.ordinance("salesTax")?.description == "A little off every sale")
+            #expect(definitions.ordinance("parkingFines")?.petition == nil)
+            // A region's rules carry the words to players without the mod.
+            #expect(try CityDefinitions(rules: definitions.rules { _ in nil }, art: folder) == definitions)
+
+            let table = "english.dir/_1_ordinances.cst"
+            #expect(definitions.mods.map(\.id) == ["a-good"])
+            #expect(problems == [
+                "The mod 'b-typo' was skipped: \(table): curfoo.name: 'curfoo' isn't an ordinance.",
+                "The mod 'c-open' was skipped: \(table): line 1: the text has no closing ^.",
+                "The mod 'd-twice' was skipped: \(table): curfew.name: is given twice.",
+                "The mod 'e-plain' was skipped: \(table): 'curfew' needs to be an ordinance's id, a period, and name, description, or petition.",
+                "The mod 'f-long' was skipped: \(table): curfew.name: needs 1 to 80 characters, not 81.",
+            ])
+        }
+    }
+
     // MARK: XML
 
     private static func xml(_ entries: String, root: String = #"version="1""#) -> SpecFile {
@@ -229,6 +283,8 @@ struct DefinitionTests {
         (#"<ordinance id="salesTax"><petition when="crime" above="1" below="9"/></ordinance>"#, "line 2, <petition>: crime needs either above or below."),
         (#"<ordinance id="salesTax"><petition when="brownout" above="1"/></ordinance>"#, "line 2, <petition>: brownout takes no above or below."),
         (#"<ordinance id="salesTax"><petition when="taxRate" above="21"/></ordinance>"#, "line 2, <petition> above: needs a number from 0 to 20, not 21."),
+        (#"<ordinance id="salesTax"><description/></ordinance>"#, "line 2, <description>: needs 1 to 120 characters, not 0."),
+        ("<ordinance id=\"salesTax\"><petition when=\"brownout\">\(String(repeating: "a", count: 121))</petition></ordinance>", "line 2, <petition>: needs 1 to 120 characters, not 121."),
         (#"<ordinance id="salesTax"><petition when="brownout" priority="0"/></ordinance>"#, "line 2, <petition> priority: needs a number from 1 to 100, not 0."),
     ])
     func badXMLIsRefusedSayingWhere(entries: String, message: String) {
