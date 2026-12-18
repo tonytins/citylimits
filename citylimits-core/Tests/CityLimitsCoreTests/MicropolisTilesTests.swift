@@ -71,6 +71,18 @@ struct MicropolisTilesTests {
         }
     }
 
+    @Test func aMicropolisCityOpensWithTheModsInstalled() throws {
+        let mods = SpecFolders.loadMods(ZoneTypeTests.modding.appendingPathComponent("examples"), onto: .base).definitions
+        let with = try CityFiles.read(Fixtures.bridgeport, definitions: mods)
+        #expect(with.city.definitions == mods && with.city.ordinances.all.contains { $0.id == "bikeLanes" })
+        #expect(with.notes == ["It was played with no mods, and opens with Bylaws, Tourism, so it may play differently."])
+        #expect(with.city.budget.roadFunding == CityBudget.fullFunding)
+
+        let without = try CityFiles.read(Fixtures.bridgeport)
+        #expect(without.city.definitions == .base && without.notes.isEmpty)
+        #expect(with.city.census.cityPopulation == without.city.census.cityPopulation && with.city.treasury.funds == without.city.treasury.funds)
+    }
+
     @Test func everyUseLevelClassAndHouseComesBackWhole() throws {
         for use in TileUse.allCases where use != .none {
             let size = use.footprint

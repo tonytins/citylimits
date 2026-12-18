@@ -70,7 +70,7 @@ The program is [built from the source](#a-city-as-json) for now, which needs Swi
 
 ## Micropolis cities
 
-CityLimits opens the city files of Micropolis and SimCity Classic, `.cty`. Put one in the `Cities` folder, and Load Game lists it as a Micropolis city. Ctrl+S then saves it as a CityLimits city, `<name>.ctyx`, and leaves the `.cty` as it was.
+CityLimits opens the city files of Micropolis and SimCity Classic, `.cty`. Put one in the `Cities` folder, and Load Game lists it as a Micropolis city. Ctrl+S then saves it as a CityLimits city, `<name>.ctyx`, and leaves the `.cty` as it was. It opens with the mods installed, as any city does, and the news ticker says it was played without them.
 
 **Export for Micropolis** writes the city to `Documents/CityLimits/Exports/<name>.cty`, or an `Exports` folder beside a portable game, asking before it replaces one. Micropolis has no ordinances, neighbours, or mods, so they stay behind, and a zone a mod adds becomes its core zone. Exported cities were opened and run for two years in Micropolis' own engine to check them.
 

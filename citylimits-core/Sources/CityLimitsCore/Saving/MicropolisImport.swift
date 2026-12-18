@@ -7,8 +7,9 @@ public enum MicropolisImport {
     public static let fileBytes = MicropolisBody.bytes
     public static let headerBytes = 128
 
-    /// Opens a Micropolis city. `name` is the file's name, which becomes the city's.
-    public static func read(_ given: [UInt8], name: String) throws(FormatError) -> LoadedCity {
+    /// Opens a Micropolis city, to run on `definitions`. `name` is the file's name, which becomes
+    /// the city's.
+    public static func read(_ given: [UInt8], name: String, definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
         var bytes = given[...]
         if bytes.count == fileBytes + headerBytes { bytes = bytes.dropFirst(headerBytes) }
         guard bytes.count == fileBytes else {
@@ -17,8 +18,9 @@ public enum MicropolisImport {
         let body = try MicropolisBody(bytes)
         let (map, broken) = MicropolisTiles.repaired(body.map, width: MicropolisBody.width, height: MicropolisBody.height)
         let whole = try MicropolisBody(histories: body.histories, settings: body.settings, map: map)
-        let city = try CitySimulation.open(whole, fileName: name, seed: seed(of: bytes))
-        return LoadedCity(city: city, notes: broken == 0 ? [] : ["\(broken) tile\(broken == 1 ? "" : "s") of broken buildings became bare ground."])
+        let loaded = try CitySimulation.open(whole, fileName: name, seed: seed(of: bytes), definitions: definitions)
+        let repairs = broken == 0 ? [] : ["\(broken) tile\(broken == 1 ? "" : "s") of broken buildings became bare ground."]
+        return LoadedCity(city: loaded.city, notes: loaded.notes + repairs)
     }
 
     // The file says nothing of a seed, so one is made from its contents: the same file always

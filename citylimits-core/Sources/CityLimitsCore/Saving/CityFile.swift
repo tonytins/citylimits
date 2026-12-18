@@ -55,15 +55,15 @@ extension CitySimulation {
         return LoadedCity(city: loaded.city, notes: contents.notes + loaded.notes)
     }
 
-    /// Opens a city from the body alone, as a plain Micropolis city has. It runs on the base game,
-    /// as Micropolis' cities were played.
-    static func open(_ body: MicropolisBody, fileName: String, seed: Int32) throws(FormatError) -> CitySimulation {
-        let city = try open(CityBody(body), [:], fileName: fileName, seed: seed, definitions: .base).city
+    /// Opens a city from the body alone, as a plain Micropolis city has.
+    static func open(_ body: MicropolisBody, fileName: String, seed: Int32, definitions: CityDefinitions) throws(FormatError) -> LoadedCity {
+        let loaded = try open(CityBody(body), [:], fileName: fileName, seed: seed, definitions: definitions)
+        let city = loaded.city
         // Micropolis writes its funding levels, but opens every city at full funding.
         city.budget.roadFunding = CityBudget.fullFunding
         city.budget.fireFunding = CityBudget.fullFunding
         city.budget.policeFunding = CityBudget.fullFunding
-        return city
+        return loaded
     }
 
     /// What Load Game's list says of a city, without opening it.

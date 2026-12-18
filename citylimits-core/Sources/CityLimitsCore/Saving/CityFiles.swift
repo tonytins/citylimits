@@ -54,7 +54,8 @@ public enum CityFiles {
             throw FormatError("The file is a city file as JSON, for looking into. 'citylimits-converter' makes it a city again.")
         case ChallengeFile.fileExtension:
             return try CitySimulation.open(CityContainer.read(bytes, as: .challenge), fileName: file.deletingPathExtension().lastPathComponent, definitions: definitions)
-        case MicropolisImport.fileExtension: return try MicropolisImport.read(bytes, name: file.deletingPathExtension().lastPathComponent)
+        case MicropolisImport.fileExtension:
+            return try MicropolisImport.read(bytes, name: file.deletingPathExtension().lastPathComponent, definitions: definitions)
         default: throw FormatError("\(file.lastPathComponent) isn't a city file.")
         }
     }
