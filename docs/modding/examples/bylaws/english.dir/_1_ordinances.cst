@@ -1,0 +1,5 @@
+// The words of the mod's ordinances. Each is named for its ordinance's id and what it says.
+
+1.bikeLanes.description ^A painted lane on every road^
+2.bikeLanes.petition ^Cyclists Ask {city} For A Lane; Geese Already Using It^
+3.neighbourhoodWatch.petition ^Raccoons Of {city} Volunteer To Watch Houses At Night^

@@ -1,6 +1,6 @@
 # Tuning mods
 
-A mod changes the numbers and names of things the game already has, what they cost, how much they hold, what they're called, and can add [zone types](#zone-types) of its own. If you haven't made a mod before, start with [Modding CityLimits](./README.md), which covers installing a mod and writing `mod.xml`.
+A mod changes the numbers and names of things the game already has, what they cost, how much they hold, what they're called, and can add [zone types](#zone-types) and [ordinances](#ordinances) of its own. If you haven't made a mod before, start with [Modding CityLimits](./README.md), which covers installing a mod and writing `mod.xml`.
 
 The changes go in spec files: any `.xml` file in the mod's folder but `mod.xml`, in folders of your own if you like. A file can hold every kind of change, or you can split them up:
 
@@ -11,6 +11,7 @@ Mods/
     zones.xml
     transport/roads.xml
     art/hotel.png
+    english.dir/_1_ordinances.cst   ordinances' words, if not in the XML
 ```
 
 Every spec file is a `<definitions>` with one element for each thing it changes, in any order:
@@ -23,7 +24,7 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<service>`](#services) | Police and fire stations |
 | [`<facility>`](#facilities) | Stadiums, seaports, and airports |
 | [`<infrastructure>`](#infrastructure) | Roads, rail, power lines, parks, and the bulldozer |
-| [`<ordinance>`](#ordinances) | The city's ordinances |
+| [`<ordinance>`](#ordinances) | The city's ordinances, or adds one |
 | [`<economy>`](#economy) | What a new city starts with |
 
 The file lists only what it changes. A value you leave out keeps the base game's, which are Micropolis' unless said otherwise. The game reads the files in the order of their paths, letter by letter, so when two files in a mod change the same value, the later path wins.
@@ -209,7 +210,7 @@ Turn both off for Micropolis' rule, where only lines, zones, and buildings carry
 </definitions>
 ```
 
-Ordinances are city-wide rules the player turns on and off at any time, after SimCity 3000's. While one is on, it earns the city money or costs it, by its population, and changes how the city behaves. An `<ordinance>` with the id of one the game or an earlier mod has changes what it gives; one with a new id adds an ordinance, and needs a `name` and a `category`. There can be 64 in all.
+Ordinances are city-wide rules the player turns on and off at any time, after SimCity 3000's. While one is on, it earns the city money or costs it, by its population, and changes how the city behaves. An `<ordinance>` with the id of one the game or an earlier mod has changes what it gives; one with a new id adds an ordinance, and needs a `name` and a `category`. There can be 64 in all. The [bylaws example](./examples/bylaws/README.md) is a whole mod that does both, to copy and change.
 
 A city with an ordinance from a mod that isn't installed keeps it, switched off, and has it again when the mod is back.
 

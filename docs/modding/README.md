@@ -6,10 +6,11 @@ You can change how CityLimits plays without touching its code. A mod is a small 
 
 CityLimits keeps its rules as data: what a zone costs, how many people a building holds, how many tiles a power plant can power, how far a fire station reaches, what a road costs, how much money a new city starts with, what the city's ordinances cost and do, and so on. The base game's numbers come from Micropolis, the open-source version of the original SimCity. A mod changes some of those numbers, or the names the game shows.
 
-A mod can do two things:
+A mod can do three things:
 
 - **Tune what's there**, such as cheaper zones, stronger power plants, cheaper roads, or a police station called a sheriff's office.
 - **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a button among the zones, and, if you like, buildings you drew.
+- **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
 
 It can't add other kinds of buildings or change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
 
@@ -69,7 +70,7 @@ This mod makes commercial zones cost $40, calls them markets, and adds a zone of
 
 4. Start the game. Open the zones, along the bottom: commercial is $40, with a button for hotels below it, and the tile readout calls commercial zones markets.
 
-For a finished mod, with hotels that have numbers and art of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change.
+For a finished mod, with hotels that have numbers and art of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances.
 
 A mod only lists what it changes. Everything it leaves out keeps the base game's value, so a small mod stays small.
 

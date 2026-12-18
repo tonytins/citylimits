@@ -174,6 +174,9 @@ struct ScenarioTests {
                 return file.path
             }
             try check("definitions.v1.xsd", CityDefinitions.base.specFiles().map { try write($0.name, $0.text) })
+            let examples = ZoneTypeTests.modding.appendingPathComponent("examples")
+            try check("definitions.v1.xsd", ["tourism/zones.xml", "bylaws/ordinances.xml"].map { examples.appendingPathComponent($0).path })
+            try check("mod.v1.xsd", ["tourism/mod.xml", "bylaws/mod.xml"].map { examples.appendingPathComponent($0).path })
             var scenarios = [try write("demo.xml", DemoTown.text), try write("hotels.xml", Self.hotels)]
             for id in Self.catalog.ids().dropFirst() {
                 scenarios.append(try write("\(id).xml", try ScenarioWriter.text(Self.catalog.load(id))))

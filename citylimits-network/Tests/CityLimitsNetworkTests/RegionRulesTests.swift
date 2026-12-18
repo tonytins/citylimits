@@ -23,7 +23,9 @@ struct RegionRulesTests {
             try rules.keep(in: folder)
             let kept = try #require(try RegionRules.kept(in: folder)).definitions
             #expect(try kept.checksum() == installed.checksum() && kept == rules.definitions(in: folder))
-            #expect(kept.mods.map(\.name) == ["Tourism"] && kept.mods.map(\.author) == ["Tony Bark"])
+            #expect(kept.mods.map(\.name) == ["Bylaws", "Tourism"] && kept.mods.map(\.author) == ["Tony Bark", "Tony Bark"])
+            // Words from a mod's table come along, for players without the mod.
+            #expect(kept.ordinance("bikeLanes")?.description == "A painted lane on every road")
             let (old, new) = (try #require(installed.zoneTypes["hotel"]), try #require(kept.zoneTypes["hotel"]))
             for (from, to) in zip(old.artFiles, new.artFiles) { #expect(FileManager.default.contentsEqual(atPath: from, andPath: to)) }
             // Taken again from what's kept, they're the same.

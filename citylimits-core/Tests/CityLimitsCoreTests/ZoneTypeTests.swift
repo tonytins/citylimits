@@ -211,18 +211,21 @@ struct ZoneTypeTests {
         #expect(refusal { $0.selectedIcon = "hotel-icon-hi.png" } == "zone type 'hotel': a selectedIcon needs an icon to go with it.")
     }
 
-    // MARK: The example mod
+    // MARK: The example mods
 
-    // The tourism mod in the modding docs, loaded as the game loads a player's mods.
-    static func tourism() throws -> CityDefinitions {
+    // The mods in the modding docs, tourism and bylaws, loaded as the game loads a player's mods.
+    static func examples() throws -> CityDefinitions {
         let (definitions, problems) = SpecFolders.loadMods(modding.appendingPathComponent("examples"), onto: .base)
         #expect(problems == [])
-        #expect(definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Tony Bark")])
+        #expect(definitions.mods == [
+            AppliedMod(id: "bylaws", name: "Bylaws", version: nil, author: "Tony Bark"),
+            AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Tony Bark"),
+        ])
         return definitions
     }
 
     @Test func theExampleModAddsHotelsWithArtTheGameTakes() throws {
-        let definitions = try Self.tourism()
+        let definitions = try Self.examples()
         #expect(definitions.zoneTypes.count == 1)
         let hotel = try #require(definitions.zoneTypes["hotel"])
         #expect(hotel.use == .commercial && hotel.name == "Hotel zone")
@@ -237,8 +240,28 @@ struct ZoneTypeTests {
         }
     }
 
+    // Each ordinance is asked for when the mod's page says, in its own words.
+    @Test func theExampleModsOrdinancesAreAskedForInTheirOwnWords() throws {
+        let definitions = try Self.examples()
+        let added = definitions.ordinances.filter { CityDefinitions.base.ordinance($0.id) == nil }
+        #expect(added.map(\.id) == ["bikeLanes", "nightMarket"] && added.allSatisfy { $0.description != nil })
+        var watch = try #require(definitions.ordinance("neighbourhoodWatch"))
+        watch.petition = CityDefinitions.base.ordinance("neighbourhoodWatch")?.petition
+        #expect(watch == CityDefinitions.base.ordinance("neighbourhoodWatch"))
+
+        let ordinances = CityOrdinances(definitions: definitions)
+        for (condition, standing, id, headline) in [
+            (PetitionCondition.pollution, 41, "bikeLanes", "Cyclists Ask Joffburg For A Lane; Geese Already Using It"),
+            (.commercialDemand, -201, "nightMarket", "Bats Of Joffburg Want Somewhere Open"),
+            (.crime, 71, "neighbourhoodWatch", "Raccoons Of Joffburg Volunteer To Watch Houses At Night"),
+        ] {
+            let wanted = ordinances.mostWanted(population: 2000) { $0 == condition ? standing : 0 }
+            #expect(wanted?.id == id && wanted?.petition?.headline(in: "Joffburg") == headline)
+        }
+    }
+
     @Test func theExampleModsHotelsGrowAndOutliveTheMod() throws {
-        let definitions = try Self.tourism()
+        let definitions = try Self.examples()
         let hotel = try #require(definitions.zoneTypes["hotel"])
         let city = SimulationParityTests.scriptedTown(definitions: definitions)
         var hotels: [Int] = []

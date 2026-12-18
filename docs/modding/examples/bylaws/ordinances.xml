@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- A new ordinance. Its description and headline are in english.dir/_1_ordinances.cst. -->
+  <ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
+    <effects>
+      <effect on="traffic" amount="-10"/>
+    </effects>
+    <petition when="pollution" above="40" priority="65"/>
+  </ordinance>
+
+  <!-- Another, with its words here instead. Shops do better, and so do pickpockets. -->
+  <ordinance id="nightMarket" name="Night market" category="business" money="3">
+    <description>Stalls and soup until dawn</description>
+    <effects>
+      <effect on="commercialDemand" amount="30"/>
+      <effect on="crime" amount="5"/>
+    </effects>
+    <petition when="commercialDemand" below="-200" priority="45">Bats Of {city} Want Somewhere Open</petition>
+  </ordinance>
+
+  <!-- One of the game's. Only its petition changes: residents wait for crime of 100 without this. -->
+  <ordinance id="neighbourhoodWatch">
+    <petition when="crime" above="70" priority="80"/>
+  </ordinance>
+</definitions>

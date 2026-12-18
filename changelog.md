@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.307
+
+- **Another example mod.** [Bylaws](docs/modding/examples/bylaws/README.md) adds bike lanes and a night market to the ordinances. Copy it into your `Mods` folder to play it, or to start one of your own.
+
 ## 0.8.306
 
 - **Mods can write their ordinances' own headlines and descriptions.** The city panel shows a description when you point at its ordinance.

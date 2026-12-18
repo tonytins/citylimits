@@ -11,7 +11,7 @@ The C# build's rows, for the map, the simulation, the economy, traffic, and disa
 | Area | Done | Partial | Missing |
 |---|---:|---:|---:|
 | [The game](#the-game) | 5 | 1 | 2 |
-| [Files and the new look, 0.8](#files-and-the-new-look-08) | 11 | 0 | 0 |
+| [Files and the new look, 0.8](#files-and-the-new-look-08) | 12 | 0 | 0 |
 | [Online play, 0.7](#online-play-07) | 11 | 1 | 0 |
 | [The Swift port, 0.6](#the-swift-port-06) | 13 | 1 | 0 |
 
@@ -45,6 +45,7 @@ Rows that began on the C# build and have changed since. What the Swift build doe
 | MOD-1 | A mod adds ordinances, and a city keeps those whose mod is gone | done | `DefinitionTests.aModAddsOrdinancesUpToTheMost` and `SavingTests.anOrdinanceFromAModThatsGoneIsKeptOffAndComesBack`. On 2026-12-17 a mod with eight more ordinances was played on a virtual display: the city panel's list scrolled to them, and one was enacted |
 | MOD-2 | A mod decides when residents ask for an ordinance | done | `DefinitionTests.aModAddsOrdinancesUpToTheMost`, and `SimulationTests.aModsPetitionReachesTheNews`, which runs a city with one for half a year. `residentsAskForTheMostPressingOrdinanceFirst` holds the game's own to the order they had in code |
 | MOD-3 | A mod words its ordinances, in a table or its XML | done | `DefinitionTests.aModsTableWordsItsOrdinancesOverItsXML`, which also has a region's rules carry the words. A mod's headline and its descriptions, one of them on two lines, were seen on the ticker and in the city panel, on a virtual display |
+| MOD-4 | An example mod shows how to add ordinances | done | [Bylaws](./modding/examples/bylaws/README.md), loaded as a player's mod by `ZoneTypeTests.theExampleModsOrdinancesAreAskedForInTheirOwnWords` and checked against the schemas. Played on a virtual display, a city asked for its bike lanes, and its night market was enacted |
 
 ## Online play, 0.7
 

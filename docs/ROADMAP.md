@@ -36,7 +36,7 @@ Settled with Tony Bark later the same day: ordinances become data a mod can add 
 - [x] Phase 1: a mod adds ordinances of its own, from the effects the game has, each in a category: money, safety, environment, business, or other. There's room for 64, and the city panel's list scrolls past ten. A city with one its mods no longer give keeps it, switched off, says so, and writes it back. A mod with a mistake is still skipped whole; the Mods page in 0.8.4xx will show it.
 - [x] Phase 2: when residents ask for an ordinance, as data beside it: a `<petition>` with a condition, how far it has to go, and a priority. The base game's order is in its own files, `common/ordinances.xml`, and asks as it did before.
 - [x] Phase 3: an ordinance's text, its name, what it does, and its petition, from a mod's `.cst` table, or else from its XML. It becomes part of the definitions, so a region's players get it with the rules.
-- [ ] Phase 4: the modding guide, the schema, and an example mod.
+- [x] Phase 4: the modding guide, the schema, and an example mod, `docs/modding/examples/bylaws`, which the tests load as a player's. The band is done.
 
 **0.8.4xx: Settings**, after The Sims 4's options
 
@@ -322,6 +322,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | 0.8.3xx, phase 4: the bylaws example mod, and a modding guide that covers adding ordinances. The band is done; the settings, 0.8.4xx, are next. |
 | 2026-12-17 | minor | 0.8.3xx, phase 3: a mod words its ordinances, in a table or its XML. |
 | 2026-12-17 | minor | 0.8.3xx, phase 2: when residents ask for an ordinance is data a mod can set. |
 | 2026-12-17 | minor | 0.8.3xx, phase 1: mods add ordinances, in categories, up to 64, and a city keeps those whose mods are gone. |
