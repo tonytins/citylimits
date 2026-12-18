@@ -75,6 +75,17 @@ final class RegionView {
         RegionLand.Quarter.allCases.first { CheckCollisionPointRec(point, LandPreview.bounds(of: $0, in: landBounds)) }
     }
 
+    /// The bar's controls, then a region for each quarter of the land, named as the quarter is,
+    /// with its city's name: disabled when a click on it does nothing, and selected when it's the
+    /// player's own. For the screen's snapshot.
+    func snapshot() -> [ControlSnapshot] {
+        bar.snapshot(at: .zero) + RegionLand.Quarter.allCases.map { quarter in
+            ControlSnapshot(
+                name: quarter.rawValue, kind: .region, bounds: LandPreview.bounds(of: quarter, in: landBounds), text: settled[quarter],
+                isDisabled: !isOpen(quarter), isSelected: quarter == own)
+        }
+    }
+
     /// Whether a click on a quarter does anything: any city opens, and an empty one is
     /// founded by whoever has no city.
     private func isOpen(_ quarter: RegionLand.Quarter) -> Bool { canFound || settled[quarter] != nil }

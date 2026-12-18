@@ -27,6 +27,9 @@ final class RegionSwitch {
         for case .pressed(let name) in view.update(at: origin(bottom: bottom)) { onPick?(name == "region") }
     }
 
+    /// Its controls, for the screen's snapshot.
+    func snapshot(bottom: Float) -> [ControlSnapshot] { view.snapshot(at: origin(bottom: bottom)) }
+
     func draw(bottom: Float) { view.draw(at: origin(bottom: bottom)) }
 
     /// Draws it with a strip of its own, where there are no tools.

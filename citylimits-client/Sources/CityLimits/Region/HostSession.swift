@@ -268,6 +268,9 @@ final class HostSession {
         if play == nil, !splash.manager.isOpen(desk.frame) { desk.open(isAlone: true, in: splash.manager) }
     }
 
+    /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`.
+    func snapshot() -> ScreenSnapshot { play?.snapshot(.host) ?? ScreenSnapshot(session: .host, windows: splash.manager.snapshot()) }
+
     func draw() {
         if let play { play.draw() } else { splash.draw() }
     }

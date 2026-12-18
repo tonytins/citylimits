@@ -201,6 +201,9 @@ final class SoloSession {
         ask { host throws(FormatError) in host.isHeld = isHeld }
     }
 
+    /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`.
+    func snapshot() -> ScreenSnapshot { play?.snapshot(.solo) ?? ScreenSnapshot(session: .solo, windows: splash.manager.snapshot()) }
+
     func draw() {
         if let play { play.draw() } else { splash.draw() }
     }

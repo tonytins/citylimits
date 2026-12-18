@@ -33,6 +33,12 @@ final class MiniMap {
         picture.drag(city, over: map(bottom: bottom), bottom: bottom, takesPress: takesPress)
     }
 
+    /// Its controls, for the screen's snapshot.
+    func snapshot(bottom: Float) -> [ControlSnapshot] {
+        let panel = bounds(bottom: bottom)
+        return view.snapshot(at: Vector2(x: panel.x, y: panel.y))
+    }
+
     /// Redraws its picture when the city has changed. Call before `BeginDrawing`.
     func refresh() { picture.refresh() }
 

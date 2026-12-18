@@ -85,6 +85,20 @@ final class StatusBar {
         return nil
     }
 
+    /// The bar's controls, for the screen's snapshot, with a button for each of the speeds its
+    /// `speeds` region is split into, named `speed.normal` and so on, the one at `speed` selected.
+    func snapshot(speed: GameSpeed) -> [ControlSnapshot] {
+        let controls = view.snapshot(at: origin)
+        guard let speeds = bounds("speeds") else { return controls }
+        let width = speeds.width / Float(Self.speeds.count)
+        return controls + Self.speeds.enumerated().map { index, each in
+            ControlSnapshot(
+                name: "speed.\(each)", kind: .button,
+                bounds: Rectangle(x: speeds.x + Float(index) * width, y: speeds.y, width: width, height: speeds.height),
+                isSelected: each == speed)
+        }
+    }
+
     private func bounds(_ name: String) -> Rectangle? { view.bounds(named: name, at: origin) }
 
     private func hits(_ name: String, _ point: Vector2) -> Bool {

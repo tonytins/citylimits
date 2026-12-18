@@ -176,15 +176,20 @@ final class MainMenu {
     }
 
     /// Runs the menu until the player chooses, or the window closes, which counts as quitting.
-    func run() -> Choice {
+    /// `recorder` writes what's on the screen, when the debug switch asks for it.
+    func run(recorder: ScreenRecorder? = nil) -> Choice {
         while !WindowShouldClose() {
             update()
+            recorder?.record { snapshot() }
             // The frame ends first, so the click that chose isn't a click in what comes next too.
             draw()
             if let choice { return choice }
         }
         return .quit
     }
+
+    /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`: the menu's windows.
+    func snapshot() -> ScreenSnapshot { ScreenSnapshot(session: .mainMenu, windows: windows.snapshot()) }
 
     private func update() {
         if settings.settings.movingSkyline { skyline.update(GetFrameTime()) }

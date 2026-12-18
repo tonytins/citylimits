@@ -11,7 +11,8 @@ import Raylib
 struct CityLimits {
     static func main() {
         // Before anything logs: swift-log's log goes to stderr, at the level a debug switch sets.
-        DebugSwitches().bootstrapLogging()
+        let switches = DebugSwitches()
+        switches.bootstrapLogging()
         let programFolder = Bundle.main.executableURL?.deletingLastPathComponent() ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         let scenarios = ScenarioCatalog.builtInFolder
         let runner = CommandLineRunner(
@@ -27,14 +28,15 @@ struct CityLimits {
         case .window(let seed):
             runWindow(
                 seed: seed, folders: folders, builtInScenarios: scenarios,
-                assetsFolder: Bundle.module.url(forResource: "Assets", withExtension: nil))
+                assetsFolder: Bundle.module.url(forResource: "Assets", withExtension: nil),
+                recorder: switches.uiSnapshot.map(ScreenRecorder.init))
         }
     }
 
     /// Opens the window: the loading screen, which loads the game, then the main menu, and the cities chosen from it,
     /// until the player quits or closes the window. A seed from the command line fills in New
-    /// Game's seed.
-    static func runWindow(seed: Int32?, folders: GameFolders, builtInScenarios: URL, assetsFolder: URL?) {
+    /// Game's seed. A recorder writes what's on the screen each frame it changes.
+    static func runWindow(seed: Int32?, folders: GameFolders, builtInScenarios: URL, assetsFolder: URL?, recorder: ScreenRecorder?) {
         if let problem = folders.problem { warn(problem) }
         for folder in [folders.modsFolder, folders.scenariosFolder] {
             do {
@@ -124,7 +126,7 @@ struct CityLimits {
         }
         menus: while !WindowShouldClose() {
             var playing: (city: CitySimulation, file: URL?, notes: [String])
-            switch menu.run() {
+            switch menu.run(recorder: recorder) {
             case .quit:
                 break menus
             case .newCity(let name, let wanted):
@@ -149,6 +151,7 @@ struct CityLimits {
                 let session = EditorSession(edit: edit, city: city, assets: assets, settings: settings)
                 while !WindowShouldClose() && session.leaving == nil {
                     session.update()
+                    recorder?.record { session.screen.snapshot(.editor) }
                     session.draw()
                 }
                 let leave = session.leaving
@@ -162,6 +165,7 @@ struct CityLimits {
                         request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder)
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
+                        recorder?.record { session.snapshot() }
                         session.draw()
                     }
                     defer { session.unload() }
@@ -175,6 +179,7 @@ struct CityLimits {
                         region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: definitions())
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
+                        recorder?.record { session.snapshot() }
                         session.draw()
                     }
                     defer { session.unload() }
@@ -187,6 +192,7 @@ struct CityLimits {
                     let session = HostSession(region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: definitions())
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
+                        recorder?.record { session.snapshot() }
                         session.draw()
                     }
                     defer { session.unload() }
@@ -205,6 +211,7 @@ struct CityLimits {
                 for note in playing.notes { session.advise(note) }
                 while !WindowShouldClose() && session.leaving == nil {
                     session.update()
+                    recorder?.record { session.screen.snapshot(.play) }
                     session.draw()
                 }
                 let leave = session.leaving

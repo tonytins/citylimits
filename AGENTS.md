@@ -108,7 +108,7 @@ A scenario is the way to check a mechanic without a window: a seed or a saved ci
 
 The command line lives in `CityLimitsCommands`, so tests run it as a script does; the game only opens the window when that's what was asked for. It keeps its exit codes whatever the parser would choose, and its run log, the lines a headless run or a scenario writes, is its own output, not swift-log's.
 
-Debug switches are environment variables, read through swift-configuration, for people working on the game, never for players, whose choices live in `settings.json`. `CITYLIMITS_LOG_LEVEL` sets how much swift-log's log says, on stderr: `trace`, `debug`, `info` (the default), `notice`, `warning`, `error`, or `critical`.
+Debug switches are environment variables, read through swift-configuration, for people working on the game, never for players, whose choices live in `settings.json`. `CITYLIMITS_LOG_LEVEL` sets how much swift-log's log says, on stderr: `trace`, `debug`, `info` (the default), `notice`, `warning`, `error`, or `critical`. `CITYLIMITS_UI_SNAPSHOT` names a file the game writes what its screen shows to, as JSON, each frame that changes: every window's and panel's controls, with their names and where they are, so a check under a virtual display can click them by name (`Shell/ScreenSnapshot.swift`).
 
 ## Swift and raylib
 

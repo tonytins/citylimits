@@ -221,6 +221,27 @@ final class ToolStrip {
         open = canBuild ? group : nil
     }
 
+    // MARK: Snapshot
+
+    /// The strip's buttons, then the open row's tools, for the screen's snapshot. A tool is named
+    /// as its case is, and a zone type's by its id.
+    func snapshot(bottom: Float) -> [ControlSnapshot] {
+        let strip = (buttons + [.data]).compactMap { button -> ControlSnapshot? in
+            guard let bounds = place(of: button, bottom: bottom) else { return nil }
+            let isSelected = switch button {
+            case .tool(let tool): selected == PaletteTool(tool)
+            case .group(let group): open == group
+            case .data: showsData()
+            }
+            return ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title, isSelected: isSelected)
+        }
+        let row = row(bottom: bottom)?.tools.map { tool, bounds in
+            ControlSnapshot(
+                name: tool.zoneType?.id ?? "\(tool.tool)", kind: .button, bounds: bounds, text: heading(tool), isSelected: selected == tool)
+        }
+        return strip + (row ?? [])
+    }
+
     // MARK: Drawing
 
     /// Draws it, with the pointer where it is, or nil while something is over it.

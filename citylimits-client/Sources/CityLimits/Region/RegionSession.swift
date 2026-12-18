@@ -56,4 +56,5 @@ final class RegionSession {
 
     func update() { play.update() }
     func draw() { play.draw() }
+    func snapshot() -> ScreenSnapshot { play.snapshot(.region) }
 }

@@ -432,6 +432,32 @@ final class CityScreen {
         }
     }
 
+    // MARK: Snapshot
+
+    /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`: the windows, then the panels.
+    func snapshot(_ session: ScreenSnapshot.Session) -> ScreenSnapshot {
+        ScreenSnapshot(session: session, windows: windows.snapshot(), panels: panels())
+    }
+
+    /// The panels around the map: the tools, the bar, the mini map, the icons of minimized
+    /// windows, and the way to the region in one.
+    func panels() -> [ScreenSnapshot.Panel] {
+        let minimized = windows.minimizedWindows.enumerated().map { index, frame in
+            ControlSnapshot(name: frame.title, kind: .button, bounds: iconBounds(index), text: frame.title)
+        }
+        var panels = [
+            ScreenSnapshot.Panel(name: "tools", controls: tools.snapshot(bottom: status.origin.y)),
+            statusPanel(),
+            ScreenSnapshot.Panel(name: "miniMap", controls: miniMap.snapshot(bottom: mapBottom)),
+            ScreenSnapshot.Panel(name: "minimized", controls: minimized),
+        ]
+        if let regionSwitch { panels.append(ScreenSnapshot.Panel(name: "regionSwitch", controls: regionSwitch.snapshot(bottom: status.origin.y))) }
+        return panels
+    }
+
+    /// The bar along the bottom, which a region's land shows too.
+    func statusPanel() -> ScreenSnapshot.Panel { ScreenSnapshot.Panel(name: "status", controls: status.snapshot(speed: shownSpeed)) }
+
     // MARK: Drawing
 
     /// Draws the frame. `beforeFrame` draws the session's textures, which can't be drawn inside it.

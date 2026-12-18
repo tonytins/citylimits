@@ -203,6 +203,19 @@ struct DebugSwitchTests {
         #expect(switches.logLevel == .info)
         #expect(switches.problems == ["CITYLIMITS_LOG_LEVEL is 'loud', not one of trace, debug, info, notice, warning, error, critical, so the log stays at info."])
     }
+
+    @Test func theScreensSnapshotGoesWhereTheSwitchSays() {
+        #expect(DebugSwitches(environment: [:]).uiSnapshot == nil)
+        let switches = DebugSwitches(environment: ["CITYLIMITS_UI_SNAPSHOT": "/tmp/checks/../screen.json"])
+        #expect(switches.uiSnapshot?.path == "/tmp/screen.json")
+        #expect(switches.problems.isEmpty)
+    }
+
+    @Test func anEmptySnapshotPathIsSaidNotIgnored() {
+        let switches = DebugSwitches(environment: ["CITYLIMITS_UI_SNAPSHOT": " "])
+        #expect(switches.uiSnapshot == nil)
+        #expect(switches.problems == ["CITYLIMITS_UI_SNAPSHOT is empty, so no snapshot is written."])
+    }
 }
 
 struct GameFolderTests {

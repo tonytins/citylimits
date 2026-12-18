@@ -458,6 +458,19 @@ final class RegionPlay {
         }
     }
 
+    /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`: the region's land with its bar, the
+    /// city, or the windows on their own while neither is there yet.
+    func snapshot(_ session: ScreenSnapshot.Session) -> ScreenSnapshot {
+        if isShowingRegion {
+            let panels = [
+                ScreenSnapshot.Panel(name: "region", controls: regionView.snapshot()),
+                ScreenSnapshot.Panel(name: "regionSwitch", controls: regionSwitch.snapshot(bottom: barTop)),
+            ] + (screen.map { [$0.statusPanel()] } ?? [])
+            return ScreenSnapshot(session: session, windows: splash.manager.snapshot(), panels: panels)
+        }
+        return screen?.snapshot(session) ?? ScreenSnapshot(session: session, windows: splash.manager.snapshot())
+    }
+
     func draw() {
         if isShowingRegion {
             regionView.refresh()
