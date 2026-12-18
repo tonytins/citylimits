@@ -167,12 +167,17 @@ struct DefinitionTests {
 
     @Test func aModAddsOrdinancesUpToTheMost() throws {
         let changed = try CityDefinitions.base.applying([Self.xml("""
-            <ordinance id="curfew" name="Curfew" category="safety" money="-2"><effects><effect on="crime" amount="-10"/></effects></ordinance>
+            <ordinance id="curfew" name="Curfew" category="safety" money="-2"><effects><effect on="crime" amount="-10"/></effects><petition when="crime" above="80"/></ordinance>
             <ordinance id="salesTax" category="other"/>
+            <ordinance id="incomeTax"><petition when="taxRate" below="4" priority="3"/></ordinance>
+            <ordinance id="parkingFines"><petition when="never"/></ordinance>
             """)])
         #expect(changed.ordinances.count == CityDefinitions.base.ordinances.count + 1)
-        #expect(changed.ordinances.last == OrdinanceSpec(id: "curfew", name: "Curfew", money: -2, effects: [.crime: -10], category: .safety))
+        #expect(changed.ordinances.last == OrdinanceSpec(id: "curfew", name: "Curfew", money: -2, effects: [.crime: -10], category: .safety, petition: PetitionSpec(condition: .crime, limit: .above(80))))
         #expect(changed.ordinance("salesTax")?.category == .other && changed.ordinance("salesTax")?.money == 6)
+        #expect(changed.ordinance("salesTax")?.petition == CityDefinitions.base.ordinance("salesTax")?.petition)
+        #expect(changed.ordinance("incomeTax")?.petition == PetitionSpec(condition: .taxRate, limit: .below(4), priority: 3))
+        #expect(changed.ordinance("parkingFines")?.petition == nil)
         // Written out and read again, as a region's rules are, it's the same.
         #expect(try CityDefinitions.base.applying(changed.specFiles()) == changed)
 
@@ -218,6 +223,13 @@ struct DefinitionTests {
         (#"<ordinance id="curfew" name="Curfew"/>"#, "line 2, <ordinance> id: 'curfew' isn't an ordinance yet. A new one needs a name and a category."),
         (#"<ordinance id="late-night" name="Curfew" category="safety"/>"#, "line 2, <ordinance> id: 'late-night' needs 1 to 64 letters and digits, starting with a letter."),
         (#"<ordinance id="curfew" name="Curfew" category="bedtime"/>"#, "line 2, <ordinance> category: 'bedtime' is not one of money, safety, environment, business, other."),
+        (#"<ordinance id="salesTax"><petition/></ordinance>"#, "line 2, <petition> when: is required."),
+        (#"<ordinance id="salesTax"><petition when="rain"/></ordinance>"#, "line 2, <petition> when: 'rain' is not one of brownout, crime, pollution, fires, budgetTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, never."),
+        (#"<ordinance id="salesTax"><petition when="crime"/></ordinance>"#, "line 2, <petition>: crime needs either above or below."),
+        (#"<ordinance id="salesTax"><petition when="crime" above="1" below="9"/></ordinance>"#, "line 2, <petition>: crime needs either above or below."),
+        (#"<ordinance id="salesTax"><petition when="brownout" above="1"/></ordinance>"#, "line 2, <petition>: brownout takes no above or below."),
+        (#"<ordinance id="salesTax"><petition when="taxRate" above="21"/></ordinance>"#, "line 2, <petition> above: needs a number from 0 to 20, not 21."),
+        (#"<ordinance id="salesTax"><petition when="brownout" priority="0"/></ordinance>"#, "line 2, <petition> priority: needs a number from 1 to 100, not 0."),
     ])
     func badXMLIsRefusedSayingWhere(entries: String, message: String) {
         #expect(throws: FormatError("any-name.xml: \(message)")) { try CityDefinitions.base.applying([Self.xml(entries)]) }

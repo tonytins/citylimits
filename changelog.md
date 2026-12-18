@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.305
+
+- **Mods can decide when residents ask for an ordinance**, for their own and the game's. The game's are asked for as before.
+
 ## 0.8.300
 
 - **Mods can add ordinances.** The city panel's list scrolls when there are more than fit.

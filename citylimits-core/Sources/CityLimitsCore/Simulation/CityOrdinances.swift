@@ -16,12 +16,6 @@ public final class CityOrdinances {
     /// A city asks for ordinances once it has this many people.
     public static let petitionPopulation = 2000
 
-    // The revenue ordinances a city in the red is asked for, the least painful first.
-    private static let revenue = ["salesTax", "incomeTax", "parkingFines", "legalizedGambling"]
-    private static let slackDemand = -500
-    private static let highCrime = 100
-    private static let highPollution = 60
-
     /// The ordinances, in the order the player is shown them.
     public let all: [OrdinanceSpec]
     var enactedFlags: [Bool]
@@ -72,26 +66,18 @@ public final class CityOrdinances {
         return true
     }
 
-    /// What a city asks for, given how it's doing, as SimCity 3000's petitions do: power when it
-    /// browns out, then crime, pollution, fires, money when the budget needs it, then commerce and
-    /// industry when their demand is slack. Only ordinances not yet in force are asked for.
-    func mostWanted(
-        population: Int, brownedOut: Bool, crimeAverage: Int, pollutionAverage: Int, burning: Int,
-        budgetNeedsAttention: Bool, commercialDemand: Int, industrialDemand: Int
-    ) -> OrdinanceSpec? {
+    /// What a city asks for, as SimCity 3000's petitions do: of the ordinances not in force whose
+    /// condition is met, the one with the highest priority, and the first listed of equals.
+    /// `standing` tells how the city stands on a condition.
+    func mostWanted(population: Int, standing: (PetitionCondition) -> Int) -> OrdinanceSpec? {
         guard population >= Self.petitionPopulation else { return nil }
-        if brownedOut, let wanted = wanted("energyConservation") { return wanted }
-        if crimeAverage > Self.highCrime, let wanted = wanted("neighbourhoodWatch") { return wanted }
-        if pollutionAverage > Self.highPollution, let wanted = wanted("pollutionControls") { return wanted }
-        if burning > 0, let wanted = wanted("smokeDetectors") { return wanted }
-        if budgetNeedsAttention, let wanted = Self.revenue.lazy.compactMap(wanted).first { return wanted }
-        if commercialDemand < Self.slackDemand, let wanted = wanted("tourismPromotion") { return wanted }
-        return industrialDemand < Self.slackDemand ? wanted("industrialPromotion") : nil
-    }
-
-    private func wanted(_ id: String) -> OrdinanceSpec? {
-        guard let index = index(of: id), !enactedFlags[index] else { return nil }
-        return all[index]
+        var wanted: (ordinance: OrdinanceSpec, priority: Int)?
+        for index in all.indices where !enactedFlags[index] {
+            guard let petition = all[index].petition, petition.isMet(by: standing(petition.condition)) else { continue }
+            if let wanted, wanted.priority >= petition.priority { continue }
+            wanted = (all[index], petition.priority)
+        }
+        return wanted?.ordinance
     }
 
     private func index(of id: String) -> Int? { all.firstIndex { $0.id == id } }

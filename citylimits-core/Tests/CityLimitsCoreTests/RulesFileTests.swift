@@ -21,8 +21,8 @@ struct RulesFileTests {
               <infrastructure id="bridge" price="15"/><infrastructure id="tunnel" price="16"/><infrastructure id="powerLine" price="17"/>
               <infrastructure id="underwaterPowerLine" price="18"/><infrastructure id="park" price="19"/><infrastructure id="bulldozer" price="20"/>
               <infrastructure id="clearing" price="21"/>
-              <ordinance id="salesTax" name="VAT" money="-22"><effects><effect on="crime" amount="-23"/><effect on="traffic" amount="24"/></effects></ordinance>
-              <ordinance id="parkingFines"><effects/></ordinance>
+              <ordinance id="salesTax" name="VAT" money="-22"><effects><effect on="crime" amount="-23"/><effect on="traffic" amount="24"/></effects><petition when="residentialDemand" below="-27" priority="28"/></ordinance>
+              <ordinance id="parkingFines"><effects/><petition when="never"/></ordinance>
               <economy startingFunds="25" taxRate="6"/>
               <zoneType id="hotel" on="commercial" name="Hôtel" price="26" populations="5 4 3 2 1" trips="commercial residential">
                 <art drawings="a.png" icon="b.png" selectedIcon="c.png"/>

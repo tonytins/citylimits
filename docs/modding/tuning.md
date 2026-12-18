@@ -220,6 +220,7 @@ A city with an ordinance from a mod that isn't installed keeps it, switched off,
 | `category` | Where it belongs: `money`, `safety`, `environment`, `business`, or `other` | One of those |
 | `money` | What it earns each year for every 1,000 people, or costs, below zero. A city of 10,000 collects about $500 a year in taxes at 7% | -1 000 to 1 000 |
 | `<effects>` | What it does while it is on: an `<effect>` each, with what it's `on` and its `amount`. The list replaces the game's whole, and an empty `<effects/>` takes them all away | Each effect at most once |
+| `<petition>` | When residents ask for it; see [below](#when-residents-ask-for-one) | At most one |
 
 | `on` | What its `amount` changes | Limits |
 |---|---|---|
@@ -245,7 +246,48 @@ The game's ordinances, CityLimits' own:
 | `tourismPromotion` | Tourism promotion | `business` | -$5 | Commercial demand +50 |
 | `industrialPromotion` | Industrial promotion | `business` | -$5 | Industrial demand +50 |
 
-When a city of 2,000 people or more could use one it hasn't turned on, the news ticker asks for it, once a quarter, the most pressing first: energy conservation for brownouts, a neighbourhood watch for crime, pollution controls for smog, smoke detectors while fires burn, a way to raise money after a year in the red, and promotion when business is slack. What an ordinance asks for stays the same when a mod changes what it does.
+### When residents ask for one
+
+```xml
+<ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
+  <effects>
+    <effect on="traffic" amount="-5"/>
+  </effects>
+  <petition when="pollution" above="40" priority="65"/>
+</ordinance>
+```
+
+Once a quarter, residents of a city of 2,000 people or more ask for an ordinance on the news ticker: of those that aren't on and whose `<petition>` is met, the one with the highest `priority`. An ordinance can have one `<petition>`. A new ordinance without one is never asked for, and one that's changed without one keeps what it had.
+
+| Attribute | What it changes | Limits |
+|---|---|---|
+| `when` | What has residents ask; see the table below | One of those, or `never`, so nobody asks |
+| `above`, `below` | How far it has to go: past this number, up or down | One of them, for a `when` that takes a number |
+| `priority` | Which ordinance goes first. Between equals, it's the one listed first | 1 to 100; 50 when left out |
+
+| `when` | What it looks at | Limits |
+|---|---|---|
+| `brownout` | The power plants can't power everything | No number |
+| `budgetTrouble` | Last year the city spent more than it made, or had to cut its services | No number |
+| `crime`, `pollution` | The city's average | 0 to 250 for crime, 0 to 255 for pollution |
+| `fires` | Tiles on fire | 0 to 1 000 |
+| `residentialDemand`, `commercialDemand`, `industrialDemand` | That demand, in the units the effects use | -2 000 to 2 000 |
+| `taxRate` | The tax rate, in percent | 0 to 20 |
+| `population` | The city's people | 0 to 10 000 000 |
+
+The game's own, the most pressing first:
+
+| Ordinance | `when` | `priority` |
+|---|---|---|
+| `energyConservation` | `brownout` | 90 |
+| `neighbourhoodWatch` | `crime` above 100 | 80 |
+| `pollutionControls` | `pollution` above 60 | 70 |
+| `smokeDetectors` | `fires` above 0 | 60 |
+| `salesTax`, `incomeTax`, `parkingFines`, `legalizedGambling` | `budgetTrouble` | 50, 49, 48, 47 |
+| `tourismPromotion` | `commercialDemand` below -500 | 40 |
+| `industrialPromotion` | `industrialDemand` below -500 | 30 |
+
+A petition that's always met, with a high priority, keeps the others from being heard until its ordinance is on.
 
 ## Economy
 

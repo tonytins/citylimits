@@ -26,6 +26,10 @@ public enum SpecFormat {
     public static let maxOrdinanceMoney = 1000
     /// The most ordinances a city's definitions can hold, the game's and every mod's.
     public static let maxOrdinances = 64
+    static let maxPetitionFires = 1000
+    static let maxPetitionPopulation = 10_000_000
+    /// What a petition's `when` says for an ordinance nobody asks for.
+    static let noPetition = "never"
     static let maxNameLength = 80
     static let maxDescriptionLength = 500
 
@@ -353,11 +357,13 @@ extension CityDefinitions {
             let category = try Self.category(&entry)
             let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
             let effects = try Self.ordinanceEffects(&entry)
+            let petition = try Self.petition(&entry)
             if let index = ordinances.firstIndex(where: { $0.id == id }) {
                 if let name { ordinances[index].name = name }
                 if let category { ordinances[index].category = category }
                 if let money { ordinances[index].money = money }
                 if let effects { ordinances[index].effects = effects }
+                if let petition { ordinances[index].petition = petition }
                 return
             }
             guard let name, let category else {
@@ -366,7 +372,8 @@ extension CityDefinitions {
             guard ordinances.count < SpecFormat.maxOrdinances else {
                 throw FormatError("\(entry.at("id")): '\(id)' would be ordinance \(ordinances.count + 1); the most is \(SpecFormat.maxOrdinances).")
             }
-            ordinances.append(OrdinanceSpec(id: id, name: name, money: money ?? 0, effects: effects ?? [:], category: category))
+            ordinances.append(OrdinanceSpec(
+                id: id, name: name, money: money ?? 0, effects: effects ?? [:], category: category, petition: petition ?? nil))
         }
         self.ordinances = ordinances
     }
@@ -377,6 +384,41 @@ extension CityDefinitions {
             throw FormatError("\(entry.at("category")): '\(name)' is not one of \(OrdinanceCategory.allCases.map(\.rawValue).joined(separator: ", ")).")
         }
         return category
+    }
+
+    // A given petition replaces an ordinance's whole. Nil when an entry has none, which leaves the
+    // ordinance's as it is, and a nil one inside when it says nobody asks.
+    private static func petition(_ entry: inout XMLFields) throws(FormatError) -> PetitionSpec?? {
+        guard var fields = try entry.object("petition") else { return nil }
+        let name = try fields.requiredString("when")
+        if name == SpecFormat.noPetition {
+            fields.finish()
+            return .some(nil)
+        }
+        guard let condition = PetitionCondition(rawValue: name) else {
+            let names = PetitionCondition.allCases.map(\.rawValue) + [SpecFormat.noPetition]
+            throw FormatError("\(fields.at("when")): '\(name)' is not one of \(names.joined(separator: ", ")).")
+        }
+        let limit = try Self.limit(&fields, of: condition)
+        let priority = try fields.int("priority", in: PetitionSpec.priorities) ?? PetitionSpec.usualPriority
+        fields.finish()
+        return PetitionSpec(condition: condition, limit: limit, priority: priority)
+    }
+
+    private static func limit(_ fields: inout XMLFields, of condition: PetitionCondition) throws(FormatError) -> PetitionSpec.Limit {
+        guard let range = condition.range else {
+            guard fields.string("above") == nil, fields.string("below") == nil else {
+                throw FormatError("\(fields.path): \(condition.rawValue) takes no above or below.")
+            }
+            return .isSo
+        }
+        let above = try fields.int("above", in: range)
+        let below = try fields.int("below", in: range)
+        switch (above, below) {
+        case (let above?, nil): return .above(above)
+        case (nil, let below?): return .below(below)
+        default: throw FormatError("\(fields.path): \(condition.rawValue) needs either above or below.")
+        }
     }
 
     // Given effects replace an ordinance's whole.
@@ -445,7 +487,8 @@ extension CityDefinitions {
                 XMLTag("ordinance", [("id", ordinance.id), ("name", ordinance.name), ("category", ordinance.category.rawValue), ("money", "\(ordinance.money)")], children: [
                     XMLTag("effects", children: SpecFormat.ordinanceEffects.compactMap { pair in
                         ordinance.effects[pair.value].map { XMLTag("effect", [("on", pair.key), ("amount", "\($0)")]) }
-                    })
+                    }),
+                    Self.petitionTag(ordinance.petition),
                 ])
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
@@ -469,6 +512,16 @@ extension CityDefinitions {
         }
         for mod in mods { add("\(mod.id) \(mod.version ?? "")") }
         return hash.value
+    }
+
+    private static func petitionTag(_ petition: PetitionSpec?) -> XMLTag {
+        guard let petition else { return XMLTag("petition", [("when", SpecFormat.noPetition)]) }
+        let limit: (String, String?) = switch petition.limit {
+        case .isSo: ("above", nil)
+        case .above(let number): ("above", "\(number)")
+        case .below(let number): ("below", "\(number)")
+        }
+        return XMLTag("petition", [("when", petition.condition.rawValue), limit, ("priority", "\(petition.priority)")])
     }
 
     private func infrastructureEntry(_ id: String, _ price: Int, carries: Bool? = nil) -> XMLTag {

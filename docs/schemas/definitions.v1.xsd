@@ -169,7 +169,7 @@
 
   <!-- Ordinances and money -->
   <xs:complexType name="ordinance">
-    <xs:sequence>
+    <xs:all>
       <xs:element name="effects" minOccurs="0">
         <xs:complexType>
           <xs:sequence>
@@ -190,7 +190,27 @@
           </xs:sequence>
         </xs:complexType>
       </xs:element>
-    </xs:sequence>
+      <!-- When residents ask for it. brownout, budgetTrouble, and never take no limit; the rest need above or below, not both. -->
+      <xs:element name="petition" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="when" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="brownout"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
+                <xs:enumeration value="fires"/><xs:enumeration value="budgetTrouble"/>
+                <xs:enumeration value="residentialDemand"/><xs:enumeration value="commercialDemand"/><xs:enumeration value="industrialDemand"/>
+                <xs:enumeration value="taxRate"/><xs:enumeration value="population"/><xs:enumeration value="never"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="above" type="xs:integer"/>
+          <xs:attribute name="below" type="xs:integer"/>
+          <xs:attribute name="priority">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
+    </xs:all>
     <xs:attribute name="id" use="required">
       <xs:simpleType>
         <!-- One of the game's, such as salesTax, to change it, or a new one, which needs a name and a category. -->

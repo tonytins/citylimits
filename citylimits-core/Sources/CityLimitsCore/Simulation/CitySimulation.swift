@@ -450,13 +450,25 @@ public final class CitySimulation {
     // Each quarter the city asks for the ordinance it most wants, as SimCity 3000's petitions do.
     private func askForOrdinance() {
         guard cityTime % (CityCalendar.countsPerMonth * 3) == 0,
-            let wanted = ordinances.mostWanted(
-                population: census.cityPopulation, brownedOut: power.isBrownedOut, crimeAverage: maps.crimeAverage,
-                pollutionAverage: maps.pollutionAverage, burning: hazards.fires.count,
-                budgetNeedsAttention: budget.lastYear?.needsAttention ?? false,
-                commercialDemand: demand.commercial, industrialDemand: demand.industrial)
+            let wanted = ordinances.mostWanted(population: census.cityPopulation, standing: standing(on:))
         else { return }
         onEvent?(.ordinance(OrdinanceNews(ordinance: wanted, kind: .petition)))
+    }
+
+    // How the city stands on what a petition can be about; 1 or 0 for what's only so or not.
+    private func standing(on condition: PetitionCondition) -> Int {
+        switch condition {
+        case .brownout: power.isBrownedOut ? 1 : 0
+        case .crime: maps.crimeAverage
+        case .pollution: maps.pollutionAverage
+        case .fires: hazards.fires.count
+        case .budgetTrouble: budget.lastYear?.needsAttention == true ? 1 : 0
+        case .residentialDemand: demand.residential
+        case .commercialDemand: demand.commercial
+        case .industrialDemand: demand.industrial
+        case .taxRate: budget.taxRate
+        case .population: census.cityPopulation
+        }
     }
 
     private func sendMessages() {

@@ -68,6 +68,44 @@ struct CitySimulationTests {
         #expect(city.ordinances.yearlyMoney(population: 10_000) == (income: 20, cost: 0))
     }
 
+    // The base game's order, most pressing first, with everything wrong at once and each enacted in turn.
+    @Test func residentsAskForTheMostPressingOrdinanceFirst() {
+        let ordinances = CityOrdinances(definitions: .base)
+        let troubles: [PetitionCondition: Int] = [
+            .brownout: 1, .crime: 101, .pollution: 61, .fires: 1, .budgetTrouble: 1, .commercialDemand: -501, .industrialDemand: -501,
+        ]
+        var asked: [String] = []
+        while let wanted = ordinances.mostWanted(population: 2000, standing: { troubles[$0] ?? 0 }), asked.count < 20 {
+            asked.append(wanted.id)
+            ordinances.set(wanted.id, enacted: true)
+        }
+        #expect(asked == [
+            "energyConservation", "neighbourhoodWatch", "pollutionControls", "smokeDetectors", "salesTax", "incomeTax", "parkingFines",
+            "legalizedGambling", "tourismPromotion", "industrialPromotion",
+        ])
+        let atTheLimits: [PetitionCondition: Int] = [.crime: 100, .pollution: 60, .commercialDemand: -500, .industrialDemand: -500]
+        let untouched = CityOrdinances(definitions: .base)
+        #expect(untouched.mostWanted(population: 2000, standing: { atTheLimits[$0] ?? 0 }) == nil)
+        #expect(untouched.mostWanted(population: 1999, standing: { troubles[$0] ?? 0 }) == nil)
+    }
+
+    @Test func aModsPetitionReachesTheNews() throws {
+        let mod = SpecFile("bikes.xml", """
+            <definitions version="1"><ordinance id="bikeLanes" name="Bike lanes" category="environment"><petition when="population" above="1" priority="100"/></ordinance></definitions>
+            """)
+        let definitions = try CityDefinitions.base.applying([mod])
+        let city = CitySimulation(
+            map: TileMap(width: 16, height: 16, terrain: Array(repeating: .grass, count: 256)), seed: 1, definitions: definitions)
+        var asked: [String] = []
+        city.onEvent = { if case .ordinance(let item) = $0, item.kind == .petition { asked.append(item.ordinance.id) } }
+        // Four thousand people, without the town to house them, for half a year.
+        for _ in 0..<CityCalendar.stepsPerYear / 2 {
+            city.census.residential = 200
+            city.tick()
+        }
+        #expect(asked == ["bikeLanes", "bikeLanes"])
+    }
+
     @Test func taxAndFundingStayInRange() {
         let budget = CityBudget()
         #expect(!budget.setTaxRate(21))

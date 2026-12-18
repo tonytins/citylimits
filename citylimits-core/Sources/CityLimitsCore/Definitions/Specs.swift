@@ -176,6 +176,65 @@ public enum OrdinanceCategory: String, CaseIterable, Sendable {
     case other
 }
 
+/// What in a city can have its residents ask for an ordinance.
+public enum PetitionCondition: String, CaseIterable, Sendable {
+    /// The power plants can't power everything.
+    case brownout
+    /// The average crime.
+    case crime
+    /// The average pollution.
+    case pollution
+    /// The tiles on fire.
+    case fires
+    /// The city spent more than it made last year, or couldn't pay for its services.
+    case budgetTrouble
+    case residentialDemand
+    case commercialDemand
+    case industrialDemand
+    case taxRate
+    case population
+
+    /// The numbers it can be held to, or nil when it's only so or not.
+    var range: ClosedRange<Int>? {
+        switch self {
+        case .brownout, .budgetTrouble: nil
+        case .crime: 0...CityMaps.mostCrime
+        case .pollution: 0...CityMaps.mostPollution
+        case .fires: 0...SpecFormat.maxPetitionFires
+        case .residentialDemand, .commercialDemand, .industrialDemand: -2000...2000
+        case .taxRate: 0...CityBudget.maxTaxRate
+        case .population: 0...SpecFormat.maxPetitionPopulation
+        }
+    }
+}
+
+/// When a city's residents ask for an ordinance it doesn't have.
+public struct PetitionSpec: Hashable, Sendable {
+    public enum Limit: Hashable, Sendable {
+        /// For a condition that's only so or not.
+        case isSo
+        case above(Int)
+        case below(Int)
+    }
+
+    public static let priorities = 1...100
+    public static let usualPriority = 50
+
+    public var condition: PetitionCondition
+    public var limit: Limit = .isSo
+    /// Of the ordinances a city could ask for, it asks for the one with the highest.
+    public var priority = usualPriority
+
+    /// Whether a city whose condition stands at `value` asks. One that's only so or not is 1 or 0.
+    func isMet(by value: Int) -> Bool {
+        switch limit {
+        case .isSo: value != 0
+        case .above(let limit): value > limit
+        case .below(let limit): value < limit
+        }
+    }
+}
+
 /// A city ordinance, after SimCity 3000's: a rule the player enacts or repeals at any time, which
 /// earns or costs money each year by population and nudges the city. Mods can change the game's
 /// and add their own.
@@ -186,6 +245,8 @@ public struct OrdinanceSpec: Hashable, Sendable {
     public var money: Int
     public var effects: [OrdinanceEffect: Int]
     public var category: OrdinanceCategory = .other
+    /// When residents ask for it, or nil when they never do.
+    public var petition: PetitionSpec?
 
     public func amount(of effect: OrdinanceEffect) -> Int { effects[effect] ?? 0 }
 
