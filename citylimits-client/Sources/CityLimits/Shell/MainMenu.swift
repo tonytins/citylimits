@@ -188,8 +188,16 @@ final class MainMenu {
         return .quit
     }
 
-    /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`: the menu's windows.
-    func snapshot() -> ScreenSnapshot { ScreenSnapshot(session: .mainMenu, windows: windows.snapshot()) }
+    /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`: the menu's windows, and its items, named
+    /// as their cases are. An item isn't shown while the menu is towed in, since it takes no clicks
+    /// then, and is disabled while there's nothing for it to open.
+    func snapshot() -> ScreenSnapshot {
+        let isTowed = tow.map { !$0.isDone } ?? false
+        let items = Item.allCases.map { item in
+            ControlSnapshot(name: "\(item)", kind: .button, bounds: bounds(of: item), text: item.title, isShown: !isTowed, isDisabled: !isEnabled(item))
+        }
+        return ScreenSnapshot(session: .mainMenu, windows: windows.snapshot(), panels: [ScreenSnapshot.Panel(name: "mainMenu", controls: items)])
+    }
 
     private func update() {
         if settings.settings.movingSkyline { skyline.update(GetFrameTime()) }

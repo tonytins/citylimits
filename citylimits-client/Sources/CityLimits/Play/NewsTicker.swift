@@ -30,6 +30,8 @@ final class NewsTicker {
     private var heldBack: [(item: NewsItem, x: Float, width: Float)]?
     private var disasterLine = 0
     private let fontSize: Int
+    // How wide the strip was at the last move, past which lines wait their turn.
+    private var stripWidth: Float = 0
 
     /// A ticker with text of the given size; the loading screen's is bigger than the game's.
     init(fontSize: Int = NewsTicker.gameFontSize) {
@@ -38,6 +40,10 @@ final class NewsTicker {
     }
 
     func post(_ item: NewsItem) { queue.post(item) }
+
+    /// The lines on the strip now, from left to right, leaving out those still waiting past its
+    /// right edge.
+    var lines: [NewsItem] { showing.filter { $0.x < stripWidth }.map(\.item) }
 
     var isEmpty: Bool { showing.isEmpty }
 
@@ -64,6 +70,7 @@ final class NewsTicker {
 
     /// Moves the lines `pixels` to the left, as `update` does by the time.
     func move(by pixels: Float, width: Float, startShare: Float = 1, disasters: [NewsItem] = []) {
+        stripWidth = width
         for index in showing.indices { showing[index].x -= pixels }
         showing.removeAll { $0.x + $0.width < 0 }
         giveWay(to: disasters, width: width)

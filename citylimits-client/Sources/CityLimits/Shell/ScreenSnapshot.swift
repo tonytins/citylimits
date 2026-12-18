@@ -23,12 +23,54 @@ struct ScreenSnapshot: Equatable {
         let controls: [ControlSnapshot]
     }
 
+    /// The city's map as the camera shows it. A tile's corner on the screen is `origin` plus its
+    /// column and row times `tileSize`, so a check can click any tile it knows the place of.
+    struct MapView: Equatable {
+        /// How many tiles the map has across and down.
+        var columns: Int
+        var rows: Int
+        /// How many pixels across a tile takes on the screen, at the camera's zoom.
+        var tileSize: Float
+        /// Where the corner of tile 0, 0 is on the screen, which may be off it.
+        var originX: Float
+        var originY: Float
+        /// The part of the screen the map has, above the tools and the bar. Windows and the mini
+        /// map may still cover some of it.
+        var area: Rectangle
+
+        /// The tiles in `area`, whole or in part.
+        var visible: (x: Int, y: Int, width: Int, height: Int) {
+            guard tileSize > 0, tileSize.isFinite else { return (0, 0, 0, 0) }
+            func range(_ start: Float, _ length: Float, _ origin: Float, _ count: Int) -> (Int, Int) {
+                let first = min(max(Int(((start - origin) / tileSize).rounded(.down)), 0), count)
+                let end = min(max(Int(((start + length - origin) / tileSize).rounded(.up)), 0), count)
+                return (first, max(0, end - first))
+            }
+            let (x, width) = range(area.x, area.width, originX, columns)
+            let (y, height) = range(area.y, area.height, originY, rows)
+            return (x, y, width, height)
+        }
+    }
+
+    /// A line on the news ticker. Lines scroll on all the time, so where one is isn't kept: a
+    /// snapshot that moved with them would change every frame.
+    struct TickerLine: Equatable {
+        let text: String
+        let kind: String
+        /// Whether a click on it opens something, as an ordinance's or a neighbour's does.
+        let isLink: Bool
+    }
+
     var session: Session
     var width: Int
     var height: Int
     /// Back to front, as Hudini's manager has them.
     var windows: [WindowSnapshot] = []
     var panels: [Panel] = []
+    /// The city's map, when one is on the screen.
+    var map: MapView?
+    /// The lines on the ticker now, from left to right, when it's on the screen.
+    var ticker: [TickerLine]?
 
     /// A snapshot of the screen as it is now, at the window's size.
     @MainActor
@@ -42,7 +84,7 @@ struct ScreenSnapshot: Equatable {
 
     /// The snapshot as JSON, as the switch writes it, numbered with the frame it was taken in.
     func json(frame: Int) -> JSON {
-        .object([
+        var fields: [(key: String, value: JSON)] = [
             ("version", .int(Self.version)),
             ("frame", .int(frame)),
             ("session", .string(session.rawValue)),
@@ -50,8 +92,27 @@ struct ScreenSnapshot: Equatable {
             ("height", .int(height)),
             ("windows", .array(windows.map(Self.json))),
             ("panels", .array(panels.map { .object([("name", .string($0.name)), ("controls", .array($0.controls.map(Self.json)))]) })),
-        ])
+        ]
+        if let map { fields.append(("map", Self.json(map))) }
+        if let ticker {
+            fields.append(("ticker", .array(ticker.map { .object([("text", .string($0.text)), ("kind", .string($0.kind)), ("link", .bool($0.isLink))]) })))
+        }
+        return .object(fields)
     }
+
+    private static func json(_ map: MapView) -> JSON {
+        let visible = map.visible
+        return .object(
+            [
+                ("columns", .int(map.columns)), ("rows", .int(map.rows)),
+                ("tileSize", number(map.tileSize)), ("originX", number(map.originX)), ("originY", number(map.originY)),
+            ] + json(map.area) + [
+                ("visible", .object([("x", .int(visible.x)), ("y", .int(visible.y)), ("width", .int(visible.width)), ("height", .int(visible.height))])),
+            ])
+    }
+
+    // A tile is a few pixels across at the furthest zoom, so the map keeps its fractions.
+    private static func number(_ value: Float) -> JSON { value.isFinite ? .number(String(value)) : .int(0) }
 
     private static func json(_ window: WindowSnapshot) -> JSON {
         .object(
@@ -68,7 +129,7 @@ struct ScreenSnapshot: Equatable {
         var fields: [(key: String, value: JSON)] = [("name", .string(control.name)), ("kind", .string(control.kind.rawValue))]
         fields += json(control.bounds)
         if let text = control.text { fields.append(("text", .string(text))) }
-        if let value = control.value, value.isFinite { fields.append(("value", .number(String(value)))) }
+        if let value = control.value, value.isFinite { fields.append(("value", number(value))) }
         if let count = control.rowCount {
             fields.append(("rows", .array(control.rows.map(JSON.string))))
             fields.append(("rowCount", .int(count)))

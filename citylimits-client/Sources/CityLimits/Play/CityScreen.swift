@@ -436,7 +436,24 @@ final class CityScreen {
 
     /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`: the windows, then the panels.
     func snapshot(_ session: ScreenSnapshot.Session) -> ScreenSnapshot {
-        ScreenSnapshot(session: session, windows: windows.snapshot(), panels: panels())
+        var snapshot = ScreenSnapshot(session: session, windows: windows.snapshot(), panels: panels())
+        snapshot.map = mapView()
+        snapshot.ticker = tickerLines()
+        return snapshot
+    }
+
+    /// The map as the camera shows it, in the space above the tools.
+    func mapView() -> ScreenSnapshot.MapView {
+        let camera = view.camera
+        let origin = camera.screenPoint(forWorldPoint: Vector2(x: 0, y: 0))
+        return ScreenSnapshot.MapView(
+            columns: city.map.width, rows: city.map.height, tileSize: Float(MapRenderer.tileSize) * camera.zoom, originX: origin.x, originY: origin.y,
+            area: Rectangle(x: 0, y: 0, width: Float(GetScreenWidth()), height: mapBottom))
+    }
+
+    /// The lines on the ticker now, which a region's land shows too.
+    func tickerLines() -> [ScreenSnapshot.TickerLine] {
+        status.ticker.lines.map { ScreenSnapshot.TickerLine(text: $0.text, kind: "\($0.kind)", isLink: $0.link != nil) }
     }
 
     /// The panels around the map: the tools, the bar, the mini map, the icons of minimized

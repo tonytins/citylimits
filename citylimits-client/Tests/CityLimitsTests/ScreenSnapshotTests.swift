@@ -64,6 +64,35 @@ struct ScreenSnapshotTests {
         #expect(try JSON.parse(text) == Self.screen().json(frame: 3))
     }
 
+    @Test func theMapSaysWhereItsTilesAreAndWhichAreInView() {
+        // Zoomed to 32 pixels a tile, with tile 0, 0 off the screen's top left.
+        var screen = Self.screen()
+        screen.map = ScreenSnapshot.MapView(
+            columns: 120, rows: 100, tileSize: 32, originX: -100.5, originY: -40, area: Rectangle(x: 0, y: 0, width: 1280, height: 640))
+        screen.ticker = [ScreenSnapshot.TickerLine(text: "Local Badger Wins Pie Contest", kind: "headline", isLink: false)]
+
+        let text = screen.json(frame: 1).line()
+
+        // Columns 3 to 43, part of each at either end, and rows 1 to 21.
+        #expect(text.contains(#""map":{"columns":120,"rows":100,"tileSize":32.0,"originX":-100.5,"originY":-40.0,"x":0,"y":0,"width":1280,"height":640,"visible":{"x":3,"y":1,"width":41,"height":21}}"#))
+        #expect(text.contains(#""ticker":[{"text":"Local Badger Wins Pie Contest","kind":"headline","link":false}]"#))
+    }
+
+    @Test func aMapMovedOffTheScreenHasNoTilesInView() {
+        let gone = ScreenSnapshot.MapView(columns: 120, rows: 100, tileSize: 16, originX: 2000, originY: 0, area: Rectangle(x: 0, y: 0, width: 1280, height: 640))
+        let flat = ScreenSnapshot.MapView(columns: 120, rows: 100, tileSize: 0, originX: 0, originY: 0, area: Rectangle(x: 0, y: 0, width: 1280, height: 640))
+
+        #expect(gone.visible.width == 0)
+        #expect(flat.visible == (0, 0, 0, 0))
+    }
+
+    @Test func withoutACityThereIsNoMapOrTicker() {
+        let text = ScreenSnapshot(session: .mainMenu, width: 1280, height: 720).json(frame: 1).line()
+
+        #expect(!text.contains(#""map""#))
+        #expect(!text.contains(#""ticker""#))
+    }
+
     @Test func theRecorderWritesOnlyWhenTheScreenChanges() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-snapshot-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

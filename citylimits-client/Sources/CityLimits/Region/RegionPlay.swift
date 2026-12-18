@@ -466,7 +466,9 @@ final class RegionPlay {
                 ScreenSnapshot.Panel(name: "region", controls: regionView.snapshot()),
                 ScreenSnapshot.Panel(name: "regionSwitch", controls: regionSwitch.snapshot(bottom: barTop)),
             ] + (screen.map { [$0.statusPanel()] } ?? [])
-            return ScreenSnapshot(session: session, windows: splash.manager.snapshot(), panels: panels)
+            var snapshot = ScreenSnapshot(session: session, windows: splash.manager.snapshot(), panels: panels)
+            snapshot.ticker = screen?.tickerLines()
+            return snapshot
         }
         return screen?.snapshot(session) ?? ScreenSnapshot(session: session, windows: splash.manager.snapshot())
     }
