@@ -36,3 +36,6 @@
 35.mainMenuHeading ^Main menu^
 36.randomHeading ^At random^
 37.kindsHeading ^Kinds^
+38.restoreTitle ^Restore Defaults^
+39.restoreQuestion ^Every setting on every page goes back to its default.^
+40.restoreYes ^Restore^

@@ -49,7 +49,7 @@ final class EditorSession {
     // Puts the editor's windows and rules on the screen, which is new after a reset.
     private func attach() {
         screen.add(menu.frame, dims: true)
-        screen.add(settingsWindow.frame, dims: true)
+        settingsWindow.add(to: screen)
         screen.add(details.frame, dims: true)
         screen.onEscape = { [unowned self] in menu.open(testing: edit.isTesting, in: screen.windows) }
         screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }

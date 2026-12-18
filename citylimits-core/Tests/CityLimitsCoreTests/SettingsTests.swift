@@ -4,6 +4,16 @@ import Testing
 @testable import CityLimitsCore
 
 struct SettingsTests {
+    @Test func restoringDefaultsLeavesWhatTheWindowDoesNotShow() {
+        let changed = GameSettings.read(
+            #"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "AutosaveSlots": 2, "Fullscreen": true, "Disasters": false, "Fires": false, "Monsters": false, "MovingSkyline": false, "SkipIntro": true, "SaveOlderFormats": true}"#
+        ).settings
+        let restored = changed.withDefaults
+        let expected = GameSettings.read(#"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "SaveOlderFormats": true}"#).settings
+        #expect(restored == expected && restored != changed)
+        #expect(restored.withDefaults == restored)
+    }
+
     @Test func aFileTheCSharpBuildWroteReadsWithItsOwnFieldKept() {
         let text = """
             {"WindowWidth": 1600, "WindowHeight": 900, "Speed": 2, "AutosaveSlots": 2, "Fullscreen": false,

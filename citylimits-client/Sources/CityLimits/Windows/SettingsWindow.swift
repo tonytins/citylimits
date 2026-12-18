@@ -4,7 +4,7 @@ import Hudini
 import Raylib
 
 /// The settings, in a modal window with a page for each kind. A change applies at once through
-/// `onChange`, and closing the window calls `onClose`, which writes them, so a crash later can't
+/// `onChange`, Restore Defaults' too once it's confirmed, and closing the window calls `onClose`, which writes them, so a crash later can't
 /// lose them.
 @MainActor
 final class SettingsWindow {
@@ -51,7 +51,8 @@ final class SettingsWindow {
     ]
 
     let frame: WindowFrame
-    private let view = Interface.view("settings", fallbackSize: Vector2(x: 470, y: 372))
+    private let confirm = ConfirmWindow()
+    private let view = Interface.view("settings", fallbackSize: Vector2(x: 470, y: 408))
     private let pages: [String: ScrollingPage]
     private var settings = GameSettings()
     var onChange: ((GameSettings) -> Void)?
@@ -79,6 +80,8 @@ final class SettingsWindow {
             case .closeRequested:
                 windows.close(frame)
                 onClose?(settings)
+            case .view(.pressed(control: "restore")):
+                askToRestore(in: windows)
             case .view(.pressed(control: let name)):
                 choose(name)
             default:
@@ -99,7 +102,20 @@ final class SettingsWindow {
         }
     }
 
+    private func askToRestore(in windows: WindowManager) {
+        confirm.ask(
+            gameText.string(SettingsText.restoreTitle), gameText.string(SettingsText.restoreQuestion),
+            yes: gameText.string(SettingsText.restoreYes), no: gameText.string(ButtonText.cancel), in: windows
+        ) { [unowned self] isSure in
+            guard isSure else { return }
+            settings = settings.withDefaults
+            showChoices()
+            onChange?(settings)
+        }
+    }
+
     private func showChoices() {
+        view.setDisabled(settings == settings.withDefaults, named: "restore")
         for setting in Self.settings {
             let chosen = setting.get(settings)
             for option in 0..<setting.options { view.setSelected(option == chosen, named: "\(setting.name)\(option)") }
@@ -110,9 +126,15 @@ final class SettingsWindow {
         }
     }
 
+    /// Adds it to a city's screen, with the question it asks.
+    func add(to screen: CityScreen) {
+        screen.add(frame, dims: true)
+        screen.add(confirm.frame, dims: true, closesWithEscape: false)
+    }
+
     /// Scrolls the page. Call each frame while it's open, after the window manager's update.
     func refresh(in windows: WindowManager) {
-        guard let bounds = windows.bounds(of: frame) else { return }
+        guard windows.frontWindow === frame, let bounds = windows.bounds(of: frame) else { return }
         let content = frame.viewBounds(in: bounds)
         page?.update(at: Vector2(x: content.x, y: content.y))
     }

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The settings, a modal window with a page for each kind, picked in its sidebar. Each setting is a
      row of buttons, the one in force held down, with what it does under it. A page is laid out at
-     its whole length, however tall, and scrolls past `page`, the part of it that shows. -->
+     its whole length, however tall, and scrolls past `page`, the part of it that shows. Restore Defaults is for every page, so it's in none. -->
 <UIScript version="1">
-  <Window width="470" height="372"/>
+  <Window width="470" height="408"/>
 
   <Sidebar name="pages" width="120"/>
 
+  <String name="restore" table="8" index="38"/>
   <String name="off" table="8" index="2"/>
   <String name="on" table="8" index="3"/>
   <String name="one" table="8" index="5"/>
@@ -45,6 +46,8 @@
 
   <Region name="page" x="0" y="0" width="470" height="360"/>
   <Region name="scrollBar" x="456" y="14" width="6" height="344"/>
+
+  <Button name="restore" x="14" y="370" width="132" height="26" style="button" string="restore"/>
 
   <Pane name="gamePage" title="Game">
     <Text name="savingHeading" x="14" y="14" width="432" height="14" style="accent" string="savingHeading"/>

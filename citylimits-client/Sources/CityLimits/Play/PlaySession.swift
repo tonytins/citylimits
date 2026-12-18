@@ -46,7 +46,7 @@ final class PlaySession {
         self.citiesFolder = citiesFolder
         self.exportsFolder = exportsFolder
         screen.add(gameMenu.frame, dims: true)
-        screen.add(settingsWindow.frame, dims: true)
+        settingsWindow.add(to: screen)
         screen.add(load.frame, dims: true) { [unowned load] bounds in load.draw(in: bounds) }
         screen.onEscape = { [unowned self] in gameMenu.open(in: screen.windows) }
         screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }

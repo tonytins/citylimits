@@ -165,6 +165,9 @@ public enum SettingsText: String, TextKey {
     public static let table = 8
 
     case title
+    case restoreTitle
+    case restoreQuestion
+    case restoreYes
 }
 
 /// Help: what each key and press does, and how a scenario is made.

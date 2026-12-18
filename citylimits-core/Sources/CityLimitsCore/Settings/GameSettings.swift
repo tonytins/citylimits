@@ -61,6 +61,15 @@ public struct GameSettings: Equatable, Sendable {
         return Set(switches.filter(\.isOn).map(\.disaster))
     }
 
+    /// These settings with everything the player chooses in the settings window back to its default.
+    /// The window's size, the speed a city opens at, and what this build doesn't know stay.
+    public var withDefaults: GameSettings {
+        var settings = GameSettings()
+        (settings.windowWidth, settings.windowHeight) = (windowWidth, windowHeight)
+        (settings.speed, settings.kept) = (speed, kept)
+        return settings
+    }
+
     // MARK: Reading and writing
 
     /// Reads settings from the file's text. A setting that's missing takes its default quietly; one

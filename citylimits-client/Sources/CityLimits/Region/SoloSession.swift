@@ -148,7 +148,8 @@ final class SoloSession {
         alone.onSpeed = { [unowned self] speed in ask { host throws(FormatError) in try host.set(speed: speed) } }
         alone.onEscape = { [unowned self] in menu.open(keyExchange: nil, in: windows) }
         alone.onScreen = { [unowned self] screen in
-            for frame in [menu.frame, settingsWindow.frame] { screen.add(frame, dims: true) }
+            screen.add(menu.frame, dims: true)
+            settingsWindow.add(to: screen)
             screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }
         }
         play = alone

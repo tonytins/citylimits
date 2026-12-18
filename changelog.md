@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.401
+
+- **Restore Defaults**, in Settings, puts every page's settings back, after asking.
+
 ## 0.8.400
 
 - **Settings has pages.** Game, Display, and Disasters are down its side, what each setting does is under it, and a page too long for the window scrolls.
