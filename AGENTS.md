@@ -108,7 +108,20 @@ A scenario is the way to check a mechanic without a window: a seed or a saved ci
 
 The command line lives in `CityLimitsCommands`, so tests run it as a script does; the game only opens the window when that's what was asked for. It keeps its exit codes whatever the parser would choose, and its run log, the lines a headless run or a scenario writes, is its own output, not swift-log's.
 
-Debug switches are environment variables, read through swift-configuration, for people working on the game, never for players, whose choices live in `settings.json`. `CITYLIMITS_LOG_LEVEL` sets how much swift-log's log says, on stderr: `trace`, `debug`, `info` (the default), `notice`, `warning`, `error`, or `critical`. `CITYLIMITS_UI_SNAPSHOT` names a file the game writes what its screen shows to, as JSON, each frame that changes: every window's and panel's controls, with their names and where they are, so a check under a virtual display can click them by name (`Shell/ScreenSnapshot.swift`).
+Debug switches are environment variables, read through swift-configuration, for people working on the game, never for players, whose choices live in `settings.json`. `CITYLIMITS_LOG_LEVEL` sets how much swift-log's log says, on stderr: `trace`, `debug`, `info` (the default), `notice`, `warning`, `error`, or `critical`. `CITYLIMITS_UI_SNAPSHOT` names a file the game writes what its screen shows to, described in [Checking the interface](#checking-the-interface).
+
+### Checking the interface
+
+A scenario covers the simulation; the interface is checked by running the game. With `CITYLIMITS_UI_SNAPSHOT=path/screen.json` set, the game writes what its screen shows to that file, as JSON, each frame it changes, so a check under a virtual display, as [Visual Checks](#visual-checks) runs, reads where a control is by its name and clicks it there with `xdotool`, as a person would. The game never reads the file: it isn't a way to drive the game, and nothing should be added to make it one.
+
+- `version` is 1, and a reader skips keys it doesn't know. `frame` counts the session's frames, and only moves in the file when the screen has changed, so a check waits for it to move after a click. `session` is `mainMenu`, `play`, `editor`, `region`, `solo`, or `host`.
+- `windows`, back to front, each with its `title`, place, `front`, `minimized`, and `modal`, and its `controls`: the close button, the title, toolbar items, sidebar rows, and menus, then the document's controls.
+- `panels` around them, by name: `mainMenu`, `tools` (with the open row's tools, named as the tool is, or a zone type by its id), `status` (with `speed.normal`, `speed.fast`, and `speed.superFast`), `miniMap`, `minimized`, `regionSwitch`, and `region`, a region for each quarter of the land.
+- A control has its `name`, `kind`, place in whole pixels (`x`, `y`, `width`, `height`), its `text`, `value`, or `rows` when it has them, and the flags `shown`, `disabled`, `selected`, and `focused`. One that isn't shown is listed anyway. A secure field's text never is.
+- `map`, with a city open: a tile's corner on the screen is `originX` and `originY` plus its column and row times `tileSize`, and `visible` gives the tiles in view.
+- `ticker`, the lines on it now, with their `kind` and whether they're a `link`, but not where they are: they move all the time.
+
+Hold a click or a key for a frame, such as `mousedown 1`, `sleep 0.1`, `mouseup 1`, or `keydown`, then `keyup`; raylib misses one pressed and let go between two frames. A list's rows have no places yet, so picking one, such as a scenario or a saved city, still needs its own coordinates. In a region, the file holds what other players wrote, such as city names and chat, unmarked.
 
 ## Swift and raylib
 
