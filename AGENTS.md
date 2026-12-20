@@ -220,7 +220,7 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 **The game** is what's in-universe, where the player is the mayor and the city speaks for itself. Most of it is on the news ticker, which also carries the tool's notices, such as `Autosaved Joffburg`.
 
 - Where the text isn't hardcoded, treat the agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the final lore to the user.
-- The user's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
+- Tony Bark's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
 - Write it as a newspaper's headline, in the present tense and in title case: `Police Department Underfunded; Officers Share One Car`. That goes for the city's messages, disasters, and deals with neighbours too.
 - News that needs the player's attention says what's wrong first, and jokes after, if at all.
 - Stop at the joke. `Rain Ends Toilet Paper Fort` is funny without the family inside, whom the reader can picture. Most headlines are one flat clause with the nonsense built in, and a second is only for a turn the first can't make, as in `Accordion Sales Up; Neighbours Down`.
