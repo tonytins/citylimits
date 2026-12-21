@@ -144,5 +144,6 @@ AppDir
 .swiftpm/
 Packages
 
-# Personal notes and machine-specific guidance
+### Local ###
 *.local
+*.local.*
