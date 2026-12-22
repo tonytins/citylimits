@@ -128,9 +128,12 @@ final class PlaySession {
             return
         }
         let file = citiesFolder.appendingPathComponent(name)
-        let own: URL? = cityFile.flatMap { file in
-            if file.pathExtension.lowercased() == MicropolisImport.fileExtension { return nil }
-            return Autosave.isAutosave(file) ? Autosave.cityFile(for: file) : file
+        let own: URL? = cityFile.flatMap { opened in
+            if opened.pathExtension.lowercased() == MicropolisImport.fileExtension { return nil }
+            guard Autosave.isAutosave(opened) else { return opened }
+            // The file an autosave is named after may be another city's.
+            let beside = Autosave.cityFile(for: opened)
+            return CityFiles.isCity(city, in: beside) ? beside : nil
         }
         if !confirmed, FileManager.default.fileExists(atPath: file.path), file.standardizedFileURL != own?.standardizedFileURL {
             screen.confirm.ask(
@@ -213,9 +216,10 @@ final class PlaySession {
     private func autosaveNow(slots: Int) {
         let snapshot = CitySnapshot(of: city)
         guard snapshot != savedCity, snapshot != autosavedCity else { return }
-        guard let file = Autosave.nextFile(in: citiesFolder, cityName: city.name, slots: slots) else { return }
+        let file: URL
         let kept: URL?
         do throws(FormatError) {
+            file = try Autosave.nextFile(in: citiesFolder, for: city, slots: slots)
             kept = try CityFiles.write(city, to: file)
         } catch {
             warn("Autosave failed: \(error.message)")

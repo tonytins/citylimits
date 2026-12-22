@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.202
+
+- **An autosave only replaces its own city's.** Two cities with one name, such as a Bridgeport of yours and the game's, used to write over each other's. The second now has a number of its own, and saving a city opened from an autosave asks before it replaces another city's file.
+
 ## 0.9.201
 
 - **Bridgeport comes with the game.** Load Game lists it after your own cities: a harbour city of 40,000 from 2197, with its budget in order, to look around or take over. What you do with it is saved with your cities, and Bridgeport is there as it was the next time.

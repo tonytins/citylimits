@@ -126,7 +126,7 @@ struct AutosaveTests {
     @Test func autosavesSitBesideTheCitysOwnFile() {
         #expect(Autosave.fileName(for: "Port Town", slot: 1) == "Port Town (autosave).ctyx")
         #expect(Autosave.fileName(for: "Port Town", slot: 2, extension: "ctyf") == "Port Town (autosave 2).ctyf")
-        #expect(Autosave.fileName(for: "Port Town", slot: 3) == nil)
+        #expect(Autosave.fileName(for: "Port Town", slot: 0) == nil && Autosave.fileName(for: "Port Town", slot: Autosave.mostNamed + 1) == nil)
         #expect(Autosave.fileName(for: "", slot: 1) == nil)
 
         let autosave = URL(fileURLWithPath: "/cities/Port Town (autosave 2).ctyx")
@@ -135,21 +135,45 @@ struct AutosaveTests {
         #expect(Autosave.cityFile(for: autosave).path == "/cities/Port Town.ctyx")
     }
 
-    @Test func theNextAutosaveTakesAFreeSlotThenTheOldest() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-autosave-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
+    private static func town() -> CitySimulation {
+        let (width, height) = (TileMap.defaultWidth, TileMap.defaultHeight)
+        let city = CitySimulation(map: TileMap(width: width, height: height, terrain: Array(repeating: .grass, count: width * height)), seed: 1)
+        city.perform(.rename("Town"))
+        return city
+    }
 
-        let first = try #require(Autosave.nextFile(in: folder, cityName: "Town", slots: 2))
-        #expect(first.lastPathComponent == "Town (autosave).ctyx")
-        try Data().write(to: first)
-        let second = try #require(Autosave.nextFile(in: folder, cityName: "Town", slots: 2))
-        #expect(second.lastPathComponent == "Town (autosave 2).ctyx")
-        try Data().write(to: second)
-        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -60)], ofItemAtPath: first.path)
-        #expect(Autosave.nextFile(in: folder, cityName: "Town", slots: 2) == first)
-        // With one slot, the one slot is always the next.
-        #expect(Autosave.nextFile(in: folder, cityName: "Town", slots: 1) == first)
+    @Test func theNextAutosaveTakesAFreeSlotThenTheOldest() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let city = Self.town()
+            let first = try Autosave.nextFile(in: folder, for: city, slots: 2)
+            #expect(first.lastPathComponent == "Town (autosave).ctyx")
+            try CityFiles.write(city, to: first)
+            #expect(try Autosave.nextFile(in: folder, for: city, slots: 1) == first)
+            let second = try Autosave.nextFile(in: folder, for: city, slots: 2)
+            #expect(second.lastPathComponent == "Town (autosave 2).ctyx")
+            try CityFiles.write(city, to: second)
+            try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -60)], ofItemAtPath: first.path)
+            #expect(try Autosave.nextFile(in: folder, for: city, slots: 2) == first)
+        }
+    }
+
+    /// Two cities can share a name, as a player's Bridgeport and the built-in one do.
+    @Test func anAutosaveNeverReplacesAnotherCitys() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let (city, other) = (Self.town(), Self.town())
+            let theirs = folder.appendingPathComponent("Town (autosave).ctyx"), damaged = folder.appendingPathComponent("Town (autosave 2).ctyx")
+            try CityFiles.write(other, to: theirs)
+            try Data("not a city".utf8).write(to: damaged)
+            let mine = try Autosave.nextFile(in: folder, for: city, slots: 1)
+            #expect(mine.lastPathComponent == "Town (autosave 3).ctyx")
+            try CityFiles.write(city, to: mine)
+            #expect(try Autosave.nextFile(in: folder, for: city, slots: 1) == mine && Autosave.nextFile(in: folder, for: other, slots: 1) == theirs)
+            #expect(CityFiles.isCity(city, in: mine) && !CityFiles.isCity(city, in: theirs) && !CityFiles.isCity(city, in: damaged))
+            #expect(!CityFiles.isCity(city, in: Autosave.cityFile(for: mine)))
+
+            for slot in 4...Autosave.mostNamed { try Data().write(to: folder.appendingPathComponent(#require(Autosave.fileName(for: "Town", slot: slot)))) }
+            #expect(throws: FormatError("50 other cities called Town have autosaves.")) { try Autosave.nextFile(in: folder, for: Self.town(), slots: 1) }
+        }
     }
 
     @Test func aFireHoldsSavingUntilItsOut() throws {

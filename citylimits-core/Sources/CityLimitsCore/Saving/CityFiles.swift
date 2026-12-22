@@ -49,6 +49,15 @@ public enum CityFiles {
 
     // MARK: Files
 
+    /// Whether a file holds this city, as it is now or was, by its id. False for a file that isn't
+    /// there or can't be read, and for one from before cities had ids.
+    public static func isCity(_ city: CitySimulation, in file: URL) -> Bool {
+        guard let container = try? CityContainer.read(DiskFile.read(file), as: .city), let contents = try? CityBoxes.read(container),
+            case .string(let id)? = contents.values["city"]?.field("id")
+        else { return false }
+        return UUID(uuidString: id) == city.id
+    }
+
     /// Reads a city from a file, by its extension.
     public static func read(_ file: URL, definitions: CityDefinitions = .base) throws(FormatError) -> LoadedCity {
         let type = file.pathExtension.lowercased()

@@ -1,9 +1,11 @@
 import Foundation
 
-/// When a city autosaves and where to: every 15 minutes of play, into one of up to two slots
-/// beside the city's own file, the oldest slot taking the next save.
+/// When a city autosaves and where to: every 15 minutes of play, into one of up to two files
+/// beside the city's own, the oldest taking the next save.
 public struct Autosave: Sendable {
     public static let intervalSeconds = 15.0 * 60
+    /// The most autosaves of cities with one name, whichever city's they are.
+    static let mostNamed = 50
     private static let marker = " (autosave"
 
     /// Seconds played since the last autosave was due.
@@ -22,26 +24,37 @@ public struct Autosave: Sendable {
         return true
     }
 
-    /// An autosave's file name: the city's own, marked as its first or second autosave. Returns nil
-    /// for a name a city can't have, or a slot that doesn't exist.
+    /// An autosave's file name: the city's own, marked as an autosave, and numbered from the
+    /// second. Returns nil for a name a city can't have, or a slot that doesn't exist.
     public static func fileName(for cityName: String, slot: Int, extension: String = CityFiles.fileExtension) -> String? {
-        guard GameSettings.autosaveSlotCounts.contains(slot), slot >= 1,
+        guard (1...mostNamed).contains(slot),
             let own = CityFiles.fileName(for: cityName, extension: `extension`)
         else { return nil }
         let stem = String(own.dropLast(`extension`.count + 1))
         return "\(stem)\(marker)\(slot == 1 ? ")" : " \(slot))").\(`extension`)"
     }
 
-    /// The slot the next autosave goes in: the first that's free, or else the oldest.
-    public static func nextFile(in folder: URL, cityName: String, slots: Int, extension: String = CityFiles.fileExtension) -> URL? {
-        let files = (1...max(1, min(slots, GameSettings.autosaveSlotCounts.upperBound))).compactMap { slot in
-            fileName(for: cityName, slot: slot, extension: `extension`).map { folder.appendingPathComponent($0) }
+    /// Where a city's next autosave goes: a name that's free until the city has as many as `slots`,
+    /// and then its oldest. A file that another city wrote, or that can't be read to tell, is left
+    /// alone, whatever the two are called. Throws when no name is left.
+    public static func nextFile(in folder: URL, for city: CitySimulation, slots: Int) throws(FormatError) -> URL {
+        var own: [URL] = []
+        var free: URL?
+        for slot in 1...mostNamed {
+            guard let name = fileName(for: city.name, slot: slot) else { continue }
+            let file = folder.appendingPathComponent(name)
+            if !FileManager.default.fileExists(atPath: file.path) {
+                free = free ?? file
+            } else if CityFiles.isCity(city, in: file) {
+                own.append(file)
+            }
         }
-        if let free = files.first(where: { !FileManager.default.fileExists(atPath: $0.path) }) { return free }
         func modified(_ file: URL) -> Date {
             (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
         }
-        return files.min { modified($0) < modified($1) }
+        if own.count >= max(1, slots), let oldest = own.min(by: { modified($0) < modified($1) }) { return oldest }
+        guard let free else { throw FormatError("\(mostNamed) other cities called \(city.name) have autosaves.") }
+        return free
     }
 
     public static func isAutosave(_ file: URL) -> Bool {
