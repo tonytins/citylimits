@@ -16,9 +16,8 @@ final class NewsTicker {
 
     // Pixels a second: slow enough to read a line as it passes.
     nonisolated static let speed: Float = 90
-    // The space between one line and the next, with a dot in the middle of it.
-    private static let spacing: Float = 48
-    private static let dotRadius: Float = 2
+    // The space between one line and the next, which is all that parts them.
+    private static let spacing: Float = 40
     // More lines than can ever fit across a screen at once, so the list never grows.
     private static let mostShowing = 64
 
@@ -113,13 +112,11 @@ final class NewsTicker {
     /// Draws the strip in `bounds`, which runs the screen's width.
     func draw(in bounds: Rectangle) {
         let textY = Int(bounds.y + (bounds.height - Float(fontSize)) / 2)
-        let middle = bounds.y + bounds.height / 2
         for line in showing {
             Interface.theme.drawText(line.item.text, x: Int(bounds.x + line.x), y: textY, size: fontSize, color: Self.color(of: line.item.kind))
             if line.item.link != nil {
                 DrawRectangleV(Vector2(x: bounds.x + line.x, y: Float(textY + fontSize)), Vector2(x: line.width, y: 1), Self.color(of: line.item.kind))
             }
-            DrawCircleV(Vector2(x: bounds.x + line.x + line.width + Self.spacing / 2, y: middle), Self.dotRadius, Palette.newsDot)
         }
     }
 

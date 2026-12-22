@@ -66,13 +66,38 @@ public struct NewsQueue: Sendable {
     }
 }
 
+/// Lines that each come out once, in a shuffled order, before any comes round again.
+private struct LineBag {
+    private var lines: [String]
+    private var taken: Int
+
+    init(_ lines: [String]) {
+        self.lines = lines
+        taken = lines.count
+    }
+
+    mutating func next<Random: RandomNumberGenerator>(_ random: inout Random) -> String? {
+        guard !lines.isEmpty else { return nil }
+        if taken >= lines.count {
+            lines.shuffle(using: &random)
+            taken = 0
+        }
+        defer { taken += 1 }
+        return lines[taken]
+    }
+}
+
 /// Writes the ticker's headlines from what the city is up to: a population milestone, the new
 /// year, a hint of a disaster to come, the next line of a running story, a line the city's state has
-/// earned, or flavour. It uses the game's own random numbers, never the city's, since headlines are
+/// earned, a tip, or flavour. It uses the game's own random numbers, never the city's, since headlines are
 /// for show.
 public struct NewsDesk {
     /// Every so many headlines, one tells the next line of a running story.
     static let storyEvery = 6
+    /// Every so many headlines, one is a tip: oftener before anyone lives here, when there's a
+    /// city to start and little news of it.
+    static let tipEvery = 9
+    static let tipEveryInEmptyCity = 3
 
     // How many headlines go by before a challenge's disaster is hinted at again.
     private static let hintRest = 12
@@ -81,8 +106,9 @@ public struct NewsDesk {
     private var resting: [HeadlineOccasion: Int] = [:]
     // Hints at a challenge's disasters rest apart from the rest, so a false alarm can't hold one back.
     private var hinted: [HeadlineOccasion: Int] = [:]
-    private var flavourBag: [Int]
-    private var flavourNext: Int
+    private var flavour: LineBag
+    private var tips: LineBag
+    private var sinceTip = 0
     // The stories in the order they're told, over and over, and how far the one being told has come.
     private var stories: [[String]] = []
     private var storyLine = 0
@@ -92,8 +118,8 @@ public struct NewsDesk {
 
     public init(city: CitySimulation, headlines: Headlines) {
         self.headlines = headlines
-        flavourBag = Array(headlines.flavour.indices)
-        flavourNext = headlines.flavour.count
+        flavour = LineBag(headlines.flavour)
+        tips = LineBag(headlines.tips)
         milestonesPassed = Self.milestonesPassed(city.census.cityPopulation)
         newYearShown = city.date.year
     }
@@ -125,8 +151,9 @@ public struct NewsDesk {
 
         if let hint = hint(city, &random) { return hint }
         if let line = nextStoryLine(city, &random) { return line }
+        if let tip = nextTip(city, &random) { return tip }
         if Bool.random(using: &random), let reactive = reactive(city, &random) { return reactive }
-        return nextFlavour(&random)
+        return flavour.next(&random)
     }
 
     // A challenge's disasters are sure to come, so their hints don't wait on chance as others do.
@@ -170,15 +197,11 @@ public struct NewsDesk {
         return line
     }
 
-    // Every flavour line once, in a shuffled order, before any comes round again.
-    private mutating func nextFlavour<Random: RandomNumberGenerator>(_ random: inout Random) -> String? {
-        guard !headlines.flavour.isEmpty else { return nil }
-        if flavourNext >= flavourBag.count {
-            flavourBag.shuffle(using: &random)
-            flavourNext = 0
-        }
-        defer { flavourNext += 1 }
-        return headlines.flavour[flavourBag[flavourNext]]
+    private mutating func nextTip<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> String? {
+        sinceTip += 1
+        guard sinceTip >= (city.census.cityPopulation > 0 ? Self.tipEvery : Self.tipEveryInEmptyCity) else { return nil }
+        sinceTip = 0
+        return tips.next(&random)
     }
 
     static func milestonesPassed(_ population: Int) -> Int {

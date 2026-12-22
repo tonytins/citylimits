@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- What the Query tool was clicked on, in a window that stays open beside the map: its picture,
-     which the game draws into its region, what's wrong there under it, its name,
-     and its readings, filled from the top down. -->
+     which the game draws into its region, what's wrong there and the way to the
+     budget under it, its name, and its readings, filled from the top down. The game makes the window
+     as high as they need. -->
 <UIScript version="1">
-  <Window width="340" height="136"/>
+  <Window width="340" height="206"/>
+
+  <String name="budget" table="25" index="65"/>
 
   <Region name="picture" x="12" y="12" width="96" height="96"/>
   <Text name="name" x="120" y="12" width="208" height="14" style="figure"/>
   <Text name="condition" x="12" y="112" width="96" height="14" style="warning"/>
 
-  <Text name="label1" x="120" y="34" width="80" height="14" style="dim"/>
-  <Text name="value1" x="204" y="34" width="124" height="14" style="figure"/>
-  <Text name="label2" x="120" y="52" width="80" height="14" style="dim"/>
-  <Text name="value2" x="204" y="52" width="124" height="14" style="figure"/>
-  <Text name="label3" x="120" y="70" width="80" height="14" style="dim"/>
-  <Text name="value3" x="204" y="70" width="124" height="14" style="figure"/>
-  <Text name="label4" x="120" y="88" width="80" height="14" style="dim"/>
-  <Text name="value4" x="204" y="88" width="124" height="14" style="figure"/>
-  <Text name="label5" x="120" y="106" width="80" height="14" style="dim"/>
-  <Text name="value5" x="204" y="106" width="124" height="14" style="figure"/>
+  <Button name="budget" x="12" y="130" width="96" height="20" style="button" string="budget"/>
+
+  <Text name="label1" x="120" y="34" width="88" height="14" style="dim"/>
+  <Text name="value1" x="212" y="34" width="116" height="14" style="figure"/>
+  <Text name="label2" x="120" y="52" width="88" height="14" style="dim"/>
+  <Text name="value2" x="212" y="52" width="116" height="14" style="figure"/>
+  <Text name="label3" x="120" y="70" width="88" height="14" style="dim"/>
+  <Text name="value3" x="212" y="70" width="116" height="14" style="figure"/>
+  <Text name="label4" x="120" y="88" width="88" height="14" style="dim"/>
+  <Text name="value4" x="212" y="88" width="116" height="14" style="figure"/>
+  <Text name="label5" x="120" y="106" width="88" height="14" style="dim"/>
+  <Text name="value5" x="212" y="106" width="116" height="14" style="figure"/>
+  <Text name="label6" x="120" y="124" width="88" height="14" style="dim"/>
+  <Text name="value6" x="212" y="124" width="116" height="14" style="figure"/>
+  <Text name="label7" x="120" y="142" width="88" height="14" style="dim"/>
+  <Text name="value7" x="212" y="142" width="116" height="14" style="figure"/>
+  <Text name="label8" x="120" y="160" width="88" height="14" style="dim"/>
+  <Text name="value8" x="212" y="160" width="116" height="14" style="figure"/>
+  <Text name="label9" x="120" y="178" width="88" height="14" style="dim"/>
+  <Text name="value9" x="212" y="178" width="116" height="14" style="figure"/>
 </UIScript>

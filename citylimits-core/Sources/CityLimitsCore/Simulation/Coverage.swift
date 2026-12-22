@@ -54,11 +54,16 @@ public final class ServiceCoverage {
         policeStations = 0
     }
 
-    /// Adds a station's cover to its block: its funding's effect, halved without power and again
-    /// without a road beside it.
+    /// How strongly a station covers its block: its funding's effect, halved without power and
+    /// again without a road beside it.
+    static func strength(fundingEffect: Int, powered: Bool, served: Bool) -> Int {
+        let strength = powered ? fundingEffect : fundingEffect / 2
+        return served ? strength : strength / 2
+    }
+
+    /// Adds a station's cover to its block.
     public func addStation(_ x: Int, _ y: Int, use: TileUse, fundingEffect: Int, powered: Bool, served: Bool) {
-        var strength = powered ? fundingEffect : fundingEffect / 2
-        if !served { strength /= 2 }
+        let strength = Self.strength(fundingEffect: fundingEffect, powered: powered, served: served)
         let block = (y / Self.blockSize) * width + x / Self.blockSize
         switch use {
         case .fireStation:

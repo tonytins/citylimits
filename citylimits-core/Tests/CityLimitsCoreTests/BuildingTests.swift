@@ -264,7 +264,7 @@ struct TileInfoTests {
             readouts.insert(readout)
         }
         #expect(readouts.contains("Damaged - part of a police station"))
-        #expect(readouts.contains("Commercial zone - level 2 of 5, population 2"))
+        #expect(readouts.contains("Commercial zone - level 2 of 5, population 320"))
         #expect(readouts.contains("Power line - under water"))
         #expect(readouts.contains { $0.hasPrefix("Radioactive") } && readouts.contains { $0.hasPrefix("Flooded") })
     }

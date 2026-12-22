@@ -101,6 +101,7 @@ final class CityScreen {
         }
         drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
         drawers[ObjectIdentifier(query.frame)] = { [unowned self] bounds in query.draw(in: bounds, map: view.renderer, fireFrame: view.fireFrame) }
+        query.onBudget = { [unowned self] in openBudget() }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
         status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }

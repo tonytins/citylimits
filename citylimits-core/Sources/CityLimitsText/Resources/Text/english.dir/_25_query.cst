@@ -12,13 +12,41 @@
 12.crime ^Crime^
 13.pollution ^Pollution^
 14.architect ^Architect^
+15.growth ^Growth^
+16.population ^Population^
+17.road ^Road or rail^
+18.supplies ^Supplies^
+19.cityPower ^City power^
 
-20.powered ^Yes^
-21.unpowered ^No^
+20.yes ^Yes^
+21.no ^No^
 22.none ^None^
 23.low ^Low^
 24.medium ^Medium^
 25.high ^High^
+26.level ^Level %s of %s^
+27.undeveloped ^Undeveloped^
+28.house ^1 house^
+29.houses ^%s houses^
+30.powerTiles ^%s tiles^
+31.powerUsed ^%s of %s tiles^
+32.yearly ^%s a year^
+33.percent ^%s%%^
+34.homes ^Homes^
+35.shops ^Shops^
+36.industry ^Industry^
+37.light ^Light^
+38.heavy ^Heavy^
+
+// More readings.
+60.upkeep ^Upkeep^
+61.funding ^Funding^
+62.cover ^Cover^
+63.serves ^Serves^
+64.traffic ^Traffic^
+
+// The way to the budget, under what it pays for.
+65.budget ^Budget^
 
 // Who drew a building up, picked by where it stands. Lines with the same name are a set the game
 // picks from: add more, with a new number each. A new one can change who drew up what.

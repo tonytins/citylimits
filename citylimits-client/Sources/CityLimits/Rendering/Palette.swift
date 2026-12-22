@@ -50,7 +50,6 @@ enum Palette {
     static let hintText = rgb(0, 0, 0)
 
     static let newsStrip = rgb(5, 7, 11)
-    static let newsDot = rgb(150, 158, 170)
     static let newsHeadline = rgb(240, 240, 240)
     static let newsAdvisory = rgb(250, 210, 60)
     static let newsDisaster = rgb(255, 80, 70)

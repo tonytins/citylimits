@@ -20,14 +20,35 @@ public struct CityQuery: Hashable, Sendable {
         case damaged
     }
 
+    /// What only this kind of thing has to tell.
+    public enum Details: Hashable, Sendable {
+        /// How far a zone has grown, the houses on one with no building yet, and its people, as the
+        /// city counts them.
+        case zone(level: Int, levels: Int, houses: Int, people: Int)
+        /// How many tiles a plant can power, and what the whole city uses and has.
+        case plant(supplies: Int, used: Int, capacity: Int)
+        /// What a station costs a year at full funding, the share of that it was paid, and how
+        /// much of its cover it gives: less when it's underfunded, unpowered, or off the road.
+        /// Both shares are in percent.
+        case station(upkeep: Int, funding: Int, cover: Int)
+        /// The kind of zone a stadium, seaport, or airport lets go on growing.
+        case facility(serves: TileUse)
+        /// A road's traffic, or nil for rail alone, and the share of its upkeep it was paid, in percent.
+        case way(traffic: TrafficLevel?, funding: Int)
+        case nothingMore
+    }
+
     /// The centre of the zone or building, or the tile itself.
     public let x: Int
     public let y: Int
     public let state: TileState
     /// What's wrong with any part of it, or nil when nothing is.
     public let condition: Condition?
-    /// Whether it has power, or nil for what doesn't need it.
+    /// Whether it has power, or nil for what neither needs it nor carries it.
     public let isPowered: Bool?
+    /// Whether a road or rail reaches it, or nil for what works without one.
+    public let isReached: Bool?
+    public let details: Details
     public let landValue: Grade
     public let crime: Grade
     public let pollution: Grade
@@ -45,13 +66,15 @@ public struct CityQuery: Hashable, Sendable {
         guard state.use != .none else { return nil }
         (self.x, self.y, self.state) = (center.x, center.y, state)
         condition = Self.condition(of: state, city.hazards, center.x, center.y)
-        isPowered = state.hasFootprint ? state.powered : nil
+        // A plant powers itself.
+        isPowered = state.use.isPowerPlant ? nil : state.hasFootprint ? state.powered : state.hasPowerLine ? city.power.hasPower(center.x, center.y) : nil
+        isReached = state.isZoned || state.use.isService ? Self.isReached(map, center.x, center.y) : nil
+        details = Self.details(of: state, in: city, center.x, center.y, isReached: isReached)
         landValue = .landValue(city.maps.landValue(center.x, center.y))
         crime = .trouble(city.maps.crime(center.x, center.y))
         pollution = .trouble(city.maps.pollution(center.x, center.y))
 
-        let isBuilt = state.isZoned
-            ? city.definitions.zone(of: state, on: map).population(on: map, centerX: center.x, centerY: center.y) > 0 : state.hasFootprint
+        let isBuilt = if case .zone(_, _, _, let people) = details { people > 0 } else { state.hasFootprint }
         if isBuilt {
             var hash = FNV1a()
             for number in [Int(city.seed), center.x, center.y, state.use.rawValue] { hash.add(number: UInt64(bitPattern: Int64(number))) }
@@ -59,6 +82,45 @@ public struct CityQuery: Hashable, Sendable {
         } else {
             architect = nil
         }
+    }
+
+    // Read from the map, as the road network waits for the city's next tick to take in a new road.
+    private static func isReached(_ map: TileMap, _ x: Int, _ y: Int) -> Bool {
+        (-1...1).contains { d in
+            [(d, -2), (d, 2), (-2, d), (2, d)].contains { map.state(atOrDefault: x + $0.0, y + $0.1).carriesTrips }
+        }
+    }
+
+    private static func details(of state: TileState, in city: CitySimulation, _ x: Int, _ y: Int, isReached: Bool?) -> Details {
+        let definitions = city.definitions
+        if state.isZoned {
+            let spec = definitions.zone(of: state, on: city.map)
+            let population = spec.population(on: city.map, centerX: x, centerY: y)
+            return .zone(
+                level: min(state.development, spec.levels), levels: spec.levels, houses: state.development > 0 ? 0 : population,
+                people: CityCensus.people(population, in: state.use))
+        }
+        if state.use.isPowerPlant {
+            return .plant(
+                supplies: max(0, city.ordinances.scaled(.powerCapacity, definitions.plant(state.use).capacity)),
+                used: city.power.poweredTileCount, capacity: city.power.capacity)
+        }
+        if state.use.isService {
+            let isFire = state.use == .fireStation
+            let strength = ServiceCoverage.strength(
+                fundingEffect: isFire ? city.budget.fireEffect : city.budget.policeEffect, powered: state.powered, served: isReached ?? false)
+            return .station(
+                upkeep: definitions.service(state.use).upkeep, funding: city.standing(on: isFire ? .fireFunding : .policeFunding),
+                cover: strength * 100 / CityBudget.fullServiceEffect)
+        }
+        switch state.use {
+        case .stadium: return .facility(serves: .residential)
+        case .seaport: return .facility(serves: .industrial)
+        case .airport: return .facility(serves: .commercial)
+        default: break
+        }
+        guard state.hasRoad || state.isRail else { return .nothingMore }
+        return .way(traffic: state.hasRoad ? city.traffic.level(x, y) : nil, funding: city.standing(on: .roadFunding))
     }
 
     /// Whether this is what `other` read, however it has changed since.

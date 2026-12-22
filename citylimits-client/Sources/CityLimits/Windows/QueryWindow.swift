@@ -9,12 +9,19 @@ import Raylib
 final class QueryWindow {
     // Out of the middle, where what was clicked usually is.
     private static let start = Vector2(x: 16, y: 16)
-    private static let rows = 5
+    private static let mostRows = 9
+    // The document's rows are 18 pixels apart from the first, and the window ends below the last,
+    // or below what's under the picture.
+    private static let firstRow: Float = 34
+    private static let rowHeight: Float = 18
+    private static let margin: Float = 10
 
     let frame: WindowFrame
-    private let view = Interface.view("query", fallbackSize: Vector2(x: 340, y: 136))
+    private let view = Interface.view("query", fallbackSize: Vector2(x: 340, y: 206))
     private let city: CitySimulation
     private var query: CityQuery?
+    /// Told when the player asks for the budget.
+    var onBudget: (() -> Void)?
 
     /// The window about places in `city`. Call after `InitWindow`.
     init(city: CitySimulation) {
@@ -27,7 +34,10 @@ final class QueryWindow {
     func open(_ x: Int, _ y: Int, in windows: WindowManager) {
         guard let found = CityQuery(city, x, y) else { return }
         show(found)
-        windows.open(frame, at: Self.start) { [unowned self, unowned windows] event in closeOrMinimize(event, frame, in: windows) }
+        windows.open(frame, at: Self.start) { [unowned self, unowned windows] event in
+            if case .view(.pressed(control: "budget")) = event { onBudget?() }
+            closeOrMinimize(event, frame, in: windows)
+        }
     }
 
     /// Reads the place again, and closes once there's nothing there, or something else.
@@ -47,11 +57,15 @@ final class QueryWindow {
         // A mod's name can be longer than the window.
         view.setText(Interface.shortened(words.name, size: Interface.theme.textSizes.body, to: room), named: "name")
         view.setText(words.condition ?? "", named: "condition")
-        for index in 0..<Self.rows {
+        for index in 0..<Self.mostRows {
             let row = words.rows.indices.contains(index) ? words.rows[index] : nil
             view.setText(row?.label ?? "", named: "label\(index + 1)")
             view.setText(row?.value ?? "", named: "value\(index + 1)")
         }
+        view.setHidden(!words.isInBudget, named: "budget")
+        let underPicture = (view.bounds(named: words.isInBudget ? "budget" : "condition", at: .zero)).map { $0.y + $0.height } ?? 0
+        let underRows = Self.firstRow + Float(words.rows.count) * Self.rowHeight
+        view.setWindowSize(Vector2(x: view.windowSize.x, y: max(underPicture, underRows) + Self.margin))
     }
 
     /// Draws the window, with the place as `map` draws it.

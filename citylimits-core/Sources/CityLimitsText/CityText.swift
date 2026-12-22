@@ -16,7 +16,7 @@ extension GameText {
             flavour: lines(HeadlineText.flavour), populationMilestone: string(HeadlineText.populationMilestone),
             newYear: string(HeadlineText.newYear),
             reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.allCases.map { ($0, lines($0)) }),
-            stories: StoryText.allCases.map { lines($0) })
+            stories: StoryText.allCases.map { lines($0) }, tips: lines(HeadlineText.tip))
     }
 
     /// What FNN has to say of a region.
@@ -37,12 +37,38 @@ extension GameText {
         public let name: String
         public let condition: String?
         public let rows: [Row]
+        /// Whether the budget pays for it, so the window has a way there.
+        public let isInBudget: Bool
     }
 
     public func words(for query: CityQuery, in city: CitySimulation) -> QueryWords {
         var rows: [QueryWords.Row] = []
         func add(_ label: QueryText, _ value: String) { rows.append(QueryWords.Row(label: string(label), value: value)) }
-        if let isPowered = query.isPowered { add(.power, string(isPowered ? QueryText.powered : .unpowered)) }
+        var isInBudget = false
+        switch query.details {
+        case .zone(let level, let levels, let houses, let people):
+            let growth = level > 0 ? string(QueryText.level, level, levels)
+                : houses > 1 ? string(QueryText.houses, houses) : string(houses == 1 ? QueryText.house : .undeveloped)
+            add(.growth, growth)
+            if people > 0 { add(.population, NewsDesk.grouped(people)) }
+        case .plant(let supplies, let used, let capacity):
+            add(.supplies, string(QueryText.powerTiles, NewsDesk.grouped(supplies)))
+            add(.cityPower, string(QueryText.powerUsed, NewsDesk.grouped(used), NewsDesk.grouped(capacity)))
+        case .station(let upkeep, let funding, let cover):
+            isInBudget = true
+            add(.upkeep, string(QueryText.yearly, "$" + NewsDesk.grouped(upkeep)))
+            add(.funding, string(QueryText.percent, funding))
+            add(.cover, string(QueryText.percent, cover))
+        case .facility(let zone):
+            add(.serves, string(zone == .residential ? QueryText.homes : zone == .commercial ? .shops : .industry))
+        case .way(let traffic, let funding):
+            isInBudget = true
+            if let traffic { add(.traffic, string(traffic == .none ? QueryText.none : traffic == .light ? .light : .heavy)) }
+            add(.funding, string(QueryText.percent, funding))
+        case .nothingMore: break
+        }
+        if let isPowered = query.isPowered { add(.power, string(isPowered ? QueryText.yes : .no)) }
+        if let isReached = query.isReached { add(.road, string(isReached ? QueryText.yes : .no)) }
         add(.landValue, string(Self.word(for: query.landValue)))
         add(.crime, string(Self.word(for: query.crime)))
         add(.pollution, string(Self.word(for: query.pollution)))
@@ -60,7 +86,7 @@ extension GameText {
         let name = query.state.isZoned
             ? city.definitions.zone(of: query.state, on: city.map).name
             : readout(query.x, query.y, on: city.map, definitions: city.definitions)
-        return QueryWords(name: name, condition: condition.map { string($0) }, rows: rows)
+        return QueryWords(name: name, condition: condition.map { string($0) }, rows: rows, isInBudget: isInBudget)
     }
 
     private static func word(for grade: CityQuery.Grade) -> QueryText {
@@ -109,7 +135,7 @@ extension GameText {
         let population = spec.population(on: map, centerX: center.x, centerY: center.y)
         let growth =
             if state.development > 0 {
-                string(TileText.zoneLevel, spec.name, state.development, spec.levels, population)
+                string(TileText.zoneLevel, spec.name, state.development, spec.levels, NewsDesk.grouped(CityCensus.people(population, in: state.use)))
             } else if population == 1 {
                 string(TileText.zoneWithHouse, spec.name)
             } else if population > 0 {

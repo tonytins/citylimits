@@ -572,16 +572,46 @@ public enum QueryText: String, TextKey {
     case crime
     case pollution
     case architect
-    case powered
-    case unpowered
+    case yes
+    case no
     case none
     case low
     case medium
     case high
+    case growth
+    case population
+    case road
+    case supplies
+    case cityPower
+    case upkeep
+    case funding
+    case cover
+    case serves
+    case traffic
+    case level
+    case undeveloped
+    case house
+    case houses
+    case powerTiles
+    case powerUsed
+    case yearly
+    case percent
+    case homes
+    case shops
+    case industry
+    case light
+    case heavy
+    case budget
     /// A set: who may have drawn a building up.
     case architectName
 
-    public var variables: Int { 0 }
+    public var variables: Int {
+        switch self {
+        case .houses, .powerTiles, .yearly, .percent: 1
+        case .level, .powerUsed: 2
+        default: 0
+        }
+    }
 }
 
 /// What the pointer says of the tile under it.
@@ -671,6 +701,7 @@ public enum HeadlineText: String, TextKey {
     case flavour
     case populationMilestone
     case newYear
+    case tip
     case loading
     case tow
 }

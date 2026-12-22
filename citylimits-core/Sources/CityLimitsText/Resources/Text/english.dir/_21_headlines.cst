@@ -177,3 +177,26 @@
 169.monsterSigns ^Fishing Boats Return Early^
 170.highTaxes ^Residents Ask {mayor} To Fill In Their Tax Forms For Them^
 171.heavyTraffic ^Commuters Invite {mayor} To Join Them In Rush Hour^
+
+// Tips: how the game works, now and then among the headlines, and oftener before anyone lives here.
+// Each has to be so in the base game. They don't mention mods.
+200.tip ^Turn The Mouse Wheel To Zoom^
+201.tip ^Space Pauses The City, And Starts It Again^
+202.tip ^Comma Slows The City Down, Period Speeds It Up^
+203.tip ^The Query Tool Opens A Window On Anything The City Has Built^
+204.tip ^RCI Stands For Residential, Commercial, And Industrial^
+205.tip ^Zones Grow With Power And A Road Beside Them^
+206.tip ^Buildings Along A Road Share Power^
+207.tip ^Bulldoze A Building By Its Centre^
+208.tip ^The Demand Meter Shows Which Zones Are Wanted^
+209.tip ^Click The Funds, Or Press B, For The Budget^
+210.tip ^Click The City's Name For Its Ordinances^
+211.tip ^Blue News Opens When Clicked^
+212.tip ^The Map Button Shows Power, Crime, Traffic, And More^
+213.tip ^Homes Near Water And Woods Are Worth More^
+214.tip ^A Station With No Power Covers Half As Much^
+215.tip ^Lower Taxes Raise Demand^
+216.tip ^Power Plants Share Their Load^
+217.tip ^Big Cities Want A Stadium, A Seaport, And An Airport^
+218.tip ^Drag A Window By Its Title Bar^
+219.tip ^F1 Opens The Help^

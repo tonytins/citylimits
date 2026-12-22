@@ -1,5 +1,5 @@
 /// The ticker's headlines, which come from the game's text: flavour lines for when nothing is
-/// happening, milestones, and lines for what the city is going through. `{city}`, `{year}`,
+/// happening, tips, milestones, and lines for what the city is going through. `{city}`, `{year}`,
 /// `{mayor}`, and `{count}` are filled in when shown.
 public struct Headlines: Sendable {
     public static let populationMilestones = [500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 250_000, 500_000]
@@ -11,15 +11,19 @@ public struct Headlines: Sendable {
     public var reactive: [HeadlineOccasion: [String]]
     /// Running stories, each told from its first line to its last.
     public var stories: [[String]]
+    /// How the game works, a line at a time.
+    public var tips: [String]
 
     public init(
-        flavour: [String], populationMilestone: String, newYear: String, reactive: [HeadlineOccasion: [String]], stories: [[String]] = []
+        flavour: [String], populationMilestone: String, newYear: String, reactive: [HeadlineOccasion: [String]], stories: [[String]] = [],
+        tips: [String] = []
     ) {
         self.flavour = flavour
         self.populationMilestone = populationMilestone
         self.newYear = newYear
         self.reactive = reactive
         self.stories = stories.filter { !$0.isEmpty }
+        self.tips = tips
     }
 }
 

@@ -40,10 +40,15 @@ public final class CityCensus {
         Self.push(residential / 8, onto: &residentialHistory)
         Self.push(commercial, onto: &commercialHistory)
         Self.push(industrial, onto: &industrialHistory)
-        residentPopulation = residential * 20
-        commercialPopulation = commercial * 8 * 20
-        industrialPopulation = industrial * 8 * 20
+        residentPopulation = Self.people(residential, in: .residential)
+        commercialPopulation = Self.people(commercial, in: .commercial)
+        industrialPopulation = Self.people(industrial, in: .industrial)
         countPeople()
+    }
+
+    /// How many people a zone's population stands for, which is in the scan's units.
+    public static func people(_ population: Int, in use: TileUse) -> Int {
+        population * (use == .residential ? 20 : 8 * 20)
     }
 
     /// The whole city's people, from each kind of zone's.

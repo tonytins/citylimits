@@ -278,6 +278,21 @@ struct NewsTests {
         #expect(lines == ["a1", "a2", "a3", "b1", "b2", "a1", "a2", "a3", "b1", "b2"] || lines == ["b1", "b2", "a1", "a2", "a3", "b1", "b2", "a1", "a2", "a3"])
     }
 
+    @Test func tipsComeRoundOftenerBeforeAnyoneLivesHere() {
+        let city = SimulationParityTests.scriptedTown()
+        let headlines = Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: [:], tips: ["a", "b"])
+        for (people, every) in [(0, NewsDesk.tipEveryInEmptyCity), (100, NewsDesk.tipEvery)] {
+            city.census.cityPopulation = people
+            var desk = NewsDesk(city: city, headlines: headlines)
+            var random = SeededGenerator(seed: 5)
+            let told = (0..<every * 4).map { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text }
+            #expect(told.enumerated().allSatisfy { ($0.offset % every == every - 1) == ($0.element != "flavour") })
+            // Each once before either comes round again.
+            let tips = told.filter { $0 != "flavour" }
+            #expect(Set(tips.prefix(2)) == ["a", "b"] && Set(tips.suffix(2)) == ["a", "b"])
+        }
+    }
+
     @Test func aCityWithNobodyInItHasNoStoriesOrShortages() {
         let city = SimulationParityTests.scriptedTown()
         city.census.cityPopulation = 0
