@@ -274,6 +274,29 @@ struct CityFileTests {
         #expect(throws: FormatError.self) { try Self.open(Self.file(city, without: ["CITY"], adding: [box])) }
     }
 
+    // The mayor's name is saved, and is no part of the city itself, so its checksum is an older
+    // version's, which has none.
+    @Test func aCityKeepsItsMayorsNameApartFromItsChecksum() throws {
+        let city = SimulationParityTests.scriptedPort(fullSize: true)
+        let checksum = city.checksum()
+        #expect(city.mayor == nil && city.perform(.setMayor(" Ann Lee ")).wasTaken)
+        #expect(city.mayor == "Ann Lee" && city.checksum() == checksum)
+        let reopened = try Self.reopened(city).city
+        #expect(reopened.mayor == "Ann Lee" && CitySnapshot(of: reopened) == CitySnapshot(of: city))
+        #expect(CitySnapshot(of: reopened) != CitySnapshot(of: SimulationParityTests.scriptedPort(fullSize: true)))
+        city.perform(.setMayor(nil))
+        #expect(try Self.reopened(city).city.mayor == nil)
+
+        // One from before mayors had names has none, and one that's no name is refused.
+        let part = try #require(CitySnapshot(of: city).parts["city"])
+        let older = try BoxShape("CITY", "city", fields: Array(CityBoxes.city.fields.dropLast())).box(part.without("mayor"))
+        #expect(try Self.open(Self.file(city, without: ["CITY"], adding: [older])).city.mayor == nil)
+        let bad = try CityBoxes.city.box(part.with("mayor", .string("a\tb")))
+        #expect(throws: FormatError("city.mayor: needs 1 to 32 characters and no control characters.")) {
+            try Self.open(Self.file(city, without: ["CITY"], adding: [bad]))
+        }
+    }
+
     // MARK: Saving over a file that can't be read
 
     @Test func savingOverAnOldSaveKeepsACopyOfIt() throws {

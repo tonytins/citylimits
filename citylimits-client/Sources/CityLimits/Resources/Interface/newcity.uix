@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A new city: its name, and the seed its map grows from, with the map that seed makes. The game
+<!-- A new city: its name, its mayor's, which a new scenario hasn't, and the seed its map grows from, with the map that seed makes. The game
      draws the map into its region. -->
 <UIScript version="1">
   <Window width="420" height="388"/>
@@ -10,9 +10,13 @@
   <String name="back" table="1" index="2"/>
   <String name="start" table="4" index="4"/>
   <String name="anySeed" table="4" index="5"/>
+  <String name="mayorLabel" table="22" index="1"/>
+  <String name="noMayor" table="4" index="10"/>
 
-  <Text name="nameLabel" x="14" y="11" width="392" height="12" style="small" string="nameLabel"/>
-  <TextField name="name" x="14" y="26" width="392" height="28" maximumLength="32"/>
+  <Text name="nameLabel" x="14" y="11" width="192" height="12" style="small" string="nameLabel"/>
+  <TextField name="name" x="14" y="26" width="192" height="28" maximumLength="32"/>
+  <Text name="mayorLabel" x="214" y="11" width="192" height="12" style="small" string="mayorLabel"/>
+  <TextField name="mayor" x="214" y="26" width="192" height="28" maximumLength="32" placeholderString="noMayor"/>
   <Text name="seedLabel" x="14" y="65" width="392" height="12" style="small" string="seedLabel"/>
   <TextField name="seed" x="14" y="80" width="280" height="28" maximumLength="11" placeholderString="anySeed"/>
   <Button name="generate" x="302" y="80" width="104" height="28" string="generate" style="button"/>

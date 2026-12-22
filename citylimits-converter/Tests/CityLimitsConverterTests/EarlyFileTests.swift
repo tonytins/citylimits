@@ -16,10 +16,10 @@ struct EarlyFileTests {
 
     // The size and the checksum of what 0.8 writes of the same city. A file's checksum covers all of it.
     @Test(arguments: [
-        ("region.ctyx", 57_881, 0xD47376FE),
-        ("hotels.ctyx", 57_823, 0x293ED3BB),
-        ("port.ctyx", 57_667, 0x1F809081),
-        ("aftershock.scn", 59_566, 0xEF698C6A),
+        ("region.ctyx", 57_882, 0xCD5828DA),
+        ("hotels.ctyx", 57_824, 0x3EBA00A1),
+        ("port.ctyx", 57_668, 0x157BA26E),
+        ("aftershock.scn", 59_567, 0x386DD1C5),
     ])
     func itComesOutAsTheGameWouldWriteIt(name: String, size: Int, checksum: UInt32) throws {
         let bytes = try Self.early(name)
@@ -50,7 +50,7 @@ struct EarlyFileTests {
         #expect(finished.boxes.map(\.type) == ["CITY"])
         #expect(try CityBoxes.city.read(finished.boxes[0]).value == .object([
             ("name", .string("Hi")), ("seed", .int(-7)), ("founded", .int(1900)), ("id", .string("u1")),
-            ("mods", .array([.object([("id", .string("a")), ("name", .string("A")), ("version", .null)])])),
+            ("mods", .array([.object([("id", .string("a")), ("name", .string("A")), ("version", .null)])])), ("mayor", .null),
         ]))
         // One from before ids, with none.
         let older = try EarlyFile.finished(Self.file([("CITY", Self.name)]), as: .city)

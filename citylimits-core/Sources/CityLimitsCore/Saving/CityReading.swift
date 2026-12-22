@@ -14,7 +14,7 @@ extension CitySimulation {
             guard let value = parts[part] else { return nil }
             return try JSONFields(value, at: part)
         }
-        var name = cityName(fileName), seed = seed, founded = CityCalendar.startYear
+        var name = cityName(fileName), seed = seed, founded = CityCalendar.startYear, mayor: String?
         // The mods it was played with, which may differ from the ones it opens with.
         var playedWith: [AppliedMod] = []
         if var city = try fields("city") {
@@ -23,6 +23,8 @@ extension CitySimulation {
             seed = Int32(try city.requiredInt("seed", in: Int(Int32.min)...Int(Int32.max)))
             founded = try city.requiredInt("founded")
             playedWith = try city.readMods()
+            mayor = try city.string("mayor")
+            guard mayor == nil || isValidName(mayor) else { throw FormatError("city.mayor: needs 1 to \(maxNameLength) characters and no control characters.") }
         }
         var notes: [String] = []
         let differs = playedWith.map(\.id) != definitions.mods.map(\.id)
@@ -39,7 +41,7 @@ extension CitySimulation {
         }
 
         let city = CitySimulation(map: tiles.map, seed: seed, funds: 0, definitions: definitions)
-        city.name = name.trimmingWhitespace
+        (city.name, city.mayor) = (name.trimmingWhitespace, mayor?.trimmingWhitespace)
         city.traffic.levels = tiles.traffic
         city.hazards.restore(tiles.hazards)
         body.lay(on: city)

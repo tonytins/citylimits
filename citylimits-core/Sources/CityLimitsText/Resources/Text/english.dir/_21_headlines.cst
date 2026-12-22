@@ -1,7 +1,8 @@
 // The ticker's headlines, and the lines on the rooftops while the game loads.
 // Lines with the same name are a set the game picks from: add more, with a new number each.
 // tow is the one line of the loading screen's that brings the main menu in behind it.
-// {city} is the city's name, {year} the year, and {count} the population just reached.
+// {city} is the city's name, {mayor} its mayor, as Mayor Ann or Mayor alone, {year} the year,
+// and {count} the population just reached.
 
 1.flavour ^Pawprint Press: Moving Left Since It Was Switched On^
 2.flavour ^Pawprint Press: All The News That Fits On One Line^
@@ -80,8 +81,8 @@
 75.emptyHomes ^For Sale Signs Outnumber Lawn Gnomes In {city}^
 76.emptyHomes ^Landlords Offer Free Pizza To Fill Empty Apartments^
 77.shopsWanted ^Shoppers Travel Out Of Town For Basic Groceries^
-78.shopsWanted ^Entrepreneurs Look For Space To Open Shops In {city}^
-79.jobsWanted ^Factories Seek Land As Workers Wait For Jobs^
+78.shopsWanted ^Entrepreneurs Ask {mayor} Where A Shop Might Go^
+79.jobsWanted ^Factories Ask {mayor} For Land As Workers Wait For Jobs^
 80.jobsWanted ^Job Hunters Outnumber Jobs, Say Unemployment Office Staff^
 81.inTheRed ^City Hall Checks Sofa Cushions As Treasury Runs Dry^
 82.inTheRed ^City Hall Runs Out Of Red Ink^
@@ -174,3 +175,5 @@
 167.monsterSigns ^Smog Reported To Have Footsteps^
 168.monsterSigns ^Factory Smoke Seen Walking Upwind^
 169.monsterSigns ^Fishing Boats Return Early^
+170.highTaxes ^Residents Ask {mayor} To Fill In Their Tax Forms For Them^
+171.heavyTraffic ^Commuters Invite {mayor} To Join Them In Rush Hour^

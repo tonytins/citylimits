@@ -26,6 +26,8 @@
   <Text name="renamed" x="12" y="7" width="396" height="12" style="note" string="renamed"/>
   <Text name="date" x="12" y="28" width="196" height="14" style="figure"/>
   <Text name="mayor" x="212" y="29" width="196" height="12" style="small"/>
+  <!-- Offline, the mayor's name, which opens the window that changes it. -->
+  <Button name="nameMayor" x="212" y="24" width="196" height="22" style="link"/>
   <Text name="population" x="12" y="50" width="396" height="14" style="figure"/>
   <Text name="breakdown" x="12" y="69" width="396" height="12" style="small"/>
   <Text name="demandLabel" x="12" y="90" width="64" height="14" style="figure" string="demandLabel"/>

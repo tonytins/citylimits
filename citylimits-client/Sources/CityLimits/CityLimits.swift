@@ -133,7 +133,7 @@ struct CityLimits {
             switch menu.run(recorder: recorder) {
             case .quit:
                 break menus
-            case .newCity(let name, let wanted):
+            case .newCity(let name, let wanted, let mayor):
                 // Picking a seed is outside the simulation, so the system's random numbers may
                 // choose it; the line printed keeps it, so the city can be grown again with --seed.
                 let chosen = wanted ?? Int32.random(in: 0...Int32.max)
@@ -141,6 +141,8 @@ struct CityLimits {
                 let (definitions, problems) = installed()
                 let city = CitySimulation(map: TerrainGenerator.generate(seed: chosen), seed: chosen, definitions: definitions)
                 city.perform(.rename(name))
+                city.perform(.setMayor(mayor))
+                if let mayor { regions.change { $0.name = mayor } }
                 for problem in problems { warn(problem) }
                 let note = problems.count == 1 ? problems[0] : gameText.string(AlertText.modsSkipped, problems.count)
                 playing = (city, nil, problems.isEmpty ? [] : [note])
@@ -149,6 +151,8 @@ struct CityLimits {
                 playing = (loaded.city, file, loaded.notes)
             case .playChallenge(let city):
                 gameLog.info("Playing the challenge \(city.challenge?.name ?? city.name)")
+                // Its mayor is the one the player was last.
+                city.perform(.setMayor(CitySimulation.isValidName(regions.known.name) ? regions.known.name : nil))
                 playing = (city, nil, [])
             case .editScenario(let edit, let city):
                 gameLog.info("Editing the scenario \(edit.scenario.name) from \(edit.file.path)")
@@ -212,6 +216,7 @@ struct CityLimits {
                     city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
                     exportsFolder: folders.exportsFolder,
                     definitions: definitions)
+                session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }
                 while !WindowShouldClose() && session.leaving == nil {
                     session.update()

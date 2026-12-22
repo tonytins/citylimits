@@ -98,8 +98,15 @@ public struct NewsDesk {
         newYearShown = city.date.year
     }
 
-    /// The next headline, or nil when there are no lines to write one from.
-    public mutating func next<Random: RandomNumberGenerator>(for city: CitySimulation, random: inout Random) -> NewsItem? {
+    /// The next headline, or nil when there are no lines to write one from. `mayor` is what the city
+    /// calls its mayor, such as `Mayor Ann`.
+    public mutating func next<Random: RandomNumberGenerator>(for city: CitySimulation, mayor: String, random: inout Random) -> NewsItem? {
+        guard let line = line(for: city, &random) else { return nil }
+        let filled = line.replacing("{mayor}", with: mayor).replacing("{year}", with: String(city.date.year)).replacing("{city}", with: city.name)
+        return NewsItem(filled, kind: .headline)
+    }
+
+    private mutating func line<Random: RandomNumberGenerator>(for city: CitySimulation, _ random: inout Random) -> String? {
         resting = resting.mapValues { $0 - 1 }.filter { $0.value > 0 }
         hinted = hinted.mapValues { $0 - 1 }.filter { $0.value > 0 }
 
@@ -107,35 +114,35 @@ public struct NewsDesk {
         if passed > milestonesPassed {
             milestonesPassed = passed
             let count = Self.grouped(Headlines.populationMilestones[passed - 1])
-            return headline(headlines.populationMilestone.replacing("{count}", with: count), city)
+            return headlines.populationMilestone.replacing("{count}", with: count)
         }
 
         let date = city.date
         if date.month == 1 && date.year > newYearShown {
             newYearShown = date.year
-            return headline(headlines.newYear, city)
+            return headlines.newYear
         }
 
         if let hint = hint(city, &random) { return hint }
-        if let line = nextStoryLine(city, &random) { return headline(line, city) }
+        if let line = nextStoryLine(city, &random) { return line }
         if Bool.random(using: &random), let reactive = reactive(city, &random) { return reactive }
-        return nextFlavour(&random).map { headline($0, city) }
+        return nextFlavour(&random)
     }
 
     // A challenge's disasters are sure to come, so their hints don't wait on chance as others do.
-    private mutating func hint<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> NewsItem? {
+    private mutating func hint<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> String? {
         for disaster in DisasterRisk.dated(in: city) {
             let signs = HeadlineOccasion.signs(of: disaster)
             if hinted[signs] == nil, let line = headlines.reactive[signs]?.randomElement(using: &random) {
                 hinted[signs] = Self.hintRest
-                return headline(line, city)
+                return line
             }
         }
         return nil
     }
 
     // One of the lines whose state the city is in, and which hasn't been news lately.
-    private mutating func reactive<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> NewsItem? {
+    private mutating func reactive<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> String? {
         let eligible = HeadlineOccasion.allCases.filter { occasion in
             resting[occasion] == nil && (!occasion.isAboutResidents || city.census.cityPopulation > 0) && headlines.reactive[occasion]?.isEmpty == false && occasion.holds(in: city)
         }
@@ -143,7 +150,7 @@ public struct NewsDesk {
             return nil
         }
         resting[pick] = pick.rest
-        return headline(line, city)
+        return line
     }
 
     // The stories wait for someone to live here. They're shuffled once and then told in turn, so
@@ -172,10 +179,6 @@ public struct NewsDesk {
         }
         defer { flavourNext += 1 }
         return headlines.flavour[flavourBag[flavourNext]]
-    }
-
-    private func headline(_ line: String, _ city: CitySimulation) -> NewsItem {
-        NewsItem(line.replacing("{city}", with: city.name).replacing("{year}", with: String(city.date.year)), kind: .headline)
     }
 
     static func milestonesPassed(_ population: Int) -> Int {

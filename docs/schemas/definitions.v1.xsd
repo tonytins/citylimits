@@ -194,7 +194,7 @@
         </xs:complexType>
       </xs:element>
       <!-- When residents ask for it. brownout, budgetTrouble, and never take no limit; the rest need above or below, not both. -->
-      <!-- Its text is what the news says, with {city} for the city's name. -->
+      <!-- Its text is what the news says, with {city} for the city's name and {mayor} for its mayor. -->
       <xs:element name="petition" minOccurs="0">
         <xs:complexType>
           <xs:simpleContent>

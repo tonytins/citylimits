@@ -36,8 +36,9 @@ public struct CitySnapshot: Equatable, Sendable {
         return loaded
     }
 
-    /// A number equal snapshots share, the same on every machine. What a newer version left
-    /// isn't in it, since nothing in the city goes by them.
+    /// A number equal snapshots share, the same on every machine. What a newer version left and the
+    /// mayor's name aren't in it, since nothing in the city goes by them. It's compared with that of
+    /// older versions too, in a region and its logs.
     var checksum: UInt64 {
         var hash = FNV1a()
         func add(_ numbers: [Int]) { for number in numbers { hash.add(number: UInt64(bitPattern: Int64(number))) } }
@@ -45,7 +46,7 @@ public struct CitySnapshot: Equatable, Sendable {
         for numbers in body.histories + [body.settings, body.map] { add(numbers) }
         for box in CityBoxes.all {
             guard let part = parts[box.name] else { continue }
-            for byte in "\(box.type)\(part.line())".utf8 { hash.add(byte) }
+            for byte in "\(box.type)\(part.without("mayor").line())".utf8 { hash.add(byte) }
         }
         add([funds, floodCyclesLeft])
         // Each with whether it's there, so one can't pass for the other.

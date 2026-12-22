@@ -135,7 +135,7 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | Type | What it holds | Without it |
 |---|---|---|
 | [`SCEN`](#scen) | The challenge of a `.scn`, as XML. Critical | The file is refused as a challenge |
-| [`CITY`](#city) | What the city is, and the mods it was played with | The file's name, seed 0, 1900, a new id, and no mods |
+| [`CITY`](#city) | What the city is, the mods it was played with, and its mayor | The file's name, seed 0, 1900, a new id, no mods, and no mayor |
 | [`BUDG`](#budg) | The budget and the ordinances | A new city's, with no ordinances |
 | [`NBRS`](#nbrs) | The neighbours, made up and real | No deals, and every neighbour is made up |
 | [`CHAL`](#chal) | The challenge a city is being played as | Not a challenge |
@@ -193,8 +193,11 @@ The rest of the file is the city it starts from, so the XML has no `seed`, `<map
 | `founded` | number | The year, from 1900 to the city's own |
 | `id` | text | Which city it is: a UUID, such as `3f2b8c1e-5a77-4d0e-9b1c-2f6d8a4e7c10`. May be missing |
 | `mods` | list of groups | The mods it was played with, in the order they were applied: `id`, `name`, and `version`, each text. `version` may be missing |
+| `mayor` | text | What its mayor is called, 1 to 32 characters, none of them control characters. May be missing. Added in 0.8.500 |
 
 The id tells one city from another, whatever they or their files are called, and stays the same each time the city is saved, autosaves included. A copy that goes on as a city of its own gets a new one. Nothing in the city depends on it, and a city's checksum leaves it out. A city from before 0.7.133 has none, and is given one when it's opened. A `.scn` has none, since each city begun from a challenge is one of its own.
+
+The mayor's name is the player's, offline. A region's cities have none, since the region knows its players, and neither does a `.scn`. Like the id, it's left out of the checksum, which a region compares with older versions'.
 
 The mods' definitions aren't in the file. The city opens with the mods installed, and the game says when they differ.
 
@@ -356,7 +359,7 @@ citylimits-converter Joffburg.ctyf Joffburg.ctyx
   "settings": [ … ],
   "map": [ [ … ], … ],
   "boxes": [
-    { "type": "CITY", "flags": 0, "city": { "name": "Joffburg", "seed": 2000, "founded": 1900, "id": "3f2b…", "mods": [] } },
+    { "type": "CITY", "flags": 0, "city": { "name": "Joffburg", "seed": 2000, "founded": 1900, "id": "3f2b…", "mods": [], "mayor": "Ann" } },
     { "type": "ZZZZ", "flags": 0, "data": "AQID" }
   ]
 }

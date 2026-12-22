@@ -46,9 +46,13 @@ Settled with Tony Bark later the same day: ordinances become data a mod can add 
 
 **0.8.5xx: The advisors**
 
-- [ ] Phase 1: their window, with a plain silhouette for each, told apart by colour.
-- [ ] Phase 2: what they say of the city: Kit Welsh on its finances, Ciara Diamond on its planning, and Zack Casey on its transportation.
-- [ ] Phase 3: when they ask to be heard, and from where they're opened.
+Settled with Tony Bark on 2026-12-22: the player is the mayor everywhere, so residents ask them rather than the city, and that comes first. The portraits are Tony Bark's own, from the Godot prototype on `archives/classic-v2`, with a plain silhouette only where one is missing. Kit Welsh, Ciara Diamond, and Zack Casey share every topic for now, and an advisor a mod adds can take topics over. Advisors suggest what to do, and none advise in another mayor's city.
+
+- [x] Phase 1: the mayor. New City asks for the player's name, filled in with the last one used, which regions share, and the city panel changes it. It's kept in the city's `CITY` box, out of its checksum; a city from before, or from Micropolis, has none, and is "Mayor" alone. A region's cities go by its players. Residents petition the mayor, and headlines and a mod's petitions name them with `{mayor}`.
+- [ ] Phase 2: their window, with their portraits.
+- [ ] Phase 3: what they say of the city, with what to do about it and a link to the window that does it: Kit Welsh on its finances and its police and fire funding, Ciara Diamond on its planning, its power, and its pollution, and Zack Casey on its transportation.
+- [ ] Phase 4: when they ask to be heard, from the ticker.
+- [ ] Phase 5: advisors and advice from mods, with a guide and an example.
 
 **0.8.6xx: The petitioners**, who ask for ordinances and tax cuts, as in SimCity 3000
 
@@ -322,6 +326,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.8.5xx begins, replanned in five phases with Tony Bark: the player as mayor first, then the advisors' window, what they say, asking to be heard, and mods. Phase 1, the mayor, is done. |
 | 2026-12-18 | minor | 0.8.4xx, phase 3: the Mods page. The band is done; the advisors, 0.8.5xx, are next. |
 | 2026-12-18 | minor | 0.8.4xx, phase 2: Restore Defaults, which leaves mods alone, as Tony Bark chose. |
 | 2026-12-18 | minor | 0.8.4xx begins, with its phase 1: the settings' pages. |

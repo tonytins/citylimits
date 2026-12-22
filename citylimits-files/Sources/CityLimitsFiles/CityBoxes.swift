@@ -3,7 +3,7 @@
 /// written. None holds a disaster under way, since a city isn't saved during one.
 public enum CityBoxes {
     /// What the city is: its name, the seed its map grew from, the year it was founded, which city it
-    /// is, and the mods it was played with.
+    /// is, the mods it was played with, and what its mayor is called.
     public static let city = BoxShape("CITY", "city", fields: BoxFields.city)
     /// The budget beyond the tax rate and the three funding levels, which the Micropolis city holds,
     /// and the ordinances.

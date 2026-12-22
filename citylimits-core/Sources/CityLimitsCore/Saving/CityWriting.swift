@@ -22,6 +22,7 @@ extension CitySimulation {
             ("mods", .array(definitions.mods.map { mod in
                 .object([("id", .string(mod.id)), ("name", .string(mod.name)), ("version", mod.version.map(JSON.string) ?? .null)])
             })),
+            ("mayor", mayor.map(JSON.string) ?? .null),
         ])
     }
 

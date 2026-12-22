@@ -44,6 +44,7 @@ struct ChallengeFileTests {
         let scenario = try ScenarioLoader.load(Self.file)
         let city = try ScenarioRunner.start(scenario)
         let before = try ChallengeFile.container(scenario, city: city)
+        city.perform(.setMayor("Ann"))
         city.neighbours.nextDoor = [.east: CityNextDoor(name: "Hill", people: 10, joined: [.road])]
         city.neighbours.money = [.east: MoneyCrossed(sent: 5)]
         var dealings = PowerDealings()
@@ -52,6 +53,7 @@ struct ChallengeFileTests {
         #expect(try city.file()["NBRS"] != before["NBRS"])
         #expect(try ChallengeFile.container(scenario, city: city) == before)
         #expect(try CityBoxes.city.read(#require(before["CITY"])).value.field("id") == .null)
+        #expect(try CityBoxes.city.read(#require(before["CITY"])).value.field("mayor") == .null)
     }
 
     // One from before 0.8 is refused, and kept when the editor saves over it.

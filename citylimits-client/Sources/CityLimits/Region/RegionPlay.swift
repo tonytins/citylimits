@@ -124,7 +124,8 @@ final class RegionPlay {
         regionView.onPick = { [unowned self] quarter in founding.open(for: quarter, in: windows) }
         regionView.onVisit = { [unowned self] quarter in go(to: quarter) }
         regionView.onChat = chat.map { _ in { [unowned self] in openChat() } }
-        if solo != nil { (regionView.noMayor, progress.title, progress.stoppedTitle) = (nil, .menuTitle, .notHostedTitle) }
+        // Alone, every city nobody else has is the player's.
+        if solo != nil { (regionView.noMayor, progress.title, progress.stoppedTitle) = (RegionRole.mayor.line(.mayor, name), .menuTitle, .notHostedTitle) }
         regionView.onLeave = { [unowned self] in onLeave?() }
         regionSwitch.onPick = { [unowned self] region in show(region: region) }
     }
@@ -206,7 +207,8 @@ final class RegionPlay {
 
     // MARK: Founding
 
-    // How the cities look. A player alone needn't be told that their own is theirs.
+    // How the cities look. A player alone isn't marked as in the city they have open, since they
+    // have every city that's nobody else's.
     private var sights: [RegionLand.Quarter: CitySight] {
         var sights = link.sights
         if solo != nil, let own, let sight = sights[own] { sights[own] = CitySight(people: sight.people, mayor: nil, picture: sight.picture) }

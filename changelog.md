@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.8.500
+
+- **You're the mayor.** New City asks for your name, and the city panel changes it. Residents petition you now, not City Hall, and some headlines name you too. A city from before, or a Micropolis city, has a mayor with no name until you give one.
+- **Mods' headlines can name the mayor**, with `{mayor}`. [Bylaws](docs/modding/examples/bylaws/README.md)' cyclists ask for their lane that way.
+
 ## 0.8.402
 
 - **Mods have a page in Settings.** It lists what's installed, who made it, and what's wrong with any that were skipped, with a switch for each. A switch takes effect from the next city opened.

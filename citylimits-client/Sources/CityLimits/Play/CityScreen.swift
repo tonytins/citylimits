@@ -35,6 +35,7 @@ final class CityScreen {
     private let sendMoney: SendMoneyWindow
     private let offer: PowerOfferWindow
     private let help = HelpWindow()
+    private let mayorWindow: MayorWindow
 
     private let orders: CityOrders
     private let pace: any CityPace
@@ -87,9 +88,10 @@ final class CityScreen {
         deal = DealWindow(orders: orders)
         sendMoney = SendMoneyWindow(orders: orders)
         offer = PowerOfferWindow(orders: orders)
+        mayorWindow = MayorWindow(orders: orders)
         newsDesk = NewsDesk(city: city, headlines: gameText.headlines)
         staying = [confirm.frame]
-        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame]
+        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame, mayorWindow.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
         drawers[ObjectIdentifier(demand.frame)] = { [unowned self] bounds in
             demand.frame.draw(in: bounds)
@@ -98,7 +100,7 @@ final class CityScreen {
         drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
-        status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, random: &newsRandom) }
+        status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }
         city.onEvent = { [unowned self] event in hear(event) }
         cityPanel.onShowOffer = { [unowned self] in deal.open(in: windows) }
         cityPanel.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
@@ -113,6 +115,15 @@ final class CityScreen {
             gameLog.warning("\(problem.text)\(problem.file.map { ": \($0)" } ?? "")")
             advise(problem.text)
         }
+    }
+
+    /// What the city calls its mayor: the player's name in a region, or else the name it has.
+    var mayorTitle: String { MayorTitle.of(cityPanel.mayor ?? city.mayor) }
+
+    /// Lets the player name the city's mayor from its panel, and tells `named` of the names taken.
+    func namesMayor(_ named: @escaping (String) -> Void) {
+        mayorWindow.onNamed = named
+        cityPanel.onNameMayor = { [unowned self] in mayorWindow.open(in: windows) }
     }
 
     /// Takes a session's window: whether it dims what's behind it, and how to draw it when the
@@ -174,7 +185,7 @@ final class CityScreen {
         case .message(let message) where messages.shouldPass(message, cityTime: city.cityTime):
             ticker.post(NewsItem(gameText.string(message), kind: .advisory))
         case .ordinance(let news):
-            ticker.post(CityNews.ordinance(news, city: city.name))
+            ticker.post(CityNews.ordinance(news, city: city.name, mayor: mayorTitle))
         case .neighbour(let news):
             ticker.post(CityNews.neighbour(news, city: city.name))
         case .contract(let news):
@@ -374,6 +385,7 @@ final class CityScreen {
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(offer.frame) { offer.refresh() }
+        if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh(in: windows) }
         hintLeft = max(0, hintLeft - elapsed)
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
     }

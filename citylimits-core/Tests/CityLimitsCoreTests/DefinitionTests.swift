@@ -210,7 +210,7 @@ struct DefinitionTests {
             let (definitions, problems) = SpecFolders.loadMods(folder, onto: .base)
             let curfew = try #require(definitions.ordinance("curfew"))
             #expect(curfew.name == "Bedtime" && curfew.description == "Everyone home by ten")
-            #expect(curfew.petition?.headline(in: "Joffburg") == "Joffburg 100% Awake At Night")
+            #expect(curfew.petition?.headline(in: "Joffburg", mayor: "Mayor") == "Joffburg 100% Awake At Night")
             #expect(definitions.ordinance("salesTax")?.description == "A little off every sale")
             #expect(definitions.ordinance("parkingFines")?.petition == nil)
             // A region's rules carry the words to players without the mod.

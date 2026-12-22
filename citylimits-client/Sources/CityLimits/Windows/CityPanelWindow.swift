@@ -37,7 +37,7 @@ final class CityPanelWindow {
     private static let mostEvents = 5
 
     private static let cityControls = [
-        "renameNote", "renamed", "date", "mayor", "population", "breakdown", "demandLabel", "residential", "commercial", "industrial",
+        "renameNote", "renamed", "date", "mayor", "nameMayor", "population", "breakdown", "demandLabel", "residential", "commercial", "industrial",
         "funds", "fundsWarning", "thisYear", "thisYearWarning", "lastYear", "lastYearWarning", "seed", "copySeed",
     ]
     private static let challengeControls = [
@@ -72,6 +72,8 @@ final class CityPanelWindow {
 
     /// The name the city's player goes by, in a region.
     var mayor: String?
+    /// Asked to name the mayor of a city outside a region. Without it, the mayor's name is only shown.
+    var onNameMayor: (() -> Void)?
     /// The mayor of a region's city on a side, if it has one.
     var mayorNextDoor: ((Side) -> String?)?
     /// Told when the neighbours are shown, to find out who their mayors are.
@@ -120,6 +122,8 @@ final class CityPanelWindow {
             } else if name == "copySeed" {
                 SetClipboardText(String(city.seed))
                 copiedAt = GetTime()
+            } else if name == "nameMayor" {
+                onNameMayor?()
             } else if name == "editScenario" {
                 onEditScenario?()
             } else if name == "offer" {
@@ -196,7 +200,14 @@ final class CityPanelWindow {
             named: "renameNote")
 
         view.setText(Figures.monthAndAge(city), named: "date")
+        let namesMayor = onNameMayor != nil && orders.canBeGiven
+        view.setHidden(namesMayor, named: "mayor")
+        view.setHidden(!namesMayor, named: "nameMayor")
         view.setText(mayor.map { RegionRole.mayor.line(.mayor, $0) } ?? "", named: "mayor")
+        if namesMayor {
+            let size = Interface.theme.textSizes.tooltip
+            view.setText(Interface.shortened(MayorTitle.of(city.mayor), size: size, to: 180), named: "nameMayor")
+        }
         let census = city.census
         view.setText(gameText.string(SharedText.population, Figures.count(census.cityPopulation)), named: "population")
         view.setText(Figures.breakdown(census), named: "breakdown")

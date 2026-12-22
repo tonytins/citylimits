@@ -142,10 +142,10 @@ final class NewsTicker {
 
 /// What the ticker says about the city's ordinances and its neighbours.
 enum CityNews {
-    static func ordinance(_ news: OrdinanceNews, city: String) -> NewsItem {
+    static func ordinance(_ news: OrdinanceNews, city: String, mayor: String) -> NewsItem {
         let name = headlineCase(news.ordinance.name)
         let text = switch news.kind {
-        case .petition: news.ordinance.petition?.headline(in: city) ?? gameText.string(NewsText.petition, city, name)
+        case .petition: news.ordinance.petition?.headline(in: city, mayor: mayor) ?? gameText.string(NewsText.petition, city, mayor, name)
         case .enacted: gameText.string(NewsText.enacted, name, city)
         case .repealed: gameText.string(NewsText.repealed, name, city)
         }

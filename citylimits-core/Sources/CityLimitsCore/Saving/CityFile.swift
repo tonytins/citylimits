@@ -31,6 +31,7 @@ extension CitySimulation {
         var boxes = [scenario]
         for (shape, value) in parts() where shape.type != CityBoxes.challenge.type {
             var value = value
+            if shape.type == CityBoxes.city.type { value = value.with("mayor", .null) }
             if shape.type == CityBoxes.neighbours.type {
                 for each in ["nextDoor", "money", "contracts"] { value = value.with(each, .array([])) }
             }
@@ -89,5 +90,11 @@ extension JSON {
     func with(_ name: String, _ value: JSON) -> JSON {
         guard case .object(let fields) = self else { return self }
         return .object(fields.map { ($0.key, $0.key == name ? value : $0.value) })
+    }
+
+    /// An object without one of its fields.
+    func without(_ name: String) -> JSON {
+        guard case .object(let fields) = self else { return self }
+        return .object(fields.filter { $0.key != name })
     }
 }

@@ -11,6 +11,8 @@ public enum CityCommand: Hashable, Sendable {
     case declineOffer
     case breakDeal(Side)
     case rename(String)
+    /// What the mayor is called, or nil for no name.
+    case setMayor(String?)
     /// Which disasters may strike on their own.
     case setDisasters(Set<Disaster>)
     /// Which of a region's cities is on a side, or none. The region gives it, never a player.
@@ -21,6 +23,11 @@ public enum CityCommand: Hashable, Sendable {
     case receiveMoney(Side, total: Int)
     /// Something about a power contract with the real city on a side.
     case power(Side, PowerCommand)
+
+    /// Whether it's only for a city outside a region, which knows its mayors by its players.
+    public var isOfflineOnly: Bool {
+        if case .setMayor = self { true } else { false }
+    }
 
     /// Whether it's for whoever runs the city, such as a region's host, and not for its player.
     public var isHostOnly: Bool {
@@ -111,6 +118,8 @@ extension CitySimulation {
             return breakDeal(with: side) ? .done : breakContract(with: side).map(CommandResult.refused) ?? .done
         case .rename(let name):
             return rename(name) ? .done : .refused(.badName)
+        case .setMayor(let name):
+            return setMayor(name) ? .done : .refused(.badName)
         case .setDisasters(let disasters):
             randomDisasters = disasters
             return .done
@@ -158,6 +167,8 @@ extension CityCommand {
         case .rename(let name):
             // A name the city took has nothing but whitespace around it that could break the line.
             return "rename \(name.trimmingWhitespace)"
+        case .setMayor(let name):
+            return name.map { "mayor \($0.trimmingWhitespace)" } ?? "mayor"
         case .setDisasters(let disasters):
             let names = Disaster.allCases.filter(disasters.contains).map(\.fileName)
             return "disasters \(names.isEmpty ? "none" : names.joined(separator: " "))"
@@ -231,6 +242,12 @@ extension CityCommand {
                 throw FormatError("rename: a city's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.")
             }
             self = .rename(name)
+        case "mayor":
+            let name = values.isEmpty ? nil : values.joined(separator: " ")
+            guard name == nil || CitySimulation.isValidName(name) else {
+                throw FormatError("mayor: a mayor's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.")
+            }
+            self = .setMayor(name)
         case "disasters":
             try expect(1...Disaster.allCases.count, "disasters none, or the disasters that may strike")
             var disasters: Set<Disaster> = []

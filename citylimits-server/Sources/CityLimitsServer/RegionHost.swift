@@ -455,7 +455,7 @@ public final class RegionHost {
             guard connection.isMayor else { return say(.refused(number, reason: "spectator"), to: connection) }
             guard let city = city(of: connection) else { return say(.refused(number, reason: "noCity"), to: connection) }
             guard connection.open == city else { return say(.refused(number, reason: "notOpen"), to: connection) }
-            if command.isHostOnly { return say(.refused(number, reason: "hostOnly"), to: connection) }
+            if command.isHostOnly || command.isOfflineOnly { return say(.refused(number, reason: "hostOnly"), to: connection) }
             switch try perform(command, in: city) {
             case .built(let result) where !result.changed: say(.refused(number, reason: "\(result.reason)"), to: connection)
             case .refused(let reason): say(.refused(number, reason: "\(reason)"), to: connection)

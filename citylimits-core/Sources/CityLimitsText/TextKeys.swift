@@ -307,10 +307,12 @@ public enum CityPanelText: String, TextKey {
     case offeredToBuy
     case offeredToSell
     case partly
+    case mayor
+    case mayorLength
 
     public var variables: Int {
         switch self {
-        case .thisYear, .lastYear, .seed, .ends, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
+        case .thisYear, .lastYear, .seed, .mayorLength, .ends, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
             .noEffects, .residentialEffect, .commercialEffect, .industrialEffect, .crimeEffect, .pollutionEffect,
             .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand, .stopsShort: 1
         case .event, .effects, .offer, .partly: 2
@@ -632,8 +634,8 @@ public enum NewsText: String, TextKey {
     public var variables: Int {
         switch self {
         case .offerLapsed: 1
-        case .petition, .enacted, .repealed, .dealSigned, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
-        case .moneySent, .powerWhole: 3
+        case .petition, .moneySent, .powerWhole: 3
+        case .enacted, .repealed, .dealSigned, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }

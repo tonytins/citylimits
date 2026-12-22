@@ -11,7 +11,7 @@ The C# build's rows, for the map, the simulation, the economy, traffic, and disa
 | Area | Done | Partial | Missing |
 |---|---:|---:|---:|
 | [The game](#the-game) | 5 | 1 | 2 |
-| [Files and the new look, 0.8](#files-and-the-new-look-08) | 12 | 0 | 0 |
+| [Files and the new look, 0.8](#files-and-the-new-look-08) | 13 | 0 | 0 |
 | [Online play, 0.7](#online-play-07) | 11 | 1 | 0 |
 | [The Swift port, 0.6](#the-swift-port-06) | 13 | 1 | 0 |
 
@@ -46,6 +46,7 @@ Rows that began on the C# build and have changed since. What the Swift build doe
 | MOD-2 | A mod decides when residents ask for an ordinance | done | `DefinitionTests.aModAddsOrdinancesUpToTheMost`, and `SimulationTests.aModsPetitionReachesTheNews`, which runs a city with one for half a year. `residentsAskForTheMostPressingOrdinanceFirst` holds the game's own to the order they had in code |
 | MOD-3 | A mod words its ordinances, in a table or its XML | done | `DefinitionTests.aModsTableWordsItsOrdinancesOverItsXML`, which also has a region's rules carry the words. A mod's headline and its descriptions, one of them on two lines, were seen on the ticker and in the city panel, on a virtual display |
 | MOD-4 | An example mod shows how to add ordinances | done | [Bylaws](./modding/examples/bylaws/README.md), loaded as a player's mod by `ZoneTypeTests.theExampleModsOrdinancesAreAskedForInTheirOwnWords` and checked against the schemas. Played on a virtual display, a city asked for its bike lanes, and its night market was enacted |
+| VOICE-1 | The player is the city's mayor, offline and online, and residents ask them | done | `CityFileTests.aCityKeepsItsMayorsNameApartFromItsChecksum`, `CityCommandTests`, and `RegionHostTests.aPlayerChangesOnlyTheirOwnCity`, where a player can't name a region's mayor. On 2026-12-22, on a virtual display, a new city, a challenge, and a region played alone took the name last used; a Micropolis city's residents petitioned "Mayor", then "Mayor Bea" once named, and the name came back with the saved city |
 | MOD-5 | The settings list the mods installed, with what's wrong and a switch for each | done | `DefinitionTests.aModSwitchedOffIsLeftOut`, with a mod that builds on another, and the switches read from the settings file, and `SettingsTests.theModsSwitchedOffAreKept`. On 2026-12-18, on a virtual display, nine mods were listed and scrolled, two of them with mistakes; switching Bylaws off had one that words its night market skipped at once, and a run with no window left both out |
 
 ## Online play, 0.7

@@ -224,11 +224,13 @@ public struct PetitionSpec: Hashable, Sendable {
     public var limit: Limit = .isSo
     /// Of the ordinances a city could ask for, it asks for the one with the highest.
     public var priority = usualPriority
-    /// What the news says when they ask, with `{city}` for the city's name, or nil for the game's
-    /// own words.
+    /// What the news says when they ask, with `{city}` for the city's name and `{mayor}` for its mayor,
+    /// or nil for the game's own words.
     public var headline: String?
 
-    public func headline(in city: String) -> String? { headline?.replacing("{city}", with: city) }
+    public func headline(in city: String, mayor: String) -> String? {
+        headline?.replacing("{mayor}", with: mayor).replacing("{city}", with: city)
+    }
 
     /// Whether a city whose condition stands at `value` asks. One that's only so or not is 1 or 0.
     func isMet(by value: Int) -> Bool {

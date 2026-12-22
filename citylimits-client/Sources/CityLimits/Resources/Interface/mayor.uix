@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What the city's mayor is called, in a modal window over the city panel. A blank name is none. -->
+<UIScript version="1">
+  <Window width="300" height="124"/>
+
+  <String name="mayorLabel" table="22" index="1"/>
+  <String name="noMayor" table="4" index="10"/>
+  <String name="cancel" table="1" index="3"/>
+  <String name="ok" table="1" index="1"/>
+
+  <Text name="mayorLabel" x="14" y="11" width="272" height="12" style="small" string="mayorLabel"/>
+  <TextField name="mayor" x="14" y="26" width="272" height="28" maximumLength="32" placeholderString="noMayor"/>
+  <Text name="problem" x="14" y="61" width="272" height="12" style="smallWarning"/>
+  <Button name="cancel" x="86" y="84" width="96" height="28" string="cancel" style="button"/>
+  <Button name="ok" x="190" y="84" width="96" height="28" string="ok" style="primary"/>
+</UIScript>

@@ -60,3 +60,5 @@
 58.offeredToBuy ^%s. You ask for %s power for %s a year, for %s years^
 59.offeredToSell ^%s. You offer %s power for %s a year, for %s years^
 60.partly ^%s of %s^
+61.mayor ^Mayor^
+62.mayorLength ^A mayor's name has up to %s characters^

@@ -4,15 +4,16 @@ import Foundation
 import Hudini
 import Raylib
 
-/// A new city's name and seed, with the map the seed grows. `onStart` gets the name and the seed,
-/// or nil for any.
+/// A new city's name, its mayor's, and its seed, with the map the seed grows. `onStart` gets the
+/// name, the seed or nil for any, and the mayor's name or nil for none. A new scenario has no mayor.
 @MainActor
 final class NewCityWindow {
     let frame: WindowFrame
     private let view = Interface.view("newcity", fallbackSize: Vector2(x: 420, y: 388))
     private let preview = MapPreview()
     private var shownSeed: String?
-    var onStart: ((String, Int32?) -> Void)?
+    var onStart: ((String, Int32?, String?) -> Void)?
+    private var asksForMayor = false
     /// Told when the window is closed without starting.
     var onBack: (() -> Void)?
 
@@ -20,13 +21,20 @@ final class NewCityWindow {
         frame = WindowFrame(view: view)
     }
 
-    /// Opens it titled `title`, with a name to start from, as New scenario uses it too.
+    /// Opens it titled `title`, with a name to start from, as New scenario uses it too. `mayor` is
+    /// the name the mayor's starts as, and nil leaves the mayor out.
     func open(
-        title: String = gameText.string(NewCityText.title), name: String = CitySimulation.defaultName, seed: Int32?,
+        title: String = gameText.string(NewCityText.title), name: String = CitySimulation.defaultName, mayor: String?, seed: Int32?,
         in windows: WindowManager
     ) {
         frame.title = title
+        asksForMayor = mayor != nil
         view.setText(name, named: "name")
+        view.setText(mayor ?? "", named: "mayor")
+        for control in ["mayorLabel", "mayor"] { view.setHidden(!asksForMayor, named: control) }
+        let nameWidth: Float = asksForMayor ? 192 : 392
+        view.setBounds(Rectangle(x: 14, y: 11, width: nameWidth, height: 12), named: "nameLabel")
+        view.setBounds(Rectangle(x: 14, y: 26, width: nameWidth, height: 28), named: "name")
         view.setText(seed.map(String.init) ?? "", named: "seed")
         shownSeed = nil
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
@@ -57,9 +65,10 @@ final class NewCityWindow {
 
     private func start(in windows: WindowManager) {
         let name = view.text(named: "name") ?? ""
-        guard CitySimulation.isValidName(name), let seed else { return }
+        let mayor = MayorTitle.typed(asksForMayor ? view.text(named: "mayor") : nil)
+        guard CitySimulation.isValidName(name), mayor.isValid, let seed else { return }
         windows.close(frame)
-        onStart?(name.trimmingCharacters(in: .whitespaces), seed)
+        onStart?(name.trimmingCharacters(in: .whitespaces), seed, mayor.name)
     }
 
     /// Grows the map for a seed that changed, and says what's wrong, if anything. Call each frame
@@ -76,8 +85,10 @@ final class NewCityWindow {
         }
         preview.refresh()
         let nameOK = CitySimulation.isValidName(view.text(named: "name"))
+        let mayorOK = !asksForMayor || MayorTitle.typed(view.text(named: "mayor")).isValid
         let problem = !nameOK
             ? gameText.string(SharedText.cityNameLength, CitySimulation.maxNameLength)
+            : !mayorOK ? gameText.string(CityPanelText.mayorLength, CitySimulation.maxNameLength)
             : seed == nil ? gameText.string(NewCityText.badSeed) : ""
         view.setText(problem, named: "problem")
         view.setDisabled(!problem.isEmpty, named: "start")

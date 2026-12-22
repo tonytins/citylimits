@@ -9,3 +9,4 @@
 7.seedPicked ^No seed: a random map^
 8.noMap ^No map: a seed is a whole number^
 9.badSeed ^A seed is a whole number^
+10.noMayor ^Blank for none^

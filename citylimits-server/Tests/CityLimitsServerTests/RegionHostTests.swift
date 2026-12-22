@@ -474,9 +474,10 @@ struct RegionHostTests {
         // Asking for a second city, or for what only a host sets.
         let second = guest.client.found(.northeast, name: "Another")
         let calm = guest.client.request(.setDisasters([]))
+        let named = guest.client.request(.setMayor("Bobby"))
         let tax = guest.client.request(try command("tax 3"))
         table.settle()
-        #expect(guest.answers[second] == "You already have a city here." && guest.answers[calm] == "hostOnly" && guest.answers[tax] == "taken")
+        #expect(guest.answers[second] == "You already have a city here." && guest.answers[calm] == "hostOnly" && guest.answers[named] == "hostOnly" && guest.answers[tax] == "taken")
         #expect(table.region.cities.count == 2)
         #expect(try table.region.city("northwest").city.checksum() == before)
         #expect(try table.region.city("southeast").city.budget.taxRate == 3)

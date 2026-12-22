@@ -204,9 +204,13 @@
             "required": ["id", "name", "version"],
             "additionalProperties": false
           }
+        },
+        "mayor": {
+          "description": "What its mayor is called, up to 32 characters. Null in a region's city, a challenge, and a city from before 0.8.500.",
+          "type": ["string", "null"]
         }
       },
-      "required": ["name", "seed", "founded", "id", "mods"],
+      "required": ["name", "seed", "founded", "id", "mods", "mayor"],
       "additionalProperties": false
     },
     "budget": {

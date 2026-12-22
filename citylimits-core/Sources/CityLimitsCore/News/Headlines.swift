@@ -1,6 +1,6 @@
 /// The ticker's headlines, which come from the game's text: flavour lines for when nothing is
-/// happening, milestones, and lines for what the city is going through. `{city}`, `{year}`, and
-/// `{count}` are filled in when shown.
+/// happening, milestones, and lines for what the city is going through. `{city}`, `{year}`,
+/// `{mayor}`, and `{count}` are filled in when shown.
 public struct Headlines: Sendable {
     public static let populationMilestones = [500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 250_000, 500_000]
 

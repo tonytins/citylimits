@@ -251,12 +251,12 @@ struct ZoneTypeTests {
 
         let ordinances = CityOrdinances(definitions: definitions)
         for (condition, standing, id, headline) in [
-            (PetitionCondition.pollution, 41, "bikeLanes", "Cyclists Ask Joffburg For A Lane; Geese Already Using It"),
+            (PetitionCondition.pollution, 41, "bikeLanes", "Cyclists Ask Mayor Ann For A New Bike Lane"),
             (.commercialDemand, -201, "nightMarket", "Bats Of Joffburg Want Somewhere Open"),
             (.crime, 71, "neighbourhoodWatch", "Raccoons Of Joffburg Volunteer To Watch Houses At Night"),
         ] {
             let wanted = ordinances.mostWanted(population: 2000) { $0 == condition ? standing : 0 }
-            #expect(wanted?.id == id && wanted?.petition?.headline(in: "Joffburg") == headline)
+            #expect(wanted?.id == id && wanted?.petition?.headline(in: "Joffburg", mayor: "Mayor Ann") == headline)
         }
     }
 

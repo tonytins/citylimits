@@ -248,13 +248,21 @@ struct NewsTests {
         var desk = NewsDesk(city: city, headlines: GameText.english.headlines)
         var random = SeededGenerator(seed: 5)
         city.census.cityPopulation = 1200
-        #expect(desk.next(for: city, random: &random)?.text == "Riverton Tops 1,000 People")
+        #expect(desk.next(for: city, mayor: "Mayor", random: &random)?.text == "Riverton Tops 1,000 People")
         city.run(steps: CityCalendar.stepsPerYear)
-        #expect(desk.next(for: city, random: &random)?.text == "Happy New Year From Riverton: Welcome To 1901")
+        #expect(desk.next(for: city, mayor: "Mayor", random: &random)?.text == "Happy New Year From Riverton: Welcome To 1901")
         for _ in 0..<200 {
-            let text = try #require(desk.next(for: city, random: &random)?.text)
+            let text = try #require(desk.next(for: city, mayor: "Mayor", random: &random)?.text)
             #expect(!text.contains("{city}") && !text.contains("{year}"))
         }
+    }
+
+    @Test func aHeadlineNamesTheMayor() {
+        let city = SimulationParityTests.scriptedTown()
+        city.rename("Riverton")
+        var desk = NewsDesk(city: city, headlines: Headlines(flavour: ["Cyclists Ask {mayor} Of {city} For A Lane"], populationMilestone: "", newYear: "", reactive: [:]))
+        var random = SeededGenerator(seed: 5)
+        #expect(desk.next(for: city, mayor: "Mayor Ann", random: &random)?.text == "Cyclists Ask Mayor Ann Of Riverton For A Lane")
     }
 
     @Test func storiesAreToldInOrderAndNeverTwiceRunning() {
@@ -264,7 +272,7 @@ struct NewsTests {
         let headlines = Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: [:], stories: stories)
         var desk = NewsDesk(city: city, headlines: headlines)
         var random = SeededGenerator(seed: 5)
-        let told = (0..<NewsDesk.storyEvery * 10).map { _ in desk.next(for: city, random: &random)?.text }
+        let told = (0..<NewsDesk.storyEvery * 10).map { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text }
         let lines = told.compactMap { $0 == "flavour" ? nil : $0 }
         #expect(told[NewsDesk.storyEvery - 1] != "flavour")
         #expect(lines == ["a1", "a2", "a3", "b1", "b2", "a1", "a2", "a3", "b1", "b2"] || lines == ["b1", "b2", "a1", "a2", "a3", "b1", "b2", "a1", "a2", "a3"])
@@ -278,9 +286,9 @@ struct NewsTests {
         let headlines = Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: shortages, stories: [["story"]])
         var desk = NewsDesk(city: city, headlines: headlines)
         var random = SeededGenerator(seed: 5)
-        for _ in 0..<50 { #expect(desk.next(for: city, random: &random)?.text == "flavour") }
+        for _ in 0..<50 { #expect(desk.next(for: city, mayor: "Mayor", random: &random)?.text == "flavour") }
         city.census.cityPopulation = 100
-        let told = Set((0..<50).map { _ in desk.next(for: city, random: &random)?.text })
+        let told = Set((0..<50).map { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text })
         #expect(told == ["flavour", "story", "homes", "shops", "jobs"])
     }
 
@@ -289,7 +297,7 @@ struct NewsTests {
         let reactive = Dictionary(uniqueKeysWithValues: Disaster.allCases.map { (HeadlineOccasion.signs(of: $0), ["\($0)"]) })
         var desk = NewsDesk(city: city, headlines: Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: reactive))
         var random = SeededGenerator(seed: 5)
-        return (0..<count).compactMap { _ in desk.next(for: city, random: &random)?.text }.filter { $0 != "flavour" }
+        return (0..<count).compactMap { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text }.filter { $0 != "flavour" }
     }
 
     @Test func onlyDisastersThatCouldStrikeAreHintedAt() {
@@ -331,7 +339,7 @@ struct NewsTests {
         let city = SimulationParityTests.scriptedTown()
         var desk = NewsDesk(city: city, headlines: Headlines(flavour: [], populationMilestone: "", newYear: "", reactive: [.winter: []]))
         var random = SeededGenerator(seed: 5)
-        for _ in 0..<50 { #expect(desk.next(for: city, random: &random) == nil) }
+        for _ in 0..<50 { #expect(desk.next(for: city, mayor: "Mayor", random: &random) == nil) }
     }
 
     @Test func numbersAreGroupedByThousands() {

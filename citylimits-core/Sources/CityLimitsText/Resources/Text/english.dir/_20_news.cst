@@ -1,6 +1,6 @@
 // The ticker's news of ordinances and of deals with the neighbours, and contracts and money between them.
 
-1.petition ^Residents Of %s Petition City Hall: %s^
+1.petition ^Residents Of %s Petition %s: %s^
 2.enacted ^%s Enacted In %s^
 3.repealed ^%s Repealed In %s^
 4.offerToSell ^%s Offers %s %s Tiles Of Power For %s A Year^

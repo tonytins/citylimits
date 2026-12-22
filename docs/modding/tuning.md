@@ -298,11 +298,11 @@ An ordinance's words can go in its XML:
 ```xml
 <ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
   <description>A painted lane on every road</description>
-  <petition when="pollution" above="40">{city} Cyclists Ask For A Lane; Pedestrians Ask For It Back</petition>
+  <petition when="pollution" above="40">Cyclists Ask {mayor} For A Lane; Pedestrians Ask For It Back</petition>
 </ordinance>
 ```
 
-The text inside `<petition>` is the headline on the ticker, 1 to 120 characters, with `{city}` for the city's name. Without one, the game writes its own: `Residents Of Joffburg Petition City Hall: Bike Lanes`. Changing a petition replaces its headline too.
+The text inside `<petition>` is the headline on the ticker, 1 to 120 characters, with `{city}` for the city's name and `{mayor}` for its mayor, such as `Mayor Ann`, or `Mayor` for one who hasn't given a name. Without one, the game writes its own: `Residents Of Joffburg Petition Mayor Ann: Bike Lanes`. Changing a petition replaces its headline too.
 
 Or they can go in a table, apart from the numbers, as [the game's own text](../text.md#editing-a-table) does. Put it in the mod's folder as `english.dir/_1_ordinances.cst`, with exactly that name, in UTF-8:
 
@@ -310,7 +310,7 @@ Or they can go in a table, apart from the numbers, as [the game's own text](../t
 // Bike lanes
 1.bikeLanes.name ^Bike lanes^
 2.bikeLanes.description ^A painted lane on every road^
-3.bikeLanes.petition ^{city} Cyclists Ask For A Lane; Pedestrians Ask For It Back^
+3.bikeLanes.petition ^Cyclists Ask {mayor} For A Lane; Pedestrians Ask For It Back^
 ```
 
 - Each line has a number of its own, then the ordinance's id, then `name`, `description`, or `petition`.

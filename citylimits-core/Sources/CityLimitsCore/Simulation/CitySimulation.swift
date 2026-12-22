@@ -105,6 +105,9 @@ public final class CitySimulation {
     /// seed and the same work make the same city.
     public internal(set) var random: SeededGenerator
     public internal(set) var name = CitySimulation.defaultName
+    /// What its mayor is called, or nil for one who hasn't said. Like its id, it's no part of the
+    /// simulation. A region's cities have none, since the region knows who its players are.
+    public internal(set) var mayor: String?
     public internal(set) var foundedYear: Int
     /// The steps the city has run since 1900.
     public internal(set) var tickCount: Int
@@ -203,6 +206,14 @@ public final class CitySimulation {
     func rename(_ name: String) -> Bool {
         guard Self.isValidName(name) else { return false }
         self.name = name.trimmingWhitespace
+        return true
+    }
+
+    /// Gives the mayor a name, or takes it away, and says whether the name could be one. The rules
+    /// are a city's.
+    func setMayor(_ name: String?) -> Bool {
+        guard name == nil || Self.isValidName(name) else { return false }
+        mayor = name?.trimmingWhitespace
         return true
     }
 
