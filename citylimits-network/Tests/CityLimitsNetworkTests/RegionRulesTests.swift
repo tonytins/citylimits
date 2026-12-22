@@ -19,15 +19,17 @@ struct RegionRulesTests {
             #expect(try RegionRules.kept(in: folder) == nil)
             let installed = SpecFolders.loadMods(Self.example, onto: .base).definitions
             let rules = RegionRules(of: installed) { Issue.record("\($0)") }
-            #expect(rules.art.count == 3)
+            #expect(rules.art.count == 4)
             try rules.keep(in: folder)
             let kept = try #require(try RegionRules.kept(in: folder)).definitions
             #expect(try kept.checksum() == installed.checksum() && kept == rules.definitions(in: folder))
-            #expect(kept.mods.map(\.name) == ["Bylaws", "Tourism"] && kept.mods.map(\.author) == ["Tony Bark", "Tony Bark"])
+            #expect(kept.mods.map(\.name) == ["Bylaws", "Parks Advisor", "Tourism"] && kept.mods.allSatisfy { $0.author == "Tony Bark" })
             // Words from a mod's table come along, for players without the mod.
             #expect(kept.ordinance("bikeLanes")?.description == "A painted lane on every road")
             let (old, new) = (try #require(installed.zoneTypes["hotel"]), try #require(kept.zoneTypes["hotel"]))
             for (from, to) in zip(old.artFiles, new.artFiles) { #expect(FileManager.default.contentsEqual(atPath: from, andPath: to)) }
+            let portrait = try #require(kept.advisors.first { $0.id == "moss" }?.portrait)
+            #expect(FileManager.default.contentsEqual(atPath: Self.example.appendingPathComponent("parks-advisor/art/moss.png").path, andPath: portrait))
             // Taken again from what's kept, they're the same.
             #expect(RegionRules(of: kept) { Issue.record("\($0)") }.text == rules.text)
 

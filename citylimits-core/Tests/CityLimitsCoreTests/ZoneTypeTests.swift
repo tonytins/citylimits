@@ -213,12 +213,13 @@ struct ZoneTypeTests {
 
     // MARK: The example mods
 
-    // The mods in the modding docs, tourism and bylaws, loaded as the game loads a player's mods.
+    // The mods in the modding docs, loaded as the game loads a player's mods.
     static func examples() throws -> CityDefinitions {
         let (definitions, problems) = SpecFolders.loadMods(modding.appendingPathComponent("examples"), onto: .base)
         #expect(problems == [])
         #expect(definitions.mods == [
             AppliedMod(id: "bylaws", name: "Bylaws", version: nil, author: "Tony Bark"),
+            AppliedMod(id: "parks-advisor", name: "Parks Advisor", version: nil, author: "Tony Bark"),
             AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Tony Bark"),
         ])
         return definitions
@@ -238,6 +239,18 @@ struct ZoneTypeTests {
             let size = try Self.pngSize(URL(fileURLWithPath: try #require(icon)))
             #expect(size == (34, 50))
         }
+    }
+
+    @Test func theExampleModAddsAnAdvisorWithAPortraitTheGameTakes() throws {
+        let definitions = try Self.examples()
+        let moss = try #require(definitions.advisors.last)
+        #expect(moss.id == "moss" && moss.role == "Parks Advisor" && moss.introduction != nil)
+        #expect(try Self.pngSize(URL(fileURLWithPath: try #require(moss.portrait))) == (100, 100))
+        let topics = definitions.advisorTopics.filter { $0.advisor == "moss" }
+        #expect(topics.map(\.id) == ["cleanAir", "greenery"] && topics.allSatisfy { $0.words != nil })
+        // The game's topic keeps when it's raised.
+        let game = try #require(CityDefinitions.base.advisorTopics.first { $0.id == "cleanAir" })
+        #expect(topics[0].condition == game.condition && topics[0].limit == game.limit && topics[0].people == game.people)
     }
 
     // Each ordinance is asked for when the mod's page says, in its own words.

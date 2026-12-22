@@ -8,6 +8,7 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 - [Tuning mods](./modding/tuning.md): every number and name a mod can change, with the limits on each, and how to add a zone type.
 - [Tourism](./modding/examples/tourism/README.md): an example mod that adds a zone of hotels, to copy and change.
 - [Bylaws](./modding/examples/bylaws/README.md): another, that adds ordinances and says when residents ask for them.
+- [Parks Advisor](./modding/examples/parks-advisor/README.md): a third, that adds an advisor with a portrait and advice.
 - [Zone type templates](./modding/templates/zone-types/README.md): images to draw a zone type's buildings on.
 - [Hosting a region](./hosting.md): playing with friends, from the first invite to what to try when someone can't get in.
 - [Scenarios](./scenarios.md): challenges to play, the editor built into the game, and the scenario file itself, which agents also run from the command line to check how the game behaves.

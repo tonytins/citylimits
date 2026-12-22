@@ -56,11 +56,9 @@ struct RulesFetch {
             throw FormatError("The host's rules can't be used: \(error.message)")
         }
         var seen = Set<String>()
-        for type in definitions.zoneTypes.values.sorted(by: { $0.id < $1.id }) {
-            for path in type.artFiles {
-                let name = URL(fileURLWithPath: path).lastPathComponent
-                if seen.insert(name).inserted, art.read(name) == nil { wanted.append(name) }
-            }
+        for path in definitions.art.map(\.path) {
+            let name = URL(fileURLWithPath: path).lastPathComponent
+            if seen.insert(name).inserted, art.read(name) == nil { wanted.append(name) }
         }
         (read, count) = (definitions, wanted.count)
         return askForMore()

@@ -36,7 +36,7 @@ final class MeetWindow {
     let frame: WindowFrame
     private let view = Interface.view("meet", fallbackSize: Vector2(x: 452, y: 260))
     private let city: CitySimulation
-    private let assets: GameAssets
+    private let portraits: AdvisorPortraits
     private var picked = 0
     // The headline that's open, by its topic's id.
     private var openTopic: String?
@@ -53,8 +53,8 @@ final class MeetWindow {
 
     private var advisors: [AdvisorSpec] { city.definitions.advisors }
 
-    init(city: CitySimulation, assets: GameAssets) {
-        (self.city, self.assets) = (city, assets)
+    init(city: CitySimulation, portraits: AdvisorPortraits) {
+        (self.city, self.portraits) = (city, portraits)
         frame = WindowFrame(view: view, title: gameText.string(AdvisorText.title))
         frame.showsMinimizeButton = true
         for index in 0..<SpecFormat.maxAdvisors {
@@ -123,7 +123,7 @@ final class MeetWindow {
         standing = topics()
         listed = Array(standing.filter { $0.advisor == advisor.id }.prefix(Self.mostHeadlines))
         let said = listed.compactMap { gameText.advice(on: $0, in: city, mayor: mayor) }
-        // The desk leaves out what has no words, so each topic has some here.
+        // Every topic has words: the game's, or its mod's.
         guard said.count == listed.count else { return }
         let open = listed.firstIndex { $0.id == openTopic }
         let words = gameText.words(for: advisor, mayor: mayor, city: city.name)
@@ -148,7 +148,7 @@ final class MeetWindow {
 
         place("name", fitted(advisor.name, width), height: Self.lineHeight)
         y += Self.lineHeight
-        place("role", role, height: Self.lineHeight)
+        place("role", fitted(role, width), height: Self.lineHeight)
         y += Self.lineHeight + Self.margin / 2
         for index in 0..<Self.mostHeadlines {
             let name = Self.headline(index)
@@ -183,7 +183,7 @@ final class MeetWindow {
         let theme = Interface.theme
         for (index, advisor) in advisors.enumerated() {
             guard let place = view.bounds(named: Self.button(index), at: Vector2(x: content.x, y: content.y)) else { continue }
-            if let portrait = assets.portrait(advisor.id) {
+            if let portrait = portraits.portrait(of: advisor) {
                 DrawTexturePro(portrait, Rectangle(x: 0, y: 0, width: Float(portrait.width), height: Float(portrait.height)), place, .zero, 0, .white)
             } else {
                 drawSilhouette(in: place)

@@ -2,6 +2,11 @@
 public struct AdvisorSpec: Hashable, Sendable {
     public var id: String
     public var name: String
+    /// What they do and how they introduce themselves, in a mod's words, or nil for the game's own.
+    public var role: String?
+    public var introduction: String?
+    /// The path of a mod's portrait of them, or nil for the game's own.
+    public var portrait: String?
 }
 
 /// Something in the city an advisor has a word to say about, and when. A mod can add one, or hand
@@ -14,6 +19,15 @@ public struct AdvisorTopic: Hashable, Sendable {
     public var limit: ConditionLimit = .isSo
     /// The fewest people a city has before it's worth a word, as a village with no crime isn't.
     public var people = 0
+    /// What's said of it in a mod's words, or nil for the game's own.
+    public var words: Words?
+
+    public struct Words: Hashable, Sendable {
+        public var headline: String
+        public var advice: String
+
+        public init(headline: String, advice: String) { (self.headline, self.advice) = (headline, advice) }
+    }
 
     /// Whether the city is as the topic says. One with nobody in it has nobody to speak up for.
     public func holds(in city: CitySimulation) -> Bool {

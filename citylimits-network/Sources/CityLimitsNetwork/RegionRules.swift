@@ -22,23 +22,21 @@ public struct RegionRules: Sendable {
         var art: [String: Data] = [:]
         var names: [String: String] = [:]
         var bytes = 0
-        for type in definitions.zoneTypes.values.sorted(by: { $0.id < $1.id }) {
-            for path in type.artFiles where names[path] == nil {
-                do throws(FormatError) {
-                    let data = try Self.read(path)
-                    try Self.check(data, as: path == type.drawings ? ZoneArtLayout(type) : nil)
-                    let name = Self.name(of: data)
-                    if art[name] == nil {
-                        guard bytes + data.count <= Self.maxArtBytes else {
-                            throw FormatError("a region has room for \(Self.maxArtBytes / (1024 * 1024)) MB of art")
-                        }
-                        bytes += data.count
-                        art[name] = data
+        for wanted in definitions.art where names[wanted.path] == nil {
+            do throws(FormatError) {
+                let data = try Self.read(wanted.path)
+                try Self.check(data, as: wanted.layout)
+                let name = Self.name(of: data)
+                if art[name] == nil {
+                    guard bytes + data.count <= Self.maxArtBytes else {
+                        throw FormatError("a region has room for \(Self.maxArtBytes / (1024 * 1024)) MB of art")
                     }
-                    names[path] = name
-                } catch {
-                    warn("\(type.name) goes without \(path): \(error.message).")
+                    bytes += data.count
+                    art[name] = data
                 }
+                names[wanted.path] = name
+            } catch {
+                warn("\(wanted.owner) goes without \(wanted.path): \(error.message).")
             }
         }
         text = definitions.rules { names[$0] }
@@ -89,7 +87,7 @@ public struct RegionRules: Sendable {
     }
 
     /// Checks that a file is a PNG of a size that's right, from its first bytes alone, before
-    /// anything decodes it. Drawings have a layout to fit, and an icon has only a most.
+    /// anything decodes it. Drawings have a layout to fit, and an icon or a portrait has only a most.
     static func check(_ data: Data, as layout: ZoneArtLayout?) throws(FormatError) {
         guard data.count <= maxArtFileBytes else { throw FormatError("it's bigger than \(maxArtFileBytes / 1024) KB") }
         // The signature, then the header chunk: its length, its name, and the width and height.

@@ -37,14 +37,14 @@ final class FetchTests {
             let data = try #require(rules.art[name])
             try first.begin(name, size: data.count)
             #expect(try first.add(data.prefix(10)).isEmpty && first.definitions == nil)
-            #expect(first.share > Double(index) / 3 && first.share < Double(index + 1) / 3)
+            #expect(first.share > Double(index) / Double(asks.count) && first.share < Double(index + 1) / Double(asks.count))
             // Cut off here, the next time goes on from the files that came whole.
             #expect(try start(rules.text).asks == Array(asks[index...]))
             #expect(try first.add(data.dropFirst(10)).isEmpty)
         }
         let definitions = try #require(first.definitions)
         #expect(try first.share == 1 && definitions == CityDefinitions(rules: rules.text, art: folder))
-        for path in definitions.zoneTypes["hotel"]?.artFiles ?? [] { #expect(FileManager.default.fileExists(atPath: path)) }
+        for art in definitions.art { #expect(FileManager.default.fileExists(atPath: art.path)) }
 
         // The next time nothing more is asked for, unless something has happened to a file.
         #expect(try start(rules.text).0.definitions == definitions)

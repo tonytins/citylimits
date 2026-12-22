@@ -86,9 +86,21 @@ struct GameTextTests {
         }
         let taxes = try #require(CityDefinitions.base.advisorTopics.first { $0.id == "taxes" })
         #expect(GameText.english.advice(on: taxes, in: city, mayor: "")?.advice.contains("15%") == true)
-        // One a mod adds has none, and isn't mistaken for an advisor's own line.
-        #expect(!GameText.hasWords(for: AdvisorTopic(id: "kit", advisor: "kit", condition: .crime)))
+        // One with no words of its own isn't given an advisor's.
+        #expect(GameText.english.advice(on: AdvisorTopic(id: "kit", advisor: "kit", condition: .crime), in: city, mayor: "") == nil)
         #expect(GameText.english.asksToBeHeard(AdvisorSpec(id: "kit", name: "{headline}"), "Taxes") == "{headline}: Taxes")
+    }
+
+    @Test func aModsWordsComeBeforeTheGamesAndTellTheCitysFigures() throws {
+        let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
+        let city = CitySimulation(map: map, seed: 1)
+        city.perform(.setTaxRate(15))
+        let words = AdvisorTopic.Words(headline: "{city} At {figure}%", advice: "{taxRate}% of {population}, {mayor}. {budgetTrouble} {nonsense}")
+        let topic = AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, words: words)
+        let said = try #require(GameText.english.advice(on: topic, in: city, mayor: "Mayor Ann"))
+        #expect(said.headline == "\(city.name) At 15%" && said.advice == "15% of 0, Mayor Ann. {budgetTrouble} {nonsense}")
+        let moss = AdvisorSpec(id: "kit", name: "Moss", role: "Gardener", introduction: "{name} of {city}")
+        #expect(GameText.english.words(for: moss, mayor: "", city: "Senri") == ("Gardener", "Moss of Senri"))
     }
 
     @Test func aModsAdvisorIsIntroducedAndARenamedOneKeepsTheirWords() {

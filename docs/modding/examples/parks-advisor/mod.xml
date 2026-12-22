@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Says who the mod is. The id must be the same as the folder's name. -->
+<mod version="1" id="parks-advisor" name="Parks Advisor" author="Tony Bark"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/mod.v1.xsd">
+  <description>Adds an advisor for the city's parks, who has advice on crime and takes over the good news about the air.</description>
+</mod>

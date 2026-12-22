@@ -72,7 +72,7 @@ This mod makes commercial zones cost $40, calls them markets, and adds a zone of
 
 4. Start the game. Open the zones, along the bottom: commercial is $40, with a button for hotels below it, and the tile readout calls commercial zones markets.
 
-For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances.
+For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances, and the [parks advisor example](./examples/parks-advisor/README.md) for someone who advises the mayor.
 
 A mod only lists what it changes. Everything it leaves out keeps the base game's value, so a small mod stays small.
 
@@ -85,9 +85,9 @@ Only [a region's host](../hosting.md#its-mods) needs the mod. Everyone who joins
 Art has limits in a region, as everyone fetches it:
 
 - PNG only, at most 1 MB a file, and 16 MB for all of the region's mods together
-- Icons at most 512 by 512 pixels. The [tourism example](./examples/tourism/README.md)'s are 34 by 50, like the game's own
+- Icons and portraits at most 512 by 512 pixels, though an advisor's portrait is 50 by 50 or 100 by 100 anywhere. The [tourism example](./examples/tourism/README.md)'s are 34 by 50, like the game's own
 
-Art over them is left out, the host's log says so, and the zone type looks like its core zone.
+Art over them is left out, the host's log says so, and the zone type looks like its core zone, or the advisor is a silhouette.
 
 A region keeps the mod as it was when it took it. To try a change in one, close it and press Use my mods again.
 

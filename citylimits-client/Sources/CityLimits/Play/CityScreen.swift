@@ -28,6 +28,7 @@ final class CityScreen {
     let cityPanel: CityPanelWindow
     private let tools: ToolStrip
     private let zoneTypeArt: ZoneTypeArt
+    private let portraits: AdvisorPortraits
     private let miniMap: MiniMap
     private let edges = MapEdges()
     private let data: DataWindow
@@ -89,12 +90,13 @@ final class CityScreen {
         let city = orders.city
         (self.city, self.orders, self.pace) = (city, orders, pace)
         zoneTypeArt = ZoneTypeArt(city: city)
+        portraits = AdvisorPortraits(advisors: city.definitions.advisors, assets: assets)
         view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt)
         tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
         miniMap = MiniMap(city: city)
         data = DataWindow(city: city)
         query = QueryWindow(city: city)
-        meet = MeetWindow(city: city, assets: assets)
+        meet = MeetWindow(city: city, portraits: portraits)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
@@ -119,8 +121,7 @@ final class CityScreen {
         meet.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
         meet.onHelp = { [unowned self] help in carryOut(help) }
         if orders.canBeGiven {
-            // A topic a mod adds has no words yet, so nobody could say anything of it.
-            advisors = AdvisorDesk(topics: city.definitions.advisorTopics.filter(GameText.hasWords))
+            advisors = AdvisorDesk(topics: city.definitions.advisorTopics)
             tools.onMeet = { [unowned self] in meet.toggle(in: windows) }
         }
         tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
@@ -136,7 +137,7 @@ final class CityScreen {
         sendMoney.onProblem = { [unowned self] problem in advise(problem) }
         offer.onProblem = { [unowned self] problem in advise(problem) }
         deal.onProblem = { [unowned self] problem in advise(problem) }
-        for problem in zoneTypeArt.problems {
+        for problem in zoneTypeArt.problems + portraits.problems {
             gameLog.warning("\(problem.text)\(problem.file.map { ": \($0)" } ?? "")")
             advise(problem.text)
         }
@@ -170,6 +171,7 @@ final class CityScreen {
         data.unload()
         view.unload()
         zoneTypeArt.unload()
+        portraits.unload()
     }
 
     /// Where the map is looked at from, and with which tool.

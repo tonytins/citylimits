@@ -17,7 +17,8 @@ public enum RulesFile {
 
 extension CityDefinitions {
     /// These definitions as a rules file. `art` gives the name each art file goes by there, or nil
-    /// to leave it out, and the zone type then draws as its core zone does.
+    /// to leave it out: a zone type then draws as its core zone does, and an advisor has the game's
+    /// portrait or none.
     public func rules(art: (_ path: String) -> String?) -> String {
         let types = zoneTypes.values.sorted { $0.id < $1.id }.map { type in
             let icon = type.icon.flatMap(art)
@@ -27,7 +28,7 @@ extension CityDefinitions {
                 children: (files.contains { $0.1 != nil } ? [XMLTag("art", files)] : []) + type.notes.tags)
         }
         let applied = mods.map { XMLTag("mod", [("id", $0.id), ("name", $0.name), ("author", $0.author), ("version", $0.version)]) }
-        let definitions = XMLTag("definitions", children: specTags().flatMap(\.entries) + types)
+        let definitions = XMLTag("definitions", children: specTags(art: art).flatMap(\.entries) + types)
         return XMLTag("rules", SchemaLinks.attributes(for: "rules"), children: applied + [definitions]).document()
     }
 
@@ -51,12 +52,10 @@ extension CityDefinitions {
         guard var definitions = try root.object("definitions") else { throw FormatError("they have no <definitions>.") }
         try apply(&definitions, folder: folder)
         root.finish()
-        for type in zoneTypes.values {
-            for path in type.artFiles {
-                let name = URL(fileURLWithPath: path).lastPathComponent
-                guard RulesFile.isArtName(name), folder.file(within: name)?.path == path else {
-                    throw FormatError("the zone type '\(type.id)' names art that doesn't go by its hash.")
-                }
+        for art in art {
+            let name = URL(fileURLWithPath: art.path).lastPathComponent
+            guard RulesFile.isArtName(name), folder.file(within: name)?.path == art.path else {
+                throw FormatError("\(art.owner) names art that doesn't go by its hash.")
             }
         }
         ignored.log("rules")
@@ -69,6 +68,24 @@ extension CityDefinitions {
             ("name", zone.name), ("price", "\(zone.price)"), ("populations", words(zone.populations)), ("houses", "\(zone.houses)"),
             ("trips", zone.tripsTo.compactMap(SpecFormat.id).joined(separator: " ")),
         ]
+    }
+}
+
+extension CityDefinitions {
+    /// A file of art the definitions name.
+    public struct Art: Sendable {
+        public var path: String
+        /// The name of the zone type or the advisor whose it is.
+        public var owner: String
+        /// The grid a zone type's drawings follow, or nil for an icon or a portrait.
+        public var layout: ZoneArtLayout?
+    }
+
+    /// Every file of art they name, always in the same order.
+    public var art: [Art] {
+        zoneTypes.values.sorted { $0.id < $1.id }.flatMap { type in
+            type.artFiles.map { Art(path: $0, owner: type.name, layout: $0 == type.drawings ? ZoneArtLayout(type) : nil) }
+        } + advisors.compactMap { advisor in advisor.portrait.map { Art(path: $0, owner: advisor.name) } }
     }
 }
 

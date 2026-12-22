@@ -252,13 +252,11 @@ tornado's, `obj5` and `obj6`, the same way for N6d. The art
 is the property of its authors, and CityLimits is not a SimCity product and
 does not use the SimCity name or trademarks.
 
-The icons in `groups/` were drawn for CityLimits, under its own licence. Their
-sources are in `docs/design/icons/`.
+CityLimits' own art is dedicated to the public domain: the portraits in `advisors/`, which are Tony
+Bark's own from his earlier build of CityLimits in Godot; the icons in `groups/`, whose sources are in
+`docs/design/icons/`; and `tower.png`, from the game's icon, `icon.svg` at the root. They're under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They can be used for anything, with no
+credit needed. The rest of this folder is Micropolis', as above.
 
-The portraits in `advisors/` are Tony Bark's own, drawn for his earlier build of CityLimits in Godot. He
-has dedicated them to the public domain under
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so they can be used for anything, with no
-credit needed. That covers the pictures, and not the rest of this folder.
-
-Any art added later has to be the owner's own work, or come with a licence
-that is compatible with the GPL version 3 and be credited in this file.
+Art added later is under CC0 when it's made for CityLimits. Any other has to come with a licence
+that is compatible with the GPL version 3, and be credited in this file.

@@ -28,6 +28,9 @@ struct RulesFileTests {
                 <art drawings="a.png" icon="b.png" selectedIcon="c.png"/>
                 <readings><reading label="Rooms" levels="1 2 3 4 5"/></readings>
               </zoneType>
+              <advisor id="moss" name="Moss &amp; Co" role="Gardener" portrait="d.png"><introduction>I'm {name}</introduction></advisor>
+              <advisor id="kit" portrait="e.png"/>
+              <topic id="weeds" advisor="moss" when="crime" above="29" people="30"><headline>Weeds &lt;Up&gt;</headline><advice>{figure} of them</advice></topic>
               <zoneType id="cabin" on="residential" name="Cabins" houses="3"/>
             </definitions>
             """)
@@ -45,9 +48,10 @@ struct RulesFileTests {
             }
             var expected = definitions
             if var hotel = definitions.zoneTypes["hotel"] {
-                #expect(asked == ["/mods/all/a.png", "/mods/all/b.png", "/mods/all/c.png"])
+                #expect(asked == ["/mods/all/a.png", "/mods/all/b.png", "/mods/all/c.png", "/mods/all/d.png", "/mods/all/e.png"])
                 (hotel.drawings, hotel.icon, hotel.selectedIcon) = ("/somewhere/art/\(Self.art)", "/somewhere/art/\(Self.art)", "/somewhere/art/\(Self.art)")
                 try expected.setZoneType(hotel)
+                for index in expected.advisors.indices where expected.advisors[index].portrait != nil { expected.advisors[index].portrait = hotel.icon }
             }
             let read = try CityDefinitions(rules: text, art: Self.folder)
             #expect(read == expected && read.checksum() == definitions.checksum())
@@ -59,7 +63,7 @@ struct RulesFileTests {
         let read = try CityDefinitions(rules: Self.changed().rules { $0.hasSuffix("b.png") ? nil : Self.art }, art: Self.folder)
         let hotel = try #require(read.zoneTypes["hotel"])
         #expect(hotel.drawings != nil && hotel.icon == nil && hotel.selectedIcon == nil)
-        #expect(try CityDefinitions(rules: Self.changed().rules { _ in nil }, art: Self.folder).zoneTypes["hotel"]?.artFiles == [])
+        #expect(try CityDefinitions(rules: Self.changed().rules { _ in nil }, art: Self.folder).art.isEmpty)
     }
 
     @Test(arguments: [
@@ -69,6 +73,7 @@ struct RulesFileTests {
         (#"<rules version="1"><mod id="x"/><definitions/></rules>"#, "name: is required"),
         (#"<rules version="1"><definitions><zone id="commercial" price="-1"/></definitions></rules>"#, "price"),
         (#"<rules version="1"><definitions><zoneType id="h" on="commercial" name="H"><art drawings="hotel.png"/></zoneType></definitions></rules>"#, "by its hash"),
+        (#"<rules version="1"><definitions><advisor id="kit" portrait="kit.png"/></definitions></rules>"#, "by its hash"),
         (#"<rules version="1"><definitions><zoneType id="h" on="commercial" name="H"><art drawings="more/\#(art)"/></zoneType></definitions></rules>"#, "by its hash"),
         ("<rules version=\"1\">" + String(repeating: "<mod id=\"x\" name=\"X\"/>", count: 65) + "<definitions/></rules>", "65 mods"),
         (String(repeating: " ", count: SpecFormat.maxFileBytes + 1), "bytes"),

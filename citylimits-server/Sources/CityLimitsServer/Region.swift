@@ -101,7 +101,7 @@ public final class Region {
         let definitions = rules?.definitions ?? definitions
         self.rules = rules?.text ?? ""
         art = ArtCache(ofRegion: folder)
-        artNames = Set(definitions.zoneTypes.values.flatMap(\.artFiles).map { URL(fileURLWithPath: $0).lastPathComponent })
+        artNames = Set(definitions.art.map { URL(fileURLWithPath: $0.path).lastPathComponent })
         (self.folder, self.definitions, self.isAlone, self.warn) = (folder, definitions, isAlone, warn)
         let givenID = basics.id ?? UUID()
         id = givenID

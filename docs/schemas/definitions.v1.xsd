@@ -37,6 +37,9 @@
   <xs:simpleType name="line">
     <xs:restriction base="xs:string"><xs:maxLength value="120"/></xs:restriction>
   </xs:simpleType>
+  <xs:simpleType name="speech">
+    <xs:restriction base="xs:string"><xs:maxLength value="400"/></xs:restriction>
+  </xs:simpleType>
   <xs:simpleType name="id">
     <xs:restriction base="xs:string"><xs:pattern value="[a-z0-9]+(-[a-z0-9]+)*"/><xs:maxLength value="64"/></xs:restriction>
   </xs:simpleType>
@@ -231,12 +234,24 @@
   </xs:simpleType>
 
   <!-- Advisors -->
+  <!-- One of the game's, such as kit, to change them, or a new one, who needs a name. -->
   <xs:complexType name="advisor">
+    <xs:all>
+      <xs:element name="introduction" type="speech" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="id" type="lettersAndDigits" use="required"/>
-    <xs:attribute name="name" type="words" use="required"/>
+    <xs:attribute name="name" type="words"/>
+    <xs:attribute name="role" type="words"/>
+    <!-- A PNG in the mod's folder, 50 by 50 or 100 by 100 pixels. -->
+    <xs:attribute name="portrait" type="xs:string"/>
   </xs:complexType>
-  <!-- One of the game's, such as traffic, to change it, or a new one, which needs an advisor and a when. -->
+  <!-- One of the game's, such as traffic, to change it, or a new one, which needs an advisor, a when, a
+       headline, and advice. The headline and the advice go together. -->
   <xs:complexType name="topic">
+    <xs:all>
+      <xs:element name="headline" type="line" minOccurs="0"/>
+      <xs:element name="advice" type="speech" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="id" type="lettersAndDigits" use="required"/>
     <xs:attribute name="advisor" type="lettersAndDigits"/>
     <xs:attribute name="when" type="condition"/>

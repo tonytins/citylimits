@@ -29,26 +29,35 @@ extension GameText {
 
     /// What an advisor does, and how they introduce themselves to the mayor.
     public func words(for advisor: AdvisorSpec, mayor: String, city: String) -> (role: String, introduction: String) {
-        let role = AdvisorText(rawValue: advisor.id + "Role") ?? .role
-        let introduction = AdvisorText(rawValue: advisor.id + "Introduction") ?? .introduction
-        let filled = Self.filling(string(introduction), ["{name}": advisor.name, "{mayor}": mayor, "{city}": city])
-        return (string(role), filled)
+        let role = advisor.role ?? string(AdvisorText(rawValue: advisor.id + "Role") ?? .role)
+        let introduction = advisor.introduction ?? string(AdvisorText(rawValue: advisor.id + "Introduction") ?? .introduction)
+        let filled = Self.filling(introduction, ["{name}": advisor.name, "{mayor}": mayor, "{city}": city])
+        return (role, filled)
     }
 
-    /// What an advisor says of a topic: its headline, and the advice it opens into. Nil for a topic
-    /// with no words, as one a mod adds.
+    /// What an advisor says of a topic: its headline, and the advice it opens into, in a
+    /// mod's words or the game's. Nil for a topic with neither.
     public func advice(on topic: AdvisorTopic, in city: CitySimulation, mayor: String) -> (headline: String, advice: String)? {
-        guard let headline = AdvisorText(rawValue: topic.id + "Headline"), let advice = AdvisorText(rawValue: topic.id + "Advice") else { return nil }
+        guard let words = topic.words ?? words(of: topic.id) else { return nil }
         let year = city.budget.lastYear
-        let values = [
+        var values = [
             "{mayor}": mayor, "{city}": city.name, "{figure}": NewsDesk.grouped(city.figure(for: topic.condition)),
             "{income}": "$" + NewsDesk.grouped(year?.income ?? 0), "{spent}": "$" + NewsDesk.grouped(year?.expenses ?? 0),
         ]
-        return (Self.filling(string(headline), values), Self.filling(string(advice), values))
+        // Any of the city's numbers can be told too, by its condition's name. A budget in trouble
+        // is only so or not.
+        for condition in CityCondition.allCases where condition != .budgetTrouble {
+            let placeholder = "{\(condition.rawValue)}"
+            guard words.headline.contains(placeholder) || words.advice.contains(placeholder) else { continue }
+            values[placeholder] = NewsDesk.grouped(city.figure(for: condition))
+        }
+        return (Self.filling(words.headline, values), Self.filling(words.advice, values))
     }
 
-    /// Whether the game has words for a topic.
-    public static func hasWords(for topic: AdvisorTopic) -> Bool { AdvisorText(rawValue: topic.id + "Advice") != nil }
+    private func words(of topic: String) -> AdvisorTopic.Words? {
+        guard let headline = AdvisorText(rawValue: topic + "Headline"), let advice = AdvisorText(rawValue: topic + "Advice") else { return nil }
+        return AdvisorTopic.Words(headline: string(headline), advice: string(advice))
+    }
 
     /// An advisor's headline as the ticker carries it.
     public func asksToBeHeard(_ advisor: AdvisorSpec, _ headline: String) -> String {

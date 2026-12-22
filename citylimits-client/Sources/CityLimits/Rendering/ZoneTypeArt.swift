@@ -2,6 +2,23 @@ import CityLimitsCore
 import Foundation
 import Raylib
 
+/// Loads an image a mod names, called `what` when it's missing or can't be read. Call after
+/// `InitWindow`.
+@MainActor
+func loadModTexture(_ file: String, _ what: String, problems: inout [(text: String, file: String?)]) -> Texture2D? {
+    guard FileManager.default.fileExists(atPath: file) else {
+        problems.append(("\(what) is missing", file))
+        return nil
+    }
+    let texture = LoadTexture(file)
+    guard IsTextureValid(texture) else {
+        problems.append(("\(what) couldn't be loaded", file))
+        return nil
+    }
+    SetTextureFilter(texture, .point)
+    return texture
+}
+
 /// The drawings and icons of a city's zone types, loaded when the city opens and unloaded when it
 /// closes. Each type's image is cut into tiles and packed into one sheet of its own, so the map is
 /// drawn by tile numbers as the base game's sheet is: numbers from `firstIndex` on are in it. A
@@ -28,8 +45,8 @@ final class ZoneTypeArt {
         let types = city.definitions.zoneTypes.values.sorted { $0.id < $1.id }
         loadDrawings(types)
         for type in types {
-            if let icon = type.icon { icons[type.id] = loadIcon(icon, "\(type.name)'s icon") }
-            if let selected = type.selectedIcon { selectedIcons[type.id] = loadIcon(selected, "\(type.name)'s highlighted icon") }
+            if let icon = type.icon { icons[type.id] = loadModTexture(icon, "\(type.name)'s icon", problems: &problems) }
+            if let selected = type.selectedIcon { selectedIcons[type.id] = loadModTexture(selected, "\(type.name)'s highlighted icon", problems: &problems) }
         }
     }
 
@@ -98,20 +115,6 @@ final class ZoneTypeArt {
         }
         SetTextureFilter(texture, .point)
         sheet = texture
-    }
-
-    private func loadIcon(_ file: String, _ what: String) -> Texture2D? {
-        guard FileManager.default.fileExists(atPath: file) else {
-            problems.append(("\(what) is missing", file))
-            return nil
-        }
-        let texture = LoadTexture(file)
-        guard IsTextureValid(texture) else {
-            problems.append(("\(what) couldn't be loaded", file))
-            return nil
-        }
-        SetTextureFilter(texture, .point)
-        return texture
     }
 
     /// The drawings of the zone type a zone's centre names, when it has its own and the

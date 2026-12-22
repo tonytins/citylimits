@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- The portrait is a PNG in the mod's folder, 50 by 50 or 100 by 100 pixels. -->
+  <advisor id="moss" name="Moss" role="Parks Advisor" portrait="art/moss.png">
+    <introduction>Hello, {mayor}. I'm {name}, and I look after the parks of {city}. No hurry. There's never any hurry.</introduction>
+  </advisor>
+
+  <!-- A topic of the mod's own. {figure} is the number it goes by, here the average crime. -->
+  <topic id="greenery" advisor="moss" when="crime" above="60" people="2000">
+    <headline>Crime Up; Tortoise Suggests A Park</headline>
+    <advice>Crime averages {figure} out of 250, {mayor}, and it's lowest where land is worth the most. Trees and water make the land around them worth more. Lay a park, then give it time. I always do.</advice>
+  </topic>
+
+  <!-- One of the game's topics, handed to Moss with words to match. When it's raised stays the
+       game's. Any of the city's numbers can go in the words, such as {population}. -->
+  <topic id="cleanAir" advisor="moss">
+    <headline>Air Clear; Tortoise Takes Deep Breath</headline>
+    <advice>Pollution averages {figure} out of 255, with {population} people about. I began breathing in when I took the job, {mayor}. I'm nearly done.</advice>
+  </topic>
+</definitions>

@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.102
+
+- **Mods can bring advisors to life**, with a portrait, a role, and words of their own, and give them topics of their own to raise. Their words can tell any of the city's numbers. The new [Parks Advisor example](docs/modding/examples/parks-advisor/README.md) adds Moss, a tortoise, to copy and change, and [Tuning mods](docs/modding/tuning.md#advisors) has the rest. In a region, players get them from the host.
+- A new `<topic>` in a mod now needs a headline and advice.
+- CityLimits' own art is now in the public domain, under CC0: the icons of the tools along the bottom, the game's icon, and Moss, beside the portraits. Micropolis' art stays under the GPL.
+
 ## 0.9.101
 
 - **Your advisors have advice.** When something in the city has gone on for half a minute of play, whoever it concerns asks to be heard on the ticker. Click the line, or anyone with a dot on their portrait in the Meet window, to read what they have to say, with the city's own figures. A button opens the budget or demand, or shows the spot on the map. What you've put right drops off the list.

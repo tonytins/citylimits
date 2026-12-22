@@ -14,4 +14,4 @@ City Limits is a re-imagining of SimCity Classic that brings modern city buildin
 
 ## ⚖️ License
 
-I license this project under the GPL-3.0 license - see [LICENSE](LICENSE) for details.
+I license this project under the GPL-3.0 license - see [LICENSE](LICENSE) for details. CityLimits' own art is in the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); [the assets' README](citylimits-client/Sources/CityLimits/Resources/Assets/README.md#licensing) says which that is.

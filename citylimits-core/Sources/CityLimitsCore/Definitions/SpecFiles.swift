@@ -38,6 +38,8 @@ public enum SpecFormat {
     static let maxDescriptionLength = 500
     /// The longest an ordinance's description or its petition's headline may be.
     static let maxLineLength = 120
+    /// The longest an advisor's advice or introduction may be, to fit the window.
+    static let maxSpeechLength = 400
 
     static let zoneIds: KeyValuePairs<String, TileUse> = ["residential": .residential, "commercial": .commercial, "industrial": .industrial]
     static let plantIds: KeyValuePairs<String, TileUse> = ["coal": .coalPowerPlant, "nuclear": .nuclearPowerPlant]
@@ -131,7 +133,7 @@ extension CityDefinitions {
         try applyInfrastructure(root.elements("infrastructure"))
         try applyOrdinances(root.elements("ordinance"))
         // The advisors first, so a topic can go to one this file adds.
-        try applyAdvisors(root.elements("advisor"))
+        try applyAdvisors(root.elements("advisor"), folder: folder)
         try applyTopics(root.elements("topic"))
         if var economy = try root.object("economy") {
             try applyEconomy(&economy)
@@ -410,24 +412,36 @@ extension CityDefinitions {
         return id
     }
 
-    private mutating func applyAdvisors(_ entries: [XMLFields]) throws(FormatError) {
+    // An advisor the definitions have is changed by what an entry gives. One they don't is added,
+    // and needs a name.
+    private mutating func applyAdvisors(_ entries: [XMLFields], folder: URL?) throws(FormatError) {
         var advisors = self.advisors
+        func change(_ advisor: inout AdvisorSpec, _ entry: inout XMLFields) throws(FormatError) {
+            if let role = try entry.shortText("role") { advisor.role = role }
+            if let introduction = try entry.speech("introduction") { advisor.introduction = introduction }
+            if let portrait = try Self.artFile(&entry, "portrait", folder) { advisor.portrait = portrait }
+        }
         try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
-            guard let name = try Self.name(&entry) else { throw FormatError("\(entry.at("name")): is required.") }
+            let name = try Self.name(&entry)
             if let index = advisors.firstIndex(where: { $0.id == id }) {
-                advisors[index].name = name
+                if let name { advisors[index].name = name }
+                try change(&advisors[index], &entry)
                 return
             }
+            guard let name else { throw FormatError("\(entry.at("id")): '\(id)' isn't an advisor yet. A new one needs a name.") }
             guard advisors.count < SpecFormat.maxAdvisors else {
                 throw FormatError("\(entry.at("id")): '\(id)' would be advisor \(advisors.count + 1); the most is \(SpecFormat.maxAdvisors).")
             }
-            advisors.append(AdvisorSpec(id: id, name: name))
+            var advisor = AdvisorSpec(id: id, name: name)
+            try change(&advisor, &entry)
+            advisors.append(advisor)
         }
         self.advisors = advisors
     }
 
     // A topic the definitions have is changed by what an entry gives, as when it goes to another
-    // advisor. One they don't is added, and needs an advisor and a condition.
+    // advisor. One they don't is added, and needs an advisor, a condition, and its words, as the
+    // game has none for it.
     private mutating func applyTopics(_ entries: [XMLFields]) throws(FormatError) {
         var topics = advisorTopics
         let advisors = self.advisors
@@ -438,6 +452,7 @@ extension CityDefinitions {
             }
             let when: (condition: CityCondition, limit: ConditionLimit)? = if entry.has("when") { try Self.condition(&entry) } else { nil }
             let people = try entry.int("people", in: 0...SpecFormat.maxPetitionPopulation)
+            let words = try Self.words(&entry)
             guard when != nil || !(entry.has("above") || entry.has("below")) else {
                 throw FormatError("\(entry.at("when")): is required with above or below.")
             }
@@ -445,17 +460,27 @@ extension CityDefinitions {
                 if let advisor { topics[index].advisor = advisor }
                 if let when { (topics[index].condition, topics[index].limit) = when }
                 if let people { topics[index].people = people }
+                if let words { topics[index].words = words }
                 return
             }
-            guard let advisor, let when else {
-                throw FormatError("\(entry.at("id")): '\(id)' isn't a topic yet. A new one needs an advisor and a when.")
+            guard let advisor, let when, let words else {
+                throw FormatError("\(entry.at("id")): '\(id)' isn't a topic yet. A new one needs an advisor, a when, a headline, and advice.")
             }
             guard topics.count < SpecFormat.maxAdvisorTopics else {
                 throw FormatError("\(entry.at("id")): '\(id)' would be topic \(topics.count + 1); the most is \(SpecFormat.maxAdvisorTopics).")
             }
-            topics.append(AdvisorTopic(id: id, advisor: advisor, condition: when.condition, limit: when.limit, people: people ?? 0))
+            topics.append(AdvisorTopic(id: id, advisor: advisor, condition: when.condition, limit: when.limit, people: people ?? 0, words: words))
         }
         advisorTopics = topics
+    }
+
+    // A headline opens into advice, so neither is any use without the other.
+    private static func words(_ entry: inout XMLFields) throws(FormatError) -> AdvisorTopic.Words? {
+        switch (try entry.lineOfText("headline"), try entry.speech("advice")) {
+        case (let headline?, let advice?): return AdvisorTopic.Words(headline: headline, advice: advice)
+        case (nil, nil): return nil
+        default: throw FormatError("\(entry.path): needs its headline and its advice together.")
+        }
     }
 
     private static func category(_ entry: inout XMLFields) throws(FormatError) -> OrdinanceCategory? {
@@ -540,8 +565,9 @@ extension CityDefinitions {
     private static let advisorsFile = "advisors"
 
     /// Every value but the zone types', by the file of `common/` each kind is in. `withNotes` is
-    /// whether what mods say of places goes with them.
-    func specTags(withNotes: Bool = true) -> [(file: String, entries: [XMLTag])] {
+    /// whether what mods say of places goes with them, and `art` gives the name an advisor's
+    /// portrait goes by, or nil to leave it out.
+    func specTags(withNotes: Bool = true, art: (_ path: String) -> String? = { _ in nil }) -> [(file: String, entries: [XMLTag])] {
         func tags(_ notes: PlaceNotes) -> [XMLTag] { withNotes ? notes.tags : [] }
         return [
             ("zones", zones.values.sorted { $0.use < $1.use }.map { zone in
@@ -589,8 +615,14 @@ extension CityDefinitions {
                     Self.petitionTag(ordinance.petition),
                 ] + (ordinance.description.map { [XMLTag("description", text: $0)] } ?? []))
             }),
-            (Self.advisorsFile, advisors.map { XMLTag("advisor", [("id", $0.id), ("name", $0.name)]) } + advisorTopics.map { topic in
-                XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit), ("people", "\(topic.people)")])
+            (Self.advisorsFile, advisors.map { advisor in
+                XMLTag(
+                    "advisor", [("id", advisor.id), ("name", advisor.name), ("role", advisor.role), ("portrait", advisor.portrait.flatMap(art))],
+                    children: advisor.introduction.map { [XMLTag("introduction", text: $0)] } ?? [])
+            } + advisorTopics.map { topic in
+                XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit), ("people", "\(topic.people)")], children: topic.words.map {
+                    [XMLTag("headline", text: $0.headline), XMLTag("advice", text: $0.advice)]
+                } ?? [])
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
         ]
@@ -639,6 +671,13 @@ extension XMLFields {
         guard let element = try object(key) else { return nil }
         element.finish()
         return try SpecFormat.line(element.tag.text, atMost: SpecFormat.maxLineLength, at: element.path)
+    }
+
+    /// What an advisor says, inside an element of its own.
+    mutating func speech(_ key: String) throws(FormatError) -> String? {
+        guard let element = try object(key) else { return nil }
+        element.finish()
+        return try SpecFormat.line(element.tag.text, atMost: SpecFormat.maxSpeechLength, at: element.path)
     }
 
     /// A name, or something else as short.

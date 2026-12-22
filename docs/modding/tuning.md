@@ -379,24 +379,52 @@ What a new city starts with. A city that already exists keeps its money and its 
 
 ```xml
 <definitions version="1">
-  <advisor id="moss" name="Moss"/>
+  <advisor id="moss" name="Moss" role="Parks Advisor" portrait="art/moss.png">
+    <introduction>Hello, {mayor}. I'm {name}, and I look after the parks of {city}.</introduction>
+  </advisor>
   <topic id="traffic" advisor="moss"/>
-  <topic id="gridlock" advisor="moss" when="traffic" above="120" people="2000"/>
+  <topic id="greenery" advisor="moss" when="crime" above="60" people="2000">
+    <headline>Crime Up; Tortoise Suggests A Park</headline>
+    <advice>Crime averages {figure} out of 250, {mayor}, and it's lowest where land is worth the most.</advice>
+  </topic>
 </definitions>
 ```
 
-Advisors speak up about what's going on in the city, each about their own topics. The Meet window shows them all, one a mod adds as a silhouette until mods can bring portraits. Each asks to be heard on the news ticker, and has a headline there that opens into advice. **A new topic isn't raised in the game yet**, as a mod can't give it words: that's next in 0.9. The game's own keep theirs when they're handed to someone else. A [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, new topics too, such as `advisor Moss would raise gridlock`.
+Advisors speak up about what's going on in the city, each about their own topics. The Meet window shows them all. Each asks to be heard on the news ticker, and has a headline there that opens into advice. A [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise greenery`. The [parks advisor example](./examples/parks-advisor/README.md) is a whole mod that adds one, to copy and change.
 
-An `<advisor>` with a new id adds one, and one with the id of an advisor there already renames them. There can be 16 in all. They need an `id`, 1 to 64 letters and digits that start with a letter, and a `name`.
+An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an advisor there already changes what it gives, such as Kit's portrait. There can be 16 in all.
 
-A `<topic>` is something one of them raises once it has lasted 30 seconds of play, whatever the speed; in a run with no window, that's two months. The same one isn't raised again for 192 seconds, a year at normal speed, and only if it stopped in between. One with the id of a topic there already changes what it gives, so the example's first hands `traffic` to Moss. One with a new id adds a topic, and needs an `advisor` and a `when`. There can be 64 in all.
+| In `<advisor>` | What it changes | Limits |
+|---|---|---|
+| `id` | Who to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
+| `name` | What they're called | 1 to 80 characters |
+| `role` | What they do, under their name. A new one's is `Advisor` | 1 to 80 characters |
+| `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 50 by 50 |
+| `<introduction>` | What they say when they have no advice open, with `{name}`, `{mayor}`, and `{city}` | 1 to 400 characters |
 
-| Attribute | What it changes | Limits |
+A portrait that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game's own, or a silhouette, stands in.
+
+A `<topic>` is something one of them raises once it has lasted 30 seconds of play, whatever the speed; in a run with no window, that's two months. The same one isn't raised again for 192 seconds, a year at normal speed, and only if it stopped in between. One with the id of a topic there already changes what it gives, so the example's first hands `traffic` to Moss, who says what Zack Casey would, unless it gives words too. One with a new id adds a topic, and needs an `advisor`, a `when`, a `<headline>`, and `<advice>`. There can be 64 in all.
+
+| In `<topic>` | What it changes | Limits |
 |---|---|---|
 | `id` | Which topic to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `advisor` | Whose it is | An advisor's id |
 | `when`, `above`, `below` | When it's raised | As [a petition's](#when-residents-ask-for-one), without `never` |
 | `people` | The fewest people a city has before it's raised, so a village with no crime isn't news. A new topic's is 0 | 0 to 10 000 000 |
+| `<headline>` | What's on the ticker, after the advisor's name, and in the Meet window, which shortens one too wide for it. It goes with `<advice>` | 1 to 120 characters |
+| `<advice>` | What the headline opens into. It goes with `<headline>` | 1 to 400 characters |
+
+The headline and the advice can tell the city's own figures, as they stand:
+
+| Placeholder | What's there |
+|---|---|
+| `{mayor}`, `{city}` | What the city calls its mayor, such as `Mayor Ann`, and its name |
+| `{figure}` | The number the topic goes by, or, for `brownout`, how many buildings have no power |
+| `{crime}`, `{population}`, `{taxRate}`, and so on | Any other number a `when` can wait for, by its name, but `budgetTrouble`, which is only so or not |
+| `{income}`, `{spent}` | What the city made last year, and what it spent, as `$1,200` |
+
+Anything else in braces is left as it is.
 
 The game's own:
 

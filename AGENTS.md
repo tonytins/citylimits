@@ -150,6 +150,14 @@ Anything else needs Tony Bark's approval and must build on Linux with the pinned
 - Each window is its own type with its own handler, run by Hudini's `WindowManager`. A window shared by more than one session, such as a confirmation, is told what to do with its answer rather than checking which session it's in.
 - Keep a control specific to this game in this repository. When Hudini is missing something reusable, work around it here and raise it with Hudini rather than patching a copy.
 
+## Art and assets
+
+CityLimits' own sprites and assets, such as icons, portraits, and an example mod's art, are under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so anyone can use them for anything. The code stays under the GPL.
+
+- New art made for CityLimits goes under CC0, and says so in the README beside it.
+- Art from elsewhere keeps its own licence, and so does anything made from it: Micropolis' art is under the GPL, however it's been recoloured or painted over, and the Figtree font is under the SIL Open Font License. It has to be compatible with the GPL version 3.
+- Say where art came from in the README beside it, and list the game's own in [its assets' README](citylimits-client/Sources/CityLimits/Resources/Assets/README.md#licensing).
+
 ## Sessions, not modes
 
 Play, the scenario editor, and later network play are separate sessions over the same core. Each one chooses its own windows, tools, and rules (the editor builds for free and never autosaves, for instance). Don't add a flag that a shared loop checks to tell them apart. If two sessions need the same behaviour, share the piece, not the loop.
