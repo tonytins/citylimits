@@ -157,31 +157,33 @@ enum CityNews {
         name.split(separator: " ", omittingEmptySubsequences: false).map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
     }
 
-    static func neighbour(_ news: NeighbourNews, city: String) -> NewsItem {
+    /// A neighbour's news, or nil for what needs no saying: a deal the player has just signed, or
+    /// an offer they let go.
+    static func neighbour(_ news: NeighbourNews, city: String) -> NewsItem? {
         let name = news.neighbour.name
         let (power, money) = (Figures.count(news.power), Figures.money(news.money))
-        let text = switch (news.kind, news.deal) {
+        let text: String? = switch (news.kind, news.deal) {
         case (.offer, .cityBuys): gameText.string(NewsText.offerToSell, name, city, power, money)
         case (.offer, .citySells): gameText.string(NewsText.offerToBuy, name, power, city, money)
-        case (.accepted, _): gameText.string(NewsText.dealSigned, city, name)
+        case (.accepted, _), (.lapsed, _): nil
         case (.declined, _): gameText.string(NewsText.dealDeclined, city, name)
-        case (.lapsed, _): gameText.string(NewsText.offerLapsed, name)
         case (.ended, _): gameText.string(NewsText.dealEnded, city, name)
         case (.broken, _): gameText.string(NewsText.dealBroken, city, name)
         }
-        return NewsItem(text, kind: .neighbour, link: news.neighbour.side.name)
+        return text.map { NewsItem($0, kind: .neighbour, link: news.neighbour.side.name) }
     }
 
-    static func contract(_ news: ContractNews, city: String) -> NewsItem {
+    /// A power contract's news, or nil for one that's just been signed, which both mayors know.
+    static func contract(_ news: ContractNews, city: String) -> NewsItem? {
         let (other, terms) = (news.name, news.terms)
         let (power, money) = (Figures.count(terms.power), Figures.money(terms.money))
         let (seller, buyer) = terms.kind == .cityBuys ? (other, city) : (city, other)
         func between(_ text: NewsText, byOther: Bool) -> String { gameText.string(text, byOther ? other : city, byOther ? city : other) }
-        let text = switch news.kind {
+        let text: String? = switch news.kind {
         case .asked where terms.kind == .cityBuys: gameText.string(NewsText.offerToSell, other, city, power, money)
         case .asked: gameText.string(NewsText.offerToBuy, other, power, city, money)
         case .withdrawn: between(.offerWithdrawn, byOther: true)
-        case .signed: between(.dealSigned, byOther: false)
+        case .signed: nil
         case .declined(let byOther): between(.dealDeclined, byOther: byOther)
         case .ended: between(.dealEnded, byOther: false)
         case .broken(let byOther): between(.dealBroken, byOther: byOther)
@@ -189,7 +191,7 @@ enum CityNews {
         case .whole: gameText.string(NewsText.powerWhole, power, seller, buyer)
         case .unpaid: between(.powerUnpaid, byOther: false)
         }
-        return NewsItem(text, kind: .neighbour, link: news.side.name)
+        return text.map { NewsItem($0, kind: .neighbour, link: news.side.name) }
     }
 
     static func money(_ news: MoneyNews, city: String) -> NewsItem {

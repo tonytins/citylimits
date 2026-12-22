@@ -620,9 +620,7 @@ public enum NewsText: String, TextKey {
     case repealed
     case offerToSell
     case offerToBuy
-    case dealSigned
     case dealDeclined
-    case offerLapsed
     case dealEnded
     case dealBroken
     case moneySent
@@ -633,9 +631,8 @@ public enum NewsText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .offerLapsed: 1
         case .petition, .moneySent, .powerWhole: 3
-        case .enacted, .repealed, .dealSigned, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
+        case .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }

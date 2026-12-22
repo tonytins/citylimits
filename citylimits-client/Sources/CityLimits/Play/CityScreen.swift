@@ -187,9 +187,9 @@ final class CityScreen {
         case .ordinance(let news):
             ticker.post(CityNews.ordinance(news, city: city.name, mayor: mayorTitle))
         case .neighbour(let news):
-            ticker.post(CityNews.neighbour(news, city: city.name))
+            if let item = CityNews.neighbour(news, city: city.name) { ticker.post(item) }
         case .contract(let news):
-            ticker.post(CityNews.contract(news, city: city.name))
+            if let item = CityNews.contract(news, city: city.name) { ticker.post(item) }
         case .money(let news):
             ticker.post(CityNews.money(news, city: city.name))
         case .yearSettled(let year):

@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.8.503
+
+- **The ticker is quieter.** A neighbour's offer that goes unanswered, and a power deal being signed, are no longer news.
+
+## 0.8.502
+
+- **Enter does what a window's main button does**, in every window with a field: starting a city, founding one, sending money, making an offer, joining a region, and making an invite.
+
 ## 0.8.500
 
 - **You're the mayor.** New City asks for your name, and the city panel changes it. Residents petition you now, not City Hall, and some headlines name you too. A city from before, or a Micropolis city, has a mayor with no name until you give one.
