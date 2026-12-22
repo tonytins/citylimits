@@ -90,14 +90,18 @@ public final class CityBudget {
         return true
     }
 
+    /// What a full year of taxes would bring in at a rate.
+    static func taxIncome(population: Int, landValueAverage: Int, rate: Int) -> Int {
+        // As in Micropolis, the population and land value are divided as whole numbers first.
+        round(Double(population * landValueAverage / landValueDivisor * rate) * easyTaxFactor)
+    }
+
     /// What a full year would bring in and cost at today's numbers.
     public func estimate(
         population: Int, landValueAverage: Int, roadTiles: Int, fireStations: Int, policeStations: Int, funds: Int,
         ordinanceIncome: Int = 0, ordinanceCost: Int = 0, dealIncome: Int = 0, dealCost: Int = 0
     ) -> BudgetYear {
-        // As in Micropolis, the population and land value are divided as whole numbers first.
-        let taxed = population * landValueAverage / Self.landValueDivisor * taxRate
-        let taxIncome = Self.round(Double(taxed) * Self.easyTaxFactor)
+        let taxIncome = Self.taxIncome(population: population, landValueAverage: landValueAverage, rate: taxRate)
         let roadRequest = Self.round(Double(roadTiles) * Self.easyRoadFactor)
         let fireRequest = fireStationUpkeep * fireStations
         let policeRequest = policeStationUpkeep * policeStations

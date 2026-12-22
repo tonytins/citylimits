@@ -216,10 +216,10 @@ final class CityScreen {
             if slowsForDisasters(), speed.rawValue > GameSpeed.normal.rawValue { pace.choose(.normal) }
         case .message(let message) where messages.shouldPass(message, cityTime: playerTime.counts):
             ticker.post(NewsItem(gameText.string(message), kind: .advisory))
-        case .ordinance(let news) where news.kind == .petition && !playerTime.hearsPetition(for: news.ordinance.id):
-            break
+        case .petition(let petition):
+            if playerTime.hearsPetition(for: petition.id) { ticker.post(CityNews.petition(petition, city: city.name, mayor: mayorTitle)) }
         case .ordinance(let news):
-            ticker.post(CityNews.ordinance(news, city: city.name, mayor: mayorTitle))
+            ticker.post(CityNews.ordinance(news, city: city.name))
         // An offer is told of by the player's time, in `keepPlayerTime`.
         case .neighbour(let news) where news.kind != .offer:
             if let item = CityNews.neighbour(news, city: city.name) { ticker.post(item) }
@@ -465,7 +465,7 @@ final class CityScreen {
     }
 
     // A blue line on the ticker opens what it's about: an advisor's advice, a petition or that
-    // neighbour's offer while it stands, or else the city's neighbours, or its ordinances.
+    // neighbour's offer while it stands, or else the city's neighbours, its ordinances, or its budget.
     private func openLink(_ item: NewsItem) {
         if item.kind == .notice {
             view.cancelStroke()
@@ -489,6 +489,8 @@ final class CityScreen {
         } else if let side, city.neighbours.offer?.side == side {
             view.cancelStroke()
             deal.open(in: windows)
+        } else if item.link == Petition.taxCutID {
+            openBudget()
         } else {
             openCityPanel(item.kind == .neighbour ? .neighbours : .ordinances)
         }

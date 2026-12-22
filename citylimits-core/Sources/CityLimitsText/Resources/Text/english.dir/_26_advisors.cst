@@ -32,6 +32,10 @@
 27.earns ^Earns {money} a year^
 28.costs ^Costs {money} a year^
 29.ask ^Ask an Advisor^
+// What residents ask for when it's lower taxes. It's said in a sentence too.
+61.taxCut ^A Tax Cut To {rate}^
+62.agree ^Cut Taxes^
+63.taxes ^Taxes go from {from} to {to}^
 
 30.budgetHeadline ^Last Year's Budget Comes Up Short^
 31.budgetAdvice ^Last year {city} took in {income} and spent {spent}, {mayor}. I added it up three times, hoping. A point on the taxes would help, and so would paying for a little less.^
@@ -122,3 +126,9 @@
 117.zackOnLessTraffic ^For. It takes traffic off the roads. It's no train, {mayor}, but I know a friend when I see one.^
 118.zackOnMoreTraffic ^Against. It puts more traffic on the roads. I've had letters about the roads, {mayor}. Not one of them asked for that.^
 119.zackOnSameTraffic ^No view. It won't take a single car off the road, {mayor}. Ask me about something that does. It's long, and it runs on rails.^
+
+// And of a tax cut. {taxRate} is the rate now. Kit's second is for a rate past 12%, where he'd cut it himself.
+120.kitOnTaxCut ^Against. It'd cost us {money} a year, {mayor}, and I'd miss every dollar by name. More homes, shops, and factories would want to come, I'll admit. I'd just like them to want it at {taxRate}%.^
+121.kitOnHighTaxCut ^For, and it hurts to say so. It'd cost {money} a year, but {taxRate}% keeps away the very people who'd pay it. Do it quickly, {mayor}, while I'm looking at something else.^
+122.ciaraOnTaxCut ^For. Homes, shops, and factories would all want a little more of {city}, {mayor}. A tax rate is the one sign you can read from past the edge of the map.^
+123.zackOnTaxCut ^For. More people would want to come to {city}, and they'd all need a way to get around it. I have a suggestion about that, {mayor}. You'll never guess.^

@@ -215,7 +215,7 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `cut` | yes or no | Whether something went unpaid this year |
 | `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers; `cut`, yes or no; then `ordinanceIncome`, `ordinanceCost`, `dealIncome`, and `dealCost`, numbers. Missing in a city too young to have one |
 | `ordinances` | list of text | The ids of the ordinances in force. One that no installed definitions have, such as a missing mod's, is kept and written back, and is off until it's installed again |
-| `turnedDown` | list of text | The ids of the ordinances whose petitions the mayor turned down, which residents don't ask for until the refusal is over. How long it has left isn't saved, so it's a whole year of play again when the city is opened. May be missing. Added in 0.9.200 |
+| `turnedDown` | list of text | The ids of the petitions the mayor turned down, which residents don't bring until the refusal is over: an ordinance's, or `taxCut`, which is here after a cut the mayor agreed to as well. How long it has left isn't saved, so it's a whole year of play again when the city is opened. May be missing. Added in 0.9.200 |
 
 `turnedDown` is left out of a city's checksum while it's empty, since a region compares it with older versions'.
 

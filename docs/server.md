@@ -96,7 +96,8 @@ The commands are:
 | `tax <percent>` | |
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
 | `ordinance <id> on` or `off` | |
-| `petition <id> decline` | Turns down the residents who ask for that ordinance. They don't ask again until the refusal is over, or once it's enacted |
+| `taxcut <percent>` | Cuts taxes to the rate the residents ask for: two points less, and never below 7%. Any other rate is refused, and `tax` sets one. They don't ask again for as long as after a refusal |
+| `petition <id> decline` | Turns down the residents who ask for that ordinance, or, with `taxCut`, for lower taxes. They don't ask again until the refusal is over, or once it's enacted |
 | `petition <id> allow` | Ends the refusal. A host does it by itself, after 192 seconds of the mayor's time, a year at normal speed, counted as an offer's is. With `run`, a refusal stands until something ends it |
 | `offer accept` or `decline` | A neighbour's offer |
 | `offer withdraw` | Lets a neighbour's offer lapse. A host does it by itself, two minutes after the mayor is told of it, not counting while the region is paused or the mayor is away or visiting. With `run`, an offer stands until something answers it |

@@ -326,12 +326,15 @@ final class CityPanelWindow {
     }
 
     /// What an ordinance does, in the units its definition uses.
-    static func effects(of ordinance: OrdinanceSpec) -> String {
-        guard !ordinance.effects.isEmpty else { return gameText.string(CityPanelText.noEffects, ordinance.name) }
+    static func effects(of ordinance: OrdinanceSpec) -> String { list(ordinance.effects, of: ordinance.name) }
+
+    /// Effects in a line, after the name of what has them.
+    static func list(_ effects: [OrdinanceEffect: Int], of name: String) -> String {
+        guard !effects.isEmpty else { return gameText.string(CityPanelText.noEffects, name) }
         let order: [OrdinanceEffect] = [
             .residentialDemand, .commercialDemand, .industrialDemand, .crime, .industrialPollution, .fires, .powerCapacity, .traffic,
         ]
-        let parts = order.compactMap { effect in ordinance.effects[effect].map { (effect, $0) } }.map { effect, amount in
+        let parts = order.compactMap { effect in effects[effect].map { (effect, $0) } }.map { effect, amount in
             let signed = amount > 0 ? "+\(amount)" : "\(amount)"
             return switch effect {
             case .residentialDemand: gameText.string(CityPanelText.residentialEffect, signed)
@@ -344,7 +347,7 @@ final class CityPanelWindow {
             case .traffic: gameText.string(CityPanelText.trafficEffect, signed)
             }
         }
-        return gameText.string(CityPanelText.effects, ordinance.name, parts.joined(separator: ", "))
+        return gameText.string(CityPanelText.effects, name, parts.joined(separator: ", "))
     }
 
     /// Draws the window and its ordinance rows, which the document leaves to the game.

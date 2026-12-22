@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.204
+
+- **Doris Goose would like lower taxes.** With taxes at 9% or more, residents may petition you to take two points off. The Meet window says what that does for demand and what it costs a year, and the advisors have views. Once they're at 7%, nobody asks for less. Agree, and the subject rests for a year of play, as it does when you say no.
+- **For modders:** [`<taxCut>`](docs/modding/tuning.md#economy) changes when they ask. `taxCut` is no longer free to be an ordinance's id.
+
 ## 0.9.203
 
 - **Ask an advisor about a petition.** With one open in the Meet window, choose Ask an Advisor, or pick a portrait, and they say whether they're for it or against. Kit Welsh counts the money, Ciara Diamond looks at the whole city, and Zack Casey would sooner talk about trains.

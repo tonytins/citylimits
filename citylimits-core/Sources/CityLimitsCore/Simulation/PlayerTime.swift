@@ -10,7 +10,7 @@ public struct PlayerTime: Sendable {
     public static let offerSeconds = 120.0
     /// How long after one offer is over the player is told of another.
     public static let offerRest = 60.0
-    /// How long before residents are heard asking for the same ordinance again.
+    /// How long before residents are heard asking for the same thing again.
     public static let petitionRest = 120.0
     /// How long residents who were turned down stay quiet: a year at normal speed.
     public static let refusalSeconds = secondsPerCount * Double(CityCalendar.countsPerYear)
@@ -56,10 +56,10 @@ public struct PlayerTime: Sendable {
         return seconds >= tellAt + Self.offerSeconds ? .withdraw : nil
     }
 
-    /// Whether the player hears residents ask for an ordinance now, or did too lately.
-    public mutating func hearsPetition(for ordinance: String) -> Bool {
-        if let last = heardPetitions[ordinance], seconds - last < Self.petitionRest { return false }
-        heardPetitions[ordinance] = seconds
+    /// Whether the player hears residents bring a petition now, or did too lately.
+    public mutating func hearsPetition(for id: String) -> Bool {
+        if let last = heardPetitions[id], seconds - last < Self.petitionRest { return false }
+        heardPetitions[id] = seconds
         return true
     }
 
@@ -76,14 +76,15 @@ public struct PlayerTime: Sendable {
 
     /// The petitions the player can still answer, the last heard first. One that was heard waits
     /// while the city wants it, and for two minutes at least, so there's time to open it.
-    public func openPetitions(in city: CitySimulation) -> [OrdinanceSpec] {
+    public func openPetitions(in city: CitySimulation) -> [Petition] {
         let ordinances = city.ordinances
-        return ordinances.all.enumerated().compactMap { index, ordinance -> (heard: Double, index: Int, ordinance: OrdinanceSpec)? in
-            guard let heard = heardPetitions[ordinance.id], let petition = ordinance.petition,
-                !ordinances.isEnacted(ordinance.id), !ordinances.turnedDown.contains(ordinance.id),
-                seconds - heard < Self.petitionRest || petition.limit.isMet(by: city.standing(on: petition.condition))
+        let all = ordinances.all.map(Petition.ordinance) + (city.possibleTaxCut.map { [.taxCut($0)] } ?? [])
+        return all.enumerated().compactMap { index, petition -> (heard: Double, index: Int, petition: Petition)? in
+            guard let heard = heardPetitions[petition.id], let spec = petition.spec,
+                !ordinances.isEnacted(petition.id), !ordinances.turnedDown.contains(petition.id),
+                seconds - heard < Self.petitionRest || spec.limit.isMet(by: city.standing(on: spec.condition))
             else { return nil }
-            return (heard, index, ordinance)
-        }.sorted { ($1.heard, $0.index) < ($0.heard, $1.index) }.map(\.ordinance)
+            return (heard, index, petition)
+        }.sorted { ($1.heard, $0.index) < ($0.heard, $1.index) }.map(\.petition)
     }
 }

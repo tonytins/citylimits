@@ -7,7 +7,9 @@ public enum CityCommand: Hashable, Sendable {
     case setTaxRate(Int)
     case setFunding(roads: Int, fire: Int, police: Int)
     case setOrdinance(String, enacted: Bool)
-    /// Turns down residents who ask for an ordinance. They don't ask again until the refusal is over.
+    /// Cuts taxes to the rate the residents ask for. Refused when that isn't what they ask.
+    case cutTax(to: Int)
+    /// Turns down residents who ask for an ordinance or a tax cut. They don't ask again until the refusal is over.
     case declinePetition(String)
     /// The refusal has lasted its time. Whoever keeps the player's time gives it.
     case allowPetition(String)
@@ -118,6 +120,10 @@ extension CitySimulation {
             return budget.setFunding(roads: roads, fire: fire, police: police) ? .done : .refused(.fundingOutOfRange)
         case .setOrdinance(let id, let enacted):
             return setOrdinance(id, enacted: enacted) ? .done : .refused(.ordinanceUnchanged)
+        case .cutTax(let rate):
+            return cutTax(to: rate) ? .done : .refused(.noPetition)
+        case .declinePetition(Petition.taxCutID):
+            return definitions.economy.taxCut != nil && ordinances.quiet(Petition.taxCutID) ? .done : .refused(.noPetition)
         case .declinePetition(let id):
             return ordinances.decline(id) ? .done : .refused(.noPetition)
         case .allowPetition(let id):
@@ -172,6 +178,8 @@ extension CityCommand {
             return "funding \(roads) \(fire) \(police)"
         case .setOrdinance(let id, let enacted):
             return "ordinance \(id) \(enacted ? "on" : "off")"
+        case .cutTax(let rate):
+            return "taxcut \(rate)"
         case .declinePetition(let id):
             return "petition \(id) decline"
         case .allowPetition(let id):
@@ -239,6 +247,9 @@ extension CityCommand {
         case "tax":
             try expect(1...1, "tax <percent>")
             self = .setTaxRate(try number(0))
+        case "taxcut":
+            try expect(1...1, "taxcut <percent>")
+            self = .cutTax(to: try number(0))
         case "funding":
             try expect(3...3, "funding <roads> <fire> <police>")
             self = .setFunding(roads: try number(0), fire: try number(1), police: try number(2))

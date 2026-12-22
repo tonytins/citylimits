@@ -1,7 +1,5 @@
 /// What the city's ordinances news is about.
 public enum OrdinanceNewsKind: Sendable {
-    /// The city asks for an ordinance, as SimCity 3000's petitions do.
-    case petition
     case enacted
     case repealed
 }
@@ -31,8 +29,8 @@ public final class CityOrdinances {
     /// force when the mod is.
     public internal(set) var missing: [String] = []
 
-    /// The ids of the ordinances whose petitions the mayor turned down, which aren't asked for until
-    /// the refusal is over. One from a mod that isn't installed stays, for when it's back.
+    /// The ids of the petitions the mayor turned down, which aren't brought again until the refusal
+    /// is over. A tax cut the mayor agreed to rests here as long. One from a mod that isn't installed stays, for when it's back.
     public internal(set) var turnedDown: [String] = []
 
     /// The ids a save lists as in force.
@@ -73,7 +71,13 @@ public final class CityOrdinances {
 
     /// Turns a petition down, and says whether there was one to turn down.
     func decline(_ id: String) -> Bool {
-        guard let index = index(of: id), all[index].petition != nil, !enactedFlags[index], !turnedDown.contains(id) else { return false }
+        guard let index = index(of: id), all[index].petition != nil, !enactedFlags[index] else { return false }
+        return quiet(id)
+    }
+
+    /// Keeps a petition from being brought until it's allowed, and says whether it wasn't already.
+    func quiet(_ id: String) -> Bool {
+        guard !turnedDown.contains(id) else { return false }
         turnedDown.append(id)
         return true
     }

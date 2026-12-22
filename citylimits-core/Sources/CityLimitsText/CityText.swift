@@ -65,29 +65,49 @@ extension GameText {
     }
 
     /// A petition as the Meet window tells it: who asks, for what, and in what words.
-    public func petition(for ordinance: OrdinanceSpec, in city: CitySimulation, mayor: String) -> (petitioner: String, ordinance: String, plea: String) {
-        let petitioner = ordinance.petition.flatMap { city.definitions.petitioner(for: $0.condition) }
+    public func words(for petition: Petition, in city: CitySimulation, mayor: String) -> (petitioner: String, wanted: String, plea: String) {
+        let petitioner = petition.spec.flatMap { city.definitions.petitioner(for: $0.condition) }
         let name = petitioner?.name ?? string(AdvisorText.residents)
         let plea = petitioner?.plea ?? string(petitioner.flatMap { AdvisorText(rawValue: $0.id + "Plea") } ?? .plea)
-        let wanted = Self.headlineCase(ordinance.name)
+        let wanted = self.wanted(petition)
         return (name, wanted, Self.filling(plea, ["{name}": name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted]))
     }
 
-    /// What an advisor thinks of an ordinance: a mod's words on it, the game's, a mod's on any, or
+    // What a petition is for, as a name: an ordinance's, or a tax cut's.
+    private func wanted(_ petition: Petition) -> String {
+        switch petition {
+        case .ordinance(let ordinance): Self.headlineCase(ordinance.name)
+        case .taxCut(let cut): Self.filling(string(AdvisorText.taxCut), ["{rate}": "\(cut.to)%"])
+        }
+    }
+
+    /// What an advisor thinks of a petition: a mod's words on it, the game's, a mod's on any, or
     /// what follows from what it does. The game's own words are only for one that does as it does in
     /// the game, so an advisor is never wrong about one a mod changed.
-    public func opinion(of advisor: AdvisorSpec, on ordinance: OrdinanceSpec, in city: CitySimulation, mayor: String) -> String {
+    public func opinion(of advisor: AdvisorSpec, on petition: Petition, in city: CitySimulation, mayor: String) -> String {
         func given(on id: String?) -> String? { advisor.opinions.first { $0.ordinance == id }?.words }
         func own(_ subject: String) -> String? { AdvisorText(rawValue: "\(advisor.id)On\(subject)").map { string($0) } }
-        let games = CityDefinitions.base.ordinance(ordinance.id)
-        let isTheGames = games?.money == ordinance.money && games?.effects == ordinance.effects
+        let subjects = Self.subjects(of: petition)
         let words =
-            given(on: ordinance.id) ?? (isTheGames ? own(ordinance.id.prefix(1).uppercased() + ordinance.id.dropFirst()) : nil) ?? given(on: nil)
-            ?? Self.traits(of: ordinance).lazy.compactMap(own).first ?? string(AdvisorText.opinion)
+            given(on: petition.id) ?? subjects.own.lazy.compactMap(own).first ?? given(on: nil)
+            ?? subjects.general.lazy.compactMap(own).first ?? string(AdvisorText.opinion)
         return Self.filling(words, [
-            "{name}": advisor.name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": Self.headlineCase(ordinance.name),
-            "{money}": "$" + NewsDesk.grouped(abs(ordinance.yearlyMoney(population: city.census.cityPopulation))),
+            "{name}": advisor.name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted(petition),
+            "{money}": "$" + NewsDesk.grouped(abs(city.yearlyMoney(of: petition))), "{taxRate}": "\(city.budget.taxRate)",
         ])
+    }
+
+    // What the game's words on a petition go by: those on it alone, and those on any like it.
+    private static func subjects(of petition: Petition) -> (own: [String], general: [String]) {
+        switch petition {
+        case .taxCut(let cut):
+            // Past what the city's own messages call fair, a cut is worth more than it costs.
+            return ((cut.from > CitySimulation.highestFairTax ? ["HighTaxCut"] : []) + ["TaxCut"], [])
+        case .ordinance(let ordinance):
+            let games = CityDefinitions.base.ordinance(ordinance.id)
+            let isTheGames = games?.money == ordinance.money && games?.effects == ordinance.effects
+            return (isTheGames ? [ordinance.id.prefix(1).uppercased() + ordinance.id.dropFirst()] : [], traits(of: ordinance))
+        }
     }
 
     // What an advisor can go by when they've no words on an ordinance: each of the game's has words
@@ -103,9 +123,14 @@ extension GameText {
         ]
     }
 
-    /// What an ordinance would earn or cost a city in a year, or nil for one that's free.
-    public func yearlyMoney(of ordinance: OrdinanceSpec, in city: CitySimulation) -> String? {
-        let money = ordinance.yearlyMoney(population: city.census.cityPopulation)
+    /// What a tax cut changes, such as "Taxes go from 12% to 10%".
+    public func taxes(of cut: TaxCut) -> String {
+        Self.filling(string(AdvisorText.taxes), ["{from}": "\(cut.from)%", "{to}": "\(cut.to)%"])
+    }
+
+    /// What a petition would earn or cost a city in a year, or nil for one that's free.
+    public func yearlyMoney(of petition: Petition, in city: CitySimulation) -> String? {
+        let money = city.yearlyMoney(of: petition)
         guard money != 0 else { return nil }
         return Self.filling(string(money > 0 ? AdvisorText.earns : .costs), ["{money}": "$" + NewsDesk.grouped(abs(money))])
     }

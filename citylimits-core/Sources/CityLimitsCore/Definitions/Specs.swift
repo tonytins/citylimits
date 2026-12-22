@@ -154,6 +154,8 @@ public struct EconomySpec: Hashable, Sendable {
     public var startingFunds: Int
     /// In percent.
     public var taxRate: Int
+    /// When residents ask for a tax cut, or nil when they never do. They don't while taxes are low.
+    public var taxCut: PetitionSpec?
 }
 
 /// What an ordinance can change, each in its own units.
@@ -248,14 +250,14 @@ public enum ConditionLimit: Hashable, Sendable {
     }
 }
 
-/// When a city's residents ask for an ordinance it doesn't have.
+/// When a city's residents ask for an ordinance it doesn't have, or a tax cut.
 public struct PetitionSpec: Hashable, Sendable {
     public static let priorities = 1...100
     public static let usualPriority = 50
 
     public var condition: CityCondition
     public var limit: ConditionLimit = .isSo
-    /// Of the ordinances a city could ask for, it asks for the one with the highest.
+    /// Of the petitions a city could bring, it brings the one with the highest.
     public var priority = usualPriority
     /// What the news says when they ask, with `{city}` for the city's name and `{mayor}` for its mayor,
     /// or nil for the game's own words.

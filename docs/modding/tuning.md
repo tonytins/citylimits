@@ -365,16 +365,21 @@ A crossing says what its rail does, or its road when there's no rail.
 
 ```xml
 <definitions version="1">
-  <economy startingFunds="50000" taxRate="6"/>
+  <economy startingFunds="50000" taxRate="6">
+    <taxCut when="taxRate" above="10" priority="60"/>
+  </economy>
 </definitions>
 ```
 
-What a new city starts with. A city that already exists keeps its money and its tax rate.
+What a new city starts with, and when residents want lower taxes. A city that already exists keeps its money and its tax rate.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
 | `startingFunds` | The money a new city starts with. The base game's is $20,000 | 0 to 1 000 000 |
 | `taxRate` | The tax rate a new city starts at, in percent. The base game's is 7 | 0 to 20 |
+| `<taxCut>` | When residents ask for a tax cut, as [an ordinance's `<petition>`](#when-residents-ask-for-one) says it, `never` and a headline of its own included. The base game's is a `taxRate` above 8, with a `priority` of 45, behind the petitions of a city short of money | As a petition's |
+
+They ask for two points less, but never at 7% or below, whatever a mod says, as a tax that low holds nothing back. Whoever has the petition's `when` for an [issue](#petitioners) asks, so it's Doris Goose's. A cut they get keeps them quiet as long as a refusal does.
 
 ## Advisors
 
@@ -453,7 +458,7 @@ With a petition open in the Meet window, the mayor can ask any advisor about it.
 </advisor>
 ```
 
-An `<opinion>` is `on` an ordinance, by its id, or, without one, on any they have no other words for. It can use `{name}`, `{mayor}`, `{city}`, `{ordinance}`, and `{money}`, what the ordinance earns or costs the city in a year. It's added to those the advisor has, or replaces the one on the same ordinance. An ordinance that isn't there is no mistake, as it may be another mod's, so check the id if an opinion is never heard.
+An `<opinion>` is `on` an ordinance, by its id, or a tax cut, as `taxCut`, or, without `on`, on any petition they have no other words for. It can use `{name}`, `{mayor}`, `{city}`, `{ordinance}`, `{taxRate}`, and `{money}`, what the petition would earn or cost the city in a year. It's added to those the advisor has, or replaces the one on the same ordinance. An ordinance that isn't there is no mistake, as it may be another mod's, so check the id if an opinion is never heard.
 
 The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. Kit Welsh judges any other by its money, Ciara Diamond by whether its effects help or hurt, and Zack Casey by its traffic, so a mod's ordinance needs no opinions of its own. An advisor from a mod without any has no strong view.
 
@@ -469,7 +474,7 @@ Advisors change nothing in a city.
 </definitions>
 ```
 
-A petitioner speaks for the residents in the Meet window when they ask for an ordinance, over one issue: the `when` of its `<petition>`. Whoever has an issue brings every petition over it, a mod's too. An issue nobody has is brought by The Residents.
+A petitioner speaks for the residents in the Meet window when they ask for an ordinance, over one issue: the `when` of its `<petition>`. Whoever has an issue brings every petition over it, a mod's too, and one for [a tax cut](#economy). An issue nobody has is brought by The Residents.
 
 A `<petitioner>` with a new id adds one, who needs a `name` and an `issue`, and takes the issue over if the game has someone for it. One with the id of a petitioner there already changes what it gives. There can be 32 in all.
 
@@ -492,7 +497,7 @@ Under the plea, the window has the ordinance's description, its effects, and wha
 | `clement`, Clement Magpie | `budgetTrouble` |
 | `rosa`, Rosa Otter | `commercialDemand` |
 | `hank`, Hank Moose | `industrialDemand` |
-| `doris`, Doris Goose | `taxRate`, which none of the game's ordinances wait for |
+| `doris`, Doris Goose | `taxRate`, for a tax cut |
 
 Petitioners change nothing in a city. The ordinance does.
 

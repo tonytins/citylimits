@@ -290,6 +290,26 @@
   </xs:complexType>
 
   <!-- Ordinances and money -->
+  <!-- brownout, budgetTrouble, and never take no limit; the rest need above or below, not both. Its text
+       is what the news says, with {city} for the city's name and {mayor} for its mayor. -->
+  <xs:complexType name="petition">
+    <xs:simpleContent>
+      <xs:extension base="line">
+        <xs:attribute name="when" use="required">
+          <xs:simpleType>
+            <xs:union memberTypes="condition">
+              <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="never"/></xs:restriction></xs:simpleType>
+            </xs:union>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="above" type="xs:integer"/>
+        <xs:attribute name="below" type="xs:integer"/>
+        <xs:attribute name="priority">
+          <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
   <xs:complexType name="ordinance">
     <xs:all>
       <xs:element name="effects" minOccurs="0">
@@ -312,28 +332,8 @@
           </xs:sequence>
         </xs:complexType>
       </xs:element>
-      <!-- When residents ask for it. brownout, budgetTrouble, and never take no limit; the rest need above or below, not both. -->
-      <!-- Its text is what the news says, with {city} for the city's name and {mayor} for its mayor. -->
-      <xs:element name="petition" minOccurs="0">
-        <xs:complexType>
-          <xs:simpleContent>
-          <xs:extension base="line">
-          <xs:attribute name="when" use="required">
-            <xs:simpleType>
-              <xs:union memberTypes="condition">
-                <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="never"/></xs:restriction></xs:simpleType>
-              </xs:union>
-            </xs:simpleType>
-          </xs:attribute>
-          <xs:attribute name="above" type="xs:integer"/>
-          <xs:attribute name="below" type="xs:integer"/>
-          <xs:attribute name="priority">
-            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType>
-          </xs:attribute>
-          </xs:extension>
-          </xs:simpleContent>
-        </xs:complexType>
-      </xs:element>
+      <!-- When residents ask for it. -->
+      <xs:element name="petition" type="petition" minOccurs="0"/>
       <!-- What it does, in a line. -->
       <xs:element name="description" type="line" minOccurs="0"/>
     </xs:all>
@@ -353,6 +353,10 @@
     </xs:attribute>
   </xs:complexType>
   <xs:complexType name="economy">
+    <xs:all>
+      <!-- When residents ask for a tax cut, which they never do at 7% or below. -->
+      <xs:element name="taxCut" type="petition" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="startingFunds" type="money"/>
     <xs:attribute name="taxRate">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="20"/></xs:restriction></xs:simpleType>

@@ -108,6 +108,24 @@ struct PlayerTimeTests {
         #expect(time.openPetitions(in: city).isEmpty)
     }
 
+    @Test func aTaxCutWaitsWhileTaxesAreHighAndRestsOnceItsAnswered() {
+        let city = CitySimulation(map: TileMap(width: 16, height: 16, terrain: Array(repeating: .grass, count: 256)), seed: 1)
+        city.perform(.setTaxRate(12))
+        var time = PlayerTime()
+        #expect(time.openPetitions(in: city).isEmpty && hears(&time, "taxCut"))
+        _ = play(&time, seconds: 130, offer: nil)
+        // The mayor may cut taxes some other way first, and then it asks for a little less.
+        city.perform(.setTaxRate(11))
+        guard case .taxCut(let cut)? = time.openPetitions(in: city).first else { Issue.record("no petition"); return }
+        #expect(cut.from == 11 && cut.to == 9)
+        #expect(city.perform(.cutTax(to: 9)) == .done && time.openPetitions(in: city).isEmpty && over(&time, city).isEmpty)
+        _ = play(&time, seconds: 193, offer: nil)
+        #expect(over(&time, city) == ["taxCut"] && city.perform(.allowPetition("taxCut")) == .done)
+        #expect(hears(&time, "taxCut") && time.openPetitions(in: city).count == 1)
+        city.perform(.setTaxRate(7))
+        #expect(time.openPetitions(in: city).isEmpty)
+    }
+
     /// Four seconds to a count, so a year of warnings is as long as it was at normal speed.
     @Test func countsGoByAsTheyDoAtNormalSpeed() {
         var time = PlayerTime()

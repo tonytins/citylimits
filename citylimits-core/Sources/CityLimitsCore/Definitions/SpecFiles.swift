@@ -374,6 +374,7 @@ extension CityDefinitions {
     private mutating func applyEconomy(_ fields: inout XMLFields) throws(FormatError) {
         if let funds = try fields.int("startingFunds", in: 0...SpecFormat.maxPrice) { economy.startingFunds = funds }
         if let rate = try fields.int("taxRate", in: 0...CityBudget.maxTaxRate) { economy.taxRate = rate }
+        if let taxCut = try Self.petition(&fields, "taxCut") { economy.taxCut = taxCut }
     }
 
     // An ordinance the definitions have is changed by what an entry gives. One they don't is added,
@@ -381,6 +382,7 @@ extension CityDefinitions {
     private mutating func applyOrdinances(_ entries: [XMLFields]) throws(FormatError) {
         var ordinances = self.ordinances
         try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
+            guard id != Petition.taxCutID else { throw FormatError("\(entry.at("id")): '\(id)' is what a tax cut goes by, so no ordinance can have it.") }
             let name = try Self.name(&entry)
             let category = try Self.category(&entry)
             let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
@@ -548,10 +550,10 @@ extension CityDefinitions {
         return category
     }
 
-    // A given petition replaces an ordinance's whole. Nil when an entry has none, which leaves the
-    // ordinance's as it is, and a nil one inside when it says nobody asks.
-    private static func petition(_ entry: inout XMLFields) throws(FormatError) -> PetitionSpec?? {
-        guard var fields = try entry.object("petition") else { return nil }
+    // A given petition, an ordinance's or a tax cut's, replaces the whole. Nil when an entry has none,
+    // which leaves it as it is, and a nil one inside when it says nobody asks.
+    private static func petition(_ entry: inout XMLFields, _ element: String = "petition") throws(FormatError) -> PetitionSpec?? {
+        guard var fields = try entry.object(element) else { return nil }
         let name = try fields.requiredString("when")
         if name == SpecFormat.noPetition {
             fields.finish()
@@ -692,7 +694,7 @@ extension CityDefinitions {
                     "petitioner", [("id", petitioner.id), ("name", petitioner.name), ("issue", petitioner.issue.rawValue), ("portrait", petitioner.portrait.flatMap(art))],
                     children: petitioner.plea.map { [XMLTag("plea", text: $0)] } ?? [])
             }),
-            ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
+            ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")], children: [Self.petitionTag(economy.taxCut, "taxCut")])]),
         ]
     }
 
@@ -715,9 +717,9 @@ extension CityDefinitions {
         return hash.value
     }
 
-    private static func petitionTag(_ petition: PetitionSpec?) -> XMLTag {
-        guard let petition else { return XMLTag("petition", [("when", SpecFormat.noPetition)]) }
-        return XMLTag("petition", [("when", petition.condition.rawValue), attribute(of: petition.limit), ("priority", "\(petition.priority)")], text: petition.headline ?? "")
+    private static func petitionTag(_ petition: PetitionSpec?, _ element: String = "petition") -> XMLTag {
+        guard let petition else { return XMLTag(element, [("when", SpecFormat.noPetition)]) }
+        return XMLTag(element, [("when", petition.condition.rawValue), attribute(of: petition.limit), ("priority", "\(petition.priority)")], text: petition.headline ?? "")
     }
 
     private static func attribute(of limit: ConditionLimit) -> (String, String?) {

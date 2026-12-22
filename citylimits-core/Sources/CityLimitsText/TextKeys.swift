@@ -673,6 +673,7 @@ public enum NewsText: String, TextKey {
     public static let table = 20
 
     case petition
+    case taxCut
     case enacted
     case repealed
     case offerToSell
@@ -688,7 +689,7 @@ public enum NewsText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .petition, .moneySent, .powerWhole: 3
+        case .petition, .taxCut, .moneySent, .powerWhole: 3
         case .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
@@ -903,6 +904,10 @@ public enum AdvisorText: String, TextKey {
     case earns
     case costs
     case ask
+    /// A petition for lower taxes: its name, the way to agree, and what it changes.
+    case taxCut
+    case agree
+    case taxes
     /// Who asks when no petitioner has the issue.
     case residents
     /// What a petitioner with no words of their own says. The game's have theirs, by their id.
@@ -988,6 +993,10 @@ public enum AdvisorText: String, TextKey {
     case zackOnLessTraffic
     case zackOnMoreTraffic
     case zackOnSameTraffic
+    case kitOnTaxCut
+    case kitOnHighTaxCut
+    case ciaraOnTaxCut
+    case zackOnTaxCut
     /// What an advisor with no words on it says.
     case opinion
 }

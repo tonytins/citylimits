@@ -44,13 +44,14 @@ struct SavingTests {
         let city = CitySimulation(map: TileMap(width: size.width, height: size.height, terrain: Array(repeating: .grass, count: size.width * size.height)), seed: 1)
         let before = city.checksum()
         #expect(city.perform(.declinePetition("salesTax")).wasTaken && city.perform(.declinePetition("smokeDetectors")).wasTaken)
+        #expect(city.perform(.declinePetition("taxCut")).wasTaken)
         let back = try CityFiles.read(bytes: CityFiles.bytes(city)).city
-        #expect(back.ordinances.turnedDown == ["salesTax", "smokeDetectors"])
+        #expect(back.ordinances.turnedDown == ["salesTax", "smokeDetectors", "taxCut"])
         #expect(back.checksum() == city.checksum() && back.checksum() != before)
         // One from a mod that's gone is kept too, and can still run out.
         back.ordinances.turnedDown.append("curfew")
         let without = try CityFiles.read(bytes: CityFiles.bytes(back)).city
-        for id in ["salesTax", "smokeDetectors", "curfew"] { #expect(without.perform(.allowPetition(id)) == .done) }
+        for id in ["salesTax", "smokeDetectors", "taxCut", "curfew"] { #expect(without.perform(.allowPetition(id)) == .done) }
         #expect(without.checksum() == before)
     }
 

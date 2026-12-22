@@ -35,7 +35,7 @@ public final class CitySimulation {
     private static let peopleBeforeStationFundingMatters = 20
     private static let serviceEffectNeedingFunding = 700
     // Taxes above this are too high; roads funded below this, with more of them than this, need funding.
-    private static let highestFairTax = 12
+    public static let highestFairTax = 12
     private static let roadEffectNeedingFunding = 20
     private static let roadsBeforeFundingMatters = 30
     // Roads funded below this crumble now and then: a tile has a 1 in 512 chance a cycle to be
@@ -262,7 +262,7 @@ public final class CitySimulation {
             if cityTime % CityCalendar.countsPerMonth == 0 {
                 census.recordMonth()
                 community.updateNeeds(residents: census.residential)
-                askForOrdinance()
+                petitionMayor()
                 dealWithNeighbours()
             }
             collectTaxes()
@@ -458,12 +458,10 @@ public final class CitySimulation {
         maps.industryPollutionPercent = ordinances.scaled(.industrialPollution, 100)
     }
 
-    // Each quarter the city asks for the ordinance it most wants, as SimCity 3000's petitions do.
-    private func askForOrdinance() {
-        guard cityTime % (CityCalendar.countsPerMonth * 3) == 0,
-            let wanted = ordinances.mostWanted(population: census.cityPopulation, standing: standing(on:))
-        else { return }
-        onEvent?(.ordinance(OrdinanceNews(ordinance: wanted, kind: .petition)))
+    // Each quarter the city asks for what it most wants, as SimCity 3000's petitions do.
+    private func petitionMayor() {
+        guard cityTime % (CityCalendar.countsPerMonth * 3) == 0, let wanted = mostWanted else { return }
+        onEvent?(.petition(wanted))
     }
 
     // How the city stands on a condition; 1 or 0 for what's only so or not.

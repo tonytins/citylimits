@@ -109,13 +109,62 @@ struct CitySimulationTests {
         let city = CitySimulation(
             map: TileMap(width: 16, height: 16, terrain: Array(repeating: .grass, count: 256)), seed: 1, definitions: definitions)
         var asked: [String] = []
-        city.onEvent = { if case .ordinance(let item) = $0, item.kind == .petition { asked.append(item.ordinance.id) } }
+        city.onEvent = { if case .petition(let petition) = $0 { asked.append(petition.id) } }
         // Four thousand people, without the town to house them, for half a year.
         for _ in 0..<CityCalendar.stepsPerYear / 2 {
             city.census.residential = 200
             city.tick()
         }
         #expect(asked == ["bikeLanes", "bikeLanes"])
+    }
+
+    /// A city of these people at this rate, with nothing wrong but its taxes.
+    private func taxed(_ rate: Int, people: Int = 4000, definitions: CityDefinitions = .base) -> CitySimulation {
+        let map = TileMap(width: 16, height: 16, terrain: Array(repeating: .grass, count: 256))
+        let city = CitySimulation(map: map, seed: 1, definitions: definitions)
+        city.census.cityPopulation = people
+        city.perform(.setTaxRate(rate))
+        return city
+    }
+
+    @Test func residentsAskForLowerTaxesButNotForLowOnes() throws {
+        func asked(_ rate: Int) -> [Int]? { if case .taxCut(let cut)? = taxed(rate).mostWanted { [cut.from, cut.to] } else { nil } }
+        #expect((0...8).allSatisfy { asked($0) == nil })
+        #expect(asked(9) == [9, 7] && asked(10) == [10, 8] && asked(20) == [20, 18])
+        #expect(taxed(20, people: 1999).mostWanted == nil)
+        // A mod can have them ask sooner, but never for less than does no harm, or not at all.
+        let sooner = try CityDefinitions.base.applying([SpecFile("t.xml", #"<definitions version="1"><economy><taxCut when="population" above="1"/></economy></definitions>"#)])
+        #expect(taxed(8, definitions: sooner).mostWanted?.id == "taxCut" && taxed(7, definitions: sooner).mostWanted == nil)
+        let never = try CityDefinitions.base.applying([SpecFile("t.xml", #"<definitions version="1"><economy><taxCut when="never"/></economy></definitions>"#)])
+        #expect(taxed(20, definitions: never).mostWanted == nil && taxed(20, definitions: never).perform(.declinePetition("taxCut")) == .refused(.noPetition))
+        // Money comes first.
+        let short = taxed(12)
+        short.budget.lastYear = BudgetYear(
+            taxRate: 12, taxIncome: 0, roadRequest: 0, roadFunded: 10, fireRequest: 0, fireFunded: 0, policeRequest: 0, policeFunded: 0,
+            cut: false, ordinanceIncome: 0, ordinanceCost: 0, dealIncome: 0, dealCost: 0)
+        #expect(short.mostWanted?.id == "salesTax")
+    }
+
+    @Test func aTaxCutIsGivenOnceAndRestsAsARefusalDoes() {
+        let city = taxed(12)
+        #expect(city.perform(.cutTax(to: 9)) == .refused(.noPetition) && city.perform(.cutTax(to: 10)) == .done)
+        #expect(city.budget.taxRate == 10 && city.ordinances.turnedDown == ["taxCut"] && city.mostWanted == nil)
+        #expect(city.perform(.cutTax(to: 8)) == .refused(.noPetition) && city.budget.taxRate == 10)
+        #expect(city.perform(.allowPetition("taxCut")) == .done && city.mostWanted?.id == "taxCut")
+        #expect(city.perform(.declinePetition("taxCut")) == .done && city.perform(.declinePetition("taxCut")) == .refused(.noPetition))
+        #expect(city.budget.taxRate == 10 && city.mostWanted == nil)
+    }
+
+    /// What the window says a cut costs is what the budget then loses.
+    @Test func aTaxCutCostsWhatItSays() throws {
+        let city = SimulationParityTests.scriptedTown()
+        for _ in 0..<CityCalendar.stepsPerYear { city.tick() }
+        city.perform(.setTaxRate(12))
+        let before = city.estimateBudget().taxIncome
+        let cut = try #require(city.possibleTaxCut)
+        #expect(city.perform(.cutTax(to: 10)) == .done && before > 0)
+        #expect(city.yearlyMoney(of: .taxCut(cut)) == city.estimateBudget().taxIncome - before)
+        #expect(cut.effects == [.residentialDemand: 100, .commercialDemand: 100, .industrialDemand: 100])
     }
 
     @Test func taxAndFundingStayInRange() {

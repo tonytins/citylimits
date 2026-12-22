@@ -96,24 +96,24 @@ struct GameTextTests {
         let city = CitySimulation(map: map, seed: 1)
         for petitioner in city.definitions.petitioners {
             let ordinance = OrdinanceSpec(id: "naps", name: "Afternoon naps", money: 0, effects: [:], petition: PetitionSpec(condition: petitioner.issue))
-            let told = GameText.english.petition(for: ordinance, in: city, mayor: "Mayor Ann")
-            #expect(told.petitioner == petitioner.name && told.ordinance == "Afternoon Naps")
+            let told = GameText.english.words(for: .ordinance(ordinance), in: city, mayor: "Mayor Ann")
+            #expect(told.petitioner == petitioner.name && told.wanted == "Afternoon Naps")
             #expect(told.plea.contains("Mayor Ann") && told.plea.contains("Afternoon Naps") && told.plea.contains(petitioner.name))
             #expect(!told.plea.contains("{") && !told.plea.hasPrefix("We'd like"))
-            #expect(GameText.english.yearlyMoney(of: ordinance, in: city) == nil)
+            #expect(GameText.english.yearlyMoney(of: .ordinance(ordinance), in: city) == nil)
         }
         let nobodys = OrdinanceSpec(id: "naps", name: "Naps", money: 0, effects: [:], petition: PetitionSpec(condition: .population, limit: .above(1)))
-        #expect(GameText.english.petition(for: nobodys, in: city, mayor: "Mayor") == ("The Residents", "Naps", "We'd like Naps in \(city.name), Mayor."))
+        #expect(GameText.english.words(for: .ordinance(nobodys), in: city, mayor: "Mayor") == ("The Residents", "Naps", "We'd like Naps in \(city.name), Mayor."))
         city.census.cityPopulation = 4000
         let tax = try #require(city.definitions.ordinance("salesTax"))
-        #expect(GameText.english.yearlyMoney(of: tax, in: city) == "Earns $24 a year")
+        #expect(GameText.english.yearlyMoney(of: .ordinance(tax), in: city) == "Earns $24 a year")
     }
 
     private static func opinion(_ advisor: AdvisorSpec, _ ordinance: OrdinanceSpec, people: Int = 4000) -> String {
         let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
         let city = CitySimulation(map: map, seed: 1)
         city.census.cityPopulation = people
-        return GameText.english.opinion(of: advisor, on: ordinance, in: city, mayor: "Mayor Ann")
+        return GameText.english.opinion(of: advisor, on: .ordinance(ordinance), in: city, mayor: "Mayor Ann")
     }
 
     @Test func eachOfTheGamesAdvisorsHasAViewOfEachOfItsOrdinances() {
@@ -141,6 +141,28 @@ struct GameTextTests {
         #expect(Self.opinion(ciara, naps(0, [.crime: 0])).hasPrefix("No view."))
         #expect(Self.opinion(zack, naps(0, [.traffic: -5])).hasPrefix("For.") && Self.opinion(zack, naps(0, [.traffic: 5])).hasPrefix("Against."))
         #expect(Self.opinion(zack, naps(0, [.fires: -5])).hasPrefix("No view."))
+    }
+
+    @Test func aTaxCutIsAskedForAndJudgedInWords() throws {
+        func petition(_ rate: Int) throws -> (city: CitySimulation, petition: Petition) {
+            let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1)
+            city.census.cityPopulation = 4000
+            city.perform(.setTaxRate(rate))
+            return (city, try #require(city.mostWanted))
+        }
+        let (fair, high) = (try petition(12), try petition(13))
+        let told = GameText.english.words(for: fair.petition, in: fair.city, mayor: "Mayor Ann")
+        #expect(told.petitioner == "Doris Goose" && told.wanted == "A Tax Cut To 10%" && told.plea.contains("A Tax Cut To 10% would help"))
+        let said = [fair, high].flatMap { each in
+            CityDefinitions.base.advisors.map { GameText.english.opinion(of: $0, on: each.petition, in: each.city, mayor: "Mayor Ann") }
+        }
+        #expect(said[0].hasPrefix("Against.") && said[0].contains("at 12%") && said[3].hasPrefix("For,") && said[3].contains("13% keeps away"))
+        #expect(said.allSatisfy { !$0.contains("{") && !$0.contains("no strong view") } && Set(said).count == 4)
+        var moss = AdvisorSpec(id: "moss", name: "Moss")
+        moss.opinions = [.init(ordinance: "taxCut", words: "From {taxRate}%.")]
+        #expect(GameText.english.opinion(of: moss, on: fair.petition, in: fair.city, mayor: "") == "From 12%.")
+        guard case .taxCut(let cut) = fair.petition else { Issue.record("not a tax cut"); return }
+        #expect(GameText.english.taxes(of: cut) == "Taxes go from 12% to 10%")
     }
 
     @Test func aModsOpinionsComeBeforeTheGames() throws {

@@ -192,7 +192,10 @@ extension CityDefinitions {
             // Power reaches the buildings along a road without a line beside every street;
             // Micropolis needs lines.
             roadCarriesPower: true, railCarriesPower: false),
-        economy: EconomySpec(startingFunds: 20000, taxRate: 7),
+        economy: EconomySpec(
+            startingFunds: 20000, taxRate: 7,
+            // Behind the petitions of a city short of money, which are at 47 to 50.
+            taxCut: PetitionSpec(condition: .taxRate, limit: .above(8), priority: 45)),
         // Four that earn money at some cost, and six that cost money for some good. Money is per
         // 1,000 people a year, against a city of 10,000 collecting about $500 in taxes at 7%;
         // demand is in the units the tax rate pushes it by, a percent of tax being 20 to 30.

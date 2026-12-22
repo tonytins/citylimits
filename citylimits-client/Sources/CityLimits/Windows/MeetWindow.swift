@@ -28,8 +28,9 @@ final class MeetWindow {
         var headlines: [String] = []
         var open: Int?
         var words: String
-        // What an ordinance does, under its petitioner's words.
+        // What the open petition would do, under its petitioner's words, and the way to agree to it.
         var effects: [String] = []
+        var agree = AdvisorText.enact
         // Who was asked about it, and what they think.
         var asked: String?
         var opinion = ""
@@ -57,9 +58,9 @@ final class MeetWindow {
     // What everyone has to say, and the picked one's part of it that has a button.
     private var standing: [AdvisorTopic] = []
     private var listed: [AdvisorTopic] = []
-    // The petition that's open, by its ordinance's id. While one is, no advisor is.
+    // The petition that's open, by its id. While one is, no advisor is.
     private var openPetition: String?
-    private var asked: [OrdinanceSpec] = []
+    private var asked: [Petition] = []
     // The advisor asked about the open petition.
     private var consulted: Int?
     // Where the open petition's portrait goes in the window.
@@ -70,7 +71,7 @@ final class MeetWindow {
     /// What the advisors have to say of the city now.
     var topics: () -> [AdvisorTopic] = { [] }
     /// The petitions that wait for an answer.
-    var petitions: () -> [OrdinanceSpec] = { [] }
+    var petitions: () -> [Petition] = { [] }
     /// Told when the player follows a piece of advice.
     var onHelp: ((Help) -> Void)?
 
@@ -82,7 +83,6 @@ final class MeetWindow {
         frame = WindowFrame(view: view, title: gameText.string(AdvisorText.title))
         frame.showsMinimizeButton = true
         view.setText(gameText.string(AdvisorText.petitions), named: "petitions")
-        view.setText(gameText.string(AdvisorText.enact), named: "enact")
         view.setText(gameText.string(AdvisorText.turnDown), named: "turnDown")
         view.setText(gameText.string(AdvisorText.ask), named: "ask")
         for index in 0..<SpecFormat.maxAdvisors {
@@ -108,7 +108,7 @@ final class MeetWindow {
     }
 
     /// Opens it on a petition.
-    func open(on petition: OrdinanceSpec, in windows: WindowManager) {
+    func open(on petition: Petition, in windows: WindowManager) {
         (openPetition, consulted) = (petition.id, nil)
         open(in: windows)
     }
@@ -143,8 +143,11 @@ final class MeetWindow {
             openTopic = openTopic == listed[index].id ? nil : listed[index].id
         } else if name == "help", let topic = listed.first(where: { $0.id == openTopic }), let help = Self.help(with: topic) {
             onHelp?(help)
-        } else if name == "enact", let openPetition {
-            orders.give(.setOrdinance(openPetition, enacted: true))
+        } else if name == "enact", let petition = asked.first(where: { $0.id == openPetition }) {
+            switch petition {
+            case .ordinance(let ordinance): orders.give(.setOrdinance(ordinance.id, enacted: true))
+            case .taxCut(let cut): orders.give(.cutTax(to: cut.to))
+            }
         } else if name == "turnDown", let openPetition {
             orders.give(.declinePetition(openPetition))
         } else if name == "ask", let petition = asked.first(where: { $0.id == openPetition }) {
@@ -154,8 +157,8 @@ final class MeetWindow {
     }
 
     // Whoever looks after what the petition is about, or else the last one picked.
-    private func firstToAsk(about petition: OrdinanceSpec) -> Int {
-        let topic = city.definitions.advisorTopics.first { $0.condition == petition.petition?.condition }
+    private func firstToAsk(about petition: Petition) -> Int {
+        let topic = city.definitions.advisorTopics.first { $0.condition == petition.spec?.condition }
         return advisors.firstIndex { $0.id == topic?.advisor } ?? picked
     }
 
@@ -176,18 +179,25 @@ final class MeetWindow {
         let mayor = mayorTitle()
         (standing, listed) = (topics(), [])
         asked = Array(petitions().prefix(Self.mostPetitions))
-        let told = asked.map { gameText.petition(for: $0, in: city, mayor: mayor) }
+        let told = asked.map { gameText.words(for: $0, in: city, mayor: mayor) }
         // One that was answered, or isn't wanted any more, gives way to the advisor.
         let index = asked.firstIndex { $0.id == openPetition }
         if index == nil { (openPetition, consulted) = (nil, nil) }
-        var now = Shown(mayor: mayor, city: city.name, petitions: told.map { "\($0.petitioner): \($0.ordinance)" }, openPetition: index, name: "", role: "", words: "")
+        var now = Shown(mayor: mayor, city: city.name, petitions: told.map { "\($0.petitioner): \($0.wanted)" }, openPetition: index, name: "", role: "", words: "")
         if let index {
-            let ordinance = asked[index]
-            (now.name, now.role, now.words) = (told[index].petitioner, told[index].ordinance, told[index].plea)
-            now.effects = [ordinance.description, CityPanelWindow.effects(of: ordinance), gameText.yearlyMoney(of: ordinance, in: city)].compactMap { $0 }
+            let petition = asked[index]
+            (now.name, now.role, now.words) = (told[index].petitioner, told[index].wanted, told[index].plea)
+            switch petition {
+            case .ordinance(let ordinance):
+                now.effects = [ordinance.description, CityPanelWindow.effects(of: ordinance)].compactMap { $0 }
+            case .taxCut(let cut):
+                now.effects = [CityPanelWindow.list(cut.effects, of: gameText.taxes(of: cut))]
+                now.agree = .agree
+            }
+            if let money = gameText.yearlyMoney(of: petition, in: city) { now.effects.append(money) }
             if let consulted, advisors.indices.contains(consulted) {
                 now.asked = advisors[consulted].name
-                now.opinion = gameText.opinion(of: advisors[consulted], on: ordinance, in: city, mayor: mayor)
+                now.opinion = gameText.opinion(of: advisors[consulted], on: petition, in: city, mayor: mayor)
             }
         } else {
             guard advisors.indices.contains(picked) else { return }
@@ -275,6 +285,7 @@ final class MeetWindow {
 
         view.setHidden(now.help == nil, named: "help")
         for name in ["enact", "turnDown"] { view.setHidden(!isPetition, named: name) }
+        view.setText(gameText.string(now.agree), named: "enact")
         view.setHidden(!isPetition || now.asked != nil, named: "ask")
         if let help = now.help {
             let text: AdvisorText = switch help {
@@ -306,7 +317,7 @@ final class MeetWindow {
                 DrawCircleV(dot, 4, Palette.newsAdvisory)
             }
         }
-        if let place = petitionerPlace, let issue = asked.first(where: { $0.id == openPetition })?.petition?.condition {
+        if let place = petitionerPlace, let issue = asked.first(where: { $0.id == openPetition })?.spec?.condition {
             let portrait = city.definitions.petitioner(for: issue).flatMap { portraits.portrait(of: $0) }
             draw(portrait, in: Rectangle(x: content.x + place.x, y: content.y + place.y, width: place.width, height: place.height), isPicked: false)
         }

@@ -78,7 +78,7 @@ struct DefinitionTests {
         #expect(changed.facility(.airport).influences == [InfluenceSpec(effect: .crime, strength: 10, reach: 1)])
         #expect(!changed.infrastructure.roadCarriesPower)
         #expect(changed.infrastructure.bridge == 70)
-        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 6))
+        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 6, taxCut: CityDefinitions.base.economy.taxCut))
         #expect(changed.ordinance("salesTax")?.effects.isEmpty == true)
     }
 
@@ -256,7 +256,7 @@ struct DefinitionTests {
         #expect(changed.facility(.stadium).influences.isEmpty)
         #expect(!changed.infrastructure.roadCarriesPower && changed.infrastructure.road == 10)
         #expect(changed.ordinance("salesTax")?.effects == [.crime: -5])
-        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 7))
+        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 7, taxCut: CityDefinitions.base.economy.taxCut))
     }
 
     @Test func aModAddsOrdinancesUpToTheMost() throws {
@@ -377,6 +377,20 @@ struct DefinitionTests {
         let base = CityDefinitions.base
         for condition in base.ordinances.compactMap(\.petition?.condition) { #expect(base.petitioner(for: condition) != nil, "\(condition)") }
         #expect(Set(base.petitioners.map(\.issue)).count == base.petitioners.count)
+    }
+
+    @Test func aModChangesWhenResidentsAskForATaxCut() throws {
+        let base = CityDefinitions.base
+        #expect(base.economy.taxCut.map { base.petitioner(for: $0.condition)?.id } == "doris")
+        let changed = try base.applying([Self.xml(#"<economy><taxCut when="taxRate" above="10" priority="90">Wallets Of {city} March On City Hall</taxCut></economy>"#)])
+        #expect(changed.economy.taxCut == PetitionSpec(condition: .taxRate, limit: .above(10), priority: 90, headline: "Wallets Of {city} March On City Hall"))
+        #expect(changed.economy.startingFunds == base.economy.startingFunds)
+        #expect(try base.applying(changed.specFiles()) == changed)
+        let never = try base.applying([Self.xml(#"<economy><taxCut when="never"/></economy>"#)])
+        #expect(try never.economy.taxCut == nil && base.applying(never.specFiles()) == never)
+        #expect(throws: FormatError("any-name.xml: line 2, <ordinance> id: 'taxCut' is what a tax cut goes by, so no ordinance can have it.")) {
+            try base.applying([Self.xml(#"<ordinance id="taxCut" name="Tax cut" category="money"/>"#)])
+        }
     }
 
     @Test func whatAReaderDoesntKnowIsIgnoredAndNoted() throws {
