@@ -315,6 +315,29 @@ struct DefinitionTests {
         }
     }
 
+    @Test func modsGiveAnAdvisorOpinionsOfTheirOwn() throws {
+        let base = CityDefinitions.base
+        let one = try base.applying([Self.xml("""
+            <advisor id="kit"><opinions><opinion on="naps">Sleep is  free.</opinion><opinion>Hm.</opinion></opinions></advisor>
+            """)])
+        let both = try one.applying([Self.xml(#"<advisor id="kit"><opinions><opinion on="kites">Up.</opinion><opinion>No.</opinion></opinions></advisor>"#)])
+        typealias Opinion = AdvisorSpec.Opinion
+        #expect(both.advisors[0].opinions == [Opinion(ordinance: "naps", words: "Sleep is free."), Opinion(ordinance: nil, words: "No."), Opinion(ordinance: "kites", words: "Up.")])
+        #expect(try base.applying(both.specFiles()) == both)
+        #expect(both.checksum() == base.checksum())
+    }
+
+    @Test(arguments: [
+        (#"<opinion on="naps">A</opinion><opinion on="naps">B</opinion>"#, "'naps' is given twice."), ("<opinion>A</opinion><opinion>B</opinion>", "'any other' is given twice."),
+        ("<opinion/>", "needs 1 to 400 characters, not 0."), (#"<opinion on="a nap">A</opinion>"#, "'a nap' needs 1 to 64 letters and digits, starting with a letter."),
+        ((0...SpecFormat.maxOpinions).map { #"<opinion on="a\#($0)">A</opinion>"# }.joined(), "'kit' has 65 opinions, the most there can be."),
+    ])
+    func anOpinionThatCantBeKeptIsRefused(opinions: String, problem: String) {
+        #expect { try CityDefinitions.base.applying([Self.xml("<advisor id=\"kit\"><opinions>\(opinions)</opinions></advisor>")]) } throws: { error in
+            (error as? FormatError)?.message.hasSuffix(problem) == true
+        }
+    }
+
     @Test func theBasesTopicsAreAllItsAdvisors() {
         let base = CityDefinitions.base
         #expect(Set(base.advisorTopics.map(\.advisor)) == Set(base.advisors.map(\.id)))

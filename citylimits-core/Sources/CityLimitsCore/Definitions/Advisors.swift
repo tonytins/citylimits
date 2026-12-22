@@ -7,6 +7,16 @@ public struct AdvisorSpec: Hashable, Sendable {
     public var introduction: String?
     /// The path of a mod's portrait of them, or nil for the game's own.
     public var portrait: String?
+    /// What they think of ordinances, in a mod's words, one to an ordinance.
+    public var opinions: [Opinion] = []
+
+    public struct Opinion: Hashable, Sendable {
+        /// The ordinance's id, or nil for any they have no other words on.
+        public var ordinance: String?
+        public var words: String
+
+        public init(ordinance: String?, words: String) { (self.ordinance, self.words) = (ordinance, words) }
+    }
 }
 
 /// Someone who speaks for the residents when they ask for an ordinance, over one issue. Mods can

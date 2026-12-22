@@ -3,7 +3,7 @@
      portrait over; the open petitions, a button each; and under them whoever is picked. An advisor's
      headlines, a button each, open into the advice, with a button to what it's about; with none
      open, they say who they are. A petitioner says what they'd like, with what it does, and a button
-     for each answer. The game hides the places nobody has, stacks the rest under the last line of
+     for each answer, and under that what an advisor thinks of it, once one is asked. The game hides the places nobody has, stacks the rest under the last line of
      portraits, and makes the window as high as what they say. -->
 <UIScript version="1">
   <Window width="452" height="260"/>
@@ -49,7 +49,10 @@
 
   <Text name="words" x="12" y="320" width="428" height="72" style="figure"/>
   <Text name="effects" x="12" y="400" width="428" height="54" style="dim"/>
+  <Text name="asked" x="12" y="400" width="428" height="16" style="figure"/>
+  <Text name="opinion" x="12" y="418" width="428" height="72" style="figure"/>
   <Button name="help" x="12" y="460" width="160" height="22" style="button"/>
   <Button name="enact" x="12" y="460" width="104" height="22" style="button"/>
   <Button name="turnDown" x="124" y="460" width="104" height="22" style="button"/>
+  <Button name="ask" x="236" y="460" width="128" height="22" style="button"/>
 </UIScript>

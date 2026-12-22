@@ -29,6 +29,8 @@ public enum SpecFormat {
     /// The most advisors, and topics between them, a city's definitions can hold.
     public static let maxAdvisors = 16
     public static let maxAdvisorTopics = 64
+    /// The most opinions one advisor has: one for each ordinance there can be, and one for the rest.
+    public static let maxOpinions = maxOrdinances + 1
     public static let maxPetitioners = 32
     static let maxPetitionFires = 1000
     static let maxTrafficAverage = 1000
@@ -406,10 +408,11 @@ extension CityDefinitions {
         self.ordinances = ordinances
     }
 
-    private static func id(_ entry: inout XMLFields) throws(FormatError) -> String {
-        let id = try entry.requiredString("id")
+    private static func id(_ entry: inout XMLFields) throws(FormatError) -> String { try validId(try entry.requiredString("id"), at: entry.at("id")) }
+
+    private static func validId(_ id: String, at place: String) throws(FormatError) -> String {
         guard SpecFormat.isValidOrdinanceId(id) else {
-            throw FormatError("\(entry.at("id")): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
+            throw FormatError("\(place): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
         }
         return id
     }
@@ -422,6 +425,7 @@ extension CityDefinitions {
             if let role = try entry.shortText("role") { advisor.role = role }
             if let introduction = try entry.speech("introduction") { advisor.introduction = introduction }
             if let portrait = try Self.artFile(&entry, "portrait", folder) { advisor.portrait = portrait }
+            try Self.addOpinions(to: &advisor, &entry)
         }
         try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
             let name = try Self.name(&entry)
@@ -439,6 +443,27 @@ extension CityDefinitions {
             advisors.append(advisor)
         }
         self.advisors = advisors
+    }
+
+    // An opinion replaces the one there on the same ordinance and leaves the rest, so mods can each
+    // give an advisor words on an ordinance of their own. The ordinance needn't be there, as it may
+    // be another mod's.
+    private static func addOpinions(to advisor: inout AdvisorSpec, _ entry: inout XMLFields) throws(FormatError) {
+        var seen = Set<String?>()
+        for var each in try entry.entries("opinions", of: "opinion") ?? [] {
+            let ordinance = try each.string("on").map { (id: String) throws(FormatError) in try validId(id, at: each.at("on")) }
+            guard seen.insert(ordinance).inserted else { throw FormatError("\(each.path): '\(ordinance ?? "any other")' is given twice.") }
+            each.finish()
+            let words = try SpecFormat.line(each.tag.text, atMost: SpecFormat.maxSpeechLength, at: each.path)
+            if let index = advisor.opinions.firstIndex(where: { $0.ordinance == ordinance }) {
+                advisor.opinions[index].words = words
+                continue
+            }
+            guard advisor.opinions.count < SpecFormat.maxOpinions else {
+                throw FormatError("\(each.path): '\(advisor.id)' has \(SpecFormat.maxOpinions) opinions, the most there can be.")
+            }
+            advisor.opinions.append(AdvisorSpec.Opinion(ordinance: ordinance, words: words))
+        }
     }
 
     // A topic the definitions have is changed by what an entry gives, as when it goes to another
@@ -655,7 +680,9 @@ extension CityDefinitions {
             (Self.advisorsFile, advisors.map { advisor in
                 XMLTag(
                     "advisor", [("id", advisor.id), ("name", advisor.name), ("role", advisor.role), ("portrait", advisor.portrait.flatMap(art))],
-                    children: advisor.introduction.map { [XMLTag("introduction", text: $0)] } ?? [])
+                    children: (advisor.introduction.map { [XMLTag("introduction", text: $0)] } ?? []) + (advisor.opinions.isEmpty ? [] : [
+                        XMLTag("opinions", children: advisor.opinions.map { XMLTag("opinion", [("on", $0.ordinance)], text: $0.words) })
+                    ]))
             } + advisorTopics.map { topic in
                 XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit), ("people", "\(topic.people)")], children: topic.words.map {
                     [XMLTag("headline", text: $0.headline), XMLTag("advice", text: $0.advice)]

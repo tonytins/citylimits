@@ -6,7 +6,7 @@ import Raylib
 /// Who the mayor can meet (`Interface/meet.uix`): the city's advisors, by their portraits, the
 /// residents with a petition, and what the one picked has to say. An advisor's headlines open into
 /// advice, with the way to what it's about; with none open, they introduce themselves. A petition is
-/// enacted or turned down. It stays open beside the map and minimizes.
+/// enacted or turned down, and while one is open the portraits ask what an advisor thinks of it. It stays open beside the map and minimizes.
 @MainActor
 final class MeetWindow {
     /// What an advisor's advice leads to.
@@ -30,6 +30,9 @@ final class MeetWindow {
         var words: String
         // What an ordinance does, under its petitioner's words.
         var effects: [String] = []
+        // Who was asked about it, and what they think.
+        var asked: String?
+        var opinion = ""
         var help: Help?
     }
 
@@ -57,6 +60,8 @@ final class MeetWindow {
     // The petition that's open, by its ordinance's id. While one is, no advisor is.
     private var openPetition: String?
     private var asked: [OrdinanceSpec] = []
+    // The advisor asked about the open petition.
+    private var consulted: Int?
     // Where the open petition's portrait goes in the window.
     private var petitionerPlace: Rectangle?
     private var shown: Shown?
@@ -79,6 +84,7 @@ final class MeetWindow {
         view.setText(gameText.string(AdvisorText.petitions), named: "petitions")
         view.setText(gameText.string(AdvisorText.enact), named: "enact")
         view.setText(gameText.string(AdvisorText.turnDown), named: "turnDown")
+        view.setText(gameText.string(AdvisorText.ask), named: "ask")
         for index in 0..<SpecFormat.maxAdvisors {
             let name = Self.button(index)
             view.setHidden(!advisors.indices.contains(index), named: name)
@@ -103,7 +109,7 @@ final class MeetWindow {
 
     /// Opens it on a petition.
     func open(on petition: OrdinanceSpec, in windows: WindowManager) {
-        openPetition = petition.id
+        (openPetition, consulted) = (petition.id, nil)
         open(in: windows)
     }
 
@@ -123,10 +129,15 @@ final class MeetWindow {
 
     private func press(_ name: String) {
         if let index = advisors.indices.first(where: { name == Self.button($0) }) {
-            (picked, openTopic, openPetition) = (index, nil, nil)
+            if openPetition != nil {
+                // A second press folds away what they think.
+                consulted = consulted == index ? nil : index
+            } else {
+                (picked, openTopic) = (index, nil)
+            }
         } else if let index = asked.indices.first(where: { name == Self.petition($0) }) {
             // A second press goes back to the advisor.
-            openPetition = openPetition == asked[index].id ? nil : asked[index].id
+            (openPetition, consulted) = (openPetition == asked[index].id ? nil : asked[index].id, nil)
         } else if let index = listed.indices.first(where: { name == Self.headline($0) }) {
             // A second press on the open one folds it away.
             openTopic = openTopic == listed[index].id ? nil : listed[index].id
@@ -136,8 +147,16 @@ final class MeetWindow {
             orders.give(.setOrdinance(openPetition, enacted: true))
         } else if name == "turnDown", let openPetition {
             orders.give(.declinePetition(openPetition))
+        } else if name == "ask", let petition = asked.first(where: { $0.id == openPetition }) {
+            consulted = firstToAsk(about: petition)
         }
         refresh()
+    }
+
+    // Whoever looks after what the petition is about, or else the last one picked.
+    private func firstToAsk(about petition: OrdinanceSpec) -> Int {
+        let topic = city.definitions.advisorTopics.first { $0.condition == petition.petition?.condition }
+        return advisors.firstIndex { $0.id == topic?.advisor } ?? picked
     }
 
     // Good news needs no help, so it leads nowhere on the map.
@@ -160,12 +179,16 @@ final class MeetWindow {
         let told = asked.map { gameText.petition(for: $0, in: city, mayor: mayor) }
         // One that was answered, or isn't wanted any more, gives way to the advisor.
         let index = asked.firstIndex { $0.id == openPetition }
-        if index == nil { openPetition = nil }
+        if index == nil { (openPetition, consulted) = (nil, nil) }
         var now = Shown(mayor: mayor, city: city.name, petitions: told.map { "\($0.petitioner): \($0.ordinance)" }, openPetition: index, name: "", role: "", words: "")
         if let index {
             let ordinance = asked[index]
             (now.name, now.role, now.words) = (told[index].petitioner, told[index].ordinance, told[index].plea)
             now.effects = [ordinance.description, CityPanelWindow.effects(of: ordinance), gameText.yearlyMoney(of: ordinance, in: city)].compactMap { $0 }
+            if let consulted, advisors.indices.contains(consulted) {
+                now.asked = advisors[consulted].name
+                now.opinion = gameText.opinion(of: advisors[consulted], on: ordinance, in: city, mayor: mayor)
+            }
         } else {
             guard advisors.indices.contains(picked) else { return }
             let advisor = advisors[picked]
@@ -242,10 +265,17 @@ final class MeetWindow {
             y += Self.margin / 2
             write("effects", now.effects.flatMap(wrapped))
         }
+        for name in ["asked", "opinion"] { view.setHidden(now.asked == nil, named: name) }
+        if let asked = now.asked {
+            y += Self.margin
+            write("asked", [fitted(asked, width)])
+            write("opinion", wrapped(now.opinion))
+        }
         y += Self.margin
 
         view.setHidden(now.help == nil, named: "help")
         for name in ["enact", "turnDown"] { view.setHidden(!isPetition, named: name) }
+        view.setHidden(!isPetition || now.asked != nil, named: "ask")
         if let help = now.help {
             let text: AdvisorText = switch help {
             case .budget: .openBudget
@@ -255,7 +285,7 @@ final class MeetWindow {
             view.setText(gameText.string(text), named: "help")
             lift("help")
         } else if isPetition {
-            for name in ["enact", "turnDown"] { lift(name) }
+            for name in ["enact", "turnDown", "ask"] { lift(name) }
         }
         if isPetition || now.help != nil { y += Self.buttonHeight + Self.margin }
         view.setWindowSize(Vector2(x: view.windowSize.x, y: y))
@@ -269,7 +299,7 @@ final class MeetWindow {
         let theme = Interface.theme
         for (index, advisor) in advisors.enumerated() {
             guard let place = view.bounds(named: Self.button(index), at: Vector2(x: content.x, y: content.y)) else { continue }
-            draw(portraits.portrait(of: advisor), in: place, isPicked: index == picked && openPetition == nil)
+            draw(portraits.portrait(of: advisor), in: place, isPicked: index == (openPetition == nil ? picked : consulted))
             if standing.contains(where: { $0.advisor == advisor.id }) {
                 let dot = Vector2(x: place.x + place.width - 8, y: place.y + 8)
                 DrawCircleV(dot, 5, theme.border)

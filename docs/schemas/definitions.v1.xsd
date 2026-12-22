@@ -239,6 +239,20 @@
   <xs:complexType name="advisor">
     <xs:all>
       <xs:element name="introduction" type="speech" minOccurs="0"/>
+      <!-- What they think of an ordinance, by its id, or, with no on, of any they have no other words for. -->
+      <xs:element name="opinions" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="opinion" minOccurs="0" maxOccurs="65">
+              <xs:complexType>
+                <xs:simpleContent>
+                  <xs:extension base="speech"><xs:attribute name="on" type="lettersAndDigits"/></xs:extension>
+                </xs:simpleContent>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
     </xs:all>
     <xs:attribute name="id" type="lettersAndDigits" use="required"/>
     <xs:attribute name="name" type="words"/>

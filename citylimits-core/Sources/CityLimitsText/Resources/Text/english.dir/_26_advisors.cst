@@ -7,6 +7,9 @@
 // the number the topic goes by, and last year's {income} and what was {spent}.
 //
 // A petitioner's plea goes by their id, as in otisPlea. {ordinance} is what they ask for.
+//
+// What an advisor thinks of one goes by both ids, as in kitOnSalesTax, and is only said while the
+// ordinance does what it does in the game. {money} is what it earns or costs the city in a year.
 
 1.title ^Meet^
 2.role ^Advisor^
@@ -28,6 +31,7 @@
 26.turnDown ^Turn Down^
 27.earns ^Earns {money} a year^
 28.costs ^Costs {money} a year^
+29.ask ^Ask an Advisor^
 
 30.budgetHeadline ^Last Year's Budget Comes Up Short^
 31.budgetAdvice ^Last year {city} took in {income} and spent {spent}, {mayor}. I added it up three times, hoping. A point on the taxes would help, and so would paying for a little less.^
@@ -73,3 +77,48 @@
 77.rosaPlea ^Hi, {mayor}! {name}. I run a shop, and some days the only one in it is me. I've put in a slide. {ordinance} would bring somebody to use it.^
 78.hankPlea ^{name}, {mayor}. I'll be brief. The factories are quiet, and I don't fit behind any other desk in town. We'd like {ordinance}.^
 79.dorisPlea ^{mayor}. {name}. I added up my taxes this morning, and I honked. The whole street heard. {ordinance} would help.^
+
+// What the advisors think of a petition.
+60.opinion ^I've no strong view on {ordinance}, {mayor}.^
+80.kitOnSalesTax ^For. It brings in {money} a year, a few coins at a time. Shops will be a little slower to come, and I'll feel bad about that, {mayor}, somewhere around the second coin.^
+81.kitOnIncomeTax ^For. {money} a year, and all I have to do is ask. Fewer people will want to move here, {mayor}. I'd pay it twice, if the form had room.^
+82.kitOnLegalizedGambling ^For, but only just. It's {money} a year, and I don't even have to ask nicely. Crime goes up all over the city, though, and I'm the one the police send their bills to.^
+83.kitOnParkingFines ^For. {money} a year, and less traffic besides. I parked badly myself once, {mayor}. I've kept the receipt.^
+84.kitOnNeighbourhoodWatch ^I meant to be against it: {money} a year for people to look out of windows they already own. But crime goes down all over the city, and nobody has to build a thing. Fine. For.^
+85.kitOnSmokeDetectors ^For. {money} a year, and half as many fires start by themselves. I've tested one in my office, {mayor}. It went off when I saw the price of the others.^
+86.kitOnPollutionControls ^Against. We'd pay {money} a year for fewer factories to want to come here, and factories pay tax. The air would be cleaner, I'll grant you. I just can't find the column for air.^
+87.kitOnEnergyConservation ^For, to my surprise. It's {money} a year, and the plants we've already paid for power more than they did. I like a thing that works harder and doesn't ask for a raise.^
+88.kitOnTourismPromotion ^Against, until I see a brochure come back. It's {money} a year, {mayor}. More shops will want to come, and shops pay tax, but the postage goes out first.^
+89.kitOnIndustrialPromotion ^For, if we print on both sides. It's {money} a year to ask factories nicely, and the ones that come pay tax. I've tried asking them for nothing, {mayor}. They could tell.^
+90.ciaraOnSalesTax ^Against. It makes fewer shops want to come, and shops are where a city runs into itself. The money's real, {mayor}. So is a street with nothing on it.^
+91.ciaraOnIncomeTax ^Against. It makes fewer people want to move here, and they might have come from anywhere. I'd like to have met them.^
+92.ciaraOnLegalizedGambling ^Against. Crime goes up everywhere, {mayor}, not only beside the tables. From a planner's desk, that's the whole map paying for one room.^
+93.ciaraOnParkingFines ^For. Every trip leaves less traffic behind it, all over {city}, and not only on the street with the meter. I like an idea that reaches the edges.^
+94.ciaraOnNeighbourhoodWatch ^For. It brings crime down in every part of {city}, even the parts no station covers. And people who watch a street long enough start waving at it.^
+95.ciaraOnSmokeDetectors ^For. Fewer fires start, and it goes for every building on the map. I can't speak for the ones past the edge of it, {mayor}. I do think about them.^
+96.ciaraOnPollutionControls ^For. Industry gives off less smoke, and smoke has never once stopped at the zone line. Some factories will look elsewhere. I've always wondered what elsewhere is like.^
+97.ciaraOnEnergyConservation ^For. The same plants power more of {city}, and that's land we can keep for something with a view.^
+98.ciaraOnTourismPromotion ^For! More shops will want to come. And a brochure with {city} on it goes past the edge of the map, {mayor}. It'll see more of the world than I have.^
+99.ciaraOnIndustrialPromotion ^For, with some distance. More industry will want to come, and it brings its smoke along. Keep it well away from the homes, {mayor}, and everyone can be pleased about it.^
+100.zackOnSalesTax ^No view, {mayor}. It's about shops, and none of the shops sell trains. Not full-size ones. I've asked.^
+101.zackOnIncomeTax ^Against, by one stop. Fewer people moving here means fewer cars, and I was nearly for it. Then I thought of the empty seats.^
+102.zackOnLegalizedGambling ^Against. Crime goes up all over the city, platforms included. And I don't gamble, {mayor}. I take the ring road at five o'clock.^
+103.zackOnParkingFines ^For. For! Less traffic, and it pays {money} a year. You know what's never had a parking ticket, {mayor}? I'll wait.^
+104.zackOnNeighbourhoodWatch ^For. Crime goes down everywhere, and a street that feels safe is one you'd walk down to catch a train. I'm assuming a train. I always am.^
+105.zackOnSmokeDetectors ^For. Fewer fires, so fewer fire engines sitting behind everyone else. Everyone else could be on a train, {mayor}. I'm just saying.^
+106.zackOnPollutionControls ^For, as a start. It goes after the smoke from the factories, and leaves the cars alone. Do the cars next, {mayor}. I've drawn up a timetable.^
+107.zackOnEnergyConservation ^For. It gets more out of the plants we have. Going further on the same power, {mayor}: I've a whole speech about that, and it has wheels.^
+108.zackOnTourismPromotion ^For, with a question: how's everyone getting to these shops? I'd put a train on the brochure, {mayor}. Then I'd put one on the rails.^
+109.zackOnIndustrialPromotion ^For, if there are rails to the gate. More factories means more people heading for them at eight in the morning. I've seen eight in the morning, {mayor}. It doesn't move.^
+
+// The same, for any other ordinance, by the first of these that fits what it does.
+110.kitOnEarner ^For. It brings in {money} a year, {mayor}, and I've yet to meet a {money} I didn't like.^
+111.kitOnCost ^Against. It costs {money} a year, and then it does it again the year after. If you want what it does more than you want the money, {mayor}, I'll need a moment.^
+112.kitOnFree ^For. It costs nothing, {mayor}. I turned it over to check the back.^
+113.ciaraOnHelp ^For. I've looked at what it does for {city}, {mayor}, and there's nothing in it I'd take back out.^
+114.ciaraOnHarm ^Against. Put the money aside, {mayor}, and all it does is make something in {city} worse.^
+115.ciaraOnMixed ^I'm torn. It helps one thing and hurts another, {mayor}. I tried looking at it from further away, and it was still both.^
+116.ciaraOnNoEffect ^No view. It won't change {city} in any way I can see, {mayor}, and I look at all of it.^
+117.zackOnLessTraffic ^For. It takes traffic off the roads. It's no train, {mayor}, but I know a friend when I see one.^
+118.zackOnMoreTraffic ^Against. It puts more traffic on the roads. I've had letters about the roads, {mayor}. Not one of them asked for that.^
+119.zackOnSameTraffic ^No view. It won't take a single car off the road, {mayor}. Ask me about something that does. It's long, and it runs on rails.^

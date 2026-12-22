@@ -5,6 +5,11 @@
   <!-- The portrait is a PNG in the mod's folder, 50 by 50 or 100 by 100 pixels. -->
   <advisor id="moss" name="Moss" role="Parks Advisor" portrait="art/moss.png">
     <introduction>Hello, {mayor}. I'm {name}, and I look after the parks of {city}. No hurry. There's never any hurry.</introduction>
+    <!-- What Moss thinks of a petition, when the mayor asks: one of the game's by its id, and any other. -->
+    <opinions>
+      <opinion on="pollutionControls">For. Industry gives off less smoke, {mayor}, and I take very long breaths.</opinion>
+      <opinion>{ordinance}? Let me think it over, {mayor}. Come back in the spring.</opinion>
+    </opinions>
   </advisor>
 
   <!-- A topic of the mod's own. {figure} is the number it goes by, here the average crime. -->

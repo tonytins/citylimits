@@ -73,6 +73,36 @@ extension GameText {
         return (name, wanted, Self.filling(plea, ["{name}": name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted]))
     }
 
+    /// What an advisor thinks of an ordinance: a mod's words on it, the game's, a mod's on any, or
+    /// what follows from what it does. The game's own words are only for one that does as it does in
+    /// the game, so an advisor is never wrong about one a mod changed.
+    public func opinion(of advisor: AdvisorSpec, on ordinance: OrdinanceSpec, in city: CitySimulation, mayor: String) -> String {
+        func given(on id: String?) -> String? { advisor.opinions.first { $0.ordinance == id }?.words }
+        func own(_ subject: String) -> String? { AdvisorText(rawValue: "\(advisor.id)On\(subject)").map { string($0) } }
+        let games = CityDefinitions.base.ordinance(ordinance.id)
+        let isTheGames = games?.money == ordinance.money && games?.effects == ordinance.effects
+        let words =
+            given(on: ordinance.id) ?? (isTheGames ? own(ordinance.id.prefix(1).uppercased() + ordinance.id.dropFirst()) : nil) ?? given(on: nil)
+            ?? Self.traits(of: ordinance).lazy.compactMap(own).first ?? string(AdvisorText.opinion)
+        return Self.filling(words, [
+            "{name}": advisor.name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": Self.headlineCase(ordinance.name),
+            "{money}": "$" + NewsDesk.grouped(abs(ordinance.yearlyMoney(population: city.census.cityPopulation))),
+        ])
+    }
+
+    // What an advisor can go by when they've no words on an ordinance: each of the game's has words
+    // on one of the three, so which one they care about is up to the text.
+    private static func traits(of ordinance: OrdinanceSpec) -> [String] {
+        let traffic = ordinance.amount(of: .traffic)
+        let effects = ordinance.effects.filter { $0.value != 0 }
+        let good = effects.contains { ($0.value > 0) == $0.key.isGood }, bad = effects.contains { ($0.value > 0) != $0.key.isGood }
+        return [
+            ordinance.money == 0 ? "Free" : ordinance.money > 0 ? "Earner" : "Cost",
+            traffic == 0 ? "SameTraffic" : traffic < 0 ? "LessTraffic" : "MoreTraffic",
+            good && bad ? "Mixed" : good ? "Help" : bad ? "Harm" : "NoEffect",
+        ]
+    }
+
     /// What an ordinance would earn or cost a city in a year, or nil for one that's free.
     public func yearlyMoney(of ordinance: OrdinanceSpec, in city: CitySimulation) -> String? {
         let money = ordinance.yearlyMoney(population: city.census.cityPopulation)

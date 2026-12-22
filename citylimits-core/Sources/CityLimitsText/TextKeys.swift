@@ -902,6 +902,7 @@ public enum AdvisorText: String, TextKey {
     case turnDown
     case earns
     case costs
+    case ask
     /// Who asks when no petitioner has the issue.
     case residents
     /// What a petitioner with no words of their own says. The game's have theirs, by their id.
@@ -945,4 +946,48 @@ public enum AdvisorText: String, TextKey {
     case cleanAirAdvice
     case clearRoadsHeadline
     case clearRoadsAdvice
+    // What's thought of each of the game's ordinances, by both ids.
+    case kitOnSalesTax
+    case kitOnIncomeTax
+    case kitOnLegalizedGambling
+    case kitOnParkingFines
+    case kitOnNeighbourhoodWatch
+    case kitOnSmokeDetectors
+    case kitOnPollutionControls
+    case kitOnEnergyConservation
+    case kitOnTourismPromotion
+    case kitOnIndustrialPromotion
+    case ciaraOnSalesTax
+    case ciaraOnIncomeTax
+    case ciaraOnLegalizedGambling
+    case ciaraOnParkingFines
+    case ciaraOnNeighbourhoodWatch
+    case ciaraOnSmokeDetectors
+    case ciaraOnPollutionControls
+    case ciaraOnEnergyConservation
+    case ciaraOnTourismPromotion
+    case ciaraOnIndustrialPromotion
+    case zackOnSalesTax
+    case zackOnIncomeTax
+    case zackOnLegalizedGambling
+    case zackOnParkingFines
+    case zackOnNeighbourhoodWatch
+    case zackOnSmokeDetectors
+    case zackOnPollutionControls
+    case zackOnEnergyConservation
+    case zackOnTourismPromotion
+    case zackOnIndustrialPromotion
+    // And of any other, by what it does.
+    case kitOnEarner
+    case kitOnCost
+    case kitOnFree
+    case ciaraOnHelp
+    case ciaraOnHarm
+    case ciaraOnMixed
+    case ciaraOnNoEffect
+    case zackOnLessTraffic
+    case zackOnMoreTraffic
+    case zackOnSameTraffic
+    /// What an advisor with no words on it says.
+    case opinion
 }

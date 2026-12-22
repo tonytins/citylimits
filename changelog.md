@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.203
+
+- **Ask an advisor about a petition.** With one open in the Meet window, choose Ask an Advisor, or pick a portrait, and they say whether they're for it or against. Kit Welsh counts the money, Ciara Diamond looks at the whole city, and Zack Casey would sooner talk about trains.
+- **For modders:** [`<opinions>`](docs/modding/tuning.md#what-they-think-of-a-petition) give an advisor's views on ordinances, the game's or a mod's. Without any, the game's three judge a mod's ordinance by what it does.
+
 ## 0.9.202
 
 - **An autosave only replaces its own city's.** Two cities with one name, such as a Bridgeport of yours and the game's, used to write over each other's. The second now has a number of its own, and saving a city opened from an autosave asks before it replaces another city's file.

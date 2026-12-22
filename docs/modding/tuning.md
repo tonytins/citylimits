@@ -402,6 +402,7 @@ An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an
 | `role` | What they do, under their name. A new one's is `Advisor` | 1 to 80 characters |
 | `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 50 by 50 |
 | `<introduction>` | What they say when they have no advice open, with `{name}`, `{mayor}`, and `{city}` | 1 to 400 characters |
+| `<opinions>` | [What they think of ordinances](#what-they-think-of-a-petition), an `<opinion>` each | 1 to 400 characters each, 65 in all |
 
 A portrait that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game's own, or a silhouette, stands in.
 
@@ -438,6 +439,23 @@ The game's own:
 `safeStreets`, `cleanAir`, and `clearRoads` are good news, for a city of 5000 people or more.
 
 The Meet window lists up to eight headlines for each advisor. The button under a piece of advice goes by its `when`: money and funding open the budget, demand opens the demand window, and `brownout`, `crime`, `pollution`, `traffic`, and `fires` show where it's worst, unless the topic is `below` a limit.
+
+### What they think of a petition
+
+With a petition open in the Meet window, the mayor can ask any advisor about it.
+
+```xml
+<advisor id="kit">
+  <opinions>
+    <opinion on="bikeLanes">Against. {money} a year, {mayor}, for paint.</opinion>
+    <opinion>I'd have to see the receipts for {ordinance}.</opinion>
+  </opinions>
+</advisor>
+```
+
+An `<opinion>` is `on` an ordinance, by its id, or, without one, on any they have no other words for. It can use `{name}`, `{mayor}`, `{city}`, `{ordinance}`, and `{money}`, what the ordinance earns or costs the city in a year. It's added to those the advisor has, or replaces the one on the same ordinance. An ordinance that isn't there is no mistake, as it may be another mod's, so check the id if an opinion is never heard.
+
+The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. Kit Welsh judges any other by its money, Ciara Diamond by whether its effects help or hurt, and Zack Casey by its traffic, so a mod's ordinance needs no opinions of its own. An advisor from a mod without any has no strong view.
 
 Advisors change nothing in a city.
 

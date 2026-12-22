@@ -109,6 +109,50 @@ struct GameTextTests {
         #expect(GameText.english.yearlyMoney(of: tax, in: city) == "Earns $24 a year")
     }
 
+    private static func opinion(_ advisor: AdvisorSpec, _ ordinance: OrdinanceSpec, people: Int = 4000) -> String {
+        let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
+        let city = CitySimulation(map: map, seed: 1)
+        city.census.cityPopulation = people
+        return GameText.english.opinion(of: advisor, on: ordinance, in: city, mayor: "Mayor Ann")
+    }
+
+    @Test func eachOfTheGamesAdvisorsHasAViewOfEachOfItsOrdinances() {
+        let base = CityDefinitions.base
+        let all = base.advisors.flatMap { advisor in base.ordinances.map { Self.opinion(advisor, $0) } }
+        #expect(all.count == 30 && Set(all).count == 30)
+        for said in all { #expect(!said.contains { "{}".contains($0) } && said.count <= 400 && !said.contains("no strong view"), "\(said)") }
+        #expect(all[0].contains("$24 a year"))
+    }
+
+    /// An advisor's words on one of the game's could be wrong of it once a mod changes what it does.
+    @Test func anOrdinanceIsJudgedByWhatItDoes() throws {
+        let base = CityDefinitions.base
+        let (kit, ciara, zack) = (base.advisors[0], base.advisors[1], base.advisors[2])
+        var tax = try #require(base.ordinance("salesTax"))
+        tax.name = "Shop tax"
+        #expect(Self.opinion(kit, tax).contains("a few coins at a time"))
+        tax.money = -6
+        #expect(Self.opinion(kit, tax).hasPrefix("Against. It costs $24 a year"))
+        func naps(_ money: Int, _ effects: [OrdinanceEffect: Int]) -> OrdinanceSpec { OrdinanceSpec(id: "naps", name: "Naps", money: money, effects: effects) }
+        #expect(Self.opinion(kit, naps(3, [:])).hasPrefix("For. It brings in $12") && Self.opinion(kit, naps(0, [:])).contains("costs nothing"))
+        #expect(Self.opinion(ciara, naps(0, [.crime: -5, .powerCapacity: 5])).hasPrefix("For."))
+        #expect(Self.opinion(ciara, naps(0, [.crime: 5, .powerCapacity: -5])).hasPrefix("Against."))
+        #expect(Self.opinion(ciara, naps(0, [.crime: 5, .powerCapacity: 5])).hasPrefix("I'm torn."))
+        #expect(Self.opinion(ciara, naps(0, [.crime: 0])).hasPrefix("No view."))
+        #expect(Self.opinion(zack, naps(0, [.traffic: -5])).hasPrefix("For.") && Self.opinion(zack, naps(0, [.traffic: 5])).hasPrefix("Against."))
+        #expect(Self.opinion(zack, naps(0, [.fires: -5])).hasPrefix("No view."))
+    }
+
+    @Test func aModsOpinionsComeBeforeTheGames() throws {
+        let tax = try #require(CityDefinitions.base.ordinance("salesTax")), watch = try #require(CityDefinitions.base.ordinance("neighbourhoodWatch"))
+        let naps = OrdinanceSpec(id: "naps", name: "Naps", money: 0, effects: [:])
+        var kit = AdvisorSpec(id: "kit", name: "Kit")
+        kit.opinions = [.init(ordinance: nil, words: "Any {ordinance}."), .init(ordinance: "salesTax", words: "{name}, {mayor}: {money} {nonsense}")]
+        #expect(Self.opinion(kit, tax) == "Kit, Mayor Ann: $24 {nonsense}")
+        #expect(Self.opinion(kit, watch).contains("windows they already own") && Self.opinion(kit, naps) == "Any Naps.")
+        #expect(Self.opinion(AdvisorSpec(id: "moss", name: "Moss"), tax) == "I've no strong view on Sales Tax, Mayor Ann.")
+    }
+
     @Test func aModsWordsComeBeforeTheGamesAndTellTheCitysFigures() throws {
         let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
         let city = CitySimulation(map: map, seed: 1)

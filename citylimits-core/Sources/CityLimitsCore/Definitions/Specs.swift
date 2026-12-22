@@ -172,6 +172,14 @@ public enum OrdinanceEffect: Hashable, Sendable {
     case powerCapacity
     /// The traffic each trip leaves, in percent: -10 leaves 90%.
     case traffic
+
+    /// Whether more of it does a city good, as demand and power do.
+    public var isGood: Bool {
+        switch self {
+        case .residentialDemand, .commercialDemand, .industrialDemand, .powerCapacity: true
+        case .crime, .industrialPollution, .fires, .traffic: false
+        }
+    }
 }
 
 /// The group an ordinance is shown in.
