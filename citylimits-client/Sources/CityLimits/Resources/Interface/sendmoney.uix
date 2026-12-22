@@ -8,9 +8,12 @@
   <String name="send" table="13" index="12"/>
 
   <Text name="funds" x="14" y="12" width="272" height="14" style="figure"/>
-  <Text name="amountLabel" x="14" y="34" width="272" height="12" style="small" string="amountLabel"/>
-  <TextField name="amount" x="14" y="49" width="272" height="28" maximumLength="16"/>
-  <Text name="problem" x="14" y="84" width="272" height="12" style="smallWarning"/>
-  <Button name="cancel" x="86" y="106" width="96" height="28" string="cancel" style="button"/>
-  <Button name="send" x="190" y="106" width="96" height="28" string="send" style="primary"/>
+  <!-- Send, or Enter in the amount, sends it. -->
+  <Form name="sendForm" submit="send">
+    <Text name="amountLabel" x="14" y="34" width="272" height="12" style="small" string="amountLabel"/>
+    <TextField name="amount" x="14" y="49" width="272" height="28" maximumLength="16"/>
+    <Text name="problem" x="14" y="84" width="272" height="12" style="smallWarning"/>
+    <Button name="cancel" x="86" y="106" width="96" height="28" string="cancel" style="button"/>
+    <Button name="send" x="190" y="106" width="96" height="28" string="send" style="primary"/>
+  </Form>
 </UIScript>

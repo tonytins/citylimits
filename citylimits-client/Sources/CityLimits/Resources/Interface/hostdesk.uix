@@ -33,11 +33,14 @@
   <String name="agentsWatch" table="22" index="200"/>
   <String name="agentsChat" table="22" index="201"/>
 
-  <Text name="addressLabel" x="14" y="11" width="240" height="12" style="small" string="addressLabel"/>
-  <TextField name="address" x="14" y="26" width="240" height="28" maximumLength="253"/>
-  <Text name="portLabel" x="262" y="11" width="68" height="12" style="small" string="portLabel"/>
-  <TextField name="port" x="262" y="26" width="68" height="28" maximumLength="5"/>
-  <Button name="invite" x="338" y="26" width="128" height="28" string="invite" style="primary"/>
+  <!-- Invite, or Enter in the address or the port, makes an invite. -->
+  <Form name="inviteForm" submit="invite">
+    <Text name="addressLabel" x="14" y="11" width="240" height="12" style="small" string="addressLabel"/>
+    <TextField name="address" x="14" y="26" width="240" height="28" maximumLength="253"/>
+    <Text name="portLabel" x="262" y="11" width="68" height="12" style="small" string="portLabel"/>
+    <TextField name="port" x="262" y="26" width="68" height="28" maximumLength="5"/>
+    <Button name="invite" x="338" y="26" width="128" height="28" string="invite" style="primary"/>
+  </Form>
   <Text name="inviteAs" x="14" y="66" width="160" height="14" style="figure" string="inviteAs"/>
   <Button name="as-mayor" x="178" y="60" width="93" height="26" style="option" string="asMayor"/>
   <Button name="as-spectator" x="275" y="60" width="94" height="26" style="option" string="asSpectator"/>

@@ -97,11 +97,7 @@ final class SendMoneyWindow {
             switch event {
             case .closeRequested, .view(.pressed(control: "cancel")):
                 windows.close(frame)
-            case .view(.pressed(control: "send")):
-                send(to: side, name: other.name, in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
+            case .view(.submittedForm(form: "sendForm", texts: _)):
                 send(to: side, name: other.name, in: windows)
             default:
                 break
@@ -172,11 +168,8 @@ final class PowerOfferWindow {
             case .view(.pressed(control: "buy")): pick(.cityBuys)
             case .view(.pressed(control: "sell")): pick(.citySells)
             case .view(.pressed(control: "withdraw")): give(.power(side, .withdraw), in: windows)
-            case .view(.pressed(control: "offer")): offer(to: side, in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
-                if meets { offer(to: side, in: windows) }
+            // Disabled where no power line meets, which holds back Enter too.
+            case .view(.submittedForm(form: "offerForm", texts: _)): offer(to: side, in: windows)
             default: break
             }
         }

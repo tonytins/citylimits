@@ -60,7 +60,7 @@ final class HostDeskWindow {
             case .view(.selected(control: "mayors", let index, item: _)):
                 pickedKey = standing.flatMap { $0.players.indices.contains(index) ? $0.players[index].fingerprint : nil }
                 showPicked()
-            case .view(.submitted(control: let field, let text)) where field != "mayors": view.setText(text, named: field)
+            case .view(.submittedForm(form: "inviteForm", texts: _)): press("invite")
             case .view(.pressed(control: let name)): press(name)
             default: break
             }

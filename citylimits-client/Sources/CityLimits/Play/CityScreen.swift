@@ -385,7 +385,7 @@ final class CityScreen {
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(offer.frame) { offer.refresh() }
-        if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh(in: windows) }
+        if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
     }

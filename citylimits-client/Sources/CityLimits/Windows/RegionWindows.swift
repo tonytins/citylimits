@@ -72,11 +72,7 @@ final class JoinWindow {
                 // An invite in the field would be the one meant, so picking a region clears it.
                 picked = regions.known.regions.indices.contains(index) ? regions.known.regions[index] : nil
                 view.setText("", named: "invite")
-            case .view(.pressed(control: "join")), .view(.submitted(control: "known", text: _)):
-                join(in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
+            case .view(.submittedForm(form: "joinForm", texts: _)):
                 join(in: windows)
             default:
                 break
@@ -84,7 +80,7 @@ final class JoinWindow {
         }
     }
 
-    // Hudini's fields take no pasted text yet.
+    // An invite as it was copied, without clicking in the field first.
     private func paste() {
         view.setText((GetClipboardText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines), named: "invite")
     }

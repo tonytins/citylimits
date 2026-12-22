@@ -64,11 +64,7 @@ final class FoundWindow {
             switch event {
             case .closeRequested, .view(.pressed(control: "back")):
                 windows.close(frame)
-            case .view(.pressed(control: "start")):
-                start(in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
+            case .view(.submittedForm(form: "foundForm", texts: _)):
                 start(in: windows)
             default:
                 break
@@ -117,11 +113,7 @@ final class LandWindow {
                 windows.close(frame)
             case .view(.pressed(control: "generate")):
                 pickSeed()
-            case .view(.pressed(control: "start")):
-                start(in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
+            case .view(.submittedForm(form: "landForm", texts: _)):
                 start(in: windows)
             default:
                 break

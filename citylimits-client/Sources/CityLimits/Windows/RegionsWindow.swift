@@ -70,14 +70,10 @@ final class RegionsWindow {
                 view.setText("", named: "new")
             case .view(.pressed(control: "mods")):
                 if let picked { mods.open(for: picked, in: windows) }
-            case .view(.pressed(control: "host")):
+            case .view(.submittedForm(form: "hostForm", texts: _)):
                 host(in: windows)
-            case .view(.pressed(control: "play")), .view(.submitted(control: "regions", text: _)):
+            case .view(.submittedForm(form: "playForm", texts: _)):
                 play(in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
-                if field == "port" { host(in: windows) } else { play(in: windows) }
             default:
                 break
             }

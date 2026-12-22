@@ -44,11 +44,7 @@ final class NewCityWindow {
                 onBack?()
             case .view(.pressed(control: "generate")):
                 view.setText(String(Int32.random(in: 0...Int32.max)), named: "seed")
-            case .view(.pressed(control: "start")):
-                start(in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
+            case .view(.submittedForm(form: "newCityForm", texts: _)):
                 start(in: windows)
             default:
                 break

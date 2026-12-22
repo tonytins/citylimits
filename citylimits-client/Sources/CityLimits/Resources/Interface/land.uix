@@ -11,11 +11,14 @@
   <String name="host" table="22" index="74"/>
 
   <Text name="about" x="14" y="11" width="360" height="56" style="small"/>
-  <Text name="seedLabel" x="14" y="75" width="360" height="12" style="small" string="seedLabel"/>
-  <TextField name="seed" x="14" y="90" width="248" height="28" maximumLength="11"/>
-  <Button name="generate" x="270" y="90" width="104" height="28" string="generate" style="button"/>
-  <Region name="land" x="14" y="130" width="360" height="300"/>
-  <Text name="problem" x="14" y="438" width="360" height="12" style="smallWarning"/>
-  <Button name="back" x="174" y="460" width="96" height="28" string="back" style="button"/>
-  <Button name="start" x="278" y="460" width="96" height="28" string="host" style="primary"/>
+  <!-- The last button, or Enter in the seed, goes on. -->
+  <Form name="landForm" submit="start">
+    <Text name="seedLabel" x="14" y="75" width="360" height="12" style="small" string="seedLabel"/>
+    <TextField name="seed" x="14" y="90" width="248" height="28" maximumLength="11"/>
+    <Button name="generate" x="270" y="90" width="104" height="28" string="generate" style="button"/>
+    <Region name="land" x="14" y="130" width="360" height="300"/>
+    <Text name="problem" x="14" y="438" width="360" height="12" style="smallWarning"/>
+    <Button name="back" x="174" y="460" width="96" height="28" string="back" style="button"/>
+    <Button name="start" x="278" y="460" width="96" height="28" string="host" style="primary"/>
+  </Form>
 </UIScript>

@@ -39,11 +39,8 @@ final class MayorWindow {
             switch event {
             case .closeRequested, .view(.pressed(control: "cancel")):
                 windows.close(frame)
-            case .view(.pressed(control: "ok")):
-                name(in: windows)
-            case .view(.submitted(control: let field, let text)):
-                // Enter empties a field.
-                view.setText(text, named: field)
+            // A blank name submits too, and takes the name away.
+            case .view(.submittedForm(form: "mayorForm", texts: _)):
                 name(in: windows)
             default:
                 break
@@ -52,12 +49,9 @@ final class MayorWindow {
         view.textField(named: "mayor")?.setFocused(true)
     }
 
-    /// Says what's wrong with the name, if anything, and takes Enter in a blank field, which Hudini
-    /// doesn't submit. Call each frame while it's open.
-    func refresh(in windows: WindowManager) {
-        let typed = MayorTitle.typed(view.text(named: "mayor"))
-        if typed.name == nil, IsKeyPressed(.enter), view.textField(named: "mayor")?.isFocused == true { return name(in: windows) }
-        let isValid = typed.isValid
+    /// Says what's wrong with the name, if anything. Call each frame while it's open.
+    func refresh() {
+        let isValid = MayorTitle.typed(view.text(named: "mayor")).isValid
         view.setText(isValid ? "" : gameText.string(CityPanelText.mayorLength, CitySimulation.maxNameLength), named: "problem")
         view.setDisabled(!isValid, named: "ok")
     }

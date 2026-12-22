@@ -18,17 +18,20 @@
   <Button name="buy" x="14" y="38" width="164" height="26" style="option" string="buy"/>
   <Button name="sell" x="182" y="38" width="164" height="26" style="option" string="sell"/>
 
-  <Text name="tilesLabel" x="14" y="76" width="108" height="12" style="small" string="tilesLabel"/>
-  <TextField name="tiles" x="14" y="91" width="108" height="28" maximumLength="8"/>
-  <Text name="moneyLabel" x="130" y="76" width="132" height="12" style="small" string="moneyLabel"/>
-  <TextField name="money" x="130" y="91" width="132" height="28" maximumLength="12"/>
-  <Text name="yearsLabel" x="270" y="76" width="76" height="12" style="small" string="yearsLabel"/>
-  <TextField name="years" x="270" y="91" width="76" height="28" maximumLength="5"/>
+  <!-- Offer, or Enter in a field, makes the offer. The game disables it where no power line meets. -->
+  <Form name="offerForm" submit="offer">
+    <Text name="tilesLabel" x="14" y="76" width="108" height="12" style="small" string="tilesLabel"/>
+    <TextField name="tiles" x="14" y="91" width="108" height="28" maximumLength="8"/>
+    <Text name="moneyLabel" x="130" y="76" width="132" height="12" style="small" string="moneyLabel"/>
+    <TextField name="money" x="130" y="91" width="132" height="28" maximumLength="12"/>
+    <Text name="yearsLabel" x="270" y="76" width="76" height="12" style="small" string="yearsLabel"/>
+    <TextField name="years" x="270" y="91" width="76" height="28" maximumLength="5"/>
 
-  <Text name="about" x="14" y="130" width="332" height="12" style="small" string="about"/>
-  <Text name="problem" x="14" y="148" width="332" height="12" style="smallWarning"/>
+    <Text name="about" x="14" y="130" width="332" height="12" style="small" string="about"/>
+    <Text name="problem" x="14" y="148" width="332" height="12" style="smallWarning"/>
 
-  <Button name="withdraw" x="14" y="172" width="96" height="28" string="withdraw" style="button"/>
-  <Button name="cancel" x="146" y="172" width="96" height="28" string="cancel" style="button"/>
-  <Button name="offer" x="250" y="172" width="96" height="28" string="offer" style="primary"/>
+    <Button name="withdraw" x="14" y="172" width="96" height="28" string="withdraw" style="button"/>
+    <Button name="cancel" x="146" y="172" width="96" height="28" string="cancel" style="button"/>
+    <Button name="offer" x="250" y="172" width="96" height="28" string="offer" style="primary"/>
+  </Form>
 </UIScript>
