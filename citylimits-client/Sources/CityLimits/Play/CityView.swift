@@ -99,6 +99,15 @@ final class CityView {
         camera.pan(by: direction * (Self.panSpeed * elapsed / camera.zoom))
     }
 
+    /// Puts a place in the middle of the map in view, whose bottom `covered` pixels are under the
+    /// tools and the bar, and close enough to make out.
+    func look(at place: CityPlace, covered: Float) {
+        if camera.zoom < 1 { camera.zoom(to: 1) }
+        let size = Float(MapRenderer.tileSize)
+        let half = Float(place.size) / 2
+        camera.center(on: Vector2(x: (Float(place.x) + half) * size, y: (Float(place.y) + half) * size + covered / 2 / camera.zoom))
+    }
+
     /// The tile under a point on the screen, or nil off the map.
     func tile(at screen: Vector2) -> (x: Int, y: Int)? {
         let world = camera.worldPoint(forScreenPoint: screen)
@@ -144,7 +153,7 @@ final class CityView {
     /// Redraws what changed in the map's cache. Call before `BeginDrawing`.
     func refresh() { renderer.refresh() }
 
-    func drawMap(hover: (x: Int, y: Int)?) {
+    func drawMap(hover: (x: Int, y: Int)?, pointedOut: CityPlace? = nil) {
         var view = camera.raylibCamera
         if shakeLeft > 0 {
             view.offset.x += sin(shakeLeft * Self.shakesPerSecond * 2 * .pi) * Self.shakePixels * (shakeLeft / Self.shakeSeconds)
@@ -162,6 +171,7 @@ final class CityView {
         } else {
             renderer.drawHover(camera, tile: hover)
         }
+        if let pointedOut { renderer.drawPointedOut(pointedOut, camera) }
         EndMode2D()
     }
 

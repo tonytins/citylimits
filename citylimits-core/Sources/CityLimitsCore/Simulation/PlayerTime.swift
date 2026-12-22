@@ -12,6 +12,8 @@ public struct PlayerTime: Sendable {
     public static let offerRest = 60.0
     /// How long before residents are heard asking for the same ordinance again.
     public static let petitionRest = 120.0
+    /// How long one of the city's counts takes at normal speed.
+    public static let secondsPerCount = GameClock.defaultStepSeconds * Double(CityCalendar.stepsPerCount)
     // The most one call adds, so a stall or a computer that slept doesn't use up the player's time.
     static let longestFrame = 1.0
 
@@ -31,7 +33,7 @@ public struct PlayerTime: Sendable {
     public init() {}
 
     /// The time in the city's counts, as they'd go by at normal speed.
-    public var counts: Int { Int(seconds / (GameClock.defaultStepSeconds * Double(CityCalendar.stepsPerCount))) }
+    public var counts: Int { Int(seconds / Self.secondsPerCount) }
 
     /// Adds a frame's time, for a city that isn't paused, and says what `standing`, the offer the
     /// city has, has come to. It says to withdraw one until it's gone.

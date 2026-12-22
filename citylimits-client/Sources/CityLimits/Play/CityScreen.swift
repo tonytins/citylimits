@@ -14,6 +14,8 @@ import Raylib
 final class CityScreen {
     // How long what a stroke came to stays beside the pointer once it's let go.
     private static let hintSeconds: Float = 3
+    // How long a place an advisor shows stays outlined.
+    private static let pointingSeconds: Float = 6
     private static let iconSize = Vector2(x: 110, y: 22)
 
     let city: CitySimulation
@@ -47,6 +49,10 @@ final class CityScreen {
     private var messages = CityMessageFilter()
     private var playerTime = PlayerTime()
     private var newsDesk: NewsDesk
+    // What the advisors would raise, or nil where the city has nobody to advise.
+    private var advisors: AdvisorDesk?
+    // The place an advisor is showing the player, and for how much longer.
+    private var pointedOut: (place: CityPlace, left: Float)?
     // Headlines are for show, so they use random numbers of their own, never the city's.
     private var newsRandom = SystemRandomNumberGenerator()
 
@@ -110,7 +116,13 @@ final class CityScreen {
         tools.onData = { [unowned self] in data.toggle(in: windows) }
         meet.mayorTitle = { [unowned self] in mayorTitle }
         drawers[ObjectIdentifier(meet.frame)] = { [unowned self] bounds in meet.draw(in: bounds) }
-        if orders.canBeGiven { tools.onMeet = { [unowned self] in meet.toggle(in: windows) } }
+        meet.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
+        meet.onHelp = { [unowned self] help in carryOut(help) }
+        if orders.canBeGiven {
+            // A topic a mod adds has no words yet, so nobody could say anything of it.
+            advisors = AdvisorDesk(topics: city.definitions.advisorTopics.filter(GameText.hasWords))
+            tools.onMeet = { [unowned self] in meet.toggle(in: windows) }
+        }
         tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
         status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }
@@ -134,7 +146,7 @@ final class CityScreen {
     var mayorTitle: String { MayorTitle.of(cityPanel.mayor ?? city.mayor) }
 
     /// Leaves out the advisors, for a city with nobody to advise.
-    func leaveOutAdvisors() { tools.onMeet = nil }
+    func leaveOutAdvisors() { (tools.onMeet, advisors) = (nil, nil) }
 
     /// Lets the player name the city's mayor from its panel, and tells `named` of the names taken.
     func namesMayor(_ named: @escaping (String) -> Void) {
@@ -410,6 +422,7 @@ final class CityScreen {
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
+        if let shown = pointedOut { pointedOut = shown.left > elapsed ? (shown.place, shown.left - elapsed) : nil }
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
     }
 
@@ -422,6 +435,11 @@ final class CityScreen {
         case .withdraw: pace.withdrawOffer(from: city)
         case nil: break
         }
+        if let topic = advisors?.lookOver(city, at: playerTime.seconds), let advisor = city.definitions.advisors.first(where: { $0.id == topic.advisor }),
+            let words = gameText.advice(on: topic, in: city, mayor: mayorTitle)
+        {
+            status.ticker.post(NewsItem(gameText.asksToBeHeard(advisor, words.headline), kind: .advisor, link: topic.id))
+        }
     }
 
     func openCityPanel(_ tab: CityPanelWindow.Tab) {
@@ -429,12 +447,30 @@ final class CityScreen {
         cityPanel.open(tab, in: windows)
     }
 
-    // A blue line on the ticker opens what it's about: that neighbour's offer while it stands, or
-    // else the city's neighbours, or its ordinances.
+    // What an advisor's advice leads to: a window, or the spot on the map, outlined for a while.
+    private func carryOut(_ help: MeetWindow.Help) {
+        view.cancelStroke()
+        switch help {
+        case .budget: openBudget()
+        case .demand: demand.open(in: windows)
+        case .place(let condition):
+            guard let place = city.worstPlace(for: condition) else { return }
+            view.look(at: place, covered: Float(GetScreenHeight()) - mapBottom)
+            pointedOut = (place, Self.pointingSeconds)
+        }
+    }
+
+    // A blue line on the ticker opens what it's about: an advisor's advice, that neighbour's offer
+    // while it stands, or else the city's neighbours, or its ordinances.
     private func openLink(_ item: NewsItem) {
         if item.kind == .notice {
             view.cancelStroke()
             if let link = item.link { onLink?(link) }
+            return
+        }
+        if item.kind == .advisor {
+            view.cancelStroke()
+            if let topic = city.definitions.advisorTopics.first(where: { $0.id == item.link }) { meet.open(on: topic, in: windows) }
             return
         }
         let side = item.kind == .neighbour && orders.canBeGiven ? item.link.flatMap(Side.init(name:)) : nil
@@ -534,7 +570,7 @@ final class CityScreen {
         ClearBackground(Palette.background)
         let pointer = GetMousePosition()
         let hover = isOverInterface(pointer) || windows.hasModal ? nil : view.tile(at: pointer)
-        view.drawMap(hover: hover)
+        view.drawMap(hover: hover, pointedOut: pointedOut?.place)
         edges.draw(city, view.camera, bottom: mapBottom)
         miniMap.draw(view, bottom: mapBottom)
         drawBar()

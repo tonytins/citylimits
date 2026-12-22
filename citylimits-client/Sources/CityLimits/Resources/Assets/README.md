@@ -41,8 +41,8 @@ sprites/obj6-0.png   the tornado; obj6-1 and obj6-2 the rest of its spin
 ## The advisors
 
 `advisors/` holds a portrait of each of the game's advisors, 100 by 100 pixels, named by their id:
-`kit.png`, `ciara.png`, and `zack.png`. They're pixel art at twice its size, so they're also drawn
-at 50 by 50 with nothing lost. An advisor with no portrait has a plain silhouette.
+`kit.png`, `ciara.png`, and `zack.png`. They're pixel art at twice its size, so the Meet window draws
+them at 50 by 50 with nothing lost. An advisor with no portrait has a plain silhouette.
 
 ## The tile sheet
 
@@ -255,8 +255,10 @@ does not use the SimCity name or trademarks.
 The icons in `groups/` were drawn for CityLimits, under its own licence. Their
 sources are in `docs/design/icons/`.
 
-The portraits in `advisors/` are Tony Bark's own, drawn for his earlier build of CityLimits in Godot, and
-are under CityLimits' licence here.
+The portraits in `advisors/` are Tony Bark's own, drawn for his earlier build of CityLimits in Godot. He
+has dedicated them to the public domain under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so they can be used for anything, with no
+credit needed. That covers the pictures, and not the rest of this folder.
 
 Any art added later has to be the owner's own work, or come with a licence
 that is compatible with the GPL version 3 and be credited in this file.

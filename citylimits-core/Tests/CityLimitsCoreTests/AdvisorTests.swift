@@ -10,25 +10,89 @@ struct AdvisorDeskTests {
         return try CityFiles.read(Fixtures.bridgeport, definitions: definitions).city
     }
 
+    /// Looks over the city every second from `start`, and gives what's raised and when.
+    private func listen(_ desk: inout AdvisorDesk, to city: CitySimulation, from start: Int, for seconds: Int) -> [String] {
+        (start..<(start + seconds)).compactMap { second in desk.lookOver(city, at: Double(second)).map { "\(second) \($0.id)" } }
+    }
+
+    private static let taxes = AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(12))
+
     @Test func aTopicIsRaisedOnceItHasLasted() throws {
-        let taxes = AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(12))
-        let city = try bridgeport([taxes])
-        var desk = AdvisorDesk()
+        let city = try bridgeport([])
+        var desk = AdvisorDesk(topics: [Self.taxes])
         #expect(city.perform(.setTaxRate(15)) == .done)
-        #expect((0..<5).map { _ in desk.lookOver(city) } == [[], [], [taxes], [], []])
-        // It has to stop holding, and last again, to be raised again.
+        #expect(listen(&desk, to: city, from: 0, for: 20).isEmpty && desk.standing(in: city).isEmpty)
+        // A moment without it and it has to last again.
         #expect(city.perform(.setTaxRate(7)) == .done)
-        #expect(desk.lookOver(city).isEmpty)
+        #expect(listen(&desk, to: city, from: 20, for: 1).isEmpty)
         #expect(city.perform(.setTaxRate(15)) == .done)
-        #expect((0..<3).map { _ in desk.lookOver(city) } == [[], [], [taxes]])
+        #expect(listen(&desk, to: city, from: 21, for: 400) == ["51 taxes"])
+        #expect(desk.standing(in: city) == [Self.taxes])
+        // What's put right is no longer said, even before the next look.
+        #expect(city.perform(.setTaxRate(7)) == .done)
+        #expect(desk.standing(in: city).isEmpty)
+    }
+
+    @Test func aTopicThatComesBackRestsAYearOfPlay() throws {
+        let city = try bridgeport([])
+        var desk = AdvisorDesk(topics: [Self.taxes])
+        #expect(city.perform(.setTaxRate(15)) == .done)
+        #expect(listen(&desk, to: city, from: 0, for: 40) == ["30 taxes"])
+        #expect(city.perform(.setTaxRate(7)) == .done)
+        #expect(listen(&desk, to: city, from: 40, for: 10).isEmpty)
+        #expect(city.perform(.setTaxRate(15)) == .done)
+        #expect(listen(&desk, to: city, from: 50, for: 300) == ["222 taxes"])
+    }
+
+    @Test func advisorsTakeTurns() throws {
+        let more = AdvisorTopic(id: "more", advisor: "zack", condition: .taxRate, limit: .above(9))
+        let city = try bridgeport([])
+        var desk = AdvisorDesk(topics: [Self.taxes, more])
+        #expect(city.perform(.setTaxRate(15)) == .done)
+        #expect(listen(&desk, to: city, from: 0, for: 200) == ["30 taxes", "50 more"])
+    }
+
+    @Test func aTopicCanWaitForACityOfSomeSize() throws {
+        let city = try bridgeport([])
+        let people = city.census.cityPopulation
+        var topic = Self.taxes
+        #expect(city.perform(.setTaxRate(15)) == .done)
+        topic.people = people
+        #expect(topic.holds(in: city))
+        topic.people = people + 1
+        #expect(!topic.holds(in: city))
     }
 
     @Test func aCityWithNobodyInItHasNothingToRaise() {
         let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
         let city = CitySimulation(map: map, seed: 1)
         city.perform(.setTaxRate(20))
-        var desk = AdvisorDesk()
-        #expect((0..<4).allSatisfy { _ in desk.lookOver(city).isEmpty })
+        var desk = AdvisorDesk(topics: [Self.taxes])
+        #expect(listen(&desk, to: city, from: 0, for: 100).isEmpty)
+    }
+
+    @Test func aConditionsWorstPlaceIsWhereTheMapHasTheMostOfIt() throws {
+        let city = try bridgeport([])
+        for _ in 0..<CityCalendar.stepsPerYear { city.tick() }
+        let (map, maps) = (city.map, city.maps)
+        let tiles = (0..<map.height).flatMap { y in (0..<map.width).map { ($0, y) } }
+        let crime = try #require(city.worstPlace(for: .crime)), pollution = try #require(city.worstPlace(for: .pollution))
+        let traffic = try #require(city.worstPlace(for: .traffic))
+        #expect(maps.crime(crime.x, crime.y) == tiles.map { maps.crime($0.0, $0.1) }.max())
+        #expect(maps.pollution(pollution.x, pollution.y) == tiles.map { maps.pollution($0.0, $0.1) }.max())
+        #expect(city.traffic.density(traffic.x, traffic.y) == city.traffic.busiest)
+        #expect(CityCondition.allCases.filter { [.taxRate, .population, .roadFunding, .residentialDemand].contains($0) }.allSatisfy { city.worstPlace(for: $0) == nil })
+    }
+
+    @Test func aBrownoutIsShownAtABuildingInTheDark() throws {
+        // A zone with no plant to power it.
+        let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
+        let city = CitySimulation(map: map, seed: 1)
+        #expect(city.worstPlace(for: .brownout) == nil && city.worstPlace(for: .fires) == nil)
+        city.builder.apply(BuildStroke(.zoneResidential, 5, 6))
+        #expect(city.worstPlace(for: .brownout) == CityPlace(x: 4, y: 5, size: 3))
+        for _ in 0..<CityCalendar.stepsPerMonth { city.tick() }
+        #expect(city.figure(for: .brownout) == 1)
     }
 
     @Test func fundingIsTheShareOfItsUpkeepAServiceWasPaid() throws {

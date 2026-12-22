@@ -286,7 +286,7 @@ struct DefinitionTests {
         let base = CityDefinitions.base
         let changed = try base.applying([Self.xml("""
             <topic id="traffic" advisor="moss"/>
-            <topic id="grid" advisor="moss" when="fireFunding" below="50"/>
+            <topic id="grid" advisor="moss" when="fireFunding" below="50" people="300"/>
             <topic id="taxes" when="taxRate" above="9"/>
             <advisor id="moss" name="Moss"/>
             <advisor id="kit" name="Kit"/>
@@ -295,7 +295,7 @@ struct DefinitionTests {
         let traffic = try #require(changed.advisorTopics.first { $0.id == "traffic" })
         #expect(traffic == AdvisorTopic(id: "traffic", advisor: "moss", condition: .traffic, limit: .above(60)))
         #expect(changed.advisorTopics.first { $0.id == "taxes" } == AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(9)))
-        #expect(changed.advisorTopics.last == AdvisorTopic(id: "grid", advisor: "moss", condition: .fireFunding, limit: .below(50)))
+        #expect(changed.advisorTopics.last == AdvisorTopic(id: "grid", advisor: "moss", condition: .fireFunding, limit: .below(50), people: 300))
         #expect(changed.advisorTopics.count == base.advisorTopics.count + 1)
         #expect(try base.applying(changed.specFiles()) == changed)
         // They change nothing in a city, so a region's log replays without them.
@@ -356,6 +356,7 @@ struct DefinitionTests {
         (#"<advisor id="moss"/>"#, "line 2, <advisor> name: is required."),
         (#"<advisor id="Mr Moss" name="Moss"/>"#, "line 2, <advisor> id: 'Mr Moss' needs 1 to 64 letters and digits, starting with a letter."),
         (#"<topic id="traffic" advisor="moss"/>"#, "line 2, <topic> advisor: 'moss' isn't an advisor."),
+        (#"<topic id="traffic" people="-1"/>"#, "line 2, <topic> people: needs a number from 0 to 10000000, not -1."),
         (#"<topic id="grid" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs an advisor and a when."),
         (#"<topic id="traffic" above="9"/>"#, "line 2, <topic> when: is required with above or below."),
         (#"<topic id="traffic" when="never"/>"#, "line 2, <topic> when: 'never' is not one of brownout, crime, pollution, fires, budgetTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, traffic, roadFunding, fireFunding, policeFunding."),

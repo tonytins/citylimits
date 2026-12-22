@@ -35,6 +35,26 @@ extension GameText {
         return (string(role), filled)
     }
 
+    /// What an advisor says of a topic: its headline, and the advice it opens into. Nil for a topic
+    /// with no words, as one a mod adds.
+    public func advice(on topic: AdvisorTopic, in city: CitySimulation, mayor: String) -> (headline: String, advice: String)? {
+        guard let headline = AdvisorText(rawValue: topic.id + "Headline"), let advice = AdvisorText(rawValue: topic.id + "Advice") else { return nil }
+        let year = city.budget.lastYear
+        let values = [
+            "{mayor}": mayor, "{city}": city.name, "{figure}": NewsDesk.grouped(city.figure(for: topic.condition)),
+            "{income}": "$" + NewsDesk.grouped(year?.income ?? 0), "{spent}": "$" + NewsDesk.grouped(year?.expenses ?? 0),
+        ]
+        return (Self.filling(string(headline), values), Self.filling(string(advice), values))
+    }
+
+    /// Whether the game has words for a topic.
+    public static func hasWords(for topic: AdvisorTopic) -> Bool { AdvisorText(rawValue: topic.id + "Advice") != nil }
+
+    /// An advisor's headline as the ticker carries it.
+    public func asksToBeHeard(_ advisor: AdvisorSpec, _ headline: String) -> String {
+        Self.filling(string(AdvisorText.heard), ["{name}": advisor.name, "{headline}": headline])
+    }
+
     // Reads the text once through, so what goes in a placeholder is never read for more.
     static func filling(_ text: String, _ values: [String: String]) -> String {
         var (result, rest) = ("", Substring(text))

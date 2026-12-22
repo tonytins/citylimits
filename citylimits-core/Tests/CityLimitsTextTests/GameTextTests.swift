@@ -75,6 +75,22 @@ struct GameTextTests {
         }
     }
 
+    @Test func everyTopicOfTheGamesHasAHeadlineAndAdvice() throws {
+        let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
+        let city = CitySimulation(map: map, seed: 1)
+        city.perform(.setTaxRate(15))
+        for topic in CityDefinitions.base.advisorTopics {
+            let words = try #require(GameText.english.advice(on: topic, in: city, mayor: "Mayor Ann"), "\(topic.id)")
+            #expect(!words.headline.isEmpty && !words.advice.isEmpty, "\(topic.id)")
+            #expect(!(words.headline + words.advice).contains { "{}".contains($0) }, "\(topic.id)")
+        }
+        let taxes = try #require(CityDefinitions.base.advisorTopics.first { $0.id == "taxes" })
+        #expect(GameText.english.advice(on: taxes, in: city, mayor: "")?.advice.contains("15%") == true)
+        // One a mod adds has none, and isn't mistaken for an advisor's own line.
+        #expect(!GameText.hasWords(for: AdvisorTopic(id: "kit", advisor: "kit", condition: .crime)))
+        #expect(GameText.english.asksToBeHeard(AdvisorSpec(id: "kit", name: "{headline}"), "Taxes") == "{headline}: Taxes")
+    }
+
     @Test func aModsAdvisorIsIntroducedAndARenamedOneKeepsTheirWords() {
         let moss = GameText.english.words(for: AdvisorSpec(id: "moss", name: "Moss"), mayor: "Mayor", city: "Senri")
         #expect(moss.role == "Advisor" && moss.introduction == "Moss advises the mayor of Senri.")

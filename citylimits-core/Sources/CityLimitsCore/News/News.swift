@@ -8,12 +8,14 @@ public enum NewsKind: Sendable {
     case disaster
     case ordinance
     case neighbour
+    /// An advisor asking to be heard.
+    case advisor
 
     // Disasters go first, then the city's own business, then headlines.
     var rank: Int {
         switch self {
         case .disaster: 2
-        case .advisory, .notice, .ordinance, .neighbour: 1
+        case .advisory, .notice, .ordinance, .neighbour, .advisor: 1
         case .headline: 0
         }
     }

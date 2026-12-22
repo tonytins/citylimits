@@ -166,7 +166,7 @@ public struct ScenarioRunner {
         let strikes = scenario.strikes
         let checks = scenario.checks.sorted { ($0.tick, $0.index) < ($1.tick, $1.index) }
         var (nextAction, nextEvent, nextCheck) = (0, 0, 0)
-        var advisors = AdvisorDesk()
+        var advisors = AdvisorDesk(topics: city.definitions.advisorTopics)
 
         for tick in 0...end {
             let date = scenario.date(at: tick).description
@@ -204,7 +204,9 @@ public struct ScenarioRunner {
             }
             let month = city.date
             city.tick()
-            if city.date != month { advisors.lookOver(city).forEach { onAdvice?($0, city) } }
+            if city.date != month, let topic = advisors.lookOver(city, at: Double(city.cityTime) * PlayerTime.secondsPerCount) {
+                onAdvice?(topic, city)
+            }
         }
 
         report.finalTick = city.tickCount

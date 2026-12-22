@@ -1,6 +1,10 @@
 // The Meet window: who advises the mayor, what each does, and how they introduce themselves.
 // An advisor's lines go by their id, as in kitRole. {name} is the advisor's name, {mayor} what the
 // city calls its mayor, and {city} its name.
+//
+// A topic's lines go by its id, as in taxesHeadline and taxesAdvice. The headline is on the ticker
+// and in the Meet window, and opens into the advice. They can use {mayor} and {city}, {figure} for
+// the number the topic goes by, and last year's {income} and what was {spent}.
 
 1.title ^Meet^
 2.role ^Advisor^
@@ -12,3 +16,41 @@
 13.ciaraIntroduction ^Nice to meet you, {mayor}. I'm {name}, your city planner. Zoning, power, and clean air are all mine, and so is wondering what's past the edge of the map.^
 14.zackRole ^Transportation Advisor^
 15.zackIntroduction ^Hey, {mayor}. {name}, transportation. I look after the roads, the rails, and everyone stuck between them. For the record, no train has ever circled the block looking for parking.^
+
+20.heard ^{name}: {headline}^
+21.openBudget ^Open the Budget^
+22.openDemand ^Open Demand^
+23.showPlace ^Show on the Map^
+
+30.budgetHeadline ^Last Year's Budget Comes Up Short^
+31.budgetAdvice ^Last year {city} took in {income} and spent {spent}, {mayor}. I added it up three times, hoping. A point on the taxes would help, and so would paying for a little less.^
+32.taxesHeadline ^Taxes Reach {figure}%; Piggy Banks Go Into Hiding^
+33.taxesAdvice ^I like a tax. I do. But at {figure}% it's holding back homes, shops, and factories alike, and people who don't move here pay nothing at all. At 7%, it does no harm.^
+34.fireFundingHeadline ^Fire Department Gets {figure}% Of Its Upkeep^
+35.fireFundingAdvice ^Nobody likes a saving more than I do, {mayor}, but the fire department got {figure}% of what it costs to run, and its stations cover less of {city} for it. A building that burns down pays no tax.^
+36.policeFundingHeadline ^Police Get {figure}% Of Their Upkeep^
+37.policeFundingAdvice ^The police got {figure}% of what they cost to run, so each station covers less of {city}. It looks well on paper. So does the paper, until someone steals it.^
+38.crimeHeadline ^Crime High; Burglars Report Strong Quarter^
+39.crimeAdvice ^Crime averages {figure} out of 250. A police station has a price, {mayor}, and I've seen what going without one costs. Put it where it's worst. Crime keeps away from land worth living on, too.^
+40.powerHeadline ^Power Plants Can't Keep Up^
+41.powerAdvice ^The plants have given all they have, {mayor}. Buildings left in the dark: {figure}. More lines won't help, only more power: another plant, or a neighbour with some to sell. I do like meeting the neighbours.^
+42.pollutionHeadline ^Smog Now Thick Enough To Zone^
+43.pollutionAdvice ^Pollution averages {figure} out of 255, and it takes the land's value down with it. Industry and coal plants make the most, so keep them well away from homes. From the edge of the map, I'm told, the smoke is somebody else's sunset.^
+44.housingHeadline ^Newcomers Outnumber Spare Rooms^
+45.housingAdvice ^More people want to live in {city} than there are homes for. Zone some residential land, with power and a road to work. They've come a long way, and I'd like to ask them about it.^
+46.shopsHeadline ^Shoppers Seek Shops^
+47.shopsAdvice ^{city} has money to spend and too few places to spend it, {mayor}. Zone some commercial land. It does best near the middle of town, where everyone's going anyway.^
+48.jobsHeadline ^Factories Look For Land^
+49.jobsAdvice ^Industry wants to come to {city}. Zone it some land, with power and a road, and a good walk from the homes. Factories make fine neighbours for other factories.^
+50.trafficHeadline ^Traffic Crawls; Local Snail Arrives First^
+51.trafficAdvice ^Average traffic is at {figure}, {mayor}, and it jams from about 60. You could build another road, and then we'd have two of them. Trains carry people without adding a single car. I'm just saying. I'm always just saying.^
+52.roadsHeadline ^Roads Get {figure}% Of Their Upkeep; Potholes Get Names^
+53.roadsAdvice ^The roads and rails got {figure}% of their upkeep, and they fall apart when they go without. Roads I could live with. But the rails come out of the same budget, {mayor}. Think of the rails.^
+
+// Good news.
+54.safeStreetsHeadline ^Crime Low; Locksmith Takes Up Painting^
+55.safeStreetsAdvice ^Crime averages {figure} out of 250. Whatever we're paying for this, {mayor}, it's cheaper than the alternative. I checked. I'd leave the police budget alone, and you won't hear me say that often.^
+56.cleanAirHeadline ^Air Clear; Laundry Goes Out White^
+57.cleanAirAdvice ^Pollution averages {figure} out of 255. You can see right to the edge of the map from City Hall, {mayor}. I've been looking all morning.^
+58.clearRoadsHeadline ^Roads Clear; Commuters Arrive Early, Unsure What To Do^
+59.clearRoadsAdvice ^Average traffic is at {figure}, and it doesn't jam until about 60. I came in with a speech about trains, and now I've nowhere to put it.^

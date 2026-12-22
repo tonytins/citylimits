@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.9.101
+
+- **Your advisors have advice.** When something in the city has gone on for half a minute of play, whoever it concerns asks to be heard on the ticker. Click the line, or anyone with a dot on their portrait in the Meet window, to read what they have to say, with the city's own figures. A button opens the budget or demand, or shows the spot on the map. What you've put right drops off the list.
+- **Good news, too**, in a city of 5,000 or more: little crime, clean air, or clear roads.
+- **Smaller portraits**, so up to 16 advisors fit in the Meet window.
+- **Mods can hold a topic back until a city has grown**, with `people` on a [`<topic>`](docs/modding/tuning.md#advisors).
+- The advisors' portraits are now in the public domain, under CC0.
+
 ## 0.9.100
 
 - **Meet your advisors.** The people button, beside the data views, opens a window with their portraits: Kit Welsh on the city's money, Ciara Diamond on its planning, and Zack Casey on its roads and rail. Pick one to hear who they are. They don't give advice yet. An advisor a mod adds is there too, as a silhouette.

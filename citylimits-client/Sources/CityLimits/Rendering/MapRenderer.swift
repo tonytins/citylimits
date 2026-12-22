@@ -210,6 +210,19 @@ final class MapRenderer {
         DrawRectangleLinesEx(Rectangle(x: Float(tile.x) * size, y: Float(tile.y) * size, width: size, height: size), 1 / camera.zoom, Palette.hover)
     }
 
+    /// An outline around a place an advisor is showing, a little clear of it, in a dark line and a
+    /// bright one, so it's seen over anything.
+    func drawPointedOut(_ place: CityPlace, _ camera: ViewportCamera) {
+        let size = Float(Self.tileSize)
+        let line = 3 / camera.zoom
+        func outline(_ clear: Float, _ color: Color) {
+            let side = Float(place.size) * size + clear * 2
+            DrawRectangleLinesEx(Rectangle(x: Float(place.x) * size - clear, y: Float(place.y) * size - clear, width: side, height: side), line, color)
+        }
+        outline(line * 3, Palette.pointedOutEdge)
+        outline(line * 2, Palette.pointedOut)
+    }
+
     /// A stroke as it would be built: each tile it changes, the roads, rail, and lines beside it
     /// as they'd join, and its outline, red when it's refused.
     func drawPreview(_ plan: BuildPlan, _ camera: ViewportCamera, outline: Color = Palette.hover) {

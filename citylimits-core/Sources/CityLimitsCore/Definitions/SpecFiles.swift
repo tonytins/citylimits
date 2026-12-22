@@ -437,12 +437,14 @@ extension CityDefinitions {
                 throw FormatError("\(entry.at("advisor")): '\(advisor)' isn't an advisor.")
             }
             let when: (condition: CityCondition, limit: ConditionLimit)? = if entry.has("when") { try Self.condition(&entry) } else { nil }
+            let people = try entry.int("people", in: 0...SpecFormat.maxPetitionPopulation)
             guard when != nil || !(entry.has("above") || entry.has("below")) else {
                 throw FormatError("\(entry.at("when")): is required with above or below.")
             }
             if let index = topics.firstIndex(where: { $0.id == id }) {
                 if let advisor { topics[index].advisor = advisor }
                 if let when { (topics[index].condition, topics[index].limit) = when }
+                if let people { topics[index].people = people }
                 return
             }
             guard let advisor, let when else {
@@ -451,7 +453,7 @@ extension CityDefinitions {
             guard topics.count < SpecFormat.maxAdvisorTopics else {
                 throw FormatError("\(entry.at("id")): '\(id)' would be topic \(topics.count + 1); the most is \(SpecFormat.maxAdvisorTopics).")
             }
-            topics.append(AdvisorTopic(id: id, advisor: advisor, condition: when.condition, limit: when.limit))
+            topics.append(AdvisorTopic(id: id, advisor: advisor, condition: when.condition, limit: when.limit, people: people ?? 0))
         }
         advisorTopics = topics
     }
@@ -588,7 +590,7 @@ extension CityDefinitions {
                 ] + (ordinance.description.map { [XMLTag("description", text: $0)] } ?? []))
             }),
             (Self.advisorsFile, advisors.map { XMLTag("advisor", [("id", $0.id), ("name", $0.name)]) } + advisorTopics.map { topic in
-                XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit)])
+                XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit), ("people", "\(topic.people)")])
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
         ]

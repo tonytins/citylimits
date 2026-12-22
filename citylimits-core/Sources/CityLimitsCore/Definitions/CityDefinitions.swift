@@ -20,6 +20,10 @@ public struct CityDefinitions: Hashable, Sendable {
     /// The mods applied, in order; empty for the base game.
     public var mods: [AppliedMod] = []
 
+    // How many people a city has before an advisor has good news of it: a town of some size, as
+    // Micropolis' smallest cities are.
+    private static let goodNewsFrom = 5000
+
     public init(
         zones: [ZoneSpec], plants: [PlantSpec], services: [ServiceSpec], facilities: [FacilitySpec],
         infrastructure: InfrastructureSpec, economy: EconomySpec, ordinances: [OrdinanceSpec],
@@ -237,5 +241,9 @@ extension CityDefinitions {
             AdvisorTopic(id: "jobs", advisor: "ciara", condition: .industrialDemand, limit: .above(CityDemand.businessLimit / 2)),
             AdvisorTopic(id: "traffic", advisor: "zack", condition: .traffic, limit: .above(60)),
             AdvisorTopic(id: "roads", advisor: "zack", condition: .roadFunding, limit: .below(63)),
+            // Good news, which of Micropolis' cities only the better run would earn.
+            AdvisorTopic(id: "safeStreets", advisor: "kit", condition: .crime, limit: .below(45), people: goodNewsFrom),
+            AdvisorTopic(id: "cleanAir", advisor: "ciara", condition: .pollution, limit: .below(50), people: goodNewsFrom),
+            AdvisorTopic(id: "clearRoads", advisor: "zack", condition: .traffic, limit: .below(20), people: goodNewsFrom),
         ])
 }

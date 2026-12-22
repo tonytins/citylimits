@@ -5,8 +5,8 @@ import Raylib
 /// The news ticker, after Tony Bark's mock-up in `docs/design`: a strip of news that scrolls from
 /// right to left and never stops. Lines posted to it wait their turn in a `NewsQueue`, disasters
 /// and advisories ahead of headlines, and when nothing is waiting a filler line keeps it running.
-/// Each line is drawn in its kind's colour; an ordinance's or a neighbour's, in blue, can be
-/// clicked.
+/// Each line is drawn in its kind's colour; an ordinance's, a neighbour's, or an advisor's, in
+/// blue, can be clicked.
 ///
 /// A disaster takes the strip over: its lines go round in red until it's over, with only the
 /// game's notices between them, and then the news goes on from where it was.
@@ -130,7 +130,7 @@ final class NewsTicker {
     private static func color(of kind: NewsKind) -> Color {
         switch kind {
         case .disaster: Palette.newsDisaster
-        case .ordinance, .neighbour: Palette.newsOrdinance
+        case .ordinance, .neighbour, .advisor: Palette.newsOrdinance
         case .advisory, .notice: Palette.newsAdvisory
         case .headline: Palette.newsHeadline
         }

@@ -54,6 +54,9 @@ enum Palette {
     static let newsAdvisory = rgb(250, 210, 60)
     static let newsDisaster = rgb(255, 80, 70)
     static let newsOrdinance = rgb(92, 200, 245)
+    /// Around a place an advisor shows.
+    static let pointedOut = rgb(255, 214, 64)
+    static let pointedOutEdge = rgb(24, 24, 28)
 
     static let dataPowered = rgb(110, 120, 230)
     static let dataUnpowered = rgb(240, 70, 50)

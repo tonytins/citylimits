@@ -890,4 +890,40 @@ public enum AdvisorText: String, TextKey {
     case ciaraIntroduction
     case zackRole
     case zackIntroduction
+    /// An advisor's headline on the ticker.
+    case heard
+    case openBudget
+    case openDemand
+    case showPlace
+    // What's said of each topic, by its id.
+    case budgetHeadline
+    case budgetAdvice
+    case taxesHeadline
+    case taxesAdvice
+    case fireFundingHeadline
+    case fireFundingAdvice
+    case policeFundingHeadline
+    case policeFundingAdvice
+    case crimeHeadline
+    case crimeAdvice
+    case powerHeadline
+    case powerAdvice
+    case pollutionHeadline
+    case pollutionAdvice
+    case housingHeadline
+    case housingAdvice
+    case shopsHeadline
+    case shopsAdvice
+    case jobsHeadline
+    case jobsAdvice
+    case trafficHeadline
+    case trafficAdvice
+    case roadsHeadline
+    case roadsAdvice
+    case safeStreetsHeadline
+    case safeStreetsAdvice
+    case cleanAirHeadline
+    case cleanAirAdvice
+    case clearRoadsHeadline
+    case clearRoadsAdvice
 }

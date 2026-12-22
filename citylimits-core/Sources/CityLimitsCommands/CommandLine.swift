@@ -142,13 +142,13 @@ public struct CommandLineRunner {
         }
         // A month is 64 steps, so the log writes a line when the month changes, not every step.
         var month = city.date
-        var advisors = AdvisorDesk()
+        var advisors = AdvisorDesk(topics: city.definitions.advisorTopics)
         for _ in 0..<ticks {
             city.tick()
             guard city.date != month else { continue }
             month = city.date
             log.info("tick \(city.tickCount): \(city.date)   $\(city.treasury.funds)   population \(city.census.cityPopulation)   demand R \(city.demand.residential) C \(city.demand.commercial) I \(city.demand.industrial)   power \(city.power.poweredTileCount)/\(city.power.capacity)   busiest road \(city.traffic.busiest)   pollution \(city.maps.pollutionAverage)   crime \(city.maps.crimeAverage)   fires \(city.hazards.fires.count)   floods \(city.hazards.floods.count)")
-            for topic in advisors.lookOver(city) { log.info("tick \(city.tickCount): \(Self.raised(topic, in: city))") }
+            if let topic = advisors.lookOver(city, at: Double(city.cityTime) * PlayerTime.secondsPerCount) { log.info("tick \(city.tickCount): \(Self.raised(topic, in: city))") }
         }
         let counts = ScenarioRunner.counts(city)
         let zones = (counts[.residential] ?? 0) + (counts[.commercial] ?? 0) + (counts[.industrial] ?? 0)

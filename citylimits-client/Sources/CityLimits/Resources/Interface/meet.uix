@@ -1,29 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Who the mayor can meet: the advisors' portraits along the top, each a button the game places
-     and draws the portrait over, and under them the one picked, in their own words. Up to four are
-     at full size with their names under them; more, as mods add them, are at half size, eight to a
-     line. The game makes the window as high as what they say. -->
+<!-- Who the mayor can meet: a place for each of up to 16 advisors, a button the game draws the
+     portrait over, and under them the one picked. Their headlines, a button each, open into the
+     advice, with a button to what it's about; with none open, they say who they are. The game hides
+     the places nobody has, stacks the rest under the last line of portraits, and makes the window as
+     high as what they say. -->
 <UIScript version="1">
-  <Window width="448" height="260"/>
+  <Window width="452" height="260"/>
 
-  <Button name="advisor1" x="12" y="12" width="100" height="100" style="button"/>
-  <Button name="advisor2" x="120" y="12" width="100" height="100" style="button"/>
-  <Button name="advisor3" x="228" y="12" width="100" height="100" style="button"/>
-  <Button name="advisor4" x="336" y="12" width="100" height="100" style="button"/>
-  <Button name="advisor5" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor6" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor7" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor8" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor9" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor10" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor11" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor12" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor13" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor14" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor15" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor16" x="12" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor1" x="12" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor2" x="66" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor3" x="120" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor4" x="174" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor5" x="228" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor6" x="282" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor7" x="336" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor8" x="390" y="12" width="50" height="50" style="button"/>
+  <Button name="advisor9" x="12" y="66" width="50" height="50" style="button"/>
+  <Button name="advisor10" x="66" y="66" width="50" height="50" style="button"/>
+  <Button name="advisor11" x="120" y="66" width="50" height="50" style="button"/>
+  <Button name="advisor12" x="174" y="66" width="50" height="50" style="button"/>
+  <Button name="advisor13" x="228" y="66" width="50" height="50" style="button"/>
+  <Button name="advisor14" x="282" y="66" width="50" height="50" style="button"/>
+  <Button name="advisor15" x="336" y="66" width="50" height="50" style="button"/>
+  <Button name="advisor16" x="390" y="66" width="50" height="50" style="button"/>
 
-  <Text name="name" x="12" y="136" width="424" height="16" style="figure"/>
-  <Text name="role" x="12" y="154" width="424" height="14" style="dim"/>
-  <Text name="words" x="12" y="180" width="424" height="72" style="figure"/>
+  <Text name="name" x="12" y="74" width="428" height="16" style="figure"/>
+  <Text name="role" x="12" y="92" width="428" height="14" style="dim"/>
+
+  <Button name="topic1" x="12" y="120" width="428" height="20" style="option"/>
+  <Button name="topic2" x="12" y="144" width="428" height="20" style="option"/>
+  <Button name="topic3" x="12" y="168" width="428" height="20" style="option"/>
+  <Button name="topic4" x="12" y="192" width="428" height="20" style="option"/>
+  <Button name="topic5" x="12" y="216" width="428" height="20" style="option"/>
+  <Button name="topic6" x="12" y="240" width="428" height="20" style="option"/>
+  <Button name="topic7" x="12" y="264" width="428" height="20" style="option"/>
+  <Button name="topic8" x="12" y="288" width="428" height="20" style="option"/>
+
+  <Text name="words" x="12" y="320" width="428" height="72" style="figure"/>
+  <Button name="help" x="12" y="400" width="160" height="22" style="button"/>
 </UIScript>

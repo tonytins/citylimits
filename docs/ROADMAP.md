@@ -76,7 +76,7 @@ Moved from 0.8 by Tony Bark on 2026-12-22, and planned with him that day. SimCit
 Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 
 - [x] Phase 1: the Meet window, with their portraits, where each says who they are.
-- [ ] Phase 2: what they say of the city, as headlines that open into advice, with links to the spot on the map or the window that does something about it: Kit Welsh on its finances and its police and fire funding, Ciara Diamond on its planning, its power, and its pollution, and Zack Casey on its transportation. They ask to be heard from the ticker.
+- [x] Phase 2: what they say of the city, as headlines that open into advice, with links to the spot on the map or the window that does something about it: Kit Welsh on its finances and its police and fire funding, Ciara Diamond on its planning, its power, and its pollution, and Zack Casey on its transportation. They ask to be heard from the ticker. Each has good news for a city of 5,000 or more: safe streets, clean air, and clear roads.
 - [ ] Phase 3: advisors and advice from mods, with the city's figures in their words, and a guide and an example.
 
 **0.9.2xx: The petitioners**, who ask for ordinances and tax cuts
@@ -356,6 +356,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.1xx, phase 2: the advisors' advice, raised on the ticker by the player's time, with the way to what it's about. The portraits are smaller, with a place each for 16, and under CC0. |
 | 2026-12-22 | minor | 0.9.1xx begins, with its phase 1: the Meet window, the advisors' portraits, and a word from each. |
 | 2026-12-22 | minor | 0.8.6xx, phase 4: what waits on the player goes by the player's time, so there's time to answer at any speed, and a disaster slows the game. 0.9's refusals and advice are planned by it too. |
 | 2026-12-22 | minor | 0.8.6xx, phase 3: mods have a description and readings of their own in the Query window. The band is done, and with it what's planned for 0.8. |
