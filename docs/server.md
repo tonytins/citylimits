@@ -97,6 +97,7 @@ The commands are:
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
 | `ordinance <id> on` or `off` | |
 | `offer accept` or `decline` | A neighbour's offer |
+| `offer withdraw` | Lets a neighbour's offer lapse. A host does it by itself, two minutes after the mayor is told of it, not counting while the region is paused or the mayor is away or visiting. With `run`, an offer stands until something answers it |
 | `breakdeal <side>` | `north`, `east`, `south`, or `west`. Breaks a power contract with the region's city there too |
 | `send <side> <total>` | Sends money to the region's city there, until that much in all has gone to it |
 | `power <side> offer buy` or `sell <tiles> <money a year> <years>` | Offers the region's city there [a power contract](#power-contracts), such as `power west offer buy 300 180 10`. A new offer replaces the last |
@@ -136,7 +137,7 @@ With `--listen`, players can join on that port, over [a sealed connection](./net
 {"event":"listening","port":4321}
 ```
 
-The clock then runs by itself while any mayor is there, so `run` is refused, and stops when the last one leaves. At normal speed a year takes 192 seconds. The server runs until `stop` or a signal, such as Ctrl+C or a service manager's, and the end of its input isn't one, so it can run with none. Either way it saves first.
+The clock then runs by itself while any mayor is there, so `run` is refused, and stops when the last one leaves. At normal speed a year takes 192 seconds. Mayors have the same time to answer a neighbour's offer at any speed. The server runs until `stop` or a signal, such as Ctrl+C or a service manager's, and the end of its input isn't one, so it can run with none. Either way it saves first.
 
 A player gets in with an invite, and only once you trust them:
 

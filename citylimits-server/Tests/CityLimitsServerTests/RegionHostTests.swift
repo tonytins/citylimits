@@ -1,4 +1,4 @@
-import CityLimitsCore
+@testable import CityLimitsCore
 import Foundation
 import Testing
 
@@ -697,6 +697,41 @@ struct RegionHostTests {
         try table.wait(60)
         #expect((other.client.city?.neighbours.power[.west]?.contract?.delivered ?? 0) == 300)
         #expect(try table.isAlike(guest) && table.isAlike(other))
+    }
+
+    /// The host keeps the mayor's time: two minutes to answer however fast the city runs, and none
+    /// of it gone while the region is paused or the mayor is away.
+    @Test func anOfferWaitsOnItsMayorAndNotOnTheCitysCalendar() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let city = try table.region.city("northwest").city
+        let offer = Offer(side: .north, kind: .citySells, power: 300, money: 120, years: 10, expiresStep: city.tickCount + 192)
+        city.neighbours.offer = offer
+        guest.client.city?.neighbours.offer = offer
+        let withdrawn = guest.client.request(.withdrawOffer)
+        table.settle()
+        #expect(guest.answers[withdrawn] == "hostOnly")
+
+        try table.host.set(speed: .superFast)
+        try table.wait(15)
+        #expect(city.tickCount > offer.expiresStep && city.neighbours.offer == offer)
+        try table.host.set(speed: .paused)
+        try table.wait(130)
+        #expect(city.neighbours.offer == offer)
+        try table.host.set(speed: .normal)
+        try table.wait(100)
+        #expect(city.neighbours.offer == offer)
+
+        // Someone else keeps the clock running while the mayor is away.
+        let other = try table.settled(bob, name: "Bob", city: "Hill Town", in: .southeast)
+        table.drop(guest)
+        try table.wait(20)
+        #expect(other.isOpen && city.neighbours.offer == offer)
+        let back = try table.connect(ann, table.invite())
+        #expect(back.client.city?.neighbours.offer == offer)
+        try table.wait(8)
+        #expect(city.neighbours.offer == nil && back.client.city?.neighbours.offer == nil)
+        #expect(try table.isAlike(back))
     }
 
     @Test func aPlayerMovesBetweenCitiesNobodyElseHas() throws {

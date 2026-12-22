@@ -848,8 +848,16 @@ public final class CitySimulation {
     /// Turns the offer on the table down, and says whether there was one.
     @discardableResult
     func declineOffer() -> Bool {
-        guard let offer = neighbours.decline() else { return false }
+        guard let offer = neighbours.removeOffer() else { return false }
         tell(.declined, offer.side, offer.kind, offer.power, offer.money)
+        return true
+    }
+
+    /// Lets the offer on the table lapse, and says whether there was one.
+    @discardableResult
+    func withdrawOffer() -> Bool {
+        guard let offer = neighbours.removeOffer() else { return false }
+        tell(.lapsed, offer.side, offer.kind, offer.power, offer.money)
         return true
     }
 
@@ -891,13 +899,11 @@ public final class CitySimulation {
         return nil
     }
 
-    // Each month the deals over and an offer unanswered lapse; every six months, offset from the
-    // petitions, a neighbour with a power line to the city may offer one.
+    // Each month the deals that are over end; every six months, offset from the petitions, a
+    // neighbour with a power line to the city may offer one, unless an offer still stands.
     private func dealWithNeighbours() {
         endContracts()
-        let (ended, lapsed) = neighbours.expire(at: tickCount)
-        for deal in ended { tell(.ended, deal.side, deal.kind, deal.power, deal.money) }
-        if let lapsed { tell(.lapsed, lapsed.side, lapsed.kind, lapsed.power, lapsed.money) }
+        for deal in neighbours.expire(at: tickCount) { tell(.ended, deal.side, deal.kind, deal.power, deal.money) }
         if cityTime % (CityCalendar.countsPerMonth * 6) == CityCalendar.countsPerMonth * 3,
             let offer = neighbours.propose(
                 population: census.cityPopulation, brownedOut: power.isBrownedOut, capacity: power.capacity,

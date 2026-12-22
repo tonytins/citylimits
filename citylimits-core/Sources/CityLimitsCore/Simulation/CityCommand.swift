@@ -9,6 +9,8 @@ public enum CityCommand: Hashable, Sendable {
     case setOrdinance(String, enacted: Bool)
     case acceptOffer
     case declineOffer
+    /// The player has had their time to answer the offer. Whoever keeps that time gives it.
+    case withdrawOffer
     case breakDeal(Side)
     case rename(String)
     /// What the mayor is called, or nil for no name.
@@ -32,7 +34,7 @@ public enum CityCommand: Hashable, Sendable {
     /// Whether it's for whoever runs the city, such as a region's host, and not for its player.
     public var isHostOnly: Bool {
         switch self {
-        case .setDisasters: true
+        case .setDisasters, .withdrawOffer: true
         default: isRegionOnly
         }
     }
@@ -114,6 +116,8 @@ extension CitySimulation {
             return acceptOffer() ? .done : .refused(.noOffer)
         case .declineOffer:
             return declineOffer() ? .done : .refused(.noOffer)
+        case .withdrawOffer:
+            return withdrawOffer() ? .done : .refused(.noOffer)
         case .breakDeal(let side):
             return breakDeal(with: side) ? .done : breakContract(with: side).map(CommandResult.refused) ?? .done
         case .rename(let name):
@@ -162,6 +166,8 @@ extension CityCommand {
             return "offer accept"
         case .declineOffer:
             return "offer decline"
+        case .withdrawOffer:
+            return "offer withdraw"
         case .breakDeal(let side):
             return "breakdeal \(side.name)"
         case .rename(let name):
@@ -227,11 +233,12 @@ extension CityCommand {
             guard ["on", "off"].contains(values[1]) else { throw FormatError("ordinance: '\(values[1])' is neither on nor off.") }
             self = .setOrdinance(values[0], enacted: values[1] == "on")
         case "offer":
-            try expect(1...1, "offer accept|decline")
+            try expect(1...1, "offer accept|decline|withdraw")
             switch values[0] {
             case "accept": self = .acceptOffer
             case "decline": self = .declineOffer
-            default: throw FormatError("offer: '\(values[0])' is neither accept nor decline.")
+            case "withdraw": self = .withdrawOffer
+            default: throw FormatError("offer: '\(values[0])' is not one of accept, decline, withdraw.")
             }
         case "breakdeal":
             try expect(1...1, "breakdeal <side>")

@@ -24,6 +24,8 @@ public struct GameSettings: Equatable, Sendable {
     public var shipwrecks = true
     public var tornadoes = true
     public var monsters = true
+    /// Whether a disaster brings a city back to normal speed.
+    public var slowForDisasters = true
     /// Whether the city behind the main menu scrolls by.
     public var movingSkyline = true
     /// Whether the main menu comes up as soon as the game has loaded.
@@ -48,7 +50,7 @@ public struct GameSettings: Equatable, Sendable {
             ("Fullscreen", \.fullscreen), ("Disasters", \.disasters), ("Fires", \.fires), ("Floods", \.floods),
             ("Earthquakes", \.earthquakes), ("Meltdowns", \.meltdowns), ("AirCrashes", \.airCrashes),
             ("Shipwrecks", \.shipwrecks), ("Tornadoes", \.tornadoes), ("Monsters", \.monsters),
-            ("MovingSkyline", \.movingSkyline), ("SkipIntro", \.skipIntro),
+            ("MovingSkyline", \.movingSkyline), ("SkipIntro", \.skipIntro), ("SlowForDisasters", \.slowForDisasters),
         ]
     }
 

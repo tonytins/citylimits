@@ -314,8 +314,8 @@ public enum CityPanelText: String, TextKey {
         switch self {
         case .thisYear, .lastYear, .seed, .mayorLength, .ends, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
             .noEffects, .residentialEffect, .commercialEffect, .industrialEffect, .crimeEffect, .pollutionEffect,
-            .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand, .stopsShort: 1
-        case .event, .effects, .offer, .partly: 2
+            .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand, .stopsShort, .offer: 1
+        case .event, .effects, .partly: 2
         case .ordinanceMoney, .neighbour, .moneyCrossed: 3
         case .sellsPower, .buysPower, .neighbourWithMayor, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell: 4
         default: 0

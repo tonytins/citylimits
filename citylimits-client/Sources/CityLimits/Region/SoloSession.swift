@@ -150,6 +150,7 @@ final class SoloSession {
         alone.onScreen = { [unowned self] screen in
             screen.add(menu.frame, dims: true)
             settingsWindow.add(to: screen)
+            screen.slowsForDisasters = { [unowned self] in settings.settings.slowForDisasters }
             screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }
         }
         play = alone

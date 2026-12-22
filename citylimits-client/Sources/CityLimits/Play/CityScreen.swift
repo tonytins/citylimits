@@ -44,6 +44,7 @@ final class CityScreen {
     private var hint: String?
     private var hintLeft: Float = 0
     private var messages = CityMessageFilter()
+    private var playerTime = PlayerTime()
     private var newsDesk: NewsDesk
     // Headlines are for show, so they use random numbers of their own, never the city's.
     private var newsRandom = SystemRandomNumberGenerator()
@@ -67,6 +68,8 @@ final class CityScreen {
     var onClosedByEscape: ((WindowFrame) -> Void)?
     /// Told when a line the session put on the ticker is clicked, with the link it gave.
     var onLink: ((String) -> Void)?
+    /// Whether a disaster brings the city back to normal speed. Never where the speed is shared.
+    var slowsForDisasters: () -> Bool = { false }
     /// Told whether the player may type in a window, so Escape leaves the window alone.
     var isTyping: () -> Bool = { false }
 
@@ -186,11 +189,15 @@ final class CityScreen {
         switch event {
         case .message(let message) where message.isDisaster:
             ticker.post(NewsItem(gameText.string(message), kind: .disaster))
-        case .message(let message) where messages.shouldPass(message, cityTime: city.cityTime):
+            if slowsForDisasters(), speed.rawValue > GameSpeed.normal.rawValue { pace.choose(.normal) }
+        case .message(let message) where messages.shouldPass(message, cityTime: playerTime.counts):
             ticker.post(NewsItem(gameText.string(message), kind: .advisory))
+        case .ordinance(let news) where news.kind == .petition && !playerTime.hearsPetition(for: news.ordinance.id):
+            break
         case .ordinance(let news):
             ticker.post(CityNews.ordinance(news, city: city.name, mayor: mayorTitle))
-        case .neighbour(let news):
+        // An offer is told of by the player's time, in `keepPlayerTime`.
+        case .neighbour(let news) where news.kind != .offer:
             if let item = CityNews.neighbour(news, city: city.name) { ticker.post(item) }
         case .contract(let news):
             if let item = CityNews.contract(news, city: city.name) { ticker.post(item) }
@@ -383,6 +390,7 @@ final class CityScreen {
     /// Runs the city for the frame's time, and moves the animations on.
     func run(_ elapsed: Float) {
         if !pace.waitsForWindows || !windows.hasModal { pace.run(city, elapsed) }
+        keepPlayerTime(elapsed)
         view.animate(elapsed, speed: shownSpeed)
         if windows.isOpen(budget.frame) { budget.show() }
         if windows.isOpen(demand.frame) { demand.show() }
@@ -393,6 +401,17 @@ final class CityScreen {
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
+    }
+
+    // The player's time stands still while the city does.
+    private func keepPlayerTime(_ elapsed: Float) {
+        guard shownSpeed != .paused else { return }
+        switch playerTime.advance(Double(elapsed), offer: city.neighbours.offer) {
+        case .tell(let offer):
+            if let item = CityNews.neighbour(city.neighbours.news(of: offer), city: city.name) { status.ticker.post(item) }
+        case .withdraw: pace.withdrawOffer(from: city)
+        case nil: break
+        }
     }
 
     func openCityPanel(_ tab: CityPanelWindow.Tab) {

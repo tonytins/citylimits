@@ -223,7 +223,7 @@ A side is `north`, `east`, `south`, or `west`. A kind is `cityBuys` or `citySell
 | Field | Kind | Meaning |
 |---|---|---|
 | `deals` | list of groups | One a side at most: `side` and `kind`, text; `power`, in tiles' worth; `money` a year; and `endStep`, the step it ends at, 64-bit |
-| `offer` | group | One waiting for an answer: `side`, `kind`, `power`, `money`, `years` (1 to 100), and `expiresStep`, 64-bit |
+| `offer` | group | One waiting for an answer: `side`, `kind`, `power`, `money`, `years` (1 to 100), and `expiresStep`, 64-bit: three months after it was made, when versions up to 0.8.602 let it lapse. Later ones write it for them, and time an offer by the player's time, which isn't saved |
 | `grudgeUntil` | list of 64-bit numbers | Four, north, east, south, and west: the step until which that neighbour won't deal |
 | `nextDoor` | list of groups | The region's [cities next door](#the-cities-next-door), one a side at most |
 | `money` | list of groups | The [money](#the-cities-next-door) sent to and from them, one a side at most |

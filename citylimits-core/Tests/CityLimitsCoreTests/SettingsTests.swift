@@ -6,7 +6,7 @@ import Testing
 struct SettingsTests {
     @Test func restoringDefaultsLeavesWhatTheWindowDoesNotShow() {
         let changed = GameSettings.read(
-            #"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "AutosaveSlots": 2, "Fullscreen": true, "Disasters": false, "Fires": false, "Monsters": false, "MovingSkyline": false, "SkipIntro": true, "ModsOff": ["bylaws"], "SaveOlderFormats": true}"#
+            #"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "AutosaveSlots": 2, "Fullscreen": true, "Disasters": false, "Fires": false, "Monsters": false, "MovingSkyline": false, "SkipIntro": true, "SlowForDisasters": false, "ModsOff": ["bylaws"], "SaveOlderFormats": true}"#
         ).settings
         let restored = changed.withDefaults
         let expected = GameSettings.read(#"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "ModsOff": ["bylaws"], "SaveOlderFormats": true}"#).settings
@@ -69,6 +69,13 @@ struct SettingsTests {
         settings.movingSkyline = false
         settings.skipIntro = true
         #expect(GameSettings.read(settings.text()).settings == settings)
+    }
+
+    @Test func aDisasterSlowsTheCityUntilThatsTurnedOff() {
+        var settings = GameSettings.read("{}").settings
+        #expect(settings.slowForDisasters)
+        settings.slowForDisasters = false
+        #expect(GameSettings.read(settings.text()).settings == settings && settings != GameSettings())
     }
 
     @Test(arguments: ["", "[1, 2]", "{not json"])

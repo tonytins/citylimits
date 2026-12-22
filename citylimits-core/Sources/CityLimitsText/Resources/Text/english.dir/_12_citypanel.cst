@@ -44,7 +44,7 @@
 42.notConnected ^Not connected^
 43.sellsPower ^%s. Sells you %s power for %s a year to %s^
 44.buysPower ^%s. Buys %s power for %s a year to %s^
-45.offer ^%s offers a deal until %s: click to answer^
+45.offer ^%s offers a deal: click to answer^
 46.noOffer ^No offers^
 47.roadLink ^road^
 48.railLink ^rail^

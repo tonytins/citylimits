@@ -52,7 +52,7 @@ struct NeighbourTests {
         #expect(neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 21) == nil)
     }
 
-    @Test func anOfferLapsesAndADealEnds() {
+    @Test func anOfferIsTakenAndItsDealEnds() {
         let city = TestCity(size: 16)
         var line = BuildStroke(.powerLine, 0, 5)
         line.drag(to: 4, 5)
@@ -60,12 +60,9 @@ struct NeighbourTests {
         let neighbours = CityNeighbours(map: city.map, seed: 1)
         let offer = neighbours.propose(population: 5000, brownedOut: false, capacity: 2000, used: 100, at: 0)
         #expect(offer?.kind == .citySells && offer?.power == 500)
-        #expect(neighbours.expire(at: offer!.expiresStep).lapsed == offer)
-
-        _ = neighbours.propose(population: 5000, brownedOut: false, capacity: 2000, used: 100, at: 0)
         let deal = neighbours.accept(at: 0)!
-        #expect(neighbours.expire(at: deal.endStep - 1).ended.isEmpty)
-        #expect(neighbours.expire(at: deal.endStep).ended == [deal])
+        #expect(neighbours.expire(at: deal.endStep - 1).isEmpty)
+        #expect(neighbours.expire(at: deal.endStep) == [deal])
         #expect(neighbours.deals.isEmpty)
     }
 }

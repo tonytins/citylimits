@@ -44,3 +44,6 @@
 43.noMods ^No mods in %s^
 44.modBy ^By %s^
 45.modSkipped ^Skipped: %s^
+46.speedHeading ^Speed^
+47.slowForDisastersLabel ^Slow for disasters^
+48.slowForDisastersAbout ^A disaster brings back normal speed.^

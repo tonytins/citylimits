@@ -42,6 +42,7 @@ final class SettingsWindow {
         ("gamePage", [
             .heading("savingHeading"),
             .setting(Setting(name: "autosave", options: 3, get: { $0.autosaveSlots }, set: { $0.autosaveSlots = $1 })),
+            .heading("speedHeading"), toggle("slowForDisasters", \.slowForDisasters),
         ]),
         ("displayPage", [
             .heading("windowHeading"), toggle("fullscreen", \.fullscreen),

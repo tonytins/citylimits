@@ -51,6 +51,7 @@ final class PlaySession {
         screen.onEscape = { [unowned self] in gameMenu.open(in: screen.windows) }
         screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }
         gameMenu.onChoice = { [unowned self] choice in choose(choice) }
+        screen.slowsForDisasters = { [unowned settings] in settings.settings.slowForDisasters }
         load.onOpen = { [unowned self] loaded, file in leaveOrAsk(.open(loaded, file: file)) }
         settingsWindow.onChange = { [unowned settings, unowned city] chosen in
             settings.settings = chosen

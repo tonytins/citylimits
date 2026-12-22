@@ -120,13 +120,15 @@ public struct Deal: Hashable, Sendable {
     public var endStep: Int
 }
 
-/// A deal a neighbour has offered, open until it expires.
+/// A deal a neighbour has offered, open until it's answered, or withdrawn by whoever keeps the
+/// player's time.
 public struct Offer: Hashable, Sendable {
     public var side: Side
     public var kind: DealKind
     public var power: Int
     public var money: Int
     public var years: Int
+    /// When it lapsed by the city's own calendar, up to 0.8.602, which still reads it from a save.
     public var expiresStep: Int
 }
 
@@ -289,16 +291,11 @@ public final class CityNeighbours {
         return (income, cost)
     }
 
-    /// Ends the deals whose term is up, and lets an unanswered offer lapse.
-    func expire(at step: Int) -> (ended: [Deal], lapsed: Offer?) {
+    /// Ends the deals whose term is up.
+    func expire(at step: Int) -> [Deal] {
         let ended = deals.filter { step >= $0.endStep }
         deals.removeAll { step >= $0.endStep }
-        var lapsed: Offer?
-        if let open = offer, step >= open.expiresStep {
-            lapsed = open
-            offer = nil
-        }
-        return (ended, lapsed)
+        return ended
     }
 
     /// A neighbour with a power line to the city offers to sell it power in a brownout, or to buy
@@ -332,7 +329,13 @@ public final class CityNeighbours {
         return deal
     }
 
-    func decline() -> Offer? {
+    /// What there is to tell of an offer.
+    public func news(of offer: Offer) -> NeighbourNews {
+        NeighbourNews(neighbour: neighbour(offer.side), kind: .offer, deal: offer.kind, power: offer.power, money: offer.money)
+    }
+
+    /// Takes the offer off the table, whoever it was that let it go.
+    func removeOffer() -> Offer? {
         defer { offer = nil }
         return offer
     }

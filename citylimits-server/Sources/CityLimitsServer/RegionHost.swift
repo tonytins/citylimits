@@ -101,6 +101,8 @@ public final class RegionHost {
     private let onNotice: (Notice) -> Void
     private var book: HostBook
     private var clock = GameClock()
+    // How long each city's mayor has had with it, by the city's id.
+    private var playerTimes: [String: PlayerTime] = [:]
     private var connections: [Int: Connection] = [:]
     /// Whether the clock waits, whatever its speed, as while a player who's alone has a menu open.
     /// It isn't kept.
@@ -578,11 +580,12 @@ public final class RegionHost {
         if let failure = region.failure { throw failure }
         for connection in Array(connections.values) { watch(connection, seconds) }
         if !isHeld, connections.values.contains(where: \.isMayor), !region.cities.isEmpty {
+            try keepPlayerTime(seconds)
             let steps = clock.advance(seconds * book.speed.multiplier)
             if steps > 0 {
                 if region.isAlone {
                     // A city runs while its mayor is in it, and not while they visit another's.
-                    for city in Set(connections.values.filter(\.isHere).compactMap { city(of: $0) == $0.open ? $0.open : nil }) { try region.run(steps: steps, in: city) }
+                    for city in playedCities { try region.run(steps: steps, in: city) }
                 } else {
                     try region.run(steps: steps)
                 }
@@ -592,6 +595,18 @@ public final class RegionHost {
             }
         }
         if let failure = region.failure { throw failure }
+    }
+
+    // The cities whose mayors are in them, and not away or visiting another's.
+    private var playedCities: Set<String> { Set(connections.values.filter(\.isHere).compactMap { city(of: $0) == $0.open ? $0.open : nil }) }
+
+    // A mayor has as long to answer a neighbour's offer at any speed, and it waits while they're away.
+    private func keepPlayerTime(_ seconds: Double) throws(FormatError) {
+        guard book.speed != .paused else { return }
+        for id in playedCities {
+            let offer = try region.city(id).city.neighbours.offer
+            if playerTimes[id, default: PlayerTime()].advance(seconds, offer: offer) == .withdraw { _ = try perform(.withdrawOffer, in: id) }
+        }
     }
 
     private func watch(_ connection: Connection, _ seconds: Double) {

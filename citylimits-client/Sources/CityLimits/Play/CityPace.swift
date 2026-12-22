@@ -12,6 +12,8 @@ protocol CityPace: AnyObject {
     func choose(_ speed: GameSpeed)
     /// Runs the city for a frame's time.
     func run(_ city: CitySimulation, _ elapsed: Float)
+    /// The player has had their time to answer a neighbour's offer.
+    func withdrawOffer(from city: CitySimulation)
 }
 
 /// The player's own clock, as when playing alone or editing.
@@ -33,4 +35,6 @@ final class OwnPace: CityPace {
         guard speed != .paused else { return }
         for _ in 0..<clock.advance(Double(elapsed) * speed.multiplier) { city.tick() }
     }
+
+    func withdrawOffer(from city: CitySimulation) { city.perform(.withdrawOffer) }
 }

@@ -59,6 +59,7 @@ Settled with Tony Bark on 2026-12-22, from SimCity 3000's and SimCity 4's query 
 - [x] Phase 1: the tool is called Query, and its window opens, with a picture, the name, the readings everything shares, and an architect, who is only for fun and picked by where the building stands, so nothing is saved. Under the hood, the advisors and their topics become data, as ordinances are, and a run with no window logs what each would raise.
 - [x] Phase 2: each kind of building's own readings, such as what a power plant supplies and what a station costs, with a link to the budget.
 - [x] Phase 3: a description and readings from mods, for what they add or change, with a guide and an example.
+- [x] Phase 4: the player's time apart from the city's, settled with Tony Bark later that day. Offers, petitions, and warnings go by minutes of play, kept by the game or a region's host, while the city runs by its calendar as before. A disaster brings the game back to normal speed, unless that's turned off or the speed is shared.
 
 ### 0.9: the advisors and the petitioners
 
@@ -66,8 +67,8 @@ Moved from 0.8 by Tony Bark on 2026-12-22, and planned with him that day. SimCit
 
 - **One window, Meet.** The advisors are on top and the open petitions below, so one missed on the ticker is still there.
 - **Biased, but never wrong.** Each advisor has a view of their own, and the numbers they give are the city's. Kit Welsh counts the cost, Ciara Diamond thinks of the city as a whole and the world beyond it, and Zack Casey is fond of public transit. They share every topic for now, and an advisor a mod adds can take topics over.
-- **Worth hearing.** An advisor speaks up about a problem that has lasted and that the mayor can act on, and has good news too. None advise in another mayor's city.
-- **Turned down means a year's quiet.** The city keeps the refusal in its save, and the next petition in line is heard meanwhile. It costs nothing else.
+- **Worth hearing.** An advisor speaks up about a problem that has lasted, by the player's time and not the city's, and that the mayor can act on, and has good news too. None advise in another mayor's city.
+- **Turned down means a year's quiet.** It's a year at normal speed, 192 seconds of [the player's time](../AGENTS.md#game-rules), however fast the city runs. The city keeps the refusal in its save, and the next petition in line is heard meanwhile. It costs nothing else.
 - **The portraits** are Tony Bark's own, from the Godot prototype on `archives/classic-v2`, with a plain silhouette only where one is missing.
 
 **0.9.1xx: The advisors**
@@ -355,6 +356,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.8.6xx, phase 4: what waits on the player goes by the player's time, so there's time to answer at any speed, and a disaster slows the game. 0.9's refusals and advice are planned by it too. |
 | 2026-12-22 | minor | 0.8.6xx, phase 3: mods have a description and readings of their own in the Query window. The band is done, and with it what's planned for 0.8. |
 | 2026-12-22 | minor | 0.8.6xx, phase 2: the Query window tells what only each kind of building can, with a way to the budget. The ticker loses its dots and gains tips, as Tony Bark asked. |
 | 2026-12-22 | minor | 0.8.6xx begins, with its phase 1: Inspect is the Query tool, with a window about what's clicked, and the advisors and their topics are data a mod can change, which only a run with no window tells of so far. |

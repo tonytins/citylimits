@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.8.603
+
+- **Time to answer at any speed.** A neighbour's offer stands for two minutes of play, where at the fastest speed it was gone in a second. Pausing stops the count. After an answer, it's at least a minute before you're told of another offer. In a region it waits for you while you're away, too.
+- **A calmer ticker at high speed.** Residents ask for the same ordinance at most every two minutes, and a warning isn't repeated for about three.
+- **Disasters bring the game back to normal speed.** Slow for disasters, on the settings' Game page, turns it off. In a shared region the speed stays the host's.
+
 ## 0.8.602
 
 - **Mods can say more in the Query window.** A `<description>` and up to four `<readings>` for a zone, a zone type, a building, a road, rail, a power line, or a park: words of their own, a number for each level a building grows to, or one of the city's own numbers. The [tourism example](docs/modding/examples/tourism/README.md)'s hotels have some, and [Tuning mods](docs/modding/tuning.md#what-the-query-window-says) covers the rest.

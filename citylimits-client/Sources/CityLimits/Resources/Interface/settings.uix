@@ -17,6 +17,9 @@
   <String name="savingHeading" table="8" index="33"/>
   <String name="autosaveLabel" table="8" index="4"/>
   <String name="autosaveAbout" table="8" index="27"/>
+  <String name="speedHeading" table="8" index="46"/>
+  <String name="slowForDisastersLabel" table="8" index="47"/>
+  <String name="slowForDisastersAbout" table="8" index="48"/>
   <String name="windowHeading" table="8" index="34"/>
   <String name="fullscreenLabel" table="8" index="1"/>
   <String name="fullscreenAbout" table="8" index="17"/>
@@ -60,6 +63,11 @@
     <Button name="autosave1" x="322" y="40" width="60" height="26" style="option" string="one"/>
     <Button name="autosave2" x="386" y="40" width="60" height="26" style="option" string="two"/>
     <Text name="autosaveAbout" x="14" y="56" width="432" height="12" style="small" string="autosaveAbout"/>
+    <Text name="speedHeading" x="14" y="90" width="432" height="14" style="accent" string="speedHeading"/>
+    <Text name="slowForDisastersLabel" x="14" y="114" width="210" height="14" style="figure" string="slowForDisastersLabel"/>
+    <Button name="slowForDisasters0" x="322" y="116" width="60" height="26" style="option" string="off"/>
+    <Button name="slowForDisasters1" x="386" y="116" width="60" height="26" style="option" string="on"/>
+    <Text name="slowForDisastersAbout" x="14" y="132" width="432" height="12" style="small" string="slowForDisastersAbout"/>
   </Pane>
 
   <Pane name="displayPage" title="Display">

@@ -29,11 +29,11 @@ final class DealWindow {
         let what = offer.kind == .cityBuys
             ? gameText.string(DealText.offerToSell, name, cityName, Figures.count(offer.power), Figures.money(offer.money))
             : gameText.string(DealText.offerToBuy, name, Figures.count(offer.power), cityName, Figures.money(offer.money))
-        let until = CityCalendar.date(at: offer.expiresStep / CityCalendar.stepsPerCount)
         frame.title = gameText.string(DealText.title, name)
         view.setWrapped(
             gameText.string(
-                DealText.message, name, people, offer.side.title, what, offer.years, name, name, CityNeighbours.grudgeYears, until),
+                DealText.message, name, people, offer.side.title, what, offer.years, name, name, CityNeighbours.grudgeYears,
+                Int(PlayerTime.offerSeconds / 60)),
             named: "message")
         ask(accept: .acceptOffer, decline: .declineOffer, in: windows)
     }

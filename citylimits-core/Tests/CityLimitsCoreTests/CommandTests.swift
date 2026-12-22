@@ -18,6 +18,7 @@ struct CityCommandTests {
         (.setOrdinance("smoke-detectors", enacted: false), "ordinance smoke-detectors off"),
         (.acceptOffer, "offer accept"),
         (.declineOffer, "offer decline"),
+        (.withdrawOffer, "offer withdraw"),
         (.breakDeal(.west), "breakdeal west"),
         (.rename("New  Port Town"), "rename New  Port Town"),
         // A name that starts with a combining mark, which joins the space before it.
@@ -81,7 +82,7 @@ struct CityCommandTests {
     @Test(arguments: [
         (CityCommand.setTaxRate(-1), CommandRefusal.taxRateOutOfRange), (.setTaxRate(.max), .taxRateOutOfRange),
         (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),
-        (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.acceptOffer, .noOffer), (.declineOffer, .noOffer),
+        (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.acceptOffer, .noOffer), (.declineOffer, .noOffer), (.withdrawOffer, .noOffer),
         (.breakDeal(.north), .noDeal), (.rename("a\nb"), .badName), (.setMayor("a\nb"), .badName), (.setMayor(" "), .badName),
         (.setNextDoor(.east, CityNextDoor(name: "", people: 5, joined: [])), .badNeighbour), (.setNextDoor(.east, CityNextDoor(name: "Hill", people: -1, joined: [])), .badNeighbour),
         (.sendMoney(.east, total: 5), .noCityThere), (.receiveMoney(.east, total: -1), .badAmount), (.receiveMoney(.east, total: .max), .badAmount),

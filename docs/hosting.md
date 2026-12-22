@@ -102,6 +102,7 @@ sudo firewall-cmd --permanent --add-port=4321/tcp && sudo firewall-cmd --reload 
 ## While it's open
 
 - **The clock** runs at your speed while anyone's there, and stops when the last mayor leaves.
+- **A neighbour's offer** waits two minutes for its mayor at any speed, and longer while they're away.
 - **Disasters** only strike a city while its mayor is in it. Cities whose mayors are away or visiting go on without.
 - **A mayor who's gone for good**, or who lost their key, leaves a city behind. Pick someone without one and press **Elect mayor...** to give it to them.
 - **Remove** stops trusting someone. Their city stays, and they need a new invite to come back.

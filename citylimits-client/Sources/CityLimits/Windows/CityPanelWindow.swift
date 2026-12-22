@@ -471,8 +471,7 @@ final class CityPanelWindow {
             view.setHidden(nextDoor == nil || !orders.canBeGiven, named: "send\(index)")
         }
         if let offer = neighbours.offer {
-            let until = CityCalendar.date(at: offer.expiresStep / CityCalendar.stepsPerCount)
-            view.setText(gameText.string(CityPanelText.offer, neighbours.neighbour(offer.side).name, until), named: "offer")
+            view.setText(gameText.string(CityPanelText.offer, neighbours.neighbour(offer.side).name), named: "offer")
         } else {
             view.setText(gameText.string(CityPanelText.noOffer), named: "offer")
         }
