@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.8.602
+
+- **Mods can say more in the Query window.** A `<description>` and up to four `<readings>` for a zone, a zone type, a building, a road, rail, a power line, or a park: words of their own, a number for each level a building grows to, or one of the city's own numbers. The [tourism example](docs/modding/examples/tourism/README.md)'s hotels have some, and [Tuning mods](docs/modding/tuning.md#what-the-query-window-says) covers the rest.
+
 ## 0.8.601
 
 - **The Query window says more about each building.** A zone's growth and people, what a power plant supplies and the city uses, a station's upkeep, funding, and cover, the traffic on a road, and what a stadium, seaport, or airport is for. Roads, rail, and stations have a button to the budget.

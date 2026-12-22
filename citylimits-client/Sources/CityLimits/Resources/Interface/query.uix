@@ -4,7 +4,7 @@
      budget under it, its name, and its readings, filled from the top down. The game makes the window
      as high as they need. -->
 <UIScript version="1">
-  <Window width="340" height="206"/>
+  <Window width="340" height="320"/>
 
   <String name="budget" table="25" index="65"/>
 
@@ -32,4 +32,15 @@
   <Text name="value8" x="212" y="160" width="116" height="14" style="figure"/>
   <Text name="label9" x="120" y="178" width="88" height="14" style="dim"/>
   <Text name="value9" x="212" y="178" width="116" height="14" style="figure"/>
+  <Text name="label10" x="120" y="196" width="88" height="14" style="dim"/>
+  <Text name="value10" x="212" y="196" width="116" height="14" style="figure"/>
+  <Text name="label11" x="120" y="214" width="88" height="14" style="dim"/>
+  <Text name="value11" x="212" y="214" width="116" height="14" style="figure"/>
+  <Text name="label12" x="120" y="232" width="88" height="14" style="dim"/>
+  <Text name="value12" x="212" y="232" width="116" height="14" style="figure"/>
+  <Text name="label13" x="120" y="250" width="88" height="14" style="dim"/>
+  <Text name="value13" x="212" y="250" width="116" height="14" style="figure"/>
+
+  <!-- What a mod says of it, which the game puts under all the rest. -->
+  <Text name="description" x="12" y="280" width="316" height="54" style="dim"/>
 </UIScript>

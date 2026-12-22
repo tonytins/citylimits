@@ -212,6 +212,7 @@ extension CityDefinitions {
             }
             zone.tripsTo = uses
         }
+        try zone.notes.change(&entry, levels: zone.levels)
     }
 
     // Each zone type starts as its core zone and changes what it lists. One with the id of a zone
@@ -234,6 +235,8 @@ extension CityDefinitions {
                 throw FormatError("\(entry.at("on")): '\(on)' is not one of residential, commercial, industrial.")
             }
             type.id = id
+            // What's said of the core zone is about that zone, so a type starts with nothing said.
+            type.notes = PlaceNotes()
             guard entry.has("name") else { throw FormatError("\(entry.at("name")): is required.") }
             try Self.change(&type, &entry)
             if var art = try entry.object("art") {
@@ -268,6 +271,7 @@ extension CityDefinitions {
             if let name = try Self.name(&entry) { plants[use]!.name = name }
             if let price = try Self.price(&entry) { plants[use]!.price = price }
             if let capacity = try entry.int("capacity", in: 1...SpecFormat.maxCapacity) { plants[use]!.capacity = capacity }
+            try plants[use]!.notes.change(&entry)
         }
         self.plants = plants
     }
@@ -281,6 +285,7 @@ extension CityDefinitions {
             if let upkeep = try Self.price(&entry, "upkeep") { services[use]!.upkeep = upkeep }
             if let strength = try entry.int("strength", in: 0...SpecFormat.maxStrength) { services[use]!.strength = strength }
             if let reach = try entry.int("reach", in: 0...SpecFormat.maxReach) { services[use]!.reach = reach }
+            try services[use]!.notes.change(&entry)
         }
         self.services = services
     }
@@ -311,6 +316,7 @@ extension CityDefinitions {
                 }
                 facilities[use]!.influences = influences
             }
+            try facilities[use]!.notes.change(&entry)
         }
         self.facilities = facilities
     }
@@ -326,8 +332,14 @@ extension CityDefinitions {
         }) { (entry: inout XMLFields, id: String) throws(FormatError) in
             let price = try Self.price(&entry)
             let carries = try entry.bool("carriesPower")
-            guard price != nil || carries != nil else {
-                throw FormatError("\(entry.path): needs a price\(id == "road" || id == "rail" ? " or carriesPower" : "").")
+            var notes = infrastructure.notes[id] ?? PlaceNotes()
+            if try notes.change(&entry) {
+                guard !SpecFormat.infrastructureWithoutNotes.contains(id) else {
+                    throw FormatError("\(entry.path): \(id) isn't a place in the city, so it takes no description or readings.")
+                }
+                infrastructure.notes[id] = notes == PlaceNotes() ? nil : notes
+            } else if price == nil && carries == nil {
+                throw FormatError("\(entry.path): needs a price\(id == "road" || id == "rail" ? ", carriesPower" : ""), a description, or readings.")
             }
             if let price {
                 switch id {
@@ -368,7 +380,7 @@ extension CityDefinitions {
             let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
             let effects = try Self.ordinanceEffects(&entry)
             let petition = try Self.petition(&entry)
-            let description = try Self.description(&entry)
+            let description = try entry.lineOfText("description")
             if let index = ordinances.firstIndex(where: { $0.id == id }) {
                 if let name { ordinances[index].name = name }
                 if let category { ordinances[index].category = category }
@@ -479,12 +491,6 @@ extension CityDefinitions {
         return (condition, try limit(&fields, of: condition))
     }
 
-    private static func description(_ entry: inout XMLFields) throws(FormatError) -> String? {
-        guard let element = try entry.object("description") else { return nil }
-        element.finish()
-        return try SpecFormat.line(element.tag.text, atMost: SpecFormat.maxLineLength, at: element.path)
-    }
-
     private static func limit(_ fields: inout XMLFields, of condition: CityCondition) throws(FormatError) -> ConditionLimit {
         guard let range = condition.range else {
             guard fields.string("above") == nil, fields.string("below") == nil else {
@@ -521,28 +527,32 @@ extension CityDefinitions {
 
     /// The base game's definitions as XML spec files with every value written out, as the
     /// `common/` folder holds them. Zone types aren't the base game's, so they aren't written.
-    public func specFiles() -> [SpecFile] {
-        specTags().map { name, entries in
+    public func specFiles() -> [SpecFile] { specFiles(withNotes: true) }
+
+    private func specFiles(withNotes: Bool) -> [SpecFile] {
+        specTags(withNotes: withNotes).map { name, entries in
             SpecFile("\(name).xml", XMLTag("definitions", SchemaLinks.attributes(for: "definitions"), children: entries).document())
         }
     }
 
     private static let advisorsFile = "advisors"
 
-    /// Every value but the zone types', by the file of `common/` each kind is in.
-    func specTags() -> [(file: String, entries: [XMLTag])] {
-        [
+    /// Every value but the zone types', by the file of `common/` each kind is in. `withNotes` is
+    /// whether what mods say of places goes with them.
+    func specTags(withNotes: Bool = true) -> [(file: String, entries: [XMLTag])] {
+        func tags(_ notes: PlaceNotes) -> [XMLTag] { withNotes ? notes.tags : [] }
+        return [
             ("zones", zones.values.sorted { $0.use < $1.use }.map { zone in
-                XMLTag("zone", [("id", zone.id)] + Self.numbers(of: zone))
+                XMLTag("zone", [("id", zone.id)] + Self.numbers(of: zone), children: tags(zone.notes))
             }),
             ("power", plants.values.sorted { $0.use < $1.use }.map { plant in
-                XMLTag("plant", [("id", plant.id), ("name", plant.name), ("price", "\(plant.price)"), ("capacity", "\(plant.capacity)")])
+                XMLTag("plant", [("id", plant.id), ("name", plant.name), ("price", "\(plant.price)"), ("capacity", "\(plant.capacity)")], children: tags(plant.notes))
             }),
             ("services", services.values.sorted { $0.use < $1.use }.map { service in
                 XMLTag("service", [
                     ("id", service.id), ("name", service.name), ("price", "\(service.price)"), ("upkeep", "\(service.upkeep)"),
                     ("strength", "\(service.strength)"), ("reach", "\(service.reach)"),
-                ])
+                ], children: tags(service.notes))
             }),
             ("facilities", facilities.values.sorted { $0.use < $1.use }.map { facility in
                 XMLTag("facility", [
@@ -552,7 +562,7 @@ extension CityDefinitions {
                     XMLTag("influence", [
                         ("effect", SpecFormat.name(influence.effect)), ("strength", "\(influence.strength)"), ("reach", "\(influence.reach)"),
                     ])
-                })])
+                })] + tags(facility.notes))
             }),
             ("infrastructure", [
                 infrastructureEntry("road", infrastructure.road, carries: infrastructure.roadCarriesPower),
@@ -564,7 +574,11 @@ extension CityDefinitions {
                 infrastructureEntry("park", infrastructure.park),
                 infrastructureEntry("bulldozer", infrastructure.bulldozer),
                 infrastructureEntry("clearing", infrastructure.clearing),
-            ]),
+            ].map { entry in
+                var entry = entry
+                entry.children = tags(entry["id"].flatMap { infrastructure.notes[$0] } ?? PlaceNotes())
+                return entry
+            }),
             ("ordinances", ordinances.map { ordinance in
                 XMLTag("ordinance", [("id", ordinance.id), ("name", ordinance.name), ("category", ordinance.category.rawValue), ("money", "\(ordinance.money)")], children: [
                     XMLTag("effects", children: SpecFormat.ordinanceEffects.compactMap { pair in
@@ -581,15 +595,15 @@ extension CityDefinitions {
     }
 
     /// A number two computers share when a city would run on the same numbers on both: the
-    /// definitions, their zone types, and the mods they came from. A zone type's images and the
-    /// advisors aren't in it, as they change nothing in the city.
+    /// definitions, their zone types, and the mods they came from. A zone type's images, what
+    /// mods say of places, and the advisors aren't in it, as they change nothing in the city.
     public func checksum() -> UInt64 {
         var hash = FNV1a()
         func add(_ text: String) {
             for byte in text.utf8 { hash.add(byte) }
             hash.add(0)
         }
-        for file in specFiles() where file.name != "\(Self.advisorsFile).xml" { add(file.text) }
+        for file in specFiles(withNotes: false) where file.name != "\(Self.advisorsFile).xml" { add(file.text) }
         for type in zoneTypes.values.sorted(by: { $0.id < $1.id }) {
             add(type.id)
             add(type.name)
@@ -618,6 +632,13 @@ extension CityDefinitions {
 }
 
 extension XMLFields {
+    /// The text of an element inside this one, on one line.
+    mutating func lineOfText(_ key: String) throws(FormatError) -> String? {
+        guard let element = try object(key) else { return nil }
+        element.finish()
+        return try SpecFormat.line(element.tag.text, atMost: SpecFormat.maxLineLength, at: element.path)
+    }
+
     /// A name, or something else as short.
     mutating func shortText(_ key: String) throws(FormatError) -> String? {
         guard let text = string(key)?.trimmingWhitespace else { return nil }

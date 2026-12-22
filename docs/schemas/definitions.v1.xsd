@@ -67,6 +67,30 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <!-- What the Query window says of a place, in any order with the rest of its element. -->
+  <xs:complexType name="readings">
+    <xs:sequence>
+      <xs:element name="reading" minOccurs="0" maxOccurs="4">
+        <!-- One of value, levels, or of. Only a zone or a zone type has levels. -->
+        <xs:complexType>
+          <xs:attribute name="label" type="readingWords" use="required"/>
+          <xs:attribute name="value" type="readingWords"/>
+          <xs:attribute name="levels" type="levels"/>
+          <xs:attribute name="of" type="condition"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="readingWords">
+    <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="20"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="levels">
+    <xs:restriction>
+      <xs:simpleType><xs:list itemType="money"/></xs:simpleType>
+      <xs:minLength value="4"/><xs:maxLength value="5"/>
+    </xs:restriction>
+  </xs:simpleType>
+
   <!-- Zones -->
   <xs:attributeGroup name="zoneNumbers">
     <xs:attribute name="price" type="money"/>
@@ -75,12 +99,16 @@
     <xs:attribute name="trips" type="trips"/>
   </xs:attributeGroup>
   <xs:complexType name="zone">
+    <xs:all>
+      <xs:element name="description" type="line" minOccurs="0"/>
+      <xs:element name="readings" type="readings" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="id" type="coreZone" use="required"/>
     <xs:attribute name="name" type="words"/>
     <xs:attributeGroup ref="zoneNumbers"/>
   </xs:complexType>
   <xs:complexType name="zoneType">
-    <xs:sequence>
+    <xs:all>
       <xs:element name="art" minOccurs="0">
         <xs:complexType>
           <xs:attribute name="drawings" type="xs:string"/>
@@ -88,7 +116,9 @@
           <xs:attribute name="selectedIcon" type="xs:string"/>
         </xs:complexType>
       </xs:element>
-    </xs:sequence>
+      <xs:element name="description" type="line" minOccurs="0"/>
+      <xs:element name="readings" type="readings" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="id" type="id" use="required"/>
     <xs:attribute name="on" type="coreZone" use="required"/>
     <xs:attribute name="name" type="words" use="required"/>
@@ -97,6 +127,10 @@
 
   <!-- Buildings -->
   <xs:complexType name="plant">
+    <xs:all>
+      <xs:element name="description" type="line" minOccurs="0"/>
+      <xs:element name="readings" type="readings" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="id" use="required">
       <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="coal"/><xs:enumeration value="nuclear"/></xs:restriction></xs:simpleType>
     </xs:attribute>
@@ -107,6 +141,10 @@
     </xs:attribute>
   </xs:complexType>
   <xs:complexType name="service">
+    <xs:all>
+      <xs:element name="description" type="line" minOccurs="0"/>
+      <xs:element name="readings" type="readings" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="id" use="required">
       <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="fire"/><xs:enumeration value="police"/></xs:restriction></xs:simpleType>
     </xs:attribute>
@@ -119,7 +157,7 @@
     <xs:attribute name="reach" type="reach"/>
   </xs:complexType>
   <xs:complexType name="facility">
-    <xs:sequence>
+    <xs:all>
       <xs:element name="influences" minOccurs="0">
         <xs:complexType>
           <xs:sequence>
@@ -141,7 +179,9 @@
           </xs:sequence>
         </xs:complexType>
       </xs:element>
-    </xs:sequence>
+      <xs:element name="description" type="line" minOccurs="0"/>
+      <xs:element name="readings" type="readings" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="id" use="required">
       <xs:simpleType>
         <xs:restriction base="xs:string">
@@ -159,6 +199,10 @@
 
   <!-- Roads, rail, lines, parks, and the bulldozer -->
   <xs:complexType name="infrastructure">
+    <xs:all>
+      <xs:element name="description" type="line" minOccurs="0"/>
+      <xs:element name="readings" type="readings" minOccurs="0"/>
+    </xs:all>
     <xs:attribute name="id" use="required">
       <xs:simpleType>
         <xs:restriction base="xs:string">

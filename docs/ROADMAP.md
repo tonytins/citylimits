@@ -58,7 +58,7 @@ Settled with Tony Bark on 2026-12-22, from SimCity 3000's and SimCity 4's query 
 
 - [x] Phase 1: the tool is called Query, and its window opens, with a picture, the name, the readings everything shares, and an architect, who is only for fun and picked by where the building stands, so nothing is saved. Under the hood, the advisors and their topics become data, as ordinances are, and a run with no window logs what each would raise.
 - [x] Phase 2: each kind of building's own readings, such as what a power plant supplies and what a station costs, with a link to the budget.
-- [ ] Phase 3: a description and readings from mods, for what they add or change, with a guide and an example.
+- [x] Phase 3: a description and readings from mods, for what they add or change, with a guide and an example.
 
 ### 0.9: the advisors and the petitioners
 
@@ -355,6 +355,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.8.6xx, phase 3: mods have a description and readings of their own in the Query window. The band is done, and with it what's planned for 0.8. |
 | 2026-12-22 | minor | 0.8.6xx, phase 2: the Query window tells what only each kind of building can, with a way to the budget. The ticker loses its dots and gains tips, as Tony Bark asked. |
 | 2026-12-22 | minor | 0.8.6xx begins, with its phase 1: Inspect is the Query tool, with a window about what's clicked, and the advisors and their topics are data a mod can change, which only a run with no window tells of so far. |
 | 2026-12-22 | minor | 0.9 is planned with Tony Bark in two bands, the advisors and the petitioners, who share one window. 0.8 ends with 0.8.6xx, the Query window and the advisors' data. Services from mods, and mods that can be tuned in play, are left for 1.x. |

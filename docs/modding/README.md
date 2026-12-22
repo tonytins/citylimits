@@ -72,7 +72,7 @@ This mod makes commercial zones cost $40, calls them markets, and adds a zone of
 
 4. Start the game. Open the zones, along the bottom: commercial is $40, with a button for hotels below it, and the tile readout calls commercial zones markets.
 
-For a finished mod, with hotels that have numbers and art of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances.
+For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances.
 
 A mod only lists what it changes. Everything it leaves out keeps the base game's value, so a small mod stays small.
 

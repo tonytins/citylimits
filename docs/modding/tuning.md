@@ -28,6 +28,8 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<economy>`](#economy) | What a new city starts with |
 | [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some. The game doesn't show them yet |
 
+Any of the first six can also say what [the Query window](#what-the-query-window-says) tells of it.
+
 The file lists only what it changes. A value you leave out keeps the base game's, which are Micropolis' unless said otherwise. The game reads the files in the order of their paths, letter by letter, so when two files in a mod change the same value, the later path wins.
 
 `version="1"` is the version of the file format, and is required. The [first mod](./README.md#writing-your-first-mod) shows the two optional lines that name the schema, [`definitions.v1.xsd`](../schemas/definitions.v1.xsd), so an editor such as VS Code can check the file and suggest names as you type; the examples below leave them out. A file may also say `requires`, followed by extensions to the format it can't do without. There are none yet, so a file that names one is refused.
@@ -170,7 +172,7 @@ The base game's are CityLimits' own, not Micropolis': a stadium raises land valu
 </definitions>
 ```
 
-What each tile of the city's networks costs to build, and what carries power. Each `<infrastructure>` names one by its id, and gives its `price`, from 0 to 1 000 000, its `carriesPower`, or both.
+What each tile of the city's networks costs to build, and what carries power. Each `<infrastructure>` names one by its id, and gives its `price`, from 0 to 1 000 000, its `carriesPower`, [what the Query window says of it](#what-the-query-window-says), or any of them together.
 
 | `id` | What it prices | The base game's |
 |---|---|---|
@@ -322,6 +324,41 @@ Or they can go in a table, apart from the numbers, as [the game's own text](../t
 - A percent sign is written `%%`, and a text can't hold a caret.
 
 A mistake in the table, such as an id no ordinance has, skips the mod, as one in its XML does. In a region, players get the words with the rules.
+
+## What the Query window says
+
+```xml
+<definitions version="1">
+  <zoneType id="hotel" on="commercial" name="Hotels" price="150">
+    <description>Clean sheets, and a view of the parking lot.</description>
+    <readings>
+      <reading label="Rooms" levels="12 24 48 72 96"/>
+      <reading label="Breakfast" value="Until ten"/>
+      <reading label="Shop demand" of="commercialDemand"/>
+    </readings>
+  </zoneType>
+  <infrastructure id="road">
+    <description>Resurfaced whenever the money's there.</description>
+  </infrastructure>
+</definitions>
+```
+
+Clicking something in the city with the Query tool opens a window about it. A mod can say more there, inside the element of what it's about: `<zone>`, `<zoneType>`, `<plant>`, `<service>`, `<facility>`, or `<infrastructure>`, but for `bulldozer` and `clearing`, which aren't places. They're only told, and change nothing in the city.
+
+`<description>` is a line about it, 1 to 120 characters, at the bottom of the window.
+
+`<readings>` adds up to four rows under the game's own. Each `<reading>` has a `label` and one of the rest:
+
+| Attribute | What it shows | Limits |
+|---|---|---|
+| `label` | What the reading is called | 1 to 20 characters, and each label once |
+| `value` | Your own words | 1 to 20 characters |
+| `levels` | A number for the level its building has grown to, from level 1 up. A zone with no building yet leaves the row out | `<zone>` and `<zoneType>` only. One for every level the zone has, each 0 to 1 000 000 |
+| `of` | One of the city's own numbers as it stands, which helps when you're tuning a mod | Any `when` that [a petition](#when-residents-ask-for-one) can wait for, but `never` |
+
+The window shortens words too wide for it. A later file's description or readings take the place of an earlier one's, and an empty `<readings/>` takes them away. A zone type has none until it's given some, whatever its core zone's say.
+
+A crossing says what its rail does, or its road when there's no rail.
 
 ## Economy
 

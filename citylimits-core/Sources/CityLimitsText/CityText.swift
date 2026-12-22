@@ -39,6 +39,8 @@ extension GameText {
         public let rows: [Row]
         /// Whether the budget pays for it, so the window has a way there.
         public let isInBudget: Bool
+        /// What a mod says of it.
+        public let description: String?
     }
 
     public func words(for query: CityQuery, in city: CitySimulation) -> QueryWords {
@@ -75,6 +77,16 @@ extension GameText {
         let architects = lines(QueryText.architectName)
         if let number = query.architect, !architects.isEmpty { add(.architect, architects[Int(number % UInt64(architects.count))]) }
 
+        for extra in query.extras {
+            let value = switch extra.value {
+            case .words(let words): words
+            case .number(let number): NewsDesk.grouped(number)
+            case .percent(let percent): string(QueryText.percent, percent)
+            case .yesOrNo(let isSo): string(isSo ? QueryText.yes : .no)
+            }
+            rows.append(QueryWords.Row(label: extra.label, value: value))
+        }
+
         let condition: QueryText? = switch query.condition {
         case .burning: .burning
         case .flooded: .flooded
@@ -86,7 +98,7 @@ extension GameText {
         let name = query.state.isZoned
             ? city.definitions.zone(of: query.state, on: city.map).name
             : readout(query.x, query.y, on: city.map, definitions: city.definitions)
-        return QueryWords(name: name, condition: condition.map { string($0) }, rows: rows, isInBudget: isInBudget)
+        return QueryWords(name: name, condition: condition.map { string($0) }, rows: rows, isInBudget: isInBudget, description: query.description)
     }
 
     private static func word(for grade: CityQuery.Grade) -> QueryText {

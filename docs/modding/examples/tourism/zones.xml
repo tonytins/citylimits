@@ -10,5 +10,14 @@
   <zoneType id="hotel" on="commercial" name="Hotel zone" price="150"
             populations="1 2 4 6 8" trips="residential commercial">
     <art drawings="art/hotel.png" icon="art/icon.png" selectedIcon="art/icon-selected.png"/>
+    <!-- What the Query window says of one. They're only told, and change nothing in the city. -->
+    <description>Clean sheets, a view of the parking lot, and a pool for whoever asks first.</description>
+    <readings>
+      <!-- The rooms at each of the five levels its building grows through. -->
+      <reading label="Rooms" levels="12 24 48 72 96"/>
+      <reading label="Breakfast" value="Until ten"/>
+      <!-- The city's own number, as it stands. -->
+      <reading label="Shop demand" of="commercialDemand"/>
+    </readings>
   </zoneType>
 </definitions>

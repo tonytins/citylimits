@@ -12,11 +12,11 @@ struct RulesFileTests {
         let file = SpecFile("all.xml", """
             <definitions version="1">
               <zone id="residential" name="Homes &amp; &quot;more&quot;" price="1" populations="1 2 3 4" houses="0" trips="industrial"/>
-              <plant id="coal" name="Old coal" price="2" capacity="3"/>
-              <service id="police" name="Sheriff" price="4" upkeep="5" strength="6" reach="7"/>
-              <facility id="stadium" name="Arena" price="8" demandCap="9" pollution="10"><influences/></facility>
+              <plant id="coal" name="Old coal" price="2" capacity="3"><description>Smoke &amp; mirrors</description></plant>
+              <service id="police" name="Sheriff" price="4" upkeep="5" strength="6" reach="7"><readings><reading label="Hats" value="Ten &lt;gallons&gt;"/><reading label="Crime" of="crime"/></readings></service>
+              <facility id="stadium" name="Arena" price="8" demandCap="9" pollution="10"><influences/><description>Loud</description></facility>
               <facility id="seaport" name="Docks"><influences><influence effect="crime" strength="-11" reach="1"/><influence effect="landValue" strength="12" reach="0"/></influences></facility>
-              <infrastructure id="road" price="13" carriesPower="false"/>
+              <infrastructure id="road" price="13" carriesPower="false"><description>Bumpy</description></infrastructure>
               <infrastructure id="rail" price="14" carriesPower="true"/>
               <infrastructure id="bridge" price="15"/><infrastructure id="tunnel" price="16"/><infrastructure id="powerLine" price="17"/>
               <infrastructure id="underwaterPowerLine" price="18"/><infrastructure id="park" price="19"/><infrastructure id="bulldozer" price="20"/>
@@ -26,6 +26,7 @@ struct RulesFileTests {
               <economy startingFunds="25" taxRate="6"/>
               <zoneType id="hotel" on="commercial" name="Hôtel" price="26" populations="5 4 3 2 1" trips="commercial residential">
                 <art drawings="a.png" icon="b.png" selectedIcon="c.png"/>
+                <readings><reading label="Rooms" levels="1 2 3 4 5"/></readings>
               </zoneType>
               <zoneType id="cabin" on="residential" name="Cabins" houses="3"/>
             </definitions>

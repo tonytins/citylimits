@@ -38,6 +38,19 @@ public struct CityQuery: Hashable, Sendable {
         case nothingMore
     }
 
+    /// A reading a mod gave this kind of place, as it stands.
+    public struct Extra: Hashable, Sendable {
+        public enum Value: Hashable, Sendable {
+            case words(String)
+            case number(Int)
+            case percent(Int)
+            case yesOrNo(Bool)
+        }
+
+        public let label: String
+        public let value: Value
+    }
+
     /// The centre of the zone or building, or the tile itself.
     public let x: Int
     public let y: Int
@@ -55,6 +68,9 @@ public struct CityQuery: Hashable, Sendable {
     /// A number for picking who drew it up, the same for as long as it stands there, or nil when
     /// there's no building. It means nothing to the city.
     public let architect: UInt64?
+    /// What mods say of it, and the readings they gave it.
+    public let description: String?
+    public let extras: [Extra]
 
     /// Reads what's built at a tile, or whose wreckage it is; nil for bare land and off the map.
     public init?(_ city: CitySimulation, _ x: Int, _ y: Int) {
@@ -82,6 +98,29 @@ public struct CityQuery: Hashable, Sendable {
         } else {
             architect = nil
         }
+
+        let notes = city.definitions.notes(of: state, on: map)
+        description = notes.description
+        extras = notes.readings.compactMap { Self.extra($0, of: state, in: city) }
+    }
+
+    // A reading by level has nothing to say of a zone with no building yet.
+    private static func extra(_ reading: PlaceNotes.Reading, of state: TileState, in city: CitySimulation) -> Extra? {
+        let value: Extra.Value
+        switch reading.source {
+        case .words(let words): value = .words(words)
+        case .levels(let numbers):
+            guard state.development > 0, let number = numbers.indices.contains(state.development - 1) ? numbers[state.development - 1] : numbers.last else { return nil }
+            value = .number(number)
+        case .city(let condition):
+            let standing = city.standing(on: condition)
+            value = switch condition {
+            case .brownout, .budgetTrouble: .yesOrNo(standing != 0)
+            case .taxRate, .roadFunding, .fireFunding, .policeFunding: .percent(standing)
+            default: .number(standing)
+            }
+        }
+        return Extra(label: reading.label, value: value)
     }
 
     // Read from the map, as the road network waits for the city's next tick to take in a new road.

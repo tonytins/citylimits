@@ -24,7 +24,7 @@ extension CityDefinitions {
             let files = [("drawings", type.drawings.flatMap(art)), ("icon", icon), ("selectedIcon", icon == nil ? nil : type.selectedIcon.flatMap(art))]
             return XMLTag(
                 "zoneType", [("id", type.id), ("on", SpecFormat.id(of: type.use))] + Self.numbers(of: type),
-                children: files.contains { $0.1 != nil } ? [XMLTag("art", files)] : [])
+                children: (files.contains { $0.1 != nil } ? [XMLTag("art", files)] : []) + type.notes.tags)
         }
         let applied = mods.map { XMLTag("mod", [("id", $0.id), ("name", $0.name), ("author", $0.author), ("version", $0.version)]) }
         let definitions = XMLTag("definitions", children: specTags().flatMap(\.entries) + types)

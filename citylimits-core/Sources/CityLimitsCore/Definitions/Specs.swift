@@ -22,6 +22,8 @@ public struct ZoneSpec: Hashable, Sendable {
     public var icon: String?
     /// For a zone type, its icon while it's held; nil for `icon`.
     public var selectedIcon: String?
+    /// What mods have the Query window say of it.
+    public var notes = PlaceNotes()
 
     public init(
         id: String, use: TileUse, name: String, price: Int, populations: [Int], valueClasses: Int, houses: Int, tripsTo: [TileUse],
@@ -66,6 +68,7 @@ public struct PlantSpec: Hashable, Sendable {
     public var name: String
     public var price: Int
     public var capacity: Int
+    public var notes = PlaceNotes()
 }
 
 /// What a kind of service building is: its name, price, upkeep, and how far it covers.
@@ -85,6 +88,7 @@ public struct ServiceSpec: Hashable, Sendable {
     public var strength = ServiceSpec.micropolisStrength
     /// How many times its coverage spreads to the blocks around, each pass further and fainter.
     public var reach = ServiceSpec.micropolisReach
+    public var notes = PlaceNotes()
 }
 
 /// Which of the city's maps an influence changes.
@@ -118,6 +122,7 @@ public struct FacilitySpec: Hashable, Sendable {
     public var pollution: Int
     /// What a powered one does to the land around it, each effect at most once.
     public var influences: [InfluenceSpec] = []
+    public var notes = PlaceNotes()
 
     public func influence(on effect: InfluenceEffect) -> InfluenceSpec? {
         influences.first { $0.effect == effect }
@@ -140,6 +145,8 @@ public struct InfrastructureSpec: Hashable, Sendable {
     /// Whether a road joins the buildings along it to the grid, without being powered itself.
     public var roadCarriesPower = false
     public var railCarriesPower = false
+    /// What mods have the Query window say of each, by its id in spec files.
+    public var notes: [String: PlaceNotes] = [:]
 }
 
 /// What a new city starts with: its money and tax rate. A scenario sets its own money.
