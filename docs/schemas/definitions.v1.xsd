@@ -26,6 +26,7 @@
       <xs:element name="economy" type="economy"/>
       <xs:element name="advisor" type="advisor"/>
       <xs:element name="topic" type="topic"/>
+      <xs:element name="petitioner" type="petitioner"/>
     </xs:choice>
   </xs:complexType>
 
@@ -259,6 +260,19 @@
     <xs:attribute name="below" type="xs:integer"/>
     <!-- The fewest people a city has before it's raised, 0 to 10 000 000. -->
     <xs:attribute name="people" type="xs:integer"/>
+  </xs:complexType>
+
+  <!-- Someone who brings the petitions over an issue. One of the game's, such as otis, to change them,
+       or a new one, who needs a name and an issue. -->
+  <xs:complexType name="petitioner">
+    <xs:all>
+      <xs:element name="plea" type="speech" minOccurs="0"/>
+    </xs:all>
+    <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+    <xs:attribute name="name" type="words"/>
+    <xs:attribute name="issue" type="condition"/>
+    <!-- A PNG in the mod's folder, 50 by 50 or 100 by 100 pixels. -->
+    <xs:attribute name="portrait" type="xs:string"/>
   </xs:complexType>
 
   <!-- Ordinances and money -->

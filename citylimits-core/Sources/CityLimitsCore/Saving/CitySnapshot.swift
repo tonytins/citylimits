@@ -45,8 +45,10 @@ public struct CitySnapshot: Equatable, Sendable {
         add([body.width, body.height])
         for numbers in body.histories + [body.settings, body.map] { add(numbers) }
         for box in CityBoxes.all {
-            guard let part = parts[box.name] else { continue }
-            for byte in "\(box.type)\(part.without("mayor").line())".utf8 { hash.add(byte) }
+            guard var part = parts[box.name]?.without("mayor") else { continue }
+            // Left out while there are none, as versions before 0.9.200 know of none.
+            if part.field("turnedDown") == .array([]) { part = part.without("turnedDown") }
+            for byte in "\(box.type)\(part.line())".utf8 { hash.add(byte) }
         }
         add([funds, floodCyclesLeft])
         // Each with whether it's there, so one can't pass for the other.

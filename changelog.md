@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.200
+
+- **Meet the petitioners.** When residents ask for an ordinance, click the line on the ticker, or open the Meet window, to hear who's asking. You see what it does and what it earns or costs your city in a year, and enact it or turn it down there. Each issue has someone of its own: Otis Mole for power, Margo Heron for crime, Dr. Priya Salamander for pollution, Fern Hedgehog for fires, Clement Magpie for money, Rosa Otter for business, and Hank Moose for industry. They're silhouettes for now.
+- **No means no, for a year.** Residents you turn down don't ask again for about three minutes of play, a year at normal speed, and whoever's next in line is heard instead. It's saved with your city.
+- **Mods can add petitioners**, or change the game's, with [`<petitioner>`](docs/modding/tuning.md#petitioners).
+
 ## 0.9.102
 
 - **Mods can bring advisors to life**, with a portrait, a role, and words of their own, and give them topics of their own to raise. Their words can tell any of the city's numbers. The new [Parks Advisor example](docs/modding/examples/parks-advisor/README.md) adds Moss, a tortoise, to copy and change, and [Tuning mods](docs/modding/tuning.md#advisors) has the rest. In a region, players get them from the host.

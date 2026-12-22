@@ -895,6 +895,24 @@ public enum AdvisorText: String, TextKey {
     case openBudget
     case openDemand
     case showPlace
+    /// Above the open petitions, and the answers to one.
+    case petitions
+    case enact
+    case turnDown
+    case earns
+    case costs
+    /// Who asks when no petitioner has the issue.
+    case residents
+    /// What a petitioner with no words of their own says. The game's have theirs, by their id.
+    case plea
+    case otisPlea
+    case margoPlea
+    case priyaPlea
+    case fernPlea
+    case clementPlea
+    case rosaPlea
+    case hankPlea
+    case dorisPlea
     // What's said of each topic, by its id.
     case budgetHeadline
     case budgetAdvice

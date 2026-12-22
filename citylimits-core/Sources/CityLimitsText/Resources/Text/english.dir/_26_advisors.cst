@@ -5,6 +5,8 @@
 // A topic's lines go by its id, as in taxesHeadline and taxesAdvice. The headline is on the ticker
 // and in the Meet window, and opens into the advice. They can use {mayor} and {city}, {figure} for
 // the number the topic goes by, and last year's {income} and what was {spent}.
+//
+// A petitioner's plea goes by their id, as in otisPlea. {ordinance} is what they ask for.
 
 1.title ^Meet^
 2.role ^Advisor^
@@ -21,6 +23,11 @@
 21.openBudget ^Open the Budget^
 22.openDemand ^Open Demand^
 23.showPlace ^Show on the Map^
+24.petitions ^Petitions^
+25.enact ^Enact^
+26.turnDown ^Turn Down^
+27.earns ^Earns {money} a year^
+28.costs ^Costs {money} a year^
 
 30.budgetHeadline ^Last Year's Budget Comes Up Short^
 31.budgetAdvice ^Last year {city} took in {income} and spent {spent}, {mayor}. I added it up three times, hoping. A point on the taxes would help, and so would paying for a little less.^
@@ -54,3 +61,15 @@
 57.cleanAirAdvice ^Pollution averages {figure} out of 255. You can see right to the edge of the map from City Hall, {mayor}. I've been looking all morning.^
 58.clearRoadsHeadline ^Roads Clear; Commuters Arrive Early, Unsure What To Do^
 59.clearRoadsAdvice ^Average traffic is at {figure}, and it doesn't jam until about 60. I came in with a speech about trains, and now I've nowhere to put it.^
+
+// Petitions.
+70.residents ^The Residents^
+71.plea ^We'd like {ordinance} in {city}, {mayor}.^
+72.otisPlea ^{mayor}? {name}. The lights went out, and it took me until Thursday to notice. The neighbours noticed sooner. {ordinance} would make the power we have go further.^
+73.margoPlea ^Good evening, {mayor}. {name}. I stand very still in the park most nights, so I see everything, and lately there's been a lot to see. {ordinance} would help.^
+74.priyaPlea ^{mayor}, I'm {name}. I breathe through my skin, so I'm usually the first to know. It's all in my report: {ordinance} is on page one, and the other forty are me, coughing.^
+75.fernPlea ^Hello, {mayor}. {name}. I live in a pile of leaves, and I'd like it to stay one. Please consider {ordinance}.^
+76.clementPlea ^{mayor}! {name}. I couldn't help noticing that the city's purse is light. I notice purses. {ordinance} would put something shiny back in it.^
+77.rosaPlea ^Hi, {mayor}! {name}. I run a shop, and some days the only one in it is me. I've put in a slide. {ordinance} would bring somebody to use it.^
+78.hankPlea ^{name}, {mayor}. I'll be brief. The factories are quiet, and I don't fit behind any other desk in town. We'd like {ordinance}.^
+79.dorisPlea ^{mayor}. {name}. I added up my taxes this morning, and I honked. The whole street heard. {ordinance} would help.^

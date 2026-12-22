@@ -62,6 +62,52 @@ struct PlayerTimeTests {
         #expect(heard == [true, false, true, false, true])
     }
 
+    private func over(_ time: inout PlayerTime, _ city: CitySimulation) -> [String] { time.refusalsOver(in: city.ordinances) }
+    private func hears(_ time: inout PlayerTime, _ id: String) -> Bool { time.hearsPetition(for: id) }
+
+    /// A year at normal speed, however fast the city runs.
+    @Test func aRefusalIsOverAfterAYearOfPlay() {
+        let city = SimulationParityTests.scriptedTown()
+        var time = PlayerTime()
+        #expect(city.perform(.declinePetition("smokeDetectors")) == .done)
+        #expect(city.perform(.declinePetition("smokeDetectors")) == .refused(.noPetition))
+        #expect(over(&time, city).isEmpty)
+        _ = play(&time, seconds: 100, offer: nil)
+        #expect(city.perform(.declinePetition("salesTax")) == .done && over(&time, city).isEmpty)
+        _ = play(&time, seconds: 91, offer: nil)
+        #expect(over(&time, city).isEmpty)
+        _ = play(&time, seconds: 2, offer: nil)
+        #expect(over(&time, city) == ["smokeDetectors"])
+        #expect(city.perform(.allowPetition("smokeDetectors")) == .done && city.ordinances.turnedDown == ["salesTax"])
+        #expect(over(&time, city).isEmpty)
+        // Turned down again, it's another whole year.
+        #expect(city.perform(.declinePetition("smokeDetectors")) == .done && over(&time, city).isEmpty)
+    }
+
+    /// Nothing burns in the town, and its taxes stay at 9%.
+    @Test func aPetitionWaitsWhileItsWantedAndTwoMinutesAtLeast() throws {
+        let mod = SpecFile("taxes.xml", #"<definitions version="1"><ordinance id="incomeTax"><petition when="taxRate" above="8"/></ordinance></definitions>"#)
+        let map = TileMap(width: 16, height: 16, terrain: Array(repeating: .grass, count: 256))
+        let city = CitySimulation(map: map, seed: 1, definitions: try CityDefinitions.base.applying([mod]))
+        city.perform(.setTaxRate(9))
+        var time = PlayerTime()
+        #expect(time.openPetitions(in: city).isEmpty)
+        #expect(hears(&time, "smokeDetectors"))
+        _ = play(&time, seconds: 1, offer: nil)
+        #expect(hears(&time, "incomeTax"))
+        #expect(time.openPetitions(in: city).map(\.id) == ["incomeTax", "smokeDetectors"])
+        _ = play(&time, seconds: 130, offer: nil)
+        #expect(time.openPetitions(in: city).map(\.id) == ["incomeTax"])
+
+        city.perform(.declinePetition("incomeTax"))
+        #expect(over(&time, city).isEmpty && time.openPetitions(in: city).isEmpty)
+        // Asked for again once it's over, and not there before it's heard.
+        city.perform(.allowPetition("incomeTax"))
+        #expect(time.openPetitions(in: city).isEmpty && hears(&time, "incomeTax"))
+        city.perform(.setOrdinance("incomeTax", enacted: true))
+        #expect(time.openPetitions(in: city).isEmpty)
+    }
+
     /// Four seconds to a count, so a year of warnings is as long as it was at normal speed.
     @Test func countsGoByAsTheyDoAtNormalSpeed() {
         var time = PlayerTime()

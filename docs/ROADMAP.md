@@ -6,7 +6,7 @@ Where CityLimits stands and what comes next. What works today, and how it was ch
 
 Keep it current: when work lands, tick it or take it off the list, and add a line to the revision history.
 
-## Now: the advisors
+## Now: the petitioners
 
 0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors and the petitioners, and more polish, and 1.0 starts a new cycle after that.
 
@@ -81,7 +81,7 @@ Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 
 **0.9.2xx: The petitioners**, who ask for ordinances and tax cuts
 
-- [ ] Phase 1: petitions in the Meet window, opened from there or from the ticker, never by themselves, to enact or turn down, and refusals remembered for a year. Each issue has its own petitioner, as data a mod can add to: Otis Mole for power, Margo Heron for crime, Dr. Priya Salamander for pollution, Fern Hedgehog for fire safety, Clement Magpie for money, Rosa Otter for business, Hank Moose for industry, and Doris Goose for taxes.
+- [x] Phase 1: petitions in the Meet window, opened from there or from the ticker, never by themselves, to enact or turn down, and refusals remembered for a year. Each issue has its own petitioner, as data a mod can add to: Otis Mole for power, Margo Heron for crime, Dr. Priya Salamander for pollution, Fern Hedgehog for fire safety, Clement Magpie for money, Rosa Otter for business, Hank Moose for industry, and Doris Goose for taxes.
 - [ ] Phase 2: asking an advisor what they think of a petition.
 - [ ] Phase 3: asking for a tax cut, but not when taxes are already low.
 - [ ] Phase 4: Draxon Tigerpaw, whose company, TPaw, offers a city short of money deals it may regret. The mayor can back out of one, for a fee.
@@ -356,6 +356,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.2xx begins, with its phase 1: petitions in the Meet window, each brought by its issue's petitioner, to enact or turn down, and a refusal the city keeps for a year of the player's time. CityLimits' own art is under CC0, as a rule. |
 | 2026-12-22 | minor | 0.9.1xx, phase 3: a mod's advisors have portraits, roles, and words, and topics of their own, with an example. The band is done; the petitioners, 0.9.2xx, are next. The tools' icons are under CC0 too. |
 | 2026-12-22 | minor | 0.9.1xx, phase 2: the advisors' advice, raised on the ticker by the player's time, with the way to what it's about. The portraits are smaller, with a place each for 16, and under CC0. |
 | 2026-12-22 | minor | 0.9.1xx begins, with its phase 1: the Meet window, the advisors' portraits, and a word from each. |

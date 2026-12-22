@@ -89,6 +89,18 @@ struct CitySimulationTests {
         #expect(untouched.mostWanted(population: 1999, standing: { troubles[$0] ?? 0 }) == nil)
     }
 
+    @Test func theNextInLineIsAskedForInPlaceOfOneTurnedDown() {
+        let ordinances = CityOrdinances(definitions: .base)
+        func wanted() -> String? { ordinances.mostWanted(population: 5000, standing: { $0 == .budgetTrouble || $0 == .brownout ? 1 : 0 })?.id }
+        #expect(wanted() == "energyConservation" && ordinances.decline("energyConservation"))
+        #expect(wanted() == "salesTax" && ordinances.decline("salesTax"))
+        #expect(wanted() == "incomeTax")
+        #expect(ordinances.allow("energyConservation") && wanted() == "energyConservation")
+        // Enacting what was turned down takes the refusal with it.
+        #expect(ordinances.set("salesTax", enacted: true) && ordinances.turnedDown.isEmpty)
+        #expect(!ordinances.decline("salesTax"))
+    }
+
     @Test func aModsPetitionReachesTheNews() throws {
         let mod = SpecFile("bikes.xml", """
             <definitions version="1"><ordinance id="bikeLanes" name="Bike lanes" category="environment"><petition when="population" above="1" priority="100"/></ordinance></definitions>

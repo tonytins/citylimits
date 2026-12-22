@@ -16,6 +16,7 @@ struct CityCommandTests {
         (.setFunding(roads: 100, fire: 0, police: 50), "funding 100 0 50"),
         (.setOrdinance("smoke-detectors", enacted: true), "ordinance smoke-detectors on"),
         (.setOrdinance("smoke-detectors", enacted: false), "ordinance smoke-detectors off"),
+        (.declinePetition("smokeDetectors"), "petition smokeDetectors decline"), (.allowPetition("smokeDetectors"), "petition smokeDetectors allow"),
         (.acceptOffer, "offer accept"),
         (.declineOffer, "offer decline"),
         (.withdrawOffer, "offer withdraw"),
@@ -50,7 +51,7 @@ struct CityCommandTests {
     @Test(arguments: [
         "", " ", "tax", "tax ", "tax 7 8", "tax  7", "tax seven", "tax 99999999999999999999", "TAX 7", "build", "build Road 1 2 3",
         "build Castle 1 2 3 4", "build Road 1 2 3 x", "build Road 1 2 3 4 row-houses", "build ZoneResidential 1 2 3 4 a b",
-        "funding 1 2", "ordinance a", "ordinance a yes", "offer", "offer take", "breakdeal up", "rename", "rename ",
+        "funding 1 2", "ordinance a", "ordinance a yes", "petition", "petition a", "petition a maybe", "petition a decline now", "offer", "offer take", "breakdeal up", "rename", "rename ",
         "rename abcdefghijklmnopqrstuvwxyz0123456789", "rename a\tb", "mayor ", "mayor a\tb", "mayor abcdefghijklmnopqrstuvwxyz0123456789", "disasters", "disasters none Fire", "disasters Locusts", "quit",
         "nextdoor", "nextdoor up none", "nextdoor east", "nextdoor east 5 none", "nextdoor east 5 none ", "nextdoor east -1 none Hill",
         "nextdoor east 99999999999 none Hill", "nextdoor east 5 road,road Hill", "nextdoor east 5 road, Hill", "nextdoor east 5 path Hill",
@@ -82,7 +83,7 @@ struct CityCommandTests {
     @Test(arguments: [
         (CityCommand.setTaxRate(-1), CommandRefusal.taxRateOutOfRange), (.setTaxRate(.max), .taxRateOutOfRange),
         (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),
-        (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.acceptOffer, .noOffer), (.declineOffer, .noOffer), (.withdrawOffer, .noOffer),
+        (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.declinePetition("free-cake"), .noPetition), (.allowPetition("smokeDetectors"), .noPetition), (.acceptOffer, .noOffer), (.declineOffer, .noOffer), (.withdrawOffer, .noOffer),
         (.breakDeal(.north), .noDeal), (.rename("a\nb"), .badName), (.setMayor("a\nb"), .badName), (.setMayor(" "), .badName),
         (.setNextDoor(.east, CityNextDoor(name: "", people: 5, joined: [])), .badNeighbour), (.setNextDoor(.east, CityNextDoor(name: "Hill", people: -1, joined: [])), .badNeighbour),
         (.sendMoney(.east, total: 5), .noCityThere), (.receiveMoney(.east, total: -1), .badAmount), (.receiveMoney(.east, total: .max), .badAmount),

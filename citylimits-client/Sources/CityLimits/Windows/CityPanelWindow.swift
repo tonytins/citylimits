@@ -325,7 +325,8 @@ final class CityPanelWindow {
         for (index, name) in Self.aboutControls.enumerated() { view.setText(index < lines.count ? lines[index] : "", named: name) }
     }
 
-    private static func effects(of ordinance: OrdinanceSpec) -> String {
+    /// What an ordinance does, in the units its definition uses.
+    static func effects(of ordinance: OrdinanceSpec) -> String {
         guard !ordinance.effects.isEmpty else { return gameText.string(CityPanelText.noEffects, ordinance.name) }
         let order: [OrdinanceEffect] = [
             .residentialDemand, .commercialDemand, .industrialDemand, .crime, .industrialPollution, .fires, .powerCapacity, .traffic,

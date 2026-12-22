@@ -9,6 +9,19 @@ public struct AdvisorSpec: Hashable, Sendable {
     public var portrait: String?
 }
 
+/// Someone who speaks for the residents when they ask for an ordinance, over one issue. Mods can
+/// change the game's and add their own.
+public struct PetitionerSpec: Hashable, Sendable {
+    public var id: String
+    public var name: String
+    /// The condition whose petitions they bring.
+    public var issue: CityCondition
+    /// What they say when they ask, in a mod's words, or nil for the game's own.
+    public var plea: String?
+    /// The path of a mod's portrait of them, or nil for none.
+    public var portrait: String?
+}
+
 /// Something in the city an advisor has a word to say about, and when. A mod can add one, or hand
 /// one the game has to another advisor.
 public struct AdvisorTopic: Hashable, Sendable {

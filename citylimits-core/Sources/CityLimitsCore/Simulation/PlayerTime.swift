@@ -12,6 +12,8 @@ public struct PlayerTime: Sendable {
     public static let offerRest = 60.0
     /// How long before residents are heard asking for the same ordinance again.
     public static let petitionRest = 120.0
+    /// How long residents who were turned down stay quiet: a year at normal speed.
+    public static let refusalSeconds = secondsPerCount * Double(CityCalendar.countsPerYear)
     /// How long one of the city's counts takes at normal speed.
     public static let secondsPerCount = GameClock.defaultStepSeconds * Double(CityCalendar.stepsPerCount)
     // The most one call adds, so a stall or a computer that slept doesn't use up the player's time.
@@ -29,6 +31,8 @@ public struct PlayerTime: Sendable {
     // When the player is told of the offer, and before which they aren't told of another.
     private var tellAt = 0.0
     private var heardPetitions: [String: Double] = [:]
+    // Since when each petition turned down has been quiet.
+    private var refusals: [String: Double] = [:]
 
     public init() {}
 
@@ -57,5 +61,29 @@ public struct PlayerTime: Sendable {
         if let last = heardPetitions[ordinance], seconds - last < Self.petitionRest { return false }
         heardPetitions[ordinance] = seconds
         return true
+    }
+
+    /// Which refusals have lasted their time, of those the city has. It names one until the city
+    /// lets it go. Call each frame, for a city that isn't paused.
+    public mutating func refusalsOver(in ordinances: CityOrdinances) -> [String] {
+        let turnedDown = ordinances.turnedDown
+        guard !(turnedDown.isEmpty && refusals.isEmpty) else { return [] }
+        refusals = Dictionary(uniqueKeysWithValues: turnedDown.map { ($0, refusals[$0] ?? seconds) })
+        // Heard again once it's over, however lately that was before.
+        for id in turnedDown { heardPetitions[id] = nil }
+        return turnedDown.filter { seconds - refusals[$0, default: seconds] >= Self.refusalSeconds }
+    }
+
+    /// The petitions the player can still answer, the last heard first. One that was heard waits
+    /// while the city wants it, and for two minutes at least, so there's time to open it.
+    public func openPetitions(in city: CitySimulation) -> [OrdinanceSpec] {
+        let ordinances = city.ordinances
+        return ordinances.all.enumerated().compactMap { index, ordinance -> (heard: Double, index: Int, ordinance: OrdinanceSpec)? in
+            guard let heard = heardPetitions[ordinance.id], let petition = ordinance.petition,
+                !ordinances.isEnacted(ordinance.id), !ordinances.turnedDown.contains(ordinance.id),
+                seconds - heard < Self.petitionRest || petition.limit.isMet(by: city.standing(on: petition.condition))
+            else { return nil }
+            return (heard, index, ordinance)
+        }.sorted { ($1.heard, $0.index) < ($0.heard, $1.index) }.map(\.ordinance)
     }
 }

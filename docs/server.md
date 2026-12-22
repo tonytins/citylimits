@@ -71,7 +71,7 @@ They are `rules.xml`, every value written out, as [tuning mods](./modding/tuning
 </rules>
 ```
 
-Art is in `art/`, each file named by its SHA-256 hash, so no name from the mods' folders is in there. That goes for an advisor's `portrait` too. Players [get both](./network.md#rules-and-art) when they join. It has to be PNG, at most 1 MB a file and 16 MB in all, and an icon at most 512 by 512 pixels. What doesn't fit is left out with a warning, and the zone type looks like its core zone.
+Art is in `art/`, each file named by its SHA-256 hash, so no name from the mods' folders is in there. That goes for an advisor's or a petitioner's `portrait` too. Players [get both](./network.md#rules-and-art) when they join. It has to be PNG, at most 1 MB a file and 16 MB in all, and an icon at most 512 by 512 pixels. What doesn't fit is left out with a warning, and the zone type looks like its core zone.
 
 ## Lines
 
@@ -96,6 +96,8 @@ The commands are:
 | `tax <percent>` | |
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
 | `ordinance <id> on` or `off` | |
+| `petition <id> decline` | Turns down the residents who ask for that ordinance. They don't ask again until the refusal is over, or once it's enacted |
+| `petition <id> allow` | Ends the refusal. A host does it by itself, after 192 seconds of the mayor's time, a year at normal speed, counted as an offer's is. With `run`, a refusal stands until something ends it |
 | `offer accept` or `decline` | A neighbour's offer |
 | `offer withdraw` | Lets a neighbour's offer lapse. A host does it by itself, two minutes after the mayor is told of it, not counting while the region is paused or the mayor is away or visiting. With `run`, an offer stands until something answers it |
 | `breakdeal <side>` | `north`, `east`, `south`, or `west`. Breaks a power contract with the region's city there too |

@@ -699,6 +699,25 @@ struct RegionHostTests {
         #expect(try table.isAlike(guest) && table.isAlike(other))
     }
 
+    /// A mayor turns a petition down, and only the host's clock takes the refusal back.
+    @Test func residentsTurnedDownStayQuietForAYearOfTheMayorsTime() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let city = try table.region.city("northwest").city
+        let declined = guest.client.request(.declinePetition("salesTax"))
+        let early = guest.client.request(.allowPetition("salesTax"))
+        table.settle()
+        #expect(guest.answers[declined] == "taken" && guest.answers[early] == "hostOnly")
+        #expect(city.ordinances.turnedDown == ["salesTax"] && guest.client.city?.ordinances.turnedDown == ["salesTax"])
+        try table.host.set(speed: .superFast)
+        try table.wait(185)
+        #expect(city.ordinances.turnedDown == ["salesTax"])
+        try table.wait(10)
+        table.settle()
+        #expect(city.ordinances.turnedDown.isEmpty && guest.client.city?.ordinances.turnedDown.isEmpty == true)
+        #expect(try table.isAlike(guest))
+    }
+
     /// The host keeps the mayor's time: two minutes to answer however fast the city runs, and none
     /// of it gone while the region is paused or the mayor is away.
     @Test func anOfferWaitsOnItsMayorAndNotOnTheCitysCalendar() throws {

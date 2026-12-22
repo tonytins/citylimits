@@ -305,10 +305,10 @@ struct DefinitionTests {
         #expect(changed.checksum() == base.checksum())
     }
 
-    @Test(arguments: [("advisor", #"name="A">"#, SpecFormat.maxAdvisors), ("topic", #"advisor="kit" when="brownout"><headline>A</headline><advice>B</advice>"#, SpecFormat.maxAdvisorTopics)])
-    func advisorsAndTopicsHaveAMost(kind: String, rest: String, most: Int) {
+    @Test(arguments: [("advisor", #"name="A">"#, SpecFormat.maxAdvisors), ("petitioner", #"name="A" issue="crime">"#, SpecFormat.maxPetitioners), ("topic", #"advisor="kit" when="brownout"><headline>A</headline><advice>B</advice>"#, SpecFormat.maxAdvisorTopics)])
+    func advisorsPetitionersAndTopicsHaveAMost(kind: String, rest: String, most: Int) {
         let base = CityDefinitions.base
-        let room = most - (kind == "advisor" ? base.advisors.count : base.advisorTopics.count)
+        let room = most - (["advisor": base.advisors.count, "petitioner": base.petitioners.count][kind] ?? base.advisorTopics.count)
         let many = (0...room).map { "<\(kind) id=\"extra\($0)\" \(rest)</\(kind)>" }.joined(separator: "\n")
         #expect(throws: FormatError("any-name.xml: line \(room + 2), <\(kind)> id: 'extra\(room)' would be \(kind) \(most + 1); the most is \(most).")) {
             try base.applying([Self.xml(many)])
@@ -319,6 +319,41 @@ struct DefinitionTests {
         let base = CityDefinitions.base
         #expect(Set(base.advisorTopics.map(\.advisor)) == Set(base.advisors.map(\.id)))
         #expect(Set(base.advisorTopics.map(\.id)).count == base.advisorTopics.count)
+    }
+
+    @Test func aModAddsAPetitionerWhoTakesAnIssueOver() throws {
+        let base = CityDefinitions.base
+        let changed = try base.applying([Self.xml("""
+            <petitioner id="moss" name="Moss" issue="pollution"><plea>{ordinance},  please.</plea></petitioner>
+            <petitioner id="otis" name="Otis"/>
+            <petitioner id="doris" issue="traffic"/>
+            """)])
+        #expect(changed.petitioner(for: .pollution) == PetitionerSpec(id: "moss", name: "Moss", issue: .pollution, plea: "{ordinance}, please."))
+        #expect(changed.petitioner(for: .brownout) == PetitionerSpec(id: "otis", name: "Otis", issue: .brownout))
+        #expect(changed.petitioner(for: .taxRate) == nil && changed.petitioner(for: .traffic)?.id == "doris")
+        #expect(try base.applying(changed.specFiles()) == changed)
+        #expect(changed.checksum() == base.checksum())
+    }
+
+    @Test(arguments: [
+        (#"<petitioner id="moss" name="Moss"/>"#, "line 2, <petitioner> id: 'moss' isn't a petitioner yet. A new one needs a name and an issue."),
+        (#"<petitioner id="moss" issue="crime"/>"#, "line 2, <petitioner> id: 'moss' isn't a petitioner yet. A new one needs a name and an issue."),
+    ])
+    func aPetitionerWithoutWhatItNeedsIsRefused(entry: String, problem: String) {
+        #expect(throws: FormatError("any-name.xml: \(problem)")) { try CityDefinitions.base.applying([Self.xml(entry)]) }
+    }
+
+    @Test func aPetitionersIssueIsACondition() {
+        #expect { try CityDefinitions.base.applying([Self.xml(#"<petitioner id="otis" issue="rain"/>"#)]) } throws: { error in
+            (error as? FormatError)?.message.hasPrefix("any-name.xml: line 2, <petitioner> issue: 'rain' is not one of brownout, ") == true
+        }
+    }
+
+    /// Whoever asks for one of the game's ordinances is somebody, and one to an issue.
+    @Test func theBasesPetitionsAllHaveAPetitioner() {
+        let base = CityDefinitions.base
+        for condition in base.ordinances.compactMap(\.petition?.condition) { #expect(base.petitioner(for: condition) != nil, "\(condition)") }
+        #expect(Set(base.petitioners.map(\.issue)).count == base.petitioners.count)
     }
 
     @Test func whatAReaderDoesntKnowIsIgnoredAndNoted() throws {

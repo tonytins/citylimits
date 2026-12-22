@@ -64,6 +64,27 @@ extension GameText {
         Self.filling(string(AdvisorText.heard), ["{name}": advisor.name, "{headline}": headline])
     }
 
+    /// A petition as the Meet window tells it: who asks, for what, and in what words.
+    public func petition(for ordinance: OrdinanceSpec, in city: CitySimulation, mayor: String) -> (petitioner: String, ordinance: String, plea: String) {
+        let petitioner = ordinance.petition.flatMap { city.definitions.petitioner(for: $0.condition) }
+        let name = petitioner?.name ?? string(AdvisorText.residents)
+        let plea = petitioner?.plea ?? string(petitioner.flatMap { AdvisorText(rawValue: $0.id + "Plea") } ?? .plea)
+        let wanted = Self.headlineCase(ordinance.name)
+        return (name, wanted, Self.filling(plea, ["{name}": name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted]))
+    }
+
+    /// What an ordinance would earn or cost a city in a year, or nil for one that's free.
+    public func yearlyMoney(of ordinance: OrdinanceSpec, in city: CitySimulation) -> String? {
+        let money = ordinance.yearlyMoney(population: city.census.cityPopulation)
+        guard money != 0 else { return nil }
+        return Self.filling(string(money > 0 ? AdvisorText.earns : .costs), ["{money}": "$" + NewsDesk.grouped(abs(money))])
+    }
+
+    /// "Smoke detectors" as "Smoke Detectors", leaving the rest of each word as a mod wrote it.
+    public static func headlineCase(_ name: String) -> String {
+        name.split(separator: " ", omittingEmptySubsequences: false).map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+    }
+
     // Reads the text once through, so what goes in a placeholder is never read for more.
     static func filling(_ text: String, _ values: [String: String]) -> String {
         var (result, rest) = ("", Substring(text))

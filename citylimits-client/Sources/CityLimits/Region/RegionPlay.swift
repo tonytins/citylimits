@@ -526,6 +526,7 @@ final class HostPace: CityPace {
     var resumeSpeed: GameSpeed { speed == .paused ? .normal : speed }
     func choose(_ speed: GameSpeed) { onAsked(speed) }
     func run(_ city: CitySimulation, _ elapsed: Float) {}
-    // The host keeps the player's time too, and withdraws it for everyone.
+    // The host keeps the player's time too, and does these for everyone.
     func withdrawOffer(from city: CitySimulation) {}
+    func allowPetition(_ ordinance: String, in city: CitySimulation) {}
 }

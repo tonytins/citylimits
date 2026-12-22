@@ -75,7 +75,7 @@ extension CityDefinitions {
     /// A file of art the definitions name.
     public struct Art: Sendable {
         public var path: String
-        /// The name of the zone type or the advisor whose it is.
+        /// The name of the zone type, the advisor, or the petitioner whose it is.
         public var owner: String
         /// The grid a zone type's drawings follow, or nil for an icon or a portrait.
         public var layout: ZoneArtLayout?
@@ -86,6 +86,7 @@ extension CityDefinitions {
         zoneTypes.values.sorted { $0.id < $1.id }.flatMap { type in
             type.artFiles.map { Art(path: $0, owner: type.name, layout: $0 == type.drawings ? ZoneArtLayout(type) : nil) }
         } + advisors.compactMap { advisor in advisor.portrait.map { Art(path: $0, owner: advisor.name) } }
+            + petitioners.compactMap { petitioner in petitioner.portrait.map { Art(path: $0, owner: petitioner.name) } }
     }
 }
 

@@ -91,6 +91,24 @@ struct GameTextTests {
         #expect(GameText.english.asksToBeHeard(AdvisorSpec(id: "kit", name: "{headline}"), "Taxes") == "{headline}: Taxes")
     }
 
+    @Test func everyPetitionerHasAPleaOfTheirOwn() throws {
+        let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
+        let city = CitySimulation(map: map, seed: 1)
+        for petitioner in city.definitions.petitioners {
+            let ordinance = OrdinanceSpec(id: "naps", name: "Afternoon naps", money: 0, effects: [:], petition: PetitionSpec(condition: petitioner.issue))
+            let told = GameText.english.petition(for: ordinance, in: city, mayor: "Mayor Ann")
+            #expect(told.petitioner == petitioner.name && told.ordinance == "Afternoon Naps")
+            #expect(told.plea.contains("Mayor Ann") && told.plea.contains("Afternoon Naps") && told.plea.contains(petitioner.name))
+            #expect(!told.plea.contains("{") && !told.plea.hasPrefix("We'd like"))
+            #expect(GameText.english.yearlyMoney(of: ordinance, in: city) == nil)
+        }
+        let nobodys = OrdinanceSpec(id: "naps", name: "Naps", money: 0, effects: [:], petition: PetitionSpec(condition: .population, limit: .above(1)))
+        #expect(GameText.english.petition(for: nobodys, in: city, mayor: "Mayor") == ("The Residents", "Naps", "We'd like Naps in \(city.name), Mayor."))
+        city.census.cityPopulation = 4000
+        let tax = try #require(city.definitions.ordinance("salesTax"))
+        #expect(GameText.english.yearlyMoney(of: tax, in: city) == "Earns $24 a year")
+    }
+
     @Test func aModsWordsComeBeforeTheGamesAndTellTheCitysFigures() throws {
         let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
         let city = CitySimulation(map: map, seed: 1)

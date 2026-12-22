@@ -29,6 +29,7 @@ public enum SpecFormat {
     /// The most advisors, and topics between them, a city's definitions can hold.
     public static let maxAdvisors = 16
     public static let maxAdvisorTopics = 64
+    public static let maxPetitioners = 32
     static let maxPetitionFires = 1000
     static let maxTrafficAverage = 1000
     static let maxPetitionPopulation = 10_000_000
@@ -135,6 +136,7 @@ extension CityDefinitions {
         // The advisors first, so a topic can go to one this file adds.
         try applyAdvisors(root.elements("advisor"), folder: folder)
         try applyTopics(root.elements("topic"))
+        try applyPetitioners(root.elements("petitioner"), folder: folder)
         if var economy = try root.object("economy") {
             try applyEconomy(&economy)
             economy.finish()
@@ -474,6 +476,36 @@ extension CityDefinitions {
         advisorTopics = topics
     }
 
+    // A petitioner the definitions have is changed by what an entry gives. One they don't is added,
+    // and needs a name and an issue.
+    private mutating func applyPetitioners(_ entries: [XMLFields], folder: URL?) throws(FormatError) {
+        var petitioners = self.petitioners
+        func change(_ petitioner: inout PetitionerSpec, _ entry: inout XMLFields) throws(FormatError) {
+            if let plea = try entry.speech("plea") { petitioner.plea = plea }
+            if let portrait = try Self.artFile(&entry, "portrait", folder) { petitioner.portrait = portrait }
+        }
+        try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
+            let name = try Self.name(&entry)
+            let issue = try entry.string("issue").map { (issue: String) throws(FormatError) in try Self.condition(named: issue, at: entry.at("issue")) }
+            if let index = petitioners.firstIndex(where: { $0.id == id }) {
+                if let name { petitioners[index].name = name }
+                if let issue { petitioners[index].issue = issue }
+                try change(&petitioners[index], &entry)
+                return
+            }
+            guard let name, let issue else {
+                throw FormatError("\(entry.at("id")): '\(id)' isn't a petitioner yet. A new one needs a name and an issue.")
+            }
+            guard petitioners.count < SpecFormat.maxPetitioners else {
+                throw FormatError("\(entry.at("id")): '\(id)' would be petitioner \(petitioners.count + 1); the most is \(SpecFormat.maxPetitioners).")
+            }
+            var petitioner = PetitionerSpec(id: id, name: name, issue: issue)
+            try change(&petitioner, &entry)
+            petitioners.append(petitioner)
+        }
+        self.petitioners = petitioners
+    }
+
     // A headline opens into advice, so neither is any use without the other.
     private static func words(_ entry: inout XMLFields) throws(FormatError) -> AdvisorTopic.Words? {
         switch (try entry.lineOfText("headline"), try entry.speech("advice")) {
@@ -511,11 +543,16 @@ extension CityDefinitions {
     // of one it doesn't.
     private static func condition(_ fields: inout XMLFields, or others: [String] = []) throws(FormatError) -> (condition: CityCondition, limit: ConditionLimit) {
         let name = try fields.requiredString("when")
+        let condition = try Self.condition(named: name, or: others, at: fields.at("when"))
+        return (condition, try limit(&fields, of: condition))
+    }
+
+    private static func condition(named name: String, or others: [String] = [], at place: String) throws(FormatError) -> CityCondition {
         guard let condition = CityCondition(rawValue: name) else {
             let names = CityCondition.allCases.map(\.rawValue) + others
-            throw FormatError("\(fields.at("when")): '\(name)' is not one of \(names.joined(separator: ", ")).")
+            throw FormatError("\(place): '\(name)' is not one of \(names.joined(separator: ", ")).")
         }
-        return (condition, try limit(&fields, of: condition))
+        return condition
     }
 
     private static func limit(_ fields: inout XMLFields, of condition: CityCondition) throws(FormatError) -> ConditionLimit {
@@ -623,6 +660,10 @@ extension CityDefinitions {
                 XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit), ("people", "\(topic.people)")], children: topic.words.map {
                     [XMLTag("headline", text: $0.headline), XMLTag("advice", text: $0.advice)]
                 } ?? [])
+            } + petitioners.map { petitioner in
+                XMLTag(
+                    "petitioner", [("id", petitioner.id), ("name", petitioner.name), ("issue", petitioner.issue.rawValue), ("portrait", petitioner.portrait.flatMap(art))],
+                    children: petitioner.plea.map { [XMLTag("plea", text: $0)] } ?? [])
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
         ]
@@ -630,7 +671,7 @@ extension CityDefinitions {
 
     /// A number two computers share when a city would run on the same numbers on both: the
     /// definitions, their zone types, and the mods they came from. A zone type's images, what
-    /// mods say of places, and the advisors aren't in it, as they change nothing in the city.
+    /// mods say of places, the advisors, and the petitioners aren't in it, as they change nothing in the city.
     public func checksum() -> UInt64 {
         var hash = FNV1a()
         func add(_ text: String) {

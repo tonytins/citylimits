@@ -27,6 +27,7 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<ordinance>`](#ordinances) | The city's ordinances, or adds one |
 | [`<economy>`](#economy) | What a new city starts with |
 | [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some |
+| [`<petitioner>`](#petitioners) | Who brings the residents' petitions, or adds some |
 
 Any of the first six can also say what [the Query window](#what-the-query-window-says) tells of it.
 
@@ -262,7 +263,7 @@ The game's ordinances, CityLimits' own:
 </ordinance>
 ```
 
-Once a quarter, residents of a city of 2,000 people or more ask for an ordinance on the news ticker: of those that aren't on and whose `<petition>` is met, the one with the highest `priority`. An ordinance can have one `<petition>`. A new ordinance without one is never asked for, and one that's changed without one keeps what it had.
+Once a quarter, residents of a city of 2,000 people or more ask for an ordinance on the news ticker: of those that aren't on and whose `<petition>` is met, the one with the highest `priority`. The petition is in the Meet window too, where its [petitioner](#petitioners) asks, and the mayor enacts it or turns it down. One that's turned down isn't asked for again for 192 seconds of play, a year at normal speed, and the next in line is heard meanwhile. An ordinance can have one `<petition>`. A new ordinance without one is never asked for, and one that's changed without one keeps what it had.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
@@ -294,7 +295,7 @@ The game's own, the most pressing first:
 | `tourismPromotion` | `commercialDemand` below -500 | 40 |
 | `industrialPromotion` | `industrialDemand` below -500 | 30 |
 
-A petition that's always met, with a high priority, keeps the others from being heard until its ordinance is on.
+A petition that's always met, with a high priority, keeps the others from being heard until its ordinance is on or it's turned down.
 
 ### Its words
 
@@ -439,6 +440,43 @@ The game's own:
 The Meet window lists up to eight headlines for each advisor. The button under a piece of advice goes by its `when`: money and funding open the budget, demand opens the demand window, and `brownout`, `crime`, `pollution`, `traffic`, and `fires` show where it's worst, unless the topic is `below` a limit.
 
 Advisors change nothing in a city.
+
+## Petitioners
+
+```xml
+<definitions version="1">
+  <petitioner id="moss" name="Moss" issue="traffic">
+    <plea>No hurry, {mayor}, but I'd like to cross the road this year. {ordinance} would help.</plea>
+  </petitioner>
+</definitions>
+```
+
+A petitioner speaks for the residents in the Meet window when they ask for an ordinance, over one issue: the `when` of its `<petition>`. Whoever has an issue brings every petition over it, a mod's too. An issue nobody has is brought by The Residents.
+
+A `<petitioner>` with a new id adds one, who needs a `name` and an `issue`, and takes the issue over if the game has someone for it. One with the id of a petitioner there already changes what it gives. There can be 32 in all.
+
+| In `<petitioner>` | What it changes | Limits |
+|---|---|---|
+| `id` | Who to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
+| `name` | What they're called | 1 to 80 characters |
+| `issue` | What they ask about | One of [a petition's](#when-residents-ask-for-one) `when`s, without `never` |
+| `portrait` | Their portrait, as [an advisor's](#advisors). Without one, they're a silhouette, as all the game's are for now | 50 by 50 or 100 by 100 pixels |
+| `<plea>` | What they say when they ask, with `{name}`, `{mayor}`, `{city}`, and `{ordinance}` for what they want | 1 to 400 characters |
+
+Under the plea, the window has the ordinance's description, its effects, and what it earns or costs the city in a year.
+
+| Petitioner | `issue` |
+|---|---|
+| `otis`, Otis Mole | `brownout` |
+| `margo`, Margo Heron | `crime` |
+| `priya`, Dr. Priya Salamander | `pollution` |
+| `fern`, Fern Hedgehog | `fires` |
+| `clement`, Clement Magpie | `budgetTrouble` |
+| `rosa`, Rosa Otter | `commercialDemand` |
+| `hank`, Hank Moose | `industrialDemand` |
+| `doris`, Doris Goose | `taxRate`, which none of the game's ordinances wait for |
+
+Petitioners change nothing in a city. The ordinance does.
 
 ## Mistakes the game catches
 

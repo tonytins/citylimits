@@ -600,12 +600,14 @@ public final class RegionHost {
     // The cities whose mayors are in them, and not away or visiting another's.
     private var playedCities: Set<String> { Set(connections.values.filter(\.isHere).compactMap { city(of: $0) == $0.open ? $0.open : nil }) }
 
-    // A mayor has as long to answer a neighbour's offer at any speed, and it waits while they're away.
+    // A mayor has as long to answer a neighbour's offer at any speed, and residents they turned down
+    // are quiet as long. Neither goes on while they're away.
     private func keepPlayerTime(_ seconds: Double) throws(FormatError) {
         guard book.speed != .paused else { return }
         for id in playedCities {
-            let offer = try region.city(id).city.neighbours.offer
-            if playerTimes[id, default: PlayerTime()].advance(seconds, offer: offer) == .withdraw { _ = try perform(.withdrawOffer, in: id) }
+            let city = try region.city(id).city
+            if playerTimes[id, default: PlayerTime()].advance(seconds, offer: city.neighbours.offer) == .withdraw { _ = try perform(.withdrawOffer, in: id) }
+            for petition in playerTimes[id, default: PlayerTime()].refusalsOver(in: city.ordinances) { _ = try perform(.allowPetition(petition), in: id) }
         }
     }
 

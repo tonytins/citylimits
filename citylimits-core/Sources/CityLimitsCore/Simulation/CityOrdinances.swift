@@ -31,6 +31,10 @@ public final class CityOrdinances {
     /// force when the mod is.
     public internal(set) var missing: [String] = []
 
+    /// The ids of the ordinances whose petitions the mayor turned down, which aren't asked for until
+    /// the refusal is over. One from a mod that isn't installed stays, for when it's back.
+    public internal(set) var turnedDown: [String] = []
+
     /// The ids a save lists as in force.
     var saved: [String] { enacted + missing }
 
@@ -62,17 +66,32 @@ public final class CityOrdinances {
     public func set(_ id: String, enacted: Bool) -> Bool {
         guard let index = index(of: id), enactedFlags[index] != enacted else { return false }
         enactedFlags[index] = enacted
+        turnedDown.removeAll { $0 == id }
         sum()
         return true
     }
 
-    /// What a city asks for, as SimCity 3000's petitions do: of the ordinances not in force whose
-    /// condition is met, the one with the highest priority, and the first listed of equals.
+    /// Turns a petition down, and says whether there was one to turn down.
+    func decline(_ id: String) -> Bool {
+        guard let index = index(of: id), all[index].petition != nil, !enactedFlags[index], !turnedDown.contains(id) else { return false }
+        turnedDown.append(id)
+        return true
+    }
+
+    /// Lets residents ask again for what the mayor turned down, and says whether it was.
+    func allow(_ id: String) -> Bool {
+        guard let index = turnedDown.firstIndex(of: id) else { return false }
+        turnedDown.remove(at: index)
+        return true
+    }
+
+    /// What a city asks for, as SimCity 3000's petitions do: of the ordinances not in force or
+    /// turned down whose condition is met, the one with the highest priority, and the first listed of equals.
     /// `standing` tells how the city stands on a condition.
     func mostWanted(population: Int, standing: (CityCondition) -> Int) -> OrdinanceSpec? {
         guard population >= Self.petitionPopulation else { return nil }
         var wanted: (ordinance: OrdinanceSpec, priority: Int)?
-        for index in all.indices where !enactedFlags[index] {
+        for index in all.indices where !enactedFlags[index] && !turnedDown.contains(all[index].id) {
             guard let petition = all[index].petition, petition.limit.isMet(by: standing(petition.condition)) else { continue }
             if let wanted, wanted.priority >= petition.priority { continue }
             wanted = (all[index], petition.priority)

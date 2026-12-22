@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Who the mayor can meet: a place for each of up to 16 advisors, a button the game draws the
-     portrait over, and under them the one picked. Their headlines, a button each, open into the
-     advice, with a button to what it's about; with none open, they say who they are. The game hides
-     the places nobody has, stacks the rest under the last line of portraits, and makes the window as
-     high as what they say. -->
+     portrait over; the open petitions, a button each; and under them whoever is picked. An advisor's
+     headlines, a button each, open into the advice, with a button to what it's about; with none
+     open, they say who they are. A petitioner says what they'd like, with what it does, and a button
+     for each answer. The game hides the places nobody has, stacks the rest under the last line of
+     portraits, and makes the window as high as what they say. -->
 <UIScript version="1">
   <Window width="452" height="260"/>
 
@@ -24,6 +25,16 @@
   <Button name="advisor15" x="336" y="66" width="50" height="50" style="button"/>
   <Button name="advisor16" x="390" y="66" width="50" height="50" style="button"/>
 
+  <Text name="petitions" x="12" y="74" width="428" height="14" style="dim"/>
+  <Button name="petition1" x="12" y="92" width="428" height="20" style="option"/>
+  <Button name="petition2" x="12" y="116" width="428" height="20" style="option"/>
+  <Button name="petition3" x="12" y="140" width="428" height="20" style="option"/>
+  <Button name="petition4" x="12" y="164" width="428" height="20" style="option"/>
+  <Button name="petition5" x="12" y="188" width="428" height="20" style="option"/>
+  <Button name="petition6" x="12" y="212" width="428" height="20" style="option"/>
+  <Button name="petition7" x="12" y="236" width="428" height="20" style="option"/>
+  <Button name="petition8" x="12" y="260" width="428" height="20" style="option"/>
+
   <Text name="name" x="12" y="74" width="428" height="16" style="figure"/>
   <Text name="role" x="12" y="92" width="428" height="14" style="dim"/>
 
@@ -37,5 +48,8 @@
   <Button name="topic8" x="12" y="288" width="428" height="20" style="option"/>
 
   <Text name="words" x="12" y="320" width="428" height="72" style="figure"/>
-  <Button name="help" x="12" y="400" width="160" height="22" style="button"/>
+  <Text name="effects" x="12" y="400" width="428" height="54" style="dim"/>
+  <Button name="help" x="12" y="460" width="160" height="22" style="button"/>
+  <Button name="enact" x="12" y="460" width="104" height="22" style="button"/>
+  <Button name="turnDown" x="124" y="460" width="104" height="22" style="button"/>
 </UIScript>

@@ -16,6 +16,7 @@ enum BoxFields {
         ("taxFund", .int64), ("roadFund", .int64), ("fireFund", .int64), ("policeFund", .int64),
         ("ordinanceIncomeFund", .int64), ("ordinanceCostFund", .int64), ("dealIncomeFund", .int64), ("dealCostFund", .int64), ("cut", .bool),
         ("lastYear", .fixed(budgetYear)), ("estimated", .fixed(budgetYear)), ("ordinances", .list(.string)),
+        ("turnedDown", .added(.list(.string), default: .array([]))),
     ]
     static let census: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32),

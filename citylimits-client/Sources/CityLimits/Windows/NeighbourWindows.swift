@@ -227,7 +227,7 @@ extension CommandRefusal {
         case .notEnoughMoney: .notEnoughMoney
         case .noDeal: .dealOver
         case .noCityThere: .noCityThere
-        case .badName, .taxRateOutOfRange, .fundingOutOfRange, .ordinanceUnchanged, .badNeighbour, .badAmount, .treasuryFull, .badTerms: nil
+        case .badName, .taxRateOutOfRange, .fundingOutOfRange, .ordinanceUnchanged, .noPetition, .badNeighbour, .badAmount, .treasuryFull, .badTerms: nil
         }
         return text.map { gameText.string($0) }
     }

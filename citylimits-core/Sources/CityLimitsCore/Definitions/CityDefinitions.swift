@@ -17,6 +17,8 @@ public struct CityDefinitions: Hashable, Sendable {
     public internal(set) var advisors: [AdvisorSpec]
     /// What they speak up about. Each is one of theirs.
     public internal(set) var advisorTopics: [AdvisorTopic]
+    /// Who brings the residents' petitions.
+    public internal(set) var petitioners: [PetitionerSpec]
     /// The mods applied, in order; empty for the base game.
     public var mods: [AppliedMod] = []
 
@@ -27,7 +29,7 @@ public struct CityDefinitions: Hashable, Sendable {
     public init(
         zones: [ZoneSpec], plants: [PlantSpec], services: [ServiceSpec], facilities: [FacilitySpec],
         infrastructure: InfrastructureSpec, economy: EconomySpec, ordinances: [OrdinanceSpec],
-        advisors: [AdvisorSpec] = [], advisorTopics: [AdvisorTopic] = [], mods: [AppliedMod] = []
+        advisors: [AdvisorSpec] = [], advisorTopics: [AdvisorTopic] = [], petitioners: [PetitionerSpec] = [], mods: [AppliedMod] = []
     ) {
         self.zones = Dictionary(uniqueKeysWithValues: zones.map { ($0.use, $0) })
         self.plants = Dictionary(uniqueKeysWithValues: plants.map { ($0.use, $0) })
@@ -38,8 +40,13 @@ public struct CityDefinitions: Hashable, Sendable {
         self.ordinances = ordinances
         self.advisors = advisors
         self.advisorTopics = advisorTopics
+        self.petitioners = petitioners
         self.mods = mods
     }
+
+    /// Who brings petitions over an issue, or nil when nobody in particular does. A mod's comes
+    /// before the game's.
+    public func petitioner(for issue: CityCondition) -> PetitionerSpec? { petitioners.last { $0.issue == issue } }
 
     // The specs for a use. Every zone, plant, service, and facility use has one in the base game,
     // and a mod can only change them, so asking for one that isn't there is a programmer error.
@@ -245,5 +252,11 @@ extension CityDefinitions {
             AdvisorTopic(id: "safeStreets", advisor: "kit", condition: .crime, limit: .below(45), people: goodNewsFrom),
             AdvisorTopic(id: "cleanAir", advisor: "ciara", condition: .pollution, limit: .below(50), people: goodNewsFrom),
             AdvisorTopic(id: "clearRoads", advisor: "zack", condition: .traffic, limit: .below(20), people: goodNewsFrom),
+        ],
+        petitioners: [
+            PetitionerSpec(id: "otis", name: "Otis Mole", issue: .brownout), PetitionerSpec(id: "margo", name: "Margo Heron", issue: .crime),
+            PetitionerSpec(id: "priya", name: "Dr. Priya Salamander", issue: .pollution), PetitionerSpec(id: "fern", name: "Fern Hedgehog", issue: .fires),
+            PetitionerSpec(id: "clement", name: "Clement Magpie", issue: .budgetTrouble), PetitionerSpec(id: "rosa", name: "Rosa Otter", issue: .commercialDemand),
+            PetitionerSpec(id: "hank", name: "Hank Moose", issue: .industrialDemand), PetitionerSpec(id: "doris", name: "Doris Goose", issue: .taxRate),
         ])
 }

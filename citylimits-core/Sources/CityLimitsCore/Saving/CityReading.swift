@@ -177,19 +177,27 @@ private extension JSONFields {
         let ordinances = city.ordinances
         for index in ordinances.enactedFlags.indices { ordinances.enactedFlags[index] = false }
         ordinances.missing = []
-        let ids = try strings("ordinances") ?? []
-        guard ids.count <= Self.mostSavedOrdinances else {
-            throw FormatError("\(at("ordinances")): lists \(ids.count) ordinances; the most is \(Self.mostSavedOrdinances).")
-        }
-        for id in ids {
-            guard SpecFormat.isValidOrdinanceId(id) else { throw FormatError("\(at("ordinances")): '\(id)' can't name an ordinance.") }
+        for id in try ordinanceIds("ordinances") {
             if let index = ordinances.all.firstIndex(where: { $0.id == id }) {
                 ordinances.enactedFlags[index] = true
             } else if !ordinances.missing.contains(id) {
                 ordinances.missing.append(id)
             }
         }
+        ordinances.turnedDown = []
+        for id in try ordinanceIds("turnedDown") where !ordinances.turnedDown.contains(id) && !ordinances.isEnacted(id) {
+            ordinances.turnedDown.append(id)
+        }
         ordinances.sum()
+    }
+
+    private mutating func ordinanceIds(_ field: String) throws(FormatError) -> [String] {
+        let ids = try strings(field) ?? []
+        guard ids.count <= Self.mostSavedOrdinances else {
+            throw FormatError("\(at(field)): lists \(ids.count) ordinances; the most is \(Self.mostSavedOrdinances).")
+        }
+        for id in ids where !SpecFormat.isValidOrdinanceId(id) { throw FormatError("\(at(field)): '\(id)' can't name an ordinance.") }
+        return ids
     }
 
     // Those in force, and those kept from mods that are gone, which can outnumber what one set of

@@ -90,13 +90,13 @@ final class CityScreen {
         let city = orders.city
         (self.city, self.orders, self.pace) = (city, orders, pace)
         zoneTypeArt = ZoneTypeArt(city: city)
-        portraits = AdvisorPortraits(advisors: city.definitions.advisors, assets: assets)
+        portraits = AdvisorPortraits(definitions: city.definitions, assets: assets)
         view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt)
         tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
         miniMap = MiniMap(city: city)
         data = DataWindow(city: city)
         query = QueryWindow(city: city)
-        meet = MeetWindow(city: city, portraits: portraits)
+        meet = MeetWindow(orders: orders, portraits: portraits)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
@@ -119,6 +119,7 @@ final class CityScreen {
         meet.mayorTitle = { [unowned self] in mayorTitle }
         drawers[ObjectIdentifier(meet.frame)] = { [unowned self] bounds in meet.draw(in: bounds) }
         meet.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
+        meet.petitions = { [unowned self] in playerTime.openPetitions(in: city) }
         meet.onHelp = { [unowned self] help in carryOut(help) }
         if orders.canBeGiven {
             advisors = AdvisorDesk(topics: city.definitions.advisorTopics)
@@ -146,7 +147,7 @@ final class CityScreen {
     /// What the city calls its mayor: the player's name in a region, or else the name it has.
     var mayorTitle: String { MayorTitle.of(cityPanel.mayor ?? city.mayor) }
 
-    /// Leaves out the advisors, for a city with nobody to advise.
+    /// Leaves out the advisors and the petitioners, for a city with nobody to advise.
     func leaveOutAdvisors() { (tools.onMeet, advisors) = (nil, nil) }
 
     /// Lets the player name the city's mayor from its panel, and tells `named` of the names taken.
@@ -437,6 +438,7 @@ final class CityScreen {
         case .withdraw: pace.withdrawOffer(from: city)
         case nil: break
         }
+        for petition in playerTime.refusalsOver(in: city.ordinances) { pace.allowPetition(petition, in: city) }
         if let topic = advisors?.lookOver(city, at: playerTime.seconds), let advisor = city.definitions.advisors.first(where: { $0.id == topic.advisor }),
             let words = gameText.advice(on: topic, in: city, mayor: mayorTitle)
         {
@@ -462,8 +464,8 @@ final class CityScreen {
         }
     }
 
-    // A blue line on the ticker opens what it's about: an advisor's advice, that neighbour's offer
-    // while it stands, or else the city's neighbours, or its ordinances.
+    // A blue line on the ticker opens what it's about: an advisor's advice, a petition or that
+    // neighbour's offer while it stands, or else the city's neighbours, or its ordinances.
     private func openLink(_ item: NewsItem) {
         if item.kind == .notice {
             view.cancelStroke()
@@ -473,6 +475,11 @@ final class CityScreen {
         if item.kind == .advisor {
             view.cancelStroke()
             if let topic = city.definitions.advisorTopics.first(where: { $0.id == item.link }) { meet.open(on: topic, in: windows) }
+            return
+        }
+        if item.kind == .ordinance, tools.onMeet != nil, let petition = playerTime.openPetitions(in: city).first(where: { $0.id == item.link }) {
+            view.cancelStroke()
+            meet.open(on: petition, in: windows)
             return
         }
         let side = item.kind == .neighbour && orders.canBeGiven ? item.link.flatMap(Side.init(name:)) : nil

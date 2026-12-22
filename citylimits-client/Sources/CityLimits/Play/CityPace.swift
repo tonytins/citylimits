@@ -14,6 +14,8 @@ protocol CityPace: AnyObject {
     func run(_ city: CitySimulation, _ elapsed: Float)
     /// The player has had their time to answer a neighbour's offer.
     func withdrawOffer(from city: CitySimulation)
+    /// Residents the player turned down have been quiet long enough.
+    func allowPetition(_ ordinance: String, in city: CitySimulation)
 }
 
 /// The player's own clock, as when playing alone or editing.
@@ -37,4 +39,5 @@ final class OwnPace: CityPace {
     }
 
     func withdrawOffer(from city: CitySimulation) { city.perform(.withdrawOffer) }
+    func allowPetition(_ ordinance: String, in city: CitySimulation) { city.perform(.allowPetition(ordinance)) }
 }

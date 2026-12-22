@@ -276,9 +276,14 @@
           "description": "The ids of the ordinances in force.",
           "type": "array",
           "items": { "type": "string" }
+        },
+        "turnedDown": {
+          "description": "The ids of the ordinances whose petitions the mayor turned down, not asked for until the refusal is over. Added in 0.9.200.",
+          "type": "array",
+          "items": { "type": "string" }
         }
       },
-      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances"],
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown"],
       "additionalProperties": false
     },
     "neighbours": {

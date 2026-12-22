@@ -7,6 +7,10 @@ public enum CityCommand: Hashable, Sendable {
     case setTaxRate(Int)
     case setFunding(roads: Int, fire: Int, police: Int)
     case setOrdinance(String, enacted: Bool)
+    /// Turns down residents who ask for an ordinance. They don't ask again until the refusal is over.
+    case declinePetition(String)
+    /// The refusal has lasted its time. Whoever keeps the player's time gives it.
+    case allowPetition(String)
     case acceptOffer
     case declineOffer
     /// The player has had their time to answer the offer. Whoever keeps that time gives it.
@@ -34,7 +38,7 @@ public enum CityCommand: Hashable, Sendable {
     /// Whether it's for whoever runs the city, such as a region's host, and not for its player.
     public var isHostOnly: Bool {
         switch self {
-        case .setDisasters, .withdrawOffer: true
+        case .setDisasters, .withdrawOffer, .allowPetition: true
         default: isRegionOnly
         }
     }
@@ -56,6 +60,8 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case fundingOutOfRange
     /// No such ordinance, or it's already as the command wants it.
     case ordinanceUnchanged
+    /// Nobody asks for it, or they've been turned down already, or, to allow it, they haven't.
+    case noPetition
     case noOffer
     case noDeal
     case badNeighbour
@@ -112,6 +118,10 @@ extension CitySimulation {
             return budget.setFunding(roads: roads, fire: fire, police: police) ? .done : .refused(.fundingOutOfRange)
         case .setOrdinance(let id, let enacted):
             return setOrdinance(id, enacted: enacted) ? .done : .refused(.ordinanceUnchanged)
+        case .declinePetition(let id):
+            return ordinances.decline(id) ? .done : .refused(.noPetition)
+        case .allowPetition(let id):
+            return ordinances.allow(id) ? .done : .refused(.noPetition)
         case .acceptOffer:
             return acceptOffer() ? .done : .refused(.noOffer)
         case .declineOffer:
@@ -162,6 +172,10 @@ extension CityCommand {
             return "funding \(roads) \(fire) \(police)"
         case .setOrdinance(let id, let enacted):
             return "ordinance \(id) \(enacted ? "on" : "off")"
+        case .declinePetition(let id):
+            return "petition \(id) decline"
+        case .allowPetition(let id):
+            return "petition \(id) allow"
         case .acceptOffer:
             return "offer accept"
         case .declineOffer:
@@ -232,6 +246,13 @@ extension CityCommand {
             try expect(2...2, "ordinance <id> on|off")
             guard ["on", "off"].contains(values[1]) else { throw FormatError("ordinance: '\(values[1])' is neither on nor off.") }
             self = .setOrdinance(values[0], enacted: values[1] == "on")
+        case "petition":
+            try expect(2...2, "petition <id> decline|allow")
+            switch values[1] {
+            case "decline": self = .declinePetition(values[0])
+            case "allow": self = .allowPetition(values[0])
+            default: throw FormatError("petition: '\(values[1])' is neither decline nor allow.")
+            }
         case "offer":
             try expect(1...1, "offer accept|decline|withdraw")
             switch values[0] {
