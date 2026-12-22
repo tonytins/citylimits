@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (the advisors and the petitioners move to 0.9) · **Stage:** beta
+> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.8 ends with the Query window, and 0.9 is planned) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -8,7 +8,7 @@ Keep it current: when work lands, tick it or take it off the list, and add a lin
 
 ## Now: polish
 
-Everything planned for 0.8 is in, and 0.8 carries on as CityLimits' Snow Leopard, after the Mac OS X release that was about refinement over new features: polish, tidying, and whatever else turns up. There's no date, and [what's planned](#next-the-city-finds-its-voice) is only the next of it. It goes on until Tony Bark caps 0.x with 0.9, which brings the advisors and the petitioners, and 1.0 starts a new cycle after that.
+Everything first planned for 0.8 is in, and 0.8 carries on as CityLimits' Snow Leopard, after the Mac OS X release that was about refinement over new features: polish, tidying, and whatever else turns up. There's no date. [The Query window](#next-the-city-finds-its-voice) is its last band, as Tony Bark chose. Then 0.9 caps 0.x with the advisors and the petitioners, and 1.0 starts a new cycle after that.
 
 What's known to be open, in no order:
 
@@ -52,23 +52,43 @@ Settled with Tony Bark on 2026-12-22: this band is polish, and the advisors and 
 - [x] Phase 2: Hudini brought up to date, with its fixes, and the game's windows made forms: Enter in a field does what the window's main button does.
 - [x] Phase 3: the ticker trimmed. A neighbour's offer that lapses, and a deal that's signed, are no longer news.
 
+**0.8.6xx: The Query window**, 0.8's last band
+
+Settled with Tony Bark on 2026-12-22, from SimCity 3000's and SimCity 4's query windows. Pointing at a tile says what it is, as before, and clicking something the city has built, a zone, a building, a road, rail, a power line, or a park, opens a window about it. Bare land has none.
+
+- [ ] Phase 1: the tool is called Query, and its window opens, with a picture, the name, the readings everything shares, and an architect, who is only for fun and picked by where the building stands, so nothing is saved. Under the hood, the advisors and their topics become data, as ordinances are, and a run with no window logs what each would raise.
+- [ ] Phase 2: each kind of building's own readings, such as what a power plant supplies and what a station costs, with a link to the budget.
+- [ ] Phase 3: a description and readings from mods, for what they add or change, with a guide and an example.
+
 ### 0.9: the advisors and the petitioners
 
-Moved from 0.8 by Tony Bark on 2026-12-22, and planned with him that day. The portraits are Tony Bark's own, from the Godot prototype on `archives/classic-v2`, with a plain silhouette only where one is missing. Kit Welsh, Ciara Diamond, and Zack Casey share every topic for now, and an advisor a mod adds can take topics over. Advisors suggest what to do, and none advise in another mayor's city. The bands get their numbers when 0.9 begins.
+Moved from 0.8 by Tony Bark on 2026-12-22, and planned with him that day. SimCity 3000 gives them their characters, their petitions, and the window they share; SimCity 4, advice that links to the place it's about.
 
-**The advisors**
+- **One window, Meet.** The advisors are on top and the open petitions below, so one missed on the ticker is still there.
+- **Biased, but never wrong.** Each advisor has a view of their own, and the numbers they give are the city's. Kit Welsh counts the cost, Ciara Diamond thinks of the city as a whole and the world beyond it, and Zack Casey is fond of public transit. They share every topic for now, and an advisor a mod adds can take topics over.
+- **Worth hearing.** An advisor speaks up about a problem that has lasted and that the mayor can act on, and has good news too. None advise in another mayor's city.
+- **Turned down means a year's quiet.** The city keeps the refusal in its save, and the next petition in line is heard meanwhile. It costs nothing else.
+- **The portraits** are Tony Bark's own, from the Godot prototype on `archives/classic-v2`, with a plain silhouette only where one is missing.
 
-- [ ] Their window, with their portraits.
-- [ ] What they say of the city, with what to do about it and a link to the window that does it: Kit Welsh on its finances and its police and fire funding, Ciara Diamond on its planning, its power, and its pollution, and Zack Casey on its transportation.
-- [ ] When they ask to be heard, from the ticker.
-- [ ] Advisors and advice from mods, with a guide and an example.
+**0.9.1xx: The advisors**
 
-**The petitioners**, who ask for ordinances and tax cuts, as in SimCity 3000
+Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 
-- [ ] A petition opens from the ticker, never by itself, in a window to enact it or turn it down. Turning one down costs nothing. Each issue has its own petitioner: Otis Mole for power, Margo Heron for crime, Dr. Priya Salamander for pollution, Fern Hedgehog for fire safety, Clement Magpie for money, Rosa Otter for business, Hank Moose for industry, and Doris Goose for taxes.
-- [ ] Asking for a tax cut.
-- [ ] Asking an advisor what they think of a petition.
-- [ ] Draxon Tigerpaw, whose company, TPaw, offers the city money for things it may regret.
+- [ ] Phase 1: the Meet window, with their portraits.
+- [ ] Phase 2: what they say of the city, as headlines that open into advice, with links to the spot on the map or the window that does something about it: Kit Welsh on its finances and its police and fire funding, Ciara Diamond on its planning, its power, and its pollution, and Zack Casey on its transportation. They ask to be heard from the ticker.
+- [ ] Phase 3: advisors and advice from mods, with the city's figures in their words, and a guide and an example.
+
+**0.9.2xx: The petitioners**, who ask for ordinances and tax cuts
+
+- [ ] Phase 1: petitions in the Meet window, opened from there or from the ticker, never by themselves, to enact or turn down, and refusals remembered for a year. Each issue has its own petitioner, as data a mod can add to: Otis Mole for power, Margo Heron for crime, Dr. Priya Salamander for pollution, Fern Hedgehog for fire safety, Clement Magpie for money, Rosa Otter for business, Hank Moose for industry, and Doris Goose for taxes.
+- [ ] Phase 2: asking an advisor what they think of a petition.
+- [ ] Phase 3: asking for a tax cut, but not when taxes are already low.
+- [ ] Phase 4: Draxon Tigerpaw, whose company, TPaw, offers a city short of money deals it may regret. The mayor can back out of one, for a fee.
+
+**Left for 1.x**
+
+- [ ] Services from mods, such as a school or a clinic, with their own art, upkeep, and reach. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
+- [ ] Mods the mayor can tune while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
 
 Left for after that: a warning seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
@@ -335,6 +355,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9 is planned with Tony Bark in two bands, the advisors and the petitioners, who share one window. 0.8 ends with 0.8.6xx, the Query window and the advisors' data. Services from mods, and mods that can be tuned in play, are left for 1.x. |
 | 2026-12-22 | minor | 0.8.5xx becomes polish, as Tony Bark chose, and the advisors and the petitioners move to 0.9. Phases 2 and 3 are done: Hudini brought up to date with the windows made forms, and the ticker trimmed of lapsed offers and signed deals. |
 | 2026-12-22 | minor | 0.8.5xx begins, replanned in five phases with Tony Bark: the player as mayor first, then the advisors' window, what they say, asking to be heard, and mods. Phase 1, the mayor, is done. |
 | 2026-12-18 | minor | 0.8.4xx, phase 3: the Mods page. The band is done; the advisors, 0.8.5xx, are next. |
