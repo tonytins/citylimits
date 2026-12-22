@@ -34,6 +34,8 @@ The rows are laid out for a window 800 pixels high and scale with it. `Shell/Sky
 
 The game has the tools on a strip over the bar, as in the mock-up. Query and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
 
+At the right end are the two that aren't tools: Meet, for the advisors, and the data views. Meet isn't there in a city that's only visited or edited.
+
 In a region, a Region and City switch is at the left end of the strip, in the same place over both.
 
 Mods can add zone types, which go under the game's own zones, eight to a line. When there are too many for the screen, the lines get longer, and then the buttons smaller, so nothing has to scroll.

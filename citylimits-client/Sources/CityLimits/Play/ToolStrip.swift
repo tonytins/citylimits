@@ -13,6 +13,8 @@ final class ToolStrip {
     private enum Button: Hashable {
         case tool(Tool)
         case group(ToolGroup)
+        /// Opens the Meet window, beside the data views' button.
+        case meet
         /// Opens the data views, at the strip's right end.
         case data
 
@@ -20,6 +22,7 @@ final class ToolStrip {
             switch self {
             case .tool(let tool): tool == .query ? "query" : "bulldozer"
             case .group(let group): group.rawValue
+            case .meet: "meet"
             case .data: "data"
             }
         }
@@ -28,6 +31,7 @@ final class ToolStrip {
             switch self {
             case .tool(let tool): tool.name
             case .group(let group): group.name
+            case .meet: gameText.string(AdvisorText.title)
             case .data: gameText.string(DataText.title)
             }
         }
@@ -54,7 +58,10 @@ final class ToolStrip {
     private let definitions: CityDefinitions
     private let canBuild: Bool
     private let buttons: [Button]
-    private static let dataSize: Float = 30
+    // The buttons at the strip's right end, which aren't tools: from the edge of the screen inwards.
+    private var endButtons: [Button] { onMeet == nil ? [.data] : [.data, .meet] }
+    private static let endSize: Float = 30
+    private static let endStep: Float = 38
     private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 38))
 
     private typealias Contents = (tools: [PaletteTool], titleWidth: Float)
@@ -62,6 +69,11 @@ final class ToolStrip {
 
     /// Told when the data views are asked for.
     var onData: (() -> Void)?
+    /// Told when the player asks who they can meet. The button is there only when this is set, as
+    /// nobody advises on a city that's only visited or edited.
+    var onMeet: (() -> Void)?
+    /// Whether the Meet window is on the screen, which lights its button.
+    var showsMeet: () -> Bool = { false }
     /// Whether the data views are on the screen, which lights their button.
     var showsData: () -> Bool = { false }
 
@@ -97,14 +109,15 @@ final class ToolStrip {
     }
 
     private func button(at point: Vector2, bottom: Float) -> Button? {
-        (buttons + [.data]).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
+        (buttons + endButtons).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
     }
 
-    // The tools' buttons are where the document has them, and the data views' is at the screen's edge.
+    // The tools' buttons are where the document has them, and the rest are at the screen's edge.
     private func place(of button: Button, bottom: Float) -> Rectangle? {
-        guard button == .data else { return view.bounds(named: button.name, at: origin(bottom: bottom)) }
+        guard let index = endButtons.firstIndex(of: button) else { return view.bounds(named: button.name, at: origin(bottom: bottom)) }
         let strip = bounds(bottom: bottom)
-        return Rectangle(x: strip.width - Self.dataSize - 10, y: strip.y + (strip.height - Self.dataSize) / 2, width: Self.dataSize, height: Self.dataSize)
+        return Rectangle(
+            x: strip.width - Self.endSize - 10 - Float(index) * Self.endStep, y: strip.y + (strip.height - Self.endSize) / 2, width: Self.endSize, height: Self.endSize)
     }
 
     /// The open group's tools, laid out over its button and kept on the screen.
@@ -202,6 +215,7 @@ final class ToolStrip {
         switch button(at: point, bottom: bottom) {
         case .tool(let tool): toggle(PaletteTool(tool))
         case .group(let group): open = open == group ? nil : group
+        case .meet: onMeet?()
         case .data: onData?()
         case nil: break
         }
@@ -226,11 +240,12 @@ final class ToolStrip {
     /// The strip's buttons, then the open row's tools, for the screen's snapshot. A tool is named
     /// as its case is, and a zone type's by its id.
     func snapshot(bottom: Float) -> [ControlSnapshot] {
-        let strip = (buttons + [.data]).compactMap { button -> ControlSnapshot? in
+        let strip = (buttons + endButtons.reversed()).compactMap { button -> ControlSnapshot? in
             guard let bounds = place(of: button, bottom: bottom) else { return nil }
             let isSelected = switch button {
             case .tool(let tool): selected == PaletteTool(tool)
             case .group(let group): open == group
+            case .meet: showsMeet()
             case .data: showsData()
             }
             return ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title, isSelected: isSelected)
@@ -250,7 +265,7 @@ final class ToolStrip {
         let strip = bounds(bottom: bottom)
         Interface.drawStrip(top: strip.y, height: strip.height)
         let hovered = pointer.flatMap { button(at: $0, bottom: bottom) }
-        view.setText(selected.map { Interface.shortened(heading($0), size: Self.fontSize, to: Self.heldWidth) } ?? "", named: "held")
+        view.setText(selected.map { Interface.shortened(heading($0), size: Self.fontSize, to: heldWidth(bottom: bottom)) } ?? "", named: "held")
         view.draw(at: origin(bottom: bottom)) { [self] name, bounds in
             if name == "divider" {
                 if canBuild { DrawRectangleRec(bounds, theme.border) }
@@ -258,11 +273,19 @@ final class ToolStrip {
                 draw(button, in: bounds, isHovered: button == hovered)
             }
         }
-        if let place = place(of: .data, bottom: bottom) { draw(.data, in: place, isHovered: hovered == .data) }
+        for button in endButtons {
+            if let place = place(of: button, bottom: bottom) { draw(button, in: place, isHovered: hovered == button) }
+        }
         if let row = row(bottom: bottom) { draw(row, pointer: pointer) }
         if let hovered, hovered != open.map(Button.group), let bounds = place(of: hovered, bottom: bottom) {
             drawTitle(hovered.title, over: bounds, top: strip.y)
         }
+    }
+
+    // What's held is named up to the buttons at the end, which a narrow screen brings near it.
+    private func heldWidth(bottom: Float) -> Float {
+        guard let held = view.bounds(named: "held", at: origin(bottom: bottom)), let end = endButtons.last.flatMap({ place(of: $0, bottom: bottom) }) else { return Self.heldWidth }
+        return min(Self.heldWidth, end.x - Self.padding - held.x)
     }
 
     // A round button, filled with the accent while its tool is held or its row is open. A group
@@ -272,6 +295,7 @@ final class ToolStrip {
         let (isOn, holds) = switch button {
         case .tool(let tool): (selected?.tool == tool, false)
         case .group(let group): (open == group, selected?.tool.group == group)
+        case .meet: (showsMeet(), false)
         case .data: (showsData(), false)
         }
         let center = Vector2(x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2)

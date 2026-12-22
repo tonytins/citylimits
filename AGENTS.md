@@ -268,7 +268,7 @@ A band is one part of a release, such as its advisors, that's worth having witho
 Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. See [Versions and feature bands](#versions-and-feature-bands). `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
-- `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed or take it off the open list, with evidence, and add a revision-history line. Both cover 0.6 on, with no percentages or estimates. 0.8 is for polish and tidying over new features, until 0.9. Leave scope decisions to Tony Bark.
+- `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed or take it off the open list, with evidence, and add a revision-history line. Both cover 0.6 on, with no percentages or estimates. 0.9 is for the advisors, the petitioners, and polish. Leave scope decisions to Tony Bark.
 - `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats, roadmap, scorecard, and changelog from before 0.6, and stays as it is.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 

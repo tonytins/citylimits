@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.100
+
+- **Meet your advisors.** The people button, beside the data views, opens a window with their portraits: Kit Welsh on the city's money, Ciara Diamond on its planning, and Zack Casey on its roads and rail. Pick one to hear who they are. They don't give advice yet. An advisor a mod adds is there too, as a silhouette.
+
 ## 0.8.603
 
 - **Time to answer at any speed.** A neighbour's offer stands for two minutes of play, where at the fastest speed it was gone in a second. Pausing stops the count. After an answer, it's at least a minute before you're told of another offer. In a region it waits for you while you're away, too.

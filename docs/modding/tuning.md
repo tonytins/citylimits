@@ -26,7 +26,7 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<infrastructure>`](#infrastructure) | Roads, rail, power lines, parks, and the bulldozer |
 | [`<ordinance>`](#ordinances) | The city's ordinances, or adds one |
 | [`<economy>`](#economy) | What a new city starts with |
-| [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some. The game doesn't show them yet |
+| [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some. They're in the Meet window, but give no advice yet |
 
 Any of the first six can also say what [the Query window](#what-the-query-window-says) tells of it.
 
@@ -385,7 +385,7 @@ What a new city starts with. A city that already exists keeps its money and its 
 </definitions>
 ```
 
-Advisors speak up about what's going on in the city, each about their own topics. **The game doesn't show them yet**: their window is planned for 0.9, and until then a [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise traffic`.
+Advisors speak up about what's going on in the city, each about their own topics. The Meet window shows them all, one a mod adds as a silhouette until mods can bring portraits. **They don't give their advice in the game yet**: that's next in 0.9, and until then a [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise traffic`.
 
 An `<advisor>` with a new id adds one, and one with the id of an advisor there already renames them. There can be 16 in all. They need an `id`, 1 to 64 letters and digits that start with a letter, and a `name`.
 

@@ -27,6 +27,30 @@ extension GameText {
             mayorAway: lines(RegionNewsText.mayorAway))
     }
 
+    /// What an advisor does, and how they introduce themselves to the mayor.
+    public func words(for advisor: AdvisorSpec, mayor: String, city: String) -> (role: String, introduction: String) {
+        let role = AdvisorText(rawValue: advisor.id + "Role") ?? .role
+        let introduction = AdvisorText(rawValue: advisor.id + "Introduction") ?? .introduction
+        let filled = Self.filling(string(introduction), ["{name}": advisor.name, "{mayor}": mayor, "{city}": city])
+        return (string(role), filled)
+    }
+
+    // Reads the text once through, so what goes in a placeholder is never read for more.
+    static func filling(_ text: String, _ values: [String: String]) -> String {
+        var (result, rest) = ("", Substring(text))
+        while let open = rest.firstIndex(of: "{") {
+            result += rest[..<open]
+            rest = rest[open...]
+            guard let key = values.keys.first(where: rest.hasPrefix) else {
+                result.append(rest.removeFirst())
+                continue
+            }
+            result += values[key] ?? ""
+            rest = rest.dropFirst(key.count)
+        }
+        return result + rest
+    }
+
     /// What the Query window says of a place: its name, what's wrong there, and its readings.
     public struct QueryWords: Hashable, Sendable {
         public struct Row: Hashable, Sendable {

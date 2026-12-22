@@ -1,0 +1,14 @@
+// The Meet window: who advises the mayor, what each does, and how they introduce themselves.
+// An advisor's lines go by their id, as in kitRole. {name} is the advisor's name, {mayor} what the
+// city calls its mayor, and {city} its name.
+
+1.title ^Meet^
+2.role ^Advisor^
+3.introduction ^{name} advises the mayor of {city}.^
+
+10.kitRole ^Financial Advisor^
+11.kitIntroduction ^Hello, {mayor}. I'm {name}, your financial advisor. I know what {city} earns, what it spends, and which of those is winning. The police and the fire department send me their bills, too.^
+12.ciaraRole ^City Planner^
+13.ciaraIntroduction ^Nice to meet you, {mayor}. I'm {name}, your city planner. Zoning, power, and clean air are all mine, and so is wondering what's past the edge of the map.^
+14.zackRole ^Transportation Advisor^
+15.zackIntroduction ^Hey, {mayor}. {name}, transportation. I look after the roads, the rails, and everyone stuck between them. For the record, no train has ever circled the block looking for parking.^

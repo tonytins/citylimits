@@ -55,8 +55,8 @@ Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, c
 43.chat ^Talk to the other mayors in a region^
 44.groupControl ^A group's button^
 45.group ^Open its tools; click again to close^
-46.dataControl ^Map button^
-47.data ^Open the data views: power, crime, traffic, and more^
+46.dataControl ^People, map buttons^
+47.data ^Meet your advisors, and open the maps of power, crime, and more^
 48.switchControl ^Region, City^
 49.switch ^Go between a region and your city^
 40.title ^Help^

@@ -48,6 +48,7 @@ final class EditorSession {
 
     // Puts the editor's windows and rules on the screen, which is new after a reset.
     private func attach() {
+        screen.leaveOutAdvisors()
         screen.add(menu.frame, dims: true)
         settingsWindow.add(to: screen)
         screen.add(details.frame, dims: true)

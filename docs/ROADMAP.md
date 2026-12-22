@@ -1,14 +1,14 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.8 ends with the Query window, and 0.9 is planned) · **Stage:** beta
+> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9 begins with the Meet window) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
 Keep it current: when work lands, tick it or take it off the list, and add a line to the revision history.
 
-## Now: polish
+## Now: the advisors
 
-Everything first planned for 0.8 is in, and 0.8 carries on as CityLimits' Snow Leopard, after the Mac OS X release that was about refinement over new features: polish, tidying, and whatever else turns up. There's no date. [The Query window](#next-the-city-finds-its-voice) is its last band, as Tony Bark chose. Then 0.9 caps 0.x with the advisors and the petitioners, and 1.0 starts a new cycle after that.
+0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors and the petitioners, and more polish, and 1.0 starts a new cycle after that.
 
 What's known to be open, in no order:
 
@@ -75,7 +75,7 @@ Moved from 0.8 by Tony Bark on 2026-12-22, and planned with him that day. SimCit
 
 Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 
-- [ ] Phase 1: the Meet window, with their portraits.
+- [x] Phase 1: the Meet window, with their portraits, where each says who they are.
 - [ ] Phase 2: what they say of the city, as headlines that open into advice, with links to the spot on the map or the window that does something about it: Kit Welsh on its finances and its police and fire funding, Ciara Diamond on its planning, its power, and its pollution, and Zack Casey on its transportation. They ask to be heard from the ticker.
 - [ ] Phase 3: advisors and advice from mods, with the city's figures in their words, and a guide and an example.
 
@@ -100,8 +100,8 @@ Left for after that: a warning seconds before a disaster that strikes by chance.
 | 0.1 to 0.5 | New Dullsville to Senri | The C# build, kept on `legacy/csharp`. See [its roadmap](./archive/roadmap-0.5.md) |
 | 0.6 | [the port to Swift](#the-port-to-swift-06), [Kobe](#kobe-zone-types-and-xml), [Hakone](#hakone-city-and-scenario-formats) | The game in Swift, zone types as data, definitions and scenarios in XML, and the city and scenario formats at version 1 |
 | 0.7 | [Yokohama](#yokohama-online-play) | Online play: a region of up to four cities, hosted from the game or a server |
-| **0.8** | [files and polish](#08-files-and-polish) | Current. The city file finished, a program to move older files, a new icon, loading screen, and main menu, and then polish |
-| 0.9 | [the advisors and the petitioners](#09-the-advisors-and-the-petitioners) | The last of 0.x: the advisors and the petitioners, and polish |
+| 0.8 | [files and polish](#08-files-and-polish) | The city file finished, a program to move older files, a new icon, loading screen, and main menu, and then polish |
+| **0.9** | [the advisors and the petitioners](#09-the-advisors-and-the-petitioners) | Current. The last of 0.x: the advisors and the petitioners, and polish |
 | 1.0 | | The start of a new cycle |
 
 0.x is a prerelease, and none of its lines from 0.6 on is kept for the long term, as Tony Bark chose on 2026-12-17.
@@ -356,6 +356,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.1xx begins, with its phase 1: the Meet window, the advisors' portraits, and a word from each. |
 | 2026-12-22 | minor | 0.8.6xx, phase 4: what waits on the player goes by the player's time, so there's time to answer at any speed, and a disaster slows the game. 0.9's refusals and advice are planned by it too. |
 | 2026-12-22 | minor | 0.8.6xx, phase 3: mods have a description and readings of their own in the Query window. The band is done, and with it what's planned for 0.8. |
 | 2026-12-22 | minor | 0.8.6xx, phase 2: the Query window tells what only each kind of building can, with a way to the budget. The ticker loses its dots and gains tips, as Tony Bark asked. |

@@ -875,3 +875,19 @@ public enum RegionText: String, TextKey {
         }
     }
 }
+
+/// The Meet window. An advisor's own lines go by their id.
+public enum AdvisorText: String, TextKey {
+    public static let table = 26
+
+    case title
+    /// What an advisor with no lines of their own is, and what's said of them.
+    case role
+    case introduction
+    case kitRole
+    case kitIntroduction
+    case ciaraRole
+    case ciaraIntroduction
+    case zackRole
+    case zackIntroduction
+}

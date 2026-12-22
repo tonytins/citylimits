@@ -13,6 +13,7 @@ final class GameAssets {
     private var icons: [Tool: Texture2D] = [:]
     private var selectedIcons: [Tool: Texture2D] = [:]
     private var stripIcons: [String: Texture2D] = [:]
+    private var portraits: [String: Texture2D] = [:]
     private var train: [Texture2D?] = Array(repeating: nil, count: 5)
     // Micropolis' sprites: frame n of each is drawing n - 1.
     private var plane: [Texture2D?] = Array(repeating: nil, count: 11)
@@ -71,8 +72,12 @@ final class GameAssets {
                 Wanted(file: tools.appendingPathComponent("\(tool.iconName)hi.png"), name: "The \(tool.name) tool's highlighted icon") { $0.selectedIcons[tool] = $1 })
         }
         let groups = folder.appendingPathComponent("groups")
-        for name in ["query", "bulldozer", "data"] + ToolGroup.allCases.map(\.rawValue) {
+        for name in ["query", "bulldozer", "meet", "data"] + ToolGroup.allCases.map(\.rawValue) {
             wanted.append(Wanted(file: groups.appendingPathComponent("\(name).png"), name: "The \(name) button's icon", isSmooth: true) { $0.stripIcons[name] = $1 })
+        }
+        let advisors = folder.appendingPathComponent("advisors")
+        for advisor in CityDefinitions.base.advisors {
+            wanted.append(Wanted(file: advisors.appendingPathComponent("\(advisor.id).png"), name: "\(advisor.name)'s portrait") { $0.portraits[advisor.id] = $1 })
         }
         let sprites = folder.appendingPathComponent("sprites")
         func frames(_ prefix: String, _ name: String, _ path: ReferenceWritableKeyPath<GameAssets, [Texture2D?]>, _ count: Int) {
@@ -125,6 +130,9 @@ final class GameAssets {
     /// The icon of a button on the strip of tools, white, to be tinted.
     func stripIcon(_ name: String) -> Texture2D? { stripIcons[name] }
 
+    /// An advisor's portrait, by their id.
+    func portrait(_ advisor: String) -> Texture2D? { portraits[advisor] }
+
     func trainFrame(_ frame: TrainFrame) -> Texture2D? {
         let index = switch frame {
         case .down: 0
@@ -155,6 +163,7 @@ final class GameAssets {
         icons.removeAll()
         selectedIcons.removeAll()
         stripIcons.removeAll()
+        portraits.removeAll()
         for index in train.indices { train[index] = nil }
         plane = plane.map { _ in nil }
         helicopter = helicopter.map { _ in nil }

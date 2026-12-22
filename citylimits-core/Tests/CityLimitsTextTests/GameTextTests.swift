@@ -2,6 +2,7 @@ import Foundation
 import SwiftCST
 import Testing
 
+@testable import CityLimitsCore
 @testable import CityLimitsText
 
 struct GameTextTests {
@@ -64,6 +65,28 @@ struct GameTextTests {
         let text = GameText(folder: folder)
         #expect(text.problems.count == 1)
         #expect(text.string(AlertText.notSavedTitle) == "2.notSavedTitle")
+    }
+
+    @Test func theGamesAdvisorsIntroduceThemselves() {
+        for advisor in CityDefinitions.base.advisors {
+            let words = GameText.english.words(for: advisor, mayor: "Mayor Ann", city: "Senri")
+            #expect(words.role != "Advisor" && words.introduction.contains("Mayor Ann") && words.introduction.contains(advisor.name))
+            #expect(!words.introduction.contains("{"))
+        }
+    }
+
+    @Test func aModsAdvisorIsIntroducedAndARenamedOneKeepsTheirWords() {
+        let moss = GameText.english.words(for: AdvisorSpec(id: "moss", name: "Moss"), mayor: "Mayor", city: "Senri")
+        #expect(moss.role == "Advisor" && moss.introduction == "Moss advises the mayor of Senri.")
+        // An id that would make the name of a line that isn't an advisor's own.
+        #expect(GameText.english.words(for: AdvisorSpec(id: "title", name: "A"), mayor: "", city: "").role == "Advisor")
+        let kit = GameText.english.words(for: AdvisorSpec(id: "kit", name: "Someone Else"), mayor: "Mayor", city: "Senri")
+        #expect(kit.role == "Financial Advisor" && kit.introduction.contains("Someone Else"))
+    }
+
+    @Test func aNameThatLooksLikeAPlaceholderIsOnlyAName() {
+        let filled = GameText.filling("{name} of {city}, {what} {", ["{name}": "{city}", "{city}": "{name}"])
+        #expect(filled == "{city} of {name}, {what} {")
     }
 
     @Test func aPercentSignIsNotAPlaceholder() {

@@ -24,7 +24,7 @@ tools/icstad.png     stadium
 tools/icseap.png     seaport
 tools/icairp.png     airport
 groups/              the round buttons' icons, white, which the game tints: query, bulldozer, data
-                     (the data views), and
+                     (the data views), meet (the advisors), and
                      the groups, roads, zones, power, safety, leisure, and ports
 sprites/obj1-0.png   the train running north or south; obj1-1 east or west, obj1-2 turning
                      between north and west, obj1-3 between north and east, obj1-4 in a tunnel
@@ -37,6 +37,12 @@ sprites/obj5-0.png   the monster walking northeast, obj5-0 to obj5-2; obj5-3 to 
                      east, south, and west
 sprites/obj6-0.png   the tornado; obj6-1 and obj6-2 the rest of its spin
 ```
+
+## The advisors
+
+`advisors/` holds a portrait of each of the game's advisors, 100 by 100 pixels, named by their id:
+`kit.png`, `ciara.png`, and `zack.png`. They're pixel art at twice its size, so they're also drawn
+at 50 by 50 with nothing lost. An advisor with no portrait has a plain silhouette.
 
 ## The tile sheet
 
@@ -248,6 +254,9 @@ does not use the SimCity name or trademarks.
 
 The icons in `groups/` were drawn for CityLimits, under its own licence. Their
 sources are in `docs/design/icons/`.
+
+The portraits in `advisors/` are Tony Bark's own, drawn for his earlier build of CityLimits in Godot, and
+are under CityLimits' licence here.
 
 Any art added later has to be the owner's own work, or come with a licence
 that is compatible with the GPL version 3 and be credited in this file.

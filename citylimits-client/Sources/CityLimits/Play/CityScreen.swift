@@ -30,6 +30,7 @@ final class CityScreen {
     private let edges = MapEdges()
     private let data: DataWindow
     private let query: QueryWindow
+    private let meet: MeetWindow
     private let budget: BudgetWindow
     private let demand: DemandWindow
     private let deal: DealWindow
@@ -87,6 +88,7 @@ final class CityScreen {
         miniMap = MiniMap(city: city)
         data = DataWindow(city: city)
         query = QueryWindow(city: city)
+        meet = MeetWindow(city: city, assets: assets)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
@@ -106,6 +108,10 @@ final class CityScreen {
         drawers[ObjectIdentifier(query.frame)] = { [unowned self] bounds in query.draw(in: bounds, map: view.renderer, fireFrame: view.fireFrame) }
         query.onBudget = { [unowned self] in openBudget() }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
+        meet.mayorTitle = { [unowned self] in mayorTitle }
+        drawers[ObjectIdentifier(meet.frame)] = { [unowned self] bounds in meet.draw(in: bounds) }
+        if orders.canBeGiven { tools.onMeet = { [unowned self] in meet.toggle(in: windows) } }
+        tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
         status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }
         city.onEvent = { [unowned self] event in hear(event) }
@@ -126,6 +132,9 @@ final class CityScreen {
 
     /// What the city calls its mayor: the player's name in a region, or else the name it has.
     var mayorTitle: String { MayorTitle.of(cityPanel.mayor ?? city.mayor) }
+
+    /// Leaves out the advisors, for a city with nobody to advise.
+    func leaveOutAdvisors() { tools.onMeet = nil }
 
     /// Lets the player name the city's mayor from its panel, and tells `named` of the names taken.
     func namesMayor(_ named: @escaping (String) -> Void) {
@@ -397,6 +406,7 @@ final class CityScreen {
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(query.frame) { query.refresh(in: windows) }
+        if meet.isShown(in: windows) { meet.refresh() }
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
