@@ -374,6 +374,30 @@ struct RegionHostTests {
         #expect(!kept.contains(try table.invite().code))
     }
 
+    @Test func aPlayerPlacesAModsBuildingButNotOneThatIsntForSale() throws {
+        let file = SpecFile("vault.xml", #"<definitions version="1"><building id="seed-vault" on="hospital" name="Seed vault" price="1500" money="-60"/></definitions>"#)
+        let table = try Table(temporary.url.appendingPathComponent("region"), definitions: CityDefinitions.base.applying([file]))
+        let guest = try table.connect(ann, table.invite())
+        try table.host.trust(fingerprint(ann))
+        table.settle()
+        #expect(guest.client.definitions?.building("seed-vault")?.price == 1500)
+        guest.client.found(.northwest, name: "Port Town")
+        table.settle()
+        let map = try #require(guest.client.city?.map)
+        let place = try #require((3..<90).flatMap { y in (3..<110).map { ($0, y) } }.first { x, y in
+            (y - 1...y + 1).allSatisfy { y in (x - 1...x + 1).allSatisfy { map[$0, y] == .grass } }
+        })
+        let at = "\(place.0) \(place.1) \(place.0) \(place.1)"
+        let warehouse = guest.client.request(try command("build Building \(at) tpaw-warehouse"))
+        try table.wait(30)
+        #expect(guest.answers[warehouse] != nil && guest.answers[warehouse] != "taken" && map[place.0, place.1] == .grass)
+        let vault = guest.client.request(try command("build Building \(at) seed-vault"))
+        try table.wait(30)
+        #expect(guest.answers[vault] == "taken" && guest.client.city?.map[place.0, place.1].type == 1)
+        #expect(guest.client.city?.estimateBudget().dealCost == 60)
+        #expect(try table.isAlike(guest))
+    }
+
     @Test func aPlayerGetsTheRulesAndTheirArtFromTheHost() throws {
         let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
         let modded = SpecFolders.loadMods(examples, onto: .base).definitions
@@ -396,7 +420,7 @@ struct RegionHostTests {
         })
         let building = guest.client.request(try command("build ZoneCommercial \(place.0) \(place.1) \(place.0) \(place.1) hotel"))
         try table.wait(30)
-        #expect(guest.answers[building] == "taken" && guest.client.city?.map[place.0, place.1].zoneType == 1)
+        #expect(guest.answers[building] == "taken" && guest.client.city?.map[place.0, place.1].type == 1)
         #expect(try table.isAlike(guest))
 
         // Each time they come back they get what's missing here, and their city.

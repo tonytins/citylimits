@@ -84,12 +84,13 @@ Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 - [x] Phase 1: petitions in the Meet window, opened from there or from the ticker, never by themselves, to enact or turn down, and refusals remembered for a year. Each issue has its own petitioner, as data a mod can add to: Otis Mole for power, Margo Heron for crime, Dr. Priya Salamander for pollution, Fern Hedgehog for fire safety, Clement Magpie for money, Rosa Otter for business, Hank Moose for industry, and Doris Goose for taxes.
 - [x] Phase 2: asking an advisor what they think of a petition. Each of the three has a view of each of the game's ordinances, and judges a mod's by what it does. A mod can give an advisor views of its own.
 - [x] Phase 3: asking for a tax cut, but not when taxes are already low. Doris Goose asks for two points less from 9% up, never below 7%, and rests for a year of play once she's answered, either way.
-- [ ] Phase 4: Draxon Tigerpaw, whose company, TPaw, offers a city short of money deals it may regret. The mayor can back out of one, for a fee.
+- [x] Phase 4: buildings as data, the way in for TPaw's warehouse and for mods. A `<building>` has a name, a price, yearly money, and effects on the land around it, and stands on a hospital's plot, which is all an older version sees. It can be placed, bulldozed, saved, and played in a region, and the Query window tells of it. There's no button for one yet.
+- [ ] Phase 5: Draxon Tigerpaw, whose company, TPaw, offers a city short of money a deal it may regret: a warehouse that pays each year, while crime and pollution rise around it. The mayor can back out, for a fee.
 
 **Left for later in 0.9**, as feature bands of their own, not in order past the first
 
 - [ ] The Meet window, the petitions, and the advisors modelled after SimCity 3000's, as Tony Bark chose for the next band: Meet as the way in, with the portraits over a list of what's asked for, and a petition and an advisor each in a window of their own. It likely needs changes in Hudini first, still to be worked out.
-- [ ] Services from mods, such as a school or a clinic, with their own art, upkeep, and reach. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
+- [ ] Services from mods, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
 - [ ] Mods the mayor can tune while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
 
 Left for after that: a warning seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
@@ -357,6 +358,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.2xx, phase 4: buildings as data, with TPaw's warehouse the first. Tony Bark chose to split it from Draxon Tigerpaw's deal, which is phase 5. |
 | 2026-12-22 | minor | Bridgeport, a city Tony Bark built, comes with the game, listed in Load Game after the player's own. |
 | 2026-12-22 | minor | 0.9.2xx, phase 3: residents ask for lower taxes, unless they're low already. What was left for 1.x becomes later bands of 0.9, as Tony Bark chose, with the Meet window and its petitions and advisors after SimCity 3000's first. |
 | 2026-12-22 | minor | 0.9.2xx, phase 2: an advisor can be asked what they think of a petition. The band has also brought a built-in city, Bridgeport, and autosaves that only replace their own city's. |

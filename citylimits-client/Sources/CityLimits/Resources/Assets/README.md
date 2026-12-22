@@ -44,6 +44,11 @@ sprites/obj6-0.png   the tornado; obj6-1 and obj6-2 the rest of its spin
 `kit.png`, `ciara.png`, and `zack.png`. They're pixel art at twice its size, so the Meet window draws
 them at 50 by 50 with nothing lost. An advisor with no portrait has a plain silhouette.
 
+## The buildings
+
+`buildings/` holds the drawing of each building the game adds to the engine's own, 48 by 48 pixels for its 3 by 3 tiles,
+named by its id: `tpaw-warehouse.png`. A building without one is drawn as the hospital it stands on.
+
 ## The tile sheet
 
 `tiles.png` holds 16 by 16 pixel tiles, sixteen across and sixty down. A tile
@@ -251,6 +256,9 @@ added for Senri's N6c with Tony Bark's approval, and the monster's and the
 tornado's, `obj5` and `obj6`, the same way for N6d. The art
 is the property of its authors, and CityLimits is not a SimCity product and
 does not use the SimCity name or trademarks.
+
+`buildings/tpaw-warehouse.png` is made from Micropolis' art too, so it's under the same licence, not CC0: it's
+the industrial building at tiles 675 to 683, with its smokestacks and vents painted out and skylights put in.
 
 CityLimits' own art is dedicated to the public domain: the portraits in `advisors/`, which are Tony
 Bark's own from his earlier build of CityLimits in Godot; the icons in `groups/`, whose sources are in

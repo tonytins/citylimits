@@ -190,7 +190,7 @@ Every element is optional, and they may come in any order.
 
 ### Its own definitions
 
-A scenario runs on the base game's definitions, whatever mods are installed. `<definitions>` changes them for that scenario alone, with the elements a mod's spec file has, zone types included ([Tuning mods](./modding/tuning.md)):
+A scenario runs on the base game's definitions, whatever mods are installed. `<definitions>` changes them for that scenario alone, with the elements a mod's spec file has, zone types and buildings included ([Tuning mods](./modding/tuning.md)):
 
 ```xml
 <scenario version="1" name="Hotels by the road" seed="2000" ends="1902-01">
@@ -215,7 +215,8 @@ Each `<stroke>` in `<actions>` is one tool stroke, made exactly as a player make
 | In `<stroke>` | Required | Meaning |
 |---|---|---|
 | `at`, `week` | yes, `week` no | The date the stroke is made at, before the city's step then |
-| `tool` | yes | A `BuildAction` name: `Road`, `ZoneResidential`, `ZoneCommercial`, `ZoneIndustrial`, `Bulldoze`, `CoalPowerPlant`, `NuclearPowerPlant`, `PowerLine`, `FireStation`, `PoliceStation`, `Park`, `Rail`, `Stadium`, `Seaport`, `Airport` |
+| `tool` | yes | A `BuildAction` name: `Road`, `ZoneResidential`, `ZoneCommercial`, `ZoneIndustrial`, `Bulldoze`, `CoalPowerPlant`, `NuclearPowerPlant`, `PowerLine`, `FireStation`, `PoliceStation`, `Park`, `Rail`, `Stadium`, `Seaport`, `Airport`, `Building` |
+| `building` | for `Building` | The id of [the building](./modding/tuning.md#buildings) to place. One the definitions don't have is refused when the stroke is made, and so is one with no price |
 | `zoneType` | no | The id of the zone type to lay, for a zone tool. One the definitions don't have on that tool's zone is refused when the stroke is made, as in the game |
 | `expect` | no | A `BuildStatus` (`Built`, `Unchanged`, `Refused`), or a status and a `BuildRefusal`, as in `Refused:NotEnoughFunds`, `Refused:PartOfAZone`, `Unchanged:AlreadyDone`, `Refused:OnFire`, for a tile that is burning, or `Refused:Flooded`, for one under water |
 | `<from x y/>` | yes | The tile the stroke starts on |
@@ -227,7 +228,7 @@ A stroke covers what `BuildStroke.Bounds` says it covers, as in the game:
 - **Zones** are laid as a grid of 3 by 3 zones, the first centred on `<from>`, adding a zone for each whole 3 tiles `<to>` lies away. A single zone is a stroke with no `<to>`, centred on `<from>`.
 - **A power line** runs like a road. Under water it needs something beside it that carries power to start from, and over a straight road it makes a road-and-line tile.
 - **Parks** cover the rectangle from `<from>` to `<to>`, a tile each, on clear ground or rubble.
-- **A fire or police station** is one 3 by 3 building, placed as a power plant is, below.
+- **A fire or police station**, or a building of the definitions' own, is one 3 by 3 building, placed as a power plant is, below.
 - **A power plant** is one 4 by 4 building, centred on `<to>` (or on `<from>` when there is no `<to>`), one tile in from its top-left corner. As in the game, dragging moves it rather than adding more.
 - **The bulldozer** covers the rectangle from `<from>` to `<to>`. It knocks a zone or a plant down only when its centre is inside that rectangle.
 
@@ -263,7 +264,7 @@ A check is made at its `at` and `week`, after the actions and the events then. E
 
 | Check | Conditions |
 |---|---|
-| `<tile>`, with `<where x y/>` in it | `kind` (a `TileKind`), `use` (a `TileUse`), `development`, `developmentAtLeast`, `developmentAtMost`, `served` (true or false), `powered` (true or false), `zoneType` (the id of the zone type its zone is) |
+| `<tile>`, with `<where x y/>` in it | `kind` (a `TileKind`), `use` (a `TileUse`), `development`, `developmentAtLeast`, `developmentAtMost`, `served` (true or false), `powered` (true or false), `zoneType` (the id of the zone type its zone is), `building` (the id of the building it's part of) |
 | `<funds>` | `equals`, `atLeast`, `atMost` |
 | `<count of>`: a name below | `equals`, `atLeast`, `atMost` |
 
@@ -279,7 +280,7 @@ A tile check reads the tile as the game's readout does. On any tile of a zone, `
 | `PowerLine` | Tiles with a power line, under water or under a road included |
 | `FireStation`, `PoliceStation` | Stations of that kind, by their centres, not tiles |
 | `Park` | Park tiles |
-| `Hospital`, `Church` | Hospitals and churches, by their centres; a residential zone becomes one when the city needs it |
+| `Hospital`, `Church` | Hospitals and churches, by their centres; a residential zone becomes one when the city needs it. [A building](./modding/tuning.md#buildings) counts as the hospital it stands on |
 | `Rail` | Rail tiles, tunnels and crossings included |
 | `Stadium`, `Seaport`, `Airport` | Stadiums, seaports, and airports, by their centres, not tiles |
 

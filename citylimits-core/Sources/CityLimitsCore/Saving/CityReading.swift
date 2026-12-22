@@ -34,6 +34,7 @@ extension CitySimulation {
 
         let tiles = try MicropolisTiles.read(body.map, width: body.width, height: body.height)
         if var zoneTypes = try fields("zoneTypes") { notes += try zoneTypes.applyZoneTypes(to: tiles.map, definitions) }
+        if var buildings = try fields("buildings") { notes += try buildings.applyBuildings(to: tiles.map, definitions) }
         do throws(FormatError) {
             try checkZones(tiles.map, definitions)
         } catch where differs {
@@ -113,33 +114,50 @@ private extension JSONFields {
     mutating func applyZoneTypes(to map: TileMap, _ definitions: CityDefinitions) throws(FormatError) -> [String] {
         // The types whose zones play as their core zone, each once, with that zone.
         var playAsCore: [(id: String, core: TileUse)] = []
-        var marked = Set<Int>()
-        for (index, item) in try requiredArray("types").enumerated() {
-            var type = try JSONFields(item, at: "zoneTypes.types[\(index)]")
-            let id = try type.requiredString("id"), core = try type.requiredString("core"), zones = try type.ints("zones") ?? []
-            guard zones.count.isMultiple(of: 2) else { throw FormatError("\(type.at("zones")): needs the x and y of each zone's centre in turn.") }
-            let standing = stride(from: 0, to: zones.count, by: 2).map { (x: zones[$0], y: zones[$0 + 1]) }
-                .filter { map.contains($0.x, $0.y) && map[$0.x, $0.y].isZoneCenter && "\(map[$0.x, $0.y].use)" == core }
-            guard let first = standing.first else { continue }
-            guard !id.isEmpty, id == id.trimmingWhitespace, id.count <= SpecFormat.maxNameLength else {
-                throw FormatError("\(type.at("id")): needs 1 to \(SpecFormat.maxNameLength) characters, with no space at either end.")
-            }
-            guard let number = map.zoneTypeNumber(for: id) else {
-                throw FormatError("\(type.path): a map can hold \(TileState.maxZoneType) zone types at most.")
-            }
-            for (x, y) in standing {
-                guard marked.insert(y * map.width + x).inserted else { throw FormatError("\(type.at("zones")): the zone at \(x), \(y) is listed twice.") }
-                map.setState(x, y, map[x, y].typed(number))
-            }
-            let use = map[first.x, first.y].use
-            if definitions.zoneTypes[id]?.use != use {
-                playAsCore.removeAll { $0.id == id }
-                playAsCore.append((id, use))
-            }
+        for type in try applyTypes("types", places: "zones", to: map, of: \.isZone) where definitions.zoneTypes[type.id]?.use != type.core {
+            playAsCore.removeAll { $0.id == type.id }
+            playAsCore.append(type)
         }
         return playAsCore.map { id, core in
             "Its '\(id)' zones play as \(definitions.zone(core).name.lowercased())s, since no mod installed adds that type to them. They keep it, for when one does."
         }
+    }
+
+    /// Marks each building's centre, as `applyZoneTypes` does a zone's, and says which do nothing
+    /// because the definitions don't have them.
+    mutating func applyBuildings(to map: TileMap, _ definitions: CityDefinitions) throws(FormatError) -> [String] {
+        try applyTypes("kinds", places: "centres", to: map, of: { $0 == BuildingSpec.standsOn }).map(\.id)
+            .filter { definitions.building($0) == nil }
+            .map { "Its '\($0)' buildings stand idle as hospitals, since no mod installed adds them. They're kept, for when one does." }
+    }
+
+    // Marks the centres each entry of a list names with its type, and gives the types that still
+    // stand somewhere, with what they stand on.
+    private mutating func applyTypes(
+        _ list: String, places: String, to map: TileMap, of isWanted: (TileUse) -> Bool
+    ) throws(FormatError) -> [(id: String, core: TileUse)] {
+        var found: [(id: String, core: TileUse)] = []
+        var marked = Set<Int>()
+        for (index, item) in try requiredArray(list).enumerated() {
+            var type = try JSONFields(item, at: "\(at(list))[\(index)]")
+            let id = try type.requiredString("id"), core = try type.requiredString("core"), zones = try type.ints(places) ?? []
+            guard zones.count.isMultiple(of: 2) else { throw FormatError("\(type.at(places)): needs the x and y of each centre in turn.") }
+            let standing = stride(from: 0, to: zones.count, by: 2).map { (x: zones[$0], y: zones[$0 + 1]) }
+                .filter { map.contains($0.x, $0.y) && map[$0.x, $0.y].isBuildingCenter && isWanted(map[$0.x, $0.y].use) && "\(map[$0.x, $0.y].use)" == core }
+            guard let first = standing.first else { continue }
+            guard !id.isEmpty, id == id.trimmingWhitespace, id.count <= SpecFormat.maxNameLength else {
+                throw FormatError("\(type.at("id")): needs 1 to \(SpecFormat.maxNameLength) characters, with no space at either end.")
+            }
+            guard let number = map.typeNumber(for: id) else {
+                throw FormatError("\(type.path): a map can hold \(TileState.maxType) zone types and buildings at most.")
+            }
+            for (x, y) in standing {
+                guard marked.insert(y * map.width + x).inserted else { throw FormatError("\(type.at(places)): the one at \(x), \(y) is listed twice.") }
+                map.setState(x, y, map[x, y].typed(number))
+            }
+            found.append((id, map[first.x, first.y].use))
+        }
+        return found
     }
 
     mutating func restoreBudget(_ city: CitySimulation) throws(FormatError) {

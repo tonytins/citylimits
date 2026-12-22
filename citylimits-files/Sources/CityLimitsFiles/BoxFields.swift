@@ -71,6 +71,7 @@ enum BoxFields {
         ("contracts", .list(.group(contracts, sameBy: ["side"]))),
     ]
     static let zoneType: [(String, Shape)] = [("id", .string), ("core", .string), ("zones", .ints)]
+    static let building: [(String, Shape)] = [("id", .string), ("core", .string), ("centres", .ints)]
     static let vehicles: [(String, Shape)] = [("plane", .ints), ("helicopter", .ints), ("ship", .ints)]
     static let goal: [(String, Shape)] = [
         ("measure", .string), ("atLeast", .optional(.int32)), ("atMost", .optional(.int32)), ("text", .string),

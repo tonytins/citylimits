@@ -196,6 +196,10 @@ extension GameText {
             isInBudget = true
             if let traffic { add(.traffic, string(traffic == .none ? QueryText.none : traffic == .light ? .light : .heavy)) }
             add(.funding, string(QueryText.percent, funding))
+        case .building(let money):
+            guard let money else { break }
+            isInBudget = true
+            add(money < 0 ? .upkeep : .earns, string(QueryText.yearly, "$" + NewsDesk.grouped(abs(money))))
         case .nothingMore: break
         }
         if let isPowered = query.isPowered { add(.power, string(isPowered ? QueryText.yes : .no)) }
@@ -246,6 +250,7 @@ extension GameText {
             if hazards.isFlooded(x, y) { return string(TileText.flooded) }
             if hazards.isRadioactive(x, y) { return string(TileText.radioactive) }
             if let owner = hazards.holeOwner(x, y) {
+                if let building = definitions.building(of: map[owner.x, owner.y], on: map) { return string(TileText.damagedBuilding, building.name) }
                 if let part = part(of: map[owner.x, owner.y].use) { return string(TileText.damaged, string(part)) }
             }
         }
@@ -260,7 +265,7 @@ extension GameText {
         case .railAcrossRoad, .railDownRoad: return string(TileText.railAndRoad)
         case .railAcrossPowerLine, .railDownPowerLine: return string(TileText.railAndPowerLine)
         case .park: return string(Parks.isWooded(x, y) ? TileText.woods : .fountain)
-        case .hospital: return string(TileText.hospital)
+        case .hospital: return definitions.building(of: map.centerState(x, y), on: map)?.name ?? string(TileText.hospital)
         case .church: return string(TileText.church)
         case .coalPowerPlant, .nuclearPowerPlant: return definitions.plant(state.use).name
         case .fireStation, .policeStation: return definitions.service(state.use).name

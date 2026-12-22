@@ -301,8 +301,13 @@ public struct ScenarioRunner {
             if let most = check.developmentAtMost, development > most { return ("\(tile) development at most \(most)", "\(development)") }
             if let type = check.zoneType {
                 guard state.isZoned else { return ("\(tile) zoneType is \(type)", "the tile has no zone") }
-                let found = map.zoneTypeID(map.centerState(x, y).zoneType)
+                let found = map.typeID(map.centerState(x, y).type)
                 if found != type { return ("\(tile) zoneType is \(type)", found ?? "the core zone alone") }
+            }
+            if let building = check.building {
+                let center = map.centerState(x, y)
+                let found = center.isZoned ? nil : map.typeID(center.type)
+                if found != building { return ("\(tile) building is \(building)", found ?? "none") }
             }
             if let served = check.served {
                 guard state.isZoned else { return ("\(tile) served is \(served)", "the tile has no zone") }
@@ -391,7 +396,7 @@ public final class Challenge {
                 .object([
                     ("step", .int(entry.step)), ("tool", .string(entry.action.tool.fileName)), ("fromX", .int(entry.action.fromX)),
                     ("fromY", .int(entry.action.fromY)), ("toX", .int(entry.action.toX)), ("toY", .int(entry.action.toY)),
-                    ("zoneType", entry.action.zoneType.map(JSON.string) ?? .null),
+                    ("zoneType", entry.action.type.map(JSON.string) ?? .null),
                 ])
             })),
             ("events", .array(events.map { .object([("step", .int($0.step)), ("disaster", .string($0.disaster.fileName))]) })),
@@ -426,9 +431,10 @@ public final class Challenge {
                 fromY: try action.requiredInt("fromY", in: coordinates), toX: try action.requiredInt("toX", in: coordinates),
                 toY: try action.requiredInt("toY", in: coordinates))
             if let type = try action.string("zoneType") {
-                guard tool.laysZones else { throw FormatError("\(action.at("zoneType")): only a zone tool lays a zone type, not \(tool.fileName).") }
-                made.zoneType = type
+                guard tool.takesType else { throw FormatError("\(action.at("zoneType")): only a zone tool lays a zone type, not \(tool.fileName).") }
+                made.type = type
             }
+            guard tool != .building || made.type != nil else { throw FormatError("\(action.at("zoneType")): is required, to say which building.") }
             actions.append((step, made))
         }
         var events: [(Int, Disaster)] = []

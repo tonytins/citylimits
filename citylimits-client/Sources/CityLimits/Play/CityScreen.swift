@@ -511,7 +511,7 @@ final class CityScreen {
             }
             if tools.selected?.tool == .query, let tile { query.open(tile.x, tile.y, in: windows) }
             if let held = tools.selected, let action = held.action, let tile {
-                view.beginStroke(action, zoneType: held.zoneType?.id, at: tile)
+                view.beginStroke(action, type: held.zoneType?.id, at: tile)
                 hintLeft = 0
             }
             return

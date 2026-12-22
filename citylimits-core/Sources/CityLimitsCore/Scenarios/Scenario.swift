@@ -126,8 +126,8 @@ public struct ScenarioAction: Hashable, Sendable {
     public var index: Int
     public var tick: Int
     public var tool: BuildAction
-    /// The zone type a zone tool lays, by id, or nil for its core zone alone.
-    public var zoneType: String?
+    /// The zone type a zone tool lays, by id, or nil for its core zone alone; for `building`, the building.
+    public var type: String?
     public var fromX: Int
     public var fromY: Int
     public var toX: Int
@@ -136,7 +136,7 @@ public struct ScenarioAction: Hashable, Sendable {
     public var expectReason: BuildRefusal?
 
     public var stroke: BuildStroke {
-        var stroke = BuildStroke(tool, fromX, fromY, zoneType: zoneType)
+        var stroke = BuildStroke(tool, fromX, fromY, type: type)
         stroke.drag(to: toX, toY)
         return stroke
     }
@@ -167,6 +167,7 @@ public struct ScenarioCheck: Hashable, Sendable {
     public var powered: Bool?
     /// The zone type the tile's zone is, by id.
     public var zoneType: String?
+    public var building: String?
     public var atLeast: Int?
     public var atMost: Int?
     public var equals: Int?
@@ -462,8 +463,13 @@ public enum ScenarioLoader {
         var action = ScenarioAction(index: index, tick: tick, tool: tool, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y)
         if let type = entry.string("zoneType") {
             guard tool.laysZones else { throw FormatError("\(entry.at("zoneType")): only a zone tool lays a zone type, not \(tool.fileName).") }
-            action.zoneType = type
+            action.type = type
         }
+        let building = entry.string("building")
+        guard (building != nil) == (tool == .building) else {
+            throw FormatError("\(entry.at("building")): \(tool == .building ? "is required, to say which one" : "only the Building tool places one, not \(tool.fileName)").")
+        }
+        action.type = building ?? action.type
         if let text = entry.string("expect") {
             // "Built", "Refused", or a status and a reason, as in "Refused:NotEnoughFunds".
             let at = entry.at("expect")
@@ -513,12 +519,14 @@ public enum ScenarioLoader {
             check.subject = .tile(x: place.x, y: place.y)
             try tile(&entry, into: &check)
             check.zoneType = entry.string("zoneType")
+            check.building = entry.string("building")
             let conditions: [Any?] = [
                 check.kind, check.use, check.development, check.developmentAtLeast, check.developmentAtMost, check.served, check.powered, check.zoneType,
+                check.building,
             ]
             try needs(
                 conditions.contains { $0 != nil },
-                "kind, use, development, developmentAtLeast, developmentAtMost, served, powered, or zoneType")
+                "kind, use, development, developmentAtLeast, developmentAtMost, served, powered, zoneType, or building")
             return
         }
         var most = Int(Int32.max)

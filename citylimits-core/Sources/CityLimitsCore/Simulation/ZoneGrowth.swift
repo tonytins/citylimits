@@ -220,7 +220,7 @@ final class ZoneGrowth {
         hazards.repairHoles(centerX: x, centerY: y)
         map.setState(x, y, TileState(
             center.kind, center.use, development: level, valueClass: level > 0 ? valueClass : 0, powered: center.powered,
-            zoneType: center.zoneType))
+            type: center.type))
         return true
     }
 

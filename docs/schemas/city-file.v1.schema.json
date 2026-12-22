@@ -53,6 +53,7 @@
           { "$ref": "#/$defs/boxNBRS" },
           { "$ref": "#/$defs/boxCHAL" },
           { "$ref": "#/$defs/boxZTYP" },
+          { "$ref": "#/$defs/boxBLDG" },
           { "$ref": "#/$defs/boxRSME" },
           { "$ref": "#/$defs/unknownBox" }
         ]
@@ -143,6 +144,16 @@
         "zoneTypes": { "$ref": "#/$defs/zoneTypes" }
       },
       "required": ["type", "flags", "zoneTypes"],
+      "additionalProperties": false
+    },
+    "boxBLDG": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "BLDG" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "buildings": { "$ref": "#/$defs/buildings" }
+      },
+      "required": ["type", "flags", "buildings"],
       "additionalProperties": false
     },
     "boxRSME": {
@@ -555,6 +566,31 @@
         }
       },
       "required": ["types"],
+      "additionalProperties": false
+    },
+    "buildings": {
+      "description": "The buildings the game or a mod adds, which the map holds as hospitals.",
+      "type": "object",
+      "properties": {
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "core": { "type": "string", "enum": ["hospital"] },
+              "centres": {
+                "description": "The x and y of each one's centre in turn.",
+                "type": "array",
+                "items": { "type": "integer", "minimum": 0, "maximum": 119 }
+              }
+            },
+            "required": ["id", "core", "centres"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["kinds"],
       "additionalProperties": false
     },
     "resume": {

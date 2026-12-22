@@ -37,7 +37,7 @@ struct RegionKeepsItsRulesTests {
 
     private func hotelTiles(_ region: Region) -> Int {
         let map = region.cities[0].city.map
-        return (0..<map.height).reduce(0) { sum, y in sum + (0..<map.width).count { map[$0, y].zoneType > 0 } }
+        return (0..<map.height).reduce(0) { sum, y in sum + (0..<map.width).count { map[$0, y].type > 0 } }
     }
 
     private func checksums(_ region: Region) -> [UInt64] { region.cities.map { $0.city.checksum() } }

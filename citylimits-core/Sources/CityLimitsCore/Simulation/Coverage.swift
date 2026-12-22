@@ -98,27 +98,32 @@ public final class ServiceCoverage {
     }
 }
 
-/// What powered stadiums, seaports, and airports do to the land value, crime, and pollution around
+/// What powered stadiums, seaports, and airports, and the definitions' buildings, do to the land value, crime, and pollution around
 /// them, spread over 8 by 8 tile blocks as a station's coverage is.
 public final class FacilityInfluences {
     private let map: TileMap
+    private let definitions: CityDefinitions
     private let facilities: [FacilitySpec]
+    // Each kind's influences: the facilities', and then the buildings'.
+    private let kinds: [[InfluenceSpec]]
     private let width: Int
     private let height: Int
     // For each effect, what every facility together does, as of the last time it was worked out.
     private var totals: [InfluenceEffect: [Int]] = [:]
-    // For each kind of facility, its blocks' strength before it spreads.
+    // For each kind, its blocks' strength before it spreads.
     private var raw: [[Int]]
     private var scratch: [Int]
 
     public init(map: TileMap, definitions: CityDefinitions = .base) {
         self.map = map
+        self.definitions = definitions
         facilities = definitions.facilities.values.sorted { $0.use < $1.use }
+        kinds = facilities.map(\.influences) + definitions.buildings.map(\.influences)
         width = (map.width + ServiceCoverage.blockSize - 1) / ServiceCoverage.blockSize
         height = (map.height + ServiceCoverage.blockSize - 1) / ServiceCoverage.blockSize
         let blocks = Array(repeating: 0, count: width * height)
         for effect in [InfluenceEffect.landValue, .crime, .pollution] { totals[effect] = blocks }
-        raw = facilities.map { _ in blocks }
+        raw = kinds.map { _ in blocks }
         scratch = blocks
     }
 
@@ -131,7 +136,7 @@ public final class FacilityInfluences {
     public func update(_ effect: InfluenceEffect) {
         var total = Array(repeating: 0, count: width * height)
         defer { totals[effect] = total }
-        guard facilities.contains(where: { $0.influence(on: effect) != nil }) else { return }
+        guard kinds.contains(where: { Self.influence(on: effect, of: $0) != nil }) else { return }
 
         for kind in raw.indices {
             for block in raw[kind].indices { raw[kind][block] = 0 }
@@ -140,20 +145,54 @@ public final class FacilityInfluences {
         for y in 0..<map.height {
             for x in 0..<map.width {
                 let state = map[x, y]
-                guard state.isBuildingCenter, state.powered, state.use.isFacility,
-                    let kind = facilities.firstIndex(where: { $0.use == state.use }),
-                    let influence = facilities[kind].influence(on: effect)
+                guard state.isBuildingCenter, state.powered, let kind = kind(of: state), let influence = Self.influence(on: effect, of: kinds[kind])
                 else { continue }
                 raw[kind][(y / size) * width + x / size] += influence.strength
             }
         }
 
         // Each kind spreads as far as its own reach, then they add up.
-        for kind in facilities.indices {
-            guard let influence = facilities[kind].influence(on: effect) else { continue }
+        for kind in kinds.indices {
+            guard let influence = Self.influence(on: effect, of: kinds[kind]) else { continue }
             spreadBlocks(&raw[kind], scratch: &scratch, width: width, height: height, passes: influence.reach)
             for block in total.indices { total[block] += raw[kind][block] }
         }
+    }
+
+    private func kind(of center: TileState) -> Int? {
+        if center.use.isFacility { return facilities.firstIndex { $0.use == center.use } }
+        guard let building = definitions.building(of: center, on: map) else { return nil }
+        return definitions.buildings.firstIndex { $0.id == building.id }.map { facilities.count + $0 }
+    }
+
+    private static func influence(on effect: InfluenceEffect, of kind: [InfluenceSpec]) -> InfluenceSpec? { kind.first { $0.effect == effect } }
+}
+
+/// What the definitions' buildings earn and cost in a year, added up from the map when it has
+/// changed since. One without power earns nothing, and costs as much.
+final class BuildingMoney {
+    private let map: TileMap
+    private let definitions: CityDefinitions
+    private var isStale = true
+    private var total = (income: 0, cost: 0)
+
+    init(map: TileMap, definitions: CityDefinitions) {
+        (self.map, self.definitions) = (map, definitions)
+        map.watch { [weak self] _, _ in self?.isStale = true }
+    }
+
+    func yearly() -> (income: Int, cost: Int) {
+        guard isStale else { return total }
+        (total, isStale) = ((0, 0), false)
+        guard !map.typeIDs.isEmpty else { return total }
+        for y in 0..<map.height {
+            for x in 0..<map.width {
+                let state = map[x, y]
+                guard state.type > 0, let building = definitions.building(of: state, on: map) else { continue }
+                if building.money < 0 { total.cost -= building.money } else if state.powered { total.income += building.money }
+            }
+        }
+        return total
     }
 }
 

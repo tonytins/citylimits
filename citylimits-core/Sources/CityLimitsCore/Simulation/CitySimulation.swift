@@ -123,6 +123,7 @@ public final class CitySimulation {
     public let maps: CityMaps
     public let services: ServiceCoverage
     public let influences: FacilityInfluences
+    private let buildingMoney: BuildingMoney
     public let traffic: TrafficMap
     public let trips: TripPlanner
     public let power = PowerGrid()
@@ -181,6 +182,7 @@ public final class CitySimulation {
         maps = CityMaps(map: map, definitions: definitions)
         services = ServiceCoverage(map: map, definitions: definitions)
         influences = FacilityInfluences(map: map, definitions: definitions)
+        buildingMoney = BuildingMoney(map: map, definitions: definitions)
         traffic = TrafficMap(map: map)
         trips = TripPlanner(traffic: traffic)
         budget = CityBudget(fireStationUpkeep: definitions.service(.fireStation).upkeep, policeStationUpkeep: definitions.service(.policeStation).upkeep)
@@ -347,7 +349,8 @@ public final class CitySimulation {
                 let powered = power.visit(map, x, y)
                 if state.use.isCommunityBuilding {
                     repairNowAndThen(x, y, every: Self.communityRepairCounts)
-                    community.visit(map, &random, x, y, hazards: hazards)
+                    // One of the definitions' buildings is no hospital of the city's own.
+                    if state.type == 0 { community.visit(map, &random, x, y, hazards: hazards) }
                 } else if state.use.isPowerPlant {
                     // As Micropolis does, a nuclear plant may melt down as the scan passes it; the
                     // dice are rolled whether meltdowns are on or not.
@@ -434,13 +437,13 @@ public final class CitySimulation {
     /// What a full year would bring in and cost at today's numbers.
     public func estimateBudget() -> BudgetYear {
         let ordinanceMoney = ordinances.yearlyMoney(population: census.cityPopulation)
-        let dealMoney = neighbours.yearlyMoney()
+        let dealMoney = neighbours.yearlyMoney(), buildingMoney = buildingMoney.yearly()
         return budget.estimate(
             population: demand.taxablePopulation, landValueAverage: maps.landValueAverage,
             roadTiles: budgetedRoadTiles + budgetedRailTiles * Self.roadTilesPerRail,
             fireStations: budgetedFireStations, policeStations: budgetedPoliceStations, funds: treasury.funds,
             ordinanceIncome: ordinanceMoney.income, ordinanceCost: ordinanceMoney.cost,
-            dealIncome: dealMoney.income, dealCost: dealMoney.cost)
+            dealIncome: dealMoney.income + buildingMoney.income, dealCost: dealMoney.cost + buildingMoney.cost)
     }
 
     /// Enacts or repeals an ordinance, and says whether anything changed.

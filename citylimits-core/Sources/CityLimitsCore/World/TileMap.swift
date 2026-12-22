@@ -8,10 +8,12 @@ public final class TileMap {
 
     public let width: Int
     public let height: Int
-    /// The zone types the map's zones are, beyond their core zones, by id. A zone's centre holds
-    /// a number for one: 1 for the first here, and 0 for its core zone alone. An id stays once it
-    /// is here, so its number keeps its meaning; a save keeps only the ones still in use.
-    public private(set) var zoneTypeIDs: [String] = []
+    /// The zone types the map's zones are, beyond their core zones, and the buildings that stand as
+    /// hospitals, by id. A centre holds a number for one: 1 for the first here, and 0 for none. An
+    /// id stays once it is here, so its number keeps its meaning; a save keeps only the ones still
+    /// in use. A zone type and a building can share an id, and so a number: what the centre is of
+    /// tells them apart.
+    public private(set) var typeIDs: [String] = []
     private var tiles: [TileState]
     private var watchers: [Int: (Int, Int) -> Void] = [:]
     private var nextWatcher = 0
@@ -53,7 +55,7 @@ public final class TileMap {
     /// Changes a tile, and tells the watchers when it changed.
     public func setState(_ x: Int, _ y: Int, _ state: TileState) {
         precondition(contains(x, y), "(\(x), \(y)) is outside a \(width) by \(height) map")
-        precondition(state.zoneType <= zoneTypeIDs.count, "zone type \(state.zoneType) isn't one the map names")
+        precondition(state.type <= typeIDs.count, "type \(state.type) isn't one the map names")
         let index = y * width + x
         guard tiles[index] != state else { return }
         tiles[index] = state
@@ -75,26 +77,26 @@ public final class TileMap {
         watchers[token] = nil
     }
 
-    /// The number a zone's centre holds for a zone type, naming it here the first time it's
+    /// The number a centre holds for a zone type or a building, naming it here the first time it's
     /// asked for. Nil for an empty id, or when the map already names as many as a tile can hold.
-    public func zoneTypeNumber(for id: String) -> Int? {
+    public func typeNumber(for id: String) -> Int? {
         guard !id.isEmpty else { return nil }
-        if let index = zoneTypeIDs.firstIndex(of: id) { return index + 1 }
-        guard zoneTypeIDs.count < TileState.maxZoneType else { return nil }
-        zoneTypeIDs.append(id)
-        return zoneTypeIDs.count
+        if let index = typeIDs.firstIndex(of: id) { return index + 1 }
+        guard typeIDs.count < TileState.maxType else { return nil }
+        typeIDs.append(id)
+        return typeIDs.count
     }
 
-    /// The number a zone type would get, without naming it: its own, or the next free one.
-    public func zoneTypeNumber(peeking id: String) -> Int? {
+    /// The number a type would get, without naming it: its own, or the next free one.
+    public func typeNumber(peeking id: String) -> Int? {
         guard !id.isEmpty else { return nil }
-        if let index = zoneTypeIDs.firstIndex(of: id) { return index + 1 }
-        return zoneTypeIDs.count < TileState.maxZoneType ? zoneTypeIDs.count + 1 : nil
+        if let index = typeIDs.firstIndex(of: id) { return index + 1 }
+        return typeIDs.count < TileState.maxType ? typeIDs.count + 1 : nil
     }
 
-    /// The id of the zone type a zone's centre names, or nil for 0 or a number the map doesn't name.
-    public func zoneTypeID(_ number: Int) -> String? {
-        zoneTypeIDs.indices.contains(number - 1) ? zoneTypeIDs[number - 1] : nil
+    /// The id of the type a centre names, or nil for 0 or a number the map doesn't name.
+    public func typeID(_ number: Int) -> String? {
+        typeIDs.indices.contains(number - 1) ? typeIDs[number - 1] : nil
     }
 
     /// The centre of the zone or building a tile belongs to, or the tile itself.

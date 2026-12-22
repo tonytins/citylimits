@@ -14,6 +14,7 @@ final class GameAssets {
     private var selectedIcons: [Tool: Texture2D] = [:]
     private var stripIcons: [String: Texture2D] = [:]
     private var portraits: [String: Texture2D] = [:]
+    private var buildings: [String: Texture2D] = [:]
     private var train: [Texture2D?] = Array(repeating: nil, count: 5)
     // Micropolis' sprites: frame n of each is drawing n - 1.
     private var plane: [Texture2D?] = Array(repeating: nil, count: 11)
@@ -79,6 +80,10 @@ final class GameAssets {
         for advisor in CityDefinitions.base.advisors {
             wanted.append(Wanted(file: advisors.appendingPathComponent("\(advisor.id).png"), name: "\(advisor.name)'s portrait") { $0.portraits[advisor.id] = $1 })
         }
+        let buildings = folder.appendingPathComponent("buildings")
+        for building in CityDefinitions.base.buildings {
+            wanted.append(Wanted(file: buildings.appendingPathComponent("\(building.id).png"), name: "The \(building.name)'s drawing") { $0.buildings[building.id] = $1 })
+        }
         let sprites = folder.appendingPathComponent("sprites")
         func frames(_ prefix: String, _ name: String, _ path: ReferenceWritableKeyPath<GameAssets, [Texture2D?]>, _ count: Int) {
             for index in 0..<count {
@@ -133,6 +138,9 @@ final class GameAssets {
     /// An advisor's portrait, by their id.
     func portrait(_ advisor: String) -> Texture2D? { portraits[advisor] }
 
+    /// The drawing of one of the game's own buildings, by its id, as wide as its tiles.
+    func building(_ id: String) -> Texture2D? { buildings[id] }
+
     func trainFrame(_ frame: TrainFrame) -> Texture2D? {
         let index = switch frame {
         case .down: 0
@@ -164,6 +172,7 @@ final class GameAssets {
         selectedIcons.removeAll()
         stripIcons.removeAll()
         portraits.removeAll()
+        buildings.removeAll()
         for index in train.indices { train[index] = nil }
         plane = plane.map { _ in nil }
         helicopter = helicopter.map { _ in nil }

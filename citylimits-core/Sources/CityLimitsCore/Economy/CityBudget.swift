@@ -12,6 +12,7 @@ public struct BudgetYear: Hashable, Sendable {
     public var cut: Bool
     public var ordinanceIncome = 0
     public var ordinanceCost = 0
+    /// What the deals with neighbours, and the definitions' buildings, earned and cost.
     public var dealIncome = 0
     public var dealCost = 0
 

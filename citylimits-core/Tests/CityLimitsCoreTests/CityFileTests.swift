@@ -88,7 +88,7 @@ struct CityFileTests {
         let city = try CitySimulation.begin(scenario)
         city.run(steps: 1)
         let saved = try Self.reopened(city, definitions: scenario.definitions).city
-        #expect(saved.challenge?.actions.map(\.action.zoneType) == ["hotel", nil])
+        #expect(saved.challenge?.actions.map(\.action.type) == ["hotel", nil])
         #expect(CitySnapshot(of: saved) == CitySnapshot(of: city))
         for each in [city, saved] { each.run(steps: 2 * CityCalendar.stepsPerYear) }
         #expect(CitySnapshot(of: saved) == CitySnapshot(of: city))
@@ -189,14 +189,14 @@ struct CityFileTests {
         let city = CitySimulation(
             map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 5, definitions: ZoneTypeTests.withHotels)
         for x in [10, 14] {
-            city.builder.apply(BuildStroke(.zoneCommercial, x, 10, zoneType: "hotel"))
+            city.builder.apply(BuildStroke(.zoneCommercial, x, 10, type: "hotel"))
         }
         return city
     }
 
     @Test func zoneTypesAreKeptWithAndWithoutTheirMod() throws {
         let city = Self.hotels()
-        #expect(city.map[10, 10].zoneType == 1)
+        #expect(city.map[10, 10].type == 1)
         let with = try Self.reopened(city, definitions: ZoneTypeTests.withHotels)
         #expect(with.notes.isEmpty)
         #expect(CitySnapshot(of: with.city) == CitySnapshot(of: city))
@@ -214,9 +214,9 @@ struct CityFileTests {
         changed.builder.apply(.zoneIndustrial, 14, 10)
         let loaded = try Self.open(Self.file(changed, adding: [box]), definitions: ZoneTypeTests.withHotels)
         #expect(loaded.notes.isEmpty)
-        #expect(loaded.city.map[10, 10].zoneType == 0 && loaded.city.map[14, 10].zoneType == 0)
+        #expect(loaded.city.map[10, 10].type == 0 && loaded.city.map[14, 10].type == 0)
         changed.builder.apply(.zoneCommercial, 10, 10)
-        #expect(try Self.open(Self.file(changed, adding: [box]), definitions: ZoneTypeTests.withHotels).city.map[10, 10].zoneType == 1)
+        #expect(try Self.open(Self.file(changed, adding: [box]), definitions: ZoneTypeTests.withHotels).city.map[10, 10].type == 1)
     }
 
     // MARK: Damage

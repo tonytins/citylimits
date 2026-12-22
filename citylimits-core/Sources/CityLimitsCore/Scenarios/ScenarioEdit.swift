@@ -39,7 +39,8 @@ public enum ScenarioWriter {
             let when = try dated(scenario, action.tick, at: "actions[\(action.index)]")
             let moves = action.toX != action.fromX || action.toY != action.fromY
             return XMLTag("stroke", when + [
-                ("tool", action.tool.fileName), ("zoneType", action.zoneType),
+                ("tool", action.tool.fileName), ("zoneType", action.tool.laysZones ? action.type : nil),
+                ("building", action.tool == .building ? action.type : nil),
                 ("expect", action.expectStatus.map { $0.fileName + (action.expectReason.map { ":" + $0.fileName } ?? "") }),
             ], children: [point("from", action.fromX, action.fromY)] + (moves ? [point("to", action.toX, action.toY)] : []))
         })
@@ -51,7 +52,7 @@ public enum ScenarioWriter {
             switch check.subject {
             case .tile(let x, let y):
                 return XMLTag("tile", when + [
-                    ("kind", check.kind?.fileName), ("use", check.use?.fileName), ("zoneType", check.zoneType),
+                    ("kind", check.kind?.fileName), ("use", check.use?.fileName), ("zoneType", check.zoneType), ("building", check.building),
                     ("development", check.development.map { "\($0)" }), ("developmentAtLeast", check.developmentAtLeast.map { "\($0)" }),
                     ("developmentAtMost", check.developmentAtMost.map { "\($0)" }), ("served", check.served.map { "\($0)" }),
                     ("powered", check.powered.map { "\($0)" }),

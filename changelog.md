@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.205
+
+- **For modders:** [`<building>`](docs/modding/tuning.md#buildings) adds a building with a name, a price, money it earns or costs each year, and effects on the land, crime, and pollution around it. The Query window tells of it. There's no button to place one yet; a scenario can, with the `Building` tool. A city keeps its buildings when their mod is gone, and an older CityLimits shows them as hospitals.
+
 ## 0.9.204
 
 - **Doris Goose would like lower taxes.** With taxes at 9% or more, residents may petition you to take two points off. The Meet window says what that does for demand and what it costs a year, and the advisors have views. Once they're at 7%, nobody asks for less. Agree, and the subject rests for a year of play, as it does when you say no.

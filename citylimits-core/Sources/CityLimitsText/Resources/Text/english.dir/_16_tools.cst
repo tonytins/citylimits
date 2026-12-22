@@ -77,3 +77,6 @@
 75.safetyGroup ^Safety^
 76.leisureGroup ^Leisure^
 77.portsGroup ^Ports^
+78.buildingMissing ^Building not installed^
+79.notForSale ^Not for sale^
+80.builtBuilding ^Built it %s^

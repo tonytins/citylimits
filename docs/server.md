@@ -92,7 +92,7 @@ The commands are:
 
 | Command | |
 |---|---|
-| `build <tool> <from x> <from y> <to x> <to y> [zone type]` | One use of a tool, named as [scenarios](./scenarios.md) name them, such as `build Road 2 10 61 10` |
+| `build <tool> <from x> <from y> <to x> <to y> [zone type or building]` | One use of a tool, named as [scenarios](./scenarios.md) name them, such as `build Road 2 10 61 10`. `Building` needs the building's id |
 | `tax <percent>` | |
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
 | `ordinance <id> on` or `off` | |

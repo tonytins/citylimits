@@ -109,7 +109,7 @@ struct MicropolisTilesTests {
     @Test func aZoneTypeIsWrittenAsItsCoreZone() throws {
         let (city, hotels) = ZoneTypeTests.hotelTown()
         city.run(steps: CityCalendar.stepsPerYear)
-        #expect(city.map[hotels[0].x, hotels[0].y].zoneType == 1)
+        #expect(city.map[hotels[0].x, hotels[0].y].type == 1)
         try Self.expectRoundTrip(city, "a year on")
     }
 

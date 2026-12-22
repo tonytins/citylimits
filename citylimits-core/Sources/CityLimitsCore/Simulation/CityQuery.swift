@@ -31,6 +31,9 @@ public struct CityQuery: Hashable, Sendable {
         /// much of its cover it gives: less when it's underfunded, unpowered, or off the road.
         /// Both shares are in percent.
         case station(upkeep: Int, funding: Int, cover: Int)
+        /// What one of the definitions' buildings is making a year now, or below zero what it costs,
+        /// or nil for one with no money in it.
+        case building(money: Int?)
         /// The kind of zone a stadium, seaport, or airport lets go on growing.
         case facility(serves: TileUse)
         /// A road's traffic, or nil for rail alone, and the share of its upkeep it was paid, in percent.
@@ -152,6 +155,9 @@ public struct CityQuery: Hashable, Sendable {
                 upkeep: definitions.service(state.use).upkeep, funding: city.standing(on: isFire ? .fireFunding : .policeFunding),
                 cover: strength * 100 / CityBudget.fullServiceEffect)
         }
+        if let building = definitions.building(of: state, on: city.map) {
+            return .building(money: building.money == 0 ? nil : building.money < 0 || state.powered ? building.money : 0)
+        }
         switch state.use {
         case .stadium: return .facility(serves: .residential)
         case .seaport: return .facility(serves: .industrial)
@@ -164,7 +170,7 @@ public struct CityQuery: Hashable, Sendable {
 
     /// Whether this is what `other` read, however it has changed since.
     public func isSameBuilding(as other: CityQuery) -> Bool {
-        (x, y) == (other.x, other.y) && state.use == other.state.use
+        (x, y) == (other.x, other.y) && state.use == other.state.use && state.type == other.state.type
     }
 
     private static func condition(of state: TileState, _ hazards: Hazards, _ x: Int, _ y: Int) -> Condition? {

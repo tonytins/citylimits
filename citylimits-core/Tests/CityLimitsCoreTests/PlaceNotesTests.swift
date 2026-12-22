@@ -48,7 +48,7 @@ struct PlaceNotesTests {
             </readings></zoneType>
             """)
         let city = city(definitions)
-        #expect(city.builder.apply(BuildStroke(.zoneCommercial, 10, 10, zoneType: "hotel")).changed)
+        #expect(city.builder.apply(BuildStroke(.zoneCommercial, 10, 10, type: "hotel")).changed)
         func rows() throws -> [[String]] {
             GameText.english.words(for: try #require(CityQuery(city, 9, 9)), in: city).rows.suffix(4).map { [$0.label, $0.value] }
         }
@@ -57,7 +57,7 @@ struct PlaceNotesTests {
         // What's said of commercial zones isn't said of hotels.
         #expect(CityQuery(city, 10, 10)?.description == nil)
         var center = city.map[10, 10]
-        center = TileState(center.kind, center.use, development: 3, zonePart: center.zonePart, powered: center.powered, zoneType: center.zoneType)
+        center = TileState(center.kind, center.use, development: 3, zonePart: center.zonePart, powered: center.powered, type: center.type)
         city.map.setState(10, 10, center)
         #expect(try rows().first == ["Rooms", "3,000"])
     }

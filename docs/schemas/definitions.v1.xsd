@@ -21,6 +21,7 @@
       <xs:element name="plant" type="plant"/>
       <xs:element name="service" type="service"/>
       <xs:element name="facility" type="facility"/>
+      <xs:element name="building" type="building"/>
       <xs:element name="infrastructure" type="infrastructure"/>
       <xs:element name="ordinance" type="ordinance"/>
       <xs:element name="economy" type="economy"/>
@@ -160,29 +161,28 @@
     </xs:attribute>
     <xs:attribute name="reach" type="reach"/>
   </xs:complexType>
-  <xs:complexType name="facility">
-    <xs:all>
-      <xs:element name="influences" minOccurs="0">
+  <xs:complexType name="influences">
+    <xs:sequence>
+      <xs:element name="influence" minOccurs="0" maxOccurs="3">
         <xs:complexType>
-          <xs:sequence>
-            <xs:element name="influence" minOccurs="0" maxOccurs="3">
-              <xs:complexType>
-                <xs:attribute name="effect" use="required">
-                  <xs:simpleType>
-                    <xs:restriction base="xs:string">
-                      <xs:enumeration value="landValue"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
-                    </xs:restriction>
-                  </xs:simpleType>
-                </xs:attribute>
-                <xs:attribute name="strength" use="required">
-                  <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-255"/><xs:maxInclusive value="255"/></xs:restriction></xs:simpleType>
-                </xs:attribute>
-                <xs:attribute name="reach" type="reach" use="required"/>
-              </xs:complexType>
-            </xs:element>
-          </xs:sequence>
+          <xs:attribute name="effect" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="landValue"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="strength" use="required">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-255"/><xs:maxInclusive value="255"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="reach" type="reach" use="required"/>
         </xs:complexType>
       </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="facility">
+    <xs:all>
+      <xs:element name="influences" type="influences" minOccurs="0"/>
       <xs:element name="description" type="line" minOccurs="0"/>
       <xs:element name="readings" type="readings" minOccurs="0"/>
     </xs:all>
@@ -198,6 +198,24 @@
     <xs:attribute name="demandCap" type="people"/>
     <xs:attribute name="pollution">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="255"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <!-- One of the game's, such as tpaw-warehouse, to change it, or a new one, which needs a name. -->
+  <xs:complexType name="building">
+    <xs:all>
+      <xs:element name="influences" type="influences" minOccurs="0"/>
+      <xs:element name="description" type="line" minOccurs="0"/>
+      <xs:element name="readings" type="readings" minOccurs="0"/>
+    </xs:all>
+    <xs:attribute name="id" type="id" use="required"/>
+    <xs:attribute name="on" use="required">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="hospital"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="name" type="words"/>
+    <xs:attribute name="price" type="money"/>
+    <xs:attribute name="money">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-100000"/><xs:maxInclusive value="100000"/></xs:restriction></xs:simpleType>
     </xs:attribute>
   </xs:complexType>
 

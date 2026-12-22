@@ -2,8 +2,8 @@ import Testing
 
 @testable import CityLimitsCore
 
-private func stroke(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int, zoneType: String? = nil) -> BuildStroke {
-    var stroke = BuildStroke(action, x1, y1, zoneType: zoneType)
+private func stroke(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int, type: String? = nil) -> BuildStroke {
+    var stroke = BuildStroke(action, x1, y1, type: type)
     stroke.drag(to: x2, y2)
     return stroke
 }
@@ -11,7 +11,7 @@ private func stroke(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2
 struct CityCommandTests {
     static let commands: [(CityCommand, String)] = [
         (.build(stroke(.road, 2, 10, 61, 10)), "build Road 2 10 61 10"),
-        (.build(stroke(.zoneResidential, -1, 4, 9, 4, zoneType: "row-houses")), "build ZoneResidential -1 4 9 4 row-houses"),
+        (.build(stroke(.zoneResidential, -1, 4, 9, 4, type: "row-houses")), "build ZoneResidential -1 4 9 4 row-houses"),
         (.setTaxRate(9), "tax 9"), (.cutTax(to: 8), "taxcut 8"),
         (.setFunding(roads: 100, fire: 0, police: 50), "funding 100 0 50"),
         (.setOrdinance("smoke-detectors", enacted: true), "ordinance smoke-detectors on"),

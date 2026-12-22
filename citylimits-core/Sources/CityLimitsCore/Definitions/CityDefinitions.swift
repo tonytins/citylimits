@@ -9,6 +9,8 @@ public struct CityDefinitions: Hashable, Sendable {
     public internal(set) var plants: [TileUse: PlantSpec]
     public internal(set) var services: [TileUse: ServiceSpec]
     public internal(set) var facilities: [TileUse: FacilitySpec]
+    /// The buildings there are beyond the engine's own, the game's first and then the mods'.
+    public internal(set) var buildings: [BuildingSpec]
     public var infrastructure: InfrastructureSpec
     public var economy: EconomySpec
     /// In the order the player is shown them.
@@ -27,7 +29,7 @@ public struct CityDefinitions: Hashable, Sendable {
     private static let goodNewsFrom = 5000
 
     public init(
-        zones: [ZoneSpec], plants: [PlantSpec], services: [ServiceSpec], facilities: [FacilitySpec],
+        zones: [ZoneSpec], plants: [PlantSpec], services: [ServiceSpec], facilities: [FacilitySpec], buildings: [BuildingSpec] = [],
         infrastructure: InfrastructureSpec, economy: EconomySpec, ordinances: [OrdinanceSpec],
         advisors: [AdvisorSpec] = [], advisorTopics: [AdvisorTopic] = [], petitioners: [PetitionerSpec] = [], mods: [AppliedMod] = []
     ) {
@@ -35,6 +37,7 @@ public struct CityDefinitions: Hashable, Sendable {
         self.plants = Dictionary(uniqueKeysWithValues: plants.map { ($0.use, $0) })
         self.services = Dictionary(uniqueKeysWithValues: services.map { ($0.use, $0) })
         self.facilities = Dictionary(uniqueKeysWithValues: facilities.map { ($0.use, $0) })
+        self.buildings = buildings
         self.infrastructure = infrastructure
         self.economy = economy
         self.ordinances = ordinances
@@ -60,7 +63,7 @@ public struct CityDefinitions: Hashable, Sendable {
     /// none, or the type isn't one these definitions have on that core zone, as when the mod that
     /// adds it isn't installed.
     public func zone(of center: TileState, on map: TileMap) -> ZoneSpec {
-        if center.zoneType > 0, let id = map.zoneTypeID(center.zoneType), let type = zoneTypes[id], type.use == center.use {
+        if center.type > 0, let id = map.typeID(center.type), let type = zoneTypes[id], type.use == center.use {
             return type
         }
         return zone(center.use)
@@ -126,6 +129,15 @@ public struct CityDefinitions: Hashable, Sendable {
         return spec
     }
 
+    public func building(_ id: String) -> BuildingSpec? { buildings.first { $0.id == id } }
+
+    /// The building a centre is, or nil when it's one of the engine's own, or one these definitions
+    /// don't have, as when the mod that adds it isn't installed.
+    public func building(of center: TileState, on map: TileMap) -> BuildingSpec? {
+        guard center.use == BuildingSpec.standsOn, center.type > 0 else { return nil }
+        return map.typeID(center.type).flatMap(building)
+    }
+
     public func ordinance(_ id: String) -> OrdinanceSpec? {
         ordinances.first { $0.id == id }
     }
@@ -185,6 +197,12 @@ extension CityDefinitions {
             FacilitySpec(
                 id: "airport", use: .airport, name: "Airport", price: 10000, demandCap: 100, pollution: 100,
                 influences: [InfluenceSpec(effect: .landValue, strength: -30, reach: 3)]),
+        ],
+        buildings: [
+            // Not for sale: it comes with a deal.
+            BuildingSpec(
+                id: "tpaw-warehouse", name: "TPaw warehouse", money: 250,
+                influences: [InfluenceSpec(effect: .crime, strength: 40, reach: 2), InfluenceSpec(effect: .pollution, strength: 40, reach: 2)]),
         ],
         infrastructure: InfrastructureSpec(
             road: 10, bridge: 50, rail: 20, tunnel: 100, powerLine: 5, underwaterPowerLine: 25, park: 10,

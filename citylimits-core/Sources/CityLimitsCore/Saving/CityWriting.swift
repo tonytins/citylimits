@@ -9,7 +9,8 @@ extension CitySimulation {
     func parts() -> [(box: BoxShape, value: JSON)] {
         var parts = [(CityBoxes.city, cityPart()), (CityBoxes.budget, budgetPart()), (CityBoxes.neighbours, neighboursPart())]
         if let challenge { parts.append((CityBoxes.challenge, challenge.capture())) }
-        if let zoneTypes = zoneTypesPart() { parts.append((CityBoxes.zoneTypes, zoneTypes)) }
+        if let zoneTypes = typesPart("types", places: "zones", of: \.isZone) { parts.append((CityBoxes.zoneTypes, zoneTypes)) }
+        if let buildings = typesPart("kinds", places: "centres", of: { !$0.isZone }) { parts.append((CityBoxes.buildings, buildings)) }
         parts.append((CityBoxes.resume, resumePart()))
         return parts
     }
@@ -117,8 +118,8 @@ extension CitySimulation {
         ])
     }
 
-    // The zones of a type of their own, by type and by the core zone they're on.
-    private func zoneTypesPart() -> JSON? {
+    // The centres of a type of their own, by type and by what they stand on.
+    private func typesPart(_ list: String, places: String, of isWanted: (TileUse) -> Bool) -> JSON? {
         struct Entry: Hashable {
             let id: String
             let core: TileUse
@@ -126,9 +127,9 @@ extension CitySimulation {
         var order: [Entry] = []
         var centres: [Entry: [JSON]] = [:]
         // A map names its types in the order its zones are numbered by, which the box keeps.
-        for (index, id) in map.zoneTypeIDs.enumerated() {
+        for (index, id) in map.typeIDs.enumerated() {
             for y in 0..<map.height {
-                for x in 0..<map.width where map[x, y].zoneType == index + 1 {
+                for x in 0..<map.width where map[x, y].type == index + 1 && isWanted(map[x, y].use) {
                     let entry = Entry(id: id, core: map[x, y].use)
                     if centres[entry] == nil { order.append(entry) }
                     centres[entry, default: []] += [.int(x), .int(y)]
@@ -136,8 +137,8 @@ extension CitySimulation {
             }
         }
         guard !order.isEmpty else { return nil }
-        return .object([("types", .array(order.map { entry in
-            .object([("id", .string(entry.id)), ("core", .string("\(entry.core)")), ("zones", .array(centres[entry] ?? []))])
+        return .object([(list, .array(order.map { entry in
+            .object([("id", .string(entry.id)), ("core", .string("\(entry.core)")), (places, .array(centres[entry] ?? []))])
         }))])
     }
 

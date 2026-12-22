@@ -1,6 +1,6 @@
 # Tuning mods
 
-A mod changes the numbers and names of things the game already has, what they cost, how much they hold, what they're called, and can add [zone types](#zone-types) and [ordinances](#ordinances) of its own. If you haven't made a mod before, start with [Modding CityLimits](./README.md), which covers installing a mod and writing `mod.xml`.
+A mod changes the numbers and names of things the game already has, what they cost, how much they hold, what they're called, and can add [zone types](#zone-types), [buildings](#buildings), and [ordinances](#ordinances) of its own. If you haven't made a mod before, start with [Modding CityLimits](./README.md), which covers installing a mod and writing `mod.xml`.
 
 The changes go in spec files: any `.xml` file in the mod's folder but `mod.xml`, in folders of your own if you like. A file can hold every kind of change, or you can split them up:
 
@@ -23,13 +23,14 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<plant>`](#power-plants) | Coal and nuclear power plants |
 | [`<service>`](#services) | Police and fire stations |
 | [`<facility>`](#facilities) | Stadiums, seaports, and airports |
+| [`<building>`](#buildings) | Buildings the engine doesn't have, or adds one |
 | [`<infrastructure>`](#infrastructure) | Roads, rail, power lines, parks, and the bulldozer |
 | [`<ordinance>`](#ordinances) | The city's ordinances, or adds one |
 | [`<economy>`](#economy) | What a new city starts with |
 | [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some |
 | [`<petitioner>`](#petitioners) | Who brings the residents' petitions, or adds some |
 
-Any of the first six can also say what [the Query window](#what-the-query-window-says) tells of it.
+Any of the first seven can also say what [the Query window](#what-the-query-window-says) tells of it.
 
 The file lists only what it changes. A value you leave out keeps the base game's, which are Micropolis' unless said otherwise. The game reads the files in the order of their paths, letter by letter, so when two files in a mod change the same value, the later path wins.
 
@@ -90,7 +91,7 @@ A zone type is a zone of your own, based on residential, commercial, or industri
 
 An image that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game draws the core zone's art in its place. Art in a region played with friends [has limits](./README.md#playing-with-friends).
 
-A zone type keeps the number of levels and land-value classes its core zone has. A city can use up to 255 zone types.
+A zone type keeps the number of levels and land-value classes its core zone has. A city can use up to 255 zone types, [buildings](#buildings) among them.
 
 ## Power plants
 
@@ -163,6 +164,39 @@ An influence works as a fire or police station's cover does: its strength goes t
 | `reach` | How many times it spreads to the blocks around | 0 to 8 |
 
 The base game's are CityLimits' own, not Micropolis': a stadium raises land value by 20, with reach 2; a seaport's noise lowers it by 20, with reach 2; and an airport's, by 30, with reach 3. None changes crime or pollution this way.
+
+## Buildings
+
+```xml
+<definitions version="1">
+  <building id="seed-vault" on="hospital" name="Seed vault" price="1500" money="-60">
+    <influences>
+      <influence effect="landValue" strength="15" reach="2"/>
+      <influence effect="pollution" strength="-20" reach="1"/>
+    </influences>
+    <description>One of every seed. Two of the sunflowers</description>
+  </building>
+</definitions>
+```
+
+A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. **There's no button for a building yet**, so for now only a [scenario](../scenarios.md#actions) or [a command](../server.md) places one, and it looks like a hospital.
+
+| Attribute | What it changes | Limits |
+|---|---|---|
+| `id` | The building's id. Saved cities keep it | Lowercase letters, digits, and single hyphens, up to 64 characters |
+| `on` | What it stands on, which gives it its size, 3 by 3, and its look until it has its own. An older CityLimits shows this in its place | `hospital`, and required each time |
+| `name` | Its name, as the tile readout shows it. A new one needs one | 1 to 80 characters |
+| `price` | What one costs to build. One without a price isn't for sale | 0 to 1 000 000 |
+| `money` | What one earns each year, or below zero what it costs. One without power earns nothing, but costs as much. It's with the deals in the budget. 0 when left out | -100 000 to 100 000 |
+| `<influences>` | What a powered one does to the land around it, as [a facility's](#facilities) do. The list replaces the one there | Each effect at most once |
+
+It isn't one of the city's hospitals, though it burns, is bulldozed, and is repaired like one. A city can use up to 255 zone types and buildings together, and the definitions hold up to 64 buildings. Without the mod, a city's buildings stand as hospitals that do nothing, and are back once it is.
+
+The base game has one:
+
+| `id` | Name | Price | Money a year | Influences |
+|---|---|---|---|---|
+| `tpaw-warehouse` | TPaw warehouse | Not for sale | +$250 | Crime +40 and pollution +40, both with reach 2 |
 
 ## Infrastructure
 
@@ -344,7 +378,7 @@ A mistake in the table, such as an id no ordinance has, skips the mod, as one in
 </definitions>
 ```
 
-Clicking something in the city with the Query tool opens a window about it. A mod can say more there, inside the element of what it's about: `<zone>`, `<zoneType>`, `<plant>`, `<service>`, `<facility>`, or `<infrastructure>`, but for `bulldozer` and `clearing`, which aren't places. They're only told, and change nothing in the city.
+Clicking something in the city with the Query tool opens a window about it. A mod can say more there, inside the element of what it's about: `<zone>`, `<zoneType>`, `<plant>`, `<service>`, `<facility>`, `<building>`, or `<infrastructure>`, but for `bulldozer` and `clearing`, which aren't places. They're only told, and change nothing in the city.
 
 `<description>` is a line about it, 1 to 120 characters, at the bottom of the window.
 

@@ -26,6 +26,9 @@ public enum SpecFormat {
     public static let maxOrdinanceMoney = 1000
     /// The most ordinances a city's definitions can hold, the game's and every mod's.
     public static let maxOrdinances = 64
+    /// The most buildings a city's definitions can hold, and the most one can earn or cost in a year.
+    public static let maxBuildings = 64
+    public static let maxBuildingMoney = 100_000
     /// The most advisors, and topics between them, a city's definitions can hold.
     public static let maxAdvisors = 16
     public static let maxAdvisorTopics = 64
@@ -133,6 +136,7 @@ extension CityDefinitions {
         try applyPlants(root.elements("plant"))
         try applyServices(root.elements("service"))
         try applyFacilities(root.elements("facility"))
+        try applyBuildings(root.elements("building"))
         try applyInfrastructure(root.elements("infrastructure"))
         try applyOrdinances(root.elements("ordinance"))
         // The advisors first, so a topic can go to one this file adds.
@@ -227,10 +231,7 @@ extension CityDefinitions {
         var types: [ZoneSpec] = []
         let zones = self.zones
         try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) -> String in
-            let id = try entry.requiredString("id")
-            guard SpecFormat.isValidId(id) else {
-                throw FormatError("\(entry.at("id")): '\(id)' needs to be lowercase letters, digits, and single hyphens.")
-            }
+            let id = try Self.hyphenatedId(&entry)
             guard !SpecFormat.zoneIds.contains(where: { $0.key == id }) else {
                 throw FormatError("\(entry.at("id")): '\(id)' is a core zone, which <zone> changes.")
             }
@@ -304,27 +305,69 @@ extension CityDefinitions {
             if let price = try Self.price(&entry) { facilities[use]!.price = price }
             if let cap = try entry.int("demandCap", in: 0...SpecFormat.maxPopulation) { facilities[use]!.demandCap = cap }
             if let pollution = try entry.int("pollution", in: 0...CityMaps.mostPollution) { facilities[use]!.pollution = pollution }
-            if let items = try entry.entries("influences", of: "influence") {
-                // A facility's influences replace its own whole; an empty list clears them.
-                var influences: [InfluenceSpec] = []
-                for var influence in items {
-                    let name = try influence.requiredString("effect")
-                    guard let effect = SpecFormat.influenceEffects.first(where: { $0.key == name })?.value else {
-                        throw FormatError("\(influence.at("effect")): '\(name)' is not one of landValue, crime, pollution.")
-                    }
-                    guard !influences.contains(where: { $0.effect == effect }) else {
-                        throw FormatError("\(influence.at("effect")): '\(name)' is given twice.")
-                    }
-                    let strength = try influence.requiredInt("strength", in: -SpecFormat.maxInfluence...SpecFormat.maxInfluence)
-                    let reach = try influence.requiredInt("reach", in: 0...SpecFormat.maxReach)
-                    influence.finish()
-                    influences.append(InfluenceSpec(effect: effect, strength: strength, reach: reach))
-                }
-                facilities[use]!.influences = influences
-            }
+            if let influences = try Self.influences(&entry) { facilities[use]!.influences = influences }
             try facilities[use]!.notes.change(&entry)
         }
         self.facilities = facilities
+    }
+
+    private static func hyphenatedId(_ entry: inout XMLFields) throws(FormatError) -> String {
+        let id = try entry.requiredString("id")
+        guard SpecFormat.isValidId(id) else {
+            throw FormatError("\(entry.at("id")): '\(id)' needs to be lowercase letters, digits, and single hyphens.")
+        }
+        return id
+    }
+
+    // Given influences replace a building's own whole; an empty list clears them.
+    private static func influences(_ entry: inout XMLFields) throws(FormatError) -> [InfluenceSpec]? {
+        guard let items = try entry.entries("influences", of: "influence") else { return nil }
+        var influences: [InfluenceSpec] = []
+        for var influence in items {
+            let name = try influence.requiredString("effect")
+            guard let effect = SpecFormat.influenceEffects.first(where: { $0.key == name })?.value else {
+                throw FormatError("\(influence.at("effect")): '\(name)' is not one of landValue, crime, pollution.")
+            }
+            guard !influences.contains(where: { $0.effect == effect }) else {
+                throw FormatError("\(influence.at("effect")): '\(name)' is given twice.")
+            }
+            let strength = try influence.requiredInt("strength", in: -SpecFormat.maxInfluence...SpecFormat.maxInfluence)
+            let reach = try influence.requiredInt("reach", in: 0...SpecFormat.maxReach)
+            influence.finish()
+            influences.append(InfluenceSpec(effect: effect, strength: strength, reach: reach))
+        }
+        return influences
+    }
+
+    // A building the definitions have is changed by what an entry gives. One they don't is added,
+    // and needs a name.
+    private mutating func applyBuildings(_ entries: [XMLFields]) throws(FormatError) {
+        var buildings = self.buildings
+        try Self.each(entries, ids: Self.hyphenatedId) { (entry: inout XMLFields, id: String) throws(FormatError) in
+            // Said each time, so a building of another size is refused by a version without them
+            // rather than placed at the wrong one.
+            let on = try entry.requiredString("on"), only = "\(BuildingSpec.standsOn)"
+            guard on == only else { throw FormatError("\(entry.at("on")): '\(on)' is not \(only), all a building can stand on.") }
+            let name = try Self.name(&entry)
+            let known = buildings.firstIndex { $0.id == id }
+            guard var building = known.map({ buildings[$0] }) ?? name.map({ BuildingSpec(id: id, name: $0) }) else {
+                throw FormatError("\(entry.at("id")): '\(id)' isn't a building yet. A new one needs a name.")
+            }
+            if let name { building.name = name }
+            if let price = try Self.price(&entry) { building.price = price }
+            if let money = try entry.int("money", in: -SpecFormat.maxBuildingMoney...SpecFormat.maxBuildingMoney) { building.money = money }
+            if let influences = try Self.influences(&entry) { building.influences = influences }
+            try building.notes.change(&entry)
+            guard let known else {
+                guard buildings.count < SpecFormat.maxBuildings else {
+                    throw FormatError("\(entry.at("id")): '\(id)' would be building \(buildings.count + 1); the most is \(SpecFormat.maxBuildings).")
+                }
+                buildings.append(building)
+                return
+            }
+            buildings[known] = building
+        }
+        self.buildings = buildings
     }
 
     private mutating func applyInfrastructure(_ entries: [XMLFields]) throws(FormatError) {
@@ -650,11 +693,13 @@ extension CityDefinitions {
                 XMLTag("facility", [
                     ("id", facility.id), ("name", facility.name), ("price", "\(facility.price)"), ("demandCap", "\(facility.demandCap)"),
                     ("pollution", "\(facility.pollution)"),
-                ], children: [XMLTag("influences", children: facility.influences.map { influence in
-                    XMLTag("influence", [
-                        ("effect", SpecFormat.name(influence.effect)), ("strength", "\(influence.strength)"), ("reach", "\(influence.reach)"),
-                    ])
-                })] + tags(facility.notes))
+                ], children: [Self.influencesTag(facility.influences)] + tags(facility.notes))
+            }),
+            ("buildings", buildings.map { building in
+                XMLTag("building", [
+                    ("id", building.id), ("on", "\(BuildingSpec.standsOn)"), ("name", building.name), ("price", building.price.map { "\($0)" }),
+                    ("money", "\(building.money)"),
+                ], children: [Self.influencesTag(building.influences)] + tags(building.notes))
             }),
             ("infrastructure", [
                 infrastructureEntry("road", infrastructure.road, carries: infrastructure.roadCarriesPower),
@@ -715,6 +760,14 @@ extension CityDefinitions {
         }
         for mod in mods { add("\(mod.id) \(mod.version ?? "")") }
         return hash.value
+    }
+
+    private static func influencesTag(_ influences: [InfluenceSpec]) -> XMLTag {
+        XMLTag("influences", children: influences.map { influence in
+            XMLTag("influence", [
+                ("effect", SpecFormat.name(influence.effect)), ("strength", "\(influence.strength)"), ("reach", "\(influence.reach)"),
+            ])
+        })
     }
 
     private static func petitionTag(_ petition: PetitionSpec?, _ element: String = "petition") -> XMLTag {

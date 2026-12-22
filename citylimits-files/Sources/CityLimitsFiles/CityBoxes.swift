@@ -15,11 +15,14 @@ public enum CityBoxes {
     /// The zones of a type beyond their core zone, which the map holds them as, each type with
     /// its zones' centres as x and y in turn.
     public static let zoneTypes = BoxShape("ZTYP", "zoneTypes", fields: [("types", .list(.group(BoxFields.zoneType, sameBy: ["id", "core"])))])
+    /// The definitions' buildings, which the map holds as hospitals, each kind with its centres as x
+    /// and y in turn.
+    public static let buildings = BoxShape("BLDG", "buildings", fields: [("kinds", .list(.group(BoxFields.building, sameBy: ["id", "core"])))])
     /// Where the simulation had got to, so the city runs on step for step. Without it, what it
     /// holds is worked out again.
     public static let resume = BoxShape("RSME", "resume", fields: BoxFields.resume)
 
-    public static let all = [city, budget, neighbours, challenge, zoneTypes, resume]
+    public static let all = [city, budget, neighbours, challenge, zoneTypes, buildings, resume]
 
     /// The challenge a `.scn` is, as the XML a test script is written in. The rest of the file is
     /// the city it starts from, so the XML doesn't say. Critical: without it, it's only a city.

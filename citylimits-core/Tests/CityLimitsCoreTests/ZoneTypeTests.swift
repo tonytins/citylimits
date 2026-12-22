@@ -21,7 +21,7 @@ struct ZoneTypeTests {
     // The scripted town with its commercial zones along row 12 made hotels.
     static func hotelTown(definitions: CityDefinitions = withHotels) -> (city: CitySimulation, hotels: [(x: Int, y: Int)]) {
         let city = SimulationParityTests.scriptedTown(definitions: definitions)
-        let number = city.map.zoneTypeNumber(for: "hotel")!
+        let number = city.map.typeNumber(for: "hotel")!
         var hotels: [(x: Int, y: Int)] = []
         for x in 0..<city.map.width where city.map[x, 12].isZoneCenter && city.map[x, 12].use == .commercial {
             city.map.setState(x, 12, city.map[x, 12].typed(number))
@@ -34,13 +34,13 @@ struct ZoneTypeTests {
         let (city, hotels) = Self.hotelTown()
         #expect(hotels.count == 8)
         let centre = city.map[hotels[0].x, hotels[0].y]
-        #expect(centre.zoneType == 1)
+        #expect(centre.type == 1)
         #expect(city.definitions.zone(of: centre, on: city.map) == Self.hotel)
 
         // The outer tiles stay the core zone's; only the centre names the type.
-        #expect(city.map[hotels[0].x - 1, 12].zoneType == 0)
+        #expect(city.map[hotels[0].x - 1, 12].type == 0)
         let core = city.map[hotels[0].x - 1, 12]
-        #expect(TileState(core.kind, core.use, zonePart: core.zonePart, zoneType: 1).zoneType == 0)
+        #expect(TileState(core.kind, core.use, zonePart: core.zonePart, type: 1).type == 0)
     }
 
     @Test func aTypedZoneGrowsByItsTypesNumbersAndKeepsItsType() {
@@ -49,7 +49,7 @@ struct ZoneTypeTests {
         var grown = 0
         for hotel in hotels {
             let centre = city.map[hotel.x, hotel.y]
-            #expect(centre.use == .commercial && centre.zoneType == 1, "the hotel at \(hotel.x), \(hotel.y) lost its type: \(centre)")
+            #expect(centre.use == .commercial && centre.type == 1, "the hotel at \(hotel.x), \(hotel.y) lost its type: \(centre)")
             guard centre.development > 0 else { continue }
             grown += 1
             let population = city.definitions.zone(of: centre, on: city.map).population(on: city.map, centerX: hotel.x, centerY: hotel.y)
@@ -86,12 +86,12 @@ struct ZoneTypeTests {
 
     @Test func aMapNamesAtMost255ZoneTypes() {
         let map = TileMap(width: 4, height: 4, terrain: Array(repeating: .grass, count: 16))
-        #expect(map.zoneTypeNumber(for: "") == nil)
-        #expect(map.zoneTypeNumber(for: "hotel") == 1)
-        #expect(map.zoneTypeNumber(for: "hotel") == 1)
-        for index in 2...TileState.maxZoneType { #expect(map.zoneTypeNumber(for: "type\(index)") == index) }
-        #expect(map.zoneTypeNumber(for: "one too many") == nil)
-        #expect(map.zoneTypeID(0) == nil && map.zoneTypeID(1) == "hotel" && map.zoneTypeID(256) == nil)
+        #expect(map.typeNumber(for: "") == nil)
+        #expect(map.typeNumber(for: "hotel") == 1)
+        #expect(map.typeNumber(for: "hotel") == 1)
+        for index in 2...TileState.maxType { #expect(map.typeNumber(for: "type\(index)") == index) }
+        #expect(map.typeNumber(for: "one too many") == nil)
+        #expect(map.typeID(0) == nil && map.typeID(1) == "hotel" && map.typeID(256) == nil)
     }
 
     // MARK: Laying them
@@ -102,60 +102,60 @@ struct ZoneTypeTests {
 
     @Test func aZoneToolLaysAZoneTypeAtItsPrice() {
         let city = Self.emptyCity()
-        var stroke = BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel")
+        var stroke = BuildStroke(.zoneCommercial, 2, 2, type: "hotel")
         stroke.drag(to: 5, 2)
         let plan = BuildPlan()
         city.builder.plan(stroke, into: plan)
         #expect(plan.cost == 2 * Self.hotel.price)
         // Planning, as the preview does every frame, doesn't name the type on the map.
-        #expect(city.map.zoneTypeIDs.isEmpty)
+        #expect(city.map.typeIDs.isEmpty)
 
         let result = city.builder.apply(stroke)
         #expect(result.changed && result.cost == 2 * Self.hotel.price)
         #expect(city.treasury.funds == 10_000 - 2 * Self.hotel.price)
-        #expect(city.map.zoneTypeIDs == ["hotel"])
+        #expect(city.map.typeIDs == ["hotel"])
         for x in [2, 5] {
-            #expect(city.map[x, 2].isZoneCenter && city.map[x, 2].use == .commercial && city.map[x, 2].zoneType == 1)
+            #expect(city.map[x, 2].isZoneCenter && city.map[x, 2].use == .commercial && city.map[x, 2].type == 1)
             #expect(city.definitions.zone(of: city.map[x, 2], on: city.map) == Self.hotel)
         }
-        #expect(city.map[1, 1].zoneType == 0)
+        #expect(city.map[1, 1].type == 0)
     }
 
     @Test func aZoneTypeGoesOnlyOnGroundAndOnlyOnce() {
         let city = Self.emptyCity()
-        city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel"))
-        #expect(city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel")).reason == .alreadyDone)
+        city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, type: "hotel"))
+        #expect(city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, type: "hotel")).reason == .alreadyDone)
         // A commercial zone isn't a hotel, nor a hotel a commercial zone, without the bulldozer.
         #expect(city.builder.apply(.zoneCommercial, 2, 2).reason == .cannotBuildHere)
         city.builder.apply(.zoneCommercial, 8, 2)
-        #expect(city.builder.apply(BuildStroke(.zoneCommercial, 8, 2, zoneType: "hotel")).reason == .cannotBuildHere)
+        #expect(city.builder.apply(BuildStroke(.zoneCommercial, 8, 2, type: "hotel")).reason == .cannotBuildHere)
     }
 
     @Test func aZoneTypeTheDefinitionsDontHaveOnThatZoneIsRefused() {
         let city = Self.emptyCity()
-        for stroke in [BuildStroke(.zoneCommercial, 2, 2, zoneType: "inn"), BuildStroke(.zoneResidential, 2, 2, zoneType: "hotel")] {
+        for stroke in [BuildStroke(.zoneCommercial, 2, 2, type: "inn"), BuildStroke(.zoneResidential, 2, 2, type: "hotel")] {
             let result = city.builder.apply(stroke)
             #expect(result.status == .refused && result.reason == .unknownZoneType)
         }
-        #expect(city.map.zoneTypeIDs.isEmpty && city.treasury.funds == 10_000)
+        #expect(city.map.typeIDs.isEmpty && city.treasury.funds == 10_000)
         // A tool that doesn't lay zones has no zone type.
-        #expect(BuildStroke(.road, 2, 2, zoneType: "hotel").zoneType == nil)
+        #expect(BuildStroke(.road, 2, 2, type: "hotel").type == nil)
     }
 
     @Test func aMapWithEveryZoneTypeItCanHoldRefusesAnother() {
         let city = Self.emptyCity()
-        for index in 1...TileState.maxZoneType { _ = city.map.zoneTypeNumber(for: "type\(index)") }
-        let result = city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel"))
+        for index in 1...TileState.maxType { _ = city.map.typeNumber(for: "type\(index)") }
+        let result = city.builder.apply(BuildStroke(.zoneCommercial, 2, 2, type: "hotel"))
         #expect(result.status == .refused && result.reason == .tooManyZoneTypes)
     }
 
     @Test func aZoneTypesPlanSaysWhichTypeItLays() {
         let city = Self.emptyCity()
         let plan = BuildPlan()
-        city.builder.plan(BuildStroke(.zoneCommercial, 2, 2, zoneType: "hotel"), into: plan)
-        #expect(plan.zoneType == "hotel")
+        city.builder.plan(BuildStroke(.zoneCommercial, 2, 2, type: "hotel"), into: plan)
+        #expect(plan.type == "hotel")
         city.builder.plan(BuildStroke(.zoneCommercial, 2, 2), into: plan)
-        #expect(plan.zoneType == nil)
+        #expect(plan.type == nil)
     }
 
     // MARK: Drawings
@@ -280,7 +280,7 @@ struct ZoneTypeTests {
         var hotels: [Int] = []
         for x in 0..<city.map.width where city.map[x, 12].isZoneCenter && city.map[x, 12].use == .commercial {
             city.builder.apply(.bulldoze, x, 12)
-            #expect(city.builder.apply(BuildStroke(.zoneCommercial, x, 12, zoneType: "hotel")).status == .built)
+            #expect(city.builder.apply(BuildStroke(.zoneCommercial, x, 12, type: "hotel")).status == .built)
             hotels.append(x)
         }
         city.run(steps: 3 * CityCalendar.stepsPerYear)
@@ -312,15 +312,15 @@ struct ZoneTypeTests {
         #expect(snapshot.parts["zoneTypes"] != nil)
         let loaded = try snapshot.city(definitions: Self.withHotels)
         #expect(loaded.notes.isEmpty)
-        #expect(loaded.city.map.zoneTypeIDs == ["hotel"])
-        for hotel in hotels { #expect(loaded.city.map[hotel.x, hotel.y].zoneType == 1) }
+        #expect(loaded.city.map.typeIDs == ["hotel"])
+        for hotel in hotels { #expect(loaded.city.map[hotel.x, hotel.y].type == 1) }
         #expect(CitySnapshot(of: loaded.city) == snapshot)
     }
 
     @Test func aCityWithoutZoneTypesSavesNone() throws {
         let city = SimulationParityTests.scriptedTown()
         // A type the map names but no zone is doesn't make it into the save.
-        _ = city.map.zoneTypeNumber(for: "hotel")
+        _ = city.map.typeNumber(for: "hotel")
         #expect(CitySnapshot(of: city).parts["zoneTypes"] == nil)
     }
 
@@ -335,7 +335,7 @@ struct ZoneTypeTests {
             "Its 'hotel' zones play as commercial zones, since no mod installed adds that type to them. They keep it, for when one does.",
         ])
         let centre = without.city.map[hotels[0].x, hotels[0].y]
-        #expect(centre.zoneType == 1)
+        #expect(centre.type == 1)
         #expect(without.city.definitions.zone(of: centre, on: without.city.map) == CityDefinitions.base.zone(.commercial))
         without.city.run(steps: 100)
 
@@ -361,12 +361,12 @@ struct ZoneTypeTests {
     }
 
     @Test(arguments: [
-        (#"[{"id": "hotel", "core": "commercial", "zones": [8, 12, 8, 12]}]"#, "zoneTypes.types[0].zones: the zone at 8, 12 is listed twice."),
+        (#"[{"id": "hotel", "core": "commercial", "zones": [8, 12, 8, 12]}]"#, "zoneTypes.types[0].zones: the one at 8, 12 is listed twice."),
         (
             #"[{"id": "hotel", "core": "commercial", "zones": [8, 12]}, {"id": "inn", "core": "commercial", "zones": [8, 12]}]"#,
-            "zoneTypes.types[1].zones: the zone at 8, 12 is listed twice."
+            "zoneTypes.types[1].zones: the one at 8, 12 is listed twice."
         ),
-        (#"[{"id": "hotel", "core": "commercial", "zones": [8]}]"#, "zoneTypes.types[0].zones: needs the x and y of each zone's centre in turn."),
+        (#"[{"id": "hotel", "core": "commercial", "zones": [8]}]"#, "zoneTypes.types[0].zones: needs the x and y of each centre in turn."),
         (#"[{"id": "", "core": "commercial", "zones": [8, 12]}]"#, "zoneTypes.types[0].id: needs 1 to 80 characters, with no space at either end."),
     ])
     func aBadZoneTypesPartIsRefusedSayingWhere(types: String, message: String) throws {

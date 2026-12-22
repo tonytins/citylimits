@@ -129,9 +129,12 @@
          <xs:enumeration value="NuclearPowerPlant"/><xs:enumeration value="PowerLine"/><xs:enumeration value="FireStation"/>
          <xs:enumeration value="PoliceStation"/><xs:enumeration value="Park"/><xs:enumeration value="Rail"/>
          <xs:enumeration value="Stadium"/><xs:enumeration value="Seaport"/><xs:enumeration value="Airport"/>
+         <xs:enumeration value="Building"/>
       </xs:restriction></xs:simpleType>
     </xs:attribute>
     <xs:attribute name="zoneType" type="words"/>
+    <!-- Which one, for the tool Building, and only for it. -->
+    <xs:attribute name="building" type="words"/>
     <xs:attribute name="expect">
       <xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="Built|(Unchanged|Refused)(:[A-Za-z]+)?"/></xs:restriction></xs:simpleType>
     </xs:attribute>
@@ -143,6 +146,7 @@
     <xs:attribute name="kind" type="xs:NMTOKEN"/>
     <xs:attribute name="use" type="xs:NMTOKEN"/>
     <xs:attribute name="zoneType" type="words"/>
+    <xs:attribute name="building" type="words"/>
     <xs:attribute name="development" type="level"/>
     <xs:attribute name="developmentAtLeast" type="level"/>
     <xs:attribute name="developmentAtMost" type="level"/>

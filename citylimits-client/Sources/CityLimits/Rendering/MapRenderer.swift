@@ -14,6 +14,8 @@ final class MapRenderer {
     private let city: CitySimulation
     private let sheet: Texture2D?
     private let zoneTypeArt: ZoneTypeArt?
+    // The drawing of a building, by its id, or nil to draw what it stands on.
+    private let building: (String) -> Texture2D?
     private var chunks: [RenderTexture2D] = []
     private var stale: [Bool] = []
     private var anyStale = true
@@ -25,10 +27,11 @@ final class MapRenderer {
     private static let stadiumGameRound = 32
     private static let stadiumGameCounts = 8
 
-    init(city: CitySimulation, sheet: Texture2D?, zoneTypeArt: ZoneTypeArt? = nil) {
+    init(city: CitySimulation, sheet: Texture2D?, zoneTypeArt: ZoneTypeArt? = nil, building: @escaping (String) -> Texture2D? = { _ in nil }) {
         self.city = city
         self.sheet = sheet
         self.zoneTypeArt = zoneTypeArt
+        self.building = building
         let map = city.map
         chunkColumns = (map.width + Self.chunkTiles - 1) / Self.chunkTiles
         let rows = (map.height + Self.chunkTiles - 1) / Self.chunkTiles
@@ -245,7 +248,11 @@ final class MapRenderer {
     // has no shore or wood edge.
     private func drawPlanned(_ plan: BuildPlan, _ x: Int, _ y: Int) {
         let state = plan.state(x, y)
-        let zoneType = plan.zoneType.flatMap { zoneTypeArt?.drawings(forType: $0, on: state.use) }
+        if state.use == BuildingSpec.standsOn, plan.planned(x, y) != nil, let id = plan.type, let drawing = building(id) {
+            draw(drawing, part: state.zonePart, in: Self.place(of: x, y))
+            return
+        }
+        let zoneType = plan.type.flatMap { zoneTypeArt?.drawings(forType: $0, on: state.use) }
         let drawing = MicropolisTiles.number(
             state, roads: plan.connections(.road, x, y), lines: plan.connections(.power, x, y), rails: plan.connections(.rail, x, y),
             ground: [], center: .grass, zoneType: zoneType, x: x, y: y)
@@ -293,7 +300,23 @@ final class MapRenderer {
             DrawRectangleRec(destination, Palette.tile(city.map[x, y]))
             return
         }
+        let state = city.map[x, y]
+        if state.use == BuildingSpec.standsOn, let kind = city.definitions.building(of: city.map.centerState(x, y), on: city.map), let drawing = building(kind.id) {
+            draw(drawing, part: state.zonePart, in: destination)
+            return
+        }
         draw(index(of: x, y), sheet, destination)
+    }
+
+    // One tile of a building's own drawing.
+    private func draw(_ drawing: Texture2D, part: Int, in destination: Rectangle) {
+        let size = BuildingSpec.standsOn.footprint, tile = Float(Self.tileSize)
+        let source = Rectangle(x: Float(part % size) * tile, y: Float(part / size) * tile, width: tile, height: tile)
+        DrawTexturePro(drawing, source, destination, .zero, 0, .white)
+    }
+
+    private static func place(of x: Int, _ y: Int) -> Rectangle {
+        Rectangle(x: Float(x * tileSize), y: Float(y * tileSize), width: Float(tileSize), height: Float(tileSize))
     }
 
     // A drawing from the base game's sheet, or from the zone types' when its number is theirs.
@@ -307,9 +330,7 @@ final class MapRenderer {
     }
 
     private func drawSheet(_ drawing: Int, _ x: Int, _ y: Int, fallback: Color = Palette.fire) {
-        let destination = Rectangle(
-            x: Float(x * Self.tileSize), y: Float(y * Self.tileSize), width: Float(Self.tileSize), height: Float(Self.tileSize))
-        drawSheet(drawing, in: destination, fallback: fallback)
+        drawSheet(drawing, in: Self.place(of: x, y), fallback: fallback)
     }
 
     private func drawSheet(_ drawing: Int, in destination: Rectangle, fallback: Color) {

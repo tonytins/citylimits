@@ -42,7 +42,7 @@ final class CityView {
         let city = orders.city
         (self.city, self.orders) = (city, orders)
         self.assets = assets
-        renderer = MapRenderer(city: city, sheet: assets.tileSheet, zoneTypeArt: zoneTypeArt)
+        renderer = MapRenderer(city: city, sheet: assets.tileSheet, zoneTypeArt: zoneTypeArt, building: assets.building)
         explosions.reserveCapacity(Self.mostExplosions)
         camera.resize(to: Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight())))
         let size = Float(MapRenderer.tileSize)
@@ -118,8 +118,8 @@ final class CityView {
 
     // MARK: Strokes
 
-    func beginStroke(_ action: BuildAction, zoneType: String? = nil, at tile: (x: Int, y: Int)) {
-        let stroke = BuildStroke(action, tile.x, tile.y, zoneType: zoneType)
+    func beginStroke(_ action: BuildAction, type: String? = nil, at tile: (x: Int, y: Int)) {
+        let stroke = BuildStroke(action, tile.x, tile.y, type: type)
         self.stroke = stroke
         city.builder.plan(stroke, into: preview)
     }

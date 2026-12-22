@@ -184,6 +184,8 @@ enum StrokeText {
         case .notEnoughFunds: return gameText.string(ToolText.previewNoMoney, plan.cost)
         case .unknownZoneType: return gameText.string(ToolText.zoneTypeMissing)
         case .tooManyZoneTypes: return gameText.string(ToolText.tooManyZoneTypes)
+        case .unknownBuilding: return gameText.string(ToolText.buildingMissing)
+        case .notForSale: return gameText.string(ToolText.notForSale)
         default:
             if plan.tiles.isEmpty { return gameText.string(ToolText.nothingToDo) }
             return plan.isFree ? gameText.string(ToolText.previewFree) : gameText.string(ToolText.price, plan.cost)
@@ -209,6 +211,7 @@ enum StrokeText {
             case .stadium: return gameText.string(ToolText.builtStadium, price)
             case .seaport: return gameText.string(ToolText.builtSeaport, price)
             case .airport: return gameText.string(ToolText.builtAirport, price)
+            case .building: return gameText.string(ToolText.builtBuilding, price)
             case .zoneResidential, .zoneCommercial, .zoneIndustrial:
                 let zones = zoned == 1 ? gameText.string(ToolText.oneZone) : gameText.string(ToolText.zones, zoned)
                 return gameText.string(ToolText.zoned, zones, price)
@@ -224,6 +227,8 @@ enum StrokeText {
         case (.refused, .offTheMap): return gameText.string(ToolText.offTheMap)
         case (.refused, .unknownZoneType): return gameText.string(ToolText.zoneTypeMissing)
         case (.refused, .tooManyZoneTypes): return gameText.string(ToolText.tooManyZoneTypes)
+        case (.refused, .unknownBuilding): return gameText.string(ToolText.buildingMissing)
+        case (.refused, .notForSale): return gameText.string(ToolText.notForSale)
         case (.refused, _): return gameText.string(ToolText.refused)
         }
     }

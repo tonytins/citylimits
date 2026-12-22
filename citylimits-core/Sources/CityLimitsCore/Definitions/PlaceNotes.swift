@@ -23,6 +23,7 @@ extension CityDefinitions {
     /// What mods say of a tile, given the centre of what's there.
     func notes(of state: TileState, on map: TileMap) -> PlaceNotes {
         if state.isZoned { return zone(of: state, on: map).notes }
+        if let building = building(of: state, on: map) { return building.notes }
         if let plant = plants[state.use] { return plant.notes }
         if let service = services[state.use] { return service.notes }
         if let facility = facilities[state.use] { return facility.notes }

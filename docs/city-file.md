@@ -119,6 +119,7 @@ A zone or building has its tiles in turn from its first number, across and then 
 
 - **A building has to fit.** Its centre decides what it is, and every other tile is the matching part of it, a hole in it, or, on an empty residential zone, a house. A hole is clear ground, rubble, or a hazard. A part without a centre, a building off the map's edge, or two that overlap, is refused, as is a number not listed here. (A plain `.cty` is [mended](./saving.md#micropolis-cities) instead, since some real ones are broken.)
 - **A zone type a mod adds** is written as its core zone, a hotel as commercial. The `ZTYP` box says which zones are more.
+- **A building the game or a mod adds** is written as a hospital, which it stands on. The `BLDG` box says which hospitals are more.
 - **No disaster is under way** in a file CityLimits writes, since a city isn't saved during one. Fire and floods have numbers for the sake of `.cty` files, which can hold them.
 
 ## Boxes
@@ -140,9 +141,10 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | [`NBRS`](#nbrs) | The neighbours, made up and real | No deals, and every neighbour is made up |
 | [`CHAL`](#chal) | The challenge a city is being played as | Not a challenge |
 | [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
+| [`BLDG`](#bldg) | The buildings the game or a mod adds | Every one is a hospital |
 | [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
 
-`CHAL` and `ZTYP` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
+`CHAL`, `ZTYP`, and `BLDG` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
 
 ### Names that are taken
 
@@ -211,7 +213,7 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `roadEffect` | number | How well the roads are kept up, 0 to 32 |
 | `fireEffect`, `policeEffect` | numbers | How well each service is paid, 0 to 1000 |
 | `taxFund`, `roadFund`, `fireFund`, `policeFund` | 64-bit numbers | The year's money so far. Each count adds a whole year's worth, so a year ends at 48 times the real amount |
-| `ordinanceIncomeFund`, `ordinanceCostFund`, `dealIncomeFund`, `dealCostFund` | 64-bit numbers | What the ordinances and the neighbours' deals have earned and cost this year, counted the same way |
+| `ordinanceIncomeFund`, `ordinanceCostFund`, `dealIncomeFund`, `dealCostFund` | 64-bit numbers | What the ordinances have earned and cost this year, and then the neighbours' deals and [the buildings](#bldg) together, counted the same way |
 | `cut` | yes or no | Whether something went unpaid this year |
 | `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers; `cut`, yes or no; then `ordinanceIncome`, `ordinanceCost`, `dealIncome`, and `dealCost`, numbers. Missing in a city too young to have one |
 | `ordinances` | list of text | The ids of the ordinances in force. One that no installed definitions have, such as a missing mod's, is kept and written back, and is off until it's installed again |
@@ -268,7 +270,7 @@ Only in a `.ctyx`.
 | `endStep` | 64-bit number | When the goals are judged |
 | `won` | yes or no? | Missing until then |
 | `goals` | list of groups | `measure`, text; `atLeast` and `atMost`, each a number?, one of them at least there; and `text`, how it reads |
-| `actions` | list of groups | The strokes still to come: `step`, 64-bit; `tool`, text; `fromX`, `fromY`, `toX`, and `toY`, each −512 to 1023; and `zoneType`, text, which may be missing |
+| `actions` | list of groups | The strokes still to come: `step`, 64-bit; `tool`, text; `fromX`, `fromY`, `toX`, and `toY`, each −512 to 1023; and `zoneType`, text, the zone type to lay or, for the tool `Building`, the building, which may be missing for the rest |
 | `events` | list of groups | The disasters still to come: `step`, 64-bit, and `disaster`, text |
 
 `measure`, `tool`, and `disaster` are the names a [scenario](./scenarios.md#the-xml-version-1) has for them.
@@ -280,6 +282,16 @@ Only in a `.ctyx`.
 | `types` | list of groups | `id`, text; `core`, text, its core zone: `residential`, `commercial`, or `industrial`; and `zones`, a list of numbers, the x and y of each zone's centre in turn |
 
 An entry counts only while its zone still stands on the same core zone. A version that doesn't know the box keeps it while its player bulldozes the zone, and the leftover does no harm. A type no installed mod has plays as its core zone, and stays in the file.
+
+### BLDG
+
+Added in 0.9.205.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `kinds` | list of groups | `id`, text; `core`, text, what it stands on, always `hospital`; and `centres`, a list of numbers, the x and y of each building's centre in turn |
+
+An entry counts only while a hospital still stands there. A version that doesn't know the box shows a hospital and counts it as one of the city's own, so it may turn it back into a zone when there are too many. A building no installed mod has stands idle as a hospital, and stays in the file.
 
 ### RSME
 
@@ -325,7 +337,7 @@ What's kept is as the newer version left it, while the city may have been played
 | A mod | its `id` |
 | A city next door, its money, and its contracts | its `side` |
 | A power contract | its `number` |
-| A zone type | its `id` and `core` |
+| A zone type, or a building | its `id` and `core` |
 | A year in `BUDG`, a deal, an offer, the terms of a contract, and a challenge's goals, actions, and events | everything about it |
 
 To add something to the format:
@@ -370,7 +382,7 @@ citylimits-converter Joffburg.ctyf Joffburg.ctyx
 
 - `format` is `"ctyx"` or `"scn"`.
 - The histories, the settings, and the map hold the words as they are, 0 to 65,535. The map is 100 rows of 120, turned from the file's columns.
-- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `budget`, `neighbours`, `challenge`, `zoneTypes`, and `resume`. What may be missing is `null`.
+- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `budget`, `neighbours`, `challenge`, `zoneTypes`, `buildings`, and `resume`. What may be missing is `null`.
 - A box that isn't known, or wouldn't come back the same from its fields, as one with newer fields wouldn't, has its bytes as base64 in `data`.
 - JSON of an early file isn't read. Make it again from the file.
 

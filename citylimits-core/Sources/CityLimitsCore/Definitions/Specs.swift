@@ -123,10 +123,24 @@ public struct FacilitySpec: Hashable, Sendable {
     /// What a powered one does to the land around it, each effect at most once.
     public var influences: [InfluenceSpec] = []
     public var notes = PlaceNotes()
+}
 
-    public func influence(on effect: InfluenceEffect) -> InfluenceSpec? {
-        influences.first { $0.effect == effect }
-    }
+/// A building the definitions add, over one the engine has: its name and price, what it earns or
+/// costs, and what it does to the land around it. Mods can change the game's and add their own.
+public struct BuildingSpec: Hashable, Sendable {
+    /// What every building stands on, and is to a version that doesn't know buildings: the hospital,
+    /// 3 by 3, which the city's own rules leave alone but for its power and repairs.
+    public static let standsOn = TileUse.hospital
+
+    public var id: String
+    public var name: String
+    /// What placing one costs, or nil when it isn't for sale.
+    public var price: Int?
+    /// What one earns each year while it has power, or below zero what it costs, power or not.
+    public var money = 0
+    /// What a powered one does to the land around it, each effect at most once.
+    public var influences: [InfluenceSpec] = []
+    public var notes = PlaceNotes()
 }
 
 /// What the city's infrastructure costs, per tile, and what carries power besides lines.

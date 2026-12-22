@@ -519,11 +519,14 @@ public enum ToolText: String, TextKey {
     case refused
     case zoneTypeMissing
     case tooManyZoneTypes
+    case buildingMissing
+    case notForSale
+    case builtBuilding
 
     public var variables: Int {
         switch self {
         case .price, .previewNoMoney, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
-            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney: 1
+            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding: 1
         case .tile, .nameAndPrice, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned: 2
         default: 0
         }
@@ -603,6 +606,7 @@ public enum QueryText: String, TextKey {
     case light
     case heavy
     case budget
+    case earns
     /// A set: who may have drawn a building up.
     case architectName
 
@@ -657,10 +661,11 @@ public enum TileText: String, TextKey {
     case aStadium
     case aSeaport
     case anAirport
+    case damagedBuilding
 
     public var variables: Int {
         switch self {
-        case .zoneWithHouse, .zoneEmpty, .noPower, .damaged: 1
+        case .zoneWithHouse, .zoneEmpty, .noPower, .damaged, .damagedBuilding: 1
         case .zoneWithHouses: 2
         case .zoneLevel: 4
         default: 0

@@ -120,7 +120,7 @@ final class ZoneTypeArt {
     /// The drawings of the zone type a zone's centre names, when it has its own and the
     /// definitions have it on that zone.
     func drawings(forCenter center: TileState) -> MicropolisTiles.ZoneDrawings? {
-        guard center.zoneType > 0, !drawings.isEmpty, let id = city.map.zoneTypeID(center.zoneType) else { return nil }
+        guard center.type > 0, !drawings.isEmpty, let id = city.map.typeID(center.type) else { return nil }
         return drawings(forType: id, on: center.use)
     }
 
