@@ -122,6 +122,8 @@ public struct ScenarioRunner {
     public var onAction: ((ScenarioReport.Action) -> Void)?
     public var onEvent: ((ScenarioReport.Event) -> Void)?
     public var onCheck: ((ScenarioReport.Check) -> Void)?
+    /// Called with what an advisor would raise, which isn't in the report.
+    public var onAdvice: ((AdvisorTopic, CitySimulation) -> Void)?
     /// Whether each action's report lists every tile it changed.
     public var listsTiles = false
 
@@ -164,6 +166,7 @@ public struct ScenarioRunner {
         let strikes = scenario.strikes
         let checks = scenario.checks.sorted { ($0.tick, $0.index) < ($1.tick, $1.index) }
         var (nextAction, nextEvent, nextCheck) = (0, 0, 0)
+        var advisors = AdvisorDesk()
 
         for tick in 0...end {
             let date = scenario.date(at: tick).description
@@ -199,7 +202,9 @@ public struct ScenarioRunner {
                 report.goals = scenario.goals.map { Self.judge($0, in: city) }
                 break
             }
+            let month = city.date
             city.tick()
+            if city.date != month { advisors.lookOver(city).forEach { onAdvice?($0, city) } }
         }
 
         report.finalTick = city.tickCount

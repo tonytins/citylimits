@@ -26,6 +26,7 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<infrastructure>`](#infrastructure) | Roads, rail, power lines, parks, and the bulldozer |
 | [`<ordinance>`](#ordinances) | The city's ordinances, or adds one |
 | [`<economy>`](#economy) | What a new city starts with |
+| [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some. The game doesn't show them yet |
 
 The file lists only what it changes. A value you leave out keeps the base game's, which are Micropolis' unless said otherwise. The game reads the files in the order of their paths, letter by letter, so when two files in a mod change the same value, the later path wins.
 
@@ -276,6 +277,8 @@ Once a quarter, residents of a city of 2,000 people or more ask for an ordinance
 | `residentialDemand`, `commercialDemand`, `industrialDemand` | That demand, in the units the effects use | -2 000 to 2 000 |
 | `taxRate` | The tax rate, in percent | 0 to 20 |
 | `population` | The city's people | 0 to 10 000 000 |
+| `traffic` | The city's average, which jams from about 60 | 0 to 1 000 |
+| `roadFunding`, `fireFunding`, `policeFunding` | The share of its upkeep that service was last paid, in percent | 0 to 100 |
 
 The game's own, the most pressing first:
 
@@ -334,6 +337,38 @@ What a new city starts with. A city that already exists keeps its money and its 
 |---|---|---|
 | `startingFunds` | The money a new city starts with. The base game's is $20,000 | 0 to 1 000 000 |
 | `taxRate` | The tax rate a new city starts at, in percent. The base game's is 7 | 0 to 20 |
+
+## Advisors
+
+```xml
+<definitions version="1">
+  <advisor id="moss" name="Moss"/>
+  <topic id="traffic" advisor="moss"/>
+  <topic id="gridlock" advisor="moss" when="traffic" above="120"/>
+</definitions>
+```
+
+Advisors speak up about what's going on in the city, each about their own topics. **The game doesn't show them yet**: their window is planned for 0.9, and until then a [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise traffic`.
+
+An `<advisor>` with a new id adds one, and one with the id of an advisor there already renames them. There can be 16 in all. They need an `id`, 1 to 64 letters and digits that start with a letter, and a `name`.
+
+A `<topic>` is something one of them raises once it has lasted three months. One with the id of a topic there already changes what it gives, so the example's first hands `traffic` to Moss. One with a new id adds a topic, and needs an `advisor` and a `when`. There can be 64 in all.
+
+| Attribute | What it changes | Limits |
+|---|---|---|
+| `id` | Which topic to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
+| `advisor` | Whose it is | An advisor's id |
+| `when`, `above`, `below` | When it's raised | As [a petition's](#when-residents-ask-for-one), without `never` |
+
+The game's own:
+
+| Advisor | Topics |
+|---|---|
+| `kit`, Kit Welsh | `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime` |
+| `ciara`, Ciara Diamond | `power`, `pollution`, `housing`, `shops`, `jobs` |
+| `zack`, Zack Casey | `traffic`, `roads` |
+
+Advisors change nothing in a city.
 
 ## Mistakes the game catches
 

@@ -13,12 +13,17 @@ public struct CityDefinitions: Hashable, Sendable {
     public var economy: EconomySpec
     /// In the order the player is shown them.
     public var ordinances: [OrdinanceSpec]
+    /// Who advises the mayor, in the order the player is shown them.
+    public internal(set) var advisors: [AdvisorSpec]
+    /// What they speak up about. Each is one of theirs.
+    public internal(set) var advisorTopics: [AdvisorTopic]
     /// The mods applied, in order; empty for the base game.
     public var mods: [AppliedMod] = []
 
     public init(
         zones: [ZoneSpec], plants: [PlantSpec], services: [ServiceSpec], facilities: [FacilitySpec],
-        infrastructure: InfrastructureSpec, economy: EconomySpec, ordinances: [OrdinanceSpec], mods: [AppliedMod] = []
+        infrastructure: InfrastructureSpec, economy: EconomySpec, ordinances: [OrdinanceSpec],
+        advisors: [AdvisorSpec] = [], advisorTopics: [AdvisorTopic] = [], mods: [AppliedMod] = []
     ) {
         self.zones = Dictionary(uniqueKeysWithValues: zones.map { ($0.use, $0) })
         self.plants = Dictionary(uniqueKeysWithValues: plants.map { ($0.use, $0) })
@@ -27,6 +32,8 @@ public struct CityDefinitions: Hashable, Sendable {
         self.infrastructure = infrastructure
         self.economy = economy
         self.ordinances = ordinances
+        self.advisors = advisors
+        self.advisorTopics = advisorTopics
         self.mods = mods
     }
 
@@ -211,5 +218,24 @@ extension CityDefinitions {
             OrdinanceSpec(
                 id: "industrialPromotion", name: "Industrial promotion", money: -5, effects: [.industrialDemand: 50], category: .business,
                 petition: PetitionSpec(condition: .industrialDemand, limit: .below(-500), priority: 30)),
+        ],
+        // Three share every topic, as Tony Bark chose; a mod's advisor can take some over. Most
+        // hold where the city's own messages and headlines start to complain of the same thing.
+        advisors: [
+            AdvisorSpec(id: "kit", name: "Kit Welsh"), AdvisorSpec(id: "ciara", name: "Ciara Diamond"), AdvisorSpec(id: "zack", name: "Zack Casey"),
+        ],
+        advisorTopics: [
+            AdvisorTopic(id: "budget", advisor: "kit", condition: .budgetTrouble),
+            AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(12)),
+            AdvisorTopic(id: "fireFunding", advisor: "kit", condition: .fireFunding, limit: .below(70)),
+            AdvisorTopic(id: "policeFunding", advisor: "kit", condition: .policeFunding, limit: .below(70)),
+            AdvisorTopic(id: "crime", advisor: "kit", condition: .crime, limit: .above(100)),
+            AdvisorTopic(id: "power", advisor: "ciara", condition: .brownout),
+            AdvisorTopic(id: "pollution", advisor: "ciara", condition: .pollution, limit: .above(60)),
+            AdvisorTopic(id: "housing", advisor: "ciara", condition: .residentialDemand, limit: .above(CityDemand.residentialLimit / 2)),
+            AdvisorTopic(id: "shops", advisor: "ciara", condition: .commercialDemand, limit: .above(CityDemand.businessLimit / 2)),
+            AdvisorTopic(id: "jobs", advisor: "ciara", condition: .industrialDemand, limit: .above(CityDemand.businessLimit / 2)),
+            AdvisorTopic(id: "traffic", advisor: "zack", condition: .traffic, limit: .above(60)),
+            AdvisorTopic(id: "roads", advisor: "zack", condition: .roadFunding, limit: .below(63)),
         ])
 }

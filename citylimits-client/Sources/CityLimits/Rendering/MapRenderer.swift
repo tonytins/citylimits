@@ -239,6 +239,30 @@ final class MapRenderer {
         drawSheet(drawing, x, y, fallback: Palette.tile(state))
     }
 
+    /// Draws a zone or building in the middle of `area`, as big as whole pixels let it, with what's
+    /// wrong there over it. A road, a line, or a park is drawn with the tiles around it, as one
+    /// tile alone says little. Call outside the camera.
+    func drawBuilding(_ query: CityQuery, in area: Rectangle, fireFrame: Int) {
+        let footprint = query.state.use.footprint
+        let margin = footprint == 1 ? 1 : 0
+        let size = footprint + margin * 2
+        let side = Float(size * Self.tileSize)
+        let tile = Float(Self.tileSize) * max(1, (min(area.width, area.height) / side).rounded(.down))
+        let corner = Footprint.offsetFromCenter(part: 0, size: footprint)
+        let left = (area.x + (area.width - tile * Float(size)) / 2).rounded(), top = (area.y + (area.height - tile * Float(size)) / 2).rounded()
+        for row in 0..<size {
+            for column in 0..<size {
+                let (x, y) = (query.x + corner.dx - margin + column, query.y + corner.dy - margin + row)
+                guard city.map.contains(x, y) else { continue }
+                let place = Rectangle(x: left + Float(column) * tile, y: top + Float(row) * tile, width: tile, height: tile)
+                drawTile(x, y, in: place)
+                if city.hazards.isFlooded(x, y) { drawSheet(MicropolisTiles.flood(x, y), in: place, fallback: Palette.flood) }
+                if city.hazards.isRadioactive(x, y) { drawSheet(MicropolisTiles.radiation, in: place, fallback: Palette.radiation) }
+                if city.hazards.isBurning(x, y) { drawSheet(TileAtlas.fire(x, y, frame: fireFrame), in: place, fallback: Palette.fire) }
+            }
+        }
+    }
+
     // MARK: Tiles
 
     private func index(of x: Int, _ y: Int) -> Int {
@@ -248,7 +272,10 @@ final class MapRenderer {
     }
 
     private func drawTile(_ x: Int, _ y: Int, left: Int, top: Int) {
-        let destination = Rectangle(x: Float(left), y: Float(top), width: Float(Self.tileSize), height: Float(Self.tileSize))
+        drawTile(x, y, in: Rectangle(x: Float(left), y: Float(top), width: Float(Self.tileSize), height: Float(Self.tileSize)))
+    }
+
+    private func drawTile(_ x: Int, _ y: Int, in destination: Rectangle) {
         guard let sheet else {
             DrawRectangleRec(destination, Palette.tile(city.map[x, y]))
             return
@@ -269,6 +296,10 @@ final class MapRenderer {
     private func drawSheet(_ drawing: Int, _ x: Int, _ y: Int, fallback: Color = Palette.fire) {
         let destination = Rectangle(
             x: Float(x * Self.tileSize), y: Float(y * Self.tileSize), width: Float(Self.tileSize), height: Float(Self.tileSize))
+        drawSheet(drawing, in: destination, fallback: fallback)
+    }
+
+    private func drawSheet(_ drawing: Int, in destination: Rectangle, fallback: Color) {
         guard let sheet else {
             DrawRectangleRec(destination, fallback)
             return

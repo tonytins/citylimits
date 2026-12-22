@@ -26,7 +26,11 @@ public enum SpecFormat {
     public static let maxOrdinanceMoney = 1000
     /// The most ordinances a city's definitions can hold, the game's and every mod's.
     public static let maxOrdinances = 64
+    /// The most advisors, and topics between them, a city's definitions can hold.
+    public static let maxAdvisors = 16
+    public static let maxAdvisorTopics = 64
     static let maxPetitionFires = 1000
+    static let maxTrafficAverage = 1000
     static let maxPetitionPopulation = 10_000_000
     /// What a petition's `when` says for an ordinance nobody asks for.
     static let noPetition = "never"
@@ -66,7 +70,7 @@ public enum SpecFormat {
         }
     }
 
-    /// Whether an id can name an ordinance: 1 to 64 letters and digits, starting with a letter, as
+    /// Whether an id can name an ordinance, an advisor, or a topic: 1 to 64 letters and digits, starting with a letter, as
     /// `salesTax` does.
     public static func isValidOrdinanceId(_ id: String) -> Bool {
         guard (1...64).contains(id.utf8.count), let first = id.utf8.first, isLetter(first) else { return false }
@@ -126,6 +130,9 @@ extension CityDefinitions {
         try applyFacilities(root.elements("facility"))
         try applyInfrastructure(root.elements("infrastructure"))
         try applyOrdinances(root.elements("ordinance"))
+        // The advisors first, so a topic can go to one this file adds.
+        try applyAdvisors(root.elements("advisor"))
+        try applyTopics(root.elements("topic"))
         if var economy = try root.object("economy") {
             try applyEconomy(&economy)
             economy.finish()
@@ -355,13 +362,7 @@ extension CityDefinitions {
     // and needs a name and a category, so a misspelt id is refused rather than taken for a new one.
     private mutating func applyOrdinances(_ entries: [XMLFields]) throws(FormatError) {
         var ordinances = self.ordinances
-        try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) -> String in
-            let id = try entry.requiredString("id")
-            guard SpecFormat.isValidOrdinanceId(id) else {
-                throw FormatError("\(entry.at("id")): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
-            }
-            return id
-        }) { (entry: inout XMLFields, id: String) throws(FormatError) in
+        try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
             let name = try Self.name(&entry)
             let category = try Self.category(&entry)
             let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
@@ -389,6 +390,60 @@ extension CityDefinitions {
         self.ordinances = ordinances
     }
 
+    private static func id(_ entry: inout XMLFields) throws(FormatError) -> String {
+        let id = try entry.requiredString("id")
+        guard SpecFormat.isValidOrdinanceId(id) else {
+            throw FormatError("\(entry.at("id")): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
+        }
+        return id
+    }
+
+    private mutating func applyAdvisors(_ entries: [XMLFields]) throws(FormatError) {
+        var advisors = self.advisors
+        try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
+            guard let name = try Self.name(&entry) else { throw FormatError("\(entry.at("name")): is required.") }
+            if let index = advisors.firstIndex(where: { $0.id == id }) {
+                advisors[index].name = name
+                return
+            }
+            guard advisors.count < SpecFormat.maxAdvisors else {
+                throw FormatError("\(entry.at("id")): '\(id)' would be advisor \(advisors.count + 1); the most is \(SpecFormat.maxAdvisors).")
+            }
+            advisors.append(AdvisorSpec(id: id, name: name))
+        }
+        self.advisors = advisors
+    }
+
+    // A topic the definitions have is changed by what an entry gives, as when it goes to another
+    // advisor. One they don't is added, and needs an advisor and a condition.
+    private mutating func applyTopics(_ entries: [XMLFields]) throws(FormatError) {
+        var topics = advisorTopics
+        let advisors = self.advisors
+        try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
+            let advisor = entry.string("advisor")
+            if let advisor, !advisors.contains(where: { $0.id == advisor }) {
+                throw FormatError("\(entry.at("advisor")): '\(advisor)' isn't an advisor.")
+            }
+            let when: (condition: CityCondition, limit: ConditionLimit)? = if entry.has("when") { try Self.condition(&entry) } else { nil }
+            guard when != nil || !(entry.has("above") || entry.has("below")) else {
+                throw FormatError("\(entry.at("when")): is required with above or below.")
+            }
+            if let index = topics.firstIndex(where: { $0.id == id }) {
+                if let advisor { topics[index].advisor = advisor }
+                if let when { (topics[index].condition, topics[index].limit) = when }
+                return
+            }
+            guard let advisor, let when else {
+                throw FormatError("\(entry.at("id")): '\(id)' isn't a topic yet. A new one needs an advisor and a when.")
+            }
+            guard topics.count < SpecFormat.maxAdvisorTopics else {
+                throw FormatError("\(entry.at("id")): '\(id)' would be topic \(topics.count + 1); the most is \(SpecFormat.maxAdvisorTopics).")
+            }
+            topics.append(AdvisorTopic(id: id, advisor: advisor, condition: when.condition, limit: when.limit))
+        }
+        advisorTopics = topics
+    }
+
     private static func category(_ entry: inout XMLFields) throws(FormatError) -> OrdinanceCategory? {
         guard let name = entry.string("category") else { return nil }
         guard let category = OrdinanceCategory(rawValue: name) else {
@@ -406,15 +461,22 @@ extension CityDefinitions {
             fields.finish()
             return .some(nil)
         }
-        guard let condition = PetitionCondition(rawValue: name) else {
-            let names = PetitionCondition.allCases.map(\.rawValue) + [SpecFormat.noPetition]
-            throw FormatError("\(fields.at("when")): '\(name)' is not one of \(names.joined(separator: ", ")).")
-        }
-        let limit = try Self.limit(&fields, of: condition)
+        let (condition, limit) = try Self.condition(&fields, or: [SpecFormat.noPetition])
         let priority = try fields.int("priority", in: PetitionSpec.priorities) ?? PetitionSpec.usualPriority
         fields.finish()
         let headline = fields.tag.text.isEmpty ? nil : try SpecFormat.line(fields.tag.text, atMost: SpecFormat.maxLineLength, at: fields.path)
         return PetitionSpec(condition: condition, limit: limit, priority: priority, headline: headline)
+    }
+
+    // A condition and how far it has to go. `others` are words `when` takes besides, for what to say
+    // of one it doesn't.
+    private static func condition(_ fields: inout XMLFields, or others: [String] = []) throws(FormatError) -> (condition: CityCondition, limit: ConditionLimit) {
+        let name = try fields.requiredString("when")
+        guard let condition = CityCondition(rawValue: name) else {
+            let names = CityCondition.allCases.map(\.rawValue) + others
+            throw FormatError("\(fields.at("when")): '\(name)' is not one of \(names.joined(separator: ", ")).")
+        }
+        return (condition, try limit(&fields, of: condition))
     }
 
     private static func description(_ entry: inout XMLFields) throws(FormatError) -> String? {
@@ -423,7 +485,7 @@ extension CityDefinitions {
         return try SpecFormat.line(element.tag.text, atMost: SpecFormat.maxLineLength, at: element.path)
     }
 
-    private static func limit(_ fields: inout XMLFields, of condition: PetitionCondition) throws(FormatError) -> PetitionSpec.Limit {
+    private static func limit(_ fields: inout XMLFields, of condition: CityCondition) throws(FormatError) -> ConditionLimit {
         guard let range = condition.range else {
             guard fields.string("above") == nil, fields.string("below") == nil else {
                 throw FormatError("\(fields.path): \(condition.rawValue) takes no above or below.")
@@ -464,6 +526,8 @@ extension CityDefinitions {
             SpecFile("\(name).xml", XMLTag("definitions", SchemaLinks.attributes(for: "definitions"), children: entries).document())
         }
     }
+
+    private static let advisorsFile = "advisors"
 
     /// Every value but the zone types', by the file of `common/` each kind is in.
     func specTags() -> [(file: String, entries: [XMLTag])] {
@@ -509,20 +573,23 @@ extension CityDefinitions {
                     Self.petitionTag(ordinance.petition),
                 ] + (ordinance.description.map { [XMLTag("description", text: $0)] } ?? []))
             }),
+            (Self.advisorsFile, advisors.map { XMLTag("advisor", [("id", $0.id), ("name", $0.name)]) } + advisorTopics.map { topic in
+                XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit)])
+            }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")])]),
         ]
     }
 
     /// A number two computers share when a city would run on the same numbers on both: the
-    /// definitions, their zone types, and the mods they came from. A zone type's images aren't in
-    /// it, as they change nothing in the city.
+    /// definitions, their zone types, and the mods they came from. A zone type's images and the
+    /// advisors aren't in it, as they change nothing in the city.
     public func checksum() -> UInt64 {
         var hash = FNV1a()
         func add(_ text: String) {
             for byte in text.utf8 { hash.add(byte) }
             hash.add(0)
         }
-        for file in specFiles() { add(file.text) }
+        for file in specFiles() where file.name != "\(Self.advisorsFile).xml" { add(file.text) }
         for type in zoneTypes.values.sorted(by: { $0.id < $1.id }) {
             add(type.id)
             add(type.name)
@@ -534,12 +601,15 @@ extension CityDefinitions {
 
     private static func petitionTag(_ petition: PetitionSpec?) -> XMLTag {
         guard let petition else { return XMLTag("petition", [("when", SpecFormat.noPetition)]) }
-        let limit: (String, String?) = switch petition.limit {
+        return XMLTag("petition", [("when", petition.condition.rawValue), attribute(of: petition.limit), ("priority", "\(petition.priority)")], text: petition.headline ?? "")
+    }
+
+    private static func attribute(of limit: ConditionLimit) -> (String, String?) {
+        switch limit {
         case .isSo: ("above", nil)
         case .above(let number): ("above", "\(number)")
         case .below(let number): ("below", "\(number)")
         }
-        return XMLTag("petition", [("when", petition.condition.rawValue), limit, ("priority", "\(petition.priority)")], text: petition.headline ?? "")
     }
 
     private func infrastructureEntry(_ id: String, _ price: Int, carries: Bool? = nil) -> XMLTag {

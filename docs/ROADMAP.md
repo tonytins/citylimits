@@ -56,7 +56,7 @@ Settled with Tony Bark on 2026-12-22: this band is polish, and the advisors and 
 
 Settled with Tony Bark on 2026-12-22, from SimCity 3000's and SimCity 4's query windows. Pointing at a tile says what it is, as before, and clicking something the city has built, a zone, a building, a road, rail, a power line, or a park, opens a window about it. Bare land has none.
 
-- [ ] Phase 1: the tool is called Query, and its window opens, with a picture, the name, the readings everything shares, and an architect, who is only for fun and picked by where the building stands, so nothing is saved. Under the hood, the advisors and their topics become data, as ordinances are, and a run with no window logs what each would raise.
+- [x] Phase 1: the tool is called Query, and its window opens, with a picture, the name, the readings everything shares, and an architect, who is only for fun and picked by where the building stands, so nothing is saved. Under the hood, the advisors and their topics become data, as ordinances are, and a run with no window logs what each would raise.
 - [ ] Phase 2: each kind of building's own readings, such as what a power plant supplies and what a station costs, with a link to the budget.
 - [ ] Phase 3: a description and readings from mods, for what they add or change, with a guide and an example.
 
@@ -355,6 +355,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.8.6xx begins, with its phase 1: Inspect is the Query tool, with a window about what's clicked, and the advisors and their topics are data a mod can change, which only a run with no window tells of so far. |
 | 2026-12-22 | minor | 0.9 is planned with Tony Bark in two bands, the advisors and the petitioners, who share one window. 0.8 ends with 0.8.6xx, the Query window and the advisors' data. Services from mods, and mods that can be tuned in play, are left for 1.x. |
 | 2026-12-22 | minor | 0.8.5xx becomes polish, as Tony Bark chose, and the advisors and the petitioners move to 0.9. Phases 2 and 3 are done: Hudini brought up to date with the windows made forms, and the ticker trimmed of lapsed offers and signed deals. |
 | 2026-12-22 | minor | 0.8.5xx begins, replanned in five phases with Tony Bark: the player as mayor first, then the advisors' window, what they say, asking to be heard, and mods. Phase 1, the mayor, is done. |

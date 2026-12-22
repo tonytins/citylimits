@@ -449,7 +449,7 @@ public enum ToolText: String, TextKey {
     case safetyGroup
     case leisureGroup
     case portsGroup
-    case inspect
+    case query
     case road
     case residential
     case commercial
@@ -465,7 +465,7 @@ public enum ToolText: String, TextKey {
     case stadium
     case seaport
     case airport
-    case inspectShort
+    case queryShort
     case roadShort
     case residentialShort
     case commercialShort
@@ -556,6 +556,32 @@ public enum EditorText: String, TextKey {
         default: 0
         }
     }
+}
+
+/// The Query window.
+public enum QueryText: String, TextKey {
+    public static let table = 25
+
+    case title
+    case burning
+    case flooded
+    case radioactive
+    case damaged
+    case power
+    case landValue
+    case crime
+    case pollution
+    case architect
+    case powered
+    case unpowered
+    case none
+    case low
+    case medium
+    case high
+    /// A set: who may have drawn a building up.
+    case architectName
+
+    public var variables: Int { 0 }
 }
 
 /// What the pointer says of the tile under it.

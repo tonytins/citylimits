@@ -466,8 +466,8 @@ public final class CitySimulation {
         onEvent?(.ordinance(OrdinanceNews(ordinance: wanted, kind: .petition)))
     }
 
-    // How the city stands on what a petition can be about; 1 or 0 for what's only so or not.
-    private func standing(on condition: PetitionCondition) -> Int {
+    // How the city stands on a condition; 1 or 0 for what's only so or not.
+    func standing(on condition: CityCondition) -> Int {
         switch condition {
         case .brownout: power.isBrownedOut ? 1 : 0
         case .crime: maps.crimeAverage
@@ -479,6 +479,10 @@ public final class CitySimulation {
         case .industrialDemand: demand.industrial
         case .taxRate: budget.taxRate
         case .population: census.cityPopulation
+        case .traffic: traffic.average
+        case .roadFunding: budget.roadEffect * CityBudget.fullFunding / CityBudget.fullRoadEffect
+        case .fireFunding: budget.fireEffect * CityBudget.fullFunding / CityBudget.fullServiceEffect
+        case .policeFunding: budget.policeEffect * CityBudget.fullFunding / CityBudget.fullServiceEffect
         }
     }
 

@@ -1,16 +1,16 @@
 import CityLimitsCore
 import CityLimitsText
 
-/// A tool the player can hold: one that builds, or Inspect, which reads what a tile is. They're
+/// A tool the player can hold: one that builds, or Query, which reads what a tile is. They're
 /// in the order their groups show them.
 enum Tool: CaseIterable, Hashable {
-    case inspect, bulldozer, road, rail, residential, commercial, industrial
+    case query, bulldozer, road, rail, residential, commercial, industrial
     case powerLine, coalPowerPlant, nuclearPowerPlant, fireStation, policeStation, park, stadium, seaport, airport
 
     /// The group it's in, or nil for one with a button of its own.
     var group: ToolGroup? {
         switch self {
-        case .inspect, .bulldozer: nil
+        case .query, .bulldozer: nil
         case .road, .rail: .roads
         case .residential, .commercial, .industrial: .zones
         case .powerLine, .coalPowerPlant, .nuclearPowerPlant: .power
@@ -20,10 +20,10 @@ enum Tool: CaseIterable, Hashable {
         }
     }
 
-    /// What the tool does to the map, or nil for Inspect.
+    /// What the tool does to the map, or nil for Query.
     var action: BuildAction? {
         switch self {
-        case .inspect: nil
+        case .query: nil
         case .road: .road
         case .residential: .zoneResidential
         case .commercial: .zoneCommercial
@@ -44,7 +44,7 @@ enum Tool: CaseIterable, Hashable {
 
     var name: String {
         switch self {
-        case .inspect: gameText.string(ToolText.inspect)
+        case .query: gameText.string(ToolText.query)
         case .road: gameText.string(ToolText.road)
         case .residential: gameText.string(ToolText.residential)
         case .commercial: gameText.string(ToolText.commercial)
@@ -66,7 +66,7 @@ enum Tool: CaseIterable, Hashable {
     /// A few letters, for a button whose icon is missing.
     var shortName: String {
         switch self {
-        case .inspect: gameText.string(ToolText.inspectShort)
+        case .query: gameText.string(ToolText.queryShort)
         case .road: gameText.string(ToolText.roadShort)
         case .residential: gameText.string(ToolText.residentialShort)
         case .commercial: gameText.string(ToolText.commercialShort)
@@ -88,7 +88,7 @@ enum Tool: CaseIterable, Hashable {
     /// Its icon's file in `Assets/tools`, without `.png`; the highlighted one adds `hi`.
     var iconName: String {
         switch self {
-        case .inspect: "icqry"
+        case .query: "icqry"
         case .road: "icroad"
         case .residential: "icres"
         case .commercial: "iccom"

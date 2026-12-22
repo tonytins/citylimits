@@ -3,10 +3,10 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// The tools, in a strip on top of the bar (`Interface/tools.uix`): Inspect and Bulldoze, and a
+/// The tools, in a strip on top of the bar (`Interface/tools.uix`): Query and Bulldoze, and a
 /// button for each group of the rest, which opens its tools in a row above it. The row stays open
 /// until its button is pressed again or Escape closes it. A city that can't be built in has
-/// Inspect alone.
+/// Query alone.
 @MainActor
 final class ToolStrip {
     /// What a button of the strip is for. Its name is its region's in the document.
@@ -18,7 +18,7 @@ final class ToolStrip {
 
         var name: String {
             switch self {
-            case .tool(let tool): tool == .inspect ? "inspect" : "bulldozer"
+            case .tool(let tool): tool == .query ? "query" : "bulldozer"
             case .group(let group): group.rawValue
             case .data: "data"
             }
@@ -75,7 +75,7 @@ final class ToolStrip {
         self.zoneTypeArt = zoneTypeArt
         self.definitions = definitions
         self.canBuild = canBuild
-        buttons = canBuild ? [.tool(.inspect), .tool(.bulldozer)] + ToolGroup.allCases.map(Button.group) : [.tool(.inspect)]
+        buttons = canBuild ? [.tool(.query), .tool(.bulldozer)] + ToolGroup.allCases.map(Button.group) : [.tool(.query)]
     }
 
     // MARK: Where things are
@@ -217,7 +217,7 @@ final class ToolStrip {
 
     /// Holds a tool and opens a group, as another strip of the same city had them.
     func take(_ tool: PaletteTool?, open group: ToolGroup?) {
-        selected = canBuild || tool?.tool == .inspect ? tool : nil
+        selected = canBuild || tool?.tool == .query ? tool : nil
         open = canBuild ? group : nil
     }
 

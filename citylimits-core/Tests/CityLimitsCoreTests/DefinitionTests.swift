@@ -282,6 +282,42 @@ struct DefinitionTests {
         }
     }
 
+    @Test func aModAddsAnAdvisorWhoTakesATopicOver() throws {
+        let base = CityDefinitions.base
+        let changed = try base.applying([Self.xml("""
+            <topic id="traffic" advisor="moss"/>
+            <topic id="grid" advisor="moss" when="fireFunding" below="50"/>
+            <topic id="taxes" when="taxRate" above="9"/>
+            <advisor id="moss" name="Moss"/>
+            <advisor id="kit" name="Kit"/>
+            """)])
+        #expect(changed.advisors.map(\.name) == ["Kit", "Ciara Diamond", "Zack Casey", "Moss"])
+        let traffic = try #require(changed.advisorTopics.first { $0.id == "traffic" })
+        #expect(traffic == AdvisorTopic(id: "traffic", advisor: "moss", condition: .traffic, limit: .above(60)))
+        #expect(changed.advisorTopics.first { $0.id == "taxes" } == AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(9)))
+        #expect(changed.advisorTopics.last == AdvisorTopic(id: "grid", advisor: "moss", condition: .fireFunding, limit: .below(50)))
+        #expect(changed.advisorTopics.count == base.advisorTopics.count + 1)
+        #expect(try base.applying(changed.specFiles()) == changed)
+        // They change nothing in a city, so a region's log replays without them.
+        #expect(changed.checksum() == base.checksum())
+    }
+
+    @Test(arguments: [("advisor", #"name="A""#, SpecFormat.maxAdvisors), ("topic", #"advisor="kit" when="brownout""#, SpecFormat.maxAdvisorTopics)])
+    func advisorsAndTopicsHaveAMost(kind: String, rest: String, most: Int) {
+        let base = CityDefinitions.base
+        let room = most - (kind == "advisor" ? base.advisors.count : base.advisorTopics.count)
+        let many = (0...room).map { "<\(kind) id=\"extra\($0)\" \(rest)/>" }.joined(separator: "\n")
+        #expect(throws: FormatError("any-name.xml: line \(room + 2), <\(kind)> id: 'extra\(room)' would be \(kind) \(most + 1); the most is \(most).")) {
+            try base.applying([Self.xml(many)])
+        }
+    }
+
+    @Test func theBasesTopicsAreAllItsAdvisors() {
+        let base = CityDefinitions.base
+        #expect(Set(base.advisorTopics.map(\.advisor)) == Set(base.advisors.map(\.id)))
+        #expect(Set(base.advisorTopics.map(\.id)).count == base.advisorTopics.count)
+    }
+
     @Test func whatAReaderDoesntKnowIsIgnoredAndNoted() throws {
         let ignored = IgnoredParts()
         var root = try XMLFields.root(XMLTag.parse("""
@@ -317,8 +353,15 @@ struct DefinitionTests {
         (#"<ordinance id="curfew" name="Curfew"/>"#, "line 2, <ordinance> id: 'curfew' isn't an ordinance yet. A new one needs a name and a category."),
         (#"<ordinance id="late-night" name="Curfew" category="safety"/>"#, "line 2, <ordinance> id: 'late-night' needs 1 to 64 letters and digits, starting with a letter."),
         (#"<ordinance id="curfew" name="Curfew" category="bedtime"/>"#, "line 2, <ordinance> category: 'bedtime' is not one of money, safety, environment, business, other."),
+        (#"<advisor id="moss"/>"#, "line 2, <advisor> name: is required."),
+        (#"<advisor id="Mr Moss" name="Moss"/>"#, "line 2, <advisor> id: 'Mr Moss' needs 1 to 64 letters and digits, starting with a letter."),
+        (#"<topic id="traffic" advisor="moss"/>"#, "line 2, <topic> advisor: 'moss' isn't an advisor."),
+        (#"<topic id="grid" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs an advisor and a when."),
+        (#"<topic id="traffic" above="9"/>"#, "line 2, <topic> when: is required with above or below."),
+        (#"<topic id="traffic" when="never"/>"#, "line 2, <topic> when: 'never' is not one of brownout, crime, pollution, fires, budgetTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, traffic, roadFunding, fireFunding, policeFunding."),
+        (#"<topic id="traffic" when="roadFunding" below="101"/>"#, "line 2, <topic> below: needs a number from 0 to 100, not 101."),
         (#"<ordinance id="salesTax"><petition/></ordinance>"#, "line 2, <petition> when: is required."),
-        (#"<ordinance id="salesTax"><petition when="rain"/></ordinance>"#, "line 2, <petition> when: 'rain' is not one of brownout, crime, pollution, fires, budgetTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, never."),
+        (#"<ordinance id="salesTax"><petition when="rain"/></ordinance>"#, "line 2, <petition> when: 'rain' is not one of brownout, crime, pollution, fires, budgetTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, traffic, roadFunding, fireFunding, policeFunding, never."),
         (#"<ordinance id="salesTax"><petition when="crime"/></ordinance>"#, "line 2, <petition>: crime needs either above or below."),
         (#"<ordinance id="salesTax"><petition when="crime" above="1" below="9"/></ordinance>"#, "line 2, <petition>: crime needs either above or below."),
         (#"<ordinance id="salesTax"><petition when="brownout" above="1"/></ordinance>"#, "line 2, <petition>: brownout takes no above or below."),

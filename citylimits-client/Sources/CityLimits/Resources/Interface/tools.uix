@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The tools, in a strip on top of the bar: Inspect and Bulldoze on their own, then a button for
+<!-- The tools, in a strip on top of the bar: Query and Bulldoze on their own, then a button for
      each group, which opens its tools in a row above. The game centres it on the screen, draws the
      buttons' icons into their regions, and answers clicks on them. A region is named after its
      tool or its group. -->
 <UIScript version="1">
   <Window width="800" height="38"/>
 
-  <Region name="inspect" x="242" y="4" width="30" height="30"/>
+  <Region name="query" x="242" y="4" width="30" height="30"/>
   <Region name="bulldozer" x="280" y="4" width="30" height="30"/>
   <Region name="divider" x="319" y="8" width="1" height="22"/>
   <Region name="roads" x="328" y="4" width="30" height="30"/>

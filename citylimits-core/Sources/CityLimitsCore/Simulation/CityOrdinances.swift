@@ -69,11 +69,11 @@ public final class CityOrdinances {
     /// What a city asks for, as SimCity 3000's petitions do: of the ordinances not in force whose
     /// condition is met, the one with the highest priority, and the first listed of equals.
     /// `standing` tells how the city stands on a condition.
-    func mostWanted(population: Int, standing: (PetitionCondition) -> Int) -> OrdinanceSpec? {
+    func mostWanted(population: Int, standing: (CityCondition) -> Int) -> OrdinanceSpec? {
         guard population >= Self.petitionPopulation else { return nil }
         var wanted: (ordinance: OrdinanceSpec, priority: Int)?
         for index in all.indices where !enactedFlags[index] {
-            guard let petition = all[index].petition, petition.isMet(by: standing(petition.condition)) else { continue }
+            guard let petition = all[index].petition, petition.limit.isMet(by: standing(petition.condition)) else { continue }
             if let wanted, wanted.priority >= petition.priority { continue }
             wanted = (all[index], petition.priority)
         }

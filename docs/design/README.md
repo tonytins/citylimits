@@ -32,7 +32,7 @@ The rows are laid out for a window 800 pixels high and scale with it. `Shell/Sky
 
 ### The tools
 
-The game has the tools on a strip over the bar, as in the mock-up. Inspect and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
+The game has the tools on a strip over the bar, as in the mock-up. Query and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
 
 In a region, a Region and City switch is at the left end of the strip, in the same place over both.
 
@@ -60,7 +60,7 @@ The key bindings move from the bottom of the screen into a help window of their 
 - **The ticker never runs dry:** there is always news scrolling by, and headlines fill the gaps between notices. It stays where it is, under the bar, and never moves.
 - **A disaster interrupts the news.** While anything burns or floods, or a monster or a tornado is about, its red lines go round alone. The other news waits, and picks up where it was cut off once the disaster is over. Only the game's own notices, such as why the city can't be saved, still come through.
 - **Build hints** (what a stroke costs, why it can't be built, and what it came to) show beside the pointer, in black on yellow, rather than on the ticker, so they come at once.
-- **The tile readout** is the Inspect tool's hint beside the pointer, rather than a panel above the bar.
+- **The tile readout** is the Query tool's hint beside the pointer, rather than a panel above the bar.
 - **The ticker stands still while the city is paused.**
 - **The help window** moves like the budget and demand panels, keeps the city running, and F1 opens it too.
 - **The loading screen's phrases** scroll by one after another, in the manner of a loading screen, starting with "Reticulating splines".

@@ -22,8 +22,8 @@
 20.tool ^Select the tool; click again to deselect^
 21.buildControl ^Drag on the map^
 22.build ^Build with the selected tool^
-23.inspectControl ^Inspect tool^
-24.inspect ^Point at a tile to read what it is^
+23.queryControl ^Query tool^
+24.query ^Point at a tile to read what it is, click for more^
 25.zoomControl ^Wheel^
 26.zoom ^Zoom in and out^
 27.miniMapControl ^Mini map^

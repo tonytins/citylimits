@@ -3,7 +3,7 @@
 1.tile ^Tile %s, %s^
 2.nameAndPrice ^%s · %s^
 3.roadsGroup ^Roads^
-4.inspect ^Inspect^
+4.query ^Query^
 5.road ^Road^
 6.residential ^Residential^
 7.commercial ^Commercial^
@@ -19,7 +19,7 @@
 17.stadium ^Stadium^
 18.seaport ^Seaport^
 19.airport ^Airport^
-20.inspectShort ^?^
+20.queryShort ^?^
 21.roadShort ^Rd^
 22.residentialShort ^R^
 23.commercialShort ^C^

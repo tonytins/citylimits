@@ -1,0 +1,36 @@
+// The Query window: what the city has built somewhere, and how it's doing.
+// The readings are down its left side, and how each stands beside it.
+
+1.title ^Query^
+2.burning ^On fire^
+3.flooded ^Flooded^
+4.radioactive ^Radioactive^
+5.damaged ^Damaged^
+
+10.power ^Power^
+11.landValue ^Land value^
+12.crime ^Crime^
+13.pollution ^Pollution^
+14.architect ^Architect^
+
+20.powered ^Yes^
+21.unpowered ^No^
+22.none ^None^
+23.low ^Low^
+24.medium ^Medium^
+25.high ^High^
+
+// Who drew a building up, picked by where it stands. Lines with the same name are a set the game
+// picks from: add more, with a new number each. A new one can change who drew up what.
+40.architectName ^Ingrid Beaver^
+41.architectName ^Walter Swallow^
+42.architectName ^Pilar Wren^
+43.architectName ^Amos Badger^
+44.architectName ^Greta Stork^
+45.architectName ^Silas Vole^
+46.architectName ^Nadia Lynx^
+47.architectName ^Odette Crane^
+48.architectName ^Rufus Groundhog^
+49.architectName ^Juno Hare^
+50.architectName ^Emil Woodchuck^
+51.architectName ^Theo Marmot^

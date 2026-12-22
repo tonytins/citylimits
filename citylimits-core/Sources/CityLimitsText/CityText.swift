@@ -27,6 +27,51 @@ extension GameText {
             mayorAway: lines(RegionNewsText.mayorAway))
     }
 
+    /// What the Query window says of a place: its name, what's wrong there, and its readings.
+    public struct QueryWords: Hashable, Sendable {
+        public struct Row: Hashable, Sendable {
+            public let label: String
+            public let value: String
+        }
+
+        public let name: String
+        public let condition: String?
+        public let rows: [Row]
+    }
+
+    public func words(for query: CityQuery, in city: CitySimulation) -> QueryWords {
+        var rows: [QueryWords.Row] = []
+        func add(_ label: QueryText, _ value: String) { rows.append(QueryWords.Row(label: string(label), value: value)) }
+        if let isPowered = query.isPowered { add(.power, string(isPowered ? QueryText.powered : .unpowered)) }
+        add(.landValue, string(Self.word(for: query.landValue)))
+        add(.crime, string(Self.word(for: query.crime)))
+        add(.pollution, string(Self.word(for: query.pollution)))
+        let architects = lines(QueryText.architectName)
+        if let number = query.architect, !architects.isEmpty { add(.architect, architects[Int(number % UInt64(architects.count))]) }
+
+        let condition: QueryText? = switch query.condition {
+        case .burning: .burning
+        case .flooded: .flooded
+        case .radioactive: .radioactive
+        case .damaged: .damaged
+        case nil: nil
+        }
+        // A zone's readout goes on to its growth, which isn't its name.
+        let name = query.state.isZoned
+            ? city.definitions.zone(of: query.state, on: city.map).name
+            : readout(query.x, query.y, on: city.map, definitions: city.definitions)
+        return QueryWords(name: name, condition: condition.map { string($0) }, rows: rows)
+    }
+
+    private static func word(for grade: CityQuery.Grade) -> QueryText {
+        switch grade {
+        case .none: .none
+        case .low: .low
+        case .medium: .medium
+        case .high: .high
+        }
+    }
+
     /// A line for the tile readout: what is on a tile and how it's doing.
     public func readout(_ x: Int, _ y: Int, on map: TileMap, definitions: CityDefinitions, hazards: Hazards? = nil) -> String {
         if let hazards {

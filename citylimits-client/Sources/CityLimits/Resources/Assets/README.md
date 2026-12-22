@@ -7,7 +7,7 @@ beside the executable, so the game finds them at run time.
 tiles.png            the sheet that holds every kind of ground, 256 by 960
 tools/               the icon of each tool in its group's row, and beside each its highlighted
                      version, named with "hi" (icqryhi.png), drawn while the tool is held
-tools/icqry.png      inspect
+tools/icqry.png      query
 tools/icroad.png     road
 tools/icres.png      residential
 tools/iccom.png      commercial
@@ -23,7 +23,7 @@ tools/icrail.png     rail
 tools/icstad.png     stadium
 tools/icseap.png     seaport
 tools/icairp.png     airport
-groups/              the round buttons' icons, white, which the game tints: inspect, bulldozer, data
+groups/              the round buttons' icons, white, which the game tints: query, bulldozer, data
                      (the data views), and
                      the groups, roads, zones, power, safety, leisure, and ports
 sprites/obj1-0.png   the train running north or south; obj1-1 east or west, obj1-2 turning

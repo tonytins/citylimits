@@ -71,7 +71,7 @@ final class GameAssets {
                 Wanted(file: tools.appendingPathComponent("\(tool.iconName)hi.png"), name: "The \(tool.name) tool's highlighted icon") { $0.selectedIcons[tool] = $1 })
         }
         let groups = folder.appendingPathComponent("groups")
-        for name in ["inspect", "bulldozer", "data"] + ToolGroup.allCases.map(\.rawValue) {
+        for name in ["query", "bulldozer", "data"] + ToolGroup.allCases.map(\.rawValue) {
             wanted.append(Wanted(file: groups.appendingPathComponent("\(name).png"), name: "The \(name) button's icon", isSmooth: true) { $0.stripIcons[name] = $1 })
         }
         let sprites = folder.appendingPathComponent("sprites")

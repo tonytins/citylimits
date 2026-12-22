@@ -176,8 +176,8 @@ public enum OrdinanceCategory: String, CaseIterable, Sendable {
     case other
 }
 
-/// What in a city can have its residents ask for an ordinance.
-public enum PetitionCondition: String, CaseIterable, Sendable {
+/// What in a city can have its residents ask for an ordinance, or an advisor speak up.
+public enum CityCondition: String, CaseIterable, Sendable {
     /// The power plants can't power everything.
     case brownout
     /// The average crime.
@@ -193,6 +193,12 @@ public enum PetitionCondition: String, CaseIterable, Sendable {
     case industrialDemand
     case taxRate
     case population
+    /// The average traffic, which jams from about 60.
+    case traffic
+    /// The share of its upkeep a service was paid, in percent.
+    case roadFunding
+    case fireFunding
+    case policeFunding
 
     /// The numbers it can be held to, or nil when it's only so or not.
     var range: ClosedRange<Int>? {
@@ -204,24 +210,36 @@ public enum PetitionCondition: String, CaseIterable, Sendable {
         case .residentialDemand, .commercialDemand, .industrialDemand: -2000...2000
         case .taxRate: 0...CityBudget.maxTaxRate
         case .population: 0...SpecFormat.maxPetitionPopulation
+        case .traffic: 0...SpecFormat.maxTrafficAverage
+        case .roadFunding, .fireFunding, .policeFunding: 0...CityBudget.fullFunding
+        }
+    }
+}
+
+/// How far a condition has to go to count.
+public enum ConditionLimit: Hashable, Sendable {
+    /// For a condition that's only so or not.
+    case isSo
+    case above(Int)
+    case below(Int)
+
+    /// Whether a city whose condition stands at `value` meets it. One that's only so or not is 1 or 0.
+    func isMet(by value: Int) -> Bool {
+        switch self {
+        case .isSo: value != 0
+        case .above(let limit): value > limit
+        case .below(let limit): value < limit
         }
     }
 }
 
 /// When a city's residents ask for an ordinance it doesn't have.
 public struct PetitionSpec: Hashable, Sendable {
-    public enum Limit: Hashable, Sendable {
-        /// For a condition that's only so or not.
-        case isSo
-        case above(Int)
-        case below(Int)
-    }
-
     public static let priorities = 1...100
     public static let usualPriority = 50
 
-    public var condition: PetitionCondition
-    public var limit: Limit = .isSo
+    public var condition: CityCondition
+    public var limit: ConditionLimit = .isSo
     /// Of the ordinances a city could ask for, it asks for the one with the highest.
     public var priority = usualPriority
     /// What the news says when they ask, with `{city}` for the city's name and `{mayor}` for its mayor,
@@ -230,15 +248,6 @@ public struct PetitionSpec: Hashable, Sendable {
 
     public func headline(in city: String, mayor: String) -> String? {
         headline?.replacing("{mayor}", with: mayor).replacing("{city}", with: city)
-    }
-
-    /// Whether a city whose condition stands at `value` asks. One that's only so or not is 1 or 0.
-    func isMet(by value: Int) -> Bool {
-        switch limit {
-        case .isSo: value != 0
-        case .above(let limit): value > limit
-        case .below(let limit): value < limit
-        }
     }
 }
 

@@ -5,7 +5,7 @@ import Hudini
 import Raylib
 
 /// A city on the screen: its map in a camera, the tools, the bar and ticker, the mini map, the
-/// windows about the city (budget, demand, the data views, help, the city panel, deals, questions, and notices),
+/// windows about the city (budget, demand, the data views, queries, help, the city panel, deals, questions, and notices),
 /// and the pace it runs at. Playing and editing are sessions that each own
 /// one and add their own rules around it; it knows nothing of saving or of either session.
 ///
@@ -29,6 +29,7 @@ final class CityScreen {
     private let miniMap: MiniMap
     private let edges = MapEdges()
     private let data: DataWindow
+    private let query: QueryWindow
     private let budget: BudgetWindow
     private let demand: DemandWindow
     private let deal: DealWindow
@@ -82,6 +83,7 @@ final class CityScreen {
         tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
         miniMap = MiniMap(city: city)
         data = DataWindow(city: city)
+        query = QueryWindow(city: city)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
@@ -98,6 +100,7 @@ final class CityScreen {
             demand.drawChart(window: bounds)
         }
         drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
+        drawers[ObjectIdentifier(query.frame)] = { [unowned self] bounds in query.draw(in: bounds, map: view.renderer, fireFrame: view.fireFrame) }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
         status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }
@@ -384,6 +387,7 @@ final class CityScreen {
         if windows.isOpen(demand.frame) { demand.show() }
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
+        if windows.isOpen(query.frame) { query.refresh(in: windows) }
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
@@ -428,6 +432,7 @@ final class CityScreen {
                 tools.press(at: pointer, bottom: status.origin.y)
                 return
             }
+            if tools.selected?.tool == .query, let tile { query.open(tile.x, tile.y, in: windows) }
             if let held = tools.selected, let action = held.action, let tile {
                 view.beginStroke(action, zoneType: held.zoneType?.id, at: tile)
                 hintLeft = 0
@@ -509,12 +514,12 @@ final class CityScreen {
         drawWindows()
 
         // Beside the pointer: what the stroke being dragged would cost, what the last one came
-        // to, or, with Inspect, what the tile under the pointer is.
+        // to, or, with Query, what the tile under the pointer is.
         if view.stroke != nil {
             PointerHint.draw(at: pointer, StrokeText.preview(view.preview), bottom: Int(mapBottom))
         } else if hintLeft > 0, let hint {
             PointerHint.draw(at: pointer, hint, bottom: Int(mapBottom))
-        } else if tools.selected?.tool == .inspect, let hover {
+        } else if tools.selected?.tool == .query, let hover {
             PointerHint.draw(
                 at: pointer, gameText.string(ToolText.tile, hover.x, hover.y),
                 gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards), bottom: Int(mapBottom))

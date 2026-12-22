@@ -71,7 +71,7 @@ struct CitySimulationTests {
     // The base game's order, most pressing first, with everything wrong at once and each enacted in turn.
     @Test func residentsAskForTheMostPressingOrdinanceFirst() {
         let ordinances = CityOrdinances(definitions: .base)
-        let troubles: [PetitionCondition: Int] = [
+        let troubles: [CityCondition: Int] = [
             .brownout: 1, .crime: 101, .pollution: 61, .fires: 1, .budgetTrouble: 1, .commercialDemand: -501, .industrialDemand: -501,
         ]
         var asked: [String] = []
@@ -83,7 +83,7 @@ struct CitySimulationTests {
             "energyConservation", "neighbourhoodWatch", "pollutionControls", "smokeDetectors", "salesTax", "incomeTax", "parkingFines",
             "legalizedGambling", "tourismPromotion", "industrialPromotion",
         ])
-        let atTheLimits: [PetitionCondition: Int] = [.crime: 100, .pollution: 60, .commercialDemand: -500, .industrialDemand: -500]
+        let atTheLimits: [CityCondition: Int] = [.crime: 100, .pollution: 60, .commercialDemand: -500, .industrialDemand: -500]
         let untouched = CityOrdinances(definitions: .base)
         #expect(untouched.mostWanted(population: 2000, standing: { atTheLimits[$0] ?? 0 }) == nil)
         #expect(untouched.mostWanted(population: 1999, standing: { troubles[$0] ?? 0 }) == nil)

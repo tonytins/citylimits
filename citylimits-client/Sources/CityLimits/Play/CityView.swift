@@ -24,7 +24,7 @@ final class CityView {
     let renderer: MapRenderer
     private let assets: GameAssets
     private var traffic = TrafficAnimation()
-    private var fireFrame = 0
+    private(set) var fireFrame = 0
     private var explosions: [(x: Int, y: Int, steps: Int)] = []
     private var shakeLeft: Float = 0
     // The train runs at the traffic's pace, on random numbers of its own, so it never changes the city.

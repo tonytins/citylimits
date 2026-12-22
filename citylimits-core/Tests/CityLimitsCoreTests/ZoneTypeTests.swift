@@ -251,7 +251,7 @@ struct ZoneTypeTests {
 
         let ordinances = CityOrdinances(definitions: definitions)
         for (condition, standing, id, headline) in [
-            (PetitionCondition.pollution, 41, "bikeLanes", "Cyclists Ask Mayor Ann For A New Bike Lane"),
+            (CityCondition.pollution, 41, "bikeLanes", "Cyclists Ask Mayor Ann For A New Bike Lane"),
             (.commercialDemand, -201, "nightMarket", "Bats Of Joffburg Want Somewhere Open"),
             (.crime, 71, "neighbourhoodWatch", "Raccoons Of Joffburg Volunteer To Watch Houses At Night"),
         ] {

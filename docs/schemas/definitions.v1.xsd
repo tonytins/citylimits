@@ -24,6 +24,8 @@
       <xs:element name="infrastructure" type="infrastructure"/>
       <xs:element name="ordinance" type="ordinance"/>
       <xs:element name="economy" type="economy"/>
+      <xs:element name="advisor" type="advisor"/>
+      <xs:element name="topic" type="topic"/>
     </xs:choice>
   </xs:complexType>
 
@@ -170,6 +172,34 @@
     <xs:attribute name="carriesPower" type="xs:boolean"/>
   </xs:complexType>
 
+  <xs:simpleType name="lettersAndDigits">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9]{0,63}"/></xs:restriction>
+  </xs:simpleType>
+  <!-- What a petition or an advisor's topic can wait for. -->
+  <xs:simpleType name="condition">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="brownout"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
+      <xs:enumeration value="fires"/><xs:enumeration value="budgetTrouble"/>
+      <xs:enumeration value="residentialDemand"/><xs:enumeration value="commercialDemand"/><xs:enumeration value="industrialDemand"/>
+      <xs:enumeration value="taxRate"/><xs:enumeration value="population"/><xs:enumeration value="traffic"/>
+      <xs:enumeration value="roadFunding"/><xs:enumeration value="fireFunding"/><xs:enumeration value="policeFunding"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Advisors -->
+  <xs:complexType name="advisor">
+    <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+    <xs:attribute name="name" type="words" use="required"/>
+  </xs:complexType>
+  <!-- One of the game's, such as traffic, to change it, or a new one, which needs an advisor and a when. -->
+  <xs:complexType name="topic">
+    <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+    <xs:attribute name="advisor" type="lettersAndDigits"/>
+    <xs:attribute name="when" type="condition"/>
+    <xs:attribute name="above" type="xs:integer"/>
+    <xs:attribute name="below" type="xs:integer"/>
+  </xs:complexType>
+
   <!-- Ordinances and money -->
   <xs:complexType name="ordinance">
     <xs:all>
@@ -201,12 +231,9 @@
           <xs:extension base="line">
           <xs:attribute name="when" use="required">
             <xs:simpleType>
-              <xs:restriction base="xs:string">
-                <xs:enumeration value="brownout"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
-                <xs:enumeration value="fires"/><xs:enumeration value="budgetTrouble"/>
-                <xs:enumeration value="residentialDemand"/><xs:enumeration value="commercialDemand"/><xs:enumeration value="industrialDemand"/>
-                <xs:enumeration value="taxRate"/><xs:enumeration value="population"/><xs:enumeration value="never"/>
-              </xs:restriction>
+              <xs:union memberTypes="condition">
+                <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="never"/></xs:restriction></xs:simpleType>
+              </xs:union>
             </xs:simpleType>
           </xs:attribute>
           <xs:attribute name="above" type="xs:integer"/>
@@ -221,12 +248,8 @@
       <!-- What it does, in a line. -->
       <xs:element name="description" type="line" minOccurs="0"/>
     </xs:all>
-    <xs:attribute name="id" use="required">
-      <xs:simpleType>
-        <!-- One of the game's, such as salesTax, to change it, or a new one, which needs a name and a category. -->
-        <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9]{0,63}"/></xs:restriction>
-      </xs:simpleType>
-    </xs:attribute>
+    <!-- One of the game's, such as salesTax, to change it, or a new one, which needs a name and a category. -->
+    <xs:attribute name="id" type="lettersAndDigits" use="required"/>
     <xs:attribute name="name" type="words"/>
     <xs:attribute name="category">
       <xs:simpleType>

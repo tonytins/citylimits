@@ -142,16 +142,22 @@ public struct CommandLineRunner {
         }
         // A month is 64 steps, so the log writes a line when the month changes, not every step.
         var month = city.date
+        var advisors = AdvisorDesk()
         for _ in 0..<ticks {
             city.tick()
             guard city.date != month else { continue }
             month = city.date
             log.info("tick \(city.tickCount): \(city.date)   $\(city.treasury.funds)   population \(city.census.cityPopulation)   demand R \(city.demand.residential) C \(city.demand.commercial) I \(city.demand.industrial)   power \(city.power.poweredTileCount)/\(city.power.capacity)   busiest road \(city.traffic.busiest)   pollution \(city.maps.pollutionAverage)   crime \(city.maps.crimeAverage)   fires \(city.hazards.fires.count)   floods \(city.hazards.floods.count)")
+            for topic in advisors.lookOver(city) { log.info("tick \(city.tickCount): \(Self.raised(topic, in: city))") }
         }
         let counts = ScenarioRunner.counts(city)
         let zones = (counts[.residential] ?? 0) + (counts[.commercial] ?? 0) + (counts[.industrial] ?? 0)
         log.info("Headless run finished: \(city.tickCount) ticks, \(city.date), \((0..<city.map.height).reduce(0) { total, y in total + (0..<city.map.width).filter { city.map[$0, y].isRoad }.count }) road tiles, \(zones) zones, \(counts[.developed] ?? 0) developed, $\(city.treasury.funds)")
         return ExitCode.success
+    }
+
+    private static func raised(_ topic: AdvisorTopic, in city: CitySimulation) -> String {
+        "advisor \(city.definitions.advisors.first { $0.id == topic.advisor }?.name ?? topic.advisor) would raise \(topic.id)"
     }
 
     // A road nine tiles long with a residential, a commercial, and an industrial zone along its
@@ -261,6 +267,7 @@ public struct CommandLineRunner {
                 for reason in BuildRefusal.allCases { if let count = action.skipped[reason] { log.info("  skipped \(count): \(reason.fileName)") } }
             }
         }
+        runner.onAdvice = { topic, city in log.info("tick \(city.tickCount), \(city.date): \(Self.raised(topic, in: city))") }
         runner.onEvent = { event in
             log.info("event \(event.index) at \(event.date), tick \(event.tick): \(event.disaster.fileName) \(event.happened ? "struck" : "found nowhere to strike")")
         }

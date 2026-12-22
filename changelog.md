@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.8.600
+
+- **Inspect is now Query, and it opens a window.** Click a zone, a building, a road, rail, a power line, or a park to see its picture, its power, its land value, the crime and pollution there, and who its architect was. Pointing at a tile still says what it is.
+- **Petitions can wait for more.** A mod's `<petition>` can be about traffic, or how well roads, fire stations, or police stations are funded.
+
 ## 0.8.503
 
 - **The ticker is quieter.** A neighbour's offer that goes unanswered, and a power deal being signed, are no longer news.
