@@ -14,7 +14,7 @@ final class PlaySession {
         case toMenu
         case quit
         /// Opens another city, read from its file.
-        case open(LoadedCity, file: URL)
+        case open(LoadedCity, file: URL?)
     }
 
     let screen: CityScreen
@@ -41,7 +41,7 @@ final class PlaySession {
         definitions: @escaping () -> CityDefinitions
     ) {
         screen = CityScreen(city: city, assets: assets, speed: settings.settings.speed)
-        load = LoadWindow(folder: citiesFolder, definitions: definitions)
+        load = LoadWindow(folders: [citiesFolder, CityFiles.builtInFolder], definitions: definitions)
         self.settings = settings
         self.citiesFolder = citiesFolder
         self.exportsFolder = exportsFolder

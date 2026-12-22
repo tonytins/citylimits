@@ -97,7 +97,7 @@ stage() {
 check_resources() {
     local folder="$1" game="CityLimits_CityLimits.$SUFFIX" file
     for file in "$game"/{Assets/tiles.png,Assets/tower.png,Interface/newcity.uix,Interface/appearance.xml,Interface/fonts/Figtree-SemiBold.ttf,Interface/fonts/OFL.txt} \
-        "CityLimitsCore_CityLimitsCore.$SUFFIX"/Scenarios/{aftershock.scn,rail.xml} \
+        "CityLimitsCore_CityLimitsCore.$SUFFIX"/{Scenarios/aftershock.scn,Scenarios/rail.xml,Cities/Bridgeport.ctyx} \
         "CityLimitsCore_CityLimitsText.$SUFFIX/Text/english.dir/_1_buttons.cst"; do
         [[ -f "$folder/$file" ]] || fail "the package has no $file in $folder."
     done

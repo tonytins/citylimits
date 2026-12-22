@@ -11,6 +11,8 @@ public struct SavedCitySummary: Hashable, Sendable {
     public var saved: Date
     /// Whether it's listed by its file's name alone, as it can't be read. Reading it says why.
     public var isUnreadable = false
+    /// Whether it came with the game.
+    public var isBuiltIn = false
 }
 
 /// The city files, by extension. `.ctyx` is the city file, a Micropolis city with CityLimits'
@@ -24,6 +26,10 @@ public enum CityFiles {
     /// The folder beside a city's file that keeps what was there when a city is saved over
     /// one that can't be read. Load Game doesn't look in it.
     public static let oldSavesFolder = "Old saves"
+
+    /// The cities that come with the game. They're read and never written: a city opened from one is
+    /// the player's own from then on, and saved with theirs.
+    public static let builtInFolder = (Bundle.module.resourceURL ?? Bundle.module.bundleURL).appendingPathComponent("Cities")
 
     // MARK: Writing
 
@@ -128,7 +134,7 @@ public enum CityFiles {
     }
 
     /// The cities in a folder, newest first, as the Load Game list shows them. A file that can't
-    /// be read is listed by its name, since a player would miss it.
+    /// be read is listed by its name, since a player would miss it. The built-in ones are marked.
     public static func list(_ folder: URL) -> [SavedCitySummary] {
         guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else {
             return []
@@ -138,7 +144,12 @@ public enum CityFiles {
             .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
             .sorted { $0.1 > $1.1 }
             .prefix(maxListed)
-        return cities.map { file, saved in summary(file, saved: saved) }
+        let isBuiltIn = folder == builtInFolder
+        return cities.map { file, saved in
+            var city = summary(file, saved: saved)
+            city.isBuiltIn = isBuiltIn
+            return city
+        }
     }
 
     private static func summary(_ file: URL, saved: Date) -> SavedCitySummary {

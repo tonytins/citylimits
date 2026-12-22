@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.201
+
+- **Bridgeport comes with the game.** Load Game lists it after your own cities: a harbour city of 40,000 from 2197, with its budget in order, to look around or take over. What you do with it is saved with your cities, and Bridgeport is there as it was the next time.
+
 ## 0.9.200
 
 - **Meet the petitioners.** When residents ask for an ordinance, click the line on the ticker, or open the Meet window, to hear who's asking. You see what it does and what it earns or costs your city in a year, and enact it or turn it down there. Each issue has someone of its own: Otis Mole for power, Margo Heron for crime, Dr. Priya Salamander for pollution, Fern Hedgehog for fires, Clement Magpie for money, Rosa Otter for business, and Hank Moose for industry. They're silhouettes for now.

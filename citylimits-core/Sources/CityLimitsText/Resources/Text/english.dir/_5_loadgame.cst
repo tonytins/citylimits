@@ -1,4 +1,4 @@
-// Load Game: the saved cities.
+// Load Game: the saved cities, and those that come with the game.
 
 1.empty ^No saved cities yet.^
 2.open ^Open^
@@ -10,3 +10,4 @@
 8.city ^%s   %s   %s Pop^
 9.saved ^Saved %s^
 10.challenge ^Challenge: %s^
+11.builtIn ^built-in^

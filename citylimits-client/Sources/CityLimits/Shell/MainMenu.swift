@@ -47,7 +47,7 @@ struct MainMenuLayout {
 final class MainMenu {
     enum Choice {
         case newCity(name: String, seed: Int32?, mayor: String?)
-        case loadCity(LoadedCity, file: URL)
+        case loadCity(LoadedCity, file: URL?)
         case playChallenge(CitySimulation)
         case editScenario(ScenarioEdit, city: CitySimulation)
         case playRegion(OwnRegion)

@@ -356,6 +356,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | Bridgeport, a city Tony Bark built, comes with the game, listed in Load Game after the player's own. |
 | 2026-12-22 | minor | 0.9.2xx begins, with its phase 1: petitions in the Meet window, each brought by its issue's petitioner, to enact or turn down, and a refusal the city keeps for a year of the player's time. CityLimits' own art is under CC0, as a rule. |
 | 2026-12-22 | minor | 0.9.1xx, phase 3: a mod's advisors have portraits, roles, and words, and topics of their own, with an example. The band is done; the petitioners, 0.9.2xx, are next. The tools' icons are under CC0 too. |
 | 2026-12-22 | minor | 0.9.1xx, phase 2: the advisors' advice, raised on the ticker by the player's time, with the way to what it's about. The portraits are smaller, with a place each for 16, and under CC0. |

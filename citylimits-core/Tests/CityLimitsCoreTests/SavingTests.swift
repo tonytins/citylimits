@@ -54,6 +54,24 @@ struct SavingTests {
         #expect(without.checksum() == before)
     }
 
+    /// Bridgeport is what a player sees of an old city, and what the interface is checked with, so
+    /// nothing in it may need a mod, and its yearly budget has to come out ahead.
+    @Test func theBuiltInCitiesOpenWithNothingToSayAndPayTheirWay() throws {
+        let cities = CityFiles.list(CityFiles.builtInFolder)
+        #expect(cities.map(\.name) == ["Bridgeport"])
+        for summary in cities {
+            #expect(summary.isBuiltIn && !summary.isUnreadable)
+            let loaded = try CityFiles.read(summary.file)
+            let city = loaded.city
+            #expect(loaded.notes.isEmpty && city.mayor == nil && !city.holdsSaving)
+            city.randomDisasters = []
+            var years: [BudgetYear] = []
+            city.onEvent = { if case .yearSettled(let year) = $0 { years.append(year) } }
+            city.run(steps: 5 * CityCalendar.stepsPerYear)
+            #expect(years.count == 5 && years.allSatisfy { !$0.cut && $0.income > $0.expenses })
+        }
+    }
+
     @Test func aCityAsJSONIsntListed() throws {
         try Fixtures.withTemporaryFolder { folder in
             let file = folder.appendingPathComponent("Port.ctyf")

@@ -83,6 +83,7 @@ public enum LoadText: String, TextKey {
     case pick
     case micropolis
     case autosave
+    case builtIn
     case unreadable
     case city
     case saved

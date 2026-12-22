@@ -73,9 +73,11 @@ struct CityLimits {
         let assets = GameAssets(folder: assetsFolder ?? URL(fileURLWithPath: "Assets"))
         // The game's own challenges, then the player's.
         let scenarioFolders = [builtInScenarios, folders.scenariosFolder]
+        // The player's cities, then the game's own.
+        let cityFolders = [folders.citiesFolder, CityFiles.builtInFolder]
         // A folder full of cities takes long enough to read to stop the skyline.
         let found = InBackground {
-            MainMenu.Found(cities: CityFiles.list(folders.citiesFolder), challenges: ScenarioCatalog(folders: scenarioFolders).challenges())
+            MainMenu.Found(cities: cityFolders.flatMap(CityFiles.list), challenges: ScenarioCatalog(folders: scenarioFolders).challenges())
         }
         // The base game with the mods switched on now, for any city opened next: a new one, a saved
         // one, or a region's.
@@ -102,7 +104,7 @@ struct CityLimits {
             guard made != nil else {
                 made = MainMenu(
                     assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
-                    load: LoadWindow(folder: folders.citiesFolder, definitions: definitions),
+                    load: LoadWindow(folders: cityFolders, definitions: definitions),
                     scenarios: ScenarioWindow(folders: scenarioFolders), scenariosFolder: folders.scenariosFolder, regions: regions,
                     regionsFolder: folders.regionsFolder, installed: installed)
                 return false
@@ -128,6 +130,15 @@ struct CityLimits {
             if leave == .toMenu { menu.show(seed: seed) }
             return leave
         }
+        // The mayor of a city the game brings is the one the player was last.
+        func appointMayor(of city: CitySimulation) {
+            city.perform(.setMayor(CitySimulation.isValidName(regions.known.name) ? regions.known.name : nil))
+        }
+        func opened(_ loaded: LoadedCity, from file: URL?) -> (city: CitySimulation, file: URL?, notes: [String]) {
+            gameLog.info("Playing \(loaded.city.name) from \(file?.path ?? "the game's own cities")")
+            if file == nil { appointMayor(of: loaded.city) }
+            return (loaded.city, file, loaded.notes)
+        }
         menus: while !WindowShouldClose() {
             var playing: (city: CitySimulation, file: URL?, notes: [String])
             switch menu.run(recorder: recorder) {
@@ -147,12 +158,10 @@ struct CityLimits {
                 let note = problems.count == 1 ? problems[0] : gameText.string(AlertText.modsSkipped, problems.count)
                 playing = (city, nil, problems.isEmpty ? [] : [note])
             case .loadCity(let loaded, let file):
-                gameLog.info("Playing \(loaded.city.name) from \(file.path)")
-                playing = (loaded.city, file, loaded.notes)
+                playing = opened(loaded, from: file)
             case .playChallenge(let city):
                 gameLog.info("Playing the challenge \(city.challenge?.name ?? city.name)")
-                // Its mayor is the one the player was last.
-                city.perform(.setMayor(CitySimulation.isValidName(regions.known.name) ? regions.known.name : nil))
+                appointMayor(of: city)
                 playing = (city, nil, [])
             case .editScenario(let edit, let city):
                 gameLog.info("Editing the scenario \(edit.scenario.name) from \(edit.file.path)")
@@ -227,8 +236,7 @@ struct CityLimits {
                 session.unload()
                 switch leave {
                 case .open(let loaded, let file):
-                    gameLog.info("Playing \(loaded.city.name) from \(file.path)")
-                    playing = (loaded.city, file, loaded.notes)
+                    playing = opened(loaded, from: file)
                 case .toMenu:
                     break cities
                 case .quit, nil:

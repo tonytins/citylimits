@@ -4,22 +4,23 @@ import Foundation
 import Hudini
 import Raylib
 
-/// The saved cities, newest first, in a modal window. Picking one reads it, to show its map and
-/// what it holds; Open, or a double-click, hands it to `onOpen` with its file.
+/// The saved cities, newest first, and then the game's own, in a modal window. Picking one reads it,
+/// to show its map and what it holds; Open, or a double-click, hands it to `onOpen` with its file.
 @MainActor
 final class LoadWindow {
     let frame: WindowFrame
     private let view = Interface.view("loadgame", fallbackSize: Vector2(x: 660, y: 400))
     private let preview = MapPreview()
-    private let folder: URL
+    private let folders: [URL]
     private let definitions: () -> CityDefinitions
     private var cities: [SavedCitySummary] = []
-    private var picked: (file: URL, loaded: LoadedCity)?
-    var onOpen: ((LoadedCity, URL) -> Void)?
+    private var picked: (file: URL?, loaded: LoadedCity)?
+    /// Given the city, and its file, or nil for one of the game's own, which isn't saved over.
+    var onOpen: ((LoadedCity, URL?) -> Void)?
 
-    /// Lists the cities in `folder`, read with the definitions the game would play them with.
-    init(folder: URL, definitions: @escaping () -> CityDefinitions) {
-        self.folder = folder
+    /// Lists the cities in `folders`, read with the definitions the game would play them with.
+    init(folders: [URL], definitions: @escaping () -> CityDefinitions) {
+        self.folders = folders
         self.definitions = definitions
         frame = WindowFrame(view: view, title: gameText.string(LoadText.title))
     }
@@ -29,7 +30,7 @@ final class LoadWindow {
 
     /// Looks at the folder again, or takes what was found there already.
     func refreshList(_ found: [SavedCitySummary]? = nil) {
-        cities = found ?? CityFiles.list(folder)
+        cities = found ?? folders.flatMap(CityFiles.list)
     }
 
     func open(in windows: WindowManager) {
@@ -59,6 +60,7 @@ final class LoadWindow {
     private static func line(_ city: SavedCitySummary) -> String {
         guard !city.isUnreadable else { return "\(city.file.lastPathComponent)   \(gameText.string(LoadText.unreadable))" }
         let kind: String? = switch city.file.pathExtension.lowercased() {
+        case _ where city.isBuiltIn: gameText.string(LoadText.builtIn)
         case MicropolisImport.fileExtension: gameText.string(LoadText.micropolis)
         case _ where Autosave.isAutosave(city.file): gameText.string(LoadText.autosave)
         default: nil
@@ -72,7 +74,9 @@ final class LoadWindow {
         let chosen = cities[index]
         do throws(FormatError) {
             let loaded = try CityFiles.read(chosen.file, definitions: definitions())
-            picked = (chosen.file, loaded)
+            // Each opened from a built-in one is a city of its own.
+            if chosen.isBuiltIn { loaded.city.renewID() }
+            picked = (chosen.isBuiltIn ? nil : chosen.file, loaded)
             preview.show(loaded.city.map)
             let city = loaded.city
             var stats = [
@@ -80,8 +84,8 @@ final class LoadWindow {
                 Figures.monthAndAge(city),
                 gameText.string(SharedText.population, Figures.count(city.census.cityPopulation)),
                 gameText.string(SharedText.fundsAndTax, Figures.money(city.treasury.funds), city.budget.taxRate),
-                gameText.string(LoadText.saved, Self.stamp(chosen.saved)),
             ]
+            if !chosen.isBuiltIn { stats.append(gameText.string(LoadText.saved, Self.stamp(chosen.saved))) }
             if let challenge = city.challenge { stats.append(gameText.string(LoadText.challenge, challenge.name)) }
             show(stats: stats.joined(separator: "\n"), problem: "")
         } catch {
