@@ -1,5 +1,7 @@
 # The agent
 
+> Online play is a beta, and so is this.
+
 `citylimits-agent` watches a region for you, with no window, and tells what it sees as JSON: to scripts, as commands, and to an AI model, as [MCP tools](#for-an-ai-model). It looks and changes nothing, as [a spectator](./server.md#spectators-and-agents) does. It can talk, if the host allows it, and everyone in the region sees that it's an agent.
 
 It isn't in the packages yet, so it's built from the source, which needs Swift:

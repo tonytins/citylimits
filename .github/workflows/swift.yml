@@ -1,4 +1,4 @@
-# Builds and tests CityLimits on Linux, the only platform it builds on for now.
+# Builds and tests CityLimits on Linux. It also runs on macOS, which isn't checked here.
 
 name: Swift
 

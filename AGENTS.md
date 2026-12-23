@@ -8,7 +8,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 
 | Working on | Read |
 | --- | --- |
-| Finding where something lives or understanding a subsystem | [Project structure](#project-structure), then [REVIEW.md](REVIEW.md) |
+| Finding where something lives or understanding a subsystem | [docs/architecture.md](docs/architecture.md), [Project structure](#project-structure), then [REVIEW.md](REVIEW.md) |
 | Building or verifying a change | [Build and test](#build-and-test) |
 | Save, scenario, definition, or format work | [docs/saving.md](docs/saving.md), [docs/city-file.md](docs/city-file.md), [docs/scenarios.md](docs/scenarios.md), and [REVIEW.md](REVIEW.md) |
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
@@ -68,7 +68,7 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 - Port what the game does, not how the C# did it. The C# threaded a scenario editor flag through the game loop and its menus; the Swift build doesn't.
 - The Swift build should play like the C# one, but it doesn't have to match it tick for tick. Where a match comes cheap, as with the random numbers, keep it.
 - It reads and writes city saves version 1, as 0.8 finished it; `citylimits-converter` makes that of one from 0.6 or 0.7. A challenge is a `.scn`, version 1, its city and its XML in one file. Test scripts and definitions are XML, version 1. 0.5's formats (city saves 2.0, scenarios 3.0, definitions 2.x) aren't read from 0.7: 0.6 reads them and saves the new ones. Meeting one, the game says so, and never skips it in silence.
-- Linux is the only platform for now. raylib-swift hasn't been built on Windows yet.
+- It runs on Linux and macOS 15 or later. CI builds and tests it on Linux only, so say when a change was tried on one and not the other. raylib-swift hasn't been built on Windows yet.
 
 ## Build and test
 
@@ -142,7 +142,7 @@ Approved:
 - Apple's packages: swift-argument-parser, swift-log, swift-configuration, swift-crypto, and swift-nio.
 - Micropolis and the code in the legacy branch remain source material and a compatibility reference, not runtime dependencies.
 
-Anything else needs Tony Bark's approval and must build on Linux with the pinned raylib-swift. A dependency addition or version bump belongs in a change of its own and must be called out in the summary or commit message.
+Anything else needs Tony Bark's approval and must build on Linux and macOS with the pinned raylib-swift. A dependency addition or version bump belongs in a change of its own and must be called out in the summary or commit message.
 
 ## Interface
 
@@ -294,6 +294,7 @@ Describe only what works today.
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. See [Versions and feature bands](#versions-and-feature-bands). `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
 - `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed or take it off the open list, with evidence, and add a revision-history line. Both cover 0.6 on, with no percentages or estimates. 0.9 is for the advisors, the petitioners, and polish. Leave scope decisions to Tony Bark.
 - `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats, roadmap, scorecard, and changelog from before 0.6, and stays as it is.
+- `docs/architecture.md` when a package, a session, or the way a city or a region runs changes.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.

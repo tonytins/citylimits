@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 3 done) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 4 begun) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -154,7 +154,7 @@ The last band before 1.0, settled with Tony Bark on 2026-12-23.
 - [x] Phase 1: the C# build's rows, gone through one by one on the Swift build. The cities come out the same, and what differs is [in the scorecard](./scorecard.md#the-c-builds-rows).
 - [ ] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing. Bridges open for ships, which find their way to the port and out again, an advisor's window has only the advice and OK, Meet keeps its empty list, an autosave is offered after a crash, and a tool shows where it fits before a click, says why it does nothing, and is put down by Escape. The path finding, `PathField`, knows nothing of ships, for whatever needs it next. A city score waits for a wider discussion, since later games made it the mayor's.
 - [x] Phase 3: About CityLimits, from the main menu, after [PhotoCraft](https://github.com/storytold/photocraft)'s: the version and the licence; credits for the people and the AI models that worked on it, taken from Git as the game is built; and thanks to the work it's built on, with the licences. Electronic Arts' notice for Micropolis, which asks to go with every copy, comes with the game now.
-- [ ] Phase 4: text and docs: the game's voice, once Tony Bark has judged it, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta.
+- [ ] Phase 4: text and docs: the game's voice, once Tony Bark has judged it, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta. The docs are done: [how CityLimits is put together](./architecture.md), and a README whose build was tried from a fresh clone on Ubuntu 24.04. The voice waits for Tony Bark's verdict.
 - [ ] Phase 5: packaging, to be discussed first.
 
 #### After 0.9
@@ -429,6 +429,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.9xx, phase 4 begun: an overview of the architecture, how to build and play in the README, and online play marked as a beta in the docs. |
 | 2026-12-23 | patch | About CityLimits and the README say who owns the SimCity and Micropolis names, the second in the words its licence asks for. |
 | 2026-12-23 | minor | 0.9.9xx, phase 3: About CityLimits, with credits from Git and the licences of what it's built with. |
 | 2026-12-23 | minor | Ships have somewhere to go: in to the port, a stop, and out, by the shortest way. Bridges open only for one on its way through. Shipwrecks are a rare roll by the shore. |

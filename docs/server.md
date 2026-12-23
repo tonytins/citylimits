@@ -1,5 +1,7 @@
 # The server
 
+> **Online play is a beta.** It has been tried with several games on one computer, over slowed and broken connections, and not yet between two computers.
+
 `citylimits-server` runs a region: up to four cities that share one land and one clock, or [nine](#nine-cities), with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play): players join from the game, which can also [host a region itself](#hosting-from-the-game). A script, or a person typing, drives it with lines of JSON.
 
 From the repository's root:

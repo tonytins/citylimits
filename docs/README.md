@@ -10,7 +10,7 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 - [Bylaws](./modding/examples/bylaws/README.md): another, that adds ordinances and says when residents ask for them.
 - [Parks Advisor](./modding/examples/parks-advisor/README.md): a third, that adds an advisor with a portrait and advice.
 - [Zone type templates](./modding/templates/zone-types/README.md): images to draw a zone type's buildings on.
-- [Hosting a region](./hosting.md): playing with friends, from the first invite to what to try when someone can't get in.
+- [Hosting a region](./hosting.md): playing with friends, which is a beta, from the first invite to what to try when someone can't get in.
 - [Scenarios](./scenarios.md): challenges to play, the editor built into the game, and the scenario file itself, which agents also run from the command line to check how the game behaves.
 
 ## How the game keeps things
@@ -35,6 +35,8 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 
 ## Working on the code
 
+[How CityLimits is put together](./architecture.md) is the overview: the packages, how a city runs, and where a change goes.
+
 [Game text](./text.md) says where the game's words are kept and how to change them.
 
-[AGENTS.md](../AGENTS.md) holds the rules the code keeps, for people and coding agents alike: the simulation is deterministic, it never touches the engine, the game never crashes, and every format change is versioned. It also lists the commands to build, test, and run the game. [packaging/](../packaging/README.md) holds the scripts that build the packages players download: an AppImage and a `.tar.gz` for Linux, and, untested so far, a zip for Windows and an app for macOS.
+[AGENTS.md](../AGENTS.md) is the rules for coding agents working on CityLimits, with the commands they build, test, and run the game with. [The review guide](../REVIEW.md) is what every change is checked against, whoever wrote it. [packaging/](../packaging/README.md) holds the scripts that build the packages players download: an AppImage and a `.tar.gz` for Linux, and, untested so far, a zip for Windows and an app for macOS.

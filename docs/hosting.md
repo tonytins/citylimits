@@ -1,5 +1,7 @@
 # Hosting a region
 
+> **Online play is a beta.** It has been tried with several games on one computer, over slowed and broken connections, and not yet between two computers. [Back up](#keep-it-safe) a region you care about.
+
 A region is four or nine cities on one land, and as many mayors, you among them. One of you hosts: the region runs on your computer, your friends connect to it, and there's no account and no server of ours in between. This page is how to host, how friends reach you, and what to do when they can't.
 
 For the server's commands and the region's folder see [The server](./server.md), and for how a connection is sealed, [Playing over a network](./network.md).
