@@ -10,6 +10,13 @@ struct RegionLandTests {
         ])
     }
 
+    @Test func aQuartersDiagonalIsPastTwoSides() {
+        for quarter in RegionLand.Quarter.allCases {
+            let beside = Side.allCases.compactMap { quarter.next(to: $0) }
+            #expect(!beside.contains(quarter.diagonal) && quarter.diagonal != quarter && quarter.diagonal.diagonal == quarter)
+        }
+    }
+
     @Test func theQuartersAreTheLand() {
         let land = RegionLand(seed: 2000)
         let whole = land.map

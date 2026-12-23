@@ -49,6 +49,29 @@ struct LandBeyondTests {
         #expect(dry > 50_000)
     }
 
+    /// Each city of a region is in the middle of its own part, with the others where they are.
+    @Test func theCitiesOfARegionSeeTheSameLand() {
+        let land = RegionLand(seed: 2000)
+        // Growing it is slow in a debug build, and these three have every place a city can be in.
+        let maps = [RegionLand.Quarter.northwest, .northeast, .southwest].map { ($0, LandBeyond.map(around: $0, of: land)) }
+        for (quarter, map) in maps {
+            #expect(map.width == 360 && map.height == 300)
+            var differing = 0
+            for other in RegionLand.Quarter.allCases {
+                let ground = land.map(of: other)
+                let (left, top) = ((1 + other.column - quarter.column) * 120, (1 + other.row - quarter.row) * 100)
+                for y in 0..<100 { for x in 0..<120 where map[left + x, top + y].kind != ground[x, y].kind { differing += 1 } }
+            }
+            #expect(differing == 0)
+        }
+        // The two on the north side have the same land past it.
+        let (west, east) = (maps[0].1, maps[1].1)
+        #expect((0..<100).allSatisfy { y in (0..<240).allSatisfy { west[120 + $0, y] == east[$0, y] } })
+        // It has a region's share of woods, not one city's.
+        let trees = (0..<100).reduce(0) { count, y in count + (0..<360).count { west[$0, y].kind == .trees } }
+        #expect((7_000...20_000).contains(trees), "\(trees) of 36,000")
+    }
+
     @Test func aTinyMapHasLandAroundItToo() {
         let city = TileMap(width: 1, height: 2, terrain: [.water, .grass])
         let map = LandBeyond.map(around: city, seed: 9)

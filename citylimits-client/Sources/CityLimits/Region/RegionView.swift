@@ -162,7 +162,8 @@ final class RegionView {
         }
     }
 
-    private func mayorLine(_ mayor: CitySight.Mayor?) -> String? {
+    /// What's said of who a city's mayor is.
+    func mayorLine(_ mayor: CitySight.Mayor?) -> String? {
         mayor.map { RegionRole.mayor.line($0.isHere ? .mayor : .mayorAway, $0.name) } ?? noMayor
     }
 

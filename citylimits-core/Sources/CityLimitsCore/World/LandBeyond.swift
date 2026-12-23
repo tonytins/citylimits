@@ -25,10 +25,12 @@ public enum LandBeyond {
         let (width, height) = (city.width, city.height)
         // An odd number, so it doesn't share the rolls of the city's own land.
         var random = SeededGenerator(seed: seed ^ 0x51D7_348D)
+        // As many woods and lakes for its size as the city has. A region is as big as several.
+        let cities = max(1, width * height / (TileMap.defaultWidth * TileMap.defaultHeight))
         // Plain, as a river of its own would run up to the city and stop.
         let map = TerrainGenerator.generate(
             seed: Int32(truncatingIfNeeded: random.next()), settings: TerrainSettings(middle: .plain), width: width * across, height: height * across,
-            sharedBy: across * across)
+            sharedBy: cities * across * across)
         let rivers = Side.allCases.flatMap { findRivers(of: city, on: $0) }
         meetEdge(of: city, on: map, rivers: rivers, &random)
         for river in rivers { run(river, from: city, on: map, &random) }
@@ -36,6 +38,22 @@ public enum LandBeyond {
             for x in 0..<width { map.setState(width + x, height + y, TileState(city[x, y].kind)) }
         }
         return map
+    }
+
+    /// The land around a city in a region, as big as `map(around:seed:)` makes it: the quarters
+    /// beside it as they are, and past the region's edge, land that suits the whole of it. Each
+    /// city sees its own part of the same land.
+    public static func map(around quarter: RegionLand.Quarter, of land: RegionLand) -> TileMap {
+        let whole = map(around: land.map, seed: land.seed)
+        let (width, height) = (TileMap.defaultWidth, TileMap.defaultHeight)
+        let left = RegionLand.width + (quarter.column - 1) * width
+        let top = RegionLand.height + (quarter.row - 1) * height
+        var terrain: [TileKind] = []
+        terrain.reserveCapacity(width * across * height * across)
+        for y in top..<(top + height * across) {
+            for x in left..<(left + width * across) { terrain.append(whole[x, y].kind) }
+        }
+        return TileMap(width: width * across, height: height * across, terrain: terrain)
     }
 
     // Where a river runs off the city's map: the first tile of it along the side, and how wide it is.

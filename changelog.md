@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.701
+
+- **A region's cities are on the Neighbours map**, as they stand, with their mayors and whether they're there. Visit one, play another of yours when you're alone, go back to your own, or found a city in an empty quarter, all from the map. The chat opens from it too.
+
 ## 0.9.700
 
 - **The Neighbours map**: your city in the middle and its four neighbours around it, from a new button on the right of the tool strip. Click a neighbour for its deals, and to answer an offer. In a region it's where you trade power and send money too. It takes the place of the city panel's Neighbours tab, and the city keeps running while it's open.

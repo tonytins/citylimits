@@ -105,6 +105,8 @@ The data views' colours run from low to high with no figures, since the simulati
 
 Beside the data views' button, another opens the city among its neighbours, each a third of the map across. The land past the border is made up to suit the city's own, and is only for show. The neighbour chosen is outlined, with what joins it to the city and any deal below, and one that has made an offer or has a deal says so on the map.
 
+In a region, the other cities are on it as they stand, inside an outline of the region's own land: one beside each inner side, and one past the corner. A bright border marks a mayor who's in the region now. The row at the bottom goes to the city chosen, founds one where there's none, and opens the chat.
+
 ### Windows
 
 A window can be dragged partly off the screen, and stays there. It's brought back whole when it's opened again or the game's window changes size. Minimized windows wait at the bottom right, beside the mini map. Every window fits at 800 by 600, the smallest the game's window goes.

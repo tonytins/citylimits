@@ -6,7 +6,7 @@
 4.answer ^Answer^
 5.place ^%s, to the %s^
 6.people ^%s people^
-7.peopleAndMayor ^%s people, Mayor %s^
+7.peopleAndMayor ^%s people · %s^
 8.offerMark ^Offer^
 9.dealMark ^Deal^
 10.notConnected ^Not connected^
@@ -24,3 +24,10 @@
 22.dealWith ^%s: %s^
 23.moneyCrossed ^Sent %s, received %s^
 24.noDeal ^No deal^
+
+// In a region, whose other cities are on the map.
+25.visit ^Visit^
+26.play ^Play^
+27.goBack ^Go back^
+28.found ^Found a city^
+29.region ^%s, %s people in all^

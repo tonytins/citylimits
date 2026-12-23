@@ -175,9 +175,35 @@ final class RegionPlay {
         if let shown, shown == own { go(to: shown) }
     }
 
-    private func updateRegion(_ elapsed: Float) {
+    // Asks how the cities look, every few seconds while they're on the screen.
+    private func lookAround(_ elapsed: Float) {
         untilLook = max(0, untilLook - elapsed)
         if untilLook == 0, link.look() { untilLook = Self.lookSeconds }
+    }
+
+    // The region on a city's Neighbours map.
+    private func around(_ quarter: RegionLand.Quarter) -> RegionAround? {
+        guard let land = link.land else { return nil }
+        let (sights, settled, canFound) = (sights, link.settled, canFound)
+        let cities = settled.reduce(into: [RegionLand.Quarter: RegionAround.City]()) { cities, city in
+            let sight = sights[city.key]
+            cities[city.key] = RegionAround.City(name: city.value, sight: sight, mayor: sight.flatMap { regionView.mayorLine($0.mayor) })
+        }
+        let ways = RegionLand.Quarter.allCases.reduce(into: [RegionLand.Quarter: RegionAround.Way]()) { ways, other in
+            guard other != quarter else { return }
+            if settled[other] == nil {
+                if canFound { ways[other] = .found }
+            } else if other == own {
+                ways[other] = .goBack
+            } else {
+                ways[other] = solo != nil && sights[other]?.mayor == nil ? .play : .visit
+            }
+        }
+        return RegionAround(name: solo?.name ?? land.name, land: land.ground, quarter: quarter, cities: cities, ways: ways)
+    }
+
+    private func updateRegion(_ elapsed: Float) {
+        lookAround(elapsed)
         if let land = link.land { regionView.show(land.name, land: land.ground, settled: link.settled, sights: sights) }
         // Escape closes the window in front, and then goes back to the city.
         let (wasTyping, front) = (chat?.isTyping == true, windows.frontWindow)
@@ -324,6 +350,8 @@ final class RegionPlay {
             if IsKeyPressed(.escape) { onLeave?() }
             return
         }
+        if screen.neighbours.isShown(in: screen.windows) { lookAround(elapsed) } else { untilLook = 0 }
+        if screen.windows.isOpen(founding.frame) { founding.refresh() }
         lookForNews(elapsed)
         regionSwitch.show(region: false, hasCity: true)
         screen.handleInput(elapsed)
@@ -376,9 +404,14 @@ final class RegionPlay {
         opened.regionNews = { [unowned self] in nextRegionNews() }
         opened.onEscape = { [unowned self] in onEscape?() }
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
-        opened.neighbours.onNeighbours = { [unowned self] in link.look() }
+        opened.add(founding.frame, dims: true)
+        opened.add(notice.frame, dims: true)
+        opened.neighbours.onGo = { [unowned self] quarter in go(to: quarter) }
+        opened.neighbours.onFound = { [unowned self] quarter in founding.open(for: quarter, in: windows) }
+        opened.neighbours.onChat = regionView.onChat
         if let quarter = visiting ?? own {
-            opened.neighbours.mayorNextDoor = { [unowned self] side in quarter.next(to: side).flatMap { link.sights[$0]?.mayor?.name } }
+            opened.neighbours.region = { [unowned self] in around(quarter) }
+            opened.mayorNextDoor = { [unowned self] side in quarter.next(to: side).flatMap { link.sights[$0]?.mayor?.name } }
         }
         opened.cityPanel.mayor = visiting == nil ? name : visiting.flatMap { link.sights[$0]?.mayor?.name } ?? (isSame ? old?.cityPanel.mayor : nil)
         // A player who was looking at the region goes to the city that has come, and stays where

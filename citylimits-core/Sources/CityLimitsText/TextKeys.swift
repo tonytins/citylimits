@@ -341,11 +341,16 @@ public enum NeighbourText: String, TextKey {
     case dealWith
     case moneyCrossed
     case noDeal
+    case visit
+    case play
+    case goBack
+    case found
+    case region
 
     public var variables: Int {
         switch self {
         case .people, .stopsShort: 1
-        case .place, .peopleAndMayor, .partly, .dealWith, .moneyCrossed: 2
+        case .place, .peopleAndMayor, .partly, .dealWith, .moneyCrossed, .region: 2
         case .sellsPower, .buysPower, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell: 3
         default: 0
         }

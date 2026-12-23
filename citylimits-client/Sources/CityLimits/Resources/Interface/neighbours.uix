@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The Neighbours map, which stays open beside the city: the city in the middle of the land around
      it, its four neighbours, and what's between it and the one chosen. The game draws the land over
-     the map and the buttons on it, each of which is where a neighbour is, and named after its side. -->
+     the map and the buttons on it, each of which is where a neighbour is, and named after its side. In a
+     region the window is taller, with a row for the way to its other cities and its chat, and the
+     city past the corner has a button too. -->
 <UIScript version="1">
   <Window width="420" height="432"/>
 
   <String name="break" table="29" index="2"/>
   <String name="send" table="13" index="12"/>
+  <String name="chat" table="22" index="61"/>
 
   <Region name="map" x="12" y="10" width="396" height="330"/>
   <Button name="north" x="144" y="10" width="132" height="110" style="plain"/>
@@ -14,6 +17,10 @@
   <Button name="city" x="144" y="120" width="132" height="110" style="plain"/>
   <Button name="east" x="276" y="120" width="132" height="110" style="plain"/>
   <Button name="south" x="144" y="230" width="132" height="110" style="plain"/>
+  <Button name="northwest" x="12" y="10" width="132" height="110" style="plain"/>
+  <Button name="northeast" x="276" y="10" width="132" height="110" style="plain"/>
+  <Button name="southwest" x="12" y="230" width="132" height="110" style="plain"/>
+  <Button name="southeast" x="276" y="230" width="132" height="110" style="plain"/>
 
   <Text name="name" x="12" y="354" width="264" height="14" style="figure"/>
   <!-- The first two take each other's place: only one of them is ever there. -->
@@ -24,4 +31,8 @@
   <Text name="links" x="12" y="394" width="396" height="12" style="small"/>
   <Text name="deal" x="12" y="411" width="396" height="12" style="note"/>
   <Text name="money" x="12" y="411" width="396" height="12" style="small"/>
+
+  <Button name="go" x="12" y="432" width="104" height="24" style="button"/>
+  <Text name="region" x="124" y="438" width="218" height="12" style="small" alignment="center"/>
+  <Button name="chat" x="350" y="432" width="58" height="24" style="button" string="chat"/>
 </UIScript>

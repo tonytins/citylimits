@@ -20,6 +20,16 @@ public struct RegionLand: Equatable, Sendable {
             }
             return Self.allCases.first { $0.column == column && $0.row == row }
         }
+
+        /// The one that only touches this one at a corner, which lies the way its name says.
+        public var diagonal: Quarter {
+            switch self {
+            case .northwest: .southeast
+            case .northeast: .southwest
+            case .southwest: .northeast
+            case .southeast: .northwest
+            }
+        }
     }
 
     /// How many quarters fit side by side, either way.

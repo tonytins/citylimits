@@ -72,6 +72,8 @@ final class CityScreen {
     /// News from beyond the city, if it's in a region: a headline when one is due, or nil for the
     /// city's own.
     var regionNews: (() -> NewsItem?)?
+    /// The mayor of a region's city on a side, if it has one.
+    var mayorNextDoor: ((Side) -> String?)?
     /// What the bar shows in place of the city's name, if anything.
     var barName: String?
     /// Where photos of the city go, or nil where none are taken, as in the editor.
@@ -151,7 +153,7 @@ final class CityScreen {
         query.onBudget = { [unowned self] in openBudget() }
         if orders.canBeGiven { query.onBackOut = { [unowned self] x, y in askToBackOut(BuildStroke(.bulldoze, x, y)) } }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
-        tools.onNeighbours = { [unowned self] in neighbours.toggle(in: windows) }
+        tools.onNeighbours = { [unowned self] in neighbours.toggle(above: mapBottom, in: windows) }
         tools.showsNeighbours = { [unowned self] in neighbours.isShown(in: windows) }
         meet.mayorTitle = { [unowned self] in mayorTitle }
         drawers[ObjectIdentifier(meet.frame)] = { [unowned self] bounds in meet.draw(in: bounds) }
@@ -199,7 +201,7 @@ final class CityScreen {
     var mayorTitle: String { MayorTitle.of(cityPanel.mayor ?? city.mayor) }
 
     // The mayor of the city next door in a region, or nil when it has none to name.
-    private func otherMayor(to side: Side) -> String? { neighbours.mayorNextDoor?(side).map { MayorTitle.of($0) } }
+    private func otherMayor(to side: Side) -> String? { mayorNextDoor?(side).map { MayorTitle.of($0) } }
 
     /// Leaves out the advisors and the petitioners, for a city with nobody to advise.
     func leaveOutAdvisors() { (tools.onMeet, advisors) = (nil, nil) }
@@ -584,7 +586,7 @@ final class CityScreen {
             view.cancelStroke()
             let side = item.link.flatMap(Side.init(name:))
             if let side, orders.canBeGiven, openOffer(from: side) { return }
-            neighbours.open(on: side, in: windows)
+            neighbours.open(on: side, above: mapBottom, in: windows)
             return
         }
         if item.link == Petition.taxCutID || item.link.flatMap(Petition.buildingID(ofDeal:)) != nil {
