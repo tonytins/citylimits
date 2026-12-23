@@ -49,14 +49,25 @@ struct ScreenSnapshotTests {
 
     @Test func aListHasItsRowsAndASliderItsValue() throws {
         let list = ControlSnapshot(
-            name: "saves", kind: .list, bounds: Rectangle(), rows: ["Joffburg", "Harbour"], rowCount: 2, selectedRow: 1)
+            name: "saves", kind: .list, bounds: Rectangle(), rows: ["Joffburg", "Harbour"],
+            visibleRows: [ControlSnapshot.Row(index: 1, text: "Harbour", bounds: Rectangle(x: 12, y: 34.6, width: 90, height: 16))],
+            rowCount: 2, selectedRow: 1)
         let slider = ControlSnapshot(name: "taxes", kind: .slider, bounds: Rectangle(), value: 7, isShown: false)
         let window = WindowSnapshot(title: "Load", bounds: Rectangle(), controls: [list, slider])
 
         let text = Self.screen([window]).json(frame: 1).line()
 
-        #expect(text.contains(#"{"name":"saves","kind":"list","x":0,"y":0,"width":0,"height":0,"rows":["Joffburg","Harbour"],"rowCount":2,"selectedRow":1,"shown":true"#))
+        #expect(text.contains(#"{"name":"saves","kind":"list","x":0,"y":0,"width":0,"height":0,"rows":["Joffburg","Harbour"],"rowCount":2,"visibleRows":[{"index":1,"text":"Harbour","x":12,"y":35,"width":90,"height":16}],"selectedRow":1,"shown":true"#))
         #expect(text.contains(#"{"name":"taxes","kind":"slider","x":0,"y":0,"width":0,"height":0,"value":7.0,"shown":false"#))
+    }
+
+    @Test func aWindowOverAnotherSaysWhich() {
+        let opinion = WindowSnapshot(title: "Opinion", bounds: Rectangle(), parentIndex: 0, controls: [])
+
+        let text = Self.screen([Self.budget, opinion]).json(frame: 1).line()
+
+        #expect(text.contains(#""title":"Opinion","x":0,"y":0,"width":0,"height":0,"front":false,"minimized":false,"modal":false,"over":0,"#))
+        #expect(text.components(separatedBy: #""over":"#).count == 2)
     }
 
     @Test func itsJSONReadsBack() throws {

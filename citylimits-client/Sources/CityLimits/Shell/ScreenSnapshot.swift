@@ -115,13 +115,16 @@ struct ScreenSnapshot: Equatable {
     private static func number(_ value: Float) -> JSON { value.isFinite ? .number(String(value)) : .int(0) }
 
     private static func json(_ window: WindowSnapshot) -> JSON {
-        .object(
-            [("title", .string(window.title))] + json(window.bounds) + [
-                ("front", .bool(window.isFront)),
-                ("minimized", .bool(window.isMinimized)),
-                ("modal", .bool(window.isModal)),
-                ("controls", .array(window.controls.map(json))),
-            ])
+        var fields: [(key: String, value: JSON)] = [("title", .string(window.title))]
+        fields += json(window.bounds)
+        fields += [
+            ("front", .bool(window.isFront)),
+            ("minimized", .bool(window.isMinimized)),
+            ("modal", .bool(window.isModal)),
+        ]
+        if let parent = window.parentIndex { fields.append(("over", .int(parent))) }
+        fields.append(("controls", .array(window.controls.map(json))))
+        return .object(fields)
     }
 
     // What a control doesn't have is left out, and its four flags are always there.
@@ -133,6 +136,7 @@ struct ScreenSnapshot: Equatable {
         if let count = control.rowCount {
             fields.append(("rows", .array(control.rows.map(JSON.string))))
             fields.append(("rowCount", .int(count)))
+            fields.append(("visibleRows", .array(control.visibleRows.map { .object([("index", .int($0.index)), ("text", .string($0.text))] + json($0.bounds)) })))
         }
         if let row = control.selectedRow { fields.append(("selectedRow", .int(row))) }
         fields += [
