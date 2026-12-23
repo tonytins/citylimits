@@ -116,8 +116,9 @@ public struct CommandLineRunner {
     func headlessRun(seed: Int32, ticks: Int) -> Int32 {
         let log = RunLog(output)
         if let problem = folders.problem { log.warning(problem) }
-        let loaded = folders.definitions(build: version)
-        for problem in loaded.problems + text.problems { log.warning(problem) }
+        let loaded = folders.installed(build: version)
+        let ticker = text.ticker(with: loaded.ticker)
+        for problem in loaded.problems + text.problems + ticker.problems { log.warning(problem) }
         if !loaded.definitions.mods.isEmpty { log.info("Mods applied, in order: \(loaded.definitions.mods.map(\.id).joined(separator: ", "))") }
 
         let city = CitySimulation(map: TerrainGenerator.generate(seed: seed), seed: seed, definitions: loaded.definitions)
@@ -133,7 +134,7 @@ public struct CommandLineRunner {
         city.onEvent = { event in
             switch event {
             case .message(let message) where messages.shouldPass(message, cityTime: city.cityTime):
-                log.warning("tick \(city.tickCount): \(text.string(message))")
+                log.warning("tick \(city.tickCount): \(ticker.string(message))")
             case .yearSettled(let year):
                 log.info("tick \(city.tickCount): the year's budget: taxes $\(year.taxIncome) at \(year.taxRate)%, roads $\(year.roadFunded), fire $\(year.fireFunded), police $\(year.policeFunded), cash flow $\(year.cashFlow)\(year.cut ? ", funding cut" : ""); traffic average \(city.traffic.average)")
             default:

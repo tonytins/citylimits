@@ -26,10 +26,12 @@ final class StatusBar {
     private static let figuresWidth: Float = 732
     private static let tickerTop: Float = 30
 
+    private let words: TickerText
     let ticker: NewsTicker
     private let view: UIView
 
-    init() {
+    init(words: TickerText) {
+        self.words = words
         ticker = NewsTicker()
         view = Interface.view("status", fallbackSize: Vector2(x: Self.figuresWidth, y: Self.height))
     }
@@ -60,7 +62,7 @@ final class StatusBar {
         if let tickerBounds = bounds("ticker") {
             ticker.update(
                 speed == .paused ? 0 : elapsed, width: tickerBounds.width, startShare: 1.0 / 3,
-                disasters: city.disastersUnderWay.map { NewsItem(gameText.string($0), kind: .disaster) })
+                disasters: city.disastersUnderWay.map { NewsItem(words.string($0), kind: .disaster) })
         }
         guard takesInput else { return nil }
 

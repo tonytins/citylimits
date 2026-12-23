@@ -10,23 +10,6 @@ extension HeadlineOccasion: TextKey {
 }
 
 extension GameText {
-    /// The ticker's headlines.
-    public var headlines: Headlines {
-        Headlines(
-            flavour: lines(HeadlineText.flavour), populationMilestone: string(HeadlineText.populationMilestone),
-            newYear: string(HeadlineText.newYear),
-            reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.allCases.map { ($0, lines($0)) }),
-            stories: StoryText.allCases.map { lines($0) }, tips: lines(HeadlineText.tip))
-    }
-
-    /// What FNN has to say of a region.
-    public var regionHeadlines: RegionHeadlines {
-        RegionHeadlines(
-            founded: lines(RegionNewsText.founded), renamed: lines(RegionNewsText.renamed), milestone: lines(RegionNewsText.milestone),
-            largest: lines(RegionNewsText.largest), flavour: lines(RegionNewsText.flavour), rivals: lines(RegionNewsText.rivals),
-            mayorAway: lines(RegionNewsText.mayorAway))
-    }
-
     /// What an advisor does, and how they introduce themselves to the mayor.
     public func words(for advisor: AdvisorSpec, mayor: String, city: String) -> (role: String, introduction: String) {
         let role = advisor.role ?? string(AdvisorText(rawValue: advisor.id + "Role") ?? .role)

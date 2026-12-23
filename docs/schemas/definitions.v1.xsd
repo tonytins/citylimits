@@ -28,6 +28,8 @@
       <xs:element name="advisor" type="advisor"/>
       <xs:element name="topic" type="topic"/>
       <xs:element name="petitioner" type="petitioner"/>
+      <!-- For the ticker of whoever has the mod. No city or region keeps it, and a scenario takes no notice of it. -->
+      <xs:element name="ticker" type="ticker"/>
     </xs:choice>
   </xs:complexType>
 
@@ -393,5 +395,18 @@
     <xs:attribute name="taxRate">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="20"/></xs:restriction></xs:simpleType>
     </xs:attribute>
+  </xs:complexType>
+  <!-- Its lines are in tables of their own, in english.dir. -->
+  <xs:complexType name="ticker">
+    <xs:sequence>
+      <!-- Which of the game's own lines aren't told: all, or the names of sets or stories. The hints of disasters, such as floodSigns, are always told. At least one is required. -->
+      <xs:element name="silence" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="headlines" type="names"/>
+          <xs:attribute name="stories" type="names"/>
+          <xs:attribute name="fnn" type="names"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
   </xs:complexType>
 </xs:schema>

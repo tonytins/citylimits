@@ -81,8 +81,19 @@ struct CityLimits {
         }
         // The base game with the mods switched on now, for any city opened next: a new one, a saved
         // one, or a region's.
-        let installed = { folders.definitions(build: GitVersion.version, off: settings.settings.modsOff) }
+        let installed = { folders.installed(build: GitVersion.version, off: settings.settings.modsOff) }
         let definitions = { installed().definitions }
+        // What the ticker says is always the player's own, whatever definitions the city has. What
+        // was left out of either is logged.
+        func words(from installed: GameFolders.Installed) -> TickerText {
+            let words = gameText.ticker(with: installed.ticker)
+            for problem in installed.problems + words.problems { warn(problem) }
+            return words
+        }
+        // The same for the ticker of a city being opened: what's wrong with a mod, or how many have something wrong.
+        func note(of problems: [String]) -> [String] {
+            problems.count > 1 ? [gameText.string(AlertText.modsSkipped, problems.count)] : problems
+        }
         let regions = RegionsKeeper(file: folders.regionsFile)
         var made: MainMenu?
 
@@ -106,7 +117,8 @@ struct CityLimits {
                     assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
                     load: LoadWindow(folders: cityFolders, definitions: definitions),
                     scenarios: ScenarioWindow(folders: scenarioFolders), scenariosFolder: folders.scenariosFolder, regions: regions,
-                    regionsFolder: folders.regionsFolder, photosFolder: folders.photosFolder, installed: installed)
+                    regionsFolder: folders.regionsFolder, photosFolder: folders.photosFolder,
+                    installed: { let mods = installed(); return (mods.definitions, mods.problems) })
                 return false
             }
             return found.value != nil
@@ -134,13 +146,14 @@ struct CityLimits {
         func appointMayor(of city: CitySimulation) {
             city.perform(.setMayor(CitySimulation.isValidName(regions.known.name) ? regions.known.name : nil))
         }
-        func opened(_ loaded: LoadedCity, from file: URL?) -> (city: CitySimulation, file: URL?, notes: [String]) {
+        func opened(_ loaded: LoadedCity, from file: URL?) -> (city: CitySimulation, file: URL?, words: TickerText, notes: [String]) {
             gameLog.info("Playing \(loaded.city.name) from \(file?.path ?? "the game's own cities")")
             if file == nil { appointMayor(of: loaded.city) }
-            return (loaded.city, file, loaded.notes)
+            let mods = installed()
+            return (loaded.city, file, words(from: mods), note(of: mods.problems) + loaded.notes)
         }
         menus: while !WindowShouldClose() {
-            var playing: (city: CitySimulation, file: URL?, notes: [String])
+            var playing: (city: CitySimulation, file: URL?, words: TickerText, notes: [String])
             switch menu.run(recorder: recorder) {
             case .quit:
                 break menus
@@ -149,20 +162,18 @@ struct CityLimits {
                 // choose it; the line printed keeps it, so the city can be grown again with --seed.
                 let chosen = wanted ?? Int32.random(in: 0...Int32.max)
                 gameLog.info("A new city, \(name), from seed \(chosen)")
-                let (definitions, problems) = installed()
-                let city = CitySimulation(map: TerrainGenerator.generate(seed: chosen), seed: chosen, definitions: definitions)
+                let mods = installed()
+                let city = CitySimulation(map: TerrainGenerator.generate(seed: chosen), seed: chosen, definitions: mods.definitions)
                 city.perform(.rename(name))
                 city.perform(.setMayor(mayor))
                 if let mayor { regions.change { $0.name = mayor } }
-                for problem in problems { warn(problem) }
-                let note = problems.count == 1 ? problems[0] : gameText.string(AlertText.modsSkipped, problems.count)
-                playing = (city, nil, problems.isEmpty ? [] : [note])
+                playing = (city, nil, words(from: mods), note(of: mods.problems))
             case .loadCity(let loaded, let file):
                 playing = opened(loaded, from: file)
             case .playChallenge(let city):
                 gameLog.info("Playing the challenge \(city.challenge?.name ?? city.name)")
                 appointMayor(of: city)
-                playing = (city, nil, [])
+                playing = (city, nil, words(from: installed()), [])
             case .editScenario(let edit, let city):
                 gameLog.info("Editing the scenario \(edit.scenario.name) from \(edit.file.path)")
                 let session = EditorSession(edit: edit, city: city, assets: assets, settings: settings)
@@ -180,7 +191,7 @@ struct CityLimits {
                 let leave = playInRegion { identity in
                     let session = RegionSession(
                         request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder,
-                        photosFolder: folders.photosFolder)
+                        photosFolder: folders.photosFolder, words: words(from: installed()))
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
                         recorder?.record { session.snapshot() }
@@ -193,9 +204,10 @@ struct CityLimits {
                 continue menus
             case .playRegion(let region):
                 let leave = playInRegion { identity in
+                    let mods = installed()
                     let session = SoloSession(
-                        region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: definitions(),
-                        photosFolder: folders.photosFolder)
+                        region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: mods.definitions,
+                        photosFolder: folders.photosFolder, words: words(from: mods))
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
                         recorder?.record { session.snapshot() }
@@ -208,8 +220,9 @@ struct CityLimits {
                 continue menus
             case .hostRegion(let region, let port):
                 let leave = playInRegion { identity in
-                    let session = HostSession(region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: definitions(),
-                        photosFolder: folders.photosFolder)
+                    let mods = installed()
+                    let session = HostSession(region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
+                        photosFolder: folders.photosFolder, words: words(from: mods))
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
                         recorder?.record { session.snapshot() }
@@ -227,7 +240,7 @@ struct CityLimits {
                 let session = PlaySession(
                     city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
                     exportsFolder: folders.exportsFolder, photosFolder: folders.photosFolder,
-                    definitions: definitions)
+                    definitions: definitions, words: playing.words)
                 session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }
                 while !WindowShouldClose() && session.leaving == nil {

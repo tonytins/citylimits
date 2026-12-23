@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.501
+
+- **Mods can write the news**: headlines, tips, running stories, and FNN's lines, beside the game's or in place of them, and the city's messages in their own words. See [The news ticker](docs/modding/tuning.md#the-news-ticker).
+- Opening a saved city says when a mod was left out for a mistake, as a new city does.
+
 ## 0.9.500
 
 - **Mods can keep all their words in tables**: names, descriptions, headlines, and what advisors and petitioners say, where only ordinances' could be. See [Words in tables](docs/modding/tuning.md#words-in-tables).

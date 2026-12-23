@@ -104,10 +104,10 @@ The Meet window, the petitions, and the advisors modelled after SimCity 3000's, 
 
 **0.9.5xx: The ticker opens up**
 
-The news ticker made for mods to change, as Tony Bark asked, so that only what depends on the game's code needs a new build of it. In a region the ticker shows each player's own lines, a mod with nothing but lines leaves no mark on a city, and a mod can silence the game's headlines, stories, and tips. The city's own messages can be reworded and not taken away.
+The news ticker made for mods to change, as Tony Bark asked, so that only what depends on the game's code needs a new build of it. In a region the ticker shows each player's own lines, a mod with nothing but lines leaves no mark on a city, and a mod can silence the game's headlines, stories, and tips. The city's own messages can be reworded and not taken away, and the hints of disasters are always told.
 
 - [x] Phase 1: tables of words for every mod: ordinances, zones, what's built, advisors, topics, and petitioners.
-- [ ] Phase 2: lines and stories. A mod's own headlines, running stories, tips, and FNN's news, in tables named as the game's are, and the city's messages in its words.
+- [x] Phase 2: lines and stories. A mod's own headlines, running stories, tips, and FNN's news, in tables named as the game's are, and the city's messages in its words.
 - [ ] Phase 3: news with a trigger of its own, by the conditions petitions and topics go by, with a few more of them.
 - [ ] Phase 4: the game's own triggers and pacing in `common/`, as a mod would write them, with an example mod and its docs.
 
@@ -381,6 +381,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.5xx, phase 2: mods' own lines on the ticker, and the game's silenced. A saved city says which mods were left out. |
 | 2026-12-22 | minor | 0.9.5xx begins, planned with Tony Bark in four phases, with its phase 1: tables of words for every mod. |
 | 2026-12-22 | patch | The ticker's lines written afresh, the first of the in-universe text to be, with a running story about accordions. The advisors' advice and the petitioners' pleas are still to come. |
 | 2026-12-22 | minor | 0.9.4xx, phase 3: Meet's petitions in a list, and advisors' headlines without their names. The band is done. |

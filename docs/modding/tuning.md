@@ -30,6 +30,7 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<economy>`](#economy) | What a new city starts with |
 | [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some |
 | [`<petitioner>`](#petitioners) | Who brings the residents' petitions, or adds some |
+| [`<ticker>`](#the-news-ticker) | Which of the game's lines the news ticker leaves out |
 
 Any of the first seven can also say what [the Query window](#what-the-query-window-says) tells of it.
 
@@ -580,6 +581,50 @@ Under the plea, the window has the ordinance's description, its effects, and wha
 | `draxon`, Draxon Tigerpaw | None: they offer [TPaw's warehouse](#deals) |
 
 Petitioners change nothing in a city. The ordinance does, or the building.
+
+## The news ticker
+
+A mod can give the news ticker lines of its own, in tables named as [the game's](../text.md) are, in its `english.dir` folder:
+
+| Table | What it adds |
+|---|---|
+| `_21_headlines.cst` | Headlines and tips, to the game's sets |
+| `_23_stories.cst` | Running stories |
+| `_24_fnn.cst` | FNN's lines, for a region |
+| `_19_messages.cst` | The city's own messages, in place of the game's words |
+
+```text
+// _21_headlines.cst
+1.flavour ^Lighthouse Reported Missing; Coast Guard Asks Who Had It Last^
+2.winter ^Lighthouse Keeper Shovels Path To Lighthouse, Finds No Lighthouse^
+```
+
+- Each line has a number of its own, then the name of its set. Lines with the same name are one set, and join the game's. Each is 1 to 120 characters.
+- **Headlines** go in one of the sets in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_21_headlines.cst). `flavour` is for any time, `tip` for how the game works, `populationMilestone` and `newYear` for those, and each of the rest for when the city is as its name says, such as `heavyTraffic`, `winter`, or `floodSigns`. They can use `{city}`, `{mayor}`, `{year}`, and, in `populationMilestone`, `{count}`.
+- **Stories** are the lines of one name, told from first to last, a line every few headlines. A new name is a new story, and one of the game's, `ishard`, `toiletPaper`, `tigerpaw`, or `accordions`, goes on where the game's leaves off.
+- **FNN's** sets are `founded`, `renamed`, `milestone`, `largest`, `flavour`, `rivals`, and `mayorAway`, and [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_24_fnn.cst) says what each can use.
+- **Messages** are each given once, by the name in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_19_messages.cst). They tell the player what's wrong, so they can be reworded but not taken away. When two mods word one, the later wins.
+- A set or message the game doesn't know is ignored, with a warning in the log.
+
+To leave out the game's own lines, name their sets and stories in any of the mod's XML files, or say `all`:
+
+```xml
+<definitions version="1">
+  <ticker>
+    <silence headlines="flavour tip" stories="all"/>
+  </ticker>
+</definitions>
+```
+
+| In `<silence>` | What it leaves out |
+|---|---|
+| `headlines` | Sets of `_21_headlines.cst`, but for the hints of disasters, whose names end in `Signs`: they warn the player, so they're always told |
+| `stories` | Stories of `_23_stories.cst` |
+| `fnn` | Sets of `_24_fnn.cst` |
+
+Only the game's lines are left out, never a mod's, so a set can be silenced and written again.
+
+The ticker is for show and changes nothing in a city, so it's always the player's own mods that write it, in a challenge and in somebody else's region too. A city doesn't keep a mod that has nothing else, and opens the same without it. The lines are read when a city opens.
 
 ## Mistakes the game catches
 

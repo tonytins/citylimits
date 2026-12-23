@@ -167,10 +167,10 @@ struct DefinitionTests {
             var settings = GameSettings()
             settings.modsOff = ["bylaws", "nights"]
             try settings.save(to: folders.settingsFile)
-            #expect(folders.definitions(build: "test").definitions.mods.isEmpty)
-            #expect(folders.definitions(build: "test", off: ["nights"]).definitions.mods.map(\.id) == ["bylaws"])
+            #expect(folders.installed(build: "test").definitions.mods.isEmpty)
+            #expect(folders.installed(build: "test", off: ["nights"]).definitions.mods.map(\.id) == ["bylaws"])
             // A folder named outright is used whole.
-            #expect(folders.definitions(build: "test", mods: folders.modsFolder).definitions.mods.map(\.id) == ["bylaws", "nights"])
+            #expect(folders.installed(build: "test", mods: folders.modsFolder).definitions.mods.map(\.id) == ["bylaws", "nights"])
         }
     }
 
@@ -619,7 +619,7 @@ struct DefinitionTests {
             #expect(SpecFolders.loadBase(common).definitions == .base)
             try #"<definitions version="1"><zone id="industrial" price="cheap"/></definitions>"#
                 .write(to: common.appendingPathComponent("zones.xml"), atomically: true, encoding: .utf8)
-            let (definitions, problem) = SpecFolders.loadBase(common)
+            let (definitions, _, problem) = SpecFolders.loadBase(common)
             #expect(definitions == .base)
             #expect(problem?.hasSuffix("zones.xml: line 1, <zone> price: needs a whole number, not 'cheap'.") == true)
         }

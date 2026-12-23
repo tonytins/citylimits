@@ -142,13 +142,13 @@ public struct NewsDesk {
         if passed > milestonesPassed {
             milestonesPassed = passed
             let count = Self.grouped(Headlines.populationMilestones[passed - 1])
-            return headlines.populationMilestone.replacing("{count}", with: count)
+            if let line = headlines.populationMilestone.randomElement(using: &random) { return line.replacing("{count}", with: count) }
         }
 
         let date = city.date
         if date.month == 1 && date.year > newYearShown {
             newYearShown = date.year
-            return headlines.newYear
+            if let line = headlines.newYear.randomElement(using: &random) { return line }
         }
 
         if let hint = hint(city, &random) { return hint }

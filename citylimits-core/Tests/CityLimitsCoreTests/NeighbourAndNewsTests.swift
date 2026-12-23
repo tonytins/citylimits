@@ -242,7 +242,7 @@ struct NewsTests {
     @Test func theDeskMarksMilestonesAndTheNewYear() throws {
         let city = SimulationParityTests.scriptedTown()
         city.rename("Riverton")
-        var desk = NewsDesk(city: city, headlines: GameText.english.headlines)
+        var desk = NewsDesk(city: city, headlines: GameText.english.ticker().headlines)
         var random = SeededGenerator(seed: 5)
         city.census.cityPopulation = 1200
         #expect(desk.next(for: city, mayor: "Mayor", random: &random)?.text == "Riverton Tops 1,000 People")
@@ -257,7 +257,7 @@ struct NewsTests {
     @Test func aHeadlineNamesTheMayor() {
         let city = SimulationParityTests.scriptedTown()
         city.rename("Riverton")
-        var desk = NewsDesk(city: city, headlines: Headlines(flavour: ["Cyclists Ask {mayor} Of {city} For A Lane"], populationMilestone: "", newYear: "", reactive: [:]))
+        var desk = NewsDesk(city: city, headlines: Headlines(flavour: ["Cyclists Ask {mayor} Of {city} For A Lane"], populationMilestone: [], newYear: [], reactive: [:]))
         var random = SeededGenerator(seed: 5)
         #expect(desk.next(for: city, mayor: "Mayor Ann", random: &random)?.text == "Cyclists Ask Mayor Ann Of Riverton For A Lane")
     }
@@ -266,7 +266,7 @@ struct NewsTests {
         let city = SimulationParityTests.scriptedTown()
         city.census.cityPopulation = 100
         let stories = [["a1", "a2", "a3"], ["b1", "b2"], []]
-        let headlines = Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: [:], stories: stories)
+        let headlines = Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], reactive: [:], stories: stories)
         var desk = NewsDesk(city: city, headlines: headlines)
         var random = SeededGenerator(seed: 5)
         let told = (0..<NewsDesk.storyEvery * 10).map { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text }
@@ -277,7 +277,7 @@ struct NewsTests {
 
     @Test func tipsComeRoundOftenerBeforeAnyoneLivesHere() {
         let city = SimulationParityTests.scriptedTown()
-        let headlines = Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: [:], tips: ["a", "b"])
+        let headlines = Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], reactive: [:], tips: ["a", "b"])
         for (people, every) in [(0, NewsDesk.tipEveryInEmptyCity), (100, NewsDesk.tipEvery)] {
             city.census.cityPopulation = people
             var desk = NewsDesk(city: city, headlines: headlines)
@@ -295,7 +295,7 @@ struct NewsTests {
         city.census.cityPopulation = 0
         (city.demand.residential, city.demand.commercial, city.demand.industrial) = (CityDemand.residentialLimit, CityDemand.businessLimit, CityDemand.businessLimit)
         let shortages: [HeadlineOccasion: [String]] = [.housingShortage: ["homes"], .shopsWanted: ["shops"], .jobsWanted: ["jobs"]]
-        let headlines = Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: shortages, stories: [["story"]])
+        let headlines = Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], reactive: shortages, stories: [["story"]])
         var desk = NewsDesk(city: city, headlines: headlines)
         var random = SeededGenerator(seed: 5)
         for _ in 0..<50 { #expect(desk.next(for: city, mayor: "Mayor", random: &random)?.text == "flavour") }
@@ -307,7 +307,7 @@ struct NewsTests {
     // A desk with the occasion's name for each of its lines, and what it tells in so many headlines.
     private static func told(_ city: CitySimulation, headlines count: Int) -> [String] {
         let reactive = Dictionary(uniqueKeysWithValues: Disaster.allCases.map { (HeadlineOccasion.signs(of: $0), ["\($0)"]) })
-        var desk = NewsDesk(city: city, headlines: Headlines(flavour: ["flavour"], populationMilestone: "", newYear: "", reactive: reactive))
+        var desk = NewsDesk(city: city, headlines: Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], reactive: reactive))
         var random = SeededGenerator(seed: 5)
         return (0..<count).compactMap { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text }.filter { $0 != "flavour" }
     }
@@ -349,7 +349,7 @@ struct NewsTests {
 
     @Test func aDeskWithNoLinesHasNoNews() {
         let city = SimulationParityTests.scriptedTown()
-        var desk = NewsDesk(city: city, headlines: Headlines(flavour: [], populationMilestone: "", newYear: "", reactive: [.winter: []]))
+        var desk = NewsDesk(city: city, headlines: Headlines(flavour: [], populationMilestone: [], newYear: [], reactive: [.winter: []]))
         var random = SeededGenerator(seed: 5)
         for _ in 0..<50 { #expect(desk.next(for: city, mayor: "Mayor", random: &random) == nil) }
     }

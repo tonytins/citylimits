@@ -18,7 +18,7 @@ struct Main {
         let runner = ServerRunner(
             version: GitVersion.version,
             definitions: { mods in
-                let loaded = folders.definitions(build: GitVersion.version, mods: mods)
+                let loaded = folders.installed(build: GitVersion.version, mods: mods)
                 return (loaded.definitions, (folders.problem.map { [$0] } ?? []) + loaded.problems)
             },
             input: { input.next() },

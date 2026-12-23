@@ -35,7 +35,7 @@ struct GameTextTests {
         let text = GameText(directory: CSTDirectory(tables: [21: table]))
         #expect(text.lines(HeadlineText.loading) == ["Waking up", "100% ready", "%s"])
         #expect(text.lines(HeadlineText.newYear) == [])
-        #expect(text.headlines.flavour == ["{city} Wins"])
+        #expect(text.ticker().headlines.flavour == ["{city} Wins"])
         #expect(text.problems.contains("Text table 21, loading: 1 placeholders, where the game fills 0"))
         #expect(text.problems.contains("Text table 21 has no winter"))
     }

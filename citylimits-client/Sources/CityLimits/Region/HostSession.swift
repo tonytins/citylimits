@@ -20,6 +20,7 @@ final class HostSession {
     private let assets: GameAssets
     private let version: String
     private let photosFolder: URL
+    private let words: TickerText
     private let definitions: CityDefinitions
     private(set) var leaving: RegionLeave?
 
@@ -44,9 +45,9 @@ final class HostSession {
     private var me: String { identity.publicIdentity.fingerprint }
     private var windows: WindowManager { play?.windows ?? splash.manager }
 
-    init(_ region: OwnRegion, port: Int, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions, photosFolder: URL) {
+    init(_ region: OwnRegion, port: Int, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions, photosFolder: URL, words: TickerText) {
         (self.region, self.port, self.identity, self.assets, self.version, self.definitions) = (region, port, identity, assets, version, definitions)
-        self.photosFolder = photosFolder
+        (self.photosFolder, self.words) = (photosFolder, words)
         hosted = region.open(port: port, version: version, definitions: definitions)
         desk = HostDeskWindow(name: region.regionName, port: port, me: identity.publicIdentity.fingerprint)
         hear()
@@ -187,7 +188,7 @@ final class HostSession {
         for frame in splash.manager.windows { splash.manager.close(frame) }
         let own = RegionPlay(
             KnownRegion(address: "localhost", port: port, host: standing.host), code: nil, name: region.name, identity: identity, assets: assets,
-            version: version, art: ArtCache(ofRegion: region.place.folder), photosFolder: photosFolder, splash: splash, chat: chat)
+            version: version, art: ArtCache(ofRegion: region.place.folder), photosFolder: photosFolder, splash: splash, chat: chat, words: words)
         own.onLeave = { [unowned self] in isDonePlaying = true }
         own.onSpeed = { [unowned self] speed in set(speed: speed) }
         own.onEscape = { [unowned self] in menu.open(keyExchange: play?.keyExchange, in: windows) }

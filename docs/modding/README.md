@@ -6,12 +6,12 @@ You can change how CityLimits plays without touching its code. A mod is a small 
 
 CityLimits keeps its rules as data: what a zone costs, how many people a building holds, how many tiles a power plant can power, how far a fire station reaches, what a road costs, how much money a new city starts with, what the city's ordinances cost and do, and so on. The base game's numbers come from Micropolis, the open-source version of the original SimCity. A mod changes some of those numbers, or the names the game shows.
 
-A mod can do three things:
+A mod can:
 
 - **Tune what's there**, such as cheaper zones, stronger power plants, cheaper roads, or a police station called a sheriff's office.
 - **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a button among the zones, and, if you like, buildings you drew.
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
-
+- **Write the news**: headlines, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them.
 - **Add buildings**, with money and effects of their own, and someone to offer them as [a deal](./tuning.md#deals). They have no button or drawing of their own yet.
 
 It can't change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
@@ -123,7 +123,8 @@ Mods made for 0.5, with a `mod.json` and files such as `zones.json`, stopped wor
 - **Found in folders.** A mod's spec files are every `.xml` file in it but `mod.xml`, whatever their names. They may sit in folders of their own within it, up to 8 deep, and are read in the order of their paths; at most 64 are read from one mod. Files whose names start with a dot are left alone.
 - **A city keeps its mods.** A city runs on the mods it started with. The same mods, the same map seed, and the same building give the same city. Open one without a mod whose zone type it uses, and those zones play as the core zone they're based on until the mod is back, and its buildings stand idle as hospitals.
 - **A region keeps its own copy.** [A region](../server.md#the-regions-rules) takes the installed mods when it begins, and stays on them whatever is in `Mods` later, until its host presses [Use my mods](../hosting.md#its-mods). Players who join get the region's rules and art from its host, and their own mods wait until they leave.
-- **Scenarios don't use mods.** A scenario always runs on the base game, so it gives the same result on every machine, whatever is in `Mods`. A scenario can hold definitions of its own, zone types included. See [Scenarios](../scenarios.md#its-own-definitions).
+- **The ticker is the player's own.** Lines for [the news ticker](./tuning.md#the-news-ticker) come from the mods installed on the player's computer, whatever the city or region runs on, and no city keeps them.
+- **Scenarios don't use mods**, but for the ticker's lines. A scenario always runs on the base game, so it gives the same result on every machine, whatever is in `Mods`. A scenario can hold definitions of its own, zone types included. See [Scenarios](../scenarios.md#its-own-definitions).
 
 ## The base game's files
 
@@ -150,6 +151,7 @@ The definitions live in `citylimits-core/Sources/CityLimitsCore/Definitions/`:
 - `Specs.swift` holds the specs a city runs on (`ZoneSpec`, `PlantSpec`, `ServiceSpec`, `FacilitySpec`, `BuildingSpec`, `InfrastructureSpec`, `EconomySpec`, `OrdinanceSpec`), and `CityDefinitions.swift` gathers them. `CityDefinitions.base` is the base game's, in code, so they can't go missing; a city keeps the definitions it was made with (`CitySimulation.definitions`).
 - `SpecFiles.swift` reads and checks every spec file (`SpecFile`), reporting the first problem with where it is. `CityDefinitions.applying(_:folder:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes the base game's own.
 - `ModText.swift` reads a mod's tables of words (`ModTable`), and puts them in the definitions after its XML, so a region's rules carry them.
+- `ModTicker`, in `citylimits-core/Sources/CityLimitsCore/News/ModTicker.swift`, reads what a mod has the ticker say, apart from the definitions, as no city or region keeps it. `TickerText`, in `CityLimitsText`, puts it together with the game's own lines.
 - `XMLFields`, in `citylimits-core/Sources/CityLimitsCore/Formats/XML.swift`, gives a file's values by name, and keeps what wasn't read, for the log.
 - `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`). `installedMods` also says which are on, off, or skipped, for the settings' Mods page.
 - `RulesFile.swift` writes definitions whole, zone types and mods included, as the one file a region keeps, and reads it back. `RegionRules`, in `citylimits-network`, gathers and checks the art that goes with it.

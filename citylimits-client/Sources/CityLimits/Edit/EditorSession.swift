@@ -32,7 +32,7 @@ final class EditorSession {
         self.edit = edit
         self.assets = assets
         self.settings = settings
-        screen = CityScreen(city: city, assets: assets, speed: .paused)
+        screen = CityScreen(city: city, assets: assets, speed: .paused, words: gameText.ticker())
         menu.onChoice = { [unowned self] choice in choose(choice) }
         settingsWindow.onChange = { [unowned self] chosen in
             settings.settings = chosen
@@ -144,7 +144,7 @@ final class EditorSession {
         }
         let old = screen
         old.unload()
-        screen = CityScreen(city: opened, assets: assets, speed: .paused)
+        screen = CityScreen(city: opened, assets: assets, speed: .paused, words: gameText.ticker())
         screen.look(as: old.look)
         attach()
         screen.advise(gameText.string(done, edit.scenario.name))

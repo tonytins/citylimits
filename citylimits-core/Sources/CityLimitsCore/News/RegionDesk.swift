@@ -1,6 +1,9 @@
 /// FNN's lines, which come from the game's text. `{city}` is the city a line is about, `{other}`
 /// another in the region, and `{count}` the people it has just reached.
 public struct RegionHeadlines: Sendable {
+    /// What the sets of lines are called in the game's table, and so in a mod's.
+    static let setNames: Set = ["founded", "renamed", "milestone", "largest", "flavour", "rivals", "mayorAway"]
+
     public var founded: [String]
     public var renamed: [String]
     public var milestone: [String]

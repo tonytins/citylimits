@@ -70,7 +70,8 @@ final class RegionPlay {
     private var isShowingRegion = false
     private var untilLook: Float = 0
     // FNN covers the region, whichever of its cities is on the screen.
-    private var regionDesk = RegionDesk(headlines: gameText.regionHeadlines)
+    private var regionDesk: RegionDesk
+    private let words: TickerText
     private var newsRandom = SystemRandomNumberGenerator()
     private var untilNewsLook: Float = 0
     // What happened before there was a ticker to put it on.
@@ -108,8 +109,9 @@ final class RegionPlay {
 
     init(
         _ region: KnownRegion, code: String?, name: String, identity: Identity, assets: GameAssets, version: String, art: ArtCache, photosFolder: URL,
-        splash: SplashWindows, chat: ChatWindow?, dial: LineDialer.Dial? = nil, solo: SoloRegion? = nil
+        splash: SplashWindows, chat: ChatWindow?, dial: LineDialer.Dial? = nil, solo: SoloRegion? = nil, words: TickerText
     ) {
+        (self.words, regionDesk) = (words, RegionDesk(headlines: words.regionHeadlines))
         (self.region, self.name, self.identity, self.assets, self.version) = (region, name, identity, assets, version)
         (self.splash, self.chat, self.solo, self.photosFolder) = (splash, chat, solo, photosFolder)
         connect = { RegionLink(region, identity, code: code, name: name, version: version, art: art, dial: dial) }
@@ -365,7 +367,7 @@ final class RegionPlay {
         let isSame = old != nil && shown == visiting ?? own
         if let old, let shown { looks[shown] = old.look }
         let orders = visiting == nil ? CityOrders(city: city) { [unowned self] command, answer in order(command, then: answer) } : CityOrders(visiting: city)
-        let opened = CityScreen(orders: orders, pace: HostPace(link: link, waitsForWindows: solo != nil) { [unowned self] speed in onSpeed?(speed) }, assets: assets)
+        let opened = CityScreen(orders: orders, pace: HostPace(link: link, waitsForWindows: solo != nil) { [unowned self] speed in onSpeed?(speed) }, assets: assets, words: words)
         opened.photosFolder = photosFolder
         opened.add(progress.frame, dims: true, closesWithEscape: false)
         opened.add(mods.frame, dims: true)

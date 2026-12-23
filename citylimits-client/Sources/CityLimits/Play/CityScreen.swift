@@ -24,7 +24,7 @@ final class CityScreen {
     private lazy var wholeWindows = WholeWindows(windows)
     let confirm = ConfirmWindow()
     let notice = NoticeWindow()
-    let status = StatusBar()
+    let status: StatusBar
     let cityPanel: CityPanelWindow
     private let tools: ToolStrip
     private let zoneTypeArt: ZoneTypeArt
@@ -51,6 +51,7 @@ final class CityScreen {
     private var hintLeft: Float = 0
     private var messages = CityMessageFilter()
     private var playerTime = PlayerTime()
+    private let words: TickerText
     private var newsDesk: NewsDesk
     // What the advisors would raise, or nil where the city has nobody to advise.
     private var advisors: AdvisorDesk?
@@ -107,11 +108,14 @@ final class CityScreen {
     var isTyping: () -> Bool = { false }
 
     /// A city played or edited on this computer, starting at `speed`.
-    convenience init(city: CitySimulation, assets: GameAssets, speed: GameSpeed) {
-        self.init(orders: CityOrders(city: city), pace: OwnPace(speed: speed), assets: assets)
+    convenience init(city: CitySimulation, assets: GameAssets, speed: GameSpeed, words: TickerText) {
+        self.init(orders: CityOrders(city: city), pace: OwnPace(speed: speed), assets: assets, words: words)
     }
 
-    init(orders: CityOrders, pace: any CityPace, assets: GameAssets) {
+    /// `words` are what the ticker says, with the player's own mods' among them.
+    init(orders: CityOrders, pace: any CityPace, assets: GameAssets, words: TickerText) {
+        self.words = words
+        status = StatusBar(words: words)
         let city = orders.city
         (self.city, self.orders, self.pace) = (city, orders, pace)
         zoneTypeArt = ZoneTypeArt(city: city)
@@ -131,7 +135,7 @@ final class CityScreen {
         sendMoney = SendMoneyWindow(orders: orders)
         offer = PowerOfferWindow(orders: orders)
         mayorWindow = MayorWindow(orders: orders)
-        newsDesk = NewsDesk(city: city, headlines: gameText.headlines)
+        newsDesk = NewsDesk(city: city, headlines: words.headlines)
         staying = [confirm.frame]
         dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame, mayorWindow.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
@@ -264,10 +268,10 @@ final class CityScreen {
         let ticker = status.ticker
         switch event {
         case .message(let message) where message.isDisaster:
-            ticker.post(NewsItem(gameText.string(message), kind: .disaster))
+            ticker.post(NewsItem(words.string(message), kind: .disaster))
             if slowsForDisasters(), speed.rawValue > GameSpeed.normal.rawValue { pace.choose(.normal) }
         case .message(let message) where messages.shouldPass(message, cityTime: playerTime.counts):
-            ticker.post(NewsItem(gameText.string(message), kind: .advisory))
+            ticker.post(NewsItem(words.string(message), kind: .advisory))
         case .petition(let petition):
             if playerTime.hearsPetition(for: petition.id) { ticker.post(CityNews.petition(petition, in: city, mayor: mayorTitle)) }
         case .ordinance(let news):

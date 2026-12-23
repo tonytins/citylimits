@@ -4,9 +4,15 @@
 public struct Headlines: Sendable {
     public static let populationMilestones = [500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 250_000, 500_000]
 
+    /// What the sets of lines are called in the game's table, and so in a mod's.
+    static let setNames = Set(["flavour", "populationMilestone", "newYear", "tip"] + HeadlineOccasion.allCases.map(\.rawValue))
+
+    /// The sets that warn of a disaster, which are always told, whatever a mod silences.
+    public static let hintNames = Set(Disaster.allCases.map { HeadlineOccasion.signs(of: $0).rawValue })
+
     public var flavour: [String]
-    public var populationMilestone: String
-    public var newYear: String
+    public var populationMilestone: [String]
+    public var newYear: [String]
     /// The lines for each occasion. One with no lines is never news.
     public var reactive: [HeadlineOccasion: [String]]
     /// Running stories, each told from its first line to its last.
@@ -15,7 +21,7 @@ public struct Headlines: Sendable {
     public var tips: [String]
 
     public init(
-        flavour: [String], populationMilestone: String, newYear: String, reactive: [HeadlineOccasion: [String]], stories: [[String]] = [],
+        flavour: [String], populationMilestone: [String], newYear: [String], reactive: [HeadlineOccasion: [String]], stories: [[String]] = [],
         tips: [String] = []
     ) {
         self.flavour = flavour

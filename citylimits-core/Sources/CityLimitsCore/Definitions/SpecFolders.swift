@@ -60,7 +60,7 @@ public enum SpecFolders {
     /// file but the mod's own `mod.xml`.
     public static func read(_ folder: URL) throws(FormatError) -> [SpecFile] {
         var paths: [String] = []
-        let tables = ModTable.allCases.map(\.path)
+        let tables = ModTable.allCases.map(\.path) + ModTicker.Table.allCases.map(\.path)
         func walk(_ directory: URL, _ relative: String, depth: Int) throws(FormatError) {
             guard depth <= maxDepth else { return }
             let entries: [URL]
@@ -128,19 +128,19 @@ public enum SpecFolders {
     /// Every mod in a folder, in id order, and `start` with those applied that have no mistake and
     /// aren't in `off`, which names them by folder. The problems are the folder's own.
     static func installedMods(
-        _ folder: URL, onto start: CityDefinitions, off: Set<String>
-    ) -> (definitions: CityDefinitions, mods: [InstalledMod], problems: [String]) {
-        var definitions = start
+        _ folder: URL, onto start: CityDefinitions, ticker startingTicker: ModTicker = ModTicker(), off: Set<String>
+    ) -> (definitions: CityDefinitions, ticker: ModTicker, mods: [InstalledMod], problems: [String]) {
+        var (definitions, ticker) = (start, startingTicker)
         var installed: [InstalledMod] = []
         var problems: [String] = []
-        guard FileManager.default.fileExists(atPath: folder.path) else { return (definitions, installed, problems) }
+        guard FileManager.default.fileExists(atPath: folder.path) else { return (definitions, ticker, installed, problems) }
         var mods: [URL]
         do {
             mods = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey])
                 .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
                 .sorted { $0.lastPathComponent.utf8.lexicographicallyPrecedes($1.lastPathComponent.utf8) }
         } catch {
-            return (definitions, installed, ["The mods folder '\(folder.path)' could not be read: \(error.localizedDescription)"])
+            return (definitions, ticker, installed, ["The mods folder '\(folder.path)' could not be read: \(error.localizedDescription)"])
         }
         if mods.count > maxMods {
             problems.append("The mods folder holds \(mods.count) mods; only the first \(maxMods) by name are read.")
@@ -157,26 +157,38 @@ public enum SpecFolders {
                 }
                 let manifest = try readManifest(mod)
                 info = manifest
-                var applied = try applying(mod, to: definitions)
-                applied.mods.append(AppliedMod(id: manifest.id, name: manifest.name, version: nil, author: manifest.author))
-                definitions = applied
+                var applied = try applying(mod, to: definitions, ticker)
+                // One with nothing but lines for the ticker leaves a city as it is, so no city keeps it.
+                if applied.definitions != definitions || applied.ticker == ticker {
+                    applied.definitions.mods.append(AppliedMod(id: manifest.id, name: manifest.name, version: nil, author: manifest.author))
+                }
+                (definitions, ticker) = applied
                 installed.append(InstalledMod(folder: name, info: info, state: .on))
             } catch {
                 installed.append(InstalledMod(folder: name, info: info, state: .skipped(error.message)))
             }
         }
-        return (definitions, installed, problems)
+        return (definitions, ticker, installed, problems)
     }
 
-    /// Definitions with a folder's spec files on top, and then the words in its tables.
-    private static func applying(_ folder: URL, to definitions: CityDefinitions) throws(FormatError) -> CityDefinitions {
-        var applied = try definitions.applying(try read(folder), folder: folder)
-        for table in ModTable.allCases {
-            let file = folder.appendingPathComponent(table.path)
-            guard FileManager.default.fileExists(atPath: file.path) else { continue }
-            applied = try applied.worded(by: table, try readBounded(file), folder: folder.lastPathComponent)
+    /// Definitions and a ticker with a folder's spec files on top, and then the words in its tables.
+    private static func applying(
+        _ folder: URL, to definitions: CityDefinitions, _ ticker: ModTicker
+    ) throws(FormatError) -> (definitions: CityDefinitions, ticker: ModTicker) {
+        let files = try read(folder), name = folder.lastPathComponent
+        var (applied, ticker) = (try definitions.applying(files, folder: folder), ticker)
+        for file in files { try ticker.apply(file, folder: name) }
+        func text(_ path: String) throws(FormatError) -> String? {
+            let file = folder.appendingPathComponent(path)
+            return FileManager.default.fileExists(atPath: file.path) ? try readBounded(file) : nil
         }
-        return applied
+        for table in ModTable.allCases {
+            if let text = try text(table.path) { applied = try applied.worded(by: table, text, folder: name) }
+        }
+        for table in ModTicker.Table.allCases {
+            if let text = try text(table.path) { try ticker.apply(table, text, folder: name) }
+        }
+        return (applied, ticker)
     }
 
     private static func readManifest(_ mod: URL) throws(FormatError) -> ModManifest {
@@ -222,11 +234,12 @@ public enum SpecFolders {
 
     /// The base game with its `common/` files applied, not counted as a mod. A problem skips the
     /// whole folder, and the game plays with its own numbers.
-    public static func loadBase(_ folder: URL) -> (definitions: CityDefinitions, problem: String?) {
+    public static func loadBase(_ folder: URL) -> (definitions: CityDefinitions, ticker: ModTicker, problem: String?) {
         do throws(FormatError) {
-            return (try applying(folder, to: .base), nil)
+            let applied = try applying(folder, to: .base, ModTicker())
+            return (applied.definitions, applied.ticker, nil)
         } catch {
-            return (.base, "The base game's files in '\(folder.path)' were skipped: \(error.message)")
+            return (.base, ModTicker(), "The base game's files in '\(folder.path)' were skipped: \(error.message)")
         }
     }
 }

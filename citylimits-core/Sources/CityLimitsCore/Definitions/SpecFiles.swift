@@ -140,6 +140,8 @@ extension CityDefinitions {
         }
         let ignored = IgnoredParts()
         var root = try XMLFields.root(XMLTag.parse(file.text), "definitions", ignored: ignored)
+        // The ticker's part isn't a definition, and is read apart, by `ModTicker`.
+        _ = root.elements("ticker")
         try apply(&root, folder: folder)
         ignored.log(folder.map { "\($0.lastPathComponent)/\(file.name)" } ?? file.name)
     }

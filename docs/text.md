@@ -30,6 +30,8 @@ The sets ending in `Signs` hint at a disaster before it strikes, without saying 
 
 The ticker's running stories are in `_23_stories.cst`. Lines with the same name are one story, told from its first line to its last, one line every few headlines. Add a line wherever it belongs, with a number of its own. A new story also needs a case in `StoryText`, in `TextKeys.swift`.
 
+A mod can add to these sets and stories without a new build of the game, or leave the game's out; see [The news ticker](./modding/tuning.md#the-news-ticker).
+
 Restart the game to see a change. In a build from source, run `swift build --package-path citylimits-client` first, which copies the tables.
 
 Text that's missing shows as its table and name, such as `2.notSavedTitle`, or its table and number, such as `1#1`, in a `.uix` document, and the log says which. The game goes on without it.

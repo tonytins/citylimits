@@ -62,7 +62,7 @@ struct RegionDeskTests {
     }
 
     @Test func theGamesOwnLinesAreFilledIn() {
-        var desk = RegionDesk(headlines: GameText.english.regionHeadlines)
+        var desk = RegionDesk(headlines: GameText.english.ticker().regionHeadlines)
         var random = SeededGenerator(seed: 5)
         var cities: [RegionLand.Quarter: CityCoverage] = [.northwest: CityCoverage(name: "Ash", people: 100, isMayorAway: true)]
         var told: [String] = []

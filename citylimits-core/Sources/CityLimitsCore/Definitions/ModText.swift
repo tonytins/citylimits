@@ -13,7 +13,8 @@ enum ModTable: String, CaseIterable {
     case petitioners = "_6_petitioners"
 
     /// Where it is within a mod's folder. English is the only language so far.
-    var path: String { "english.dir/\(rawValue).cst" }
+    var path: String { Self.path(rawValue) }
+    static func path(_ name: String) -> String { "english.dir/\(name).cst" }
 
     /// What an entry's id names, and what can be said of it, for telling a modder of a mistake.
     fileprivate var entry: (what: String, parts: String) {
@@ -25,6 +26,20 @@ enum ModTable: String, CaseIterable {
         case .topics: ("a topic", "headline or advice")
         case .petitioners: ("a petitioner", "name or plea")
         }
+    }
+}
+
+extension ModTable {
+    /// A table's texts in order, each with its name, or its number when it has none.
+    static func entries(_ text: String) throws(FormatError) -> [(name: String, text: String)] {
+        let table = CSTTable(text)
+        for problem in table.problems {
+            switch problem {
+            case .unclosedValue(let line): throw FormatError("line \(line): the text has no closing ^.")
+            case .repeatedKey(let key, let line): throw FormatError("line \(line): \(key) is there already.")
+            }
+        }
+        return table.entries.compactMap { entry in entry.value.map { (entry.name ?? entry.key ?? "", CST.format($0, with: [])) } }
     }
 }
 
@@ -89,24 +104,15 @@ extension CityDefinitions {
     }
 
     private static func entries(of table: ModTable, _ text: String) throws(FormatError) -> [ModWords] {
-        let read = CSTTable(text)
-        for problem in read.problems {
-            switch problem {
-            case .unclosedValue(let line): throw FormatError("line \(line): the text has no closing ^.")
-            case .repeatedKey(let key, let line): throw FormatError("line \(line): \(key) is there already.")
-            }
-        }
         var seen = Set<String>()
         var entries: [ModWords] = []
-        for each in read.entries {
-            guard let value = each.value else { continue }
-            let entry = each.name ?? each.key ?? ""
+        for (entry, text) in try ModTable.entries(text) {
             let parts = entry.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
             guard parts.count == 2 else {
                 throw FormatError("'\(entry)' needs to be \(table.entry.what)'s id, a period, and \(table.entry.parts).")
             }
             guard seen.insert(entry).inserted else { throw FormatError("\(entry): is given twice.") }
-            entries.append(ModWords(entry: entry, id: parts[0], part: parts[1], text: CST.format(value, with: [])))
+            entries.append(ModWords(entry: entry, id: parts[0], part: parts[1], text: text))
         }
         return entries
     }
