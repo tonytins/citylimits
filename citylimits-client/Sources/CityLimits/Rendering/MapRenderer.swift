@@ -235,10 +235,15 @@ final class MapRenderer {
                 if state.hasRoad || state.isRail || state.hasPowerLine { drawPlanned(plan, x, y) }
             }
         }
+        drawOutline(plan, camera, color: outline)
+    }
+
+    /// The outline of a stroke alone, red when it's refused.
+    func drawOutline(_ plan: BuildPlan, _ camera: ViewportCamera, color: Color = Palette.hover) {
         let bounds = plan.bounds, size = Float(Self.tileSize)
         DrawRectangleLinesEx(
             Rectangle(x: Float(bounds.x) * size, y: Float(bounds.y) * size, width: Float(bounds.width) * size, height: Float(bounds.height) * size),
-            2 / camera.zoom, plan.emptyResult?.status == .refused ? Palette.error : outline)
+            2 / camera.zoom, plan.emptyResult?.status == .refused ? Palette.refused : color)
     }
 
     // A planned zone is new, so it shows undeveloped; a planned tile is built on or cleared, so it

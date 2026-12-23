@@ -48,6 +48,8 @@ final class CityScreen {
     var speed: GameSpeed { pace.speed }
     private var hint: String?
     private var hintLeft: Float = 0
+    // Where the last stroke that built something ended, until the pointer leaves that tile.
+    private var builtAt: (x: Int, y: Int)?
     private var messages = CityMessageFilter()
     private var playerTime = PlayerTime()
     private let words: TickerText
@@ -374,6 +376,7 @@ final class CityScreen {
         view.order(stroke) { [unowned self] action, result in
             hint = StrokeText.result(action, result, free: city.builder.buildsForFree || result.cost == 0)
             hintLeft = Self.hintSeconds
+            if result.changed { builtAt = (stroke.endX, stroke.endY) }
             if action == .building, result.changed {
                 tools.hold(offered: nil)
                 petition.placed(stroke.type, in: windows)
@@ -503,7 +506,19 @@ final class CityScreen {
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
+        view.aim = aim()
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
+    }
+
+    // What a click would build with the tool held. There's none on the tile that was just built on,
+    // where it would say at once that nothing more can be.
+    private func aim() -> BuildStroke? {
+        let pointer = GetMousePosition()
+        guard view.stroke == nil, !windows.hasModal, !isOverInterface(pointer), let tile = view.tile(at: pointer) else { return nil }
+        if let builtAt, builtAt == tile { return nil }
+        builtAt = nil
+        guard let held = tools.selected, let action = held.action else { return nil }
+        return BuildStroke(action, tile.x, tile.y, type: held.type)
     }
 
     // The player's time stands still while the city does.

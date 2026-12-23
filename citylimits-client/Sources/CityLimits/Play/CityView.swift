@@ -34,6 +34,9 @@ final class CityView {
     private(set) var stroke: BuildStroke?
     /// What the stroke being dragged would do.
     let preview = BuildPlan()
+    /// The stroke a click would make with the tool held, or nil for none. Only its outline is shown.
+    var aim: BuildStroke?
+    private let aimed = BuildPlan()
     // Finished strokes whose order isn't answered yet, as they'd come out, drawn until it is.
     private var waiting: [Int: BuildPlan] = [:]
     private var lastOrder = 0
@@ -85,13 +88,14 @@ final class CityView {
         shakeLeft = max(0, shakeLeft - elapsed)
     }
 
-    /// Fits the camera to the window and the map, and plans the stroke being dragged again, so its
-    /// preview follows the city as it changes. The map's south edge scrolls clear of the bottom
+    /// Fits the camera to the window and the map, and plans the stroke being dragged, or aimed, again,
+    /// so what's shown of it follows the city as it changes. The map's south edge scrolls clear of the bottom
     /// `covered` pixels, which the tools and the bar are over, and its east edge clear of the last
     /// `beside`, where a panel is.
     func update(covered: Float, beside: Float = 0) {
         camera.resize(to: Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight())))
         if let stroke { city.builder.plan(stroke, into: preview) }
+        if let aim { city.builder.plan(aim, into: aimed) }
         let size = Float(MapRenderer.tileSize)
         camera.constrain(to: Vector2(
             x: Float(city.map.width) * size + beside / camera.zoom, y: Float(city.map.height) * size + covered / camera.zoom))
@@ -177,7 +181,8 @@ final class CityView {
     /// Redraws what changed in the map's cache. Call before `BeginDrawing`.
     func refresh() { renderer.refresh() }
 
-    /// Draws the map, with an outline on the tile under the pointer, `hoverSize` tiles across.
+    /// Draws the map, with an outline of what a click would build on, or else of the tile under the
+    /// pointer, `hoverSize` tiles across.
     func drawMap(hover: (x: Int, y: Int)?, hoverSize: Int = 1) {
         var view = camera.raylibCamera
         if shakeLeft > 0 {
@@ -189,6 +194,8 @@ final class CityView {
         for plan in waiting.values { renderer.drawPreview(plan, camera, outline: Palette.waiting) }
         if stroke != nil {
             renderer.drawPreview(preview, camera)
+        } else if aim != nil {
+            renderer.drawOutline(aimed, camera)
         } else {
             renderer.drawHover(camera, tile: hover, across: hoverSize)
         }

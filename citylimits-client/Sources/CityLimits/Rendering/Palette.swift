@@ -20,13 +20,14 @@ enum Palette {
     static let skylineWindow = rgb(255, 216, 74)
     static let grid = rgb(255, 255, 255, 28)
     static let hover = rgb(255, 235, 120)
+    /// The outline of what can't be built, which has to stand out from bare earth.
+    static let refused = rgb(208, 0, 0)
     /// Round work the host has been asked for and hasn't answered.
     static let waiting = rgb(235, 240, 246)
     /// Where a line crosses the map's edge, and where it stops at the border.
     static let crossing = rgb(255, 235, 120)
     static let crossingStopped = rgb(120, 128, 140)
     static let crossingLine = rgb(12, 14, 18)
-    static let error = rgb(232, 106, 96)
     static let frameRate = rgb(255, 0, 0)
 
     /// Text on the theme's accent.

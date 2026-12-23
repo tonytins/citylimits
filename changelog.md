@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.906
+
+- **See where a building fits before you click.** With a tool held, the map outlines what a click would build on, in red where it can't.
+
 ## 0.9.905
 
 - **A tool says why it does nothing.** Holding one down over a spot it can't use gives the reason, such as `Already there`, `Nothing to clear`, or `Can't build here`, instead of `Nothing to do here`, and a refused spot is outlined in red.
