@@ -186,6 +186,17 @@ Play, the scenario editor, and later network play are separate sessions over the
 - **Keep it simple.** When approaches meet the same need, prefer the one with fewer parts, assumptions, and special cases. Don't mistake less code or a direct first version for simplicity: choose the shape that is easiest to understand, change, and get right, such as an interface that keeps policy apart from mechanism or a table in place of a branch chain. Keep complexity when a real requirement needs it; don't add machinery for a feature the project doesn't need yet.
 - **Say what you're unsure of**: assumptions, unverified behavior, and what needs testing.
 
+### Separate Concerns
+
+When a design gets complicated, look for two concerns that have been treated as one. Pulling them apart has made this game simpler more than once: `PlayerTime` gave the mayor time to answer without slowing the city, and sessions took the place of an editor flag checked all through the loop.
+
+- **Give each concern one owner.** Know which part decides a thing, and have the others ask it. Two parts that both decide it will disagree.
+- **Split by what changes for different reasons.** What a city does, when the player has to answer, how it looks, what it's called, and how it's kept on disk each change on their own.
+- **Keep what's for show apart from what counts.** Headlines, advice, portraits, and hover text read a city and never steer it, so they can differ between players, and a mod can change them without a save or a region knowing.
+- **Keep the rule apart from the means.** Whoever carries something out is told what to do, not which case it's in: a confirmation is handed what to do with the answer, and a desk its lines.
+- **Pass plain values across the line.** If one side has to know how the other works, the line is in the wrong place.
+- **Split when there are two concerns, not to be tidy.** One that's only ever changed, read, and tested with its neighbour belongs with it. A new layer that only passes things along separates nothing.
+
 ### Never crash (Outranks Feature Work)
 
 A crash loses the player's city. Stability outranks features.
