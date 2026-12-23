@@ -7,7 +7,8 @@
 // the number the topic goes by, and last year's {income} and what was {spent}.
 // A blank line starts a new paragraph.
 //
-// A petitioner's plea goes by their id, as in otisPlea. {ordinance} is what they ask for, and for a
+// A petitioner's plea goes by their id, as in otisPlea, and so does the group they speak for, as in
+// otisGroup, which can use {city}. In a plea, {ordinance} is what they ask for, and for a
 // deal, {money} is what it earns the city in a year and {fee} what backing out costs.
 //
 // What an advisor thinks of one goes by both ids, as in kitOnSalesTax, and is only said while the
@@ -110,15 +111,44 @@ This is the best time to plan for more of them. Once {city} fills in, there won'
 
 // Petitions.
 70.residents ^The Residents^
-71.plea ^We'd like {ordinance} in {city}, {mayor}.^
-72.otisPlea ^{mayor}? {name}. The lights went out, and it took me until Thursday to notice. The neighbours noticed sooner. {ordinance} would make the power we have go further.^
-73.margoPlea ^Good evening, {mayor}. {name}. I stand very still in the park most nights, so I see everything, and lately there's been a lot to see. {ordinance} would help.^
-74.priyaPlea ^{mayor}, I'm {name}. I breathe through my skin, so I'm usually the first to know. It's all in my report: {ordinance} is on page one, and the other forty are me, coughing.^
-75.fernPlea ^Hello, {mayor}. {name}. I live in a pile of leaves, and I'd like it to stay one. Please consider {ordinance}.^
-76.clementPlea ^{mayor}! {name}. I couldn't help noticing that the city's purse is light. I notice purses. {ordinance} would put something shiny back in it.^
-77.rosaPlea ^Hi, {mayor}! {name}. I run a shop, and some days the only one in it is me. I've put in a slide. {ordinance} would bring somebody to use it.^
-78.hankPlea ^{name}, {mayor}. I'll be brief. The factories are quiet, and I don't fit behind any other desk in town. We'd like {ordinance}.^
-79.dorisPlea ^{mayor}. {name}. I added up my taxes this morning, and I honked. The whole street heard. {ordinance} would help.^
+71.plea ^We've talked it over, {mayor}, on porches, in lineups, and once across four lanes of traffic, and for the first time anyone can remember, {city} agrees on something.
+
+We'd like {ordinance}. Please hurry, before somebody changes their mind.^
+72.otisPlea ^We've always got on fine in the dark, {mayor}. It's everybody else we're worried about. The power plants can't keep up, and people upstairs are walking into things they paid good money for.
+
+We'd like {ordinance}, so the power we have goes further. If {city} would rather live as we do, we have pamphlets.^
+73.margoPlea ^Our members watch the streets of {city} every night, {mayor}, and we have never seen so much leave by the window. Bicycles. Silverware. A piano, which we'll admit was impressive.
+
+People shouldn't have to count their spoons before bed. Give us {ordinance}, or tell us what we ought to be standing still for.^
+74.priyaPlea ^We represent everyone in {city} who breathes, {mayor}, and membership is up. The smoke gets into our homes, our laundry, and our soup, and it lowers the value of the land under all three.
+
+{ordinance} would be a start. We've brought a jar of the air from downtown. Please don't open it in here.^
+75.fernPlea ^There have been fires, {mayor}, and many of our members live in things that burn. So do yours. They just call it lumber.
+
+We're asking for {ordinance} before the next one and not after it. A fire engine is a fine sight, but nobody's ever glad it's stopped outside.^
+76.clementPlea ^{city} spends more than it earns, {mayor}, and our members can't bear to look at a vault with that much floor showing. We remember when it shone.
+
+We propose {ordinance}. It won't please everybody, but neither will an empty treasury. We'd also like to volunteer to count the money. Personally. In shifts.^
+77.rosaPlea ^Shops all over {city} have everything but customers, {mayor}. We've tried sales. We've tried slides. The sales didn't bring anyone, and the slides brought people who only wanted the slides.
+
+{ordinance} would put some life back in Main Street. Do nothing, and next year's parade will be six shopkeepers waving at each other.^
+78.hankPlea ^Our members built this city, {mayor}, and carried most of it. Now the factories are quiet, and there's nothing left to lift. Some have taken office work. The offices would like it to stop.
+
+Bring us {ordinance}. We're patient people, but we're large, and we're standing in your lobby.^
+79.dorisPlea ^Have you opened your own tax bill lately, {mayor}? Our members have, all at the same time, and you may have heard it from here. We fly south every winter and come back every spring. This year, there's been talk about the second part.
+
+We want {ordinance}. We'd hate to leave {city}. We'd be loud about it, too.^
+
+// Who each petitioner speaks for, under their name.
+130.otisGroup ^Residents Below Ground Level^
+131.margoGroup ^Neighbours Standing Very Still^
+132.priyaGroup ^Concerned Breathers Of {city}^
+133.fernGroup ^The Dry Leaf Society^
+134.clementGroup ^Friends Of The Treasury^
+135.rosaGroup ^Main Street Merchants And Slides^
+136.hankGroup ^Amalgamated Heavy Lifters^
+137.dorisGroup ^Taxpayers In Formation^
+138.draxonGroup ^Chairman, TPaw^
 
 // What the advisors think of a petition.
 60.opinion ^I've no strong view on {ordinance}, {mayor}.^

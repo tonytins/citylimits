@@ -99,12 +99,13 @@ struct GameTextTests {
             let ordinance = OrdinanceSpec(id: "naps", name: "Afternoon naps", money: 0, effects: [:], petition: PetitionSpec(condition: issue))
             let told = GameText.english.words(for: .ordinance(ordinance), in: city, mayor: "Mayor Ann")
             #expect(told.petitioner == petitioner.name && told.wanted == "Afternoon Naps")
-            #expect(told.plea.contains("Mayor Ann") && told.plea.contains("Afternoon Naps") && told.plea.contains(petitioner.name))
-            #expect(!told.plea.contains("{") && !told.plea.hasPrefix("We'd like"))
+            #expect(told.plea.contains("Mayor Ann") && told.plea.contains("Afternoon Naps"))
+            #expect(!told.plea.contains("{") && !told.plea.hasPrefix("We've talked it over") && told.group?.contains("{") == false)
             #expect(GameText.english.yearlyMoney(of: .ordinance(ordinance), in: city) == nil)
         }
         let nobodys = OrdinanceSpec(id: "naps", name: "Naps", money: 0, effects: [:], petition: PetitionSpec(condition: .population, limit: .above(1)))
-        #expect(GameText.english.words(for: .ordinance(nobodys), in: city, mayor: "Mayor") == ("The Residents", "Naps", "We'd like Naps in \(city.name), Mayor."))
+        let residents = GameText.english.words(for: .ordinance(nobodys), in: city, mayor: "Mayor")
+        #expect(residents.petitioner == "The Residents" && residents.group == nil && residents.wanted == "Naps" && residents.plea.contains("We'd like Naps."))
         city.census.cityPopulation = 4000
         let tax = try #require(city.definitions.ordinance("salesTax"))
         #expect(GameText.english.yearlyMoney(of: .ordinance(tax), in: city) == "Earns $24 a year")
@@ -153,7 +154,7 @@ struct GameTextTests {
         }
         let (fair, high) = (try petition(12), try petition(13))
         let told = GameText.english.words(for: fair.petition, in: fair.city, mayor: "Mayor Ann")
-        #expect(told.petitioner == "Doris Goose" && told.wanted == "A Tax Cut To 10%" && told.plea.contains("A Tax Cut To 10% would help"))
+        #expect(told.petitioner == "Doris Goose" && told.wanted == "A Tax Cut To 10%" && told.plea.contains("We want A Tax Cut To 10%."))
         let said = [fair, high].flatMap { each in
             CityDefinitions.base.advisors.map { GameText.english.opinion(of: $0, on: each.petition, in: each.city, mayor: "Mayor Ann") }
         }
@@ -172,7 +173,7 @@ struct GameTextTests {
         let deal = try #require(warehouse.deal)
         func offered() -> Petition { .deal(warehouse, deal) }
         let told = GameText.english.words(for: offered(), in: city, mayor: "Mayor Ann")
-        #expect(told.petitioner == "Draxon Tigerpaw" && told.wanted == "TPaw Warehouse")
+        #expect(told.petitioner == "Draxon Tigerpaw" && told.group == "Chairman, TPaw" && told.wanted == "TPaw Warehouse")
         #expect(told.plea.contains("Mayor Ann") && told.plea.contains("$250 a year") && !told.plea.contains("{") && told.plea.count <= 400)
         #expect(GameText.english.yearlyMoney(of: offered(), in: city) == "Earns $250 a year")
         #expect(GameText.english.terms(of: warehouse, deal) == ["Nearby: crime +40, pollution +40", "Backing out costs $500"])

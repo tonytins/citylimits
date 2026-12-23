@@ -12,6 +12,7 @@ final class PetitionWindow {
     private struct Shown: Hashable {
         var wanted: String
         var petitioner: String
+        var group: String?
         var plea: String
         var effects: [String]
         var agree: AdvisorText
@@ -122,7 +123,7 @@ final class PetitionWindow {
         let told = gameText.words(for: petition, in: city, mayor: mayorTitle())
         let (effects, agree) = terms(of: petition)
         let now = Shown(
-            wanted: told.wanted, petitioner: told.petitioner, plea: told.plea, effects: effects, agree: agree, isStanding: standing != nil)
+            wanted: told.wanted, petitioner: told.petitioner, group: told.group, plea: told.plea, effects: effects, agree: agree, isStanding: standing != nil)
         if now != shown {
             shown = now
             show(now, of: petition)
@@ -144,6 +145,8 @@ final class PetitionWindow {
     private func show(_ now: Shown, of petition: Petition) {
         frame.title = now.wanted
         view.setText(now.petitioner, named: "name")
+        view.setHidden(now.group == nil, named: "group")
+        view.setText(now.group ?? "", named: "group")
         view.setText(now.plea, named: "plea")
         view.setText(now.effects.joined(separator: "\n"), named: "effects")
         view.setText(gameText.string(now.agree), named: "agree")

@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.505
+
+- **Petitioners speak for somebody**: each brings a group's case, such as Otis Mole's Residents Below Ground Level, with its name under theirs, and has a new plea. A mod's can too.
+
 ## 0.9.504
 
 - **The advisors brief you properly**: what's happening and why, then the choices and what each costs, on all 15 of their topics. Their opinions on petitions are plainer too.

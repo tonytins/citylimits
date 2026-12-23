@@ -52,7 +52,7 @@ Words can go in the XML, beside the numbers, or in tables of their own, as [the 
 | | Infrastructure's | `description` |
 | `_4_advisors.cst` | An advisor's | `name`, `role`, `introduction`, `opinion` for any ordinance, and `opinion.` with an id for one, such as `opinion.bikeLanes` |
 | `_5_topics.cst` | A topic's | `headline`, `advice` |
-| `_6_petitioners.cst` | A petitioner's | `name`, `plea` |
+| `_6_petitioners.cst` | A petitioner's | `name`, `group`, `plea` |
 
 ```text
 // Bike lanes
@@ -555,7 +555,7 @@ Advisors change nothing in a city.
 
 ```xml
 <definitions version="1">
-  <petitioner id="moss" name="Moss" issue="traffic">
+  <petitioner id="moss" name="Moss" group="Pedestrians In No Hurry" issue="traffic">
     <plea>No hurry, {mayor}, but I'd like to cross the road this year. {ordinance} would help.</plea>
   </petitioner>
 </definitions>
@@ -569,6 +569,7 @@ A `<petitioner>` with a new id adds one, who needs a `name`, and takes their `is
 |---|---|---|
 | `id` | Who to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `name` | What they're called | 1 to 80 characters |
+| `group` | Who they speak for, under their name, with `{city}`. A new one's has none | 1 to 80 characters |
 | `issue` | What they ask about | One of [a petition's](#when-residents-ask-for-one) `when`s, without `never` |
 | `portrait` | Their portrait, as [an advisor's](#advisors). Without one, they're a silhouette, as all the game's are for now | 50 by 50 or 100 by 100 pixels; it's drawn at 100 by 100 |
 | `<plea>` | What they say when they ask, with `{name}`, `{mayor}`, `{city}`, and `{ordinance}` for what they want, and for a deal, `{money}` for what it earns or costs in a year and `{fee}` for what backing out costs | 1 to 400 characters |

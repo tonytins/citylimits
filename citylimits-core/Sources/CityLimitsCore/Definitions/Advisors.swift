@@ -26,6 +26,8 @@ public struct PetitionerSpec: Hashable, Sendable {
     public var name: String
     /// The condition whose petitions they bring, or nil for someone who only brings the deals that name them.
     public var issue: CityCondition?
+    /// Who they speak for, in a mod's words, or nil for the game's own, if it has any.
+    public var group: String?
     /// What they say when they ask, in a mod's words, or nil for the game's own.
     public var plea: String?
     /// The path of a mod's portrait of them, or nil for none.

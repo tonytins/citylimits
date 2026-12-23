@@ -42,15 +42,16 @@ extension GameText {
         return AdvisorTopic.Words(headline: string(headline), advice: string(advice))
     }
 
-    /// A petition as its window tells it: who asks, for what, and in what words.
-    public func words(for petition: Petition, in city: CitySimulation, mayor: String) -> (petitioner: String, wanted: String, plea: String) {
+    /// A petition as its window tells it: who asks, for whom if they say, for what, and in what words.
+    public func words(for petition: Petition, in city: CitySimulation, mayor: String) -> (petitioner: String, group: String?, wanted: String, plea: String) {
         let petitioner = city.definitions.petitioner(for: petition)
         let name = petitioner?.name ?? string(AdvisorText.residents)
         let plea = petitioner?.plea ?? string(petitioner.flatMap { AdvisorText(rawValue: $0.id + "Plea") } ?? .plea)
+        let group = petitioner.flatMap { $0.group ?? AdvisorText(rawValue: $0.id + "Group").map { string($0) } }
         let wanted = self.wanted(petition)
         let values = Self.moneyValues(of: petition, in: city)
             .merging(["{name}": name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted]) { $1 }
-        return (name, wanted, Self.filling(plea, values))
+        return (name, group.map { Self.filling($0, values) }, wanted, Self.filling(plea, values))
     }
 
     // What a petition earns or costs in a year, and what backing out of one costs, for its words.

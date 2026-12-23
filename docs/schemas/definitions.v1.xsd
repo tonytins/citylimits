@@ -328,6 +328,7 @@
     </xs:all>
     <xs:attribute name="id" type="lettersAndDigits" use="required"/>
     <xs:attribute name="name" type="words"/>
+    <xs:attribute name="group" type="words"/>
     <xs:attribute name="issue" type="condition"/>
     <!-- A PNG in the mod's folder, 50 by 50 or 100 by 100 pixels. -->
     <xs:attribute name="portrait" type="xs:string"/>

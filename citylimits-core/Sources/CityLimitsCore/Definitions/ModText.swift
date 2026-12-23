@@ -24,7 +24,7 @@ enum ModTable: String, CaseIterable {
         case .places: ("a building or infrastructure", "name, description, or petition")
         case .advisors: ("an advisor", "name, role, introduction, or opinion")
         case .topics: ("a topic", "headline or advice")
-        case .petitioners: ("a petitioner", "name or plea")
+        case .petitioners: ("a petitioner", "name, group, or plea")
         }
     }
 }
@@ -226,6 +226,7 @@ extension CityDefinitions {
         guard let index = petitioners.firstIndex(where: { $0.id == words.id }) else { throw words.isNot("a petitioner") }
         switch words.part {
         case "name": petitioners[index].name = try words.name()
+        case "group": petitioners[index].group = try words.name()
         case "plea": petitioners[index].plea = try words.speech()
         default: return .unknownPart
         }

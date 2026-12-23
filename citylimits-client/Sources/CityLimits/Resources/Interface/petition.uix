@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A petition, whose title says what's asked for: who's asking and their plea, what it would do, an
+<!-- A petition, whose title says what's asked for: who's asking, who for, and their plea, what it would do, an
      answer each way, and the way to what the advisors think of it (opinion.uix). The game fills in
      the portrait and every word, and makes the window as high as they need. -->
 <UIScript version="1">
@@ -13,6 +13,7 @@
       <Visual name="petitioner" width="100" height="100"/>
       <VStack name="said" spacing="6">
         <Text name="name" style="accent" overflow="shorten"/>
+        <Text name="group" style="dim" overflow="shorten"/>
         <Text name="plea" style="figure" overflow="wrap"/>
       </VStack>
     </HStack>

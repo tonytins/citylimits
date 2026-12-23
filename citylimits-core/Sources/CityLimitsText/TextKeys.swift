@@ -942,6 +942,16 @@ public enum AdvisorText: String, TextKey {
     case hankPlea
     case dorisPlea
     case draxonPlea
+    // Who each speaks for.
+    case otisGroup
+    case margoGroup
+    case priyaGroup
+    case fernGroup
+    case clementGroup
+    case rosaGroup
+    case hankGroup
+    case dorisGroup
+    case draxonGroup
     // What's said of each topic, by its id.
     case budgetHeadline
     case budgetAdvice
