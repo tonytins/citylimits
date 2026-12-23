@@ -113,13 +113,6 @@ public struct AdvisorDesk: Sendable {
     }
 }
 
-/// A square of tiles, from its top-left corner.
-public struct CityPlace: Hashable, Sendable {
-    public var x: Int
-    public var y: Int
-    public var size: Int
-}
-
 extension CitySimulation {
     /// How a condition is told of, in a number: how it stands, or, for a brownout, how many
     /// buildings have no power.
@@ -140,38 +133,9 @@ extension CitySimulation {
         return count
     }
 
-    /// Where a condition is at its worst, or nil for one that's about the whole city.
-    public func worstPlace(for condition: CityCondition) -> CityPlace? {
-        switch condition {
-        case .brownout, .unpowered:
-            // A building of 4 by 4 has its centre a tile in from its corner, as one of 3 by 3 does.
-            firstTile(where: isDark).map { CityPlace(x: $0.x - 1, y: $0.y - 1, size: map[$0.x, $0.y].use.footprint) }
-        case .crime: worst(maps.crime, wide: maps.halfWidth)
-        case .pollution: worst(maps.pollution, wide: maps.halfWidth)
-        case .traffic: worst(traffic.blocks, wide: traffic.blocksWide)
-        case .fires: firstTile(where: hazards.isBurning).map { CityPlace(x: $0.x, y: $0.y, size: 1) }
-        case .budgetTrouble, .residentialDemand, .commercialDemand, .industrialDemand, .taxRate, .population, .roadFunding, .fireFunding,
-            .policeFunding, .funds, .month, .powerPlants, .nuclearPlants, .fireStations, .policeStations:
-            nil
-        }
-    }
-
-    // Crime, pollution, and traffic are kept in blocks of 2 by 2 tiles.
-    private func worst(_ blocks: [Int], wide: Int) -> CityPlace? {
-        guard let most = blocks.max(), most > 0, let block = blocks.firstIndex(of: most) else { return nil }
-        return CityPlace(x: block % wide * 2, y: block / wide * 2, size: 2)
-    }
-
     // Whether a building without power has its centre here.
     private func isDark(_ x: Int, _ y: Int) -> Bool {
         let state = map[x, y]
         return state.isBuildingCenter && !state.powered && !state.use.isPowerPlant
-    }
-
-    private func firstTile(where matches: (Int, Int) -> Bool) -> (x: Int, y: Int)? {
-        for y in 0..<map.height {
-            for x in 0..<map.width where matches(x, y) { return (x, y) }
-        }
-        return nil
     }
 }

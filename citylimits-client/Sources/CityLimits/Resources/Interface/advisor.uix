@@ -1,31 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- One advisor, whose name is the title: their portrait beside what they have to say, and their
-     headlines, a button each, that open into advice with a button to what it's about. With none
-     open, they introduce themselves. The game fills in the portrait and every word, hides the
-     headlines there aren't, and makes the window as high as the rest needs. -->
+<!-- One advisor, whose role is the title: the headline over their advice, or how they introduce
+     themselves when they have none, beside their portrait and name. The game fills in the portrait
+     and every word, and makes the window as high as they need. -->
 <UIScript version="1">
   <Window width="440" height="240"/>
 
+  <String name="ok" table="1" index="1"/>
+
   <VStack name="page" x="12" y="12" width="416" spacing="12">
-    <HStack name="advisor" spacing="12">
-      <Visual name="portrait" width="100" height="100"/>
-      <VStack name="said" spacing="6">
-        <Text name="role" style="dim" overflow="shorten"/>
+    <HStack name="advice" spacing="16">
+      <VStack name="said" spacing="10">
+        <Text name="headline" style="accent" overflow="wrap"/>
         <Text name="words" style="figure" overflow="wrap"/>
       </VStack>
+      <VStack name="who" width="100" spacing="6">
+        <Visual name="portrait" width="100" height="100"/>
+        <Text name="name" style="dim" alignment="center" overflow="wrap"/>
+      </VStack>
     </HStack>
-    <VStack name="headlines" spacing="4">
-      <Button name="topic1" height="22" style="option"/>
-      <Button name="topic2" height="22" style="option"/>
-      <Button name="topic3" height="22" style="option"/>
-      <Button name="topic4" height="22" style="option"/>
-      <Button name="topic5" height="22" style="option"/>
-      <Button name="topic6" height="22" style="option"/>
-      <Button name="topic7" height="22" style="option"/>
-      <Button name="topic8" height="22" style="option"/>
-    </VStack>
-    <HStack name="ways">
-      <Button name="help" width="160" height="24" style="primary"/>
+    <HStack name="answers" spacing="8">
+      <HStack name="gap"/>
+      <Button name="ok" width="100" height="24" string="ok" style="primary"/>
     </HStack>
   </VStack>
 </UIScript>

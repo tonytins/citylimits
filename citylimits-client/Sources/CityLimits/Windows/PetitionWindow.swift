@@ -173,8 +173,8 @@ final class PetitionWindow {
             words: gameText.opinion(of: advisor, on: petition, in: city, mayor: mayor))
         guard now != shownOpinion else { return }
         shownOpinion = now
-        opinionFrame.title = advisor.name
-        opinionView.setText(now.role, named: "role")
+        opinionFrame.title = now.role
+        opinionView.setText(advisor.name, named: "name")
         opinionView.setText(now.words, named: "words")
         opinionView.setImage(portraits.portrait(of: advisor), named: "advisor")
         opinionView.fitHeight()

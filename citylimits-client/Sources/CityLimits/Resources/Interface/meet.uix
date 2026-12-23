@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Who the mayor can meet: the advisors, by their portraits, over the petitions, which scroll. An
      advisor opens in a window of their own (advisor.uix), and so does a petition (petition.uix).
-     There's a button for each of up to 16 advisors, and the game hides the ones nobody has. With no
-     petitions, a line of text takes the list's room, and the game makes the window as high as what's
-     shown. -->
+     There's a button for each of up to 16 advisors, and the game hides the ones nobody has, and makes
+     the window as high as what's shown. -->
 <UIScript version="1">
   <Window width="452" height="240"/>
 
   <String name="petitions" table="26" index="24"/>
-  <String name="noPetitions" table="26" index="129"/>
 
   <VStack name="page" x="12" y="12" width="428" spacing="12">
     <Grid name="advisors" cellWidth="50" cellHeight="50" spacing="4">
@@ -33,6 +31,5 @@
       <Text name="petitionsLabel" style="dim" string="petitions"/>
       <List name="petitions" height="60" style="list" selectable="true"/>
     </VStack>
-    <Text name="noPetitions" style="dim" string="noPetitions"/>
   </VStack>
 </UIScript>

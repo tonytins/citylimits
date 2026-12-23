@@ -2,8 +2,8 @@
 // An advisor's lines go by their id, as in kitRole. {name} is the advisor's name, {mayor} what the
 // city calls its mayor, and {city} its name.
 //
-// A topic's lines go by its id, as in taxesHeadline and taxesAdvice. The headline is on the ticker
-// and in the advisor's window, and opens into the advice. They can use {mayor} and {city}, {figure} for
+// A topic's lines go by its id, as in taxesHeadline and taxesAdvice. The headline is on the ticker,
+// and opens the advisor's window on the advice. They can use {mayor} and {city}, {figure} for
 // the number the topic goes by, and last year's {income} and what was {spent}.
 // A blank line starts a new paragraph.
 //
@@ -25,9 +25,6 @@
 14.zackRole ^Transportation Advisor^
 15.zackIntroduction ^Hey, {mayor}. {name}, transportation. I look after the roads, the rails, and everyone stuck between them. For the record, no train has ever circled the block looking for parking.^
 
-21.openBudget ^Open the Budget^
-22.openDemand ^Open Demand^
-23.showPlace ^Show on the Map^
 24.petitions ^Petitions^
 25.enact ^Enact^
 26.turnDown ^Turn Down^
@@ -234,4 +231,3 @@ We want {ordinance}. We'd hate to leave {city}. We'd be loud about it, too.^
 128.nextAdvisor ^Next Advisor^
 
 // In Meet, when nobody asks for anything.
-129.noPetitions ^No petitions^

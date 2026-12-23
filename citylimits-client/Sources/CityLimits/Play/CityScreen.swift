@@ -14,8 +14,6 @@ import Raylib
 final class CityScreen {
     // How long what a stroke came to stays beside the pointer once it's let go.
     private static let hintSeconds: Float = 3
-    // How long a place an advisor shows stays outlined.
-    private static let pointingSeconds: Float = 6
     private static let iconSize = Vector2(x: 110, y: 22)
 
     let city: CitySimulation
@@ -56,8 +54,6 @@ final class CityScreen {
     private var newsDesk: NewsDesk
     // What the advisors would raise, or nil where the city has nobody to advise.
     private var advisors: AdvisorDesk?
-    // The place an advisor is showing the player, and for how much longer.
-    private var pointedOut: (place: CityPlace, left: Float)?
     // Headlines are for show, so they use random numbers of their own, never the city's.
     private var newsRandom = SystemRandomNumberGenerator()
 
@@ -160,7 +156,6 @@ final class CityScreen {
         meet.onAdvisor = { [unowned self] in advisor.open($0, in: windows) }
         advisor.mayorTitle = { [unowned self] in mayorTitle }
         advisor.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
-        advisor.onHelp = { [unowned self] help in carryOut(help) }
         drawers[ObjectIdentifier(advisor.frame)] = { [unowned self] bounds in advisor.draw(in: bounds) }
         meet.onPetition = { [unowned self] in petition.open(on: $0, in: windows) }
         petition.mayorTitle = { [unowned self] in mayorTitle }
@@ -508,7 +503,6 @@ final class CityScreen {
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
-        if let shown = pointedOut { pointedOut = shown.left > elapsed ? (shown.place, shown.left - elapsed) : nil }
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
     }
 
@@ -532,19 +526,6 @@ final class CityScreen {
     func openCityPanel(_ tab: CityPanelWindow.Tab) {
         view.cancelStroke()
         cityPanel.open(tab, in: windows)
-    }
-
-    // What an advisor's advice leads to: a window, or the spot on the map, outlined for a while.
-    private func carryOut(_ help: AdvisorWindow.Help) {
-        view.cancelStroke()
-        switch help {
-        case .budget: openBudget()
-        case .demand: demand.open(in: windows)
-        case .place(let condition):
-            guard let place = city.worstPlace(for: condition) else { return }
-            view.look(at: place, covered: Float(GetScreenHeight()) - mapBottom)
-            pointedOut = (place, Self.pointingSeconds)
-        }
     }
 
     // A blue line on the ticker opens what it's about: an advisor's advice, a petition or that
@@ -702,7 +683,7 @@ final class CityScreen {
         ClearBackground(Palette.background)
         let pointer = GetMousePosition()
         let hover = isOverInterface(pointer) || windows.hasModal ? nil : view.tile(at: pointer)
-        view.drawMap(hover: hover, pointedOut: pointedOut?.place)
+        view.drawMap(hover: hover)
         edges.draw(city, view.camera, bottom: mapBottom)
         miniMap.draw(view, bottom: mapBottom)
         status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)

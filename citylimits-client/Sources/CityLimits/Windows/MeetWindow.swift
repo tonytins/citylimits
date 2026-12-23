@@ -88,8 +88,6 @@ final class MeetWindow {
         let now = asked.map { gameText.words(for: $0, in: city, mayor: mayor) }.map { "\($0.petitioner): \($0.wanted)" }
         guard now != shown else { return }
         shown = now
-        view.setHidden(now.isEmpty, named: "asking")
-        view.setHidden(!now.isEmpty, named: "noPetitions")
         let room = (view.bounds(named: "petitions", at: .zero)?.width ?? 0) - Self.rowInset
         view.list(named: "petitions")?.items = now.map { Interface.shortened($0, size: Interface.theme.textSizes.body, to: room) }
         view.fitHeight()

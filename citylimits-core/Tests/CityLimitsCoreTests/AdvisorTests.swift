@@ -71,26 +71,12 @@ struct AdvisorDeskTests {
         #expect(listen(&desk, to: city, from: 0, for: 100).isEmpty)
     }
 
-    @Test func aConditionsWorstPlaceIsWhereTheMapHasTheMostOfIt() throws {
-        let city = try bridgeport([])
-        for _ in 0..<CityCalendar.stepsPerYear { city.tick() }
-        let (map, maps) = (city.map, city.maps)
-        let tiles = (0..<map.height).flatMap { y in (0..<map.width).map { ($0, y) } }
-        let crime = try #require(city.worstPlace(for: .crime)), pollution = try #require(city.worstPlace(for: .pollution))
-        let traffic = try #require(city.worstPlace(for: .traffic))
-        #expect(maps.crime(crime.x, crime.y) == tiles.map { maps.crime($0.0, $0.1) }.max())
-        #expect(maps.pollution(pollution.x, pollution.y) == tiles.map { maps.pollution($0.0, $0.1) }.max())
-        #expect(city.traffic.density(traffic.x, traffic.y) == city.traffic.busiest)
-        #expect(CityCondition.allCases.filter { [.taxRate, .population, .roadFunding, .residentialDemand].contains($0) }.allSatisfy { city.worstPlace(for: $0) == nil })
-    }
-
-    @Test func aBrownoutIsShownAtABuildingInTheDark() throws {
+    @Test func aBrownoutCountsTheBuildingsInTheDark() throws {
         // A zone with no plant to power it.
         let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
         let city = CitySimulation(map: map, seed: 1)
-        #expect(city.worstPlace(for: .brownout) == nil && city.worstPlace(for: .fires) == nil)
+        #expect(city.figure(for: .brownout) == 0)
         city.builder.apply(BuildStroke(.zoneResidential, 5, 6))
-        #expect(city.worstPlace(for: .brownout) == CityPlace(x: 4, y: 5, size: 3))
         for _ in 0..<CityCalendar.stepsPerMonth { city.tick() }
         #expect(city.figure(for: .brownout) == 1)
     }

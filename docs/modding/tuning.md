@@ -530,7 +530,7 @@ The game's own:
 
 `safeStreets`, `cleanAir`, and `clearRoads` are good news, for a city of 5000 people or more.
 
-An advisor's window lists up to eight headlines. The button under a piece of advice goes by its `when`: money and funding open the budget, demand opens the demand window, and `brownout`, `unpowered`, `crime`, `pollution`, `traffic`, and `fires` show where it's worst, unless the topic is `below` a limit.
+An advisor's window has one piece of advice at a time: what the headline was about, or, opened from Meet, the first of their topics that holds, in the order they're written, the game's before a mod's. With none, they introduce themselves.
 
 ### What they think of a petition
 

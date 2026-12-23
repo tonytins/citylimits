@@ -1,9 +1,13 @@
 # CityLimits Changelog
 
+## 0.9.902
+
+- **An advisor's window has their advice, and nothing else to press but OK.** It has the headline over the advice, and the advisor on the right. The list of headlines is gone, and so are the buttons to the budget, demand, and the map. From the ticker it opens on what the headline said, and from Meet on the first thing on their mind.
+- **Meet keeps its list of petitions** when there are none, empty.
+
 ## 0.9.901
 
 - **Bridges open for ships.** A bridge goes up in the middle while a ship is near, and the ship goes through there. Before, ships could sail along the road, get stuck, or run aground at a bridge with a tunnel or a power line beside it. While it's up, nobody drives across.
-
 ## 0.9.801
 
 - **Regions of nine cities.** A new region has room for 4 or 9, as you choose when you name it, with a mayor for each. Regions you already have stay as they are, and one of nine doesn't open in an earlier CityLimits.
