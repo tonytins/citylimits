@@ -11,7 +11,7 @@ The C# build's rows, for the map, the simulation, the economy, traffic, and disa
 | Area | Done | Partial | Missing |
 |---|---:|---:|---:|
 | [The game](#the-game) | 33 | 2 | 2 |
-| [Files and the new look, 0.8](#files-and-the-new-look-08) | 19 | 0 | 0 |
+| [Files and the new look, 0.8](#files-and-the-new-look-08) | 20 | 0 | 0 |
 | [Online play, 0.7](#online-play-07) | 13 | 1 | 0 |
 | [The Swift port, 0.6](#the-swift-port-06) | 13 | 1 | 0 |
 | [The C# build's rows](#the-c-builds-rows) | 55 | 3 | 1 |
@@ -72,6 +72,7 @@ Rows that began on the C# build and have changed since. What the Swift build doe
 | LOOK-1 | The main menu fits any window | done | `MainMenuTests`; looked at on a virtual display from 800 by 600 to 1920 by 1080, with the skyline still and moving, and without its tower. Not seen on a real desktop |
 | LOOK-2 | Loading never leaves a blank or stopped window | done | The skyline shows before anything else loads. A release build on a virtual display with 200 saved cities stopped for 0.04 seconds at most, where the window was blank for up to 0.3 before |
 | LOOK-3 | The loading screen brings the menu in, and can be skipped | done | `MainMenuTests` covers how it moves. It was looked at frame by frame, cut short by a click, and turned off |
+| LOOK-4 | The skyline goes on behind a region until there's a city on the screen | done | On a virtual display on 2026-12-23: it scrolled behind the quarters, the host's desk, at 800 by 600 too, and Found Your City. Not looked at while joining someone else's region, or held still |
 | MOD-1 | A mod adds ordinances, and a city keeps those whose mod is gone | done | `DefinitionTests.aModAddsOrdinancesUpToTheMost` and `SavingTests.anOrdinanceFromAModThatsGoneIsKeptOffAndComesBack`. On 2026-12-17 a mod with eight more ordinances was played on a virtual display: the city panel's list scrolled to them, and one was enacted |
 | MOD-2 | A mod decides when residents ask for an ordinance | done | `DefinitionTests.aModAddsOrdinancesUpToTheMost`, and `SimulationTests.aModsPetitionReachesTheNews`, which runs a city with one for half a year. `residentsAskForTheMostPressingOrdinanceFirst` holds the game's own to the order they had in code |
 | MOD-3 | A mod words its ordinances, in a table or its XML | done | `DefinitionTests.aModsTableWordsItsOrdinancesOverItsXML`, which also has a region's rules carry the words. A mod's headline and its descriptions, one of them on two lines, were seen on the ticker and in the city panel, on a virtual display |

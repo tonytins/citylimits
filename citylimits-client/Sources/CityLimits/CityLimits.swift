@@ -129,6 +129,8 @@ struct CityLimits {
         menu.show(found: found.value, phrases: skipsIntro || !isMoving ? nil : loading.phrases)
         let unsaved = UnsavedNote(file: folders.unsavedFile)
         menu.offerUnsaved(unsaved)
+        // What a region has on the screen before a city is. The setting may have changed since the start.
+        func splashWindows() -> SplashWindows { SplashWindows(skyline: skyline, isMoving: settings.settings.movingSkyline) }
         // Both need to know who the player is first, and show the menu again afterwards.
         func playInRegion(_ play: (Identity) -> RegionLeave?) -> RegionLeave? {
             let identity: Identity
@@ -195,7 +197,7 @@ struct CityLimits {
                 let mods = installed()
                 let session = HostSession(
                     region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
-                    photosFolder: folders.photosFolder, words: words(from: mods))
+                    photosFolder: folders.photosFolder, words: words(from: mods), splash: splashWindows())
                 while session.leaving == nil {
                     if WindowShouldClose() { session.askToQuit() }
                     session.update()
@@ -247,7 +249,7 @@ struct CityLimits {
                 let leave = playInRegion { identity in
                     let session = RegionSession(
                         request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder,
-                        photosFolder: folders.photosFolder, words: words(from: installed()))
+                        photosFolder: folders.photosFolder, words: words(from: installed()), splash: splashWindows())
                     while session.leaving == nil {
                         if WindowShouldClose() { session.askToQuit() }
                         session.update()

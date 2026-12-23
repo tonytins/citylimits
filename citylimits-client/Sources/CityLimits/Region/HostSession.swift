@@ -26,7 +26,7 @@ final class HostSession {
 
     private var hosted: HostedRegion
     private var play: RegionPlay?
-    private let splash = SplashWindows()
+    private let splash: SplashWindows
     private let chat = ChatWindow()
     private let progress = ProgressWindow()
     private let desk: HostDeskWindow
@@ -52,9 +52,9 @@ final class HostSession {
     private var me: String { identity.publicIdentity.fingerprint }
     private var windows: WindowManager { play?.windows ?? splash.manager }
 
-    init(_ region: OwnRegion, port: Int, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions, photosFolder: URL, words: TickerText) {
+    init(_ region: OwnRegion, port: Int, identity: Identity, assets: GameAssets, version: String, definitions: CityDefinitions, photosFolder: URL, words: TickerText, splash: SplashWindows) {
         (self.region, self.port, self.identity, self.assets, self.version, self.definitions) = (region, port, identity, assets, version, definitions)
-        (self.photosFolder, self.words) = (photosFolder, words)
+        (self.photosFolder, self.words, self.splash) = (photosFolder, words, splash)
         hosted = region.open(port: port, version: version, definitions: definitions)
         desk = HostDeskWindow(name: region.regionName, port: port, me: identity.publicIdentity.fingerprint)
         hear()

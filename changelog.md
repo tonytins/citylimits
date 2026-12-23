@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.915
+
+- **The main menu's skyline carries on into Online**, behind a region's windows until there's a city on the screen, in place of plain blue. **Moving skyline** in Settings holds it still there too.
+
 ## 0.9.914
 
 - **Buttons, menus, and window titles are in title case** throughout, such as `Start Over` and `Load a City`, where some were and some weren't.

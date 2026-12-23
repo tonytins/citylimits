@@ -1,12 +1,17 @@
 import Hudini
 import Raylib
 
-/// Windows with only the menu's colour behind them, while a region has no city on the screen.
+/// Windows with the main menu's skyline behind them, while a region has no city on the screen.
 @MainActor
 final class SplashWindows {
     let manager = WindowManager()
+    private let skyline: Skyline
+    private let isMoving: Bool
     private lazy var wholeWindows = WholeWindows(manager)
     private var drawers: [ObjectIdentifier: (Rectangle) -> Void] = [:]
+
+    /// Windows over `skyline`, which scrolls on from where the menu left it if `isMoving`.
+    init(skyline: Skyline, isMoving: Bool) { (self.skyline, self.isMoving) = (skyline, isMoving) }
 
     /// Says how to draw a window the frame alone can't, as with a map in a region.
     func add(_ frame: WindowFrame, draw: @escaping (Rectangle) -> Void) { drawers[ObjectIdentifier(frame)] = draw }
@@ -17,13 +22,17 @@ final class SplashWindows {
         drawers[ObjectIdentifier(frame)] = nil
     }
 
-    /// Handles the frame's input in the windows.
-    func update() { wholeWindows.update() }
+    /// Scrolls the skyline, and handles the frame's input in the windows.
+    func update() {
+        if isMoving { skyline.update(GetFrameTime()) }
+        wholeWindows.update()
+    }
 
-    /// Draws the windows over the splash colour.
+    /// Draws the windows over the skyline.
     func draw() {
         BeginDrawing()
-        ClearBackground(Palette.splash)
+        skyline.drawBehind()
+        skyline.drawInFront()
         let showing = manager.windows.filter { !manager.isMinimized($0) }
         for (place, frame) in showing.enumerated() {
             guard let bounds = manager.bounds(of: frame) else { continue }

@@ -28,7 +28,7 @@
 26.monstersAbout ^A monster comes out of the water, drawn to pollution.^
 27.autosaveAbout ^Saves a separate copy every 15 minutes of play.^
 29.movingSkylineLabel ^Moving skyline^
-30.movingSkylineAbout ^The skyline behind the main menu scrolls.^
+30.movingSkylineAbout ^The skyline behind the main menu and Online scrolls.^
 31.skipIntroLabel ^Skip intro^
 32.skipIntroAbout ^Opens the main menu as soon as the game has loaded.^
 33.savingHeading ^Saving^

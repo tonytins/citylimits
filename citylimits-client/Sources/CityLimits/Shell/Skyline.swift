@@ -60,8 +60,8 @@ struct SkylineRow {
     }
 }
 
-/// The city behind the loading screen and the main menu: three rows of buildings under a plain
-/// sky, the near ones scrolling by faster than the far ones.
+/// The city behind the loading screen, the main menu, and a region with no city on the screen yet:
+/// three rows of buildings under a plain sky, the near ones scrolling by faster than the far ones.
 @MainActor
 final class Skyline {
     /// The rooftops in front are never lower than this, so a line of text fits on them.
