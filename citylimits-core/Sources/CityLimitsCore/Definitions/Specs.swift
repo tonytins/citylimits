@@ -243,6 +243,16 @@ public enum CityCondition: String, CaseIterable, Sendable {
     case roadFunding
     case fireFunding
     case policeFunding
+    /// The city's money, below zero when it owes some.
+    case funds
+    /// The month, from 1 to 12.
+    case month
+    case powerPlants
+    case nuclearPlants
+    case fireStations
+    case policeStations
+    /// The buildings with no power.
+    case unpowered
 
     /// The numbers it can be held to, or nil when it's only so or not.
     var range: ClosedRange<Int>? {
@@ -256,6 +266,9 @@ public enum CityCondition: String, CaseIterable, Sendable {
         case .population: 0...SpecFormat.maxPetitionPopulation
         case .traffic: 0...SpecFormat.maxTrafficAverage
         case .roadFunding, .fireFunding, .policeFunding: 0...CityBudget.fullFunding
+        case .funds: -SpecFormat.maxConditionFunds...SpecFormat.maxConditionFunds
+        case .month: 1...12
+        case .powerPlants, .nuclearPlants, .fireStations, .policeStations, .unpowered: 0...SpecFormat.maxConditionBuildings
         }
     }
 }
@@ -266,6 +279,8 @@ public enum ConditionLimit: Hashable, Sendable {
     case isSo
     case above(Int)
     case below(Int)
+    /// Any of these, as three months are winter.
+    case among([Int])
 
     /// Whether a city whose condition stands at `value` meets it. One that's only so or not is 1 or 0.
     func isMet(by value: Int) -> Bool {
@@ -273,6 +288,7 @@ public enum ConditionLimit: Hashable, Sendable {
         case .isSo: value != 0
         case .above(let limit): value > limit
         case .below(let limit): value < limit
+        case .among(let numbers): numbers.contains(value)
         }
     }
 }

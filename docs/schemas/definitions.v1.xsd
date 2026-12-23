@@ -256,7 +256,14 @@
   <xs:simpleType name="lettersAndDigits">
     <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9]{0,63}"/></xs:restriction>
   </xs:simpleType>
-  <!-- What a petition or an advisor's topic can wait for. -->
+  <!-- Any of these, for a condition. -->
+  <xs:simpleType name="numbers">
+    <xs:restriction>
+      <xs:simpleType><xs:list itemType="xs:integer"/></xs:simpleType>
+      <xs:minLength value="1"/><xs:maxLength value="12"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <!-- What a petition, an advisor's topic, or a mod's news can wait for. -->
   <xs:simpleType name="condition">
     <xs:restriction base="xs:string">
       <xs:enumeration value="brownout"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
@@ -264,6 +271,8 @@
       <xs:enumeration value="residentialDemand"/><xs:enumeration value="commercialDemand"/><xs:enumeration value="industrialDemand"/>
       <xs:enumeration value="taxRate"/><xs:enumeration value="population"/><xs:enumeration value="traffic"/>
       <xs:enumeration value="roadFunding"/><xs:enumeration value="fireFunding"/><xs:enumeration value="policeFunding"/>
+      <xs:enumeration value="funds"/><xs:enumeration value="month"/><xs:enumeration value="powerPlants"/><xs:enumeration value="nuclearPlants"/>
+      <xs:enumeration value="fireStations"/><xs:enumeration value="policeStations"/><xs:enumeration value="unpowered"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -306,6 +315,7 @@
     <xs:attribute name="when" type="condition"/>
     <xs:attribute name="above" type="xs:integer"/>
     <xs:attribute name="below" type="xs:integer"/>
+    <xs:attribute name="is" type="numbers"/>
     <!-- The fewest people a city has before it's raised, 0 to 10 000 000. -->
     <xs:attribute name="people" type="xs:integer"/>
   </xs:complexType>
@@ -324,7 +334,7 @@
   </xs:complexType>
 
   <!-- Ordinances and money -->
-  <!-- brownout, budgetTrouble, and never take no limit; the rest need above or below, not both. Its text
+  <!-- brownout, budgetTrouble, and never take no limit; the rest need one of above, below, and is. Its text
        is what the news says, with {city} for the city's name and {mayor} for its mayor. -->
   <xs:complexType name="petition">
     <xs:simpleContent>
@@ -338,6 +348,7 @@
         </xs:attribute>
         <xs:attribute name="above" type="xs:integer"/>
         <xs:attribute name="below" type="xs:integer"/>
+        <xs:attribute name="is" type="numbers"/>
         <xs:attribute name="priority">
           <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType>
         </xs:attribute>
@@ -396,17 +407,41 @@
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="20"/></xs:restriction></xs:simpleType>
     </xs:attribute>
   </xs:complexType>
-  <!-- Its lines are in tables of their own, in english.dir. -->
+  <!-- Its lines can be in tables of their own, in english.dir. -->
   <xs:complexType name="ticker">
-    <xs:sequence>
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <!-- News of the mod's own, for when the city is as it and every <and> says. Its lines are here, or in
+           _21_headlines.cst under its id. -->
+      <xs:element name="news">
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="and">
+              <xs:complexType><xs:attributeGroup ref="newsWhen"/></xs:complexType>
+            </xs:element>
+            <xs:element name="headline" type="line"/>
+          </xs:choice>
+          <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+          <xs:attributeGroup ref="newsWhen"/>
+          <!-- How many headlines go by before it can be news again. 12 when left out. -->
+          <xs:attribute name="rest">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
       <!-- Which of the game's own lines aren't told: all, or the names of sets or stories. The hints of disasters, such as floodSigns, are always told. At least one is required. -->
-      <xs:element name="silence" minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="silence">
         <xs:complexType>
           <xs:attribute name="headlines" type="names"/>
           <xs:attribute name="stories" type="names"/>
           <xs:attribute name="fnn" type="names"/>
         </xs:complexType>
       </xs:element>
-    </xs:sequence>
+    </xs:choice>
   </xs:complexType>
+  <xs:attributeGroup name="newsWhen">
+    <xs:attribute name="when" type="condition" use="required"/>
+    <xs:attribute name="above" type="xs:integer"/>
+    <xs:attribute name="below" type="xs:integer"/>
+    <xs:attribute name="is" type="numbers"/>
+  </xs:attributeGroup>
 </xs:schema>

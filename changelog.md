@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.502
+
+- **Mods can say when something is news**, by the city's numbers and several of them at once, such as a winter with more than 2,000 people. See [News of its own](docs/modding/tuning.md#news-of-its-own).
+- Petitions, advisors, and news from mods can go by the city's money, the month, its power plants and stations, and buildings with no power, and wait for any of a few numbers.
+
 ## 0.9.501
 
 - **Mods can write the news**: headlines, tips, running stories, and FNN's lines, beside the game's or in place of them, and the city's messages in their own words. See [The news ticker](docs/modding/tuning.md#the-news-ticker).

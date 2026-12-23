@@ -108,7 +108,7 @@ The news ticker made for mods to change, as Tony Bark asked, so that only what d
 
 - [x] Phase 1: tables of words for every mod: ordinances, zones, what's built, advisors, topics, and petitioners.
 - [x] Phase 2: lines and stories. A mod's own headlines, running stories, tips, and FNN's news, in tables named as the game's are, and the city's messages in its words.
-- [ ] Phase 3: news with a trigger of its own, by the conditions petitions and topics go by, with a few more of them.
+- [x] Phase 3: news with a trigger of its own, by the conditions petitions and topics go by, with a few more of them.
 - [ ] Phase 4: the game's own triggers and pacing in `common/`, as a mod would write them, with an example mod and its docs.
 
 **Left for later in 0.9**, as feature bands of their own, in no order
@@ -381,6 +381,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.5xx, phase 3: mods' news with triggers of its own, and more for anything to go by. |
 | 2026-12-22 | minor | 0.9.5xx, phase 2: mods' own lines on the ticker, and the game's silenced. A saved city says which mods were left out. |
 | 2026-12-22 | minor | 0.9.5xx begins, planned with Tony Bark in four phases, with its phase 1: tables of words for every mod. |
 | 2026-12-22 | patch | The ticker's lines written afresh, the first of the in-universe text to be, with a running story about accordions. The advisors' advice and the petitioners' pleas are still to come. |

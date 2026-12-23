@@ -29,6 +29,16 @@ struct TickerTextTests {
         #expect(ticker.string(.highTaxes) == "Ouch" && ticker.string(.blackouts) == GameText.english.string(CityMessage.blackouts))
     }
 
+    @Test func aModsNewsKeepsItsLinesWhateverIsSilenced() {
+        var mods = ModTicker()
+        mods.triggers = [NewsTrigger(id: "coldSnap", conditions: []), NewsTrigger(id: "mute", conditions: [])]
+        mods.headlines = ["coldSnap": ["Brr"]]
+        mods.silentHeadlines.names = ["all"]
+        let ticker = GameText.english.ticker(with: mods)
+        #expect(ticker.headlines.news.map(\.lines) == [["Brr"], []])
+        #expect(ticker.problems == ["A mod's news 'mute' has no lines, so it's never told"])
+    }
+
     @Test func silencingTakesTheGamesLinesAndNotAMods() {
         var mods = ModTicker()
         mods.headlines = ["winter": ["Snow"]]

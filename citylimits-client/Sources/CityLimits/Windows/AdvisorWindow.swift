@@ -89,12 +89,12 @@ final class AdvisorWindow {
     // Good news needs no help, so it leads nowhere on the map.
     private static func help(with topic: AdvisorTopic) -> Help? {
         switch topic.condition {
-        case .budgetTrouble, .taxRate, .roadFunding, .fireFunding, .policeFunding: return .budget
+        case .budgetTrouble, .taxRate, .roadFunding, .fireFunding, .policeFunding, .funds: return .budget
         case .residentialDemand, .commercialDemand, .industrialDemand: return .demand
-        case .brownout, .crime, .pollution, .fires, .traffic:
+        case .brownout, .unpowered, .crime, .pollution, .fires, .traffic:
             if case .below = topic.limit { return nil }
             return .place(topic.condition)
-        case .population: return nil
+        case .population, .month, .powerPlants, .nuclearPlants, .fireStations, .policeStations: return nil
         }
     }
 

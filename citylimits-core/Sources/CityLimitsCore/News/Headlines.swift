@@ -15,22 +15,51 @@ public struct Headlines: Sendable {
     public var newYear: [String]
     /// The lines for each occasion. One with no lines is never news.
     public var reactive: [HeadlineOccasion: [String]]
+    /// What mods have as news, each with a time of its own.
+    public var news: [CityNewsLines]
     /// Running stories, each told from its first line to its last.
     public var stories: [[String]]
     /// How the game works, a line at a time.
     public var tips: [String]
 
     public init(
-        flavour: [String], populationMilestone: [String], newYear: [String], reactive: [HeadlineOccasion: [String]], stories: [[String]] = [],
-        tips: [String] = []
+        flavour: [String], populationMilestone: [String], newYear: [String], reactive: [HeadlineOccasion: [String]], news: [CityNewsLines] = [],
+        stories: [[String]] = [], tips: [String] = []
     ) {
         self.flavour = flavour
         self.populationMilestone = populationMilestone
         self.newYear = newYear
         self.reactive = reactive
+        self.news = news
         self.stories = stories.filter { !$0.isEmpty }
         self.tips = tips
     }
+}
+
+/// News of a mod's own: its lines, and what has to be so of the city for one to be told.
+public struct CityNewsLines: Hashable, Sendable {
+    /// How many headlines go by before it can be news again, unless it says.
+    public static let usualRest = 12
+
+    public var trigger: NewsTrigger
+    public var lines: [String]
+
+    public init(trigger: NewsTrigger, lines: [String]) { (self.trigger, self.lines) = (trigger, lines) }
+}
+
+/// When a set of lines is news: when the city is as every one of its conditions says.
+public struct NewsTrigger: Hashable, Sendable {
+    public struct Condition: Hashable, Sendable {
+        var condition: CityCondition
+        var limit: ConditionLimit
+    }
+
+    public internal(set) var id: String
+    var conditions: [Condition]
+    /// How many headlines go by before it can be news again.
+    var rest = CityNewsLines.usualRest
+
+    func holds(in city: CitySimulation) -> Bool { conditions.allSatisfy { $0.limit.isMet(by: city.standing(on: $0.condition)) } }
 }
 
 /// A state the city can be in that earns it headlines. Its raw value names its lines in the
@@ -85,7 +114,7 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
 
     /// How many headlines go by before it can be news again. Fires, floods, earthquakes, and
     /// tornadoes strike by pure chance, so their signs are mostly false alarms, and kept rare.
-    var rest: Int { [.fireSigns, .floodSigns, .earthquakeSigns, .tornadoSigns].contains(self) ? 60 : 12 }
+    var rest: Int { [.fireSigns, .floodSigns, .earthquakeSigns, .tornadoSigns].contains(self) ? 60 : CityNewsLines.usualRest }
 
     /// Whether the city is in this state.
     public func holds(in city: CitySimulation) -> Bool {

@@ -27,6 +27,8 @@ public struct ModTicker: Hashable, Sendable {
 
     /// Lines to add to the game's sets, by the set's name.
     public internal(set) var headlines: [String: [String]] = [:]
+    /// When each set of a mod's own is news. Its lines are among the headlines, by its id.
+    public internal(set) var triggers: [NewsTrigger] = []
     /// Lines of running stories, by the story's name, and the names in the order they came. One the
     /// game tells too goes on where the game's leaves off.
     public internal(set) var stories: [String: [String]] = [:]
@@ -46,7 +48,7 @@ public struct ModTicker: Hashable, Sendable {
 // MARK: Reading
 
 extension ModTicker {
-    /// Takes the `<silence>` of a spec file's `<ticker>`. The rest of the file is the definitions'.
+    /// Takes a spec file's `<ticker>`: what it silences, and the news of its own. The rest of the file is the definitions'.
     mutating func apply(_ file: SpecFile, folder: String) throws(FormatError) {
         let ignored = IgnoredParts()
         do throws(FormatError) {
@@ -61,11 +63,53 @@ extension ModTicker {
                 silentFNN.names.formUnion(Self.sets(&silence, "fnn", of: RegionHeadlines.setNames, ignored))
                 silence.finish()
             }
+            var seen = Set<String>()
+            for var news in ticker.elements("news") {
+                try addNews(&news, seen: &seen)
+                news.finish()
+            }
             ticker.finish()
         } catch {
             throw FormatError("\(file.name): \(error.message)")
         }
         ignored.log("\(folder)/\(file.name)")
+    }
+
+    // One with an id an earlier mod gave takes the place of its trigger, and adds to its lines.
+    private mutating func addNews(_ news: inout XMLFields, seen: inout Set<String>) throws(FormatError) {
+        let id = try news.requiredString("id")
+        guard SpecFormat.isValidOrdinanceId(id) else {
+            throw FormatError("\(news.at("id")): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
+        }
+        guard !Headlines.setNames.contains(id) else { throw FormatError("\(news.at("id")): '\(id)' is a set of the game's, so news of your own needs another id.") }
+        guard seen.insert(id).inserted else { throw FormatError("\(news.at("id")): '\(id)' is defined twice.") }
+        var conditions = [try Self.condition(&news)]
+        for var and in news.elements("and") {
+            conditions.append(try Self.condition(&and))
+            and.finish()
+        }
+        guard conditions.count <= SpecFormat.maxNewsConditions else {
+            throw FormatError("\(news.path): has \(conditions.count) conditions; the most is \(SpecFormat.maxNewsConditions).")
+        }
+        let rest = try news.int("rest", in: SpecFormat.newsRests) ?? CityNewsLines.usualRest
+        let trigger = NewsTrigger(id: id, conditions: conditions, rest: rest)
+        for line in news.elements("headline") {
+            line.finish()
+            headlines[id, default: []].append(try SpecFormat.line(line.tag.text, atMost: SpecFormat.maxLineLength, at: line.path))
+        }
+        if let index = triggers.firstIndex(where: { $0.id == id }) {
+            triggers[index] = trigger
+            return
+        }
+        guard triggers.count < SpecFormat.maxNews else {
+            throw FormatError("\(news.at("id")): '\(id)' would be news \(triggers.count + 1); the most is \(SpecFormat.maxNews).")
+        }
+        triggers.append(trigger)
+    }
+
+    private static func condition(_ fields: inout XMLFields) throws(FormatError) -> NewsTrigger.Condition {
+        let (condition, limit) = try CityDefinitions.condition(&fields)
+        return NewsTrigger.Condition(condition: condition, limit: limit)
     }
 
     private static func sets(_ silence: inout XMLFields, _ key: String, of known: Set<String>, always: Set<String> = [], _ ignored: IgnoredParts) -> [String] {
@@ -96,7 +140,7 @@ extension ModTicker {
                     }
                     guard reworded.insert(message).inserted else { throw FormatError("\(name): is given twice.") }
                     messages[message] = line
-                case .headlines: Self.add(line, to: name, in: &headlines, of: Headlines.setNames, ignored)
+                case .headlines: Self.add(line, to: name, in: &headlines, of: Headlines.setNames.union(triggers.map(\.id)), ignored)
                 case .fnn: Self.add(line, to: name, in: &fnn, of: RegionHeadlines.setNames, ignored)
                 case .stories:
                     if stories[name] == nil { storyNames.append(name) }

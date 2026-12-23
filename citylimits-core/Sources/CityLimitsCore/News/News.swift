@@ -105,7 +105,9 @@ public struct NewsDesk {
     private static let hintRest = 12
 
     private let headlines: Headlines
-    private var resting: [HeadlineOccasion: Int] = [:]
+    // What was news lately, the game's or a mod's, and for how many headlines it isn't again.
+    private enum Subject: Hashable { case occasion(HeadlineOccasion), news(String) }
+    private var resting: [Subject: Int] = [:]
     // Hints at a challenge's disasters rest apart from the rest, so a false alarm can't hold one back.
     private var hinted: [HeadlineOccasion: Int] = [:]
     private var flavour: LineBag
@@ -172,14 +174,15 @@ public struct NewsDesk {
 
     // One of the lines whose state the city is in, and which hasn't been news lately.
     private mutating func reactive<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> String? {
-        let eligible = HeadlineOccasion.allCases.filter { occasion in
-            resting[occasion] == nil && (!occasion.isAboutResidents || city.census.cityPopulation > 0) && headlines.reactive[occasion]?.isEmpty == false && occasion.holds(in: city)
-        }
-        guard let pick = eligible.randomElement(using: &random), let line = headlines.reactive[pick]?.randomElement(using: &random) else {
-            return nil
-        }
-        resting[pick] = pick.rest
-        return line
+        let occasions = HeadlineOccasion.allCases.filter { occasion in
+            resting[.occasion(occasion)] == nil && (!occasion.isAboutResidents || city.census.cityPopulation > 0)
+                && headlines.reactive[occasion]?.isEmpty == false && occasion.holds(in: city)
+        }.map { (Subject.occasion($0), headlines.reactive[$0] ?? [], $0.rest) }
+        let news = headlines.news.filter { resting[.news($0.trigger.id)] == nil && !$0.lines.isEmpty && $0.trigger.holds(in: city) }
+            .map { (Subject.news($0.trigger.id), $0.lines, $0.trigger.rest) }
+        guard let (subject, lines, rest) = (occasions + news).randomElement(using: &random) else { return nil }
+        resting[subject] = rest
+        return lines.randomElement(using: &random)
     }
 
     // The stories wait for someone to live here. They're shuffled once and then told in turn, so

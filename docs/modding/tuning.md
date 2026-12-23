@@ -30,7 +30,7 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<economy>`](#economy) | What a new city starts with |
 | [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some |
 | [`<petitioner>`](#petitioners) | Who brings the residents' petitions, or adds some |
-| [`<ticker>`](#the-news-ticker) | Which of the game's lines the news ticker leaves out |
+| [`<ticker>`](#the-news-ticker) | News of the mod's own, and which of the game's lines the news ticker leaves out |
 
 Any of the first seven can also say what [the Query window](#what-the-query-window-says) tells of it.
 
@@ -361,7 +361,7 @@ Once a quarter, residents of a city of 2,000 people or more ask for an ordinance
 | Attribute | What it changes | Limits |
 |---|---|---|
 | `when` | What has residents ask; see the table below | One of those, or `never`, so nobody asks |
-| `above`, `below` | How far it has to go: past this number, up or down | One of them, for a `when` that takes a number |
+| `above`, `below`, `is` | How far it has to go: past this number, up or down, or exactly one of up to 12 numbers, as in `when="month" is="12 1 2"` | One of the three, for a `when` that takes a number |
 | `priority` | Which ordinance goes first. Between equals, it's the one listed first | 1 to 100; 50 when left out |
 
 | `when` | What it looks at | Limits |
@@ -375,6 +375,11 @@ Once a quarter, residents of a city of 2,000 people or more ask for an ordinance
 | `population` | The city's people | 0 to 10 000 000 |
 | `traffic` | The city's average, which jams from about 60 | 0 to 1 000 |
 | `roadFunding`, `fireFunding`, `policeFunding` | The share of its upkeep that service was last paid, in percent | 0 to 100 |
+| `funds` | The city's money, below 0 when it owes some | -1 000 000 000 to 1 000 000 000 |
+| `month` | The month, January being 1 | 1 to 12 |
+| `powerPlants`, `nuclearPlants` | How many power plants the city has, and how many of them are nuclear | 0 to 10 000 |
+| `fireStations`, `policeStations` | How many of them the city has | 0 to 10 000 |
+| `unpowered` | Buildings with no power | 0 to 10 000 |
 
 The game's own, the most pressing first:
 
@@ -497,7 +502,7 @@ A `<topic>` is something one of them raises once it has lasted 30 seconds of pla
 |---|---|---|
 | `id` | Which topic to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `advisor` | Whose it is | An advisor's id |
-| `when`, `above`, `below` | When it's raised | As [a petition's](#when-residents-ask-for-one), without `never` |
+| `when`, `above`, `below`, `is` | When it's raised | As [a petition's](#when-residents-ask-for-one), without `never` |
 | `people` | The fewest people a city has before it's raised, so a village with no crime isn't news. A new topic's is 0 | 0 to 10 000 000 |
 | `<headline>` | What's on the ticker, and in the advisor's window, which shortens one too wide for it. It goes with `<advice>` | 1 to 120 characters |
 | `<advice>` | What the headline opens into. It goes with `<headline>` | 1 to 400 characters |
@@ -523,7 +528,7 @@ The game's own:
 
 `safeStreets`, `cleanAir`, and `clearRoads` are good news, for a city of 5000 people or more.
 
-An advisor's window lists up to eight headlines. The button under a piece of advice goes by its `when`: money and funding open the budget, demand opens the demand window, and `brownout`, `crime`, `pollution`, `traffic`, and `fires` show where it's worst, unless the topic is `below` a limit.
+An advisor's window lists up to eight headlines. The button under a piece of advice goes by its `when`: money and funding open the budget, demand opens the demand window, and `brownout`, `unpowered`, `crime`, `pollution`, `traffic`, and `fires` show where it's worst, unless the topic is `below` a limit.
 
 ### What they think of a petition
 
@@ -605,6 +610,35 @@ A mod can give the news ticker lines of its own, in tables named as [the game's]
 - **FNN's** sets are `founded`, `renamed`, `milestone`, `largest`, `flavour`, `rivals`, and `mayorAway`, and [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_24_fnn.cst) says what each can use.
 - **Messages** are each given once, by the name in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_19_messages.cst). They tell the player what's wrong, so they can be reworded but not taken away. When two mods word one, the later wins.
 - A set or message the game doesn't know is ignored, with a warning in the log.
+
+### News of its own
+
+A mod can say when something is news, with a `<news>` in any of its XML files:
+
+```xml
+<definitions version="1">
+  <ticker>
+    <news id="frozenPipes" when="month" is="12 1 2" rest="30">
+      <and when="population" above="2000"/>
+      <headline>Pipes Freeze; Plumber Seen Buying Boat</headline>
+    </news>
+  </ticker>
+</definitions>
+```
+
+| In `<news>` | What it says | Limits |
+|---|---|---|
+| `id` | What it's called | 1 to 64 letters and digits, starting with a letter, and not one of the game's sets |
+| `when`, `above`, `below`, `is` | What has to be so of the city | As [a petition's](#when-residents-ask-for-one), without `never` |
+| `<and>` | Something else that has to be so, with a `when` of its own | 8 conditions in all |
+| `rest` | How many headlines go by before it can be news again | 1 to 1 000; 12 when left out |
+| `<headline>` | A line for it. Each time, the ticker picks one | 1 to 120 characters |
+
+Its lines can go in `_21_headlines.cst` too, under its id, as in `1.frozenPipes ^Pipes Freeze^`. News with no lines is never told, and the log says so.
+
+About half of the ticker's headlines are flavour whatever goes on, and the rest come from what's so of the city, the game's sets and mods' news alike. A city with nobody in it has news too, so give yours an `<and when="population" above="0"/>` if it's about people. When a later mod has news with the same id, its conditions take the place of the earlier one's, and its lines join them.
+
+### Leaving out the game's lines
 
 To leave out the game's own lines, name their sets and stories in any of the mod's XML files, or say `all`:
 

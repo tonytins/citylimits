@@ -485,6 +485,13 @@ public final class CitySimulation {
         case .roadFunding: budget.roadEffect * CityBudget.fullFunding / CityBudget.fullRoadEffect
         case .fireFunding: budget.fireEffect * CityBudget.fullFunding / CityBudget.fullServiceEffect
         case .policeFunding: budget.policeEffect * CityBudget.fullFunding / CityBudget.fullServiceEffect
+        case .funds: treasury.funds
+        case .month: date.month
+        case .powerPlants: countBuildings([.coalPowerPlant, .nuclearPowerPlant])
+        case .nuclearPlants: countBuildings([.nuclearPowerPlant])
+        case .fireStations: countBuildings([.fireStation])
+        case .policeStations: countBuildings([.policeStation])
+        case .unpowered: countUnpowered()
         }
     }
 

@@ -119,19 +119,26 @@ extension CitySimulation {
     /// How a condition is told of, in a number: how it stands, or, for a brownout, how many
     /// buildings have no power.
     public func figure(for condition: CityCondition) -> Int {
-        guard condition == .brownout else { return standing(on: condition) }
-        // The grid's own count starts over all the time, so it's too low halfway through one.
-        var dark = 0
+        standing(on: condition == .brownout ? .unpowered : condition)
+    }
+
+    /// How many buildings there are of any of these uses, or without power. They're counted on the
+    /// map, as the city's own counts start over all the time and are too low halfway through one.
+    func countBuildings(_ uses: Set<TileUse>) -> Int { countTiles { x, y in map[x, y].isBuildingCenter && uses.contains(map[x, y].use) } }
+    func countUnpowered() -> Int { countTiles(where: isDark) }
+
+    private func countTiles(where matches: (Int, Int) -> Bool) -> Int {
+        var count = 0
         for y in 0..<map.height {
-            for x in 0..<map.width where isDark(x, y) { dark += 1 }
+            for x in 0..<map.width where matches(x, y) { count += 1 }
         }
-        return dark
+        return count
     }
 
     /// Where a condition is at its worst, or nil for one that's about the whole city.
     public func worstPlace(for condition: CityCondition) -> CityPlace? {
         switch condition {
-        case .brownout:
+        case .brownout, .unpowered:
             // A building of 4 by 4 has its centre a tile in from its corner, as one of 3 by 3 does.
             firstTile(where: isDark).map { CityPlace(x: $0.x - 1, y: $0.y - 1, size: map[$0.x, $0.y].use.footprint) }
         case .crime: worst(maps.crime, wide: maps.halfWidth)
@@ -139,7 +146,7 @@ extension CitySimulation {
         case .traffic: worst(traffic.blocks, wide: traffic.blocksWide)
         case .fires: firstTile(where: hazards.isBurning).map { CityPlace(x: $0.x, y: $0.y, size: 1) }
         case .budgetTrouble, .residentialDemand, .commercialDemand, .industrialDemand, .taxRate, .population, .roadFunding, .fireFunding,
-            .policeFunding:
+            .policeFunding, .funds, .month, .powerPlants, .nuclearPlants, .fireStations, .policeStations:
             nil
         }
     }

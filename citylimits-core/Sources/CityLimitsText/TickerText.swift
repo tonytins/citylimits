@@ -33,11 +33,13 @@ public struct TickerText: Sendable {
             flavour: headline(HeadlineText.flavour), populationMilestone: headline(HeadlineText.populationMilestone),
             newYear: headline(HeadlineText.newYear),
             reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.allCases.map { ($0, headline($0)) }),
+            news: mods.triggers.map { CityNewsLines(trigger: $0, lines: mods.headlines[$0.id] ?? []) },
             stories: StoryText.allCases.map { set($0, mods.silentStories, mods.stories) } + theirs, tips: headline(HeadlineText.tip))
         regionHeadlines = RegionHeadlines(
             founded: fnn(.founded), renamed: fnn(.renamed), milestone: fnn(.milestone), largest: fnn(.largest), flavour: fnn(.flavour),
             rivals: fnn(.rivals), mayorAway: fnn(.mayorAway))
         problems = mods.silentStories.each.subtracting(own).sorted().map { "A mod silences the story '\($0)', which the game doesn't tell" }
+            + mods.triggers.filter { mods.headlines[$0.id] == nil }.map { "A mod's news '\($0.id)' has no lines, so it's never told" }
     }
 }
 

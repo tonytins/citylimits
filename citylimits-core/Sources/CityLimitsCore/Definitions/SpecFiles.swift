@@ -38,6 +38,14 @@ public enum SpecFormat {
     static let maxPetitionFires = 1000
     static let maxTrafficAverage = 1000
     static let maxPetitionPopulation = 10_000_000
+    static let maxConditionFunds = 1_000_000_000
+    static let maxConditionBuildings = 10_000
+    /// The most news mods can have of their own between them, the conditions each can have, and how many headlines it can rest for.
+    static let maxNews = 256
+    static let maxNewsConditions = 8
+    static let newsRests = 1...1000
+    /// The most numbers a condition can be any of.
+    static let maxConditionNumbers = 12
     /// What a petition's `when` says for an ordinance nobody asks for.
     static let noPetition = "never"
     static let maxNameLength = 80
@@ -553,8 +561,8 @@ extension CityDefinitions {
             let when: (condition: CityCondition, limit: ConditionLimit)? = if entry.has("when") { try Self.condition(&entry) } else { nil }
             let people = try entry.int("people", in: 0...SpecFormat.maxPetitionPopulation)
             let words = try Self.words(&entry)
-            guard when != nil || !(entry.has("above") || entry.has("below")) else {
-                throw FormatError("\(entry.at("when")): is required with above or below.")
+            guard when != nil || !(entry.has("above") || entry.has("below") || entry.has("is")) else {
+                throw FormatError("\(entry.at("when")): is required with above, below, or is.")
             }
             if let index = topics.firstIndex(where: { $0.id == id }) {
                 if let advisor { topics[index].advisor = advisor }
@@ -639,7 +647,7 @@ extension CityDefinitions {
 
     // A condition and how far it has to go. `others` are words `when` takes besides, for what to say
     // of one it doesn't.
-    private static func condition(_ fields: inout XMLFields, or others: [String] = []) throws(FormatError) -> (condition: CityCondition, limit: ConditionLimit) {
+    static func condition(_ fields: inout XMLFields, or others: [String] = []) throws(FormatError) -> (condition: CityCondition, limit: ConditionLimit) {
         let name = try fields.requiredString("when")
         let condition = try Self.condition(named: name, or: others, at: fields.at("when"))
         return (condition, try limit(&fields, of: condition))
@@ -655,17 +663,23 @@ extension CityDefinitions {
 
     private static func limit(_ fields: inout XMLFields, of condition: CityCondition) throws(FormatError) -> ConditionLimit {
         guard let range = condition.range else {
-            guard fields.string("above") == nil, fields.string("below") == nil else {
-                throw FormatError("\(fields.path): \(condition.rawValue) takes no above or below.")
+            guard fields.string("above") == nil, fields.string("below") == nil, fields.string("is") == nil else {
+                throw FormatError("\(fields.path): \(condition.rawValue) takes no above, below, or is.")
             }
             return .isSo
         }
         let above = try fields.int("above", in: range)
         let below = try fields.int("below", in: range)
-        switch (above, below) {
-        case (let above?, nil): return .above(above)
-        case (nil, let below?): return .below(below)
-        default: throw FormatError("\(fields.path): \(condition.rawValue) needs either above or below.")
+        let numbers = try fields.ints("is", in: range)
+        switch (above, below, numbers) {
+        case (let above?, nil, nil): return .above(above)
+        case (nil, let below?, nil): return .below(below)
+        case (nil, nil, let numbers?):
+            guard (1...SpecFormat.maxConditionNumbers).contains(numbers.count) else {
+                throw FormatError("\(fields.at("is")): needs 1 to \(SpecFormat.maxConditionNumbers) numbers, not \(numbers.count).")
+            }
+            return .among(numbers)
+        default: throw FormatError("\(fields.path): \(condition.rawValue) needs one of above, below, or is.")
         }
     }
 
@@ -812,6 +826,7 @@ extension CityDefinitions {
         case .isSo: ("above", nil)
         case .above(let number): ("above", "\(number)")
         case .below(let number): ("below", "\(number)")
+        case .among(let numbers): ("is", numbers.map(String.init).joined(separator: " "))
         }
     }
 

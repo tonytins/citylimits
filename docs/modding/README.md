@@ -11,7 +11,7 @@ A mod can:
 - **Tune what's there**, such as cheaper zones, stronger power plants, cheaper roads, or a police station called a sheriff's office.
 - **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a button among the zones, and, if you like, buildings you drew.
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
-- **Write the news**: headlines, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them.
+- **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them.
 - **Add buildings**, with money and effects of their own, and someone to offer them as [a deal](./tuning.md#deals). They have no button or drawing of their own yet.
 
 It can't change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
