@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What a petitioner says to the mayor's answer. The title is what they asked for. The game fills in
+     the portrait and the words, and makes the window as high as they need. -->
+<UIScript version="1">
+  <Window width="400" height="180"/>
+
+  <String name="ok" table="1" index="1"/>
+
+  <VStack name="page" x="12" y="12" width="376" spacing="12">
+    <HStack name="reply" spacing="12">
+      <Visual name="petitioner" width="100" height="100"/>
+      <VStack name="said" spacing="6">
+        <Text name="name" style="accent" overflow="shorten"/>
+        <Text name="group" style="dim" overflow="shorten"/>
+        <Text name="words" style="figure" overflow="wrap"/>
+      </VStack>
+    </HStack>
+    <HStack name="answers" spacing="8">
+      <HStack name="gap"/>
+      <Button name="ok" width="88" height="24" string="ok" style="primary"/>
+    </HStack>
+  </VStack>
+</UIScript>

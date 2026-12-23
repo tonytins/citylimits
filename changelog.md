@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.506
+
+- **Petitioners answer back**: agree to a petition or turn it down, and whoever brought it has a last word. A mod's can too.
+
 ## 0.9.505
 
 - **Petitioners speak for somebody**: each brings a group's case, such as Otis Mole's Residents Below Ground Level, with its name under theirs, and has a new plea. A mod's can too.

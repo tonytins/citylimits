@@ -52,7 +52,7 @@ Words can go in the XML, beside the numbers, or in tables of their own, as [the 
 | | Infrastructure's | `description` |
 | `_4_advisors.cst` | An advisor's | `name`, `role`, `introduction`, `opinion` for any ordinance, and `opinion.` with an id for one, such as `opinion.bikeLanes` |
 | `_5_topics.cst` | A topic's | `headline`, `advice` |
-| `_6_petitioners.cst` | A petitioner's | `name`, `group`, `plea` |
+| `_6_petitioners.cst` | A petitioner's | `name`, `group`, `plea`, `thanks`, `grumble` |
 
 ```text
 // Bike lanes
@@ -557,6 +557,8 @@ Advisors change nothing in a city.
 <definitions version="1">
   <petitioner id="moss" name="Moss" group="Pedestrians In No Hurry" issue="traffic">
     <plea>No hurry, {mayor}, but I'd like to cross the road this year. {ordinance} would help.</plea>
+    <thanks>Much obliged, {mayor}. I'll set off at once.</thanks>
+    <grumble>I'll wait, {mayor}. I'm good at it.</grumble>
   </petitioner>
 </definitions>
 ```
@@ -573,6 +575,7 @@ A `<petitioner>` with a new id adds one, who needs a `name`, and takes their `is
 | `issue` | What they ask about | One of [a petition's](#when-residents-ask-for-one) `when`s, without `never` |
 | `portrait` | Their portrait, as [an advisor's](#advisors). Without one, they're a silhouette, as all the game's are for now | 50 by 50 or 100 by 100 pixels; it's drawn at 100 by 100 |
 | `<plea>` | What they say when they ask, with `{name}`, `{mayor}`, `{city}`, and `{ordinance}` for what they want, and for a deal, `{money}` for what it earns or costs in a year and `{fee}` for what backing out costs | 1 to 400 characters |
+| `<thanks>`, `<grumble>` | What they say once the mayor agrees, and once they're turned down, with what a plea can use. Without them, they say what The Residents do | 1 to 400 characters each |
 
 Under the plea, the window has the ordinance's description, its effects, and what it earns or costs the city in a year.
 

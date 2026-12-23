@@ -111,6 +111,25 @@ struct GameTextTests {
         #expect(GameText.english.yearlyMoney(of: .ordinance(tax), in: city) == "Earns $24 a year")
     }
 
+    @Test func everyPetitionerAnswersTheMayorInTheirOwnWords() throws {
+        let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1)
+        let warehouse = try #require(city.definitions.building("tpaw-warehouse"))
+        var petitions = city.definitions.petitioners.compactMap(\.issue).map { issue in
+            Petition.ordinance(OrdinanceSpec(id: "naps", name: "Naps", money: 0, effects: [:], petition: PetitionSpec(condition: issue)))
+        }
+        petitions.append(.deal(warehouse, try #require(warehouse.deal)))
+        petitions.append(.ordinance(OrdinanceSpec(id: "naps", name: "Naps", money: 0, effects: [:], petition: PetitionSpec(condition: .population, limit: .above(1)))))
+        let said = petitions.flatMap { petition in [true, false].map { GameText.english.reply(to: petition, agreed: $0, in: city, mayor: "Mayor Ann") } }
+        #expect(said.count == 20 && Set(said).count == 20)
+        for words in said { #expect(words.contains("Mayor Ann") && !words.contains("{"), "\(words)") }
+
+        let modded = CitySimulation(
+            map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1,
+            definitions: try CityDefinitions.base.applying([SpecFile("a.xml", #"<definitions version="1"><petitioner id="otis"><thanks>{ordinance}!</thanks></petitioner></definitions>"#)]))
+        #expect(GameText.english.reply(to: petitions[0], agreed: true, in: modded, mayor: "") == "Naps!")
+        #expect(GameText.english.reply(to: petitions[0], agreed: false, in: modded, mayor: "Mayor Ann") == said[1])
+    }
+
     private static func opinion(_ advisor: AdvisorSpec, _ ordinance: OrdinanceSpec, people: Int = 4000) -> String {
         let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
         let city = CitySimulation(map: map, seed: 1)

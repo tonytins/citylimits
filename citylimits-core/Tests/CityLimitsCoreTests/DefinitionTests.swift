@@ -258,7 +258,7 @@ struct DefinitionTests {
                 5.kit.opinion.deal-vault ^Is it locked?^
                 """)
             try mod("a-good", "_5_topics", "1.greenery.advice ^Lay a park^\n2.traffic.headline ^Cars!^\n3.traffic.advice ^Fewer.^")
-            try mod("a-good", "_6_petitioners", "1.fern.plea ^Please, {mayor}.^\n2.fern.name ^Fern H.^\n3.fern.group ^Leaves^")
+            try mod("a-good", "_6_petitioners", "1.fern.plea ^Please, {mayor}.^\n2.fern.name ^Fern H.^\n3.fern.group ^Leaves^\n4.fern.thanks ^Ta.^\n5.fern.grumble ^Hm.^")
 
             try mod("b-zone", "_2_zones", "1.motel.name ^Inn^")
             try mod("c-place", "_3_places", "1.moat.name ^Moat^")
@@ -286,7 +286,7 @@ struct DefinitionTests {
             func topic(_ id: String) -> AdvisorTopic.Words? { definitions.advisorTopics.first { $0.id == id }?.words }
             #expect(topic("greenery") == .init(headline: "Trees Wanted", advice: "Lay a park") && topic("traffic") == .init(headline: "Cars!", advice: "Fewer."))
             let fern = try #require(definitions.petitioners.first { $0.id == "fern" })
-            #expect(fern.name == "Fern H." && fern.group == "Leaves" && fern.plea == "Please, {mayor}.")
+            #expect(fern.name == "Fern H." && fern.group == "Leaves" && fern.thanks == "Ta." && fern.grumble == "Hm." && fern.plea == "Please, {mayor}.")
             // A region's rules carry every one of them.
             #expect(try CityDefinitions(rules: definitions.rules { _ in nil }, art: folder) == definitions)
 
@@ -436,11 +436,13 @@ struct DefinitionTests {
     @Test func aModAddsAPetitionerWhoTakesAnIssueOver() throws {
         let base = CityDefinitions.base
         let changed = try base.applying([Self.xml("""
-            <petitioner id="moss" name="Moss" group="Slow Walkers" issue="pollution"><plea>{ordinance},  please.</plea></petitioner>
+            <petitioner id="moss" name="Moss" group="Slow Walkers" issue="pollution"><plea>{ordinance},  please.</plea><thanks>Good.</thanks><grumble>Oh.
+
+            Well.</grumble></petitioner>
             <petitioner id="otis" name="Otis"/>
             <petitioner id="doris" issue="traffic"/>
             """)])
-        #expect(changed.petitioner(for: .pollution) == PetitionerSpec(id: "moss", name: "Moss", issue: .pollution, group: "Slow Walkers", plea: "{ordinance}, please."))
+        #expect(changed.petitioner(for: .pollution) == PetitionerSpec(id: "moss", name: "Moss", issue: .pollution, group: "Slow Walkers", plea: "{ordinance}, please.", thanks: "Good.", grumble: "Oh.\n\nWell."))
         #expect(changed.petitioner(for: .brownout) == PetitionerSpec(id: "otis", name: "Otis", issue: .brownout))
         #expect(changed.petitioner(for: .taxRate) == nil && changed.petitioner(for: .traffic)?.id == "doris")
         #expect(try base.applying(changed.specFiles()) == changed)

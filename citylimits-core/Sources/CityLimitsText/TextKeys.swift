@@ -942,6 +942,27 @@ public enum AdvisorText: String, TextKey {
     case hankPlea
     case dorisPlea
     case draxonPlea
+    /// What a petitioner says to a yes and to a no.
+    case thanks
+    case grumble
+    case otisThanks
+    case otisGrumble
+    case margoThanks
+    case margoGrumble
+    case priyaThanks
+    case priyaGrumble
+    case fernThanks
+    case fernGrumble
+    case clementThanks
+    case clementGrumble
+    case rosaThanks
+    case rosaGrumble
+    case hankThanks
+    case hankGrumble
+    case dorisThanks
+    case dorisGrumble
+    case draxonThanks
+    case draxonGrumble
     // Who each speaks for.
     case otisGroup
     case margoGroup

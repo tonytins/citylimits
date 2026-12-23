@@ -49,9 +49,22 @@ extension GameText {
         let plea = petitioner?.plea ?? string(petitioner.flatMap { AdvisorText(rawValue: $0.id + "Plea") } ?? .plea)
         let group = petitioner.flatMap { $0.group ?? AdvisorText(rawValue: $0.id + "Group").map { string($0) } }
         let wanted = self.wanted(petition)
-        let values = Self.moneyValues(of: petition, in: city)
-            .merging(["{name}": name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted]) { $1 }
+        let values = values(for: petition, from: name, in: city, mayor: mayor)
         return (name, group.map { Self.filling($0, values) }, wanted, Self.filling(plea, values))
+    }
+
+    /// What whoever brought a petition says once the mayor has agreed to it or turned it down.
+    public func reply(to petition: Petition, agreed: Bool, in city: CitySimulation, mayor: String) -> String {
+        let petitioner = city.definitions.petitioner(for: petition)
+        let given = agreed ? petitioner?.thanks : petitioner?.grumble
+        let own = petitioner.flatMap { AdvisorText(rawValue: $0.id + (agreed ? "Thanks" : "Grumble")) }
+        let name = petitioner?.name ?? string(AdvisorText.residents)
+        return Self.filling(given ?? string(own ?? (agreed ? .thanks : .grumble)), values(for: petition, from: name, in: city, mayor: mayor))
+    }
+
+    // What a petitioner's words can tell.
+    private func values(for petition: Petition, from name: String, in city: CitySimulation, mayor: String) -> [String: String] {
+        Self.moneyValues(of: petition, in: city).merging(["{name}": name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted(petition)]) { $1 }
     }
 
     // What a petition earns or costs in a year, and what backing out of one costs, for its words.

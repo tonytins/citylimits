@@ -24,7 +24,7 @@ enum ModTable: String, CaseIterable {
         case .places: ("a building or infrastructure", "name, description, or petition")
         case .advisors: ("an advisor", "name, role, introduction, or opinion")
         case .topics: ("a topic", "headline or advice")
-        case .petitioners: ("a petitioner", "name, group, or plea")
+        case .petitioners: ("a petitioner", "name, group, plea, thanks, or grumble")
         }
     }
 }
@@ -228,6 +228,8 @@ extension CityDefinitions {
         case "name": petitioners[index].name = try words.name()
         case "group": petitioners[index].group = try words.name()
         case "plea": petitioners[index].plea = try words.speech()
+        case "thanks": petitioners[index].thanks = try words.speech()
+        case "grumble": petitioners[index].grumble = try words.speech()
         default: return .unknownPart
         }
         return .used

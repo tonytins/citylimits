@@ -5,7 +5,7 @@ import Raylib
 
 /// One petition (`Interface/petition.uix`): who's asking, their plea, what it would do, and an answer
 /// each way. What an advisor thinks of it opens over it (`Interface/opinion.uix`). It stays open
-/// beside the map while the city runs and closes once it's answered.
+/// beside the map while the city runs and closes once it's answered, when they reply (`ReplyWindow`).
 @MainActor
 final class PetitionWindow {
     // Everything the two windows say, so nothing is laid out again until some of it changes.
@@ -26,6 +26,7 @@ final class PetitionWindow {
 
     let frame: WindowFrame
     let opinionFrame: WindowFrame
+    let reply: ReplyWindow
     private let view = Interface.view("petition", fallbackSize: Vector2(x: 440, y: 240))
     private let opinionView = Interface.view("opinion", fallbackSize: Vector2(x: 400, y: 180))
     private let orders: CityOrders
@@ -52,6 +53,7 @@ final class PetitionWindow {
         frame = WindowFrame(view: view)
         frame.showsMinimizeButton = true
         opinionFrame = WindowFrame(view: opinionView)
+        reply = ReplyWindow(portraits: portraits)
         view.setHidden(advisors.isEmpty, named: "ask")
         opinionView.setHidden(advisors.count < 2, named: "next")
     }
@@ -69,7 +71,9 @@ final class PetitionWindow {
 
     /// Closes it if it's on the deal for a building, which has been placed.
     func placed(_ building: String?, in windows: WindowManager) {
-        if case .deal(let offered, _) = petition, offered.id == building { windows.close(frame) }
+        guard let petition, case .deal(let offered, _) = petition, offered.id == building else { return }
+        windows.close(frame)
+        hearReply(to: petition, agreed: true, in: windows)
     }
 
     private func press(_ name: String, in windows: WindowManager) {
@@ -77,11 +81,11 @@ final class PetitionWindow {
         switch name {
         case "agree":
             switch petition {
-            case .ordinance(let ordinance): answer(.setOrdinance(ordinance.id, enacted: true), in: windows)
-            case .taxCut(let cut): answer(.cutTax(to: cut.to), in: windows)
+            case .ordinance(let ordinance): answer(.setOrdinance(ordinance.id, enacted: true), to: petition, agreed: true, in: windows)
+            case .taxCut(let cut): answer(.cutTax(to: cut.to), to: petition, agreed: true, in: windows)
             case .deal(let building, _): onPlace?(building)
             }
-        case "turnDown": answer(.declinePetition(petition.id), in: windows)
+        case "turnDown": answer(.declinePetition(petition.id), to: petition, agreed: false, in: windows)
         case "ask":
             asked = firstToAsk(about: petition)
             refreshOpinion()
@@ -90,11 +94,17 @@ final class PetitionWindow {
         }
     }
 
-    private func answer(_ command: CityCommand, in windows: WindowManager) {
+    // In a region the host's word on it comes later, and by then the screen may be gone.
+    private func answer(_ command: CityCommand, to petition: Petition, agreed: Bool, in windows: WindowManager) {
         windows.close(frame)
-        orders.give(command) { [weak self] result in
-            if case .refused(let reason)? = result { self?.onProblem?(reason.words) }
+        orders.give(command) { [weak self, weak windows] result in
+            guard let self, let windows, let result else { return }
+            if case .refused(let reason) = result { onProblem?(reason.words) } else { hearReply(to: petition, agreed: agreed, in: windows) }
         }
+    }
+
+    private func hearReply(to petition: Petition, agreed: Bool, in windows: WindowManager) {
+        reply.open(to: petition, agreed: agreed, in: city, mayor: mayorTitle(), on: windows)
     }
 
     private func hear(_ event: WindowFrame.Event, in windows: WindowManager) {

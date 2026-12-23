@@ -381,6 +381,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | patch | Petitioners answer back once the mayor has. The in-universe text has all been gone over but the stories of Ishard and Draxon Tigerpaw, which are Tony Bark's. |
 | 2026-12-22 | patch | The petitioners' pleas written afresh, each for a group of their own. |
 | 2026-12-22 | patch | The advisors' advice and opinions written afresh as briefings, after the ticker's lines, and how advisors and petitioners speak set down in AGENTS.md. |
 | 2026-12-22 | minor | 0.9.5xx, phase 4: the game's own triggers and pace as data a mod can change, with an example. Heavy traffic is news by the average alone, as Tony Bark chose. The band is done. |

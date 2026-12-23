@@ -150,6 +150,29 @@ We want {ordinance}. We'd hate to leave {city}. We'd be loud about it, too.^
 137.dorisGroup ^Taxpayers In Formation^
 138.draxonGroup ^Chairman, TPaw^
 
+// What a petitioner says once they've an answer: thanks when the mayor agrees, and a grumble when
+// they're turned down. They can use what a plea can.
+139.thanks ^Thank you, {mayor}. We'll tell everyone it was unanimous.^
+140.grumble ^Well, {mayor}, that's the last thing we'll all agree on this year.^
+141.otisThanks ^Thank you, {mayor}. Our members have voted to celebrate with the lights off.^
+142.otisGrumble ^Very well. We'll be fine, {mayor}. It's everyone upstairs you'll be hearing on the stairs.^
+143.margoThanks ^Thank you, {mayor}. We'd wave, but we have a reputation.^
+144.margoGrumble ^Then we'll go on watching, {mayor}. We'll be watching City Hall as well.^
+145.priyaThanks ^You've made the right choice, {mayor}. We'll all take a deep breath, as soon as it's advisable.^
+146.priyaGrumble ^Then we'll leave the jar with you, {mayor}. Somebody in this building is bound to open it.^
+147.fernThanks ^Thank you, {mayor}. Our members can go back to being dry without worrying about it.^
+148.fernGrumble ^We understand, {mayor}. We've written down what we'll say after the next fire. It's quite short.^
+149.clementThanks ^Splendid, {mayor}. You'll hear it before you see it. There's no sound like a treasury filling up.^
+150.clementGrumble ^A pity, {mayor}. We'll send flowers to the vault.^
+151.rosaThanks ^Wonderful, {mayor}! Come by the shop. There's a slide with your name on it.^
+152.rosaGrumble ^Then look for us at the parade, {mayor}. We'll be the parade.^
+153.hankThanks ^Good. That's what we came for, {mayor}. We'll see ourselves out, and we'll put the door back.^
+154.hankGrumble ^All right. We'll wait here, {mayor}. You'll want to use another door.^
+155.dorisThanks ^The membership thanks you, {mayor}. You may want to cover your ears.^
+156.dorisGrumble ^Then we'll take the long way south, {mayor}. Over your house.^
+157.draxonThanks ^A pleasure, {mayor}. You won't regret it. There's a clause about that.^
+158.draxonGrumble ^A shame, {mayor}. I do dislike it when people read the contract.^
+
 // What the advisors think of a petition.
 60.opinion ^I've no strong view on {ordinance}, {mayor}.^
 80.kitOnSalesTax ^For. It brings in {money} a year, a few coins at a time. Shops will be a little slower to open, {mayor}, but we can carry that better than a shortfall.^

@@ -168,6 +168,7 @@ final class CityScreen {
         }
         petition.onProblem = { [unowned self] problem in advise(problem) }
         drawers[ObjectIdentifier(petition.frame)] = { [unowned self] bounds in petition.draw(in: bounds) }
+        drawers[ObjectIdentifier(petition.reply.frame)] = { [unowned self] bounds in petition.reply.draw(in: bounds) }
         drawers[ObjectIdentifier(petition.opinionFrame)] = { [unowned self] bounds in petition.drawOpinion(in: bounds) }
         if orders.canBeGiven {
             advisors = AdvisorDesk(topics: city.definitions.advisorTopics)

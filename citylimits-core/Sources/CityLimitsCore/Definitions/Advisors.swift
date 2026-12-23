@@ -30,6 +30,9 @@ public struct PetitionerSpec: Hashable, Sendable {
     public var group: String?
     /// What they say when they ask, in a mod's words, or nil for the game's own.
     public var plea: String?
+    /// What they say when the mayor agrees, and when they're turned down, likewise.
+    public var thanks: String?
+    public var grumble: String?
     /// The path of a mod's portrait of them, or nil for none.
     public var portrait: String?
 }

@@ -601,6 +601,8 @@ extension CityDefinitions {
         func change(_ petitioner: inout PetitionerSpec, _ entry: inout XMLFields) throws(FormatError) {
             if let group = try entry.shortText("group") { petitioner.group = group }
             if let plea = try entry.speech("plea") { petitioner.plea = plea }
+            if let thanks = try entry.speech("thanks") { petitioner.thanks = thanks }
+            if let grumble = try entry.speech("grumble") { petitioner.grumble = grumble }
             if let portrait = try Self.artFile(&entry, "portrait", folder) { petitioner.portrait = portrait }
         }
         try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
@@ -793,7 +795,9 @@ extension CityDefinitions {
                 XMLTag(
                     "petitioner",
                     [("id", petitioner.id), ("name", petitioner.name), ("group", petitioner.group), ("issue", petitioner.issue?.rawValue), ("portrait", petitioner.portrait.flatMap(art))],
-                    children: petitioner.plea.map { [XMLTag("plea", text: $0)] } ?? [])
+                    children: [("plea", petitioner.plea), ("thanks", petitioner.thanks), ("grumble", petitioner.grumble)].compactMap { name, words in
+                        words.map { XMLTag(name, text: $0) }
+                    })
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")], children: [Self.petitionTag(economy.taxCut, "taxCut")])]),
         ]

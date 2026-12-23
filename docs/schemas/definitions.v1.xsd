@@ -325,6 +325,9 @@
   <xs:complexType name="petitioner">
     <xs:all>
       <xs:element name="plea" type="speech" minOccurs="0"/>
+      <!-- When the mayor agrees, and when they're turned down. -->
+      <xs:element name="thanks" type="speech" minOccurs="0"/>
+      <xs:element name="grumble" type="speech" minOccurs="0"/>
     </xs:all>
     <xs:attribute name="id" type="lettersAndDigits" use="required"/>
     <xs:attribute name="name" type="words"/>
