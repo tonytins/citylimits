@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- About CityLimits. About says which version it is and what may be done with it; Credits says who
+     worked on it, which the game has from Git; Thanks lists the work it's built with, and picking
+     one shows what it's for and its licence. -->
+<UIScript version="1">
+  <Window width="700" height="420"/>
+
+  <ToolbarItem name="aboutTab" title="About"/>
+  <ToolbarItem name="creditsTab" title="Credits"/>
+  <ToolbarItem name="thanksTab" title="Thanks"/>
+
+  <String name="gameName" table="3" index="19"/>
+  <String name="summary" table="30" index="3"/>
+  <String name="copyright" table="30" index="4"/>
+  <String name="licence" table="30" index="5"/>
+  <String name="people" table="30" index="6"/>
+  <String name="models" table="30" index="7"/>
+
+  <Visual name="tower" x="24" y="24" width="146" height="372"/>
+  <Text name="gameName" x="200" y="28" width="480" height="20" style="largeFigure" string="gameName"/>
+  <Text name="version" x="200" y="56" width="480" height="14" style="dim"/>
+  <Text name="summary" x="200" y="92" width="480" height="14" style="figure" string="summary"/>
+  <Text name="licence" x="200" y="124" width="476" height="216" style="figure" overflow="wrap" string="licence"/>
+  <Text name="copyright" x="200" y="352" width="480" height="14" style="dim" string="copyright"/>
+  <Button name="site" x="200" y="372" width="240" height="24" style="button"/>
+
+  <Text name="peopleHeading" x="12" y="14" width="332" height="14" style="accent" string="people"/>
+  <TextArea name="people" x="12" y="36" width="332" height="372" readOnly="true"/>
+  <Text name="modelsHeading" x="356" y="14" width="332" height="14" style="accent" string="models"/>
+  <TextArea name="models" x="356" y="36" width="332" height="372" readOnly="true"/>
+
+  <List name="works" x="12" y="12" width="160" height="396" style="list" selectable="true"/>
+  <Text name="use" x="184" y="14" width="504" height="54" style="figure" overflow="wrap"/>
+  <TextArea name="terms" x="184" y="76" width="504" height="332" readOnly="true"/>
+</UIScript>

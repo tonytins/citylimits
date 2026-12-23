@@ -20,7 +20,7 @@ Swift builds for the machine it runs on, so each script runs on its own platform
 
 - the game, `citylimits`;
 - the folders SwiftPM's `Bundle.module` looks for beside the executable, one for each target with resources, holding only the files git tracks:
-  - `CityLimits_CityLimits.resources/`, the game's art in `Assets/` and interface documents in `Interface/`;
+  - `CityLimits_CityLimits.resources/`, the game's art in `Assets/`, interface documents in `Interface/`, and the licences in `Licences/`;
   - `CityLimitsCore_CityLimitsCore.resources/`, the built-in scenarios in `Scenarios/`;
   - `CityLimitsCore_CityLimitsText.resources/`, the game's text in `Text/`;
 - the readme, the changelog, and the licence (`LICENSE`).
@@ -34,6 +34,12 @@ Each script then checks the staged resources are there and runs the staged game 
 | `WORK` | `dist/work` | Where they're put together, and the downloaded tools kept |
 
 The game keeps its settings, cities, mods, and scenarios in the player's folders, not in the package; a copy with a `settings.json` beside the executable keeps everything beside itself.
+
+## The licences
+
+About CityLimits shows the licence of everything the game is built with, from `citylimits-client/Sources/CityLimits/Resources/Licences`, so every package carries them. After adding or updating a dependency, run `packaging/licences.sh`, which gathers them from the packages' sources, and look at what changed. `Micropolis.txt` and `Figtree.txt` are kept by hand. A new dependency also needs a line in the window (`ThankedWork`), and a test fails until it has one; Apple's share theirs.
+
+The names in its credits come from the Git history when the game is built, so build from a full clone.
 
 ## The icon
 

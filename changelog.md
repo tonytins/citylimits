@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.909
+
+- **About CityLimits**, on the main menu: the version and the licence, the people and the AI models that worked on it, and the work it's built with, each with its licence to read.
+
 ## 0.9.908
 
 - **Ships know where they're going.** A ship comes in from the edge of the map, sails to your seaport, stays about a month, and leaves again. It finds another way if you build in front of it, and none comes to a port it can't get to.

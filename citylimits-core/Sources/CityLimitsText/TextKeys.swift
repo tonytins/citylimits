@@ -66,6 +66,7 @@ public enum MenuText: String, TextKey {
     case loadGame
     case scenarios
     case gameName
+    case about
 }
 
 /// New Game and New scenario: a name, a seed, and the map it grows.
@@ -1126,4 +1127,34 @@ public enum LandText: String, TextKey {
     case againQuestion
     case leaveTitle
     case leaveQuestion
+}
+
+/// About CityLimits.
+public enum AboutText: String, TextKey {
+    public static let table = 30
+
+    case title
+    case version
+    case commits
+    case oneCommit
+    case nobody
+    case cityLimits
+    case micropolis
+    case raylib
+    case raylibSwift
+    case hudini
+    case gitVersion
+    case swiftCST
+    case apple
+    case figtree
+    case appleName
+    case licenceMissing
+
+    public var variables: Int {
+        switch self {
+        case .commits: 2
+        case .version, .oneCommit: 1
+        default: 0
+        }
+    }
 }

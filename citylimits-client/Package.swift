@@ -35,16 +35,22 @@ let package = Package(
             resources: [
                 .copy("Resources/Assets"),
                 .copy("Resources/Interface"),
+                .copy("Resources/Licences"),
             ],
             plugins: [
                 .plugin(name: "GitVersionPlugin", package: "GitVersion"),
+                .plugin(name: "CreditsPlugin"),
             ],
         ),
+        // Who worked on the game, read from Git as it's built, for About CityLimits.
+        .executableTarget(name: "CreditsGenerator"),
+        .plugin(name: "CreditsPlugin", capability: .buildTool(), dependencies: ["CreditsGenerator"]),
         // What can be tested of the game with no window, such as its interface documents.
         .testTarget(
             name: "CityLimitsTests",
             dependencies: [
                 "CityLimits",
+                "CreditsGenerator",
                 .product(name: "CityLimitsText", package: "citylimits-core"),
                 .product(name: "CityLimitsNetwork", package: "citylimits-network"),
                 .product(name: "Hudini", package: "Hudini"),

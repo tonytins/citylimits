@@ -41,7 +41,7 @@ struct MainMenuLayout {
 }
 
 /// The main menu: the game's name over New Game, Load Game, Scenarios, Online, Photo Album,
-/// Settings, and Quit, and a tower over the skyline that scrolls by behind them. Its windows open
+/// Settings, About, and Quit, and a tower over the skyline that scrolls by behind them. Its windows open
 /// over it.
 @MainActor
 final class MainMenu {
@@ -64,7 +64,7 @@ final class MainMenu {
     }
 
     private enum Item: CaseIterable {
-        case newGame, loadGame, scenarios, online, photoAlbum, settings, quit
+        case newGame, loadGame, scenarios, online, photoAlbum, settings, about, quit
 
         var title: String {
             switch self {
@@ -74,6 +74,7 @@ final class MainMenu {
             case .online: gameText.string(MenuText.online)
             case .photoAlbum: gameText.string(PhotoText.album)
             case .settings: gameText.string(MenuText.settings)
+            case .about: gameText.string(MenuText.about)
             case .quit: gameText.string(MenuText.quit)
             }
         }
@@ -95,6 +96,7 @@ final class MainMenu {
     private let scenariosFolder: URL
     private let settingsWindow = SettingsWindow()
     private let album: AlbumWindow
+    private let about: AboutWindow
     private let load: LoadWindow
     private let scenarios: ScenarioWindow
     private let regions: RegionsKeeper
@@ -121,6 +123,7 @@ final class MainMenu {
         self.settings = settings
         self.load = load
         album = AlbumWindow(folder: photosFolder)
+        about = AboutWindow(version: version, assets: assets)
         self.scenarios = scenarios
         self.regions = regions
         online = OnlineWindow(regions: regions, folder: regionsFolder, installed: installed)
@@ -287,6 +290,7 @@ final class MainMenu {
         case .newGame:
             newCity.open(mayor: regions.known.name, startingFunds: installed().definitions.economy.startingFunds, in: windows)
         case .settings: settingsWindow.open(settings, in: windows)
+        case .about: about.open(in: windows)
         case .quit: choice = .quit
         case .loadGame: load.open(in: windows)
         case .scenarios: scenarios.open(in: windows)

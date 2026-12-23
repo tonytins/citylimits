@@ -1,0 +1,30 @@
+// About CityLimits: the version and the licence, who worked on it, and what it's built with.
+
+1.title ^About CityLimits^
+2.version ^Version %s^
+3.summary ^An open source city simulation based on Micropolis.^
+4.copyright ^© 2019 Tony Bark^
+5.licence
+^CityLimits is free software, under the GNU General Public License, version 3. You can share it, and change it, under the same terms. It comes with no warranty.
+
+Its own art is in the public domain, under CC0 1.0.
+
+SimCity is a trademark of Electronic Arts, who didn't make CityLimits and don't endorse it.
+
+Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here as a courtesy of the owner under the Micropolis Public Name License.^
+6.people ^People^
+7.models ^AI models and tools^
+8.commits ^%s, %s commits^
+9.oneCommit ^%s, 1 commit^
+10.nobody ^Built without its Git history, which has the names.^
+11.cityLimits ^The game itself. GNU General Public License 3.^
+12.micropolis ^The simulation, tiles, and sprites the game started from, by Will Wright, Don Hopkins, and others. GNU General Public License 3, with Electronic Arts' terms. The name is under the Micropolis Public Name License.^
+13.raylib ^Graphics and input, by Ramon Santamaria and others. zlib License.^
+14.raylibSwift ^raylib for Swift, by Tony Bark. zlib License.^
+15.hudini ^Windows and controls, by Tony Bark. BSD 3-Clause License.^
+16.gitVersion ^Version numbers, by Tony Bark. BSD 3-Clause License.^
+17.swiftCST ^The game's text, by Tony Bark. BSD 3-Clause License.^
+18.apple ^Networking, encryption, logging, and the command line, by Apple and others. Apache License 2.0.^
+19.figtree ^The font, by Erik Kennedy. SIL Open Font License 1.1.^
+20.appleName ^Apple's Swift packages^
+21.licenceMissing ^The licence's text couldn't be read.^
