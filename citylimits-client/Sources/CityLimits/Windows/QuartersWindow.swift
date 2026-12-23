@@ -19,6 +19,9 @@ final class QuartersWindow {
     private var drawn: (name: String, sights: [RegionLand.Quarter: CitySight])?
     private var around: RegionAround?
     private var chosen: RegionLand.Quarter?
+    // The document has buttons for four.
+    private var size: RegionLand.Size { around?.land.size ?? .four }
+    private var quarters: [RegionLand.Quarter] { size.quarters }
     private var hovered: RegionLand.Quarter?
 
     /// Asked to go to a city.
@@ -64,7 +67,7 @@ final class QuartersWindow {
 
     private func choose(_ quarter: RegionLand.Quarter?) {
         chosen = quarter
-        for each in RegionLand.Quarter.allCases { view.setSelected(each == quarter, named: each.rawValue) }
+        for each in quarters { view.setSelected(each == quarter, named: each.rawValue) }
         showChosen()
     }
 
@@ -78,9 +81,9 @@ final class QuartersWindow {
         hovered = nil
         let pointer = GetMousePosition()
         if windows.window(at: pointer) === frame, !windows.hasModal, let window = windows.bounds(of: frame) {
-            hovered = RegionLand.Quarter.allCases.first { CheckCollisionPointRec(pointer, bounds(of: $0.rawValue, window: window)) }
+            hovered = quarters.first { CheckCollisionPointRec(pointer, bounds(of: $0.rawValue, window: window)) }
         }
-        for quarter in RegionLand.Quarter.allCases { view.setText(name(of: quarter, width: Self.labelWidth), named: quarter.rawValue) }
+        for quarter in quarters { view.setText(name(of: quarter, width: Self.labelWidth), named: quarter.rawValue) }
         view.setText(gameText.string(RegionText.people, Figures.count(around?.people ?? 0)), named: "region")
         showChosen()
     }
@@ -108,8 +111,8 @@ final class QuartersWindow {
         let sights = around.sights
         if drawn?.name != around.name || drawn?.sights != sights {
             drawn = (around.name, sights)
-            let map = around.land.map
-            for (quarter, sight) in sights { map.lay(sight, atX: quarter.column * TileMap.defaultWidth, y: quarter.row * TileMap.defaultHeight) }
+            let (map, size) = (around.land.map, around.land.size)
+            for (quarter, sight) in sights { map.lay(sight, atX: size.column(of: quarter) * TileMap.defaultWidth, y: size.row(of: quarter) * TileMap.defaultHeight) }
             land.show(map)
         }
         land.refresh()
@@ -125,8 +128,8 @@ final class QuartersWindow {
         frame.draw(in: window)
         let map = bounds(of: "map", window: window)
         land.draw(in: map)
-        RegionLand.Quarter.drawLines(over: map)
-        for quarter in RegionLand.Quarter.allCases {
+        size.drawLines(over: map)
+        for quarter in quarters {
             let place = bounds(of: quarter.rawValue, window: window)
             MapLabel.outline(place, isChosen: quarter == chosen, isHovered: quarter == hovered)
             let name = view.text(named: quarter.rawValue) ?? ""

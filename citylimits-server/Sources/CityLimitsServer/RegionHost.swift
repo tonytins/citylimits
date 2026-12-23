@@ -115,7 +115,7 @@ public final class RegionHost {
     ) throws(FormatError) {
         (self.region, self.version, self.warn, self.onNotice) = (region, playingVersion(version), warn, onNotice)
         identity = try Identity.load(orMakeAt: region.folder.appendingPathComponent(Self.identityName))
-        book = try HostBook.open(in: region.folder)
+        book = try HostBook.open(in: region.folder, of: region.land.size)
         // A founding that was interrupted left its city's name here and no city.
         for index in book.players.indices {
             if let city = book.players[index].city, !region.cities.contains(where: { $0.id == city }) { book.players[index].city = nil }
@@ -163,7 +163,7 @@ public final class RegionHost {
     }
 
     private func checkRoom(for role: RegionRole) throws(FormatError) {
-        let most = Region.most(role)
+        let most = region.land.size.most(role)
         guard book.players.count(where: { $0.role == role }) < most else { throw FormatError("The region already has \(most) \(role.rawValue)s. Remove one first.") }
     }
 

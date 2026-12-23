@@ -21,6 +21,8 @@ public final class HostedRegion {
         public let port: Int?
         public let host: PublicIdentity
         public let players: [RegionHost.Player]
+        /// How many cities, and mayors, it has room for.
+        public let size: RegionLand.Size
         public let cities: [City]
         public let speed: GameSpeed
         public let disasters: Set<Disaster>
@@ -120,7 +122,7 @@ public final class HostedRegion {
         let host = server.host
         let players = host.players
         return Standing(
-            port: server.port, host: host.identity.publicIdentity, players: players,
+            port: server.port, host: host.identity.publicIdentity, players: players, size: host.region.land.size,
             cities: host.region.cities.map { city in City(id: city.id, name: city.city.name, mayor: players.first { $0.city == city.id }?.fingerprint) },
             speed: host.speed, disasters: host.disasters, requiresHybrid: host.requiresHybrid, agents: host.agents, mods: host.region.definitions.mods)
     }

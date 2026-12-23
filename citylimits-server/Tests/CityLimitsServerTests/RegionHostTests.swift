@@ -45,8 +45,8 @@ private final class Table {
     var guests: [Guest] = []
     private var lastID = 0
 
-    init(_ folder: URL, isNew: Bool = true, definitions: CityDefinitions = .base) throws {
-        if isNew { try Region.create(at: folder, year: 1950, land: RegionLand(seed: 2000)) }
+    init(_ folder: URL, isNew: Bool = true, size: RegionLand.Size = .four, definitions: CityDefinitions = .base) throws {
+        if isNew { try Region.create(at: folder, year: 1950, land: RegionLand(seed: 2000, size: size)) }
         region = try Region(opening: folder, definitions: definitions, warn: { _ in })
         var notice: (RegionHost.Notice) -> Void = { _ in }
         art = ArtCache(folder: folder.deletingLastPathComponent().appendingPathComponent("fetched"))
@@ -557,7 +557,7 @@ struct RegionHostTests {
             }
         }
         #expect(try table.region.city("northwest").city.checksum() == before && table.region.city("southeast").city.budget.taxRate == 3)
-        #expect(heard == [.rules(table.region.rules.utf8.count), .speed(.normal), .land(seed: 2000, bytes: RegionLand.textBytes, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(.mayor, city: "southeast"), .refused(1, reason: "notOpen"), .refused(2, reason: "noCity"), .took(3), .refused(4, reason: "notOpen")])
+        #expect(heard == [.rules(table.region.rules.utf8.count), .speed(.normal), .land(seed: 2000, bytes: RegionLand.Size.four.textBytes, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(.mayor, city: "southeast"), .refused(1, reason: "notOpen"), .refused(2, reason: "noCity"), .took(3), .refused(4, reason: "notOpen")])
     }
 
     @Test func aChangedLineEndsTheConnectionAndNothingElse() throws {
@@ -856,7 +856,7 @@ struct RegionHostTests {
         let back = try table.connect(bob, table.invite(), name: "Bob", knowsCode: false)
         #expect(back.client.stage == .playing && back.client.cityID == "northwest")
         // It's kept in the region's folder.
-        #expect(try HostBook.open(in: table.region.folder).players.map(\.city) == ["northwest"])
+        #expect(try HostBook.open(in: table.region.folder, of: .four).players.map(\.city) == ["northwest"])
     }
 
     @Test func whatIsSaidReachesEveryoneInTheRegionAndNobodyElse() throws {
@@ -942,18 +942,56 @@ struct RegionHostTests {
         book.players += [.init(fingerprint: String(repeating: "1", count: 64), name: "Cy", role: .spectator), .init(fingerprint: String(repeating: "2", count: 64), name: "Bot", role: .agent)]
         book.invitations += [.init(mark: String(repeating: "3", count: 64), role: .agent, fingerprint: String(repeating: "4", count: 64)), .init(mark: String(repeating: "5", count: 64), role: .spectator)]
         (book.speed, book.disasters, book.requiresHybrid, book.agents) = (.fast, [.flood], true, .chat)
-        #expect(try HostBook(text: book.text) == book)
+        #expect(try HostBook(text: book.text, size: .four) == book)
         for (from, to) in [
             ("\"version\": 1", "\"version\": 2"), ("citylimits-host", "other"), ("\"fast\"", "\"warp\""), ("Flood", "Rain"), ("\"requiresHybrid\": true", "\"requiresHybrid\": 1"),
             ("\"chat\"", "\"play\""), ("aaaa\"", "\""), (String(repeating: "1", count: 64), String(repeating: "a", count: 64)), ("3333\"", "zzzz\""), (String(repeating: "b", count: 64), String(repeating: "a", count: 64)), ("cccc\"", "zzzz\""),
         ] {
             let changed = book.text.replacingOccurrences(of: from, with: to)
             #expect(changed != book.text)
-            #expect(throws: FormatError.self, "\(from)") { try HostBook(text: changed) }
+            #expect(throws: FormatError.self, "\(from)") { try HostBook(text: changed, size: .four) }
         }
         // One kept before there were spectators says nothing of them.
         let old = #"{"format":"citylimits-host","version":1,"speed":"fast","disasters":"none","requiresHybrid":false,"players":[],"invites":[]}"#
-        #expect(try HostBook(text: old).agents == .off)
+        #expect(try HostBook(text: old, size: .four).agents == .off)
+    }
+
+    @Test func aBookHasRoomForAMayorOfEachCity() throws {
+        var book = HostBook()
+        book.players = "123456789".map { .init(fingerprint: String(repeating: $0, count: 64), name: "Mayor \($0)") }
+        #expect(try HostBook(text: book.text, size: .nine) == book)
+        #expect(throws: FormatError.self) { try HostBook(text: book.text, size: .four) }
+        book.players.append(.init(fingerprint: String(repeating: "a", count: 64), name: "One more"))
+        #expect(throws: FormatError.self) { try HostBook(text: book.text, size: .nine) }
+    }
+
+    /// Nobody joins one over a network yet, but a player in the same program is told the same.
+    @Test func aRegionOfNineHasNineMayors() throws {
+        let table = try Table(temporary.url.appendingPathComponent("nine"), size: .nine)
+        for quarter in table.region.land.size.quarters { try table.settled(.make(), name: "Mayor \(quarter.number)", city: "The \(quarter.rawValue)", in: quarter) }
+        #expect(table.region.cities.map(\.quarter) == RegionLand.Quarter.allCases)
+        #expect(throws: FormatError.self) { try table.settled(.make(), name: "One more", in: .middle) }
+        let guest = try #require(table.guests.first)
+        guest.client.look()
+        table.settle()
+        #expect(guest.client.land?.ground == table.region.land && guest.client.settled.count == 9 && guest.client.sights.count == 9)
+        #expect(guest.client.sights[.middle]?.mayor?.name == "Mayor 4")
+        try table.wait(2)
+        #expect(try table.isAlike(guest))
+    }
+
+    @Test func aCityCantBeFoundedOffTheLand() throws {
+        let table = try table()
+        let guest = try table.connect(ann, table.invite())
+        try table.host.trust(fingerprint(ann))
+        table.settle()
+        let founding = guest.client.found(.north, name: "Northton")
+        table.settle()
+        #expect(guest.answers[founding]?.contains("no north") == true && table.region.cities.isEmpty)
+        // It isn't left as theirs, so they can still have another.
+        let again = guest.client.found(.southeast, name: "Hill Town")
+        table.settle()
+        #expect(guest.answers[again] == "taken" && guest.client.cityID == "southeast")
     }
 
     // MARK: Spectators and agents
@@ -1005,12 +1043,12 @@ struct RegionHostTests {
         let table = try table()
         for index in 0..<8 { try table.watching(.make(), name: "Spectator \(index)", as: .spectator) }
         #expect(throws: FormatError.self) { try table.watching(.make(), name: "One more", as: .spectator) }
-        for (index, quarter) in RegionLand.Quarter.allCases.enumerated() { try table.settled(.make(), name: "Mayor \(index)", in: quarter) }
+        for (index, quarter) in table.region.land.size.quarters.enumerated() { try table.settled(.make(), name: "Mayor \(index)", in: quarter) }
         #expect(table.region.cities.count == 4)
         #expect(table.host.players.count { $0.state == .here } == 12)
         // The last in hears who's watching already.
         #expect(table.guests.last?.news.count == 8)
-        #expect(try HostBook.open(in: table.region.folder).players.count == 12)
+        #expect(try HostBook.open(in: table.region.folder, of: .four).players.count == 12)
     }
 
     @Test func aSpectatorBecomesAMayorWithANewInvite() throws {

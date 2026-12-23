@@ -125,7 +125,7 @@ final class LandSession {
         view.drawMap(hover: hover, hoverSize: panel.brushSize)
         if isRegion {
             let (corner, end) = (view.camera.screenPoint(forWorldPoint: .zero), view.camera.screenPoint(forWorldPoint: view.mapSize))
-            RegionLand.Quarter.drawLines(over: Rectangle(x: corner.x, y: corner.y, width: end.x - corner.x, height: end.y - corner.y))
+            RegionLand.Size.four.drawLines(over: Rectangle(x: corner.x, y: corner.y, width: end.x - corner.x, height: end.y - corner.y))
         }
         for frame in windows.windows {
             guard let bounds = windows.bounds(of: frame) else { continue }

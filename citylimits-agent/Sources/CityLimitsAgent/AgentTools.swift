@@ -95,7 +95,7 @@ final class AgentTools {
 
     private static func quarter(_ arguments: inout JSONFields) throws(FormatError) -> RegionLand.Quarter {
         let name = try arguments.requiredString("city")
-        guard let quarter = RegionLand.Quarter(rawValue: name) else { throw FormatError("city: needs one of \(quarters.joined(separator: ", ")).") }
+        guard quarters.contains(name), let quarter = RegionLand.Quarter(rawValue: name) else { throw FormatError("city: needs one of \(quarters.joined(separator: ", ")).") }
         return quarter
     }
 
@@ -115,7 +115,7 @@ final class AgentTools {
 
     // MARK: What a model is told of them
 
-    private static let quarters = RegionLand.Quarter.allCases.map(\.rawValue)
+    fileprivate static let quarters = QuarterArgument.quarters.map(\.rawValue)
 
     static let instructions = """
         CityLimits is a city builder. These tools watch one region of it, where each player, called a mayor, runs a city. They change nothing there. Begin with region, which lists the cities.
@@ -152,7 +152,7 @@ extension AgentTools.Tool {
     }
 
     private static let quarter = (key: "city", value: JSON.object([
-        ("type", .string("string")), ("enum", .array(RegionLand.Quarter.allCases.map { .string($0.rawValue) })), ("description", .string("The quarter of the region the city is in.")),
+        ("type", .string("string")), ("enum", .array(AgentTools.quarters.map { .string($0) })), ("description", .string("The quarter of the region the city is in.")),
     ]))
 
     private static func number(_ name: String, _ about: String, _ range: ClosedRange<Int>) -> (key: String, value: JSON) {

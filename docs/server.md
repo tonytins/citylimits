@@ -1,6 +1,6 @@
 # The server
 
-`citylimits-server` runs a region: up to four cities that share one land and one clock, with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play): players join from the game, which can also [host a region itself](#hosting-from-the-game). A script, or a person typing, drives it with lines of JSON.
+`citylimits-server` runs a region: up to four cities that share one land and one clock, or [nine](#nine-cities), with no window. It's part of [online play](./ROADMAP.md#yokohama-online-play): players join from the game, which can also [host a region itself](#hosting-from-the-game). A script, or a person typing, drives it with lines of JSON.
 
 From the repository's root:
 
@@ -21,6 +21,16 @@ Each city is still run on its own: a disaster stops at its border.
 Once a month each city hears of the ones beside it: their names, their people, and which roads, rail, and power lines meet at the border. Its other sides have made-up neighbours, as a city on its own does. In a region played alone, a city that waited hears when it's next opened.
 
 Money sent to the city next door arrives at once, even in a city that's waiting. Each city keeps the total it has sent and received on each side, and the sender's is written down first. A region stopped between the two pays the difference when it's opened, so nothing is lost or paid twice. A treasury takes in no more than $1,000,000,000 this way, and what's left is tried again each month.
+
+### Nine cities
+
+```sh
+citylimits-server my-region --new --cities 9
+```
+
+A region of nine has land for three cities by three, 360 by 300 tiles. Its quarters are named by the way they lie from the one in the `middle`: `northwest`, `north`, `northeast`, `west`, `east`, `southwest`, `south`, and `southeast`. Everything else goes as it does with four. How many a region has room for is settled when it's made.
+
+It takes JSON lines only for now: `--listen` and the game refuse it, as nobody can join one yet.
 
 ### Regions from before 0.7.123
 
@@ -230,9 +240,9 @@ citylimits-log 1
 15424 checksum 3cfc1b08c0c17894
 ```
 
-`land.txt` has a line of 240 characters for each of the land's 200 rows, from the north: `.` for bare land, `~` for water, and `T` for trees. A city takes its quarter when it's founded and keeps its own map from then on, so changing the file would only put the quarters still empty out of step with their neighbours. Without it, or with something else in it, the region doesn't open.
+`land.txt` has a line of 240 characters for each of the land's 200 rows, or 360 for each of 300 when there's room for nine cities, from the north: `.` for bare land, `~` for water, and `T` for trees. A city takes its quarter when it's founded and keeps its own map from then on, so changing the file would only put the quarters still empty out of step with their neighbours. Without it, or with something else in it, the region doesn't open.
 
-`region.json` is at version 3, whose land is in `land.txt`. A version 2 region has only the seed, which its land is grown from each time it opens. It stays at version 2, so the CityLimits it was made in can still open it. A CityLimits before 0.9.603 refuses version 3, as it would found cities on other land. Version 1 had no seed, and a folder for each city under an id of its own. The `id`, a UUID, stays with the region whatever its folder is called, and one from before 0.7.133 is given one when it's opened. `ownDates` is there, and true, once it has been played alone, until its cities are brought together. A version before 0.7.133 ignores both, and runs the cities that are behind up to the latest without asking or keeping a copy.
+`region.json` is at version 3 for four cities, whose land is in `land.txt`. One for nine is at version 4, which adds `cities`, how many it has room for: 4 or 9. A CityLimits before 0.9.800 refuses it. A version 2 region has only the seed, which its land is grown from each time it opens. It stays at version 2, so the CityLimits it was made in can still open it. A CityLimits before 0.9.603 refuses version 3, as it would found cities on other land. Version 1 had no seed, and a folder for each city under an id of its own. The `id`, a UUID, stays with the region whatever its folder is called, and one from before 0.7.133 is given one when it's opened. `ownDates` is there, and true, once it has been played alone, until its cities are brought together. A version before 0.7.133 ignores both, and runs the cities that are behind up to the latest without asking or keeping a copy.
 
 A command is in the log, on the disk, before it's answered. Opening a region opens each city's last save and plays its log again, so a server that's killed comes back with every command it answered. At most it loses the last steps it ran since a command or a month's end, and running them again gives the same city. A player who was there comes back to a clock that's up to a month behind, with everything they did still done. If cities' logs end at different steps, the ones behind catch up, unless the region is played alone.
 

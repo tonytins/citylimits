@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.7xx done; 0.9.8xx, nine cities, is next) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.8xx, phase 1: land for nine cities) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -135,7 +135,7 @@ The host's window has a button of its own on the strip since, beside the map's, 
 
 Planned as phases 5 to 7 of 0.9.7xx, and a band of its own since 2026-12-23.
 
-- [ ] Phase 1: land for nine cities, three by three, with its folder and the server. Regions of four stay as they are.
+- [x] Phase 1: land for nine cities, three by three, with its folder and the server. The quarters are named by the way they lie from the one in the middle, and a region of four keeps its names, its land, and its files as they were. The land already on the map around a city is the right size to be the real thing. The server makes one with `--new --cities 9` and runs it from its lines, but nobody can join one until phase 3.
 - [ ] Phase 2: any neighbour on the map can be founded and played in an ordinary offline game, and what was left of playing a region alone goes. Offline regions from before open from Load Game.
 - [ ] Phase 3: a region online has room for four or nine, as chosen when it's made. The map sends less, and nine big cities are measured on one host first.
 
@@ -415,6 +415,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.8xx, phase 1: a region's land and folder can have room for nine cities, and the server runs one. |
 | 2026-12-23 | minor | 0.9.7xx is done, with a button on the strip for the host's window. What were its phases 5 to 7 are 0.9.8xx, Nine Cities. |
 | 2026-12-23 | minor | 0.9.7xx, phase 4: Online takes the place of Regions and Join Region on the main menu, a host goes straight in and plays while waiting, and a region can no longer be played alone. Tony Bark settled what comes next, as phases 5 to 7: nine cities, and neighbours that can be played offline. |
 | 2026-12-23 | minor | 0.9.7xx, phase 3: the Neighbours map takes the place of the region view and its switch, and a player with no city has the region's quarters in a window. Tony Bark dropped offline regions, so phases 4, Online, and 5, the end of playing a region alone, are added. |

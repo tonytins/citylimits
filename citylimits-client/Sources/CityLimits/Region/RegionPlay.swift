@@ -172,7 +172,7 @@ final class RegionPlay {
             let sight = sights[city.key]
             cities[city.key] = RegionAround.City(name: city.value, sight: sight, mayor: sight.flatMap { mayorLine($0.mayor) })
         }
-        let ways = RegionLand.Quarter.allCases.reduce(into: [RegionLand.Quarter: RegionAround.Way]()) { ways, other in
+        let ways = land.ground.size.quarters.reduce(into: [RegionLand.Quarter: RegionAround.Way]()) { ways, other in
             guard other != shown else { return }
             if settled[other] == nil {
                 if canFound { ways[other] = .found }
@@ -223,7 +223,7 @@ final class RegionPlay {
 
     // What a player with no city can do.
     private var about: RegionText {
-        let isFull = link.settled.count == RegionLand.Quarter.allCases.count
+        let isFull = link.settled.count == link.land?.ground.size.count
         if link.role == .spectator { return .watchCity }
         if solo != nil { return isFull ? .pickToPlay : link.settled.isEmpty ? .pickQuarter : .pickOrFound }
         return !canFound ? .pickCity : isFull ? .noQuarters : .pickQuarter
@@ -384,7 +384,7 @@ final class RegionPlay {
         if let quarter = visiting ?? own {
             opened.neighbours.home = quarter
             opened.neighbours.region = { [unowned self] in around() }
-            opened.mayorNextDoor = { [unowned self] side in quarter.next(to: side).flatMap { link.sights[$0]?.mayor?.name } }
+            opened.mayorNextDoor = { [unowned self] side in link.land?.ground.size.quarter(beside: quarter, on: side).flatMap { link.sights[$0]?.mayor?.name } }
         }
         opened.cityPanel.mayor = visiting == nil ? name : visiting.flatMap { link.sights[$0]?.mayor?.name } ?? (isSame ? old?.cityPanel.mayor : nil)
         let wasTalking = isTalking

@@ -134,6 +134,6 @@ final class LandPanel {
         guard let bounds = pictureBounds(in: windows) else { return }
         picture.draw(in: bounds, outlining: land, bottom: Float(GetScreenHeight()))
         // The document gives the picture the land's own shape, so it fills its place.
-        if showsQuarters { RegionLand.Quarter.drawLines(over: bounds, thickness: 1) }
+        if showsQuarters { RegionLand.Size.four.drawLines(over: bounds, thickness: 1) }
     }
 }

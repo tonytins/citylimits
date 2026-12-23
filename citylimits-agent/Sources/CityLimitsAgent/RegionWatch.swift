@@ -101,7 +101,7 @@ final class RegionWatch {
         }
         if case .refused = answer { throw FormatError("The host is being asked for too much at once. Try again in a moment.") }
         guard case .city = answer, let land = link.land else { throw late }
-        let cities = RegionLand.Quarter.allCases.compactMap { quarter in link.settled[quarter].map { (quarter, $0, link.sights[quarter]) } }
+        let cities = land.ground.size.quarters.compactMap { quarter in link.settled[quarter].map { (quarter, $0, link.sights[quarter]) } }
         return .object([
             ("speed", .string("\(link.regionSpeed)")),
             ("cities", .array(cities.map { quarter, name, sight in
@@ -110,7 +110,7 @@ final class RegionWatch {
                     Report.fromPlayers([("name", name), ("mayor", sight?.mayor?.name)]),
                 ])
             })),
-            ("emptyQuarters", .array(RegionLand.Quarter.allCases.filter { link.settled[$0] == nil }.map { .string($0.rawValue) })),
+            ("emptyQuarters", .array(land.ground.size.quarters.filter { link.settled[$0] == nil }.map { .string($0.rawValue) })),
             ("me", .string(name)),
             Report.fromPlayers([("region", land.name)], mods: (link.mods ?? []).map(\.name)),
         ])

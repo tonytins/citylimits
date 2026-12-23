@@ -38,19 +38,19 @@ struct HostBook: Equatable {
 
     init() {}
 
-    /// The book kept in a region's folder, or a new one when there's none.
-    static func open(in folder: URL) throws(FormatError) -> HostBook {
+    /// The book kept in the folder of a region that size, or a new one when there's none.
+    static func open(in folder: URL, of size: RegionLand.Size) throws(FormatError) -> HostBook {
         let file = folder.appendingPathComponent(fileName)
         guard FileManager.default.fileExists(atPath: file.path) else { return HostBook() }
         do throws(FormatError) {
             guard let data = try? Data(contentsOf: file) else { throw FormatError("It couldn't be read.") }
-            return try HostBook(text: String(decoding: data, as: UTF8.self))
+            return try HostBook(text: String(decoding: data, as: UTF8.self), size: size)
         } catch {
             throw FormatError("\(file.path): \(error.message)")
         }
     }
 
-    init(text: String) throws(FormatError) {
+    init(text: String, size: RegionLand.Size) throws(FormatError) {
         var fields = try JSONFields(JSON.parse(text), at: "")
         guard try fields.string("format") == Self.formatName else { throw FormatError("It isn't what a CityLimits host keeps.") }
         let version = try fields.requiredInt("version")
@@ -63,7 +63,7 @@ struct HostBook: Equatable {
         for (index, item) in try fields.requiredArray("players").enumerated() { try addPlayer(item, at: "players[\(index)]") }
         for (index, item) in (try fields.array("spectators") ?? []).enumerated() { try addPlayer(item, at: "spectators[\(index)]", isWatching: true) }
         for role in RegionRole.allCases {
-            let most = Region.most(role)
+            let most = size.most(role)
             guard players.count(where: { $0.role == role }) <= most else { throw FormatError("\(role == .mayor ? "players" : "spectators"): a region has at most \(most) \(role.rawValue)s.") }
         }
         for (index, item) in try fields.requiredArray("invites").enumerated() { try addInvitation(item, at: "invites[\(index)]") }
@@ -132,11 +132,11 @@ struct HostBook: Equatable {
     }
 }
 
-extension Region {
+extension RegionLand.Size {
     /// How many of each a region has room for.
-    static func most(_ role: RegionRole) -> Int {
+    func most(_ role: RegionRole) -> Int {
         switch role {
-        case .mayor: maxCities
+        case .mayor: count
         case .spectator: 8
         case .agent: 4
         }

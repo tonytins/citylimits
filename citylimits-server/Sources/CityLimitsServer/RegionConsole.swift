@@ -44,7 +44,7 @@ public struct RegionConsole {
             let name = try fields.requiredString("name")
             try fields.finish(noun: noun)
             guard let quarter = RegionLand.Quarter(rawValue: id) else {
-                throw FormatError("city: '\(id)' isn't a quarter, which is \(RegionLand.Quarter.allCases.map(\.rawValue).joined(separator: ", ")).")
+                throw FormatError("city: '\(id)' isn't a quarter, which is \(region.land.size.quarters.map(\.rawValue).joined(separator: ", ")).")
             }
             if let host { try host.found(quarter, name: name) } else { try region.found(quarter, name: name) }
             return time

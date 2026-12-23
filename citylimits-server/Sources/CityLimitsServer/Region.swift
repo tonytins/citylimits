@@ -21,11 +21,10 @@ public struct RegionCity {
 /// as the city runs them again the same way. So a region opens as it was, however it stopped, or at
 /// worst with the last steps nobody did anything in to run again.
 public final class Region {
-    public static let maxCities = RegionLand.Quarter.allCases.count
     /// The most steps one `run` takes.
     public static let maxSteps = CommandLog.maxSteps
     static let formatName = "citylimits-region"
-    static let formatVersion = 3
+    static let formatVersion = 4
     static let fileName = "region.json"
     static let landName = "land.txt"
     static let lockName = "lock"
@@ -76,7 +75,7 @@ public final class Region {
         guard !FileManager.default.fileExists(atPath: file.path) else { throw FormatError("There's already a region at \(folder.path).") }
         // First, so that there's no region without its land.
         try CityFiles.replace(folder.appendingPathComponent(landName), with: Array(land.text.utf8))
-        try Basics(id: UUID(), year: year, seed: land.seed, keepsLand: true, hasOwnDates: false).write(to: folder)
+        try Basics(id: UUID(), year: year, size: land.size, seed: land.seed, keepsLand: true, hasOwnDates: false).write(to: folder)
     }
 
     /// The folders of the regions kept in a folder, in the order of their names.
@@ -96,7 +95,7 @@ public final class Region {
         var basics = try Basics(of: folder)
         guard let seed = basics.seed else { throw FormatError("\(folder.path) is from before cities shared a land. It needs new land to open.") }
         year = basics.year
-        land = basics.keepsLand ? try Self.keptLand(in: folder, seed: seed) : RegionLand(seed: seed)
+        land = basics.keepsLand ? try Self.keptLand(in: folder, seed: seed, size: basics.size) : RegionLand(seed: seed)
         lock = try FolderLock(folder.appendingPathComponent(Self.lockName))
         var rules = try RegionRules.kept(in: folder)
         let taken = rules == nil ? RegionRules(of: definitions, warn: warn) : nil
@@ -113,7 +112,7 @@ public final class Region {
         if try basics != Basics(of: folder) { try basics.write(to: folder) }
         step = (year - CityCalendar.startYear) * CityCalendar.stepsPerYear
 
-        for quarter in RegionLand.Quarter.allCases {
+        for quarter in land.size.quarters {
             let cityFolder = citiesFolder.appendingPathComponent(quarter.rawValue)
             guard FileManager.default.fileExists(atPath: cityFolder.path) else { continue }
             guard try CityJournal.holdsCity(cityFolder) else {
@@ -142,11 +141,11 @@ public final class Region {
         for city in cities { try settle(city) }
     }
 
-    private static func keptLand(in folder: URL, seed: Int32) throws(FormatError) -> RegionLand {
+    private static func keptLand(in folder: URL, seed: Int32, size: RegionLand.Size) throws(FormatError) -> RegionLand {
         let file = folder.appendingPathComponent(landName)
         guard let data = try? Data(contentsOf: file) else { throw FormatError("\(file.path) is missing or can't be read, and the region needs its land.") }
         do throws(FormatError) {
-            return try RegionLand(seed: seed, text: String(decoding: data, as: UTF8.self))
+            return try RegionLand(seed: seed, size: size, text: String(decoding: data, as: UTF8.self))
         } catch {
             throw FormatError("\(file.path): \(error.message)")
         }
@@ -176,6 +175,8 @@ public final class Region {
         /// Nil in one from before 0.7.133.
         var id: UUID?
         let year: Int
+        /// How many cities it has room for, which was always four before version 4.
+        let size: RegionLand.Size
         /// What the land grows from, or nil in version 1, where each city had land of its own.
         let seed: Int32?
         /// Whether the land is in a file beside it. Before version 3 it was grown from the seed each time.
@@ -183,16 +184,18 @@ public final class Region {
         /// Whether it has been played alone since its cities last shared a date.
         var hasOwnDates: Bool
 
-        init(id: UUID?, year: Int, seed: Int32?, keepsLand: Bool, hasOwnDates: Bool) {
-            (self.id, self.year, self.seed, self.keepsLand, self.hasOwnDates) = (id, year, seed, keepsLand, hasOwnDates)
+        init(id: UUID?, year: Int, size: RegionLand.Size, seed: Int32?, keepsLand: Bool, hasOwnDates: Bool) {
+            (self.id, self.year, self.size, self.seed, self.keepsLand, self.hasOwnDates) = (id, year, size, seed, keepsLand, hasOwnDates)
         }
 
-        private var version: Int { seed == nil ? 1 : keepsLand ? Region.formatVersion : 2 }
+        // A region stays at the first version that can hold it, so the CityLimits it was made in opens it.
+        private var version: Int { seed == nil ? 1 : !keepsLand ? 2 : size == .four ? 3 : 4 }
 
         func write(to folder: URL) throws(FormatError) {
             var fields: [(key: String, value: JSON)] = [("format", .string(Region.formatName)), ("version", .int(version))]
             if let id { fields.append(("id", .string(id.uuidString.lowercased()))) }
             fields.append(("year", .int(year)))
+            if version >= 4 { fields.append(("cities", .int(size.count))) }
             if let seed { fields.append(("seed", .int(Int(seed)))) }
             if hasOwnDates { fields.append(("ownDates", .bool(true))) }
             try CityFiles.replace(folder.appendingPathComponent(Region.fileName), with: Array(JSON.object(fields).text().utf8))
@@ -209,6 +212,13 @@ public final class Region {
                     throw FormatError("It's a version \(version) region, and this CityLimits reads up to version \(Region.formatVersion). Open it in a newer one.")
                 }
                 year = try fields.requiredInt("year", in: CityCalendar.startYear...CityCalendar.latestStartYear)
+                if version >= 4 {
+                    let count = try fields.requiredInt("cities")
+                    guard let size = RegionLand.Size(rawValue: count) else { throw FormatError("cities: a region has room for 4 or 9, not \(count).") }
+                    self.size = size
+                } else {
+                    size = .four
+                }
                 keepsLand = version >= 3
                 seed = version == 1 ? nil : Int32(try fields.requiredInt("seed", in: Int(Int32.min)...Int(Int32.max)))
                 id = try fields.string("id").map { text throws(FormatError) in
@@ -248,6 +258,7 @@ public final class Region {
     // `orders` are what's settled about it before anyone plays it.
     func found(_ quarter: RegionLand.Quarter, name: String, funds: Int?, orders: [CityCommand]) throws(FormatError) {
         if let failure { throw failure }
+        guard land.size.quarters.contains(quarter) else { throw FormatError("The region's \(land.size.count) quarters have no \(quarter.rawValue).") }
         if let city = cities.first(where: { $0.quarter == quarter }) { throw FormatError("The \(quarter.rawValue) quarter is \(city.city.name)'s.") }
         guard CitySimulation.isValidName(name) else {
             throw FormatError("A city's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.")
@@ -430,7 +441,7 @@ public final class Region {
     }
 
     private func neighbour(of city: RegionCity, to side: Side) -> RegionCity? {
-        city.quarter.next(to: side).flatMap { quarter in cities.first { $0.quarter == quarter } }
+        land.size.quarter(beside: city.quarter, on: side).flatMap { quarter in cities.first { $0.quarter == quarter } }
     }
 
     // Most of it is worked out from the cities again if it's lost, so it needn't be on the disk at once.

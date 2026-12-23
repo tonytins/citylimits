@@ -8,7 +8,7 @@ struct ServerCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "citylimits-server",
         abstract: "Runs a region of cities with no window.",
-        usage: "citylimits-server <folder> [--new [--year <year>] | --new-land | --catch-up] [--seed <seed>] [--mods <folder>] [--listen <port>]",
+        usage: "citylimits-server <folder> [--new [--cities <4 or 9>] [--year <year>] | --new-land | --catch-up] [--seed <seed>] [--mods <folder>] [--listen <port>]",
         discussion: """
             It reads a line of JSON at a time, such as {"do":"status"}, and answers each with one; \
             docs/server.md lists them. Warnings go to stderr. It stops at {"do":"stop"} or the end \
@@ -25,6 +25,9 @@ struct ServerCommand: ParsableCommand {
 
     @Flag(help: "Start a new region in the folder.")
     var new = false
+
+    @Option(help: ArgumentHelp("How many cities a new region has room for, 4 or 9 (default 4). Players can't join one of 9 yet.", valueName: "count"))
+    var cities: Int?
 
     @Option(help: ArgumentHelp("The year a new region begins in (default \(CityCalendar.startYear)).", valueName: "year"))
     var year: Int?
@@ -47,9 +50,13 @@ struct ServerCommand: ParsableCommand {
     @Flag(help: "Print the version.")
     var version = false
 
+    var size: RegionLand.Size { cities.flatMap(RegionLand.Size.init) ?? .four }
+
     func validate() throws {
         if version { return }
         guard folder != nil else { throw ValidationError("name the region's folder.") }
+        guard new || cities == nil else { throw ValidationError("--cities only applies with --new.") }
+        if let cities, RegionLand.Size(rawValue: cities) == nil { throw ValidationError("--cities needs 4 or 9, not \(cities).") }
         guard new || year == nil else { throw ValidationError("--year only applies with --new.") }
         guard [new, newLand, catchUp].count(where: { $0 }) < 2 else { throw ValidationError("only one of --new, --new-land, and --catch-up can be used.") }
         guard new || newLand || seed == nil else { throw ValidationError("--seed only applies with --new or --new-land.") }
@@ -101,7 +108,7 @@ public struct ServerRunner {
             // A region that keeps its own rules has no use for what's installed.
             if try RegionRules.kept(in: folder) == nil { problems.forEach(warn) }
             let seed = command.seed ?? Int32.random(in: 0...Int32.max)
-            if command.new { try Region.create(at: folder, year: command.year ?? CityCalendar.startYear, land: RegionLand(seed: seed)) }
+            if command.new { try Region.create(at: folder, year: command.year ?? CityCalendar.startYear, land: RegionLand(seed: seed, size: command.size)) }
             if command.newLand {
                 let old = try Region.moveToNewLand(folder, land: RegionLand(seed: seed), definitions: definitions, warn: warn)
                 error("The region is on new land. The old one is kept in \(old.path).")

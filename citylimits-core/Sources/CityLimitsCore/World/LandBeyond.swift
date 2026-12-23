@@ -42,12 +42,13 @@ public enum LandBeyond {
 
     /// The land around a city in a region, as big as `map(around:seed:)` makes it: the quarters
     /// beside it as they are, and past the region's edge, land that suits the whole of it. Each
-    /// city sees its own part of the same land.
+    /// city sees its own part of the same land, and one in the middle of nine sees only the nine.
     public static func map(around quarter: RegionLand.Quarter, of land: RegionLand) -> TileMap {
+        if land.size == .nine, quarter == .middle { return land.map }
         let whole = map(around: land.map, seed: land.seed)
         let (width, height) = (TileMap.defaultWidth, TileMap.defaultHeight)
-        let left = RegionLand.width + (quarter.column - 1) * width
-        let top = RegionLand.height + (quarter.row - 1) * height
+        let left = land.size.width + (land.size.column(of: quarter) - 1) * width
+        let top = land.size.height + (land.size.row(of: quarter) - 1) * height
         var terrain: [TileKind] = []
         terrain.reserveCapacity(width * across * height * across)
         for y in top..<(top + height * across) {

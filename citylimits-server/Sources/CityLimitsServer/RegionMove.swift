@@ -51,11 +51,11 @@ extension Region {
     }
 
     private static func settle(_ new: URL, from old: URL, definitions: CityDefinitions, warn: @escaping (String) -> Void) throws(FormatError) {
-        let cities = try ownLandCities(old, definitions: definitions, warn: warn)
         let region = try Region(opening: new, definitions: definitions, warn: warn)
+        let cities = try ownLandCities(old, most: region.land.size.count, definitions: definitions, warn: warn)
         region.step = cities.map(\.city.tickCount).max() ?? region.step
         var quarters: [String: RegionLand.Quarter] = [:]
-        for ((id, city), quarter) in zip(cities, RegionLand.Quarter.allCases) {
+        for ((id, city), quarter) in zip(cities, region.land.size.quarters) {
             quarters[id] = quarter
             let budget = city.budget
             let orders: [CityCommand] = [
@@ -65,7 +65,7 @@ extension Region {
             try region.found(quarter, name: city.name, funds: max(city.treasury.funds, definitions.economy.startingFunds), orders: orders)
         }
 
-        var book = try HostBook.open(in: old)
+        var book = try HostBook.open(in: old, of: region.land.size)
         for index in book.players.indices { book.players[index].city = book.players[index].city.flatMap { quarters[$0]?.rawValue } }
         if book != HostBook() { try book.keep(in: new) }
         let identity = old.appendingPathComponent(RegionHost.identityName)
@@ -75,7 +75,7 @@ extension Region {
     }
 
     // The cities of a version 1 region, in the order of their folders' names.
-    private static func ownLandCities(_ folder: URL, definitions: CityDefinitions, warn: (String) -> Void) throws(FormatError) -> [(id: String, city: CitySimulation)] {
+    private static func ownLandCities(_ folder: URL, most: Int, definitions: CityDefinitions, warn: (String) -> Void) throws(FormatError) -> [(id: String, city: CitySimulation)] {
         let folder = folder.appendingPathComponent(citiesName)
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         var names: [String] = []
@@ -86,7 +86,7 @@ extension Region {
             guard try CityJournal.holdsCity(cityFolder) else { continue }
             cities.append((id, try CityJournal.open(cityFolder, definitions: definitions, warn: warn).city))
         }
-        guard cities.count <= maxCities else { throw FormatError("\(folder.path) holds \(cities.count) cities, and a region has room for \(maxCities).") }
+        guard cities.count <= most else { throw FormatError("\(folder.path) holds \(cities.count) cities, and a region has room for \(most).") }
         return cities
     }
 

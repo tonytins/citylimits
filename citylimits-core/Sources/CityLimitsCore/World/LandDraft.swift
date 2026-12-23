@@ -27,7 +27,7 @@ public final class LandDraft {
     }
 
     private static func grown(seed: Int32, settings: TerrainSettings, isRegion: Bool) -> TileMap {
-        isRegion ? RegionLand.grow(seed: seed, settings: settings) : TerrainGenerator.generate(seed: seed, settings: settings)
+        isRegion ? RegionLand.grow(seed: seed, settings: settings, size: .four) : TerrainGenerator.generate(seed: seed, settings: settings)
     }
 
     public var isPainted: Bool { !painted.isEmpty }

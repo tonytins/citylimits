@@ -118,7 +118,7 @@ public final class RegionClient {
     private var heard = 0.0
     private var said = 0.0
     // The land that's on its way.
-    private var landing: (seed: Int32, name: String, data: Data)?
+    private var landing: (seed: Int32, size: RegionLand.Size, name: String, data: Data)?
     // The city that's on its way.
     private var arriving: (id: String, step: Int, save: Int, log: Int, data: Data)?
     // Whether the one on its way isn't wanted any more.
@@ -270,7 +270,7 @@ public final class RegionClient {
         if said >= Self.quietSeconds { say("") }
     }
 
-    private func take(_ line: HostLine) throws(FormatError) {
+    func take(_ line: HostLine) throws(FormatError) {
         switch line {
         case .wait: stage = .waitingForTrust
         case .no(let refusal): end(.refused(refusal))
@@ -285,10 +285,14 @@ public final class RegionClient {
             guard fetch != nil else { throw FormatError("The host sent art nobody asked for.") }
             try goOnFetching(fetch!.goWithout(name))
         case .land(let seed, let bytes, let name):
-            guard land == nil, landing == nil, bytes == RegionLand.textBytes else { throw FormatError("The host sent land that isn't a region's.") }
-            landing = (seed, name, Data())
-        case .settled(let quarter, let name): settled[quarter] = name
-        case .sight(let quarter, let people, let mayor): lookingAt = (quarter, people, mayor, CityPicture())
+            guard land == nil, landing == nil, let size = RegionLand.Size.allCases.first(where: { $0.textBytes == bytes }) else { throw FormatError("The host sent land that isn't a region's.") }
+            landing = (seed, size, name, Data())
+        case .settled(let quarter, let name):
+            try check(quarter)
+            settled[quarter] = name
+        case .sight(let quarter, let people, let mayor):
+            try check(quarter)
+            lookingAt = (quarter, people, mayor, CityPicture())
         case .picture(let data):
             guard lookingAt != nil else { throw FormatError("The host sent a picture of no city.") }
             try lookingAt!.picture.add(data)
@@ -351,11 +355,15 @@ public final class RegionClient {
         }
     }
 
+    private func check(_ quarter: RegionLand.Quarter) throws(FormatError) {
+        guard let land, land.ground.size.quarters.contains(quarter) else { throw FormatError("The host sent a city that isn't on the region's land.") }
+    }
+
     private func addLand(_ data: Data) throws(FormatError) {
         landing!.data.append(data)
-        guard let (seed, name, data) = landing, data.count >= RegionLand.textBytes else { return }
-        guard data.count == RegionLand.textBytes else { throw FormatError("The host sent more than it said it would.") }
-        land = (try RegionLand(seed: seed, text: String(decoding: data, as: UTF8.self)), name)
+        guard let (seed, size, name, data) = landing, data.count >= size.textBytes else { return }
+        guard data.count == size.textBytes else { throw FormatError("The host sent more than it said it would.") }
+        land = (try RegionLand(seed: seed, size: size, text: String(decoding: data, as: UTF8.self)), name)
         landing = nil
     }
 

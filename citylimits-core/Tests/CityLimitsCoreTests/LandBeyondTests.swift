@@ -57,9 +57,9 @@ struct LandBeyondTests {
         for (quarter, map) in maps {
             #expect(map.width == 360 && map.height == 300)
             var differing = 0
-            for other in RegionLand.Quarter.allCases {
+            for other in land.size.quarters {
                 let ground = land.map(of: other)
-                let (left, top) = ((1 + other.column - quarter.column) * 120, (1 + other.row - quarter.row) * 100)
+                let (left, top) = ((1 + land.size.column(of: other) - land.size.column(of: quarter)) * 120, (1 + land.size.row(of: other) - land.size.row(of: quarter)) * 100)
                 for y in 0..<100 { for x in 0..<120 where map[left + x, top + y].kind != ground[x, y].kind { differing += 1 } }
             }
             #expect(differing == 0)

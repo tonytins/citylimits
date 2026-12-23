@@ -10,7 +10,8 @@ import Raylib
 /// region the other cities are on it too, as they stand.
 @MainActor
 final class NeighboursWindow {
-    /// Where on the map a neighbour is: across a side, or in a region, past a corner.
+    /// Where on the map a neighbour is: across a side, or in a region, past a corner, the way the
+    /// quarter lies.
     private enum Place: Hashable {
         case side(Side)
         case corner(RegionLand.Quarter)
@@ -22,7 +23,7 @@ final class NeighboursWindow {
             }
         }
 
-        static let all = Side.allCases.map(Place.side) + RegionLand.Quarter.allCases.map(Place.corner)
+        static let all = Side.allCases.map(Place.side) + RegionLand.Size.four.quarters.map(Place.corner)
     }
 
     private static let nameWidth: Float = 264
@@ -130,16 +131,16 @@ final class NeighboursWindow {
 
     // The region's quarter at a place, or nil for one past the region's edge.
     private func quarter(at place: Place) -> RegionLand.Quarter? {
-        guard around != nil, let home else { return nil }
+        guard let size = around?.land.size, let home else { return nil }
         switch place {
-        case .side(let side): return home.next(to: side)
-        case .corner(let quarter): return quarter == home.diagonal ? quarter : nil
+        case .side(let side): return size.quarter(beside: home, on: side)
+        case .corner(let way): return size.quarter(beside: home, toward: way)
         }
     }
 
     private func regionCity(at place: Place) -> RegionAround.City? { quarter(at: place).flatMap { around?.cities[$0] } }
 
-    // A place there's something at: every side, and the corner with the region's last quarter.
+    // A place there's something at: every side, and each corner with a quarter of the region past it.
     private var places: [Place] { Place.all.filter { if case .side = $0 { true } else { quarter(at: $0) != nil } } }
 
     /// The real city at a place, or on a side with none, the made-up one. Nil for an empty corner. A
@@ -306,9 +307,9 @@ final class NeighboursWindow {
         drawnCities = sights
         let (width, height) = (city.map.width, city.map.height)
         let map = ground.ground()
-        if let home {
+        if let home, let size = around?.land.size {
             for (other, sight) in sights where other != home {
-                map.lay(sight, atX: (1 + other.column - home.column) * width, y: (1 + other.row - home.row) * height)
+                map.lay(sight, atX: (1 + size.column(of: other) - size.column(of: home)) * width, y: (1 + size.row(of: other) - size.row(of: home)) * height)
             }
         }
         land.show(map)
@@ -327,10 +328,10 @@ final class NeighboursWindow {
         let middle = bounds(of: "city", window: window)
         picture.draw(in: middle)
         DrawRectangleLinesEx(middle, 1, Fade(Interface.theme.inputBackground, 0.7))
-        if around != nil, let home {
+        if let land = around?.land.size, let home {
             // The region's own land, whose cities are real.
-            let size = Vector2(x: middle.width * Float(RegionLand.across), y: middle.height * Float(RegionLand.across))
-            let corner = Vector2(x: middle.x - Float(home.column) * middle.width, y: middle.y - Float(home.row) * middle.height)
+            let size = Vector2(x: middle.width * Float(land.across), y: middle.height * Float(land.across))
+            let corner = Vector2(x: middle.x - Float(land.column(of: home)) * middle.width, y: middle.y - Float(land.row(of: home)) * middle.height)
             DrawRectangleLinesEx(Rectangle(x: corner.x, y: corner.y, width: size.x, height: size.y), 2, Fade(Interface.theme.inputBackground, 0.7))
         }
         for place in places {

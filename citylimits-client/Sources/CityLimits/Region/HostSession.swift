@@ -203,7 +203,7 @@ final class HostSession {
     // Whether there's a place for the host, if they haven't one already.
     private func hasRoom(_ standing: HostedRegion.Standing) -> Bool {
         let mayors = standing.players.filter { $0.role == .mayor && $0.state != .waiting }
-        return mayors.contains { $0.fingerprint == me } || mayors.count < Region.maxCities
+        return mayors.contains { $0.fingerprint == me } || mayors.count < standing.size.count
     }
 
     private func startPlaying() {

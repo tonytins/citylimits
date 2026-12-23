@@ -29,14 +29,14 @@ struct WordsTests {
     }
 
     @Test(arguments: [
-        "", " ", "dance", "join", "join 1", "join 1 - Ann", "join 1 robot - Ann", "fetch", "fetch ../x.png", "fetch hotel.png", "found x northwest A", "found 1 north A", "found 1 2000 A", "found -1 northwest A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now", "say hello", "look", "look 1 2", "close 1",
+        "", " ", "dance", "join", "join 1", "join 1 - Ann", "join 1 robot - Ann", "fetch", "fetch ../x.png", "fetch hotel.png", "found x northwest A", "found 1 up A", "found 1 2000 A", "found -1 northwest A", "open x port-town", "do 1", "do 1 cheat", "do 99999999999 tax 9", "bye now", "say hello", "look", "look 1 2", "close 1",
     ])
     func aPlayersBadLineIsRefused(line: String) {
         #expect(throws: FormatError.self) { try PlayerLine(line: line) }
     }
 
     @Test(arguments: [
-        "", "dance", "rules", "rules -1", "art hotel.png 5", "art \(art)", "noart ../x", "land", "land 99999999999", "land 5", "land 5 Valley", "land 5 9", "land 5 9  ", "sight northwest", "sight north 5 Ann", "sight northwest -1 here Ann", "sight northwest 5 Ann", "sight northwest 5 here", "sight northwest 5 none Ann", "picture !", "settled north A", "settled northwest", "welcome", "welcome -", "welcome mayor", "welcome mayor Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
+        "", "dance", "rules", "rules -1", "art hotel.png 5", "art \(art)", "noart ../x", "land", "land 99999999999", "land 5", "land 5 Valley", "land 5 9", "land 5 9  ", "sight northwest", "sight north 5 Ann", "sight northwest -1 here Ann", "sight northwest 5 Ann", "sight northwest 5 here", "sight northwest 5 none Ann", "picture !", "settled up A", "settled northwest", "welcome", "welcome -", "welcome mayor", "welcome mayor Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
         "check 1 12", "check 1 +123456789abcdef", "run -1", "speed warp", "said 3 Ann hi", "said mayor 3 Ann", "said mayor 3 Ann ", "said mayor 9 Ann hi", "said mayor 2 Ann hi", "said mayor 0  hi", "watching Ann", "watching mayor Ann", "watching agent", "announced ", "elected 3 Ann ",
     ])
     func aHostsBadLineIsRefused(line: String) {

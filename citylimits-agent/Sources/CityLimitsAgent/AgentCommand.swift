@@ -140,6 +140,9 @@ struct MCPCommand: AgentTask {
 }
 
 struct QuarterArgument: ParsableArguments {
+    /// Where a city can be, in the regions that players can join.
+    static let quarters = RegionLand.Size.four.quarters
+
     @Argument(help: ArgumentHelp("Where the city is: northwest, northeast, southwest, or southeast.", valueName: "city"))
     var city: String
 
@@ -148,8 +151,8 @@ struct QuarterArgument: ParsableArguments {
     func validate() throws { _ = try Self.quarter(city) }
 
     static func quarter(_ name: String) throws -> RegionLand.Quarter {
-        guard let quarter = RegionLand.Quarter(rawValue: name) else {
-            throw ValidationError("'\(name)' isn't one of \(RegionLand.Quarter.allCases.map(\.rawValue).joined(separator: ", ")).")
+        guard let quarter = quarters.first(where: { $0.rawValue == name }) else {
+            throw ValidationError("'\(name)' isn't one of \(quarters.map(\.rawValue).joined(separator: ", ")).")
         }
         return quarter
     }

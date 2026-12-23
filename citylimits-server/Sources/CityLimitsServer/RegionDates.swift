@@ -10,7 +10,7 @@ extension Region {
     public static func datesApart(_ folder: URL) -> ClosedRange<Int>? {
         guard let basics = try? Basics(of: folder), basics.hasOwnDates else { return nil }
         let cities = folder.appendingPathComponent(citiesName)
-        let steps = RegionLand.Quarter.allCases.compactMap { CityJournal.lastStep(cities.appendingPathComponent($0.rawValue)) }
+        let steps = basics.size.quarters.compactMap { CityJournal.lastStep(cities.appendingPathComponent($0.rawValue)) }
         guard let first = steps.min(), let last = steps.max(), first < last else { return nil }
         return first...last
     }
@@ -55,11 +55,11 @@ extension Region {
             basics.id = UUID()
             try basics.write(to: new)
             // Its invites were to the other one.
-            var book = try HostBook.open(in: new)
+            var book = try HostBook.open(in: new, of: basics.size)
             book.invitations = []
             if book != HostBook() { try book.keep(in: new) }
             let definitions = try RegionRules.kept(in: folder)?.definitions ?? definitions
-            for quarter in RegionLand.Quarter.allCases {
+            for quarter in basics.size.quarters {
                 let city = new.appendingPathComponent(citiesName).appendingPathComponent(quarter.rawValue)
                 if manager.fileExists(atPath: city.path) { try CityJournal.renewID(city, definitions: definitions) }
             }

@@ -168,7 +168,8 @@ struct RegionTests {
         #expect(throws: FormatError.self) { try open(temporary.url) }
         let file = temporary.url.appendingPathComponent("region.json")
         for text in [
-            "", "[]", #"{"format":"other","version":1,"year":1900}"#, #"{"format":"citylimits-region","version":4,"year":1900,"seed":1}"#,
+            "", "[]", #"{"format":"other","version":1,"year":1900}"#, #"{"format":"citylimits-region","version":5,"year":1900,"cities":4,"seed":1}"#,
+            #"{"format":"citylimits-region","version":4,"year":1900,"seed":1}"#, #"{"format":"citylimits-region","version":4,"year":1900,"cities":5,"seed":1}"#,
             #"{"format":"citylimits-region","version":2,"year":-1,"seed":1}"#, #"{"format":"citylimits-region","version":2,"year":1900}"#,
             #"{"format":"citylimits-region","version":2,"year":1900,"seed":2147483648}"#, #"{"format":"citylimits-region","version":1,"year":1900}"#,
         ] {
@@ -209,6 +210,34 @@ struct RegionTests {
         }
         try land.text.write(to: file, atomically: true, encoding: .utf8)
         #expect(try open(folder).cities.count == 2)
+    }
+
+    /// Four stays at the version earlier ones read, and they refuse nine.
+    @Test func onlyARegionOfNineNeedsTheNewVersion() throws {
+        func basics(_ size: RegionLand.Size) throws -> String {
+            let folder = temporary.url.appendingPathComponent("\(size)")
+            try Region.create(at: folder, land: RegionLand(seed: 2000, size: size))
+            _ = try open(folder)
+            return try String(contentsOf: folder.appendingPathComponent("region.json"), encoding: .utf8)
+        }
+        let (four, nine) = (try basics(.four), try basics(.nine))
+        #expect(four.contains("\"version\": 3,") && !four.contains("cities"))
+        #expect(nine.contains("\"version\": 4,") && nine.contains("\"cities\": 9,"))
+    }
+
+    @Test func aRegionOfNineOpensAsItWas() throws {
+        let folder = temporary.url.appendingPathComponent("nine")
+        try Region.create(at: folder, land: RegionLand(seed: 2000, size: .nine))
+        let region = try open(folder)
+        for quarter in RegionLand.Quarter.allCases.reversed() { try region.found(quarter, name: "The \(quarter.rawValue)") }
+        try region.run(steps: 1)
+        #expect(region.cities.map(\.quarter) == RegionLand.Quarter.allCases)
+        #expect(try region.city("middle").city.neighbours.nextDoor.mapValues(\.name) == [.north: "The north", .east: "The east", .south: "The south", .west: "The west"])
+        #expect(try region.city("southeast").city.neighbours.nextDoor.mapValues(\.name) == [.north: "The east", .west: "The south"])
+        #expect(try region.perform(command("tax 9"), in: "middle").wasTaken)
+        try region.run(steps: 100)
+        try region.mark()
+        #expect(try checksums(open(temporary.copy(of: region))) == checksums(region))
     }
 
     @Test func anOlderRegionStillGrowsItsLand() throws {
@@ -296,12 +325,21 @@ struct ServerRunnerTests {
     }
 
     @Test func aRegionTakesFourCitiesAndRunsOnlyWithSome() {
-        let found = (RegionLand.Quarter.allCases.map(\.rawValue) + ["northwest"]).map { #"{"do":"found","city":"\#($0)","name":"C"}"# }
+        let found = (RegionLand.Size.four.quarters.map(\.rawValue) + ["northwest", "middle"]).map { #"{"do":"found","city":"\#($0)","name":"C"}"# }
         let result = run([temporary.url.appendingPathComponent("region").path, "--new"], [#"{"do":"run","steps":1}"#] + found)
-        #expect(result.output.map { $0.hasPrefix(#"{"ok":true"#) } == [false, true, true, true, true, false])
+        #expect(result.output.map { $0.hasPrefix(#"{"ok":true"#) } == [false, true, true, true, true, false, false])
     }
 
-    @Test(arguments: [[], ["a", "b"], ["a", "--year", "1920"], ["a", "--new", "--year", "1"], ["a", "--port", "1"], ["a", "--seed", "1"], ["a", "--new", "--new-land"], ["a", "--new", "--seed", "x"]])
+    @Test func aRegionOfNineRunsAndIsNotYetForOthersToJoin() {
+        let folder = temporary.url.appendingPathComponent("region").path
+        let found = (RegionLand.Quarter.allCases.map(\.rawValue) + ["middle"]).map { #"{"do":"found","city":"\#($0)","name":"C"}"# }
+        let result = run([folder, "--new", "--cities", "9", "--seed", "2000"], found + [#"{"do":"run","steps":70}"#])
+        #expect(result.output.map { $0.hasPrefix(#"{"ok":true"#) } == Array(repeating: true, count: 9) + [false, true])
+        let shared = run([folder, "--listen", "0"])
+        #expect(shared.code == 1 && shared.error.contains { $0.contains("9 cities") })
+    }
+
+    @Test(arguments: [[], ["a", "b"], ["a", "--year", "1920"], ["a", "--new", "--year", "1"], ["a", "--port", "1"], ["a", "--cities", "9"], ["a", "--new", "--cities", "5"], ["a", "--seed", "1"], ["a", "--new", "--new-land"], ["a", "--new", "--seed", "x"]])
     func aWrongCommandLineIsRefused(arguments: [String]) {
         let result = run(arguments)
         #expect(result.code == 2 && result.output.isEmpty && !result.error.isEmpty)
