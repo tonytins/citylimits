@@ -5,6 +5,7 @@
 // A topic's lines go by its id, as in taxesHeadline and taxesAdvice. The headline is on the ticker
 // and in the advisor's window, and opens into the advice. They can use {mayor} and {city}, {figure} for
 // the number the topic goes by, and last year's {income} and what was {spent}.
+// A blank line starts a new paragraph.
 //
 // A petitioner's plea goes by their id, as in otisPlea. {ordinance} is what they ask for, and for a
 // deal, {money} is what it earns the city in a year and {fee} what backing out costs.
@@ -45,37 +46,67 @@
 69.backingOut ^Backing out costs {fee}^
 
 30.budgetHeadline ^City Spends More Than It Makes; Calculator Sent For Repairs^
-31.budgetAdvice ^Last year {city} took in {income} and spent {spent}, {mayor}. I added it up three times, hoping. A point on the taxes would help, and so would paying for a little less.^
+31.budgetAdvice ^Last year {city} took in {income} and spent {spent}. We can cover the difference for as long as the treasury lasts, {mayor}, and no longer.
+
+Raising taxes a point is the quickest fix, though it slows growth. Trimming a department saves money now and costs us in service later. I'd look at the ordinances first. Some may cost more than they're worth.^
 32.taxesHeadline ^Taxes Reach {figure}%; Piggy Banks Seen Boarding Early Bus^
-33.taxesAdvice ^I like a tax. I do. But at {figure}% it's holding back homes, shops, and factories alike, and people who don't move here pay nothing at all. At 7%, it does no harm.^
+33.taxesAdvice ^At {figure}%, taxes are driving away new homes, shops, and factories. We're collecting more from each of them, {mayor}, and there will be fewer of them to collect from.
+
+Bring the rate down toward 7%, where it does no harm. Income will dip before growth makes up for it, so be sure the treasury can take it. I don't say this lightly.^
 34.fireFundingHeadline ^Fire Department On {figure}% Of Upkeep; Ladder Now A Stool^
-35.fireFundingAdvice ^Nobody likes a saving more than I do, {mayor}, but the fire department got {figure}% of what it costs to run, and its stations cover less of {city} for it. A building that burns down pays no tax.^
+35.fireFundingAdvice ^The fire department received {figure}% of its upkeep, and every station now covers less ground. Parts of {city} that were protected may not be.
+
+I'm in favour of saving money, {mayor}, but this isn't where to do it. A building that burns down has to be replaced, and it pays no tax in the meantime. Restore the funding.^
 36.policeFundingHeadline ^Police On {figure}% Of Upkeep; Sirens Now Done By Mouth^
-37.policeFundingAdvice ^The police got {figure}% of what they cost to run, so each station covers less of {city}. It looks well on paper. So does the paper, until someone steals it.^
+37.policeFundingAdvice ^The police received {figure}% of their upkeep, so each station covers less of {city}. Crime tends to fill in what they leave.
+
+Full funding costs less than the new stations we'd need to make up for it. If the money has to come from somewhere, {mayor}, take it from somewhere else.^
 38.crimeHeadline ^Crime High; Burglars Open Second Location To Meet Demand^
-39.crimeAdvice ^Crime averages {figure} out of 250. A police station has a price, {mayor}, and I've seen what going without one costs. Put it where it's worst. Crime keeps away from land worth living on, too.^
+39.crimeAdvice ^Crime averages {figure} out of 250. It settles where the land is cheap and crowded, and where no police station reaches.
+
+A station in the worst district will do the most good, as long as it has power and full funding. Raising land value helps too: add parks, and keep industry at a distance. Parks have no upkeep, {mayor}. I'd start there.^
 40.powerHeadline ^Power Plants Can't Keep Up; Hamster Declines To Help^
-41.powerAdvice ^The plants have given all they have, {mayor}. Buildings left in the dark: {figure}. More lines won't help, only more power: another plant, or a neighbour with some to sell. I do like meeting the neighbours.^
+41.powerAdvice ^{city} has outgrown its power supply. Buildings in the dark: {figure}. New lines won't help, because there's no more power to send down them.
+
+We need another plant. Coal is cheaper, but it pollutes what's around it. Nuclear powers far more, with a small risk of something much worse. A neighbour may have power to sell, if we'd rather not build. Whichever you choose, {mayor}, choose soon.^
 42.pollutionHeadline ^Smog Thick Enough To Zone; Three Offers Already In^
-43.pollutionAdvice ^Pollution averages {figure} out of 255, and it takes the land's value down with it. Industry and coal plants make the most, so keep them well away from homes. From the edge of the map, I'm told, the smoke is somebody else's sunset.^
+43.pollutionAdvice ^Pollution averages {figure} out of 255. Most of it comes from industry and coal plants, with traffic adding to it, and it lowers the value of the land it reaches.
+
+We can choose where it goes. Keep new industry away from homes, near the edge of the map if there's room. It's worth planning now, {mayor}. A factory is much harder to move than to place.^
 44.housingHeadline ^Homes Run Short; Otter Family Of Five Rents Bathtub^
-45.housingAdvice ^More people want to live in {city} than there are homes for. Zone some residential land, with power and a road to work. They've come a long way, and I'd like to ask them about it.^
+45.housingAdvice ^More people want to live in {city} than we have homes for. If they can't find one here, they'll settle somewhere else.
+
+Zone more residential land, with power and a road that leads to work. Choose somewhere away from the smoke, {mayor}, since clean, green land grows into better neighbourhoods. The people who move in will be here a long time. Let's give them a good view.^
 46.shopsHeadline ^Shoppers Seek Shops; Line Forms Outside Empty Lot^
-47.shopsAdvice ^{city} has money to spend and too few places to spend it, {mayor}. Zone some commercial land. It does best near the middle of town, where everyone's going anyway.^
+47.shopsAdvice ^Residents have money to spend and not enough places to spend it. Shops want to open in {city}, and they're waiting for land.
+
+Zone more commercial land, as close to the centre of town as you can, because that's where it does best. If the centre is full, {mayor}, take the next streets out before you try the edge of town.^
 48.jobsHeadline ^Factories Seek Land; Smokestack Waits In Moving Van^
-49.jobsAdvice ^Industry wants to come to {city}. Zone it some land, with power and a road, and a good walk from the homes. Factories make fine neighbours for other factories.^
+49.jobsAdvice ^Industry is ready to come to {city}, and there's nowhere to put it. Factories bring work, and work brings people.
+
+Zone industrial land with power and a road that workers can reach. It will bring pollution as well, {mayor}, so leave some distance between it and the nearest homes. A park in between would be a kindness to both.^
 50.trafficHeadline ^Traffic Crawls; Snail Ticketed For Passing On The Left^
-51.trafficAdvice ^Average traffic is at {figure}, {mayor}, and it jams from about 60. You could build another road, and then we'd have two of them. Trains carry people without adding a single car. I'm just saying. I'm always just saying.^
+51.trafficAdvice ^Average traffic is at {figure}, and roads start to jam at about 60. People are spending their mornings behind one another.
+
+Another road will spread the cars out for a while. Rail does more, {mayor}: a trip by train puts no traffic on the road at all. Run a line between the homes and the jobs, and start with the worst street. You'll have guessed which one I'd pick.^
 52.roadsHeadline ^Roads On {figure}% Of Upkeep; Potholes Added To Map As Lakes^
-53.roadsAdvice ^The roads and rails got {figure}% of their upkeep, and they fall apart when they go without. Roads I could live with. But the rails come out of the same budget, {mayor}. Think of the rails.^
+53.roadsAdvice ^Roads and rails received {figure}% of their upkeep. Without enough, they fall apart a piece at a time, and one missing piece can cut off a whole neighbourhood.
+
+Restore the funding before the repairs become rebuilding. It pays for the rails too, {mayor}, and they're the part of this city that's never late unless we make them late.^
 
 // Good news.
 54.safeStreetsHeadline ^Crime Low; Police Take Up Knitting, Solve Sweater^
-55.safeStreetsAdvice ^Crime averages {figure} out of 250. Whatever we're paying for this, {mayor}, it's cheaper than the alternative. I checked. I'd leave the police budget alone, and you won't hear me say that often.^
+55.safeStreetsAdvice ^Crime averages {figure} out of 250, which is low for a city this size. The police are doing what we pay them to do.
+
+It's tempting to cut their budget now that things are quiet. I was tempted. But they're quiet because of that budget, {mayor}, so I recommend leaving it alone.^
 56.cleanAirHeadline ^Air Clear; Sky Found To Go All The Way Up^
-57.cleanAirAdvice ^Pollution averages {figure} out of 255. You can see right to the edge of the map from City Hall, {mayor}. I've been looking all morning.^
+57.cleanAirAdvice ^Pollution averages {figure} out of 255, and {city} is a better place to live for it. Clean land is worth more, and it keeps crime down.
+
+It won't stay this way by itself. As we grow, {mayor}, keep industry together and away from homes. On a day like this, you can see right to the edge of the map. I'd like to keep it that way.^
 58.clearRoadsHeadline ^Roads Clear; Rush Hour Lasts Nine Minutes, Several Miss It^
-59.clearRoadsAdvice ^Average traffic is at {figure}, and it doesn't jam until about 60. I came in with a speech about trains, and now I've nowhere to put it.^
+59.clearRoadsAdvice ^Average traffic is at {figure}, well short of the 60 or so where roads begin to jam. People are getting where they're going.
+
+This is the best time to plan for more of them. Once {city} fills in, there won't be room for rail. Lay it now, {mayor}, while the land is empty and nobody's honking.^
 
 // Petitions.
 70.residents ^The Residents^
@@ -91,60 +122,60 @@
 
 // What the advisors think of a petition.
 60.opinion ^I've no strong view on {ordinance}, {mayor}.^
-80.kitOnSalesTax ^For. It brings in {money} a year, a few coins at a time. Shops will be a little slower to come, and I'll feel bad about that, {mayor}, somewhere around the second coin.^
-81.kitOnIncomeTax ^For. {money} a year, and all I have to do is ask. Fewer people will want to move here, {mayor}. I'd pay it twice, if the form had room.^
-82.kitOnLegalizedGambling ^For, but only just. It's {money} a year, and I don't even have to ask nicely. Crime goes up all over the city, though, and I'm the one the police send their bills to.^
-83.kitOnParkingFines ^For. {money} a year, and less traffic besides. I parked badly myself once, {mayor}. I've kept the receipt.^
-84.kitOnNeighbourhoodWatch ^I meant to be against it: {money} a year for people to look out of windows they already own. But crime goes down all over the city, and nobody has to build a thing. Fine. For.^
-85.kitOnSmokeDetectors ^For. {money} a year, and half as many fires start by themselves. I've tested one in my office, {mayor}. It went off when I saw the price of the others.^
-86.kitOnPollutionControls ^Against. We'd pay {money} a year for fewer factories to want to come here, and factories pay tax. The air would be cleaner, I'll grant you. I just can't find the column for air.^
-87.kitOnEnergyConservation ^For, to my surprise. It's {money} a year, and the plants we've already paid for power more than they did. I like a thing that works harder and doesn't ask for a raise.^
-88.kitOnTourismPromotion ^Against, until I see a brochure come back. It's {money} a year, {mayor}. More shops will want to come, and shops pay tax, but the postage goes out first.^
-89.kitOnIndustrialPromotion ^For, if we print on both sides. It's {money} a year to ask factories nicely, and the ones that come pay tax. I've tried asking them for nothing, {mayor}. They could tell.^
-90.ciaraOnSalesTax ^Against. It makes fewer shops want to come, and shops are where a city runs into itself. The money's real, {mayor}. So is a street with nothing on it.^
-91.ciaraOnIncomeTax ^Against. It makes fewer people want to move here, and they might have come from anywhere. I'd like to have met them.^
-92.ciaraOnLegalizedGambling ^Against. Crime goes up everywhere, {mayor}, not only beside the tables. From a planner's desk, that's the whole map paying for one room.^
-93.ciaraOnParkingFines ^For. Every trip leaves less traffic behind it, all over {city}, and not only on the street with the meter. I like an idea that reaches the edges.^
-94.ciaraOnNeighbourhoodWatch ^For. It brings crime down in every part of {city}, even the parts no station covers. And people who watch a street long enough start waving at it.^
-95.ciaraOnSmokeDetectors ^For. Fewer fires start, and it goes for every building on the map. I can't speak for the ones past the edge of it, {mayor}. I do think about them.^
-96.ciaraOnPollutionControls ^For. Industry gives off less smoke, and smoke has never once stopped at the zone line. Some factories will look elsewhere. I've always wondered what elsewhere is like.^
-97.ciaraOnEnergyConservation ^For. The same plants power more of {city}, and that's land we can keep for something with a view.^
-98.ciaraOnTourismPromotion ^For! More shops will want to come. And a brochure with {city} on it goes past the edge of the map, {mayor}. It'll see more of the world than I have.^
-99.ciaraOnIndustrialPromotion ^For, with some distance. More industry will want to come, and it brings its smoke along. Keep it well away from the homes, {mayor}, and everyone can be pleased about it.^
-100.zackOnSalesTax ^No view, {mayor}. It's about shops, and none of the shops sell trains. Not full-size ones. I've asked.^
-101.zackOnIncomeTax ^Against, by one stop. Fewer people moving here means fewer cars, and I was nearly for it. Then I thought of the empty seats.^
-102.zackOnLegalizedGambling ^Against. Crime goes up all over the city, platforms included. And I don't gamble, {mayor}. I take the ring road at five o'clock.^
-103.zackOnParkingFines ^For. For! Less traffic, and it pays {money} a year. You know what's never had a parking ticket, {mayor}? I'll wait.^
-104.zackOnNeighbourhoodWatch ^For. Crime goes down everywhere, and a street that feels safe is one you'd walk down to catch a train. I'm assuming a train. I always am.^
-105.zackOnSmokeDetectors ^For. Fewer fires, so fewer fire engines sitting behind everyone else. Everyone else could be on a train, {mayor}. I'm just saying.^
-106.zackOnPollutionControls ^For, as a start. It goes after the smoke from the factories, and leaves the cars alone. Do the cars next, {mayor}. I've drawn up a timetable.^
-107.zackOnEnergyConservation ^For. It gets more out of the plants we have. Going further on the same power, {mayor}: I've a whole speech about that, and it has wheels.^
-108.zackOnTourismPromotion ^For, with a question: how's everyone getting to these shops? I'd put a train on the brochure, {mayor}. Then I'd put one on the rails.^
-109.zackOnIndustrialPromotion ^For, if there are rails to the gate. More factories means more people heading for them at eight in the morning. I've seen eight in the morning, {mayor}. It doesn't move.^
+80.kitOnSalesTax ^For. It brings in {money} a year, a few coins at a time. Shops will be a little slower to open, {mayor}, but we can carry that better than a shortfall.^
+81.kitOnIncomeTax ^For. At {money} a year, it's steady money. Fewer people will want to move here, so I'd keep it for the years we need it, {mayor}, and repeal it when we don't.^
+82.kitOnLegalizedGambling ^For, with care. It earns {money} a year. Crime goes up across the city, though, and policing isn't free, so I'd set some of the money aside for it.^
+83.kitOnParkingFines ^For. It's {money} a year, and it cuts traffic as well. I can't find the drawback, {mayor}, and I did look.^
+84.kitOnNeighbourhoodWatch ^For. It costs {money} a year and lowers crime all over the city. A police station covers one district, {mayor}. This covers them all.^
+85.kitOnSmokeDetectors ^For. It costs {money} a year, and half as many fires start by themselves. Every building that doesn't burn goes on paying tax, {mayor}. That's a fair price.^
+86.kitOnPollutionControls ^Against. It costs {money} a year, and fewer factories will want to come here, and factories pay tax. The cleaner air is real, {mayor}. So is the bill.^
+87.kitOnEnergyConservation ^For. It costs {money} a year, and the plants we've already paid for go further. It won't replace a new plant for good, but it puts off buying one.^
+88.kitOnTourismPromotion ^Against, for now. It costs {money} a year to bring more shops here. If there's commercial land ready for them, {mayor}, it may pay for itself. If there isn't, we're advertising a closed door.^
+89.kitOnIndustrialPromotion ^For, if we have the land. It costs {money} a year, and the factories that come pay tax for as long as they stay. Check that there's somewhere to put them first, {mayor}.^
+90.ciaraOnSalesTax ^Against. It makes fewer shops want to open here, and shops are what keep the centre of town alive. If we need the money, {mayor}, I'd look elsewhere first.^
+91.ciaraOnIncomeTax ^Against. It makes fewer people want to move to {city}. That's money now, {mayor}, in exchange for neighbours later.^
+92.ciaraOnLegalizedGambling ^Against. Crime rises everywhere, not only around the tables, and where it runs high, the land loses value. The whole city would be paying for it, {mayor}.^
+93.ciaraOnParkingFines ^For. It takes some traffic off every street in {city}, and less traffic means cleaner air beside the road. It's a small change that reaches everywhere.^
+94.ciaraOnNeighbourhoodWatch ^For. It brings crime down in every neighbourhood, including the ones no police station covers. We should still build stations as {city} grows.^
+95.ciaraOnSmokeDetectors ^For. Fewer fires will start, in old neighbourhoods and new ones alike. It doesn't replace a fire station, {mayor}, so keep room for those as we grow.^
+96.ciaraOnPollutionControls ^For. Industry gives off less smoke, and the land around it recovers. Some factories will choose another city. The ones that stay will be better neighbours.^
+97.ciaraOnEnergyConservation ^For. The same plants will power more of {city}, and that keeps land free for something better than another plant. We'll need one eventually, {mayor}, so have a place in mind.^
+98.ciaraOnTourismPromotion ^For. More shops will want to open in {city}. Zone some commercial land near the centre to receive them, {mayor}, and let people see what's here.^
+99.ciaraOnIndustrialPromotion ^For, with a plan. More industry will come, and it brings pollution with it. Decide where it goes before it arrives, {mayor}, and keep that place well away from homes.^
+100.zackOnSalesTax ^No view. It's about shops, {mayor}, and it won't change how anybody gets to them.^
+101.zackOnIncomeTax ^Against. Fewer people will want to move here. That does mean fewer cars, {mayor}, but I'd rather give people another way to travel than have fewer people.^
+102.zackOnLegalizedGambling ^Against. Crime goes up everywhere, {mayor}, and that includes the streets people take to work. I'd like them to feel safe on the way.^
+103.zackOnParkingFines ^For, strongly. It takes traffic off every road in {city}, and it pays {money} a year. If you're wondering what to spend that on, {mayor}, I have a map with some rail on it.^
+104.zackOnNeighbourhoodWatch ^For. Crime goes down everywhere, and I'd like people to feel safe on the way to work, however they get there.^
+105.zackOnSmokeDetectors ^For. It won't change the traffic, {mayor}, but fewer fires will start. I can't think of a reason to say no to that.^
+106.zackOnPollutionControls ^For, as a start. It cuts the smoke from industry, and does nothing about the smoke from traffic. For that, {mayor}, we'd need fewer cars, and you know what I'd suggest.^
+107.zackOnEnergyConservation ^For. Getting more out of the same power is good sense. I'd say the same of getting more people into the same train.^
+108.zackOnTourismPromotion ^For, but plan for the trips. More shops means more people travelling to them. If the centre is busy already, {mayor}, lay the rail first.^
+109.zackOnIndustrialPromotion ^For, if there's rail to the gate. More factories means more people heading the same way every morning, {mayor}, and the roads will feel it first.^
 
 // The same, for any other ordinance, by the first of these that fits what it does.
-110.kitOnEarner ^For. It brings in {money} a year, {mayor}, and I've yet to meet a {money} I didn't like.^
-111.kitOnCost ^Against. It costs {money} a year, and then it does it again the year after. If you want what it does more than you want the money, {mayor}, I'll need a moment.^
-112.kitOnFree ^For. It costs nothing, {mayor}. I turned it over to check the back.^
-113.ciaraOnHelp ^For. I've looked at what it does for {city}, {mayor}, and there's nothing in it I'd take back out.^
+110.kitOnEarner ^For. It brings in {money} a year, {mayor}. If you can live with what else it does, so can the budget.^
+111.kitOnCost ^Against. It costs {money} a year, and we'd pay it every year. If you want what it does more than you want the money, {mayor}, I'll make room for it.^
+112.kitOnFree ^For. It costs nothing, {mayor}, so the budget has no objection.^
+113.ciaraOnHelp ^For. I've looked at what it does for {city}, {mayor}, and all of it helps.^
 114.ciaraOnHarm ^Against. Put the money aside, {mayor}, and all it does is make something in {city} worse.^
-115.ciaraOnMixed ^I'm torn. It helps one thing and hurts another, {mayor}. I tried looking at it from further away, and it was still both.^
-116.ciaraOnNoEffect ^No view. It won't change {city} in any way I can see, {mayor}, and I look at all of it.^
-117.zackOnLessTraffic ^For. It takes traffic off the roads. It's no train, {mayor}, but I know a friend when I see one.^
-118.zackOnMoreTraffic ^Against. It puts more traffic on the roads. I've had letters about the roads, {mayor}. Not one of them asked for that.^
-119.zackOnSameTraffic ^No view. It won't take a single car off the road, {mayor}. Ask me about something that does. It's long, and it runs on rails.^
+115.ciaraOnMixed ^I'm torn. It helps one thing and hurts another, {mayor}, so it comes down to which matters more to {city} now.^
+116.ciaraOnNoEffect ^No view. It won't change {city} in any way that I can see, {mayor}.^
+117.zackOnLessTraffic ^For. It takes traffic off the roads, {mayor}, and that's most of what I ask for.^
+118.zackOnMoreTraffic ^Against. It puts more traffic on the roads, {mayor}, and we'd have to build to make up for it.^
+119.zackOnSameTraffic ^No view. It won't change the traffic either way, {mayor}.^
 
 // And of a tax cut. {taxRate} is the rate now. Kit's second is for a rate past 12%, where he'd cut it himself.
-120.kitOnTaxCut ^Against. It'd cost us {money} a year, {mayor}, and I'd miss every dollar by name. More homes, shops, and factories would want to come, I'll admit. I'd just like them to want it at {taxRate}%.^
-121.kitOnHighTaxCut ^For, and it hurts to say so. It'd cost {money} a year, but {taxRate}% keeps away the very people who'd pay it. Do it quickly, {mayor}, while I'm looking at something else.^
-122.ciaraOnTaxCut ^For. Homes, shops, and factories would all want a little more of {city}, {mayor}. A tax rate is the one sign you can read from past the edge of the map.^
-123.zackOnTaxCut ^For. More people would want to come to {city}, and they'd all need a way to get around it. I have a suggestion about that, {mayor}. You'll never guess.^
+120.kitOnTaxCut ^Against. It would cost {money} a year. More homes, shops, and factories would want to come, {mayor}, but the city can live with {taxRate}%, and the treasury has got used to it.^
+121.kitOnHighTaxCut ^For. It would cost {money} a year, but {taxRate}% keeps away the people who'd pay it. Growth should make up some of the difference, {mayor}, given time.^
+122.ciaraOnTaxCut ^For. Lower taxes will bring more homes, shops, and factories to {city}. Have land zoned and ready, {mayor}, so they've somewhere to go.^
+123.zackOnTaxCut ^For. More people will want to come to {city}, and they'll all need a way to get around. Let's build that before they arrive, {mayor}.^
 
 // Someone with a deal to offer, and what the advisors think of it.
 124.draxonPlea ^{mayor}! {name}, of TPaw. I hear {city} is short of money, and I happen to be short of a warehouse. I'll build it, you'll have {money} a year, and nobody has to look inside. It's toilet paper. You needn't look.^
-125.kitOnTpawWarehouse ^For, and I counted my fingers after. It's {money} a year, and the building's free. Crime and pollution go up around it, and getting out costs {fee}. Read that last part twice, {mayor}. I did.^
-126.ciaraOnTpawWarehouse ^Against. It brings crime and smoke to everything around it, {mayor}, and land value goes the other way. If it has to be somewhere, put it far from the homes. I'd have said past the edge of the map, but I like it there.^
-127.zackOnTpawWarehouse ^No view. It won't put a car on the road or take one off. I did ask how the toilet paper gets in and out, {mayor}. Nobody at TPaw would say, and not one of them said by train.^
+125.kitOnTpawWarehouse ^For, with a warning. It earns {money} a year, and the building costs us nothing. Crime and pollution go up around it, and backing out costs {fee}, so be sure before you take it, {mayor}.^
+126.ciaraOnTpawWarehouse ^Against. It raises crime and pollution around it, and the land there loses value. If we need the money, {mayor}, put it well away from homes.^
+127.zackOnTpawWarehouse ^No view. It won't change the traffic. I asked how the goods come and go, {mayor}, and nobody at TPaw would say.^
 
 // Over a petition, with one advisor's opinion of it.
 128.nextAdvisor ^Next Advisor^

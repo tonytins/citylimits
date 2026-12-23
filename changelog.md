@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.504
+
+- **The advisors brief you properly**: what's happening and why, then the choices and what each costs, on all 15 of their topics. Their opinions on petitions are plainer too.
+- What a mod's advisors and petitioners say can have paragraphs.
+
 ## 0.9.503
 
 - **Mods can change when the game's own news is told, and how often**: the city's headlines, stories, tips, flavour, and FNN. The game's own are in `common/ticker.xml`. See [Changing the game's news](docs/modding/tuning.md#changing-the-games-news).

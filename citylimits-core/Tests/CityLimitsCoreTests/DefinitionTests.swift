@@ -373,7 +373,13 @@ struct DefinitionTests {
             <topic id="taxes" when="taxRate" above="9"/>
             <advisor id="moss" name="Moss"/>
             <advisor id="kit" name="Kit"/>
-            <advisor id="zack" role="Conductor"><introduction>All aboard.</introduction></advisor>
+            <advisor id="zack" role="Conductor"><introduction>
+                All
+                aboard.
+                
+
+                Mind the  gap.
+            </introduction></advisor>
             """)])
         #expect(changed.advisors.map(\.name) == ["Kit", "Ciara Diamond", "Zack Casey", "Moss"])
         let traffic = try #require(changed.advisorTopics.first { $0.id == "traffic" })
@@ -381,7 +387,7 @@ struct DefinitionTests {
         #expect(changed.advisorTopics.first { $0.id == "taxes" } == AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(9)))
         #expect(changed.advisorTopics.last == AdvisorTopic(id: "grid", advisor: "moss", condition: .fireFunding, limit: .below(50), people: 300, words: .init(headline: "Trucks Idle", advice: "At {figure}%.")))
         // Changed by what the entry gives, and no more.
-        #expect(changed.advisors[2] == AdvisorSpec(id: "zack", name: "Zack Casey", role: "Conductor", introduction: "All aboard."))
+        #expect(changed.advisors[2] == AdvisorSpec(id: "zack", name: "Zack Casey", role: "Conductor", introduction: "All aboard.\n\nMind the gap."))
         #expect(changed.advisorTopics.count == base.advisorTopics.count + 1)
         #expect(try base.applying(changed.specFiles()) == changed)
         // They change nothing in a city, so a region's log replays without them.

@@ -104,6 +104,18 @@ public enum SpecFormat {
         return line
     }
 
+    /// What somebody says, each paragraph on one line, with a blank line between them.
+    static func speech(_ text: String, at path: String) throws(FormatError) -> String {
+        var paragraphs: [[Substring]] = [[]]
+        for line in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
+            let words = line.split(whereSeparator: \.isWhitespace)
+            if words.isEmpty { paragraphs.append([]) } else { paragraphs[paragraphs.count - 1] += words }
+        }
+        let speech = paragraphs.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }.joined(separator: "\n\n")
+        guard (1...maxSpeechLength).contains(speech.count) else { throw FormatError("\(path): needs 1 to \(maxSpeechLength) characters, not \(speech.count).") }
+        return speech
+    }
+
     /// Whether an id can name a mod or a scenario: lowercase letters, digits, and single hyphens.
     public static func isValidId(_ id: String) -> Bool {
         guard (1...64).contains(id.utf8.count) else { return false }
@@ -537,7 +549,7 @@ extension CityDefinitions {
             let ordinance = try each.string("on").map { (id: String) throws(FormatError) in try opinionId(id, at: each.at("on")) }
             guard seen.insert(ordinance).inserted else { throw FormatError("\(each.path): '\(ordinance ?? "any other")' is given twice.") }
             each.finish()
-            let words = try SpecFormat.line(each.tag.text, atMost: SpecFormat.maxSpeechLength, at: each.path)
+            let words = try SpecFormat.speech(each.tag.text, at: each.path)
             try advisor.think(words, of: ordinance, at: each.path)
         }
     }
@@ -847,7 +859,7 @@ extension XMLFields {
     mutating func speech(_ key: String) throws(FormatError) -> String? {
         guard let element = try object(key) else { return nil }
         element.finish()
-        return try SpecFormat.line(element.tag.text, atMost: SpecFormat.maxSpeechLength, at: element.path)
+        return try SpecFormat.speech(element.tag.text, at: element.path)
     }
 
     /// A name, or something else as short.

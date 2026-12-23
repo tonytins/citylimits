@@ -494,6 +494,8 @@ An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an
 | `<introduction>` | What they say when they have no advice open, with `{name}`, `{mayor}`, and `{city}` | 1 to 400 characters |
 | `<opinions>` | [What they think of ordinances](#what-they-think-of-a-petition), an `<opinion>` each | 1 to 400 characters each, 65 in all |
 
+In what an advisor or a petitioner says, a blank line starts a new paragraph, and any other line break is a space.
+
 A portrait that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game's own, or a silhouette, stands in.
 
 A `<topic>` is something one of them raises once it has lasted 30 seconds of play, whatever the speed; in a run with no window, that's two months. The same one isn't raised again for 192 seconds, a year at normal speed, and only if it stopped in between. One with the id of a topic there already changes what it gives, so the example's first hands `traffic` to Moss, who says what Zack Casey would, unless it gives words too. One with a new id adds a topic, and needs an `advisor`, a `when`, a `<headline>`, and `<advice>`. There can be 64 in all.

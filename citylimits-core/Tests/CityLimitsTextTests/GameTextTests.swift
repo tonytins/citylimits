@@ -157,7 +157,7 @@ struct GameTextTests {
         let said = [fair, high].flatMap { each in
             CityDefinitions.base.advisors.map { GameText.english.opinion(of: $0, on: each.petition, in: each.city, mayor: "Mayor Ann") }
         }
-        #expect(said[0].hasPrefix("Against.") && said[0].contains("at 12%") && said[3].hasPrefix("For,") && said[3].contains("13% keeps away"))
+        #expect(said[0].hasPrefix("Against.") && said[0].contains("with 12%") && said[3].hasPrefix("For.") && said[3].contains("13% keeps away"))
         #expect(said.allSatisfy { !$0.contains("{") && !$0.contains("no strong view") } && Set(said).count == 4)
         var moss = AdvisorSpec(id: "moss", name: "Moss")
         moss.opinions = [.init(ordinance: "taxCut", words: "From {taxRate}%.")]
@@ -196,7 +196,7 @@ struct GameTextTests {
         var kit = AdvisorSpec(id: "kit", name: "Kit")
         kit.opinions = [.init(ordinance: nil, words: "Any {ordinance}."), .init(ordinance: "salesTax", words: "{name}, {mayor}: {money} {nonsense}")]
         #expect(Self.opinion(kit, tax) == "Kit, Mayor Ann: $24 {nonsense}")
-        #expect(Self.opinion(kit, watch).contains("windows they already own") && Self.opinion(kit, naps) == "Any Naps.")
+        #expect(Self.opinion(kit, watch).contains("covers one district") && Self.opinion(kit, naps) == "Any Naps.")
         #expect(Self.opinion(AdvisorSpec(id: "moss", name: "Moss"), tax) == "I've no strong view on Sales Tax, Mayor Ann.")
     }
 

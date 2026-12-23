@@ -55,7 +55,7 @@ private struct ModWords {
 
     func name() throws(FormatError) -> String { try SpecFormat.line(text, atMost: SpecFormat.maxNameLength, at: entry) }
     func line() throws(FormatError) -> String { try SpecFormat.line(text, atMost: SpecFormat.maxLineLength, at: entry) }
-    func speech() throws(FormatError) -> String { try SpecFormat.line(text, atMost: SpecFormat.maxSpeechLength, at: entry) }
+    func speech() throws(FormatError) -> String { try SpecFormat.speech(text, at: entry) }
 
     func isNot(_ what: String) -> FormatError { FormatError("\(entry): '\(id)' isn't \(what).") }
 }
