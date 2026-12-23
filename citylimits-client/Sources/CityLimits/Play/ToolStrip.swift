@@ -23,6 +23,8 @@ final class ToolStrip {
         case photoAlbum
         /// Opens the Neighbours map, at the strip's left end.
         case neighbours
+        /// Opens the host's window, beside the Neighbours map's button.
+        case hosting
         /// Opens the data views.
         case data
         /// Opens the settings, at the strip's right end.
@@ -37,6 +39,7 @@ final class ToolStrip {
             case .takePhoto: "takePhoto"
             case .photoAlbum: "photoAlbum"
             case .neighbours: "neighbours"
+            case .hosting: "hosting"
             case .data: "data"
             case .settings: "settings"
             }
@@ -59,6 +62,7 @@ final class ToolStrip {
             case .takePhoto: gameText.string(PhotoText.take)
             case .photoAlbum: gameText.string(PhotoText.album)
             case .neighbours: gameText.string(NeighbourText.title)
+            case .hosting: gameText.string(RegionText.mayorsAndInvites)
             case .data: gameText.string(DataText.title)
             case .settings: gameText.string(MenuText.settings)
             }
@@ -90,6 +94,8 @@ final class ToolStrip {
     private var endButtons: [Button] {
         (onSettings == nil ? [] : [.settings]) + [.data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
     }
+    // Those at its left end, which are for what's beyond the city: from the edge of the screen inwards.
+    private var startButtons: [Button] { [.neighbours] + (onHosting == nil ? [] : [.hosting]) }
     private static let photoButtons: [Button] = [.takePhoto, .photoAlbum]
     private static let endSize: Float = 30
     private static let endStep: Float = 38
@@ -103,6 +109,9 @@ final class ToolStrip {
     var onData: (() -> Void)?
     /// Told when the Neighbours map is asked for.
     var onNeighbours: (() -> Void)?
+    /// Told when the host's window is asked for. The button is there only when this is set, as only a
+    /// host has one.
+    var onHosting: (() -> Void)?
     /// Told when the player asks who they can meet. The button is there only when this is set, as
     /// nobody advises on a city that's only visited or edited.
     var onMeet: (() -> Void)?
@@ -117,6 +126,8 @@ final class ToolStrip {
     var showsMeet: () -> Bool = { false }
     /// Whether the Neighbours map is on the screen, which lights its button.
     var showsNeighbours: () -> Bool = { false }
+    /// Whether the host's window is on the screen, which lights its button.
+    var showsHosting: () -> Bool = { false }
     /// Whether the data views are on the screen, which lights their button.
     var showsData: () -> Bool = { false }
 
@@ -163,14 +174,14 @@ final class ToolStrip {
     }
 
     private func button(at point: Vector2, bottom: Float) -> Button? {
-        ([.neighbours] + buttons + endButtons).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
+        (startButtons + buttons + endButtons).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
     }
 
     // The tools' buttons are where the document has them, and the rest are at the screen's edges.
     private func place(of button: Button, bottom: Float) -> Rectangle? {
         let x: Float
-        if button == .neighbours {
-            x = Self.endMargin
+        if let index = startButtons.firstIndex(of: button) {
+            x = Self.endMargin + Float(index) * Self.endStep
         } else if let index = endButtons.firstIndex(of: button) {
             x = endX(index)
         } else {
@@ -301,6 +312,7 @@ final class ToolStrip {
             closeRow()
             onAlbum?()
         case .neighbours: onNeighbours?()
+        case .hosting: onHosting?()
         case .data: onData?()
         case .settings: onSettings?()
         case nil: break
@@ -331,7 +343,7 @@ final class ToolStrip {
     /// The strip's buttons, then what's in the open row, for the screen's snapshot. A tool is named
     /// as its case is, and a zone type's by its id.
     func snapshot(bottom: Float) -> [ControlSnapshot] {
-        let strip = ([.neighbours] + buttons + endButtons.reversed()).compactMap { button -> ControlSnapshot? in
+        let strip = (startButtons + buttons + endButtons.reversed()).compactMap { button -> ControlSnapshot? in
             guard let bounds = place(of: button, bottom: bottom) else { return nil }
             let isSelected = switch button {
             case .tool(let tool): selected == PaletteTool(tool)
@@ -340,6 +352,7 @@ final class ToolStrip {
             case .camera: isPhotoRowOpen
             case .takePhoto, .photoAlbum, .settings: false
             case .neighbours: showsNeighbours()
+            case .hosting: showsHosting()
             case .data: showsData()
             }
             return ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title, isSelected: isSelected)
@@ -371,7 +384,7 @@ final class ToolStrip {
                 draw(button, in: bounds, isHovered: button == hovered)
             }
         }
-        for button in [.neighbours] + endButtons {
+        for button in startButtons + endButtons {
             if let place = place(of: button, bottom: bottom) { draw(button, in: place, isHovered: hovered == button) }
         }
         if let row = row(bottom: bottom) { draw(row, pointer: pointer) }
@@ -420,6 +433,7 @@ final class ToolStrip {
         case .camera: (isPhotoRowOpen, false)
         case .takePhoto, .photoAlbum, .settings: (false, false)
         case .neighbours: (showsNeighbours(), false)
+        case .hosting: (showsHosting(), false)
         case .data: (showsData(), false)
         }
         let center = Vector2(x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2)

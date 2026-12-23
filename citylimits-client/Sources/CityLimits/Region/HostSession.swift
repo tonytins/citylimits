@@ -221,6 +221,7 @@ final class HostSession {
             screen.add(confirm.frame, dims: true, closesWithEscape: false)
             let isTyping = screen.isTyping
             screen.isTyping = { [unowned self] in isTyping() || desk.isTyping }
+            screen.offerHosting(isShown: { [unowned self] in desk.isShown(in: windows) }) { [unowned self] in toggleDesk() }
             if showsDesk { openDesk() }
         }
         play = own
@@ -229,6 +230,10 @@ final class HostSession {
     }
 
     private func openDesk() { desk.open(isAlone: false, in: windows) }
+
+    private func toggleDesk() {
+        if desk.isShown(in: windows) { windows.close(desk.frame) } else { openDesk() }
+    }
 
     private func stopPlaying() {
         guard let play else { return }

@@ -912,6 +912,7 @@ public enum RegionText: String, TextKey {
     case leave
     case host
     case join
+    case mayorsAndInvites
 
     public var variables: Int {
         switch self {

@@ -35,7 +35,7 @@ If you've played the region alone, as CityLimits before 0.9.703 could, its citie
 
 You go straight in, and the region is open while you play. If you have no city there, pick an empty quarter and found one, and friends can join whenever they like.
 
-The host's window opens beside your city. Close it when it's in the way, and to have it back, press Escape and choose **Players and invites**.
+The host's window opens beside your city. Its button is at the left end of the tool strip, beside the Neighbours map's, and puts it away and brings it back.
 
 To host without playing, choose **Leave the region** where you'd pick a quarter. The host's window stays, your place among the four mayors is free for somebody else, and **Play here too** takes you back in. When four mayors have places already, you get that window from the start.
 

@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.704
+
+- **A button for the host's window**, beside the Neighbours map's on the tool strip while you host a region. It opens the window, and puts it away.
+
 ## 0.9.703
 
 - **Online on the main menu** takes the place of Regions and Join Region. Your own regions and the ones you've joined are in one list: pick one to host or join it, or paste an invite.

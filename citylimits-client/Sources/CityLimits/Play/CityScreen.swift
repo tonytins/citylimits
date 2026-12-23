@@ -201,6 +201,11 @@ final class CityScreen {
     // The mayor of the city next door in a region, or nil when it has none to name.
     private func otherMayor(to side: Side) -> String? { mayorNextDoor?(side).map { MayorTitle.of($0) } }
 
+    /// Puts a button for the host's window on the strip, for a player who hosts the region.
+    func offerHosting(isShown: @escaping () -> Bool, toggle: @escaping () -> Void) {
+        (tools.onHosting, tools.showsHosting) = (toggle, isShown)
+    }
+
     /// Leaves out the advisors and the petitioners, for a city with nobody to advise.
     func leaveOutAdvisors() { (tools.onMeet, advisors) = (nil, nil) }
 
