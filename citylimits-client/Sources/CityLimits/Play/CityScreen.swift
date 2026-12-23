@@ -153,6 +153,9 @@ final class CityScreen {
     /// What the city calls its mayor: the player's name in a region, or else the name it has.
     var mayorTitle: String { MayorTitle.of(cityPanel.mayor ?? city.mayor) }
 
+    // The mayor of the city next door in a region, or nil when it has none to name.
+    private func otherMayor(to side: Side) -> String? { cityPanel.mayorNextDoor?(side).map { MayorTitle.of($0) } }
+
     /// Leaves out the advisors and the petitioners, for a city with nobody to advise.
     func leaveOutAdvisors() { (tools.onMeet, advisors) = (nil, nil) }
 
@@ -232,10 +235,9 @@ final class CityScreen {
         case .neighbour(let news) where news.kind != .offer:
             if let item = CityNews.neighbour(news, city: city.name, mayor: mayorTitle) { ticker.post(item) }
         case .contract(let news):
-            let otherMayor = cityPanel.mayorNextDoor?(news.side).map { MayorTitle.of($0) }
-            if let item = CityNews.contract(news, city: city.name, mayor: mayorTitle, otherMayor: otherMayor) { ticker.post(item) }
+            if let item = CityNews.contract(news, city: city.name, mayor: mayorTitle, otherMayor: otherMayor(to: news.side)) { ticker.post(item) }
         case .money(let news):
-            ticker.post(CityNews.money(news, city: city.name))
+            ticker.post(CityNews.money(news, city: city.name, mayor: mayorTitle, otherMayor: otherMayor(to: news.side)))
         case .yearSettled(let year):
             // A year that needs attention opens the budget by itself, unless a question is open.
             if orders.canBeGiven, let reason = BudgetWindow.reason(for: year), !windows.hasModal {

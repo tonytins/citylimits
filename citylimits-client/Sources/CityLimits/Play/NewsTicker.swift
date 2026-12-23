@@ -209,8 +209,9 @@ enum CityNews {
         return text.map { NewsItem($0, kind: .neighbour, link: news.side.name) }
     }
 
-    static func money(_ news: MoneyNews, city: String) -> NewsItem {
-        let (from, to) = news.isReceived ? (news.name, city) : (city, news.name)
+    /// Money across the border. The other city speaks for its mayor when `otherMayor` isn't known.
+    static func money(_ news: MoneyNews, city: String, mayor: String, otherMayor: String?) -> NewsItem {
+        let (from, to) = news.isReceived ? (otherMayor ?? news.name, city) : (mayor, news.name)
         return NewsItem(gameText.string(NewsText.moneySent, from, Figures.money(news.amount), to), kind: .neighbour, link: news.side.name)
     }
 }

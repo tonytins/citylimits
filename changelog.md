@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.209
+
+- **Sending money names the mayor too**, yours or the one next door.
+
 ## 0.9.208
 
 - **Headlines name the mayor for what the mayor did**, such as enacting an ordinance, turning down a neighbour's offer, or breaking a power deal. In a region, the mayor next door gets the same treatment.
