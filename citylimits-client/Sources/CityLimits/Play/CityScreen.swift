@@ -90,7 +90,7 @@ final class CityScreen {
     private static let photoLink = "photo:"
     // How long leaving the city waits for its last photo.
     private static let photoSeconds = 3.0
-    /// Told when Escape is pressed and there's no stroke or window for it to close.
+    /// Told when Escape is pressed and there's no stroke, window, row, or tool for it to close or put down.
     var onEscape: (() -> Void)?
     /// Told when Escape closes a window, so a session can act on it, as settings are saved.
     var onClosedByEscape: ((WindowFrame) -> Void)?
@@ -455,6 +455,8 @@ final class CityScreen {
                 windows.close(front)
             } else if tools.hasRow {
                 tools.closeRow()
+            } else if tools.selected != nil {
+                tools.putDown()
             } else {
                 onEscape?()
             }

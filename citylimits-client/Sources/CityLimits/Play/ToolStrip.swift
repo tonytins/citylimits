@@ -323,6 +323,9 @@ final class ToolStrip {
         if let building { selected = PaletteTool(offered: building) } else if selected?.building != nil { selected = nil }
     }
 
+    /// Puts down whatever is held.
+    func putDown() { selected = nil }
+
     /// Closes the row, and leaves the tool held.
     func closeRow() { (open, isPhotoRowOpen) = (nil, false) }
 

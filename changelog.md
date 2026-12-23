@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.907
+
+- **Escape puts the tool down** before it opens the menu.
+
 ## 0.9.906
 
 - **See where a building fits before you click.** With a tool held, the map outlines what a click would build on, in red where it can't.

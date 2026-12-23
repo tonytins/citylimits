@@ -16,7 +16,7 @@
 14.helpControl ^F1^
 15.help ^Open or close this help^
 16.escapeControl ^Escape^
-17.escape ^Cancel a stroke, close what's open, or open the menu^
+17.escape ^Cancel a stroke, close what's open, put the tool down, or open the menu^
 18.mouseHeading ^Mouse^
 19.toolControl ^A tool's button^
 20.tool ^Select the tool; click again to deselect^
