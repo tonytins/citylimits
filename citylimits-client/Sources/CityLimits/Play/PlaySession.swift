@@ -37,10 +37,11 @@ final class PlaySession {
 
     /// Plays a city: a new one, or one opened from `file`, which is then the file Ctrl+S saves to.
     init(
-        city: CitySimulation, file: URL? = nil, assets: GameAssets, settings: SettingsKeeper, citiesFolder: URL, exportsFolder: URL,
+        city: CitySimulation, file: URL? = nil, assets: GameAssets, settings: SettingsKeeper, citiesFolder: URL, exportsFolder: URL, photosFolder: URL,
         definitions: @escaping () -> CityDefinitions
     ) {
         screen = CityScreen(city: city, assets: assets, speed: settings.settings.speed)
+        screen.photosFolder = photosFolder
         load = LoadWindow(folders: [citiesFolder, CityFiles.builtInFolder], definitions: definitions)
         self.settings = settings
         self.citiesFolder = citiesFolder

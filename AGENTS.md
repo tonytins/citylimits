@@ -19,7 +19,7 @@ CityLimits is seven Swift packages side by side, each depending by path on those
 
 In `citylimits-files/`:
 
-- `Sources/CityLimitsFiles` holds the city and challenge file, its boxes and their fields, its JSON, and the Micropolis city it starts with, described in [docs/city-file.md](docs/city-file.md). It knows what a file holds and nothing of what it means to a city: that's the core's `Saving/`. It depends on no other package, and the core passes on its `JSON` and `FormatError`.
+- `Sources/CityLimitsFiles` holds the city and challenge file, its boxes and their fields, its JSON, and the Micropolis city it starts with, described in [docs/city-file.md](docs/city-file.md), and what a photo of a city says of it, described in [docs/saving.md](docs/saving.md#photos). It knows what a file holds and nothing of what it means to a city: that's the core's `Saving/`. It depends on no other package, and the core passes on its `JSON` and `FormatError`.
 - `Tests/CityLimitsFilesTests` covers it, and holds the page and the schema to the code's own list of fields.
 
 In `citylimits-converter/`:

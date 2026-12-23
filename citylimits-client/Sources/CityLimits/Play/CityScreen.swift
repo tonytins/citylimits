@@ -70,6 +70,15 @@ final class CityScreen {
     var regionNews: (() -> NewsItem?)?
     /// What the bar shows in place of the city's name, if anything.
     var barName: String?
+    /// Where photos of the city go, or nil where none are taken, as in the editor.
+    var photosFolder: URL? {
+        didSet { tools.onCamera = photosFolder == nil ? nil : { [unowned self] in isPhotoDue = true } }
+    }
+    // Whether the next frame takes a photo, which can't be drawn while input is handled.
+    private var isPhotoDue = false
+    private var savingPhoto: InBackground<Result<URL, FormatError>>?
+    // How long leaving the city waits for its last photo.
+    private static let photoSeconds = 3.0
     /// Told when Escape is pressed and there's no stroke or window for it to close.
     var onEscape: (() -> Void)?
     /// Told when Escape closes a window, so a session can act on it, as settings are saved.
@@ -175,6 +184,10 @@ final class CityScreen {
 
     /// Releases what the screen drew with. Call before `CloseWindow`.
     func unload() {
+        // The game may be closing, which would end the thread partway through the file.
+        let deadline = Date(timeIntervalSinceNow: Self.photoSeconds)
+        while let savingPhoto, savingPhoto.value == nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
+        hearOfPhoto()
         city.onEvent = nil
         status.ticker.filler = nil
         miniMap.unload()
@@ -396,6 +409,7 @@ final class CityScreen {
             if IsKeyPressed(.comma) { pace.choose(GameSpeed(rawValue: max(speed.rawValue - 1, 0)) ?? .paused) }
             if IsKeyPressed(.period) { pace.choose(GameSpeed(rawValue: min(speed.rawValue + 1, GameSpeed.superFast.rawValue)) ?? .superFast) }
             if !control, IsKeyPressed(.b) { openBudget() }
+            if !control, IsKeyPressed(.p), photosFolder != nil { isPhotoDue = true }
         }
         if IsKeyPressed(.escape) {
             if view.stroke != nil {
@@ -454,6 +468,7 @@ final class CityScreen {
     func run(_ elapsed: Float) {
         if !pace.waitsForWindows || !windows.hasModal { pace.run(city, elapsed) }
         keepPlayerTime(elapsed)
+        hearOfPhoto()
         view.animate(elapsed, speed: shownSpeed)
         if windows.isOpen(budget.frame) { budget.show() }
         if windows.isOpen(demand.frame) { demand.show() }
@@ -566,6 +581,40 @@ final class CityScreen {
         if isBackingOut { askToBackOut(stroke) } else { order(stroke) }
     }
 
+    // Takes a picture of what the player is looking at, and saves it on a thread of its own. One at a time, so
+    // that two never pick the same name.
+    private func takePhoto() {
+        guard let photosFolder, savingPhoto == nil else { return }
+        isPhotoDue = false
+        let mayor = (cityPanel.mayor ?? city.mayor).flatMap { MayorTitle.plain($0) }
+        do throws(FormatError) {
+            let photo = try CityPhoto(of: view, bottom: mapBottom)
+            let details = CityPhotos.details(of: city, mayor: mayor)
+            savingPhoto = InBackground {
+                Result { () throws(FormatError) in try CityPhotos.save(photo.png(), details, in: photosFolder) }
+            }
+        } catch {
+            tellPhotoFailed(error)
+        }
+    }
+
+    // Says on the ticker how saving a photo went, once it's done.
+    private func hearOfPhoto() {
+        guard let saved = savingPhoto?.value else { return }
+        savingPhoto = nil
+        switch saved {
+        case .success(let file):
+            gameLog.info("Saved a photo of \(city.name) to \(file.path)")
+            advise(gameText.string(PhotoText.saved, city.name))
+        case .failure(let error): tellPhotoFailed(error)
+        }
+    }
+
+    private func tellPhotoFailed(_ error: FormatError) {
+        warn("No photo taken: \(error.message)")
+        advise(gameText.string(PhotoText.notTaken, error.message))
+    }
+
     // MARK: Snapshot
 
     /// What's on the screen, for `CITYLIMITS_UI_SNAPSHOT`: the windows, then the panels.
@@ -616,6 +665,7 @@ final class CityScreen {
         view.refresh()
         miniMap.refresh()
         data.refresh(in: windows)
+        if isPhotoDue { takePhoto() }
         beforeFrame()
         BeginDrawing()
         ClearBackground(Palette.background)

@@ -179,7 +179,8 @@ struct CityLimits {
             case .joinRegion(let request):
                 let leave = playInRegion { identity in
                     let session = RegionSession(
-                        request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder)
+                        request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder,
+                        photosFolder: folders.photosFolder)
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
                         recorder?.record { session.snapshot() }
@@ -193,7 +194,8 @@ struct CityLimits {
             case .playRegion(let region):
                 let leave = playInRegion { identity in
                     let session = SoloSession(
-                        region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: definitions())
+                        region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: definitions(),
+                        photosFolder: folders.photosFolder)
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
                         recorder?.record { session.snapshot() }
@@ -206,7 +208,8 @@ struct CityLimits {
                 continue menus
             case .hostRegion(let region, let port):
                 let leave = playInRegion { identity in
-                    let session = HostSession(region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: definitions())
+                    let session = HostSession(region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: definitions(),
+                        photosFolder: folders.photosFolder)
                     while !WindowShouldClose() && session.leaving == nil {
                         session.update()
                         recorder?.record { session.snapshot() }
@@ -223,7 +226,7 @@ struct CityLimits {
             cities: while true {
                 let session = PlaySession(
                     city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
-                    exportsFolder: folders.exportsFolder,
+                    exportsFolder: folders.exportsFolder, photosFolder: folders.photosFolder,
                     definitions: definitions)
                 session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }

@@ -15,6 +15,8 @@ final class ToolStrip {
         case group(ToolGroup)
         /// Opens the Meet window, beside the data views' button.
         case meet
+        /// Takes a photo of the city, beside the Meet window's button.
+        case camera
         /// Opens the data views, at the strip's right end.
         case data
 
@@ -23,6 +25,7 @@ final class ToolStrip {
             case .tool(let tool): tool == .query ? "query" : "bulldozer"
             case .group(let group): group.rawValue
             case .meet: "meet"
+            case .camera: "camera"
             case .data: "data"
             }
         }
@@ -32,6 +35,7 @@ final class ToolStrip {
             case .tool(let tool): tool.name
             case .group(let group): group.name
             case .meet: gameText.string(AdvisorText.title)
+            case .camera: gameText.string(PhotoText.take)
             case .data: gameText.string(DataText.title)
             }
         }
@@ -59,7 +63,7 @@ final class ToolStrip {
     private let canBuild: Bool
     private let buttons: [Button]
     // The buttons at the strip's right end, which aren't tools: from the edge of the screen inwards.
-    private var endButtons: [Button] { onMeet == nil ? [.data] : [.data, .meet] }
+    private var endButtons: [Button] { [.data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera]) }
     private static let endSize: Float = 30
     private static let endStep: Float = 38
     private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 38))
@@ -72,6 +76,8 @@ final class ToolStrip {
     /// Told when the player asks who they can meet. The button is there only when this is set, as
     /// nobody advises on a city that's only visited or edited.
     var onMeet: (() -> Void)?
+    /// Told when the player takes a photo. The button is there only when this is set.
+    var onCamera: (() -> Void)?
     /// Whether the Meet window is on the screen, which lights its button.
     var showsMeet: () -> Bool = { false }
     /// Whether the data views are on the screen, which lights their button.
@@ -216,6 +222,7 @@ final class ToolStrip {
         case .tool(let tool): toggle(PaletteTool(tool))
         case .group(let group): open = open == group ? nil : group
         case .meet: onMeet?()
+        case .camera: onCamera?()
         case .data: onData?()
         case nil: break
         }
@@ -251,6 +258,7 @@ final class ToolStrip {
             case .tool(let tool): selected == PaletteTool(tool)
             case .group(let group): open == group
             case .meet: showsMeet()
+            case .camera: false
             case .data: showsData()
             }
             return ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title, isSelected: isSelected)
@@ -301,6 +309,7 @@ final class ToolStrip {
         case .tool(let tool): (selected?.tool == tool, false)
         case .group(let group): (open == group, selected?.tool.group == group)
         case .meet: (showsMeet(), false)
+        case .camera: (false, false)
         case .data: (showsData(), false)
         }
         let center = Vector2(x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2)

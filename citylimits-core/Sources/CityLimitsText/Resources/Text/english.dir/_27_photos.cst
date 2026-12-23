@@ -1,0 +1,5 @@
+// Photos of the city: the camera's button, and what the ticker says once one is taken.
+
+1.take ^Take A Photo^
+2.saved ^Saved a photo of %s^
+3.notTaken ^No photo taken: %s^

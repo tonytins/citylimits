@@ -42,6 +42,7 @@ final class RegionPlay {
     private let identity: Identity
     private let assets: GameAssets
     private let version: String
+    private let photosFolder: URL
     private let splash: SplashWindows
     // None where there's nobody to talk to.
     private let chat: ChatWindow?
@@ -106,11 +107,11 @@ final class RegionPlay {
     private var destination: String? { isTravelling ? (link.visiting ?? own).flatMap { link.settled[$0] } : nil }
 
     init(
-        _ region: KnownRegion, code: String?, name: String, identity: Identity, assets: GameAssets, version: String, art: ArtCache,
+        _ region: KnownRegion, code: String?, name: String, identity: Identity, assets: GameAssets, version: String, art: ArtCache, photosFolder: URL,
         splash: SplashWindows, chat: ChatWindow?, dial: LineDialer.Dial? = nil, solo: SoloRegion? = nil
     ) {
         (self.region, self.name, self.identity, self.assets, self.version) = (region, name, identity, assets, version)
-        (self.splash, self.chat, self.solo) = (splash, chat, solo)
+        (self.splash, self.chat, self.solo, self.photosFolder) = (splash, chat, solo, photosFolder)
         connect = { RegionLink(region, identity, code: code, name: name, version: version, art: art, dial: dial) }
         link = connect()
         hear()
@@ -365,6 +366,7 @@ final class RegionPlay {
         if let old, let shown { looks[shown] = old.look }
         let orders = visiting == nil ? CityOrders(city: city) { [unowned self] command, answer in order(command, then: answer) } : CityOrders(visiting: city)
         let opened = CityScreen(orders: orders, pace: HostPace(link: link, waitsForWindows: solo != nil) { [unowned self] speed in onSpeed?(speed) }, assets: assets)
+        opened.photosFolder = photosFolder
         opened.add(progress.frame, dims: true, closesWithEscape: false)
         opened.add(mods.frame, dims: true)
         opened.isTyping = { [unowned self] in chat?.isTyping == true }

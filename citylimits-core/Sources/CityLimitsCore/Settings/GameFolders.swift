@@ -25,6 +25,8 @@ public struct GameFolders: Sendable {
     public var identityFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("identity.json") }
     /// The regions the player hosts, a folder each.
     public var regionsFolder: URL { citiesFolder.deletingLastPathComponent().appendingPathComponent("Regions") }
+    /// The photos the player takes, in a folder for each city.
+    public var photosFolder: URL { citiesFolder.deletingLastPathComponent().appendingPathComponent("Photos") }
     /// The art of other people's regions, apart from the player's own mods.
     public var fetchedArtFolder: URL { cacheFolder.appendingPathComponent("art") }
     /// The regions the player has been let into.

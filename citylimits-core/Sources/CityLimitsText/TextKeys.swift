@@ -1027,3 +1027,19 @@ public enum AdvisorText: String, TextKey {
     /// What an advisor with no words on it says.
     case opinion
 }
+
+/// Photos of the city.
+public enum PhotoText: String, TextKey {
+    public static let table = 27
+
+    case take
+    case saved
+    case notTaken
+
+    public var variables: Int {
+        switch self {
+        case .saved, .notTaken: 1
+        case .take: 0
+        }
+    }
+}

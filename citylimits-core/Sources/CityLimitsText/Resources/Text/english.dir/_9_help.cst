@@ -57,6 +57,8 @@ Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, c
 45.group ^Open its tools; click again to close^
 46.dataControl ^People, map buttons^
 47.data ^Meet your advisors, and open the maps of power, crime, and more^
+50.photoControl ^P, or the camera^
+51.photo ^Take a photo of the city^
 48.switchControl ^Region, City^
 49.switch ^Go between a region and your city^
 40.title ^Help^

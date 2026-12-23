@@ -1,14 +1,14 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9 begins with the Meet window) · **Stage:** beta
+> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9.3xx begins, the photo album) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
 Keep it current: when work lands, tick it or take it off the list, and add a line to the revision history.
 
-## Now: the petitioners
+## Now: the photo album
 
-0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors and the petitioners, and more polish, and 1.0 starts a new cycle after that.
+0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors and the petitioners, who are in, a photo album, and more polish, and 1.0 starts a new cycle after that.
 
 What's known to be open, in no order:
 
@@ -87,9 +87,18 @@ Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 - [x] Phase 4: buildings as data, the way in for TPaw's warehouse and for mods. A `<building>` has a name, a price, yearly money, and effects on the land around it, and stands on a hospital's plot, which is all an older version sees. It can be placed, bulldozed, saved, and played in a region, and the Query window tells of it. There's no button for one yet.
 - [x] Phase 5: Draxon Tigerpaw, whose company, TPaw, offers a city short of money a deal it may regret: a warehouse that pays each year, while crime and pollution rise around it. The mayor takes it by placing the warehouse, and backs out by bulldozing it, for a fee. A deal is data, so a mod can add one. The band is done.
 
-**Left for later in 0.9**, as feature bands of their own, not in order past the first
+**0.9.3xx: The photo album**, after SimCity 4's
 
-- [ ] The Meet window, the petitions, and the advisors modelled after SimCity 3000's, as Tony Bark chose for the next band: Meet as the way in, with the portraits over a list of what's asked for, and a petition and an advisor each in a window of their own. It likely needs changes in Hudini first, still to be worked out.
+- [x] Phase 1: the camera. A button and P save the view of the city, with no windows or bar, as a PNG that says whose city it is and how it stood. The ticker says so.
+- [ ] Phase 2: the album, with the photos of each city and what they say of it, opened from the main menu and from the ticker's line.
+- [ ] Phase 3: captions, and deleting a photo.
+
+**0.9.4xx: The Meet window redrawn**
+
+The Meet window, the petitions, and the advisors modelled after SimCity 3000's, as Tony Bark chose: Meet as the way in, with the portraits over a list of what's asked for, and a petition and an advisor each in a window of their own, with what an advisor thinks of a petition over it. Hudini has the parts it needs. Its phases aren't planned yet.
+
+**Left for later in 0.9**, as feature bands of their own, in no order
+
 - [ ] Services from mods, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
 - [ ] Mods the mayor can tune while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
 
@@ -358,6 +367,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.3xx begins, with its phase 1: photos of a city, each with its details inside. Tony Bark chose a photo album for this band, ahead of the Meet window redrawn, which becomes 0.9.4xx and no longer waits on Hudini. |
 | 2026-12-22 | minor | 0.9.2xx, phase 5: Draxon Tigerpaw's deal for a warehouse, one for now, as Tony Bark chose. The band is done. |
 | 2026-12-22 | minor | 0.9.2xx, phase 4: buildings as data, with TPaw's warehouse the first. Tony Bark chose to split it from Draxon Tigerpaw's deal, which is phase 5. |
 | 2026-12-22 | minor | Bridgeport, a city Tony Bark built, comes with the game, listed in Load Game after the player's own. |

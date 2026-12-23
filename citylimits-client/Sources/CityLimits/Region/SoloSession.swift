@@ -21,6 +21,7 @@ final class SoloSession {
     private let settings: SettingsKeeper
     private let assets: GameAssets
     private let version: String
+    private let photosFolder: URL
     private let definitions: CityDefinitions
     private(set) var leaving: RegionLeave?
 
@@ -39,8 +40,9 @@ final class SoloSession {
     private var me: String { identity.publicIdentity.fingerprint }
     private var windows: WindowManager { play?.windows ?? splash.manager }
 
-    init(_ region: OwnRegion, identity: Identity, settings: SettingsKeeper, assets: GameAssets, version: String, definitions: CityDefinitions) {
+    init(_ region: OwnRegion, identity: Identity, settings: SettingsKeeper, assets: GameAssets, version: String, definitions: CityDefinitions, photosFolder: URL) {
         (self.region, self.identity, self.settings, self.assets, self.version, self.definitions) = (region, identity, settings, assets, version, definitions)
+        self.photosFolder = photosFolder
         hosted = region.open(port: nil, version: version, definitions: definitions)
         (progress.title, progress.stoppedTitle) = (.menuTitle, .notHostedTitle)
         progress.onLeave = { [unowned self] in
@@ -143,7 +145,7 @@ final class SoloSession {
             save: { [unowned self] in save() })
         let alone = RegionPlay(
             KnownRegion(address: "localhost", port: 0, host: standing.host), code: nil, name: region.name, identity: identity, assets: assets,
-            version: version, art: ArtCache(ofRegion: region.place.folder), splash: splash, chat: nil, dial: hosted.dial, solo: solo)
+            version: version, art: ArtCache(ofRegion: region.place.folder), photosFolder: photosFolder, splash: splash, chat: nil, dial: hosted.dial, solo: solo)
         alone.onLeave = { [unowned self] in close(.toMenu) }
         alone.onSpeed = { [unowned self] speed in ask { host throws(FormatError) in try host.set(speed: speed) } }
         alone.onEscape = { [unowned self] in menu.open(keyExchange: nil, in: windows) }

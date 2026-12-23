@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.300
+
+- **Take photos of your city.** The camera at the right end of the tools, or P, saves what you're looking at, without the windows and the bar, in a folder for each city in `Documents/CityLimits/Photos`. It works on a city you're visiting too. An album to look through them is next.
+- **A photo knows its city.** The city's name, date, population, and funds, and the mayor's name if they have one, are [kept inside the picture](docs/saving.md#photos), so anyone you send the file to can read them.
+
 ## 0.9.209
 
 - **Sending money names the mayor too**, yours or the one next door.

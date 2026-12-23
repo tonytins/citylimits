@@ -1,6 +1,7 @@
 import CityLimitsCore
 import CityLimitsNetwork
 import CityLimitsText
+import Foundation
 import Hudini
 import Raylib
 
@@ -8,6 +9,13 @@ import Raylib
 enum MayorTitle {
     static func of(_ name: String?) -> String {
         name.map { gameText.string(RegionText.mayor, RegionRole.withoutIcons($0)) } ?? gameText.string(CityPanelText.mayor)
+    }
+
+    /// A mayor's name alone, as a file keeps it: with no title, and none of the icons a player may have typed. Nil
+    /// when that leaves nothing.
+    static func plain(_ name: String) -> String? {
+        let name = RegionRole.withoutIcons(name).trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? nil : name
     }
 
     /// A name typed for a mayor: nil when it's blank, and false when it can't be one.

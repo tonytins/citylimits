@@ -157,11 +157,7 @@ final class CityView {
             view.offset.x += sin(shakeLeft * Self.shakesPerSecond * 2 * .pi) * Self.shakePixels * (shakeLeft / Self.shakeSeconds)
         }
         BeginMode2D(view)
-        renderer.draw(camera, trafficFrame: traffic.frame, fireFrame: fireFrame)
-        drawSprites()
-        for explosion in explosions {
-            renderer.drawExplosion(explosion.x, explosion.y, frame: explosion.steps / Self.stepsPerExplosionFrame)
-        }
+        drawWhatStands()
         renderer.drawUnpowered(camera, seconds: GetTime())
         for plan in waiting.values { renderer.drawPreview(plan, camera, outline: Palette.waiting) }
         if stroke != nil {
@@ -171,6 +167,23 @@ final class CityView {
         }
         if let pointedOut { renderer.drawPointedOut(pointedOut, camera) }
         EndMode2D()
+    }
+
+    /// Draws the city alone, for a photo: nothing that's there for the player, such as the stroke
+    /// being dragged or the signs of zones without power.
+    func drawCity() {
+        BeginMode2D(camera.raylibCamera)
+        drawWhatStands()
+        EndMode2D()
+    }
+
+    // The map with all that moves on it. Call in the camera.
+    private func drawWhatStands() {
+        renderer.draw(camera, trafficFrame: traffic.frame, fireFrame: fireFrame)
+        drawSprites()
+        for explosion in explosions {
+            renderer.drawExplosion(explosion.x, explosion.y, frame: explosion.steps / Self.stepsPerExplosionFrame)
+        }
     }
 
     // The train, then the ship, the monster, the tornado, the plane, and the helicopter, the

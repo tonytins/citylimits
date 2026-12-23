@@ -13,12 +13,12 @@ final class RegionSession {
     private let menu = RegionMenuWindow()
     private(set) var leaving: RegionLeave?
 
-    init(_ request: JoinRequest, identity: Identity, regions: RegionsKeeper, assets: GameAssets, version: String, artFolder: URL) {
+    init(_ request: JoinRequest, identity: Identity, regions: RegionsKeeper, assets: GameAssets, version: String, artFolder: URL, photosFolder: URL) {
         (self.request, self.regions) = (request, regions)
         let chat = ChatWindow()
         play = RegionPlay(
             request.region, code: request.code, name: request.name, identity: identity, assets: assets, version: version,
-            art: ArtCache(folder: artFolder, maxBytes: ArtCache.maxFetchedBytes),
+            art: ArtCache(folder: artFolder, maxBytes: ArtCache.maxFetchedBytes), photosFolder: photosFolder,
             splash: SplashWindows(), chat: chat)
         chat.onSay = { [unowned play] text, answer in play.say(text, then: answer) }
         play.onLeave = { [unowned self] in leaving = .toMenu }
