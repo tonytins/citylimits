@@ -67,6 +67,12 @@ public enum PhotoFile {
 
     // MARK: Reading
 
+    /// How big a PNG's picture is, by its header, so one too big to open is known before it's opened.
+    public static func size(of png: [UInt8]) throws(FormatError) -> (width: Int, height: Int) {
+        guard png.starts(with: signature), png.count >= headerEnd, Array(png[12..<16]) == Array("IHDR".utf8) else { throw FormatError("The file isn't a PNG.") }
+        return (Int(BigEndian.read32(png, 16)), Int(BigEndian.read32(png, 20)))
+    }
+
     /// A photo's details, or nil for a PNG with none, such as one from another program.
     public static func details(of file: URL) throws(FormatError) -> PhotoDetails? {
         let head: Data

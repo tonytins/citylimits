@@ -106,7 +106,7 @@ struct CityLimits {
                     assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
                     load: LoadWindow(folders: cityFolders, definitions: definitions),
                     scenarios: ScenarioWindow(folders: scenarioFolders), scenariosFolder: folders.scenariosFolder, regions: regions,
-                    regionsFolder: folders.regionsFolder, installed: installed)
+                    regionsFolder: folders.regionsFolder, photosFolder: folders.photosFolder, installed: installed)
                 return false
             }
             return found.value != nil

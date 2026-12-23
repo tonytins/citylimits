@@ -23,4 +23,33 @@ struct CityPhotoTests {
         #expect(throws: FormatError.self) { try CityPhoto(width: 2, height: 3, pixels: Self.pixels) }
         #expect(throws: FormatError.self) { try CityPhoto(width: 0, height: 0, pixels: []) }
     }
+
+    // MARK: In the album
+
+    private func pixel(_ frame: [UInt8], _ x: Int, _ y: Int, width: Int) -> [UInt8] { Array(frame[((y * width + x) * 4)..<((y * width + x) * 4 + 4)]) }
+
+    @Test func aPhotoIsShownInTheMiddleOfItsFrame() async throws {
+        let photo = try CityPhoto(width: 2, height: 2, pixels: Self.pixels)
+        let frame = try await Task.detached { try CityPhoto.framed(photo.png(), width: 4, height: 6) }.value
+        #expect(frame.count == 4 * 6 * 4)
+        #expect(pixel(frame, 1, 2, width: 4) == [7, 8, 9, 255] && pixel(frame, 2, 3, width: 4) == [4, 5, 6, 255])
+        #expect(pixel(frame, 0, 0, width: 4) == pixel(CityPhoto.blank(width: 4, height: 6), 0, 0, width: 4))
+    }
+
+    @Test func aBigPhotoIsMadeSmallerInItsOwnShape() throws {
+        let red = try CityPhoto(width: 400, height: 100, pixels: [UInt8]((0..<40_000).flatMap { _ in [200, 0, 0, 255] as [UInt8] })).png()
+        let frame = try CityPhoto.framed(red, width: 40, height: 40)
+        #expect(pixel(frame, 20, 20, width: 40) == [200, 0, 0, 255])
+        #expect(pixel(frame, 20, 14, width: 40) != [200, 0, 0, 255] && pixel(frame, 20, 26, width: 40) != [200, 0, 0, 255])
+    }
+
+    @Test func oneThatCantBeShownSaysSo() throws {
+        let png = try CityPhoto(width: 2, height: 2, pixels: Self.pixels).png()
+        #expect(throws: FormatError.self) { try CityPhoto.framed([1, 2, 3], width: 40, height: 40) }
+        #expect(throws: FormatError.self) { try CityPhoto.framed(Array(png.prefix(40)), width: 40, height: 40) }
+        // Its header asks for more memory than there may be.
+        var huge = png
+        huge.replaceSubrange(16..<24, with: [0x7F, 0xFF, 0xFF, 0xFF, 0x7F, 0xFF, 0xFF, 0xFF])
+        #expect(throws: FormatError.self) { try CityPhoto.framed(huge, width: 40, height: 40) }
+    }
 }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The photo album: the photo on the left, which the game supplies already fitted to its frame,
+     with the way to the ones before and after it; and on the right an album for each city, over what
+     the photo says of it. -->
+<UIScript version="1">
+  <Window width="716" height="352"/>
+
+  <String name="albums" table="27" index="5"/>
+  <String name="none" table="27" index="6"/>
+  <String name="previous" table="27" index="9"/>
+  <String name="next" table="27" index="10"/>
+  <String name="close" table="27" index="13"/>
+
+  <Visual name="photo" x="12" y="12" width="448" height="284"/>
+  <Text name="problem" x="28" y="130" width="416" height="48" style="onPhoto" overflow="wrap"/>
+  <Button name="previous" x="12" y="308" width="96" height="30" string="previous" style="button"/>
+  <Text name="place" x="116" y="316" width="240" height="14" style="figure" alignment="center"/>
+  <Button name="next" x="364" y="308" width="96" height="30" string="next" style="button"/>
+
+  <Text name="albumsLabel" x="472" y="12" width="232" height="14" style="dim" string="albums"/>
+  <List name="albums" x="472" y="32" width="232" height="144" style="list" selectable="true"/>
+  <Text name="none" x="480" y="42" width="216" height="12" style="small" string="none"/>
+  <Text name="city" x="472" y="188" width="232" height="16" style="figure" overflow="shorten"/>
+  <Text name="details" x="472" y="208" width="232" height="66" style="smallFigure"/>
+  <Text name="file" x="472" y="282" width="232" height="14" style="small" overflow="shorten"/>
+  <Button name="close" x="608" y="308" width="96" height="30" string="close" style="primary"/>
+</UIScript>

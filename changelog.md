@@ -1,8 +1,13 @@
 # CityLimits Changelog
 
+## 0.9.301
+
+- **Look through your photos in the Photo Album**, on the main menu. Each city has an album, oldest photo first by the city's date, with its mayor, date, population, and funds beside each photo. Clicking `Saved a photo of Bridgeport` on the news ticker opens that photo.
+- **Pictures that don't say whose city they are**, such as a photo cropped in another program, are under Other Photos.
+
 ## 0.9.300
 
-- **Take photos of your city.** The camera at the right end of the tools, or P, saves what you're looking at, without the windows and the bar, in a folder for each city in `Documents/CityLimits/Photos`. It works on a city you're visiting too. An album to look through them is next.
+- **Take photos of your city.** The camera at the right end of the tools, or P, saves what you're looking at, without the windows and the bar, in a folder for each city in `Documents/CityLimits/Photos`. It works on a city you're visiting too.
 - **A photo knows its city.** The city's name, date, population, and funds, and the mayor's name if they have one, are [kept inside the picture](docs/saving.md#photos), so anyone you send the file to can read them.
 
 ## 0.9.209

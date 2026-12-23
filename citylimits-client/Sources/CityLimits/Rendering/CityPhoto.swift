@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsFiles
 import Raylib
 
 /// A picture of the city as the player is looking at it, with no windows, tools, or bar. Drawing it
@@ -71,11 +72,66 @@ struct CityPhoto: Sendable {
     }
 
     // raylib-swift keeps every raylib function to the main thread, since most need the window. These
-    // two don't: they read the pixels they're given and nothing else, and free what that made. A
+    // don't: they read the pixels they're given and nothing else, and free what that made. A
     // function is the same whether or not it's kept to an actor, so only the compiler's check is lost.
     private typealias Export = @Sendable (Image, UnsafePointer<CChar>?, UnsafeMutablePointer<Int32>?) -> UnsafeMutablePointer<UInt8>?
+    private typealias Load = @Sendable (UnsafePointer<CChar>, UnsafePointer<UInt8>, Int) -> Image
+    private typealias Resize = @Sendable (UnsafeMutablePointer<Image>, Int, Int) -> Void
     private typealias Free = @Sendable (UnsafeMutableRawPointer?) -> Void
     private static let exportImage: Export = unsafeBitCast(
         ExportImageToMemory as @MainActor (Image, UnsafePointer<CChar>?, UnsafeMutablePointer<Int32>?) -> UnsafeMutablePointer<UInt8>?, to: Export.self)
+    private static let loadImage: Load = unsafeBitCast(
+        LoadImageFromMemory as @MainActor (UnsafePointer<CChar>, UnsafePointer<UInt8>, Int) -> Image, to: Load.self)
+    private static let resizeImage: Resize = unsafeBitCast(ImageResize as @MainActor (UnsafeMutablePointer<Image>, Int, Int) -> Void, to: Resize.self)
     private static let free: Free = unsafeBitCast(MemFree as @MainActor (UnsafeMutableRawPointer?) -> Void, to: Free.self)
+
+    // MARK: Looking at one
+
+    /// The most pixels a photo is opened with, which is more than an 8K screen has.
+    static let mostPixels = 64_000_000
+
+    /// A photo's pixels, ready to show: red, green, blue, and alpha for each, from the top row down,
+    /// in the middle of a frame `width` by `height`, made smaller if it has to be. Not for the main
+    /// thread, as opening a big one takes a while.
+    static func framed(_ png: [UInt8], width: Int, height: Int) throws(FormatError) -> [UInt8] {
+        let size = try PhotoFile.size(of: png)
+        guard size.width > 0, size.height > 0, size.width <= mostPixels, size.height <= mostPixels, size.width * size.height <= mostPixels else {
+            throw FormatError("It's \(size.width) by \(size.height) pixels, which is too big to show.")
+        }
+        var image = png.withUnsafeBufferPointer { bytes in bytes.baseAddress.map { loadImage(".png", $0, bytes.count) } } ?? Image()
+        defer { free(image.data) }
+        guard image.data != nil, image.width > 0, image.height > 0 else { throw FormatError("The picture is damaged.") }
+        let scale = min(Double(width) / Double(image.width), Double(height) / Double(image.height))
+        if scale < 1 {
+            resizeImage(&image, max(1, Int(Double(image.width) * scale)), max(1, Int(Double(image.height) * scale)))
+        }
+        // How a PNG may come: greys or colours, each with or without alpha, which is left out.
+        let step: Int
+        switch image.format {
+        case .uncompressedGrayscale: step = 1
+        case .uncompressedGrayAlpha: step = 2
+        case .uncompressedR8g8b8: step = 3
+        case .uncompressedR8g8b8a8: step = 4
+        default: throw FormatError("The picture's colours aren't of a kind the game reads.")
+        }
+        guard let data = image.data, image.width <= width, image.height <= height else { throw FormatError("The picture couldn't be made to fit.") }
+        let from = UnsafeRawBufferPointer(start: data, count: image.width * image.height * step)
+        var frame = blank(width: width, height: height)
+        let (left, top) = ((width - image.width) / 2, (height - image.height) / 2)
+        for y in 0..<image.height {
+            for x in 0..<image.width {
+                let (source, target) = ((y * image.width + x) * step, ((y + top) * width + x + left) * 4)
+                for channel in 0..<3 { frame[target + channel] = from[source + (step < 3 ? 0 : channel)] }
+            }
+        }
+        return frame
+    }
+
+    /// A frame with nothing in it.
+    static func blank(width: Int, height: Int) -> [UInt8] {
+        var frame = [UInt8](repeating: 255, count: width * height * 4)
+        let color = Palette.background
+        for pixel in stride(from: 0, to: frame.count, by: 4) { (frame[pixel], frame[pixel + 1], frame[pixel + 2]) = (color.r, color.g, color.b) }
+        return frame
+    }
 }

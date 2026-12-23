@@ -61,4 +61,44 @@ struct CityPhotosTests {
             #expect(throws: FormatError.self) { try CityPhotos.save([1, 2, 3], CityPhotos.details(of: city("Joffburg"), mayor: nil), in: folder) }
         }
     }
+
+    // Saves a photo of a city as it stood in a month, taken `age` seconds ago.
+    private func take(_ id: UUID, _ name: String, _ year: Int, _ month: Int, age: Double = 0, in folder: URL) throws -> URL {
+        let file = try CityPhotos.save(Self.png, PhotoDetails(cityID: id, city: name, mayor: nil, year: year, month: month, people: 0, funds: 0), in: folder)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -age)], ofItemAtPath: file.path)
+        return file
+    }
+
+    @Test func anAlbumHasACitysPhotosInTheCitysOrderUnderItsLastName() throws {
+        try inAFolder { folder in
+            let (first, second) = (UUID(), UUID())
+            let late = try take(first, "Zed", 1950, 1, age: 30, in: folder)
+            // Two from one month go by when they were taken, whatever they're called.
+            let june = [try take(first, "Zed", 1900, 6, age: 10, in: folder), try take(first, "Zed", 1900, 6, age: 20, in: folder)]
+            let renamed = try take(first, "Alder", 1960, 2, in: folder)
+            _ = try take(second, "Birch", 1900, 1, in: folder)
+
+            let albums = CityPhotos.albums(in: folder)
+            #expect(albums.map(\.name) == ["Alder", "Birch"])
+            #expect(albums.first?.cityID == first)
+            #expect(albums.first?.photos.map(\.file.lastPathComponent) == [june[1], june[0], late, renamed].map(\.lastPathComponent))
+        }
+    }
+
+    @Test func aPhotoThatDoesntSayWhoseItIsHasAnAlbumOfItsOwn() throws {
+        try inAFolder { folder in
+            #expect(CityPhotos.albums(in: folder).isEmpty && !CityPhotos.hasPhotos(in: folder))
+            let photo = try take(UUID(), "Zed", 1900, 1, in: folder)
+            try Data(Self.png).write(to: folder.appendingPathComponent("cropped.PNG"))
+            try Data("no picture".utf8).write(to: folder.appendingPathComponent("broken.png"))
+            try Data("notes".utf8).write(to: folder.appendingPathComponent("notes.txt"))
+
+            let albums = CityPhotos.albums(in: folder)
+            #expect(albums.map(\.name) == ["Zed", nil])
+            #expect(Set(albums.last?.photos.map(\.file.lastPathComponent) ?? []) == ["cropped.PNG", "broken.png"])
+            #expect(CityPhotos.hasPhotos(in: folder))
+            #expect(try CityPhotos.read(photo) == [UInt8](Data(contentsOf: photo)))
+            #expect(throws: FormatError.self) { try CityPhotos.read(folder.appendingPathComponent("gone.png")) }
+        }
+    }
 }

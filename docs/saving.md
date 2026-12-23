@@ -54,7 +54,9 @@ The camera on the tool strip, or P, saves a picture of the part of the city on t
 | `year`, `month` | The city's date, with months from 1 to 12 |
 | `people`, `funds` | Its population and treasury |
 
-`PhotoFile` in `citylimits-files` reads and writes the details, and `CityPhotos` in `citylimits-core/Sources/CityLimitsCore/Saving/` names the files.
+**Photo Album**, on the main menu, has an album for each city, oldest photo first by the city's date. It goes by `cityId`, so a renamed city keeps its album, under the name in its last photo, wherever its files are in `Photos` or a folder inside it. A click on the news ticker's line about a new photo opens it there. Any other PNG in those folders, or a photo whose details were dropped or damaged, is under Other Photos. One over 64 MB or 64 million pixels isn't shown, and the album says so.
+
+`PhotoFile` in `citylimits-files` reads and writes the details; `CityPhotos` in `citylimits-core/Sources/CityLimitsCore/Saving/` names the files and sorts them into albums.
 
 ## A city from a newer version
 

@@ -1,5 +1,15 @@
-// Photos of the city: the camera's button, and what the ticker says once one is taken.
+// Photos of the city: the camera's button, what the ticker says once one is taken, and the album.
 
 1.take ^Take A Photo^
 2.saved ^Saved a photo of %s^
 3.notTaken ^No photo taken: %s^
+4.album ^Photo Album^
+5.albums ^Albums^
+6.none ^No photos yet^
+7.others ^Other Photos^
+8.place ^%s of %s^
+9.previous ^Previous^
+10.next ^Next^
+11.funds ^Funds %s^
+12.cannotOpen ^Can't open the photo: %s^
+13.close ^Close^

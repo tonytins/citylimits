@@ -25,6 +25,7 @@
   <Style name="note" textColor="accent" fontSize="caption"/>
   <Style name="smallWarning" textColor="#96101A" fontSize="caption"/>
 
+  <Style name="onPhoto" textColor="#EBF0F6" fontSize="body"/>
   <Style name="largeFigure" textColor="text" fontSize="largeTitle"/>
   <Style name="largeWarning" textColor="#96101A" fontSize="largeTitle"/>
 

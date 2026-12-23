@@ -72,11 +72,18 @@ final class CityScreen {
     var barName: String?
     /// Where photos of the city go, or nil where none are taken, as in the editor.
     var photosFolder: URL? {
-        didSet { tools.onCamera = photosFolder == nil ? nil : { [unowned self] in isPhotoDue = true } }
+        didSet {
+            tools.onCamera = photosFolder == nil ? nil : { [unowned self] in isPhotoDue = true }
+            album = photosFolder.map { AlbumWindow(folder: $0) }
+            if let album { add(album.frame, dims: true) }
+        }
     }
     // Whether the next frame takes a photo, which can't be drawn while input is handled.
     private var isPhotoDue = false
+    private var album: AlbumWindow?
     private var savingPhoto: InBackground<Result<URL, FormatError>>?
+    // What a link to a photo starts with, before its path.
+    private static let photoLink = "photo:"
     // How long leaving the city waits for its last photo.
     private static let photoSeconds = 3.0
     /// Told when Escape is pressed and there's no stroke or window for it to close.
@@ -195,6 +202,7 @@ final class CityScreen {
         view.unload()
         zoneTypeArt.unload()
         portraits.unload()
+        album?.unload()
     }
 
     /// Where the map is looked at from, and with which tool.
@@ -469,6 +477,7 @@ final class CityScreen {
         if !pace.waitsForWindows || !windows.hasModal { pace.run(city, elapsed) }
         keepPlayerTime(elapsed)
         hearOfPhoto()
+        album?.refresh(in: windows)
         view.animate(elapsed, speed: shownSpeed)
         if windows.isOpen(budget.frame) { budget.show() }
         if windows.isOpen(demand.frame) { demand.show() }
@@ -524,7 +533,12 @@ final class CityScreen {
     private func openLink(_ item: NewsItem) {
         if item.kind == .notice {
             view.cancelStroke()
-            if let link = item.link { onLink?(link) }
+            guard let link = item.link else { return }
+            if link.hasPrefix(Self.photoLink) {
+                album?.open(at: URL(fileURLWithPath: String(link.dropFirst(Self.photoLink.count))), of: city.id, in: windows)
+            } else {
+                onLink?(link)
+            }
             return
         }
         if item.kind == .advisor {
@@ -605,7 +619,7 @@ final class CityScreen {
         switch saved {
         case .success(let file):
             gameLog.info("Saved a photo of \(city.name) to \(file.path)")
-            advise(gameText.string(PhotoText.saved, city.name))
+            advise(gameText.string(PhotoText.saved, city.name), link: Self.photoLink + file.path)
         case .failure(let error): tellPhotoFailed(error)
         }
     }

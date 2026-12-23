@@ -40,8 +40,8 @@ struct MainMenuLayout {
     }
 }
 
-/// The main menu: the game's name over New Game, Load Game, Scenarios, Regions, Join Region,
-/// Settings, and Quit, and a tower over the skyline that scrolls by behind them. Its windows open
+/// The main menu: the game's name over New Game, Load Game, Scenarios, Regions, Join Region, Photo
+/// Album, Settings, and Quit, and a tower over the skyline that scrolls by behind them. Its windows open
 /// over it.
 @MainActor
 final class MainMenu {
@@ -63,7 +63,7 @@ final class MainMenu {
     }
 
     private enum Item: CaseIterable {
-        case newGame, loadGame, scenarios, regions, joinRegion, settings, quit
+        case newGame, loadGame, scenarios, regions, joinRegion, photoAlbum, settings, quit
 
         var title: String {
             switch self {
@@ -72,6 +72,7 @@ final class MainMenu {
             case .scenarios: gameText.string(MenuText.scenarios)
             case .joinRegion: gameText.string(MenuText.joinRegion)
             case .regions: gameText.string(MenuText.regions)
+            case .photoAlbum: gameText.string(PhotoText.album)
             case .settings: gameText.string(MenuText.settings)
             case .quit: gameText.string(MenuText.quit)
             }
@@ -92,6 +93,7 @@ final class MainMenu {
     private let notice = NoticeWindow()
     private let scenariosFolder: URL
     private let settingsWindow = SettingsWindow()
+    private let album: AlbumWindow
     private let load: LoadWindow
     private let scenarios: ScenarioWindow
     private let join: JoinWindow
@@ -105,7 +107,7 @@ final class MainMenu {
 
     /// A menu that loads cities from `load` and lists challenges from `scenarios`.
     init(
-        assets: GameAssets, skyline: Skyline, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper, regionsFolder: URL,
+        assets: GameAssets, skyline: Skyline, version: String, settings: SettingsKeeper, load: LoadWindow, scenarios: ScenarioWindow, scenariosFolder: URL, regions: RegionsKeeper, regionsFolder: URL, photosFolder: URL,
         installed: @escaping () -> (definitions: CityDefinitions, problems: [String])
     ) {
         self.assets = assets
@@ -115,6 +117,7 @@ final class MainMenu {
         self.version = version
         self.settings = settings
         self.load = load
+        album = AlbumWindow(folder: photosFolder)
         self.scenarios = scenarios
         join = JoinWindow(regions: regions)
         self.regions = regions
@@ -160,6 +163,7 @@ final class MainMenu {
         newScenario.unload()
         newCity.unload()
         load.unload()
+        album.unload()
         ownRegions.land.unload()
         scenarios.unload()
         if let titleFont { UnloadFont(titleFont) }
@@ -172,7 +176,8 @@ final class MainMenu {
         tow = phrases?.startTow()
         commandLineSeed = seed
         choice = nil
-        // Load Game and Scenarios are dimmed while there's nothing to open.
+        // Load Game, Scenarios, and Photo Album are dimmed while there's nothing to open.
+        album.lookForPhotos()
         load.refreshList(found?.cities)
         scenarios.refreshList(found?.challenges)
     }
@@ -219,6 +224,7 @@ final class MainMenu {
         if windows.isOpen(ownRegions.land.frame) { ownRegions.land.refresh() }
         ownRegions.mods.refresh()
         load.refresh()
+        album.refresh(in: windows)
         scenarios.refresh()
         if IsKeyPressed(.escape), let front = windows.frontWindow, front !== ownRegions.mods.frame || !ownRegions.mods.isWorking {
             windows.close(front)
@@ -231,6 +237,7 @@ final class MainMenu {
         case .quit: choice = .quit
         case .loadGame: load.open(in: windows)
         case .scenarios: scenarios.open(in: windows)
+        case .photoAlbum: album.open(in: windows)
         case .joinRegion: join.open(in: windows)
         case .regions: ownRegions.open(in: windows)
         }
@@ -255,6 +262,7 @@ final class MainMenu {
         switch item {
         case .loadGame: load.hasCities
         case .scenarios: scenarios.hasScenarios
+        case .photoAlbum: album.hasPhotos
         default: true
         }
     }

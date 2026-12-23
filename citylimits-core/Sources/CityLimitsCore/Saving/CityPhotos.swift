@@ -2,6 +2,23 @@ import CityLimitsFiles
 import Foundation
 
 public typealias PhotoDetails = CityLimitsFiles.PhotoDetails
+public typealias PhotoFile = CityLimitsFiles.PhotoFile
+
+/// The photos of one city, oldest first by the city's date.
+public struct PhotoAlbum: Equatable, Sendable {
+    public struct Photo: Equatable, Sendable {
+        public let file: URL
+        /// What it says of its city, or nil when it says nothing, as after another program saved it.
+        public let details: PhotoDetails?
+    }
+
+    /// The city's id, or nil for the album of the photos that don't say whose they are.
+    public let cityID: UUID?
+    /// The city's name in its last photo, or nil for that album.
+    public var name: String? { photos.last?.details?.city }
+    /// Never empty.
+    public let photos: [Photo]
+}
 
 /// The photos of cities, in a folder for each city inside the photos folder.
 public enum CityPhotos {
@@ -55,5 +72,74 @@ public enum CityPhotos {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         return files.lazy.filter { $0.pathExtension.lowercased() == PhotoFile.fileExtension }.sorted { $0.path < $1.path }.lazy
             .compactMap { (try? PhotoFile.details(of: $0))??.cityID }.first
+    }
+
+    // MARK: Looking through them
+
+    /// The most photos that are looked through.
+    static let mostListed = 20_000
+
+    /// The album of each city, by name, and then one of the photos that don't say whose they are.
+    /// Reads the start of every photo in the folder and in the folders inside it.
+    public static func albums(in photosFolder: URL) -> [PhotoAlbum] {
+        var found: [UUID?: [(photo: PhotoAlbum.Photo, taken: Date)]] = [:]
+        for file in files(in: photosFolder).prefix(mostListed) {
+            let details = (try? PhotoFile.details(of: file)) ?? nil
+            let taken = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+            found[details?.cityID, default: []].append((PhotoAlbum.Photo(file: file, details: details), taken))
+        }
+        let albums = found.map { id, photos in
+            // Two from one month go by when they were taken, and then by name, so the order always comes out the same.
+            PhotoAlbum(cityID: id, photos: photos.sorted { first, second in
+                let (month, other) = (months(first.photo.details), months(second.photo.details))
+                if month != other { return month < other }
+                if first.taken != second.taken { return first.taken < second.taken }
+                return first.photo.file.path < second.photo.file.path
+            }.map(\.photo))
+        }
+        return albums.sorted { first, second in
+            guard let name = first.name else { return false }
+            guard let other = second.name else { return true }
+            let order = name.compare(other, options: [.caseInsensitive, .numeric])
+            return order == .orderedSame ? (first.cityID?.uuidString ?? "") < (second.cityID?.uuidString ?? "") : order == .orderedAscending
+        }
+    }
+
+    private static func months(_ details: PhotoDetails?) -> Int { details.map { $0.year * 12 + $0.month } ?? 0 }
+
+    /// Whether there's any photo to look at. Stops at the first.
+    public static func hasPhotos(in photosFolder: URL) -> Bool {
+        let entries = contents(of: photosFolder)
+        return entries.contains(where: isPhoto) || entries.contains { isFolder($0) && contents(of: $0).contains(where: isPhoto) }
+    }
+
+    // The PNGs in the folder and in the folders inside it.
+    private static func files(in photosFolder: URL) -> [URL] {
+        let entries = contents(of: photosFolder)
+        return entries.filter(isPhoto) + entries.filter(isFolder).flatMap { contents(of: $0).filter(isPhoto) }
+    }
+
+    private static func isFolder(_ entry: URL) -> Bool { (try? entry.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true }
+
+    private static func contents(of folder: URL) -> [URL] {
+        (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)) ?? []
+    }
+
+    private static func isPhoto(_ file: URL) -> Bool { file.pathExtension.lowercased() == PhotoFile.fileExtension }
+
+    /// A photo's bytes.
+    public static func read(_ file: URL) throws(FormatError) -> [UInt8] {
+        let bytes: Data
+        do {
+            let handle = try FileHandle(forReadingFrom: file)
+            defer { try? handle.close() }
+            bytes = try handle.read(upToCount: PhotoFile.maxBytes + 1) ?? Data()
+        } catch {
+            throw FormatError("\(file.lastPathComponent) couldn't be read.")
+        }
+        guard bytes.count <= PhotoFile.maxBytes else {
+            throw FormatError("\(file.lastPathComponent) is bigger than \(PhotoFile.maxBytes / (1024 * 1024)) MB.")
+        }
+        return Array(bytes)
     }
 }
