@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.401
+
+- **Choosing a place for a deal's building** minimizes Meet as well as the petition.
+
 ## 0.9.400
 
 - **A petition opens in a window of its own**, from Meet or the news ticker, with a larger portrait. It closes once you've answered, or after you've placed the building of a deal. If the city stops asking while you're reading, it stays open with its answers dimmed.

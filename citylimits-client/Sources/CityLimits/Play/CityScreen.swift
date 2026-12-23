@@ -150,7 +150,12 @@ final class CityScreen {
         meet.onPetition = { [unowned self] in petition.open(on: $0, in: windows) }
         petition.mayorTitle = { [unowned self] in mayorTitle }
         petition.petitions = { [unowned self] in playerTime.openPetitions(in: city) }
-        petition.onPlace = { [unowned self] building in tools.hold(offered: building) }
+        petition.onPlace = { [unowned self] building in
+            // Both out of the way of the map.
+            windows.minimize(petition.frame)
+            windows.minimize(meet.frame)
+            tools.hold(offered: building)
+        }
         petition.onProblem = { [unowned self] problem in advise(problem) }
         drawers[ObjectIdentifier(petition.frame)] = { [unowned self] bounds in petition.draw(in: bounds) }
         drawers[ObjectIdentifier(petition.opinionFrame)] = { [unowned self] bounds in petition.drawOpinion(in: bounds) }

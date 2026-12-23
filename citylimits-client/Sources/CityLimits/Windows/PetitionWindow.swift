@@ -80,10 +80,7 @@ final class PetitionWindow {
             switch petition {
             case .ordinance(let ordinance): answer(.setOrdinance(ordinance.id, enacted: true), in: windows)
             case .taxCut(let cut): answer(.cutTax(to: cut.to), in: windows)
-            case .deal(let building, _):
-                // Out of the way of the map, until the building is placed.
-                windows.minimize(frame)
-                onPlace?(building)
+            case .deal(let building, _): onPlace?(building)
             }
         case "turnDown": answer(.declinePetition(petition.id), in: windows)
         case "ask":
