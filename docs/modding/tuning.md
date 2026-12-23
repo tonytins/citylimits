@@ -11,7 +11,8 @@ Mods/
     zones.xml
     transport/roads.xml
     art/hotel.png
-    english.dir/_1_ordinances.cst   ordinances' words, if not in the XML
+    english.dir/             words, if not in the XML
+      _1_ordinances.cst
 ```
 
 Every spec file is a `<definitions>` with one element for each thing it changes, in any order:
@@ -37,6 +38,37 @@ The file lists only what it changes. A value you leave out keeps the base game's
 `version="1"` is the version of the file format, and is required. The [first mod](./README.md#writing-your-first-mod) shows the two optional lines that name the schema, [`definitions.v1.xsd`](../schemas/definitions.v1.xsd), so an editor such as VS Code can check the file and suggest names as you type; the examples below leave them out. A file may also say `requires`, followed by extensions to the format it can't do without. There are none yet, so a file that names one is refused.
 
 The base game's own spec files are in the `common` folder beside the settings, where you can read every value the game plays with, in the same format. See [Modding CityLimits](./README.md#the-base-games-files).
+
+## Words in tables
+
+Words can go in the XML, beside the numbers, or in tables of their own, as [the game's own text](../text.md#editing-a-table) does. A table is a file in the mod's `english.dir` folder, with exactly one of these names, in UTF-8:
+
+| Table | Whose words | What it can say |
+|---|---|---|
+| `_1_ordinances.cst` | An ordinance's | `name`, `description`, `petition` |
+| `_2_zones.cst` | A zone's, or a zone type's | `name`, `description` |
+| `_3_places.cst` | A power plant's, service's, facility's, or building's | `name`, `description`, and for a building with [a deal](#deals), `petition` |
+| | Infrastructure's | `description` |
+| `_4_advisors.cst` | An advisor's | `name`, `role`, `introduction`, `opinion` for any ordinance, and `opinion.` with an id for one, such as `opinion.bikeLanes` |
+| `_5_topics.cst` | A topic's | `headline`, `advice` |
+| `_6_petitioners.cst` | A petitioner's | `name`, `plea` |
+
+```text
+// Bike lanes
+1.bikeLanes.name ^Bike lanes^
+2.bikeLanes.description ^A painted lane on every road^
+3.bikeLanes.petition ^Cyclists Ask {mayor} For A Lane; Pedestrians Ask For It Back^
+```
+
+- Each line has a number of its own, then the id, then what it says. The limits are the same as in the XML.
+- The table's words win over the XML's, and what it leaves out stays as the XML has it.
+- A table only words what's there. A new ordinance, advisor, or anything else still needs its `name` in the XML, and a new topic its headline and advice. That way the mod also works in a version that doesn't know the table.
+- It can word the game's own, such as `kit` or `coal`, and another mod's, if that mod's id comes first. A topic of the game's needs both its headline and its advice.
+- The tax cut's headline is `taxCut.petition`, in `_1_ordinances.cst`. A headline for something nobody asks for is ignored.
+- [Readings](#what-the-query-window-says) stay in the XML.
+- A percent sign is written `%%`, and a text can't hold a caret.
+
+A mistake in a table, such as an id nothing has, skips the mod, as one in its XML does. In a region, players get the words with the rules.
 
 ## Zones
 
@@ -371,21 +403,7 @@ An ordinance's words can go in its XML:
 
 The text inside `<petition>` is the headline on the ticker, 1 to 120 characters, with `{city}` for the city's name and `{mayor}` for its mayor, such as `Mayor Ann`, or `Mayor` for one who hasn't given a name. Without one, the game writes its own: `Residents Of Joffburg Petition Mayor Ann: Bike Lanes`. Changing a petition replaces its headline too.
 
-Or they can go in a table, apart from the numbers, as [the game's own text](../text.md#editing-a-table) does. Put it in the mod's folder as `english.dir/_1_ordinances.cst`, with exactly that name, in UTF-8:
-
-```text
-// Bike lanes
-1.bikeLanes.name ^Bike lanes^
-2.bikeLanes.description ^A painted lane on every road^
-3.bikeLanes.petition ^Cyclists Ask {mayor} For A Lane; Pedestrians Ask For It Back^
-```
-
-- Each line has a number of its own, then the ordinance's id, then `name`, `description`, or `petition`.
-- The table's words win over the XML's, and what it leaves out stays as the XML has it. A new ordinance still needs a `name` in its XML.
-- It can word any ordinance, the game's included. A headline for one nobody asks for is ignored.
-- A percent sign is written `%%`, and a text can't hold a caret.
-
-A mistake in the table, such as an id no ordinance has, skips the mod, as one in its XML does. In a region, players get the words with the rules.
+Or they can go in [a table](#words-in-tables), as anything else's can.
 
 ## What the Query window says
 

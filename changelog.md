@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.500
+
+- **Mods can keep all their words in tables**: names, descriptions, headlines, and what advisors and petitioners say, where only ordinances' could be. See [Words in tables](docs/modding/tuning.md#words-in-tables).
+
 ## 0.9.404
 
 - **More to read on the news ticker**: over 40 new headlines, longer ones from the advisors and the city, and a new running story about accordions.

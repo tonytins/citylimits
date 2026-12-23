@@ -228,6 +228,89 @@ struct DefinitionTests {
         }
     }
 
+    @Test func everyTableWordsWhatItsXMLHas() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            func mod(_ id: String, _ table: String, _ words: String) throws {
+                let directory = folder.appendingPathComponent(id)
+                try FileManager.default.createDirectory(at: directory.appendingPathComponent("english.dir"), withIntermediateDirectories: true)
+                let manifest = directory.appendingPathComponent("mod.xml")
+                try #"<mod version="1" id="\#(id)" name="Mod"/>"#.write(to: manifest, atomically: true, encoding: .utf8)
+                try Self.words.write(to: directory.appendingPathComponent("rules.xml"), atomically: true, encoding: .utf8)
+                try words.write(to: directory.appendingPathComponent("english.dir/\(table).cst"), atomically: true, encoding: .utf8)
+            }
+            try mod("a-good", "_1_ordinances", "1.taxCut.petition ^Wallets Weep^")
+            try mod("a-good", "_2_zones", "1.hotel.name ^Inns^\n2.hotel.description ^Clean sheets^\n3.commercial.name ^Market^\n4.hotel.motto ^Zzz^")
+            try mod("a-good", "_3_places", """
+                1.vault.name ^Seed bank^
+                2.vault.petition ^Hedgehog Offers A Vault^
+                3.coal.name ^Smoky plant^
+                4.police.description ^Mostly paperwork^
+                5.stadium.name ^Arena^
+                6.road.description ^Goes places^
+                7.bulldozer.description ^Goes through places^
+                8.road.name ^Street^
+                """)
+            try mod("a-good", "_4_advisors", """
+                1.moss.role ^Parks^
+                2.moss.introduction ^No hurry, {mayor}.^
+                3.moss.opinion ^Later.^
+                4.moss.opinion.salesTax ^Never.^
+                5.kit.opinion.deal-vault ^Is it locked?^
+                """)
+            try mod("a-good", "_5_topics", "1.greenery.advice ^Lay a park^\n2.traffic.headline ^Cars!^\n3.traffic.advice ^Fewer.^")
+            try mod("a-good", "_6_petitioners", "1.fern.plea ^Please, {mayor}.^\n2.fern.name ^Fern H.^")
+
+            try mod("b-zone", "_2_zones", "1.motel.name ^Inn^")
+            try mod("c-place", "_3_places", "1.moat.name ^Moat^")
+            try mod("d-both", "_3_places", "1.fire.name ^Fire^")
+            try #"<definitions version="1"><building id="fire" on="hospital" name="Bonfire"/></definitions>"#
+                .write(to: folder.appendingPathComponent("d-both/z.xml"), atomically: true, encoding: .utf8)
+            try mod("e-advisor", "_4_advisors", "1.moss.opinion.sales-tax ^No^")
+            try mod("f-half", "_5_topics", "1.roads.headline ^Cars!^")
+            try mod("g-long", "_6_petitioners", "1.fern.plea ^\(String(repeating: "z", count: 401))^")
+
+            let (definitions, problems) = SpecFolders.loadMods(folder, onto: .base)
+            #expect(definitions.mods.map(\.id) == ["a-good"])
+            #expect(definitions.economy.taxCut?.headline == "Wallets Weep")
+            let hotel = try #require(definitions.zoneTypes["hotel"])
+            #expect(hotel.name == "Inns" && hotel.notes.description == "Clean sheets" && definitions.zone(.commercial).name == "Market")
+            let vault = try #require(definitions.buildings.first { $0.id == "vault" })
+            #expect(vault.name == "Seed bank" && vault.deal?.petition.headline == "Hedgehog Offers A Vault" && vault.deal?.fee == 300)
+            #expect(definitions.plant(.coalPowerPlant).name == "Smoky plant" && definitions.facility(.stadium).name == "Arena")
+            #expect(definitions.service(.policeStation).notes.description == "Mostly paperwork")
+            #expect(definitions.infrastructure.notes["road"]?.description == "Goes places" && definitions.infrastructure.notes["bulldozer"] == nil)
+            let moss = try #require(definitions.advisors.first { $0.id == "moss" })
+            #expect(moss.name == "Moss" && moss.role == "Parks" && moss.introduction == "No hurry, {mayor}.")
+            #expect(moss.opinions == [.init(ordinance: nil, words: "Later."), .init(ordinance: "salesTax", words: "Never.")])
+            #expect(definitions.advisors.first { $0.id == "kit" }?.opinions == [.init(ordinance: "deal-vault", words: "Is it locked?")])
+            func topic(_ id: String) -> AdvisorTopic.Words? { definitions.advisorTopics.first { $0.id == id }?.words }
+            #expect(topic("greenery") == .init(headline: "Trees Wanted", advice: "Lay a park") && topic("traffic") == .init(headline: "Cars!", advice: "Fewer."))
+            let fern = try #require(definitions.petitioners.first { $0.id == "fern" })
+            #expect(fern.name == "Fern H." && fern.plea == "Please, {mayor}.")
+            // A region's rules carry every one of them.
+            #expect(try CityDefinitions(rules: definitions.rules { _ in nil }, art: folder) == definitions)
+
+            #expect(problems == [
+                "The mod 'b-zone' was skipped: english.dir/_2_zones.cst: motel.name: 'motel' isn't a zone.",
+                "The mod 'c-place' was skipped: english.dir/_3_places.cst: moat.name: 'moat' isn't a building or infrastructure.",
+                "The mod 'd-both' was skipped: english.dir/_3_places.cst: fire.name: 'fire' is a mod's building and one of the game's own, so its words have to be in the XML.",
+                "The mod 'e-advisor' was skipped: english.dir/_4_advisors.cst: moss.opinion.sales-tax: 'sales-tax' needs 1 to 64 letters and digits, starting with a letter.",
+                "The mod 'f-half' was skipped: english.dir/_5_topics.cst: roads: needs its headline and its advice together.",
+                "The mod 'g-long' was skipped: english.dir/_6_petitioners.cst: fern.plea: needs 1 to 400 characters, not 401.",
+            ])
+        }
+    }
+
+    // What the tables above word.
+    private static let words = """
+        <definitions version="1">
+          <zoneType id="hotel" on="commercial" name="Hotels"/>
+          <building id="vault" on="hospital" name="Vault"><deal petitioner="fern" fee="300"><petition when="budgetTrouble"/></deal></building>
+          <advisor id="moss" name="Moss"/>
+          <topic id="greenery" advisor="moss" when="crime" above="60"><headline>Trees Wanted</headline><advice>Plant some</advice></topic>
+        </definitions>
+        """
+
     // MARK: XML
 
     private static func xml(_ entries: String, root: String = #"version="1""#) -> SpecFile {

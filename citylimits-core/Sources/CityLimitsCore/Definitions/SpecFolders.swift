@@ -60,6 +60,7 @@ public enum SpecFolders {
     /// file but the mod's own `mod.xml`.
     public static func read(_ folder: URL) throws(FormatError) -> [SpecFile] {
         var paths: [String] = []
+        let tables = ModTable.allCases.map(\.path)
         func walk(_ directory: URL, _ relative: String, depth: Int) throws(FormatError) {
             guard depth <= maxDepth else { return }
             let entries: [URL]
@@ -73,8 +74,8 @@ public enum SpecFolders {
                 let path = relative.isEmpty ? name : "\(relative)/\(name)"
                 if (try? entry.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
                     try walk(entry, path, depth: depth + 1)
-                } else if name.lowercased().hasSuffix(".cst"), !name.hasPrefix("."), path != ModText.ordinances {
-                    coreLog.warning("\(folder.lastPathComponent)/\(path): isn't a table this version knows, so it's ignored. An ordinance's words are in \(ModText.ordinances).")
+                } else if name.lowercased().hasSuffix(".cst"), !name.hasPrefix("."), !tables.contains(path) {
+                    coreLog.warning("\(folder.lastPathComponent)/\(path): isn't a table this version knows, so it's ignored. It knows \(tables.joined(separator: ", ")).")
                 } else if isXML(name) && path != manifest {
                     paths.append(path)
                     guard paths.count <= maxFiles else { throw FormatError("it holds more than \(maxFiles) spec files.") }
@@ -156,12 +157,7 @@ public enum SpecFolders {
                 }
                 let manifest = try readManifest(mod)
                 info = manifest
-                let files = try read(mod)
-                var applied = try definitions.applying(files, folder: mod)
-                let words = mod.appendingPathComponent(ModText.ordinances)
-                if FileManager.default.fileExists(atPath: words.path) {
-                    applied = try applied.worded(by: SpecFile(ModText.ordinances, try readBounded(words)))
-                }
+                var applied = try applying(mod, to: definitions)
                 applied.mods.append(AppliedMod(id: manifest.id, name: manifest.name, version: nil, author: manifest.author))
                 definitions = applied
                 installed.append(InstalledMod(folder: name, info: info, state: .on))
@@ -170,6 +166,17 @@ public enum SpecFolders {
             }
         }
         return (definitions, installed, problems)
+    }
+
+    /// Definitions with a folder's spec files on top, and then the words in its tables.
+    private static func applying(_ folder: URL, to definitions: CityDefinitions) throws(FormatError) -> CityDefinitions {
+        var applied = try definitions.applying(try read(folder), folder: folder)
+        for table in ModTable.allCases {
+            let file = folder.appendingPathComponent(table.path)
+            guard FileManager.default.fileExists(atPath: file.path) else { continue }
+            applied = try applied.worded(by: table, try readBounded(file), folder: folder.lastPathComponent)
+        }
+        return applied
     }
 
     private static func readManifest(_ mod: URL) throws(FormatError) -> ModManifest {
@@ -217,7 +224,7 @@ public enum SpecFolders {
     /// whole folder, and the game plays with its own numbers.
     public static func loadBase(_ folder: URL) -> (definitions: CityDefinitions, problem: String?) {
         do throws(FormatError) {
-            return (try CityDefinitions.base.applying(try read(folder), folder: folder), nil)
+            return (try applying(folder, to: .base), nil)
         } catch {
             return (.base, "The base game's files in '\(folder.path)' were skipped: \(error.message)")
         }

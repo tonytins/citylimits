@@ -58,6 +58,8 @@ public enum SpecFormat {
         "crime": .crime, "industrialPollution": .industrialPollution, "fires": .fires, "powerCapacity": .powerCapacity, "traffic": .traffic,
     ]
 
+    static func use(_ id: String, in ids: KeyValuePairs<String, TileUse>) -> TileUse? { ids.first { $0.key == id }?.value }
+
     static func name(_ effect: InfluenceEffect) -> String { influenceEffects.first { $0.value == effect }!.key }
     static func name(_ effect: OrdinanceEffect) -> String { ordinanceEffects.first { $0.value == effect }!.key }
 
@@ -99,6 +101,20 @@ public enum SpecFormat {
         guard (1...64).contains(id.utf8.count) else { return false }
         let parts = id.split(separator: "-", omittingEmptySubsequences: false)
         return parts.allSatisfy { part in !part.isEmpty && part.utf8.allSatisfy { (0x61...0x7A).contains($0) || (0x30...0x39).contains($0) } }
+    }
+}
+
+extension AdvisorSpec {
+    /// Gives them words on an ordinance, in place of any they had on it.
+    mutating func think(_ words: String, of ordinance: String?, at place: String) throws(FormatError) {
+        if let index = opinions.firstIndex(where: { $0.ordinance == ordinance }) {
+            opinions[index].words = words
+            return
+        }
+        guard opinions.count < SpecFormat.maxOpinions else {
+            throw FormatError("\(place): '\(id)' has \(SpecFormat.maxOpinions) opinions, the most there can be.")
+        }
+        opinions.append(Opinion(ordinance: ordinance, words: words))
     }
 }
 
@@ -508,19 +524,17 @@ extension CityDefinitions {
     private static func addOpinions(to advisor: inout AdvisorSpec, _ entry: inout XMLFields) throws(FormatError) {
         var seen = Set<String?>()
         for var each in try entry.entries("opinions", of: "opinion") ?? [] {
-            let ordinance = try each.string("on").map { (id: String) throws(FormatError) in Petition.buildingID(ofDeal: id) == nil ? try validId(id, at: each.at("on")) : id }
+            let ordinance = try each.string("on").map { (id: String) throws(FormatError) in try opinionId(id, at: each.at("on")) }
             guard seen.insert(ordinance).inserted else { throw FormatError("\(each.path): '\(ordinance ?? "any other")' is given twice.") }
             each.finish()
             let words = try SpecFormat.line(each.tag.text, atMost: SpecFormat.maxSpeechLength, at: each.path)
-            if let index = advisor.opinions.firstIndex(where: { $0.ordinance == ordinance }) {
-                advisor.opinions[index].words = words
-                continue
-            }
-            guard advisor.opinions.count < SpecFormat.maxOpinions else {
-                throw FormatError("\(each.path): '\(advisor.id)' has \(SpecFormat.maxOpinions) opinions, the most there can be.")
-            }
-            advisor.opinions.append(AdvisorSpec.Opinion(ordinance: ordinance, words: words))
+            try advisor.think(words, of: ordinance, at: each.path)
         }
+    }
+
+    /// What an opinion can be of: an ordinance, a tax cut, or a building's deal.
+    static func opinionId(_ id: String, at place: String) throws(FormatError) -> String {
+        Petition.buildingID(ofDeal: id) == nil ? try validId(id, at: place) : id
     }
 
     // A topic the definitions have is changed by what an entry gives, as when it goes to another
