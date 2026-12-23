@@ -18,9 +18,9 @@ A region has one map, 240 by 200 tiles, kept in its folder from the start and ne
 
 Each city is still run on its own: a disaster stops at its border.
 
-Once a month each city hears of the ones beside it: their names, their people, and which roads, rail, and power lines meet at the border. Its other sides have made-up neighbours, as a city on its own does. In a region played alone, a city that waited hears when it's next opened.
+Once a month each city hears of the ones beside it: their names, their people, and which roads, rail, and power lines meet at the border. Its other sides have made-up neighbours, as a city on its own does.
 
-Money sent to the city next door arrives at once, even in a city that's waiting. Each city keeps the total it has sent and received on each side, and the sender's is written down first. A region stopped between the two pays the difference when it's opened, so nothing is lost or paid twice. A treasury takes in no more than $1,000,000,000 this way, and what's left is tried again each month.
+Money sent to the city next door arrives at once. Each city keeps the total it has sent and received on each side, and the sender's is written down first. A region stopped between the two pays the difference when it's opened, so nothing is lost or paid twice. A treasury takes in no more than $1,000,000,000 this way, and what's left is tried again each month.
 
 ### Nine cities
 
@@ -47,13 +47,15 @@ The cities fill the quarters in the order of their old ids. The old region isn't
 
 ### Regions played alone
 
-Cities in [a region played alone](#playing-a-region-alone) can be at different dates, and have to share one before others join. The game asks first, and the server waits to be told:
+The game could play a region alone until 0.9.703. Only the city its player was in moved on, so its cities can be at different dates, and have to share one before the region is hosted. The game asks first, and the server waits to be told:
 
 ```sh
 citylimits-server my-region --catch-up
 ```
 
-The cities that are behind run up to the latest one's date, with no mayor and no disasters. The region as it was is kept beside it as `my-region (offline)`. The copy has ids and a key of its own and no invites, so it's another region, and both can be played.
+The cities that are behind run up to the latest one's date, with no mayor and no disasters. The region as it was is kept beside it as `my-region (offline)`. The copy has ids and a key of its own and no invites, so it's another region, and both can be hosted.
+
+You're mayor of the city you played last. The others have no mayor, and you can elect players to them.
 
 ## The region's rules
 
@@ -122,7 +124,7 @@ The commands are:
 
 ### Power contracts
 
-Two cities side by side can sell power from one to the other, when their power lines meet at the border. Offers wait until they're answered or withdrawn. In a region played alone both cities are the player's, so an offer is accepted at once.
+Two cities side by side can sell power from one to the other, when their power lines meet at the border. Offers wait until they're answered or withdrawn.
 
 A contract begins with the next month, and each month the buyer pays for what it gets:
 
@@ -130,7 +132,6 @@ A contract begins with the next month, and each month the buyer pays for what it
 - A buyer who can't pay gets no power that month and owes nothing. The same goes when the lines no longer meet.
 - Power comes in along the lines at the border, so a city with no plant can live on it.
 - Breaking a contract costs a year's money, which goes to the other city. A city without that much can't break it.
-- In a region played alone, a city that waits buys and sells as it was left. Each month of a contract is paid once, when the first of the two cities gets to it, and the years end on each city's own clock.
 
 ### Comparing two runs
 
@@ -205,12 +206,6 @@ One window has what the host decides: an invite to copy for a mayor, a spectator
 
 The address in the window is this computer's on its own network. Change it to the one players reach you by if they aren't on it.
 
-## Playing a region alone
-
-The game could do this until 0.9.703, and what's left of it is to go, as [the roadmap](./ROADMAP.md) says. A region played alone had no port, and only the city its player was in moved on. The others waited, each at its own date.
-
-One can still be hosted. Its cities [come to one date](#regions-played-alone) first, and you're mayor of the city you played last. The others have no mayor, and you can elect players to them.
-
 ## The region's folder
 
 ```
@@ -242,7 +237,7 @@ citylimits-log 1
 
 `land.txt` has a line of 240 characters for each of the land's 200 rows, or 360 for each of 300 when there's room for nine cities, from the north: `.` for bare land, `~` for water, and `T` for trees. A city takes its quarter when it's founded and keeps its own map from then on, so changing the file would only put the quarters still empty out of step with their neighbours. Without it, or with something else in it, the region doesn't open.
 
-`region.json` is at version 3 for four cities, whose land is in `land.txt`. One for nine is at version 4, which adds `cities`, how many it has room for: 4 or 9. A CityLimits before 0.9.800 refuses it. A version 2 region has only the seed, which its land is grown from each time it opens. It stays at version 2, so the CityLimits it was made in can still open it. A CityLimits before 0.9.603 refuses version 3, as it would found cities on other land. Version 1 had no seed, and a folder for each city under an id of its own. The `id`, a UUID, stays with the region whatever its folder is called, and one from before 0.7.133 is given one when it's opened. `ownDates` is there, and true, once it has been played alone, until its cities are brought together. A version before 0.7.133 ignores both, and runs the cities that are behind up to the latest without asking or keeping a copy.
+`region.json` is at version 3 for four cities, whose land is in `land.txt`. One for nine is at version 4, which adds `cities`, how many it has room for: 4 or 9. A CityLimits before 0.9.800 refuses it. A version 2 region has only the seed, which its land is grown from each time it opens. It stays at version 2, so the CityLimits it was made in can still open it. A CityLimits before 0.9.603 refuses version 3, as it would found cities on other land. Version 1 had no seed, and a folder for each city under an id of its own. The `id`, a UUID, stays with the region whatever its folder is called, and one from before 0.7.133 is given one when it's opened. `ownDates` is there, and true, in one played alone before 0.9.703, until its cities are brought together. A version before 0.7.133 ignores both, and runs the cities that are behind up to the latest without asking or keeping a copy.
 
 A command is in the log, on the disk, before it's answered. Opening a region opens each city's last save and plays its log again, so a server that's killed comes back with every command it answered. At most it loses the last steps it ran since a command or a month's end, and running them again gives the same city. A player who was there comes back to a clock that's up to a month behind, with everything they did still done. If cities' logs end at different steps, the ones behind catch up, unless the region is played alone.
 

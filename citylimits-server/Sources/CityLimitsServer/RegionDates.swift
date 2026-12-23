@@ -2,8 +2,8 @@ import CityLimitsCore
 import CityLimitsNetwork
 import Foundation
 
-/// A region that's played alone has its cities at dates of their own, and one whose players share
-/// it has one clock. Going from the first to the second, the cities that are behind catch up.
+/// A region that was played alone, as it could be before 0.9.703, has its cities at dates of their
+/// own, and one that's hosted has one clock. The cities that are behind catch up first.
 extension Region {
     /// How far apart a region's cities are, if they have to catch up before they share a clock. It
     /// looks at the files alone, so it's quick, and nil for a folder that can't be read.

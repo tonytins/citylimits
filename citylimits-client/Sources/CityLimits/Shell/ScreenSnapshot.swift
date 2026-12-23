@@ -14,7 +14,7 @@ struct ScreenSnapshot: Equatable {
 
     /// Which session is on the screen.
     enum Session: String {
-        case mainMenu, land, play, editor, region, solo, host
+        case mainMenu, land, play, editor, region, host
     }
 
     /// Controls the game draws around the map rather than in a window, such as the tools.

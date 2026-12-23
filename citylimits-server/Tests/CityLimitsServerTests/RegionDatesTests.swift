@@ -5,8 +5,8 @@ import Testing
 
 @testable import CityLimitsServer
 
-/// A region played alone, where each city waits at a date of its own, and what it takes for its
-/// cities to share a clock again.
+/// A region from when one could be played alone, where each city waits at a date of its own, and what
+/// it takes for its cities to share a clock again.
 struct RegionDatesTests {
     private let temporary = try! TemporaryFolder()
     private var folder: URL { temporary.url.appendingPathComponent("Valley") }
@@ -18,13 +18,19 @@ struct RegionDatesTests {
     private func together() throws -> URL { try Region.bringTogether(folder, definitions: .base, warn: { Issue.record("\($0)") }) }
     private func steps(_ region: Region) -> [Int] { region.cities.map(\.city.tickCount) }
 
+    // One could found cities then as well, all in the region's first January.
+    private func found(_ northwest: String, _ southeast: String) throws {
+        try Region.create(at: folder, land: RegionLand(seed: 2000))
+        let region = try open(folder, isAlone: false)
+        try region.found(.northwest, name: northwest)
+        try region.found(.southeast, name: southeast)
+    }
+
     // Port Town three years and a bit in, and Hill Town two months.
     private func apart() throws {
-        try Region.create(at: folder, land: RegionLand(seed: 2000))
+        try found("Port Town", "Hill Town")
         let region = try open(folder, isAlone: true)
-        try region.found(.northwest, name: "Port Town")
         try region.run(steps: 3 * Self.year + 5, in: "northwest")
-        try region.found(.southeast, name: "Hill Town")
         _ = try region.perform(.setTaxRate(4), in: "southeast")
         try region.run(steps: 128, in: "southeast")
         try region.save()
@@ -66,13 +72,10 @@ struct RegionDatesTests {
     }
 
     @Test func citiesAtOneDateNeedNothing() throws {
-        try Region.create(at: folder, land: RegionLand(seed: 2000))
+        try found("Town", "Town")
         do {
             let region = try open(folder, isAlone: true)
-            for quarter in [RegionLand.Quarter.northwest, .southeast] {
-                try region.found(quarter, name: "Town")
-                try region.run(steps: 100, in: quarter.rawValue)
-            }
+            for id in ["northwest", "southeast"] { try region.run(steps: 100, in: id) }
             try region.save()
         }
         #expect(Region.datesApart(folder) == nil)

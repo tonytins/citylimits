@@ -33,7 +33,8 @@ public final class Region {
     public let folder: URL
     /// Which region this is, whatever its folder is called. A copy has one of its own.
     public let id: UUID
-    /// Whether each city has its own date, and runs while the others wait.
+    /// Whether each city has its own date, and runs while the others wait, as in a region from before
+    /// 0.9.703 that was played alone. It's only opened so to bring its cities together or change its rules.
     public let isAlone: Bool
     /// The year the region began in.
     public let year: Int
@@ -251,8 +252,7 @@ public final class Region {
     }
 
     /// Founds a city in a quarter nobody has. It begins in January of the region's year and
-    /// catches up to the clock, with nothing on it yet and no disasters until it has. In a region
-    /// played alone it stays at that January.
+    /// catches up to the clock, with nothing on it yet and no disasters until it has.
     public func found(_ quarter: RegionLand.Quarter, name: String) throws(FormatError) { try found(quarter, name: name, funds: nil, orders: []) }
 
     // `orders` are what's settled about it before anyone plays it.
@@ -263,16 +263,14 @@ public final class Region {
         guard CitySimulation.isValidName(name) else {
             throw FormatError("A city's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.")
         }
-        let founded = isAlone ? year : date.year
+        let founded = date.year
         guard founded <= CityCalendar.latestStartYear else { throw FormatError("No city can be founded after \(CityCalendar.latestStartYear).") }
         let city = CitySimulation(map: land.map(of: quarter), seed: land.seed(of: quarter), funds: funds, definitions: definitions, startYear: founded)
         city.perform(.rename(name))
-        if !isAlone {
-            let disasters = city.randomDisasters
-            city.perform(.setDisasters([]))
-            city.run(steps: step - city.tickCount)
-            city.perform(.setDisasters(disasters))
-        }
+        let disasters = city.randomDisasters
+        city.perform(.setDisasters([]))
+        city.run(steps: step - city.tickCount)
+        city.perform(.setDisasters(disasters))
         for order in orders { city.perform(order) }
         let journal = try CityJournal.start(city, in: citiesFolder.appendingPathComponent(quarter.rawValue))
         let place = cities.firstIndex { $0.quarter.number > quarter.number } ?? cities.endIndex
@@ -284,9 +282,6 @@ public final class Region {
     public func perform(_ command: CityCommand, in id: String, taken: () -> Void = {}) throws(FormatError) -> CommandResult {
         if let failure { throw failure }
         let city = try city(id)
-        if isAlone, case .power(let side, .offer) = command, let other = neighbour(of: city, to: side), !other.city.neighbours.isFreeForContract(side.opposite) {
-            return .refused(.dealStanding)
-        }
         let result = city.city.perform(command)
         if result.wasTaken {
             try writing { () throws(FormatError) in try city.journal.add(command, at: city.city.tickCount) }
@@ -307,8 +302,8 @@ public final class Region {
         try run(cities, from: step, steps: steps)
     }
 
-    /// Runs one city of a region played alone, while the others wait.
-    public func run(steps: Int, in id: String) throws(FormatError) {
+    /// Runs one city of a region whose cities have dates of their own, while the others wait.
+    func run(steps: Int, in id: String) throws(FormatError) {
         if let failure { throw failure }
         try JSONFields.check(steps, in: 0...Self.maxSteps, at: "steps")
         guard isAlone else { throw FormatError("The region's cities run together.") }
@@ -343,9 +338,7 @@ public final class Region {
         }
     }
 
-    /// Tells a city how the ones beside it are now, where that has changed.
-    func tellNextDoor(_ id: String) throws(FormatError) { try tellNextDoor(try city(id)) }
-
+    // Tells a city how the ones beside it are now, where that has changed.
     private func tellNextDoor(_ city: RegionCity) throws(FormatError) {
         for side in Side.allCases {
             let other = neighbour(of: city, to: side)?.city
@@ -368,12 +361,6 @@ public final class Region {
             guard let other = neighbour(of: city, to: side) else { return }
             if asked == .decline { try tell(other, .power(side.opposite, .declined)) }
             try settle(other)
-            // Both cities are the player's, so the offer is as good as accepted.
-            if isAlone, case .offer(let terms) = asked {
-                try tellNextDoor(other)
-                try tell(other, .power(side.opposite, .accept(terms.mirrored)), synchronize: true)
-                try settle(city)
-            }
         default:
             return
         }

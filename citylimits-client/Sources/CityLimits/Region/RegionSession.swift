@@ -32,7 +32,7 @@ final class RegionSession {
             case .chat: play.openChat()
             case .leave: leave(.toMenu)
             case .quit: leave(.quit)
-            case .desk, .save, .settings: break
+            case .desk: break
             }
         }
         regions.change { $0.name = request.name }

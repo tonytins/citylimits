@@ -28,7 +28,7 @@ public struct PowerTerms: Hashable, Sendable {
 }
 
 /// A power contract in force. It begins at the next month after both cities agreed, and each city
-/// counts its years on its own clock, as they may be at different dates in a region played alone.
+/// counts its years on its own clock, as they may be at different dates in a region from when one could be played alone.
 public struct PowerContract: Hashable, Sendable {
     /// Which contract across this border it is, from 1.
     public let number: Int
@@ -118,7 +118,7 @@ public enum PowerCommand: Hashable, Sendable {
 
 extension CityNeighbours {
     /// Whether nothing on a side stands in the way of a contract with the city there.
-    public func isFreeForContract(_ side: Side) -> Bool { power[side]?.contract == nil && deal(with: side) == nil }
+    func isFreeForContract(_ side: Side) -> Bool { power[side]?.contract == nil && deal(with: side) == nil }
 
     /// What the contracts come to in a year, at the power that crosses now. They're paid each month,
     /// so the year's settlement has no part in it.

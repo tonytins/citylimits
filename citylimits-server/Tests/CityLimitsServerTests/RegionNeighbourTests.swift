@@ -16,9 +16,9 @@ struct RegionNeighbourTests {
     private func found(_ quarters: [RegionLand.Quarter], isAlone: Bool = false) throws -> Region {
         let folder = temporary.url.appendingPathComponent("Valley")
         try Region.create(at: folder, land: RegionLand(seed: 2000))
-        let region = try open(folder, isAlone: isAlone)
+        let region = try open(folder)
         for quarter in quarters { try region.found(quarter, name: "The \(quarter.rawValue)") }
-        return region
+        return isAlone ? try open(temporary.copy(of: region), isAlone: true) : region
     }
 
     private func names(_ region: Region, _ id: String) throws -> [Side: String] { try region.city(id).city.neighbours.nextDoor.mapValues(\.name) }
@@ -64,10 +64,11 @@ struct RegionNeighbourTests {
 
     @Test func aWaitingCityHearsWhenItsOpenedAgain() throws {
         let region = try found([.northwest, .northeast], isAlone: true)
+        _ = try region.perform(.rename("Porto"), in: "northwest")
         try region.run(steps: Self.month, in: "northwest")
-        #expect(try names(region, "northwest") == [.east: "The northeast"] && names(region, "northeast").isEmpty)
+        #expect(try names(region, "northwest") == [.east: "The northeast"] && names(region, "northeast") == [.west: "The northwest"])
         let reopened = try open(temporary.copy(of: region), isAlone: true)
-        #expect(try names(reopened, "northeast") == [.west: "The northwest"])
+        #expect(try names(reopened, "northeast") == [.west: "Porto"])
         #expect(try reopened.city("northeast").city.tickCount == 0)
     }
 

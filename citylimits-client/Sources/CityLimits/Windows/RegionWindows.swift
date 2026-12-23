@@ -154,8 +154,6 @@ final class RegionMenuWindow {
     enum Choice: String {
         /// What the host decides, which only their menu has.
         case desk
-        /// What only a player who has the region to themselves has.
-        case save, settings
         case mods, chat, leave, quit
     }
 

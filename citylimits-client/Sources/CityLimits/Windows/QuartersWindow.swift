@@ -29,15 +29,14 @@ final class QuartersWindow {
     var onGo: ((RegionLand.Quarter) -> Void)?
     /// Asked to found a city in an empty quarter.
     var onFound: ((RegionLand.Quarter) -> Void)?
-    /// Asked for the region's chat. Its button is there only when this is set.
-    var onChat: (() -> Void)? { didSet { view.setHidden(onChat == nil, named: "chat") } }
+    /// Asked for the region's chat.
+    var onChat: (() -> Void)?
     /// Told when the player leaves the region.
     var onLeave: (() -> Void)?
 
     /// Call after `InitWindow`.
     init() {
         frame = WindowFrame(view: view, title: "")
-        view.setHidden(true, named: "chat")
         placeQuarters()
     }
 

@@ -14,12 +14,11 @@ struct RegionAround {
 
     /// What the player can do about a quarter.
     enum Way {
-        case visit, play, goBack, found
+        case visit, goBack, found
 
         var text: NeighbourText {
             switch self {
             case .visit: .visit
-            case .play: .play
             case .goBack: .goBack
             case .found: .found
             }

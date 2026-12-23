@@ -18,28 +18,24 @@ final class RegionServer {
     private static let signals = [SIGINT, SIGTERM, SIGHUP]
 
     let host: RegionHost
-    private let listener: LineListener?
-    /// The port it listens on, if it does.
-    var port: Int? { listener?.port }
+    private let listener: LineListener
+    /// The port it listens on.
+    var port: Int { listener.port }
     private let inbox: Inbox<Event>
     private let output: (String) -> Void
     private var console: RegionConsole
     private var pipes: [Int: LinePipe] = [:]
 
-    /// Opens a region, and its port if it's given one. `inbox` takes work from other threads, and `output` gets the lines
+    /// Opens a region, and its port. `inbox` takes work from other threads, and `output` gets the lines
     /// that answer the ones put in.
     init(
-        _ region: Region, port: Int?, version: String, inbox: Inbox<Event> = Inbox(), output: @escaping (String) -> Void = { _ in },
+        _ region: Region, port: Int, version: String, inbox: Inbox<Event> = Inbox(), output: @escaping (String) -> Void = { _ in },
         warn: @escaping (String) -> Void, onNotice: @escaping (RegionHost.Notice) -> Void
     ) throws(FormatError) {
         (self.inbox, self.output) = (inbox, output)
         host = try RegionHost(region, version: version, warn: warn, onNotice: onNotice)
-        if let port {
-            listener = try LineListener(port: port) { [inbox] in inbox.put(.network($0)) }
-        } else {
-            listener = nil
-        }
-        console = RegionConsole(region, host: host, port: listener?.port ?? 0)
+        listener = try LineListener(port: port) { [inbox] in inbox.put(.network($0)) }
+        console = RegionConsole(region, host: host, port: listener.port)
     }
 
     /// Runs until it's told to stop by a line or a signal. The end of the input isn't one, as a
@@ -59,13 +55,13 @@ final class RegionServer {
         Thread.detachNewThread { [inbox] in
             while let line = input() { inbox.put(.input(line)) }
         }
-        output(JSON.object([("event", .string("listening")), ("port", .int(port ?? 0))]).line())
+        output(JSON.object([("event", .string("listening")), ("port", .int(port))]).line())
         try serve()
     }
 
     /// Runs until it's told to stop. `onBeat` is called a few times a second.
     func serve(onBeat: () -> Void = {}) throws(FormatError) {
-        defer { listener?.stop() }
+        defer { listener.stop() }
         var last = DispatchTime.now()
         while !console.isDone {
             // At least a little time for events, however long the last beat took.

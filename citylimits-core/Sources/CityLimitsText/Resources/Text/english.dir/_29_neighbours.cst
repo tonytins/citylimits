@@ -27,7 +27,6 @@
 
 // In a region, whose other cities are on the map.
 25.visit ^Visit^
-26.play ^Play^
 27.goBack ^Go back^
 28.found ^Found a city^
 29.region ^%s, %s people in all^

@@ -71,7 +71,7 @@ final class HostSession {
             case .chat: play?.openChat()
             case .leave: askToClose(.toMenu)
             case .quit: askToClose(.quit)
-            case .save, .settings, .mods: break
+            case .mods: break
             }
         }
         gameLog.info("Hosting \(region.regionName) on port \(port)")

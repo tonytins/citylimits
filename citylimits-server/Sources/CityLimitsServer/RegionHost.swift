@@ -106,9 +106,6 @@ public final class RegionHost {
     // How long each city's mayor has had with it, by the city's id.
     private var playerTimes: [String: PlayerTime] = [:]
     private var connections: [Int: Connection] = [:]
-    /// Whether the clock waits, whatever its speed, as while a player who's alone has a menu open.
-    /// It isn't kept.
-    public var isHeld = false
 
     /// Opens a region to players. Its identity and what the host decides are kept in the region's
     /// folder, so players find the same host wherever the folder goes.
@@ -217,27 +214,6 @@ public final class RegionHost {
             say(.welcome(.mayor, city: id), to: connection)
             try settleDisasters(for: connection)
         }
-    }
-
-    /// Makes a player the mayor of another city in place of the one they have, which is left with
-    /// none. It's how a player who has a region to themselves goes from city to city. False when
-    /// the city has another mayor, and then nothing changes.
-    public func move(_ fingerprint: String, to id: String) throws(FormatError) -> Bool {
-        _ = try region.city(id)
-        guard let player = book.players.first(where: { $0.fingerprint == fingerprint }) else { throw FormatError("There's no player with that fingerprint.") }
-        guard !book.players.contains(where: { $0.city == id && $0.fingerprint != fingerprint }) else { return false }
-        guard player.city != id else { return true }
-        try change { book throws(FormatError) in
-            for index in book.players.indices where book.players[index].fingerprint == fingerprint { book.players[index].city = id }
-        }
-        if let left = player.city { try setDisasters([], in: left) }
-        // It may have waited while the others went on.
-        if region.isAlone { try region.tellNextDoor(id) }
-        if let connection = connections.values.first(where: { $0.isHere && $0.fingerprint == fingerprint }) {
-            say(.welcome(.mayor, city: id), to: connection)
-            try settleDisasters(for: connection)
-        }
-        return true
     }
 
     /// Says something to everyone here, as the host.
@@ -591,16 +567,11 @@ public final class RegionHost {
     public func advance(_ seconds: Double) throws(FormatError) {
         if let failure = region.failure { throw failure }
         for connection in Array(connections.values) { watch(connection, seconds) }
-        if !isHeld, connections.values.contains(where: \.isMayor), !region.cities.isEmpty {
+        if connections.values.contains(where: \.isMayor), !region.cities.isEmpty {
             try keepPlayerTime(seconds)
             let steps = clock.advance(seconds * book.speed.multiplier)
             if steps > 0 {
-                if region.isAlone {
-                    // A city runs while its mayor is in it, and not while they visit another's.
-                    for city in playedCities { try region.run(steps: steps, in: city) }
-                } else {
-                    try region.run(steps: steps)
-                }
+                try region.run(steps: steps)
                 for connection in connections.values {
                     if let open = connection.open { say(.run(try region.city(open).city.tickCount), to: connection) }
                 }

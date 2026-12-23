@@ -17,6 +17,7 @@
 15.founding ^Founding %s^
 16.receiving ^Fetching the city^
 17.catchingUp ^Catching up with the region^
+168.fetching ^Fetching the region's rules^
 18.arrived ^Welcome, Mayor %s^
 19.broken ^The connection broke. Trying again^
 20.stoppedTitle ^Not in the region^
@@ -136,13 +137,9 @@
 149.visitingNews ^Looking around %s. Only its mayor can change it^
 150.tripTitle ^On the way^
 
-// Playing a region alone.
-163.pickOrFound ^Pick a city to play, or an empty quarter to found one^
-164.pickToPlay ^Pick a city to play^
-165.regionSaved ^Every city in %s is saved^
+// Hosting a region that was played alone, which it could be before 0.9.703.
 166.togetherTitle ^Bring %s together?^
 167.togetherAbout ^Its cities are at dates from %s to %s. To share a clock, the ones behind catch up, with no mayor and no disasters. A copy of the region as it is now is kept.^
-168.fetching ^Fetching the region's rules^
 
 // The mods a region runs on.
 170.mods ^Mods^

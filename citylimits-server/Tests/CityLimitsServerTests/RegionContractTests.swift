@@ -22,10 +22,10 @@ struct RegionContractTests {
         return .build(stroke)
     }
 
-    private func region(isAlone: Bool = false) throws -> Region {
+    private func region() throws -> Region {
         let folder = temporary.url.appendingPathComponent("Valley")
         try Region.create(at: folder, land: RegionLand(seed: 2000))
-        let region = try open(folder, isAlone: isAlone)
+        let region = try open(folder)
         try region.found(.northwest, name: "Port Town")
         try region.found(.northeast, name: "Hill Town")
         for (id, line) in [("northwest", build(.powerLine, 110, Self.row, 119, Self.row)), ("northeast", build(.powerLine, 0, Self.row, 9, Self.row))] {
@@ -33,7 +33,7 @@ struct RegionContractTests {
             #expect(try region.city(id).city.neighbours.connections(to: id == "northwest" ? .east : .west) == .power)
         }
         #expect(try region.perform(build(.coalPowerPlant, 107, Self.row, 107, Self.row), in: "northwest").wasTaken)
-        if isAlone { for id in ["northwest", "northeast"] { try region.run(steps: Self.month / 2, in: id) } } else { try region.run(steps: Self.month / 2) }
+        try region.run(steps: Self.month / 2)
         return region
     }
 
@@ -124,11 +124,8 @@ struct RegionContractTests {
         #expect(reopened.cities.map { $0.city.checksum() } == region.cities.map { $0.city.checksum() })
     }
 
-    @Test func aPlayersOwnCitiesAgreeAtOnceAndAMonthIsPaidOnce() throws {
-        let region = try region(isAlone: true)
-        #expect(try region.perform(.power(.west, .offer(Self.bought)), in: "northeast").wasTaken)
-        #expect(try sold(region)?.number == 1 && bought(region)?.number == 1)
-        #expect(try region.perform(.power(.east, .offer(Self.bought.mirrored)), in: "northwest") == .refused(.dealStanding))
+    @Test func aMonthIsPaidOnceByCitiesAtTheirOwnDates() throws {
+        let region = try open(temporary.copy(of: agreed()), isAlone: true)
         // The buyer waits, and pays for the months the seller plays.
         let waiting = try buyer(region).tickCount
         try region.run(steps: 6 * Self.month, in: "northwest")

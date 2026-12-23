@@ -36,7 +36,7 @@ In `citylimits-core/`:
 
 In `citylimits-client/`:
 
-- `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that the sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions, with `Land/LandSession.swift` for shaping the land before a city is on it, `Region/RegionSession.swift` for joining a region over a network, `Region/HostSession.swift` for hosting one, and `Region/SoloSession.swift` for playing one alone, which share `Region/RegionPlay.swift`, the city a player has open in it, their own or one they're visiting; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
+- `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that the sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions, with `Land/LandSession.swift` for shaping the land before a city is on it, `Region/RegionSession.swift` for joining a region over a network, and `Region/HostSession.swift` for hosting one, which share `Region/RegionPlay.swift`, the city a player has open in it, their own or one they're visiting; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
 - `Tests/CityLimitsTests` covers what can be tested without a window: the interface documents, read as the game reads them, and how people and agents are marked.
 
 In `citylimits-network/`:
@@ -114,7 +114,7 @@ Debug switches are environment variables, read through swift-configuration, for 
 
 A scenario covers the simulation; the interface is checked by running the game. With `CITYLIMITS_UI_SNAPSHOT=path/screen.json` set, the game writes what its screen shows to that file, as JSON, each frame it changes, so a check under a virtual display, as [Visual Checks](#visual-checks) runs, reads where a control is by its name and clicks it there with `xdotool`, as a person would. The game never reads the file: it isn't a way to drive the game, and nothing should be added to make it one.
 
-- `version` is 1, and a reader skips keys it doesn't know. `frame` counts the session's frames, and only moves in the file when the screen has changed, so a check waits for it to move after a click. `session` is `mainMenu`, `land`, `play`, `editor`, `region`, `solo`, or `host`.
+- `version` is 1, and a reader skips keys it doesn't know. `frame` counts the session's frames, and only moves in the file when the screen has changed, so a check waits for it to move after a click. `session` is `mainMenu`, `land`, `play`, `editor`, `region`, or `host`.
 - `windows`, back to front, each with its `title`, place, `front`, `minimized`, and `modal`, `over` when it waits on top of another, which is that one's place in the list from 0, and its `controls`: the close button, the title, toolbar items, sidebar rows, and menus, then the document's controls.
 - `panels` around them, by name: `mainMenu`, `tools` (with the open row's tools, named as the tool is, or a zone type by its id, or the camera's `takePhoto` and `photoAlbum`), `status` (with `speed.normal`, `speed.fast`, and `speed.superFast`), `miniMap`, and `minimized`.
 - A control has its `name`, `kind`, place in whole pixels (`x`, `y`, `width`, `height`), its `text`, `value`, or `rows` when it has them, and the flags `shown`, `disabled`, `selected`, and `focused`. One that isn't shown is listed anyway. A secure field's text never is.

@@ -98,9 +98,6 @@ public final class LineListener: Sendable {
 
 /// Makes a connection, and tells how it went as its first event.
 public enum LineDialer {
-    /// Makes a connection whose events the closure is told.
-    public typealias Dial = (_ onEvent: @escaping @Sendable (LineEvent) -> Void) -> Void
-
     private static let seconds: Int64 = 10
 
     /// `id` is what the events call the connection.
@@ -113,36 +110,6 @@ public enum LineDialer {
             .channelInitializer { channel in channel.addLineHandlers(id: id, onEvent) }
             .connect(host: address, port: port)
             .whenFailure { _ in onEvent(.failed("\(address) couldn't be reached on port \(port).")) }
-    }
-}
-
-/// Makes a connection between two parts of this program. It opens no port, and nothing outside can
-/// reach it.
-public enum LinePair {
-    /// `id` is what the host's events call the connection. Each side hears that it's opened, or the
-    /// player's hears that it couldn't be.
-    public static func connect(id: Int, host: @escaping @Sendable (LineEvent) -> Void, player: @escaping @Sendable (LineEvent) -> Void) {
-        #if canImport(Glibc)
-            let stream = Int32(SOCK_STREAM.rawValue)
-        #else
-            let stream = SOCK_STREAM
-        #endif
-        var ends: [Int32] = [-1, -1]
-        guard socketpair(AF_UNIX, stream, 0, &ends) == 0 else {
-            return player(.failed("No connection could be made inside CityLimits: \(String(cString: strerror(errno)))"))
-        }
-        adopt(ends[0], id: id, host)
-        adopt(ends[1], id: 0, player)
-    }
-
-    // Takes over one end, which is closed if it can't be.
-    private static func adopt(_ end: Int32, id: Int, _ onEvent: @escaping @Sendable (LineEvent) -> Void) {
-        ClientBootstrap(group: MultiThreadedEventLoopGroup.singleton)
-            .channelOption(.autoRead, value: false)
-            .channelOption(.writeBufferWaterMark, value: .init(low: LinePipe.maxWaitingBytes / 2, high: LinePipe.maxWaitingBytes))
-            .channelInitializer { channel in channel.addLineHandlers(id: id, onEvent) }
-            .withConnectedSocket(end)
-            .whenFailure { error in onEvent(.failed("No connection could be made inside CityLimits: \(error)")) }
     }
 }
 

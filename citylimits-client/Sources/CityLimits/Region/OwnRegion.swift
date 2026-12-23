@@ -10,10 +10,10 @@ struct OwnRegion {
 
     var regionName: String { place.folder.lastPathComponent }
 
-    /// Opens it, on a port if it's given one. It's made, moved, or brought together only once, so this
+    /// Opens it, on a port. It's made, moved, or brought together only once, so this
     /// can be called again after something went wrong.
     @MainActor
-    func open(port: Int?, version: String, definitions: CityDefinitions) -> HostedRegion {
+    func open(port: Int, version: String, definitions: CityDefinitions) -> HostedRegion {
         let folder = place.folder
         let isDone = switch place.start {
         case .asItIs: true
