@@ -539,13 +539,15 @@ With a petition open, the mayor can ask the advisors about it, one after another
 ```xml
 <advisor id="kit">
   <opinions>
-    <opinion on="bikeLanes">Against. {money} a year, {mayor}, for paint.</opinion>
+    <opinion on="bikeLanes">I've nothing against bicycles, {mayor}. This is {money} a year for paint, and I'd save it.</opinion>
     <opinion>I'd have to see the receipts for {ordinance}.</opinion>
   </opinions>
 </advisor>
 ```
 
 An `<opinion>` is `on` an ordinance, by its id, a tax cut, as `taxCut`, or [a building's deal](#deals), as `deal-` and the building's id, such as `deal-seed-vault`, or, without `on`, on any petition they have no other words for. It can use `{name}`, `{mayor}`, `{city}`, `{ordinance}`, `{taxRate}`, `{money}`, what the petition would earn or cost the city in a year, and `{fee}`, what backing out of a deal costs. It's added to those the advisor has, or replaces the one on the same ordinance. An ordinance that isn't there is no mistake, as it may be another mod's, so check the id if an opinion is never heard.
+
+An opinion reads best when it starts with what the advisor believes or cares about, and ends with where they stand on this one, as the game's do.
 
 The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. They have words on the game's one deal, too. Kit Welsh judges any other by its money, Ciara Diamond by whether its effects help or hurt, and Zack Casey by its traffic, so a mod's ordinance or deal needs no opinions of its own. An advisor from a mod without any has no strong view.
 

@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.913
+
+- **Advisors argue their case.** What they think of a petition starts with what they care about and ends with where they stand, where it used to open with "For" or "Against".
+
 ## 0.9.912
 
 - **The news ticker's colours say who's talking.** Tips and the game's own notices are amber, what's wrong in the city is yellow, disasters are red, and anything you can click is blue and underlined.

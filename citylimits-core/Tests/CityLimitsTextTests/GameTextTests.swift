@@ -151,17 +151,17 @@ struct GameTextTests {
         let (kit, ciara, zack) = (base.advisors[0], base.advisors[1], base.advisors[2])
         var tax = try #require(base.ordinance("salesTax"))
         tax.name = "Shop tax"
-        #expect(Self.opinion(kit, tax).contains("a few coins at a time"))
+        #expect(Self.opinion(kit, tax).contains("Small change adds up"))
         tax.money = -6
-        #expect(Self.opinion(kit, tax).hasPrefix("Against. It costs $24 a year"))
+        #expect(Self.opinion(kit, tax).contains("costs $24 a year, every year"))
         func naps(_ money: Int, _ effects: [OrdinanceEffect: Int]) -> OrdinanceSpec { OrdinanceSpec(id: "naps", name: "Naps", money: money, effects: effects) }
-        #expect(Self.opinion(kit, naps(3, [:])).hasPrefix("For. It brings in $12") && Self.opinion(kit, naps(0, [:])).contains("costs nothing"))
-        #expect(Self.opinion(ciara, naps(0, [.crime: -5, .powerCapacity: 5])).hasPrefix("For."))
-        #expect(Self.opinion(ciara, naps(0, [.crime: 5, .powerCapacity: -5])).hasPrefix("Against."))
-        #expect(Self.opinion(ciara, naps(0, [.crime: 5, .powerCapacity: 5])).hasPrefix("I'm torn."))
-        #expect(Self.opinion(ciara, naps(0, [.crime: 0])).hasPrefix("No view."))
-        #expect(Self.opinion(zack, naps(0, [.traffic: -5])).hasPrefix("For.") && Self.opinion(zack, naps(0, [.traffic: 5])).hasPrefix("Against."))
-        #expect(Self.opinion(zack, naps(0, [.fires: -5])).hasPrefix("No view."))
+        #expect(Self.opinion(kit, naps(3, [:])).contains("brings in $12 a year") && Self.opinion(kit, naps(0, [:])).contains("costs nothing"))
+        #expect(Self.opinion(ciara, naps(0, [.crime: -5, .powerCapacity: 5])).contains("all of it helps"))
+        #expect(Self.opinion(ciara, naps(0, [.crime: 5, .powerCapacity: -5])).contains("I can't support that"))
+        #expect(Self.opinion(ciara, naps(0, [.crime: 5, .powerCapacity: 5])).contains("yours to decide"))
+        #expect(Self.opinion(ciara, naps(0, [.crime: 0])).contains("I've no view"))
+        #expect(Self.opinion(zack, naps(0, [.traffic: -5])).contains("I'm for it") && Self.opinion(zack, naps(0, [.traffic: 5])).contains("I'd turn it down"))
+        #expect(Self.opinion(zack, naps(0, [.fires: -5])).contains("sit this one out"))
     }
 
     @Test func aTaxCutIsAskedForAndJudgedInWords() throws {
@@ -177,7 +177,7 @@ struct GameTextTests {
         let said = [fair, high].flatMap { each in
             CityDefinitions.base.advisors.map { GameText.english.opinion(of: $0, on: each.petition, in: each.city, mayor: "Mayor Ann") }
         }
-        #expect(said[0].hasPrefix("Against.") && said[0].contains("with 12%") && said[3].hasPrefix("For.") && said[3].contains("13% keeps away"))
+        #expect(said[0].contains("live with 12%. I'd keep the rate") && said[3].contains("13% keeps them away") && said[3].contains("I'd make it"))
         #expect(said.allSatisfy { !$0.contains("{") && !$0.contains("no strong view") } && Set(said).count == 4)
         var moss = AdvisorSpec(id: "moss", name: "Moss")
         moss.opinions = [.init(ordinance: "taxCut", words: "From {taxRate}%.")]
@@ -204,7 +204,7 @@ struct GameTextTests {
         warehouse.money = -20
         warehouse.influences = [InfluenceSpec(effect: .crime, strength: -10, reach: 1)]
         let changed = opinions()
-        #expect(changed[0].hasPrefix("Against. It costs $20 a year") && changed[1].hasPrefix("For.") && changed[2].hasPrefix("No view."))
+        #expect(changed[0].contains("costs $20 a year") && changed[1].contains("all of it helps") && changed[2].contains("doesn't change the answer"))
         var moss = AdvisorSpec(id: "moss", name: "Moss")
         moss.opinions = [.init(ordinance: "deal-tpaw-warehouse", words: "{fee} to leave.")]
         #expect(GameText.english.opinion(of: moss, on: offered(), in: city, mayor: "") == "$500 to leave.")

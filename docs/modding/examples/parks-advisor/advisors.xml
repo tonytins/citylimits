@@ -7,7 +7,7 @@
     <introduction>Hello, {mayor}. I'm {name}, and I look after the parks of {city}. No hurry. There's never any hurry.</introduction>
     <!-- What Moss thinks of a petition, when the mayor asks: one of the game's by its id, and any other. -->
     <opinions>
-      <opinion on="pollutionControls">For. Industry gives off less smoke, {mayor}, and I take very long breaths.</opinion>
+      <opinion on="pollutionControls">I take very long breaths, {mayor}, so I notice the air. Industry gives off less smoke with this. Yes, please.</opinion>
       <opinion>{ordinance}? Let me think it over, {mayor}. Come back in the spring.</opinion>
     </opinions>
   </advisor>
