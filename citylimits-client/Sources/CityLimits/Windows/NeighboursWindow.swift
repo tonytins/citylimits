@@ -4,40 +4,6 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// A region as one of its cities sees it on the Neighbours map.
-struct RegionAround {
-    struct City {
-        let name: String
-        /// How it looks, once the host has said.
-        let sight: CitySight?
-        /// What's said of who its mayor is, once that's known.
-        let mayor: String?
-    }
-
-    /// What the player can do about another quarter.
-    enum Way {
-        case visit, play, goBack, found
-
-        var text: NeighbourText {
-            switch self {
-            case .visit: .visit
-            case .play: .play
-            case .goBack: .goBack
-            case .found: .found
-            }
-        }
-    }
-
-    let name: String
-    let land: RegionLand
-    /// The quarter of the city the map is of.
-    let quarter: RegionLand.Quarter
-    let cities: [RegionLand.Quarter: City]
-    let ways: [RegionLand.Quarter: Way]
-
-    var people: Int { cities.values.reduce(0) { $0 + ($1.sight?.people ?? 0) } }
-}
-
 /// The city among its neighbours, in a window that stays open beside the city and minimizes
 /// (`Interface/neighbours.uix`). A press on a neighbour chooses it, and what's between it and the
 /// city is below. What that leads to, such as a deal's own window, it asks the session for. In a
@@ -59,8 +25,6 @@ final class NeighboursWindow {
         static let all = Side.allCases.map(Place.side) + RegionLand.Quarter.allCases.map(Place.corner)
     }
 
-    private static let nameSize = 14
-    private static let lineSize = 12
     private static let nameWidth: Float = 264
     private static let besideSend: Float = 286
     private static let atEnd: Float = 350
@@ -89,6 +53,8 @@ final class NeighboursWindow {
     var onSendMoney: ((Side) -> Void)?
     /// Asked for power: to answer a neighbour's offer, or to offer a real city a contract.
     var onPower: ((Side) -> Void)?
+    /// The quarter the city has, in a region.
+    var home: RegionLand.Quarter?
     /// The region the city is in, if it's in one that's known by now.
     var region: () -> RegionAround? = { nil }
     /// Asked to go to another of the region's cities.
@@ -164,10 +130,10 @@ final class NeighboursWindow {
 
     // The region's quarter at a place, or nil for one past the region's edge.
     private func quarter(at place: Place) -> RegionLand.Quarter? {
-        guard let around else { return nil }
+        guard around != nil, let home else { return nil }
         switch place {
-        case .side(let side): return around.quarter.next(to: side)
-        case .corner(let quarter): return quarter == around.quarter.diagonal ? quarter : nil
+        case .side(let side): return home.next(to: side)
+        case .corner(let quarter): return quarter == home.diagonal ? quarter : nil
         }
     }
 
@@ -207,12 +173,12 @@ final class NeighboursWindow {
             hovered = places.first { CheckCollisionPointRec(pointer, bounds(of: $0.name, window: window)) }
         }
         for place in Place.all { view.setText(shortName(of: place), named: place.name) }
-        view.setText(Interface.shortened(city.name, size: Self.nameSize, to: 100), named: "city")
+        view.setText(Interface.shortened(city.name, size: MapLabel.nameSize, to: 100), named: "city")
         showChosen()
     }
 
     private func shortName(of place: Place) -> String {
-        Interface.shortened(neighbour(place)?.name ?? gameText.string(RegionText.emptyQuarter), size: Self.nameSize, to: Self.labelWidth)
+        Interface.shortened(neighbour(place)?.name ?? gameText.string(RegionText.emptyQuarter), size: MapLabel.nameSize, to: Self.labelWidth)
     }
 
     private func showChosen() {
@@ -238,7 +204,7 @@ final class NeighboursWindow {
         showRegion()
     }
 
-    private func showName(_ text: String) { view.setText(Interface.shortened(text, size: Self.nameSize, to: Self.nameWidth), named: "name") }
+    private func showName(_ text: String) { view.setText(Interface.shortened(text, size: MapLabel.nameSize, to: Self.nameWidth), named: "name") }
 
     // The row for the region: what the player can do about the quarter chosen, and the way to its chat.
     private func showRegion() {
@@ -332,20 +298,17 @@ final class NeighboursWindow {
     }
 
     private func showLand() {
-        let ground = ground ?? around.map { LandBeyond.map(around: $0.quarter, of: $0.land) } ?? LandBeyond.map(around: city.map, seed: city.seed)
+        let ground = ground ?? around.flatMap { region in home.map { LandBeyond.map(around: $0, of: region.land) } } ?? LandBeyond.map(around: city.map, seed: city.seed)
         self.ground = ground
         // What the host sends is kept as it came, so comparing it with itself takes no time.
-        let sights = around.map { $0.cities.compactMapValues(\.sight) } ?? [:]
+        let sights = around?.sights ?? [:]
         guard sights != drawnCities else { return }
         drawnCities = sights
         let (width, height) = (city.map.width, city.map.height)
         let map = ground.ground()
-        if let quarter = around?.quarter {
-            for (other, sight) in sights where other != quarter {
-                let (left, top) = ((1 + other.column - quarter.column) * width, (1 + other.row - quarter.row) * height)
-                for y in 0..<height {
-                    for x in 0..<width where map.contains(left + x, top + y) { map.setState(left + x, top + y, sight.picture[x, y]) }
-                }
+        if let home {
+            for (other, sight) in sights where other != home {
+                map.lay(sight, atX: (1 + other.column - home.column) * width, y: (1 + other.row - home.row) * height)
             }
         }
         land.show(map)
@@ -364,55 +327,32 @@ final class NeighboursWindow {
         let middle = bounds(of: "city", window: window)
         picture.draw(in: middle)
         DrawRectangleLinesEx(middle, 1, Fade(Interface.theme.inputBackground, 0.7))
-        if let quarter = around?.quarter {
+        if around != nil, let home {
             // The region's own land, whose cities are real.
             let size = Vector2(x: middle.width * Float(RegionLand.across), y: middle.height * Float(RegionLand.across))
-            let corner = Vector2(x: middle.x - Float(quarter.column) * middle.width, y: middle.y - Float(quarter.row) * middle.height)
+            let corner = Vector2(x: middle.x - Float(home.column) * middle.width, y: middle.y - Float(home.row) * middle.height)
             DrawRectangleLinesEx(Rectangle(x: corner.x, y: corner.y, width: size.x, height: size.y), 2, Fade(Interface.theme.inputBackground, 0.7))
         }
         for place in places {
             let bounds = bounds(of: place.name, window: window)
-            if place == chosen {
-                DrawRectangleLinesEx(bounds, 3, Palette.hover)
-            } else if place == hovered {
-                DrawRectangleLinesEx(bounds, 2, Interface.theme.inputBackground)
-            }
+            MapLabel.outline(bounds, isChosen: place == chosen, isHovered: place == hovered)
             drawLabel(of: place, in: bounds)
         }
-        drawLabel([(view.text(named: "city") ?? "", Self.nameSize, Interface.theme.accent)], in: middle, isAtTop: true)
+        MapLabel.draw([(view.text(named: "city") ?? "", MapLabel.nameSize, Interface.theme.accent)], in: middle, isAtTop: true)
         Interface.theme.outlineRectangle(map, Interface.theme.border)
     }
 
     private func drawLabel(of place: Place, in bounds: Rectangle) {
-        let theme = Interface.theme
         let name = view.text(named: place.name) ?? ""
-        guard let neighbour = neighbour(place) else { return drawLabel([(name, Self.lineSize, theme.secondaryText)], in: bounds, isAtTop: false) }
-        var lines = [(name, Self.nameSize, theme.text)]
+        guard let neighbour = neighbour(place) else {
+            return MapLabel.draw([(name, MapLabel.lineSize, Interface.theme.secondaryText)], in: bounds, isAtTop: false)
+        }
         let found = regionCity(at: place)
-        if let mayor = found?.mayor { lines.append((Interface.shortened(mayor, size: Self.lineSize, to: Self.labelWidth), Self.lineSize, theme.text)) }
-        if let people = neighbour.people { lines.append((gameText.string(NeighbourText.people, Figures.count(people)), Self.lineSize, theme.secondaryText)) }
+        var lines = MapLabel.lines(name: name, mayor: found?.mayor, people: neighbour.people, width: Self.labelWidth)
         if case .side(let side) = place, isAsking(side) || isDealing(side) {
-            lines.append((gameText.string(isAsking(side) ? NeighbourText.offerMark : .dealMark), Self.lineSize, theme.accent))
+            lines.append((gameText.string(isAsking(side) ? NeighbourText.offerMark : .dealMark), MapLabel.lineSize, Interface.theme.accent))
         }
-        // A real city's is at the top, so what's built shows under it.
-        drawLabel(lines, in: bounds, isAtTop: found != nil, isHere: found?.sight?.mayor?.isHere == true)
-    }
-
-    // One whose mayor is in the region has a border, as on the region view.
-    private func drawLabel(_ lines: [(text: String, size: Int, color: Color)], in place: Rectangle, isAtTop: Bool, isHere: Bool = false) {
-        let theme = Interface.theme
-        let width = Float(lines.map { theme.textWidth(of: $0.text, size: $0.size) }.max() ?? 0) + 16
-        let height = Float(lines.reduce(0) { $0 + $1.size + 3 }) + 7
-        let top = isAtTop ? place.y + 6 : place.y + (place.height - height) / 2
-        let label = Rectangle(x: (place.x + (place.width - width) / 2).rounded(), y: top.rounded(), width: width, height: height)
-        if isHere {
-            theme.fillRectangle(Rectangle(x: label.x - 3, y: label.y - 3, width: label.width + 6, height: label.height + 6), Palette.here)
-        }
-        theme.fillRectangle(label, theme.inputBackground)
-        var y = Int(label.y) + 5
-        for (text, size, color) in lines {
-            theme.drawText(text, x: Int(place.x + (place.width - Float(theme.textWidth(of: text, size: size))) / 2), y: y, size: size, color: color)
-            y += size + 3
-        }
+        // A made-up one has nothing built to leave in sight.
+        MapLabel.draw(lines, in: bounds, isAtTop: found != nil, isHere: found?.sight?.mayor?.isHere == true)
     }
 }

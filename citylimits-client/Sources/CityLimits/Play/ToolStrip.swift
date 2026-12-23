@@ -13,7 +13,7 @@ final class ToolStrip {
     private enum Button: Hashable {
         case tool(Tool)
         case group(ToolGroup)
-        /// Opens the Meet window, beside the Neighbours map's button.
+        /// Opens the Meet window, beside the data views' button.
         case meet
         /// Opens a row with the two after it, beside the Meet window's button.
         case camera
@@ -21,7 +21,7 @@ final class ToolStrip {
         case takePhoto
         /// Opens the photo album.
         case photoAlbum
-        /// Opens the Neighbours map, beside the data views' button.
+        /// Opens the Neighbours map, at the strip's left end.
         case neighbours
         /// Opens the data views.
         case data
@@ -78,7 +78,6 @@ final class ToolStrip {
     private static let iconSize: Float = 20
     private static let missingIconSize: Float = 34
     private static let heldWidth: Float = 190
-    private static let leastHeldWidth: Float = 76
     private static let badgeSize: Float = 12
     private static let badgeFontSize = 10
 
@@ -89,11 +88,12 @@ final class ToolStrip {
     private let buttons: [Button]
     // The buttons at the strip's right end, which aren't tools: from the edge of the screen inwards.
     private var endButtons: [Button] {
-        (onSettings == nil ? [] : [.settings]) + [.data, .neighbours] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
+        (onSettings == nil ? [] : [.settings]) + [.data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
     }
     private static let photoButtons: [Button] = [.takePhoto, .photoAlbum]
     private static let endSize: Float = 30
     private static let endStep: Float = 38
+    private static let endMargin: Float = 10
     private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 38))
 
     private typealias Contents = (tools: [PaletteTool], titleWidth: Float)
@@ -146,17 +146,13 @@ final class ToolStrip {
         Rectangle(x: 0, y: bottom - view.windowSize.y, width: Float(GetScreenWidth()), height: view.windowSize.y)
     }
 
-    // The tools are in the middle, or left of it on a screen where the buttons at the end would leave
-    // no room for the name of the one held.
+    // The tools are in the middle.
     private func origin(bottom: Float) -> Vector2 {
-        let middle = (Float(GetScreenWidth()) - view.windowSize.x) / 2
-        let held = view.bounds(named: "held", at: .zero)?.x ?? 0
-        let end = endX(endButtons.count - 1)
-        return Vector2(x: min(middle, end - Self.padding - Self.leastHeldWidth - held).rounded(), y: bottom - view.windowSize.y)
+        Vector2(x: ((Float(GetScreenWidth()) - view.windowSize.x) / 2).rounded(), y: bottom - view.windowSize.y)
     }
 
     // Where the buttons at the end start, by their place from the edge of the screen inwards.
-    private func endX(_ index: Int) -> Float { Float(GetScreenWidth()) - Self.endSize - 10 - Float(index) * Self.endStep }
+    private func endX(_ index: Int) -> Float { Float(GetScreenWidth()) - Self.endSize - Self.endMargin - Float(index) * Self.endStep }
 
     /// The top of the strip, where the map ends.
     func top(bottom: Float) -> Float { bounds(bottom: bottom).y }
@@ -167,15 +163,22 @@ final class ToolStrip {
     }
 
     private func button(at point: Vector2, bottom: Float) -> Button? {
-        (buttons + endButtons).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
+        ([.neighbours] + buttons + endButtons).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
     }
 
-    // The tools' buttons are where the document has them, and the rest are at the screen's edge.
+    // The tools' buttons are where the document has them, and the rest are at the screen's edges.
     private func place(of button: Button, bottom: Float) -> Rectangle? {
-        guard let index = endButtons.firstIndex(of: button) else { return view.bounds(named: button.name, at: origin(bottom: bottom)) }
+        let x: Float
+        if button == .neighbours {
+            x = Self.endMargin
+        } else if let index = endButtons.firstIndex(of: button) {
+            x = endX(index)
+        } else {
+            return view.bounds(named: button.name, at: origin(bottom: bottom))
+        }
         let strip = bounds(bottom: bottom)
         return Rectangle(
-            x: endX(index), y: strip.y + (strip.height - Self.endSize) / 2, width: Self.endSize, height: Self.endSize)
+            x: x, y: strip.y + (strip.height - Self.endSize) / 2, width: Self.endSize, height: Self.endSize)
     }
 
     /// The open group's tools, laid out over its button and kept on the screen.
@@ -328,7 +331,7 @@ final class ToolStrip {
     /// The strip's buttons, then what's in the open row, for the screen's snapshot. A tool is named
     /// as its case is, and a zone type's by its id.
     func snapshot(bottom: Float) -> [ControlSnapshot] {
-        let strip = (buttons + endButtons.reversed()).compactMap { button -> ControlSnapshot? in
+        let strip = ([.neighbours] + buttons + endButtons.reversed()).compactMap { button -> ControlSnapshot? in
             guard let bounds = place(of: button, bottom: bottom) else { return nil }
             let isSelected = switch button {
             case .tool(let tool): selected == PaletteTool(tool)
@@ -368,7 +371,7 @@ final class ToolStrip {
                 draw(button, in: bounds, isHovered: button == hovered)
             }
         }
-        for button in endButtons {
+        for button in [.neighbours] + endButtons {
             if let place = place(of: button, bottom: bottom) { draw(button, in: place, isHovered: hovered == button) }
         }
         if let row = row(bottom: bottom) { draw(row, pointer: pointer) }

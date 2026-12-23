@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.7xx, phase 2: a region on the Neighbours map) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.7xx, phase 3: the map takes over from the region view) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -126,7 +126,11 @@ After SimCity 3000's too. It takes the place of the region view, as Tony Bark ch
 
 - [x] Phase 1: the window, opened from the tool strip, with the city in the middle, its four neighbours around it, and the chosen one's deals below. The land past the border is only for show, and the water at the city's edge runs on into it. The tab is gone, in regions too, so the window has a region's contracts and sending money already.
 - [x] Phase 2: the rest of a region in the same window: its cities as they stand on the land they share, the one past the corner too, with who their mayors are and whether they're there, and the ways to visit one, play one, go back, found one, and chat. Past the region's edge the land suits the whole region, so its cities all see the same.
-- [ ] Phase 3: the region view goes. A player who joins with no city gets the map instead, on the region's four quarters.
+- [x] Phase 3: the map takes over. The region view and the Region and City switch are gone, and the map's button is where the switch was, in every kind of game. A player with no city, such as a new mayor or a spectator, has the region's four quarters in a window like it, to found a city on, visit from, chat, or leave.
+- [ ] Phase 4: Online. The main menu's Regions and Join Region become one item with one window, for the regions a player hosts and those they've joined.
+- [ ] Phase 5: playing a region alone goes, with a way to copy the cities out of one as ordinary cities. A region played alone can still be hosted.
+
+Settled with Tony Bark on 2026-12-23, before phase 3: **offline regions are dropped.** Offline play is a city on its own with made-up neighbours, as the classic game is, and regions are for playing online. It takes the place of "An offline region plays as SimCity 4 does", from 2026-12-16. A region's files and the network protocol stay as they are.
 
 **Left for later in 0.9**, as feature bands of their own, in no order
 
@@ -243,7 +247,7 @@ Settled with Tony Bark on 2026-12-16, before phase 4:
 
 Settled with Tony Bark on 2026-12-16, before phase 6:
 
-- **An offline region plays as SimCity 4 does**, as Tony Bark asked. Only the city the player is in moves on, and the others wait, each at its own date. A lone city still plays as the classic game does, since a side with no city has a made-up neighbour. Playing a single city outside a region stays as it is.
+- **An offline region plays as SimCity 4 does**, as Tony Bark asked, until 0.9.7xx drops it. Only the city the player is in moves on, and the others wait, each at its own date. A lone city still plays as the classic game does, since a side with no city has a made-up neighbour. Playing a single city outside a region stays as it is.
 - **Online keeps one clock.** Hosting a region that was played alone brings its cities to the latest one's date, with no mayor and no disasters, after asking, and keeps a copy from before.
 - **Every city and region has an id**, as Tony Bark suggested, so a region and its offline copy aren't taken for each other.
 - **A waiting city still trades** on how it was left, and gets what it's owed when it's next opened. Contracts between a player's own cities are agreed at once.
@@ -398,6 +402,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.7xx, phase 3: the Neighbours map takes the place of the region view and its switch, and a player with no city has the region's quarters in a window. Tony Bark dropped offline regions, so phases 4, Online, and 5, the end of playing a region alone, are added. |
 | 2026-12-23 | minor | 0.9.7xx, phase 2: a region's cities are on the Neighbours map, to visit, play, or found. The region view stays until phase 3. |
 | 2026-12-23 | minor | 0.9.7xx, phase 1: the Neighbours map takes the place of the city panel's Neighbours tab. |
 | 2026-12-23 | minor | 0.9.6xx, phase 4: a region's land is shaped before it begins, kept in its folder, and sent to its players. `region.json` goes to version 3 for new regions. The band is done. |

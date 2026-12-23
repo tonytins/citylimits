@@ -51,8 +51,8 @@
   <String name="news" table="9" index="32"/>
   <String name="demandControl" table="9" index="33"/>
   <String name="demand" table="9" index="34"/>
-  <String name="switchControl" table="9" index="48"/>
-  <String name="switch" table="9" index="49"/>
+  <String name="neighboursControl" table="9" index="48"/>
+  <String name="neighbours" table="9" index="49"/>
   <String name="windowsControl" table="9" index="37"/>
   <String name="windows" table="9" index="38"/>
   <String name="editingGuide" table="9" index="39"/>
@@ -100,8 +100,8 @@
   <Text name="action20" x="142" y="412" width="366" height="14" style="dim" string="news"/>
   <Text name="key21" x="12" y="432" width="130" height="14" style="figure" string="demandControl"/>
   <Text name="action21" x="142" y="432" width="366" height="14" style="dim" string="demand"/>
-  <Text name="key22" x="12" y="452" width="130" height="14" style="figure" string="switchControl"/>
-  <Text name="action22" x="142" y="452" width="366" height="14" style="dim" string="switch"/>
+  <Text name="key22" x="12" y="452" width="130" height="14" style="figure" string="neighboursControl"/>
+  <Text name="action22" x="142" y="452" width="366" height="14" style="dim" string="neighbours"/>
   <Text name="key23" x="12" y="472" width="130" height="14" style="figure" string="windowsControl"/>
   <Text name="action23" x="142" y="472" width="366" height="14" style="dim" string="windows"/>
   <TextArea name="city" x="12" y="12" width="496" height="476" readOnly="true" string="cityGuide"/>

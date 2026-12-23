@@ -197,7 +197,7 @@ The address in the window is this computer's on its own network. Change it to th
 
 ## Playing a region alone
 
-**Play**, in the same window, opens a region with no port, so nothing outside the game can reach it. Every city in it is yours: click one in the region to play it, or an empty quarter to found another. Only the city you're in moves on, with the disasters chosen in Settings. The others wait, each at its own date, and a new one begins when the region did. It runs on while you look at the region, and waits while a menu or another window holds the screen or you visit another mayor's city. What you do is kept as you do it, so there's nothing to lose by not saving.
+**Play**, in the same window, opens a region with no port, so nothing outside the game can reach it. Every city in it is yours: pick one on the neighbours map to play it, or an empty quarter to found another. Only the city you're in moves on, with the disasters chosen in Settings. The others wait, each at its own date, and a new one begins when the region did. It runs on while you look at the map, and waits while a menu or another window holds the screen or you visit another mayor's city. What you do is kept as you do it, so there's nothing to lose by not saving.
 
 A region is the same either way, so one played alone can be hosted later, and the other way round:
 

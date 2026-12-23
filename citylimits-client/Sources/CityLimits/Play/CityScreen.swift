@@ -67,8 +67,6 @@ final class CityScreen {
     // The windows only their own buttons close.
     private var staying: [WindowFrame] = []
 
-    /// The way to the region the city is in, beside the tools, if it's in one.
-    var regionSwitch: RegionSwitch?
     /// News from beyond the city, if it's in a region: a headline when one is due, or nil for the
     /// city's own.
     var regionNews: (() -> NewsItem?)?
@@ -464,7 +462,6 @@ final class CityScreen {
         // doesn't click it.
         let takesPointer = view.stroke == nil && !isOverWindow
         if takesPointer {
-            regionSwitch?.update(bottom: status.origin.y)
             if IsMouseButtonPressed(.left), let icon = minimizedIcon(at: pointer) { windows.restore(icon) }
         }
         miniMap.update(view, bottom: mapBottom, takesPress: takesPointer && !tools.contains(pointer, bottom: status.origin.y))
@@ -474,21 +471,8 @@ final class CityScreen {
         if view.stroke != nil || !isOverWindow { handleStroke(pointer) }
     }
 
-    /// Keeps the bar and its news going while something else has the rest of the screen, and
-    /// returns a click on it that `carryOut` needs the city on the screen for.
-    func updateBar(_ elapsed: Float, takesInput: Bool) -> StatusBar.Action? {
-        let action = status.update(city: city, name: barName, speed: speed, elapsed: elapsed, takesInput: takesInput)
-        switch action {
-        case .pausePlay, .speed: if let action { carryOut(action) }
-        default: return action
-        }
-        return nil
-    }
-
-    func drawBar() { status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed) }
-
-    /// Does what a click on the bar asks for.
-    func carryOut(_ action: StatusBar.Action) {
+    // Does what a click on the bar asks for.
+    private func carryOut(_ action: StatusBar.Action) {
         switch action {
         case .pausePlay: pace.choose(speed == .paused ? pace.resumeSpeed : .paused)
         case .speed(let chosen): pace.choose(chosen)
@@ -678,36 +662,26 @@ final class CityScreen {
     func snapshot(_ session: ScreenSnapshot.Session) -> ScreenSnapshot {
         var snapshot = ScreenSnapshot(session: session, windows: windows.snapshot(), panels: panels())
         snapshot.map = mapView()
-        snapshot.ticker = tickerLines()
+        snapshot.ticker = status.ticker.lines.map { ScreenSnapshot.TickerLine(text: $0.text, kind: "\($0.kind)", isLink: $0.link != nil) }
         return snapshot
     }
 
     /// The map as the camera shows it, in the space above the tools.
     func mapView() -> ScreenSnapshot.MapView { view.snapshot(bottom: mapBottom) }
 
-    /// The lines on the ticker now, which a region's land shows too.
-    func tickerLines() -> [ScreenSnapshot.TickerLine] {
-        status.ticker.lines.map { ScreenSnapshot.TickerLine(text: $0.text, kind: "\($0.kind)", isLink: $0.link != nil) }
-    }
-
-    /// The panels around the map: the tools, the bar, the mini map, the icons of minimized
-    /// windows, and the way to the region in one.
+    /// The panels around the map: the tools, the bar, the mini map, and the icons of
+    /// minimized windows.
     func panels() -> [ScreenSnapshot.Panel] {
         let minimized = windows.minimizedWindows.enumerated().map { index, frame in
             ControlSnapshot(name: frame.title, kind: .button, bounds: iconBounds(index), text: frame.title)
         }
-        var panels = [
+        return [
             ScreenSnapshot.Panel(name: "tools", controls: tools.snapshot(bottom: status.origin.y)),
-            statusPanel(),
+            ScreenSnapshot.Panel(name: "status", controls: status.snapshot(speed: shownSpeed)),
             ScreenSnapshot.Panel(name: "miniMap", controls: miniMap.snapshot(bottom: mapBottom)),
             ScreenSnapshot.Panel(name: "minimized", controls: minimized),
         ]
-        if let regionSwitch { panels.append(ScreenSnapshot.Panel(name: "regionSwitch", controls: regionSwitch.snapshot(bottom: status.origin.y))) }
-        return panels
     }
-
-    /// The bar along the bottom, which a region's land shows too.
-    func statusPanel() -> ScreenSnapshot.Panel { ScreenSnapshot.Panel(name: "status", controls: status.snapshot(speed: shownSpeed)) }
 
     // MARK: Drawing
 
@@ -726,10 +700,9 @@ final class CityScreen {
         view.drawMap(hover: hover, pointedOut: pointedOut?.place)
         edges.draw(city, view.camera, bottom: mapBottom)
         miniMap.draw(view, bottom: mapBottom)
-        drawBar()
+        status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
         drawMinimizedIcons(pointer)
         tools.draw(pointer: windows.hasModal || windows.contains(pointer) ? nil : pointer, bottom: status.origin.y)
-        regionSwitch?.draw(bottom: status.origin.y)
         drawWindows()
 
         // Beside the pointer: what the stroke being dragged would cost, what the last one came

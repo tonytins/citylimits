@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.702
+
+- **The Neighbours map takes over from the region view.** Its button is at the left end of the tool strip, where the Region and City switch was, and in every kind of game. The tools have their room back in a small window.
+- **Join a region with no city**, as a new mayor or a spectator, and its four quarters open in a window: found your city there, visit the others, chat, or leave.
+
 ## 0.9.701
 
 - **A region's cities are on the Neighbours map**, as they stand, with their mayors and whether they're there. Visit one, play another of yours when you're alone, go back to your own, or found a city in an empty quarter, all from the map. The chat opens from it too.

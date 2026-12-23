@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Founding a city in the quarter that was picked in the region view: its name. -->
+<!-- Founding a city in the quarter that was picked on a map of the region: its name. -->
 <UIScript version="1">
   <Window width="300" height="124"/>
 

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A region's four quarters, for a player with no city on the screen. The game draws the land over
+     the map and the buttons on it, each named after its quarter. What the player can do takes the
+     place of the chosen quarter's name until one is chosen. -->
+<UIScript version="1">
+  <Window width="420" height="432"/>
+
+  <String name="chat" table="22" index="61"/>
+  <String name="leave" table="22" index="46"/>
+
+  <Region name="map" x="12" y="10" width="396" height="330"/>
+  <Button name="northwest" x="12" y="10" width="198" height="165" style="plain"/>
+  <Button name="northeast" x="210" y="10" width="198" height="165" style="plain"/>
+  <Button name="southwest" x="12" y="175" width="198" height="165" style="plain"/>
+  <Button name="southeast" x="210" y="175" width="198" height="165" style="plain"/>
+
+  <Text name="about" x="12" y="354" width="396" height="14" style="small"/>
+  <Text name="name" x="12" y="354" width="396" height="14" style="figure"/>
+  <Text name="mayor" x="12" y="377" width="240" height="12" style="small"/>
+  <Text name="region" x="258" y="377" width="150" height="12" style="small" alignment="right"/>
+
+  <Button name="go" x="12" y="398" width="104" height="24" style="button"/>
+  <Button name="chat" x="180" y="398" width="58" height="24" style="button" string="chat"/>
+  <Button name="leave" x="244" y="398" width="164" height="24" style="button" string="leave"/>
+</UIScript>

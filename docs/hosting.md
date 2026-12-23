@@ -8,7 +8,7 @@ For the server's commands and the region's folder see [The server](./server.md),
 
 - **Everyone runs the same version** of CityLimits, down to the last number. It's in the corner of the main menu.
 - **The region is open while you host it.** Closing the game closes it, and nobody's city moves until you open it again.
-- **It takes little of your connection**: under 1 KB a second for each mayor at play, and a little more when they join or look at the region. Mods with a lot of art add to a mayor's first join: up to 16 MB, once.
+- **It takes little of your connection**: under 1 KB a second for each mayor at play, and a little more when they join or look at the neighbours map. Mods with a lot of art add to a mayor's first join: up to 16 MB, once.
 
 ## Its mods
 

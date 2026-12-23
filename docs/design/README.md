@@ -38,7 +38,7 @@ Pointing at a button says what it is, in the black on yellow Query uses for a ti
 
 At the right end are the four that aren't tools: the camera, Meet, for the advisors, the data views, and the gear, for the settings. The camera opens a row of its own, to take a photo or open the album. Meet isn't there in a city that's only visited or edited, the camera isn't in the scenario editor, and the gear isn't in a region that's hosted or joined, where the settings don't open.
 
-In a region, a Region and City switch is at the left end of the strip, in the same place over both.
+The Neighbours map's button is alone at the left end of the strip, in every kind of game.
 
 Mods can add zone types, which go under the game's own zones, eight to a line. When there are too many for the screen, the lines get longer, and then the buttons smaller, so nothing has to scroll.
 
@@ -103,9 +103,11 @@ The data views' colours run from low to high with no figures, since the simulati
 
 ### The Neighbours map
 
-Beside the data views' button, another opens the city among its neighbours, each a third of the map across. The land past the border is made up to suit the city's own, and is only for show. The neighbour chosen is outlined, with what joins it to the city and any deal below, and one that has made an offer or has a deal says so on the map.
+The button at the left end of the strip opens the city among its neighbours, each a third of the map across. The land past the border is made up to suit the city's own, and is only for show. The neighbour chosen is outlined, with what joins it to the city and any deal below, and one that has made an offer or has a deal says so on the map.
 
 In a region, the other cities are on it as they stand, inside an outline of the region's own land: one beside each inner side, and one past the corner. A bright border marks a mayor who's in the region now. The row at the bottom goes to the city chosen, founds one where there's none, and opens the chat.
+
+A player with no city on the screen, such as a new mayor or a spectator, has the region's four quarters in a window of the same size, with the same ways to its cities, and one out of the region.
 
 ### Windows
 
