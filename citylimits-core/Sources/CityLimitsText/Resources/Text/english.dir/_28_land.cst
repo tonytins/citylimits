@@ -1,0 +1,27 @@
+// Shaping the land before a city is on it: the panel beside it, and its questions.
+
+1.title ^Land^
+2.seaLabel ^Sea^
+3.north ^North^
+4.west ^West^
+5.east ^East^
+6.south ^South^
+7.middleLabel ^Middle^
+8.any ^Any^
+9.plain ^Plain^
+10.river ^River^
+11.lake ^Lake^
+12.waterLabel ^Water^
+13.treesLabel ^Trees^
+14.brushLabel ^Paint^
+15.waterBrush ^Water^
+16.treesBrush ^Trees^
+17.clearBrush ^Clear^
+18.small ^Small^
+19.medium ^Medium^
+20.large ^Large^
+21.accept ^Accept^
+22.againTitle ^Generate new land?^
+23.againQuestion ^Everything painted on this land is lost.^
+24.leaveTitle ^Go back?^
+25.leaveQuestion ^This land and everything painted on it is lost.^

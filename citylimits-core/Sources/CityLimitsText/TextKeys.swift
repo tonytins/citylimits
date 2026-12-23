@@ -70,7 +70,7 @@ public enum NewCityText: String, TextKey {
     public static let table = 4
 
     case title
-    case seedPicked
+    case generate
     case noMap
     case badSeed
     case easy
@@ -1100,4 +1100,15 @@ public enum PhotoText: String, TextKey {
         default: 0
         }
     }
+}
+
+/// Shaping the land before a city is on it.
+public enum LandText: String, TextKey {
+    public static let table = 28
+
+    case title
+    case againTitle
+    case againQuestion
+    case leaveTitle
+    case leaveQuestion
 }

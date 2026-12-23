@@ -433,14 +433,7 @@ final class CityScreen {
         let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
         // Nor do letters typed in a window that leaves the city be.
         let isTyping = isTyping()
-        var pan = Vector2.zero
-        if !control, !isTyping {
-            if IsKeyDown(.a) || IsKeyDown(.left) { pan.x -= 1 }
-            if IsKeyDown(.d) || IsKeyDown(.right) { pan.x += 1 }
-            if IsKeyDown(.w) || IsKeyDown(.up) { pan.y -= 1 }
-            if IsKeyDown(.s) || IsKeyDown(.down) { pan.y += 1 }
-        }
-        if pan != .zero { view.pan(pan, elapsed: elapsed) }
+        if !control, !isTyping { view.panWithKeys(elapsed: elapsed) }
 
         if !isTyping {
             if IsKeyPressed(.space) { pace.choose(speed == .paused ? pace.resumeSpeed : .paused) }
@@ -672,13 +665,7 @@ final class CityScreen {
     }
 
     /// The map as the camera shows it, in the space above the tools.
-    func mapView() -> ScreenSnapshot.MapView {
-        let camera = view.camera
-        let origin = camera.screenPoint(forWorldPoint: Vector2(x: 0, y: 0))
-        return ScreenSnapshot.MapView(
-            columns: city.map.width, rows: city.map.height, tileSize: Float(MapRenderer.tileSize) * camera.zoom, originX: origin.x, originY: origin.y,
-            area: Rectangle(x: 0, y: 0, width: Float(GetScreenWidth()), height: mapBottom))
-    }
+    func mapView() -> ScreenSnapshot.MapView { view.snapshot(bottom: mapBottom) }
 
     /// The lines on the ticker now, which a region's land shows too.
     func tickerLines() -> [ScreenSnapshot.TickerLine] {

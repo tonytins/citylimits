@@ -191,7 +191,7 @@ The rest of the file is the city it starts from, so the XML has no `seed`, `<map
 | Field | Kind | Meaning |
 |---|---|---|
 | `name` | text | 1 to 32 characters, none of them control characters |
-| `seed` | number | What its map grew from, and its neighbours are picked by |
+| `seed` | number | What its map grew from, before anything was chosen or painted, and its neighbours are picked by |
 | `founded` | number | The year, from 1900 to the city's own |
 | `id` | text | Which city it is: a UUID, such as `3f2b8c1e-5a77-4d0e-9b1c-2f6d8a4e7c10`. May be missing |
 | `mods` | list of groups | The mods it was played with, in the order they were applied: `id`, `name`, and `version`, each text. `version` may be missing |

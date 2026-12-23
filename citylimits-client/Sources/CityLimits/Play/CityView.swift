@@ -87,15 +87,34 @@ final class CityView {
 
     /// Fits the camera to the window and the map, and plans the stroke being dragged again, so its
     /// preview follows the city as it changes. The map's south edge scrolls clear of the bottom
-    /// `covered` pixels, which the tools and the bar are over.
-    func update(covered: Float) {
+    /// `covered` pixels, which the tools and the bar are over, and its east edge clear of the last
+    /// `beside`, where a panel is.
+    func update(covered: Float, beside: Float = 0) {
         camera.resize(to: Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight())))
         if let stroke { city.builder.plan(stroke, into: preview) }
         let size = Float(MapRenderer.tileSize)
-        camera.constrain(to: Vector2(x: Float(city.map.width) * size, y: Float(city.map.height) * size + covered / camera.zoom))
+        camera.constrain(to: Vector2(
+            x: Float(city.map.width) * size + beside / camera.zoom, y: Float(city.map.height) * size + covered / camera.zoom))
     }
 
-    func pan(_ direction: Vector2, elapsed: Float) {
+    /// Shows as much of the map as fits to the left of the last `beside` pixels.
+    func showAll(beside: Float) {
+        let size = Float(MapRenderer.tileSize)
+        camera.zoom(to: min((camera.screenSize.x - beside) / (Float(city.map.width) * size), camera.screenSize.y / (Float(city.map.height) * size)))
+        update(covered: 0, beside: beside)
+    }
+
+    /// Pans while the arrow keys or WASD are held.
+    func panWithKeys(elapsed: Float) {
+        var pan = Vector2.zero
+        if IsKeyDown(.a) || IsKeyDown(.left) { pan.x -= 1 }
+        if IsKeyDown(.d) || IsKeyDown(.right) { pan.x += 1 }
+        if IsKeyDown(.w) || IsKeyDown(.up) { pan.y -= 1 }
+        if IsKeyDown(.s) || IsKeyDown(.down) { pan.y += 1 }
+        if pan != .zero { self.pan(pan, elapsed: elapsed) }
+    }
+
+    private func pan(_ direction: Vector2, elapsed: Float) {
         camera.pan(by: direction * (Self.panSpeed * elapsed / camera.zoom))
     }
 
@@ -110,10 +129,23 @@ final class CityView {
 
     /// The tile under a point on the screen, or nil off the map.
     func tile(at screen: Vector2) -> (x: Int, y: Int)? {
+        let tile = anyTile(at: screen)
+        return city.map.contains(tile.x, tile.y) ? tile : nil
+    }
+
+    /// The tile that would be under a point on the screen if the map went on past its edges.
+    func anyTile(at screen: Vector2) -> (x: Int, y: Int) {
         let world = camera.worldPoint(forScreenPoint: screen)
         let size = Float(MapRenderer.tileSize)
-        let (x, y) = (Int((world.x / size).rounded(.down)), Int((world.y / size).rounded(.down)))
-        return city.map.contains(x, y) ? (x, y) : nil
+        return (Int((world.x / size).rounded(.down)), Int((world.y / size).rounded(.down)))
+    }
+
+    /// The map as the camera shows it above `bottom`, for the screen's snapshot.
+    func snapshot(bottom: Float) -> ScreenSnapshot.MapView {
+        let origin = camera.screenPoint(forWorldPoint: .zero)
+        return ScreenSnapshot.MapView(
+            columns: city.map.width, rows: city.map.height, tileSize: Float(MapRenderer.tileSize) * camera.zoom, originX: origin.x, originY: origin.y,
+            area: Rectangle(x: 0, y: 0, width: Float(GetScreenWidth()), height: bottom))
     }
 
     // MARK: Strokes
@@ -151,7 +183,8 @@ final class CityView {
     /// Redraws what changed in the map's cache. Call before `BeginDrawing`.
     func refresh() { renderer.refresh() }
 
-    func drawMap(hover: (x: Int, y: Int)?, pointedOut: CityPlace? = nil) {
+    /// Draws the map, with an outline on the tile under the pointer, `hoverSize` tiles across.
+    func drawMap(hover: (x: Int, y: Int)?, hoverSize: Int = 1, pointedOut: CityPlace? = nil) {
         var view = camera.raylibCamera
         if shakeLeft > 0 {
             view.offset.x += sin(shakeLeft * Self.shakesPerSecond * 2 * .pi) * Self.shakePixels * (shakeLeft / Self.shakeSeconds)
@@ -163,7 +196,7 @@ final class CityView {
         if stroke != nil {
             renderer.drawPreview(preview, camera)
         } else {
-            renderer.drawHover(camera, tile: hover)
+            renderer.drawHover(camera, tile: hover, across: hoverSize)
         }
         if let pointedOut { renderer.drawPointedOut(pointedOut, camera) }
         EndMode2D()

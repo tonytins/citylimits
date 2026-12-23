@@ -49,7 +49,7 @@ Ctrl+S, or the Escape menu's Save, saves the scenario to the player's `Documents
 
 The Help window's Editing tab, from the question mark on the bar or F1, sums this up in the game.
 
-The Scenarios list's New opens the New City window, titled New scenario: a name and a seed beside the map that seed grows, with Generate for another, as New Game's is. Start opens it to edit, from 1900 with $20,000, running ten years, with no goals or disasters yet.
+The Scenarios list's New asks for a name, then opens the land to shape, as New Game does (`LandSession`): which sides are sea, what's in the middle, how much water and how many trees, a seed, and brushes to paint with. Accept opens it to edit on that land, from 1900 with $20,000, running ten years, with no goals or disasters yet.
 
 ## Running a scenario
 

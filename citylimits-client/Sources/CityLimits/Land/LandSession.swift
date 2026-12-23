@@ -1,0 +1,125 @@
+import CityLimitsCore
+import CityLimitsText
+import Hudini
+import Raylib
+
+/// Shaping the land a new city or a new scenario starts on, before anyone lives on it: the whole of
+/// it on the screen, with a panel for what it's grown with and what to paint it with. Nothing on it
+/// runs or costs anything.
+@MainActor
+final class LandSession {
+    enum Leave {
+        case accepted
+        case back
+    }
+
+    let draft: LandDraft
+    private(set) var leaving: Leave?
+    // Only for the map's drawings, which are of a city: nobody lives in it, and it never runs.
+    private let city: CitySimulation
+    private let view: CityView
+    private let panel: LandPanel
+    private let windows = WindowManager()
+    private lazy var wholeWindows = WholeWindows(windows)
+    private let confirm = ConfirmWindow()
+    // The tile the brush was last on, while it's painting.
+    private var lastPainted: (x: Int, y: Int)?
+
+    init(seed: Int32, assets: GameAssets) {
+        draft = LandDraft(seed: seed)
+        city = CitySimulation(map: draft.map, seed: seed)
+        view = CityView(orders: CityOrders(city: city), assets: assets)
+        panel = LandPanel(draft: draft, city: city)
+        panel.onGenerate = { [unowned self] in
+            askIfPainted(.againTitle, .againQuestion, yes: gameText.string(NewCityText.generate)) { [unowned self] in
+                // Picking a seed is outside the simulation, so the system's random numbers may.
+                draft.startAgain(seed: Int32.random(in: 0...Int32.max))
+                panel.showSeed()
+            }
+        }
+        panel.onBack = { [unowned self] in goBack() }
+        panel.onAccept = { [unowned self] in leaving = .accepted }
+        panel.open(in: windows)
+        view.showAll(beside: panel.width)
+    }
+
+    /// Releases what it drew with. Call before `CloseWindow`.
+    func unload() {
+        view.unload()
+        panel.unload()
+    }
+
+    private func goBack() {
+        askIfPainted(.leaveTitle, .leaveQuestion, yes: gameText.string(ButtonText.back)) { [unowned self] in leaving = .back }
+    }
+
+    // Land that's only grown can be grown again, so only paint is worth a question.
+    private func askIfPainted(_ title: LandText, _ question: LandText, yes: String, then act: @escaping () -> Void) {
+        guard draft.isPainted else { return act() }
+        confirm.ask(gameText.string(title), gameText.string(question), yes: yes, no: gameText.string(ButtonText.cancel), in: windows) { isYes in
+            if isYes { act() }
+        }
+    }
+
+    // MARK: Each frame
+
+    func update() {
+        let pointer = GetMousePosition()
+        let hadKeys = panel.takesKeys
+        wholeWindows.update()
+        panel.refresh()
+        panel.movePicture(view, in: windows)
+        if windows.hasModal {
+            lastPainted = nil
+        } else {
+            let wheel = GetMouseWheelMove()
+            if wheel != 0, !windows.contains(pointer) { view.camera.zoom(at: pointer, by: wheel) }
+            if !panel.takesKeys { view.panWithKeys(elapsed: GetFrameTime()) }
+            if IsKeyPressed(.escape) {
+                if hadKeys { panel.dropKeys() } else if panel.brush != nil { panel.putBrushDown() } else { goBack() }
+            }
+            paint(pointer)
+        }
+        view.update(covered: 0, beside: panel.width)
+    }
+
+    // A stroke begins on the land, and goes on until it's let go, whatever it's dragged across.
+    private func paint(_ pointer: Vector2) {
+        guard let brush = panel.brush, IsMouseButtonDown(.left) else {
+            lastPainted = nil
+            return
+        }
+        let tile = view.anyTile(at: pointer)
+        if IsMouseButtonPressed(.left) { lastPainted = windows.contains(pointer) ? nil : tile }
+        guard let last = lastPainted else { return }
+        if tile != last || IsMouseButtonPressed(.left) { draft.paint(brush, from: last, to: tile, size: panel.brushSize) }
+        lastPainted = tile
+    }
+
+    func snapshot() -> ScreenSnapshot {
+        var snapshot = ScreenSnapshot(session: .land, windows: windows.snapshot())
+        snapshot.map = view.snapshot(bottom: Float(GetScreenHeight()))
+        return snapshot
+    }
+
+    func draw() {
+        view.refresh()
+        BeginDrawing()
+        ClearBackground(Palette.background)
+        let pointer = GetMousePosition()
+        let hover = panel.brush == nil || windows.hasModal || windows.contains(pointer) ? nil : view.tile(at: pointer)
+        view.drawMap(hover: hover, hoverSize: panel.brushSize)
+        for frame in windows.windows {
+            guard let bounds = windows.bounds(of: frame) else { continue }
+            if frame === panel.frame {
+                panel.draw(in: bounds, outlining: view, in: windows)
+            } else {
+                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay)
+                frame.draw(in: bounds)
+            }
+        }
+        windows.drawTooltip()
+        FrameRate.draw()
+        EndDrawing()
+    }
+}

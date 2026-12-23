@@ -165,6 +165,8 @@ public final class ScenarioEdit {
     public private(set) var file: URL
     public let saveFolder: URL
 
+    // A new scenario's land as it was shaped, which its city starts on until it's saved with one.
+    private var land: TileMap?
     // The city as it was when the test began, nil while it isn't tested.
     private var checkpoint: CitySnapshot?
     // The scenario and its city as last read or saved; nil for a new scenario not saved yet, or
@@ -188,8 +190,9 @@ public final class ScenarioEdit {
         ScenarioEdit(scenario: try ScenarioLoader.load(file), file: file, saveFolder: saveFolder)
     }
 
-    /// A new scenario, from a seed, starting in 1900 with the usual money and running ten years.
-    public static func new(name: String, seed: Int32, saveFolder: URL) throws(FormatError) -> ScenarioEdit {
+    /// A new scenario, from a seed and the land shaped from it, if any, starting in 1900 with the
+    /// usual money and running ten years.
+    public static func new(name: String, seed: Int32, land: TileMap? = nil, saveFolder: URL) throws(FormatError) -> ScenarioEdit {
         var made = Scenario(
             name: name, description: nil, seed: seed, mapWidth: TileMap.defaultWidth, mapHeight: TileMap.defaultHeight, funds: newFunds,
             ticks: newYears * CityCalendar.stepsPerYear)
@@ -199,6 +202,7 @@ public final class ScenarioEdit {
         let file = saveFolder.appendingPathComponent(try fileName(scenario.name, ScenarioLoader.challengeExtension))
         let edit = ScenarioEdit(scenario: scenario, file: file, saveFolder: saveFolder)
         edit.savedScenario = nil
+        edit.land = land?.ground()
         return edit
     }
 
@@ -206,7 +210,7 @@ public final class ScenarioEdit {
     /// changed since it was saved, are put on it, as they will be when it's saved again.
     public func openCity() throws(FormatError) -> CitySimulation {
         checkpoint = nil
-        let opened = try ScenarioRunner.open(scenario)
+        let opened = try ScenarioRunner.open(scenario, land: land)
         let city = opened.city
         notes = opened.notes
         city.builder.buildsForFree = true

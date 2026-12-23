@@ -132,4 +132,22 @@ struct ScenarioEditTests {
         #expect(back.builder.buildsForFree)
         #expect(throws: FormatError.self) { try edit.endTest() }
     }
+
+    /// Land shaped by hand isn't what the seed grows, so it's the scenario's until it's saved with its city, and after.
+    @Test func aNewScenarioStartsOnTheLandThatWasShaped() throws {
+        let draft = LandDraft(seed: 7, settings: TerrainSettings(sea: [.north], middle: .plain))
+        draft.paint(.water, from: (60, 50), to: (70, 50), size: 3)
+        let shaped = draft.map.ground()
+        func isShaped(_ city: CitySimulation) -> Bool {
+            (0..<100).allSatisfy { y in (0..<120).allSatisfy { x in city.map[x, y].kind == shaped[x, y].kind } }
+        }
+        let edit = try ScenarioEdit.new(name: "Shaped", seed: 7, land: draft.map, saveFolder: try Self.scratch())
+        draft.startAgain(seed: 8)
+        let city = try edit.openCity()
+        #expect(isShaped(city))
+        city.map.setState(60, 50, .grass)
+        #expect(try isShaped(edit.openCity()))
+        try edit.save(try edit.openCity())
+        #expect(try isShaped(ScenarioEdit.open(edit.file, saveFolder: edit.saveFolder).openCity()))
+    }
 }

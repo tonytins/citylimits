@@ -1,23 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A new city: its name and its mayor's, how hard it is, the year it starts in, and the seed its map
-     grows from, with the map that seed makes. A new scenario has only the name and the seed, so the
-     game hides the rest and makes the window as high as what's left. The game draws the map into its
-     region, and puts the money in the difficulties' buttons and the years in theirs. -->
+<!-- A new city: its name and its mayor's, how hard it is, and the year it starts in. Its land comes
+     next (terrain.uix). A new scenario has only the name, so the game hides the rest and makes the
+     window as high as what's left. The game puts the money in the difficulties' buttons and the
+     years in theirs. -->
 <UIScript version="1">
-  <Window width="420" height="496"/>
+  <Window width="420" height="226"/>
 
   <String name="nameLabel" table="4" index="1"/>
-  <String name="seedLabel" table="4" index="2"/>
-  <String name="generate" table="4" index="3"/>
   <String name="back" table="1" index="2"/>
-  <String name="start" table="4" index="4"/>
-  <String name="anySeed" table="4" index="5"/>
+  <String name="next" table="4" index="16"/>
   <String name="mayorLabel" table="22" index="1"/>
   <String name="noMayor" table="4" index="10"/>
   <String name="difficultyLabel" table="4" index="11"/>
   <String name="yearLabel" table="4" index="15"/>
 
-  <!-- Start, or Enter in a field, starts the city. -->
+  <!-- Next, or Enter in a field, goes on to the land. -->
   <Form name="newCityForm" submit="start">
     <VStack name="page" x="14" y="12" width="392" spacing="12">
       <HStack name="names" spacing="8">
@@ -46,23 +43,11 @@
           <Button name="year2" height="26" style="option"/>
         </HStack>
       </VStack>
-      <VStack name="seedBox" spacing="3">
-        <Text name="seedLabel" style="small" string="seedLabel"/>
-        <HStack name="seeds" spacing="8">
-          <TextField name="seed" height="28" maximumLength="11" placeholderString="anySeed"/>
-          <Button name="generate" width="104" height="28" string="generate" style="button"/>
-        </HStack>
-      </VStack>
-      <HStack name="map">
-        <HStack name="left"/>
-        <Region name="preview" width="240" height="200"/>
-        <HStack name="right"/>
-      </HStack>
       <Text name="problem" height="12" style="smallWarning"/>
       <HStack name="answers" spacing="8">
         <HStack name="gap"/>
         <Button name="back" width="96" height="28" string="back" style="button"/>
-        <Button name="start" width="96" height="28" string="start" style="primary"/>
+        <Button name="start" width="96" height="28" string="next" style="primary"/>
       </HStack>
     </VStack>
   </Form>

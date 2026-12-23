@@ -47,6 +47,7 @@ struct MainMenuLayout {
 final class MainMenu {
     enum Choice {
         case newCity(NewCityChoice)
+        case newScenario(name: String)
         case loadCity(LoadedCity, file: URL?)
         case playChallenge(CitySimulation)
         case editScenario(ScenarioEdit, city: CitySimulation)
@@ -100,7 +101,6 @@ final class MainMenu {
     private let regions: RegionsKeeper
     private let ownRegions: RegionsWindow
     private let installed: () -> (definitions: CityDefinitions, problems: [String])
-    private var commandLineSeed: Int32?
     private var choice: Choice?
     // What brings the menu in, and the phrases that are left on the rooftops afterwards.
     private var tow: Tow?
@@ -130,13 +130,18 @@ final class MainMenu {
         newCity.onStart = { [unowned self] chosen in choice = .newCity(chosen) }
         load.onOpen = { [unowned self] loaded, file in choice = .loadCity(loaded, file: file) }
         scenarios.onPlay = { [unowned self] city in choice = .playChallenge(city) }
-        scenarios.onNew = { [unowned self] in newScenario.openForScenario(seed: commandLineSeed, in: windows) }
+        scenarios.onNew = { [unowned self] in newScenario.openForScenario(in: windows) }
         scenarios.onEdit = { [unowned self] file in
             startEditing(failing: .couldNotOpen) { () throws(FormatError) in try ScenarioEdit.open(file, saveFolder: scenariosFolder) }
         }
         newScenario.onStart = { [unowned self] chosen in
-            startEditing(failing: .couldNotStart) { () throws(FormatError) in
-                try ScenarioEdit.new(name: chosen.name, seed: chosen.seed ?? Int32.random(in: 0...Int32.max), saveFolder: scenariosFolder)
+            // A name no file can have is said now, and not once the land is made.
+            do throws(FormatError) {
+                _ = try ScenarioEdit.new(name: chosen.name, seed: 0, saveFolder: scenariosFolder)
+                choice = .newScenario(name: chosen.name)
+            } catch {
+                warn(error.message)
+                notice.show(gameText.string(ScenarioText.couldNotStart), error.message, in: windows)
             }
         }
         album.onProblem = { [unowned self] problem in notice.show(gameText.string(PhotoText.album), problem, in: windows) }
@@ -159,8 +164,6 @@ final class MainMenu {
     func tell(_ title: String, _ problem: String) { notice.show(title, problem, in: windows) }
 
     func unload() {
-        newScenario.unload()
-        newCity.unload()
         load.unload()
         album.unload()
         ownRegions.land.unload()
@@ -170,16 +173,19 @@ final class MainMenu {
 
     /// Shows the menu afresh, with the cities and challenges in the folders now, or those already
     /// `found` there. One of the `phrases` tows it in, if there are any.
-    func show(seed: Int32?, found: Found? = nil, phrases: LoadingPhrases? = nil) {
+    func show(found: Found? = nil, phrases: LoadingPhrases? = nil) {
         self.phrases = phrases
         tow = phrases?.startTow()
-        commandLineSeed = seed
         choice = nil
         // Load Game, Scenarios, and Photo Album are dimmed while there's nothing to open.
         album.lookForPhotos()
         load.refreshList(found?.cities)
         scenarios.refreshList(found?.challenges)
     }
+
+    /// Opens New City or New scenario again as it was left, for a player who came back from the land.
+    /// Call after `show`.
+    func reopenNew(isScenario: Bool) { (isScenario ? newScenario : newCity).reopen(in: windows) }
 
     /// Runs the menu until the player chooses, or the window closes, which counts as quitting.
     /// `recorder` writes what's on the screen, when the debug switch asks for it.
@@ -232,7 +238,7 @@ final class MainMenu {
         guard !windows.hasModal, !wasOverWindow, IsMouseButtonPressed(.left), let item = item(at: GetMousePosition()) else { return }
         switch item {
         case .newGame:
-            newCity.open(mayor: regions.known.name, startingFunds: installed().definitions.economy.startingFunds, seed: commandLineSeed, in: windows)
+            newCity.open(mayor: regions.known.name, startingFunds: installed().definitions.economy.startingFunds, in: windows)
         case .settings: settingsWindow.open(settings, in: windows)
         case .quit: choice = .quit
         case .loadGame: load.open(in: windows)
@@ -316,11 +322,7 @@ final class MainMenu {
             guard let bounds = windows.bounds(of: frame) else { continue }
             // A sheet is over a window that has dimmed what's behind it already.
             if windows.parent(of: frame) == nil { DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay) }
-            if frame === newCity.frame {
-                newCity.draw(in: bounds)
-            } else if frame === newScenario.frame {
-                newScenario.draw(in: bounds)
-            } else if frame === ownRegions.land.frame {
+            if frame === ownRegions.land.frame {
                 ownRegions.land.draw(in: bounds)
             } else if frame === load.frame {
                 load.draw(in: bounds)

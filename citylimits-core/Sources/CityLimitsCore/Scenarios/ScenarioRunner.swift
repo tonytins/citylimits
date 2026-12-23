@@ -134,7 +134,8 @@ public struct ScenarioRunner {
     public static func start(_ scenario: Scenario) throws(FormatError) -> CitySimulation { try open(scenario).city }
 
     /// The same, with what there is to say about opening a saved one.
-    static func open(_ scenario: Scenario) throws(FormatError) -> LoadedCity {
+    /// A new scenario's `land`, if it was shaped by hand, takes the place of what its seed grows.
+    static func open(_ scenario: Scenario, land: TileMap? = nil) throws(FormatError) -> LoadedCity {
         if let file = scenario.cityFile {
             do throws(FormatError) {
                 return try CityFiles.read(file, definitions: scenario.definitions)
@@ -142,7 +143,7 @@ public struct ScenarioRunner {
                 throw FormatError("The scenario's city '\(file.lastPathComponent)' couldn't be opened: \(error.message)")
             }
         }
-        let map = TerrainGenerator.generate(seed: scenario.seed, width: scenario.mapWidth, height: scenario.mapHeight)
+        let map = land?.ground() ?? TerrainGenerator.generate(seed: scenario.seed, width: scenario.mapWidth, height: scenario.mapHeight)
         let city = CitySimulation(map: map, seed: scenario.seed, funds: scenario.funds, definitions: scenario.definitions, startYear: scenario.startYear)
         city.rename(String(scenario.name.prefix(CitySimulation.maxNameLength)))
         return LoadedCity(city: city, notes: [])

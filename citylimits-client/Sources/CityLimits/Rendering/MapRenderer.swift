@@ -206,11 +206,12 @@ final class MapRenderer {
         drawSheet(TileAtlas.explosion(frame: frame), x, y, fallback: Palette.fire)
     }
 
-    /// The outline of the tile under the pointer.
-    func drawHover(_ camera: ViewportCamera, tile: (x: Int, y: Int)?) {
+    /// The outline of the tile under the pointer, or of `across` tiles each way with it in the middle.
+    func drawHover(_ camera: ViewportCamera, tile: (x: Int, y: Int)?, across: Int = 1) {
         guard let tile else { return }
-        let size = Float(Self.tileSize)
-        DrawRectangleLinesEx(Rectangle(x: Float(tile.x) * size, y: Float(tile.y) * size, width: size, height: size), 1 / camera.zoom, Palette.hover)
+        let size = Float(Self.tileSize), side = Float(across) * size
+        DrawRectangleLinesEx(
+            Rectangle(x: Float(tile.x - across / 2) * size, y: Float(tile.y - across / 2) * size, width: side, height: side), 1 / camera.zoom, Palette.hover)
     }
 
     /// An outline around a place an advisor is showing, a little clear of it, in a dark line and a

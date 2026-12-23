@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.6xx, phase 2: the generator's settings) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.6xx, phase 3: the land screen) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -117,7 +117,7 @@ Planned with Tony Bark on 2026-12-23, after SimCity 3000's: New City asks who an
 
 - [x] Phase 1: difficulty and a start year in New City. Difficulty is starting money only, as Tony Bark chose: $20,000, $10,000, or $5,000, or the same shares of what a mod starts a city with. The year is 1900, 1950, or 2000, and only sets the calendar.
 - [x] Phase 2: the generator's settings, for which edges are sea, what's in the middle, and how much water and how many trees. With none chosen, a seed grows the land it always has, and each choice changes only its own part of it. Nothing in the game sets them until phase 3.
-- [ ] Phase 3: the land screen, with those settings, Generate, and tools for water, trees, and clearing. The seed and the map move there from New City, and New scenario gets it too.
+- [x] Phase 3: the land screen, with those settings, Generate, and tools for water, trees, and clearing, in three sizes. The seed and the map moved there from New City, and New scenario has it too. The land follows the settings as they change, and paint stays where it was put until Generate, which asks first.
 - [ ] Phase 4: the same screen when a region is made, over all four quarters. The region keeps the land itself and the host sends it, where it was grown again from the seed. It's fixed once the region begins, and founding a city still only asks for its name.
 
 **0.9.7xx: The Neighbours Map**
@@ -398,6 +398,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.6xx, phase 3: the land is shaped on a screen of its own before a city or a scenario starts. |
 | 2026-12-23 | minor | 0.9.6xx, phase 2: settings for the land a seed grows, with nothing in the game to set them yet. |
 | 2026-12-23 | minor | 0.9.6xx, new cities, and 0.9.7xx, the Neighbours Map, planned with Tony Bark, and 0.9.6xx's phase 1: difficulty and a start year in New City. |
 | 2026-12-22 | patch | Petitioners answer back once the mayor has. The in-universe text has all been gone over but the stories of Ishard and Draxon Tigerpaw, which are Tony Bark's. |

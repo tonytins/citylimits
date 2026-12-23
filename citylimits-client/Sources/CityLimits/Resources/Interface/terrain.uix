@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The panel beside the land that's being shaped: which sides are sea, around a picture of the land,
+     what's in the middle, how much water and how many trees, the seed it all grows from, and what to
+     paint with, and how broadly. The game draws the picture into its region. -->
+<UIScript version="1">
+  <Window width="276" height="470"/>
+
+  <String name="seaLabel" table="28" index="2"/>
+  <String name="north" table="28" index="3"/>
+  <String name="west" table="28" index="4"/>
+  <String name="east" table="28" index="5"/>
+  <String name="south" table="28" index="6"/>
+  <String name="middleLabel" table="28" index="7"/>
+  <String name="any" table="28" index="8"/>
+  <String name="plain" table="28" index="9"/>
+  <String name="river" table="28" index="10"/>
+  <String name="lake" table="28" index="11"/>
+  <String name="waterLabel" table="28" index="12"/>
+  <String name="treesLabel" table="28" index="13"/>
+  <String name="seedLabel" table="22" index="134"/>
+  <String name="generate" table="4" index="3"/>
+  <String name="brushLabel" table="28" index="14"/>
+  <String name="waterBrush" table="28" index="15"/>
+  <String name="treesBrush" table="28" index="16"/>
+  <String name="clearBrush" table="28" index="17"/>
+  <String name="small" table="28" index="18"/>
+  <String name="medium" table="28" index="19"/>
+  <String name="large" table="28" index="20"/>
+  <String name="back" table="1" index="2"/>
+  <String name="accept" table="28" index="21"/>
+
+  <Text name="seaLabel" x="12" y="14" width="80" height="12" style="small" string="seaLabel"/>
+  <Button name="north" x="108" y="10" width="60" height="22" style="option" string="north"/>
+  <Button name="west" x="12" y="78" width="52" height="22" style="option" string="west"/>
+  <Region name="picture" x="72" y="36" width="132" height="110"/>
+  <Button name="east" x="212" y="78" width="52" height="22" style="option" string="east"/>
+  <Button name="south" x="108" y="150" width="60" height="22" style="option" string="south"/>
+
+  <Text name="middleLabel" x="12" y="180" width="252" height="12" style="small" string="middleLabel"/>
+  <Button name="any" x="12" y="195" width="60" height="24" style="option" string="any"/>
+  <Button name="plain" x="76" y="195" width="60" height="24" style="option" string="plain"/>
+  <Button name="river" x="140" y="195" width="60" height="24" style="option" string="river"/>
+  <Button name="lake" x="204" y="195" width="60" height="24" style="option" string="lake"/>
+
+  <Text name="waterLabel" x="12" y="231" width="50" height="12" style="small" string="waterLabel"/>
+  <Slider name="water" x="68" y="230" width="196" height="14" maxValue="100" step="1"/>
+  <Text name="treesLabel" x="12" y="255" width="50" height="12" style="small" string="treesLabel"/>
+  <Slider name="trees" x="68" y="254" width="196" height="14" maxValue="100" step="1"/>
+
+  <Text name="seedLabel" x="12" y="280" width="252" height="12" style="small" string="seedLabel"/>
+  <TextField name="seed" x="12" y="295" width="148" height="28" maximumLength="11"/>
+  <Button name="generate" x="168" y="295" width="96" height="28" style="button" string="generate"/>
+  <Text name="problem" x="12" y="327" width="252" height="12" style="smallWarning"/>
+
+  <Text name="brushLabel" x="12" y="347" width="252" height="12" style="small" string="brushLabel"/>
+  <Button name="waterBrush" x="12" y="362" width="81" height="26" style="option" string="waterBrush"/>
+  <Button name="treesBrush" x="97" y="362" width="82" height="26" style="option" string="treesBrush"/>
+  <Button name="clearBrush" x="183" y="362" width="81" height="26" style="option" string="clearBrush"/>
+  <Button name="size0" x="12" y="392" width="81" height="22" style="mode" string="small"/>
+  <Button name="size1" x="97" y="392" width="82" height="22" style="mode" string="medium"/>
+  <Button name="size2" x="183" y="392" width="81" height="22" style="mode" string="large"/>
+
+  <Button name="back" x="12" y="430" width="122" height="28" style="button" string="back"/>
+  <Button name="accept" x="142" y="430" width="122" height="28" style="primary" string="accept"/>
+</UIScript>

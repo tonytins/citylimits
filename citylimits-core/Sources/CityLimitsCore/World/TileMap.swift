@@ -36,6 +36,9 @@ public final class TileMap {
         tiles = terrain.map { TileState($0) }
     }
 
+    /// The ground alone, on a map of its own: nothing that's built, and nobody watching.
+    public func ground() -> TileMap { TileMap(width: width, height: height, terrain: tiles.map(\.kind)) }
+
     public func contains(_ x: Int, _ y: Int) -> Bool {
         x >= 0 && y >= 0 && x < width && y < height
     }

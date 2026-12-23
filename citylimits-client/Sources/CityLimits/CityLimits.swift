@@ -126,7 +126,7 @@ struct CityLimits {
         for problem in assets.problems { warn(problem) }
         guard isLoaded, let menu = made else { return close() }
         // With the skyline held still, nothing that big moves across it either.
-        menu.show(seed: seed, found: found.value, phrases: skipsIntro || !isMoving ? nil : loading.phrases)
+        menu.show(found: found.value, phrases: skipsIntro || !isMoving ? nil : loading.phrases)
         // Both need to know who the player is first, and show the menu again afterwards.
         func playInRegion(_ play: (Identity) -> RegionLeave?) -> RegionLeave? {
             let identity: Identity
@@ -134,12 +134,12 @@ struct CityLimits {
                 identity = try Identity.load(orMakeAt: folders.identityFile)
             } catch {
                 warn(error.message)
-                menu.show(seed: seed)
+                menu.show()
                 menu.tell(gameText.string(RegionText.stoppedTitle), error.message)
                 return .toMenu
             }
             let leave = play(identity)
-            if leave == .toMenu { menu.show(seed: seed) }
+            if leave == .toMenu { menu.show() }
             return leave
         }
         // The mayor of a city the game brings is the one the player was last.
@@ -152,24 +152,63 @@ struct CityLimits {
             let mods = installed()
             return (loaded.city, file, words(from: mods), note(of: mods.problems) + loaded.notes)
         }
+        // The land for a new city or scenario, or nil when the player goes back for what they were
+        // asked before it, which the menu shows again, or closes the window.
+        func shapeLand(isScenario: Bool) -> LandDraft? {
+            // Picking a seed is outside the simulation, so the system's random numbers may choose it.
+            let session = LandSession(seed: seed ?? Int32.random(in: 0...Int32.max), assets: assets)
+            while !WindowShouldClose() && session.leaving == nil {
+                session.update()
+                recorder?.record { session.snapshot() }
+                session.draw()
+            }
+            defer { session.unload() }
+            if session.leaving == .accepted { return session.draft }
+            menu.show()
+            menu.reopenNew(isScenario: isScenario)
+            return nil
+        }
+        // Edits a scenario until the player leaves it, and says whether that was for the menu.
+        func edits(_ edit: ScenarioEdit, _ city: CitySimulation) -> Bool {
+            gameLog.info("Editing the scenario \(edit.scenario.name) from \(edit.file.path)")
+            let session = EditorSession(edit: edit, city: city, assets: assets, settings: settings)
+            while !WindowShouldClose() && session.leaving == nil {
+                session.update()
+                recorder?.record { session.screen.snapshot(.editor) }
+                session.draw()
+            }
+            defer { session.unload() }
+            guard session.leaving == .toMenu else { return false }
+            menu.show()
+            return true
+        }
         menus: while !WindowShouldClose() {
             var playing: (city: CitySimulation, file: URL?, words: TickerText, notes: [String])
             switch menu.run(recorder: recorder) {
             case .quit:
                 break menus
             case .newCity(let wanted):
-                // Picking a seed is outside the simulation, so the system's random numbers may
-                // choose it; the line printed keeps it, so the city can be grown again with --seed.
-                let seed = wanted.seed ?? Int32.random(in: 0...Int32.max)
-                gameLog.info("A new city, \(wanted.name), from seed \(seed)")
+                guard let land = shapeLand(isScenario: false) else { continue menus }
+                gameLog.info("A new city, \(wanted.name), on land from seed \(land.seed)\(land.isPainted ? ", painted" : "")")
                 let mods = installed()
                 let city = CitySimulation(
-                    map: TerrainGenerator.generate(seed: seed), seed: seed, funds: wanted.difficulty.funds(from: mods.definitions.economy.startingFunds),
+                    map: land.map.ground(), seed: land.seed, funds: wanted.difficulty.funds(from: mods.definitions.economy.startingFunds),
                     definitions: mods.definitions, startYear: wanted.startYear)
                 city.perform(.rename(wanted.name))
                 city.perform(.setMayor(wanted.mayor))
                 if let mayor = wanted.mayor { regions.change { $0.name = mayor } }
                 playing = (city, nil, words(from: mods), note(of: mods.problems))
+            case .newScenario(let name):
+                guard let land = shapeLand(isScenario: true) else { continue menus }
+                do throws(FormatError) {
+                    let edit = try ScenarioEdit.new(name: name, seed: land.seed, land: land.map, saveFolder: folders.scenariosFolder)
+                    guard edits(edit, try edit.openCity()) else { break menus }
+                } catch {
+                    warn(error.message)
+                    menu.show()
+                    menu.tell(gameText.string(ScenarioText.couldNotStart), error.message)
+                }
+                continue menus
             case .loadCity(let loaded, let file):
                 playing = opened(loaded, from: file)
             case .playChallenge(let city):
@@ -177,17 +216,7 @@ struct CityLimits {
                 appointMayor(of: city)
                 playing = (city, nil, words(from: installed()), [])
             case .editScenario(let edit, let city):
-                gameLog.info("Editing the scenario \(edit.scenario.name) from \(edit.file.path)")
-                let session = EditorSession(edit: edit, city: city, assets: assets, settings: settings)
-                while !WindowShouldClose() && session.leaving == nil {
-                    session.update()
-                    recorder?.record { session.screen.snapshot(.editor) }
-                    session.draw()
-                }
-                let leave = session.leaving
-                session.unload()
-                guard leave == .toMenu else { break menus }
-                menu.show(seed: seed)
+                guard edits(edit, city) else { break menus }
                 continue menus
             case .joinRegion(let request):
                 let leave = playInRegion { identity in
@@ -261,7 +290,7 @@ struct CityLimits {
                     break menus
                 }
             }
-            menu.show(seed: seed)
+            menu.show()
         }
 
         close()

@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.602
+
+- **Shape the land before your city is on it**: New City's Next opens the whole of it. Choose which sides are sea, whether there's a river, a lake, or neither in the middle, and how much water and how many trees, and paint water, trees, and clear land by hand. New scenarios start there too.
+
 ## 0.9.600
 
 - **New City asks how hard and when**: start with $20,000, $10,000, or $5,000, in 1900, 1950, or 2000. With a mod that changes the starting money, Medium is half of it and Hard a quarter.
