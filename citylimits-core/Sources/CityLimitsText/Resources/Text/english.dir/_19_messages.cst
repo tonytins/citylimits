@@ -1,25 +1,25 @@
 // What the city tells the player on the ticker, and the headless run writes in its log.
 
-1.needPower ^City Has No Power Plant; Candle Sales Soar^
-2.blackouts ^Blackouts Sweep City^
-3.brownouts ^Brownouts Dim City As Power Plants Fall Short^
-4.highTaxes ^Taxpayers March On City Hall Over High Taxes^
-5.roadsNeedFunding ^Potholes Spread As Road Budget Falls Short^
+1.needPower ^City Has No Power Plant; Toasters Kept For Decoration^
+2.blackouts ^Blackouts Sweep City; Bats Report No Change^
+3.brownouts ^Brownouts Dim City; Restaurants Charge Extra For Ambience^
+4.highTaxes ^Taxpayers March On City Hall; City Hall Charges For Parking^
+5.roadsNeedFunding ^Potholes Spread As Road Budget Falls Short; Ducks Move In^
 6.needFireStation ^City Has No Fire Station; Residents Share Garden Hose^
 7.needPoliceStation ^City Has No Police Station; Burglars Keep Regular Hours^
 8.fireNeedsFunding ^Fire Department Underfunded; Crew Takes The Bus^
-9.policeNeedsFunding ^Police Department Underfunded; Officers Share One Car^
-10.trafficJams ^Traffic Jams Bring City To Standstill^
-11.needRail ^Commuters Call For More Rail^
-12.highPollution ^Smog Settles Over City; Laundry Comes In Grey^
-13.highCrime ^Crime Wave Grips City^
+9.policeNeedsFunding ^Police Department Underfunded; Officers Share One Car, One Hat^
+10.trafficJams ^Traffic Jams Bring City To Standstill; Drivers Exchange Addresses^
+11.needRail ^Commuters Call For More Rail; Model Railway Club 'Flattered'^
+12.highPollution ^Smog Settles Over City; Skunk Cleared Of All Blame^
+13.highCrime ^Crime Wave Grips City; Lost And Found Now Just Lost^
 14.fireReported ^Fire In The City!^
 15.explosionReported ^Explosion Rocks City!^
 16.floodReported ^Floodwaters Rise!^
 17.earthquakeReported ^Earthquake Strikes City!^
-18.needStadium ^Sports Fans Demand Stadium^
-19.needSeaport ^Industry Leaders Demand Seaport^
-20.needAirport ^Business Leaders Demand Airport^
+18.needStadium ^Sports Fans Demand Stadium; Final Decided By Parked Car^
+19.needSeaport ^Industry Leaders Demand Seaport; Rowboat Does What It Can^
+20.needAirport ^Business Leaders Demand Airport; Goose Offers To Take Two^
 21.meltdownReported ^Nuclear Plant Melts Down!^
 22.planeCrashReported ^Plane Crashes!^
 23.helicopterCrashReported ^Helicopter Crashes!^

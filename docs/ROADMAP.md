@@ -372,6 +372,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | patch | The ticker's lines written afresh, the first of the in-universe text to be, with a running story about accordions. The advisors' advice and the petitioners' pleas are still to come. |
 | 2026-12-22 | minor | 0.9.4xx, phase 3: Meet's petitions in a list, and advisors' headlines without their names. The band is done. |
 | 2026-12-22 | minor | 0.9.4xx, phase 2: an advisor in a window of their own, which leaves Meet the portraits and the petitions. |
 | 2026-12-22 | minor | 0.9.4xx begins, planned with Tony Bark in three phases, with its phase 1: a petition in a window of its own, and the advisors' opinions over it. |

@@ -231,12 +231,11 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 
 - Where the text isn't hardcoded, treat the agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the final lore to the user.
 - Tony Bark's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
-- Write it as a newspaper's headline, in the present tense and in title case: `Police Department Underfunded; Officers Share One Car`. That goes for the city's messages, disasters, and deals with neighbours too.
+- Write it as a newspaper's headline, in the present tense and in title case: `Police Department Underfunded; Officers Share One Car, One Hat`. That goes for the city's messages, disasters, and deals with neighbours too.
 - A headline about the mayor's action names the mayor, as in `Mayor Ann Backs Out Of Deal`, by what the game calls them, which is `Mayor` alone for one with no name. It's the mayor's action when the player chose it and could have chosen otherwise, such as taking, refusing, or breaking a deal. What follows from the choice, or happens by itself, is the city's or its residents', as in `TPaw Warehouse Opens In Joffburg`, and so is what the calendar or a disaster ends.
 - News that needs the player's attention says what's wrong first, and jokes after, if at all.
-- Stop at the joke. `Rain Ends Toilet Paper Fort` is funny without the family inside, whom the reader can picture. Most headlines are one flat clause with the nonsense built in, and a second is only for a turn the first can't make, as in `Accordion Sales Up; Neighbours Down`.
 - Foreshadow with an ordinary story. `Campfire Season Opens In Woods Beside New Homes` never mentions a fire to come.
-- The citizens are animals, and they're people: nobody is a pet, and a species is only who someone is, as in `Local Badger Wins Pie Contest`.
+- The citizens are animals, and they're people: nobody is a pet, and a species is only who someone is, as in `Penguin Arrives At Beach Party Overdressed, As Usual`.
 - Report nonsense with a straight face. The *Pawprint Press* is dignified about trifles, its rival the *Scratching Post* prints first and checks later, and a raccoon has a column. In a region, FNN, the cable news, is on day and night, and its jokes are about filling the time; ordinary news is the papers'.
 - Write new lines rather than borrowing another game's.
 

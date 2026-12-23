@@ -10,7 +10,7 @@
 4.flavour ^Pawprint Press: Now With Fewer Typos Than Last Week^
 5.flavour ^The Scratching Post: Faster Than A Newspaper, Slower Than Gossip^
 6.flavour ^The Scratching Post: If You Missed It, It'll Be Back^
-7.flavour ^Local Badger Wins Pie Contest^
+7.flavour ^Local Badger Wins Pie Contest; Secret Ingredient Is Second Pie^
 8.flavour ^Pigeon Joins Statue Committee^
 9.flavour ^Library Fines Forgiven For Book Returned 40 Years Late^
 10.flavour ^Councillor Seen Napping In Council Chamber, Again^
@@ -67,7 +67,6 @@
 61.flavour ^Model Railway Club Announces Very Small Expansion^
 62.flavour ^Pancake Flipping Record Falls, Pancake Too^
 63.flavour ^Parrot Hired To Read Weather, Repeats Yesterday's^
-64.flavour ^Accordion Sales Up; Neighbours Down^
 65.populationMilestone ^{city} Tops {count} People^
 66.newYear ^Happy New Year From {city}: Welcome To {year}^
 67.highTaxes ^Residents Grumble As Tax Bills Land In Mailboxes^
@@ -85,28 +84,28 @@
 79.jobsWanted ^Factories Ask {mayor} For Land As Workers Wait For Jobs^
 80.jobsWanted ^Job Hunters Outnumber Jobs, Say Unemployment Office Staff^
 81.inTheRed ^City Hall Checks Sofa Cushions As Treasury Runs Dry^
-82.inTheRed ^City Hall Runs Out Of Red Ink^
+82.inTheRed ^City Hall Out Of Red Ink; Switches To Dark Pink^
 83.fundsLow ^Council Cuts Doughnuts From Budget^
-84.fullTreasury ^City Treasury Orders Bigger Vault^
+84.fullTreasury ^Treasury Orders Bigger Vault; Old One Listed As Cozy Apartment^
 85.heavyTraffic ^Commuters Swap Recipes While Stuck In Traffic^
 86.heavyTraffic ^Rush Hour Now Lasts Most Of The Day, Say Drivers^
 87.heavyTraffic ^Car Horn Symphony Performed Nightly On {city} Roads^
 88.unpowered ^Residents Read By Candlelight As Power Fails To Reach Homes^
 89.unpowered ^Candle Makers Report Record Sales In {city}^
 90.nuclearPower ^Nuclear Plant Workers Glow With Pride^
-91.fireStation ^Tabby Rescued From Tree 'Was Fine Up There'^
+91.fireStation ^Firefighters Rescue Tabby From Tree; Tabby Was Reading^
 92.firesOutOfReach ^Fire Drill In Outer Neighbourhoods Ends Before Engine Arrives^
 93.firesOutOfReach ^Insurers Raise Rates For Homes Far From Fire Station^
 94.fireFundingCut ^Fire Engine Sets Off With Crew Of One, Who Also Drives^
 95.fireFundingCut ^Fire Station Holds Bake Sale To Pay For New Hoses^
 96.homesByWoods ^Dry Brush Piles Up Behind Homes; Officials 'Keeping An Eye On It'^
 97.homesByWoods ^Campfire Season Opens In Woods Beside New Homes^
-98.policeStation ^Police Return Stolen Bicycle With Fresh Air In Tires^
+98.policeStation ^Police Return Stolen Bicycle; Thief Had Fixed The Brakes^
 99.emptyCity ^Population Of {city}: Tumbleweeds, Mostly^
 100.emptyCity ^Town Planners Gaze At Empty Fields^
 101.winter ^Snowball Fights Break Out Downtown^
 102.winter ^Hot Chocolate Stands Do Brisk Winter Trade^
-103.summer ^Heat Wave Melts Ice Cream Faster Than It Can Be Eaten^
+103.summer ^Heat Wave Melts Ice Cream; Customers Handed Spoons, Then Straws^
 104.summer ^Summer Fair Fears Cotton Candy Shortage^
 105.loading ^Reticulating splines^
 106.loading ^Zoning the zoning board^
@@ -177,6 +176,39 @@
 169.monsterSigns ^Fishing Boats Return Early^
 170.highTaxes ^Residents Ask {mayor} To Fill In Their Tax Forms For Them^
 171.heavyTraffic ^Commuters Invite {mayor} To Join Them In Rush Hour^
+
+172.highTaxes ^Tax Bills Land In Mailboxes; Mailboxes Reported Missing^
+173.lowTaxes ^Accountants Finish Tax Season By Lunch, Unsure What To Do After Lunch^
+174.housingShortage ^Garden Shed Sells After Bidding War; Rake Not Included^
+175.emptyHomes ^Landlord Offers First Month Free, Second Month Free, Company^
+176.shopsWanted ^Residents Drive An Hour For Eggs; Eggs Don't Survive Trip Home^
+177.jobsWanted ^Unemployment Office Hires First In Line, Has No More Jobs^
+178.heavyTraffic ^Couple Meet, Court, And Marry In Same Traffic Jam^
+179.unpowered ^Owls Offer Residents Guided Tours Of Their Own Kitchens As Power Stays Out^
+180.nuclearPower ^Nuclear Plant Open Day Gets Glowing Reviews; Reviewers Asked To Come Back^
+181.emptyCity ^Population Of {city} Holds Steady At Nobody^
+182.winter ^Snowball Fight Enters Third Day; Both Sides Break For Hot Chocolate^
+183.flavour ^Study Finds Naps Improve Work; Rest Of Study Due After Lunch^
+184.flavour ^Researchers Confirm Toast Lands Butter Side Down, Request More Toast^
+185.flavour ^Survey Finds Residents Evenly Split Three Ways, With Two Against^
+186.flavour ^Seventh Annual Fair Held For Ninth Time^
+187.flavour ^Moth Returns Borrowed Sweater, Apologizes For What Is Left Of It^
+188.flavour ^Giraffe Sues Over Low Bridge, Settles For Slightly Higher Bridge^
+189.flavour ^Penguin Arrives At Beach Party Overdressed, As Usual^
+190.flavour ^Porcupine Wins Hugging Contest Unopposed^
+191.flavour ^Library's Quiet Room Found Too Quiet; Cough Hired^
+192.flavour ^Town Clock Found Ten Minutes Slow; Late Residents Pardoned^
+193.flavour ^Bakers' Summit Ends Without Agreement On Dozen^
+194.flavour ^Flamingo Asked To Use Both Feet During Fire Inspection^
+195.flavour ^Cartographer Reaches Edge Of Map, Calls It 'Quite Sudden'^
+196.flavour ^Residents Report Being Watched From Above; Most Wave^
+197.flavour ^Pawprint Press: Corrections Are Further Left By Now^
+198.flavour ^Pawprint Press: Every Word Checked, Most Of Them For Spelling^
+199.flavour ^The Scratching Post: Yesterday's Story Was True When We Wrote It^
+220.flavour ^The Scratching Post: An Exclusive For Everyone Reading^
+221.flavour ^From The Desk Of A Raccoon: If The Lid Is On Tight, They Are Hiding Soup^
+222.flavour ^From The Desk Of A Raccoon: You Threw Out A Perfectly Good Lamp. I Am Writing This By It^
+223.flavour ^From The Desk Of A Raccoon: Everybody Is Somebody's Night Shift^
 
 // Tips: how the game works, now and then among the headlines, and oftener before anyone lives here.
 // Each has to be so in the base game. They don't mention mods.

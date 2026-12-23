@@ -27,6 +27,9 @@
 30.flavour ^FNN: Weather Team Covers Cloud Live From Under Cloud^
 31.flavour ^FNN: Viewers Asked To Stay Tuned For Reasons To Stay Tuned^
 32.flavour ^FNN: Night Anchor Has Not Seen Daylight Since Spring^
+33.flavour ^FNN: Bystander Describes What Happened; Bystander Saw It On FNN^
+34.flavour ^FNN: Weather Map Shown For Forty Minutes Before Anyone Notices It Is A Cow^
+35.flavour ^FNN: Expert On Silence Given Extra Ten Minutes^
 
 // About two cities of the region.
 40.rivals ^FNN: Panel Debates {city} Versus {other} For Sixth Straight Hour^

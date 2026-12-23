@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.404
+
+- **More to read on the news ticker**: over 40 new headlines, longer ones from the advisors and the city, and a new running story about accordions.
+
 ## 0.9.403
 
 - **Meet lists every petition** in a list that scrolls, under the advisors' portraits, and says so when there are none.

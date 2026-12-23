@@ -730,6 +730,7 @@ public enum StoryText: String, TextKey {
     case ishard
     case toiletPaper
     case tigerpaw
+    case accordions
 }
 
 /// The Furry News Network's headlines, for a region. Each is a set the game picks from.
