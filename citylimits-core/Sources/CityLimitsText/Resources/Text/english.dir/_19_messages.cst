@@ -13,17 +13,17 @@
 11.needRail ^Commuters Call For More Rail; Model Railway Club 'Flattered'^
 12.highPollution ^Smog Settles Over City; Skunk Cleared Of All Blame^
 13.highCrime ^Crime Wave Grips City; Lost And Found Now Just Lost^
-14.fireReported ^Fire In The City!^
-15.explosionReported ^Explosion Rocks City!^
-16.floodReported ^Floodwaters Rise!^
-17.earthquakeReported ^Earthquake Strikes City!^
+14.fireReported ^Fire Burning In The City; Residents Told To Keep Clear^
+15.explosionReported ^Explosion Rocks City; Blast Heard Across Town^
+16.floodReported ^Floodwaters Spill Over The Shore; Residents Told To Seek Higher Ground^
+17.earthquakeReported ^Earthquake Shakes City; Buildings Collapse^
 18.needStadium ^Sports Fans Demand Stadium; Final Decided By Parked Car^
 19.needSeaport ^Industry Leaders Demand Seaport; Rowboat Does What It Can^
 20.needAirport ^Business Leaders Demand Airport; Goose Offers To Take Two^
-21.meltdownReported ^Nuclear Plant Melts Down!^
-22.planeCrashReported ^Plane Crashes!^
-23.helicopterCrashReported ^Helicopter Crashes!^
-24.shipwreckReported ^Ship Wrecked!^
+21.meltdownReported ^Nuclear Plant Melts Down; Radiation Spreads To Land Around It^
+22.planeCrashReported ^Plane Crashes; Smoke Seen From Across The City^
+23.helicopterCrashReported ^Traffic Helicopter Crashes; Cause Under Investigation^
+24.shipwreckReported ^Ship Wrecked; Blast Seen From Shore^
 25.heavyTrafficReported ^Traffic Copter Reports Heavy Traffic^
-26.tornadoReported ^Tornado Touches Down!^
-27.monsterReported ^Monster Sighted!^
+26.tornadoReported ^Tornado Touches Down; Residents Told To Take Shelter^
+27.monsterReported ^Monster On The Loose; Smog Believed To Have Drawn It^

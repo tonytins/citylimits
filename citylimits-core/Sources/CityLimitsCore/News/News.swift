@@ -1,6 +1,8 @@
 /// What kind of line the ticker shows, which decides how soon it goes out.
 public enum NewsKind: Sendable {
     case headline
+    /// How the game works, now and then among the headlines.
+    case tip
     case advisory
     /// The game's own word to the player, such as that the city was saved, which a disaster
     /// doesn't hold back.
@@ -16,7 +18,7 @@ public enum NewsKind: Sendable {
         switch self {
         case .disaster: 2
         case .advisory, .notice, .ordinance, .neighbour, .advisor: 1
-        case .headline: 0
+        case .headline, .tip: 0
         }
     }
 }
@@ -125,15 +127,20 @@ public struct NewsDesk {
     /// The next headline, or nil when there are no lines to write one from. `mayor` is what the city
     /// calls its mayor, such as `Mayor Ann`.
     public mutating func next<Random: RandomNumberGenerator>(for city: CitySimulation, mayor: String, random: inout Random) -> NewsItem? {
-        guard let line = line(for: city, &random) else { return nil }
-        let filled = line.replacing("{mayor}", with: mayor).replacing("{year}", with: String(city.date.year)).replacing("{city}", with: city.name)
-        return NewsItem(filled, kind: .headline)
-    }
-
-    private mutating func line<Random: RandomNumberGenerator>(for city: CitySimulation, _ random: inout Random) -> String? {
+        func item(_ line: String, _ kind: NewsKind) -> NewsItem {
+            let filled = line.replacing("{mayor}", with: mayor).replacing("{year}", with: String(city.date.year)).replacing("{city}", with: city.name)
+            return NewsItem(filled, kind: kind)
+        }
         resting = resting.mapValues { $0 - 1 }.filter { $0.value > 0 }
         hinted = hinted.mapValues { $0 - 1 }.filter { $0.value > 0 }
 
+        if let line = timely(for: city, &random) { return item(line, .headline) }
+        if let tip = nextTip(city, &random) { return item(tip, .tip) }
+        return usual(for: city, &random).map { item($0, .headline) }
+    }
+
+    // What has its own time to be told: a milestone, the new year, a hint, or a story's next line.
+    private mutating func timely<Random: RandomNumberGenerator>(for city: CitySimulation, _ random: inout Random) -> String? {
         let passed = Self.milestonesPassed(city.census.cityPopulation)
         if passed > milestonesPassed {
             milestonesPassed = passed
@@ -148,8 +155,11 @@ public struct NewsDesk {
         }
 
         if let hint = hint(city, &random) { return hint }
-        if let line = nextStoryLine(city, &random) { return line }
-        if let tip = nextTip(city, &random) { return tip }
+        return nextStoryLine(city, &random)
+    }
+
+    // What the city's state has earned, or flavour.
+    private mutating func usual<Random: RandomNumberGenerator>(for city: CitySimulation, _ random: inout Random) -> String? {
         if Int.random(in: 0..<100, using: &random) >= headlines.pace.flavour, let reactive = reactive(city, &random) { return reactive }
         return flavour.next(&random)
     }

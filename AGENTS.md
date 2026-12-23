@@ -239,11 +239,12 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 - Say what a choice would lose, such as changes since the last save. That's context, not advice.
 - Use the game's own words where they're part of playing, such as calling a player in a region a mayor.
 
-**The game** is what's in-universe, where the player is the mayor and the city speaks for itself. Most of it is on the news ticker, which also carries the tool's notices, such as `Autosaved Joffburg`.
+**The game** is what's in-universe, where the player is the mayor and the city speaks for itself. Most of it is on the news ticker, which also carries the tool's notices, such as `Autosaved Joffburg`, and its tips. Both are plain sentences in the tool's voice, in a [colour of their own](docs/text.md#editing-a-table).
 
 - Where the text isn't hardcoded, treat the agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the final lore to the user.
 - Tony Bark's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
 - Write it as a newspaper's headline, in the present tense and in title case: `Police Department Underfunded; Officers Share One Car, One Hat`. That goes for the city's messages, disasters, and deals with neighbours too.
+- A disaster's headline is serious. It says what struck, then what it's doing or what residents are told, and has to be so wherever it strikes and for as long as it lasts.
 - A headline about the mayor's action names the mayor, as in `Mayor Ann Backs Out Of Deal`, by what the game calls them, which is `Mayor` alone for one with no name. It's the mayor's action when the player chose it and could have chosen otherwise, such as taking, refusing, or breaking a deal. What follows from the choice, or happens by itself, is the city's or its residents', as in `TPaw Warehouse Opens In Joffburg`, and so is what the calendar or a disaster ends.
 - An advisor briefs the mayor, and is the one voice in the game that says what to do. Two short paragraphs: what's happening and why, then what to do about it, with what each choice costs. The headline has the joke, so the advice is plain. Their character is in what they recommend, such as Zack Casey's trains, with a dry line at most.
 - Advisors are biased and never wrong. Check what they say against the simulation, and use the city's own figures.

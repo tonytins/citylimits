@@ -31,7 +31,7 @@
 29.cityPanelControl ^City name^
 30.cityPanel ^Open the city, its goals, and its ordinances^
 31.newsControl ^Blue news^
-32.news ^Open the ordinances, the neighbours map, or an offer^
+32.news ^Click it to open what it's about^
 33.demandControl ^Demand meter^
 34.demand ^Open the demand chart^
 37.windowsControl ^Title bars^

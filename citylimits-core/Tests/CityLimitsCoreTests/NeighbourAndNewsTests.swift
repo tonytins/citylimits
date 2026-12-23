@@ -282,7 +282,9 @@ struct NewsTests {
             city.census.cityPopulation = people
             var desk = NewsDesk(city: city, headlines: headlines)
             var random = SeededGenerator(seed: 5)
-            let told = (0..<every * 4).map { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text }
+            let items = (0..<every * 4).compactMap { _ in desk.next(for: city, mayor: "Mayor", random: &random) }
+            #expect(items.allSatisfy { ($0.kind == .tip) == ($0.text != "flavour") })
+            let told = items.map(\.text)
             #expect(told.enumerated().allSatisfy { ($0.offset % every == every - 1) == ($0.element != "flavour") })
             // Each once before either comes round again.
             let tips = told.filter { $0 != "flavour" }

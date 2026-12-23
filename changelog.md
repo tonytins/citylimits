@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.912
+
+- **The news ticker's colours say who's talking.** Tips and the game's own notices are amber, what's wrong in the city is yellow, disasters are red, and anything you can click is blue and underlined.
+- **Tips are plain sentences**, such as `Press Space to pause or resume.`
+- **Disasters say more**, such as `Tornado Touches Down; Residents Told To Take Shelter`, and ten headlines that told the same joke as a newer one are gone.
+
 ## 0.9.911
 
 - **Quitting asks first**, from the menu or the window's close button, and offers to save if there's anything to save. Leaving a city for the menu or for another one offers it too.

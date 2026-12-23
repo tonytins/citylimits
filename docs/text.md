@@ -22,7 +22,17 @@ Tables are Caret-Separated Text, read with [swift-cst](https://github.com/tonyti
 
 The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from, but for `tow`, the one that brings the main menu in. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, `{mayor}`, which is `Mayor Ann` or `Mayor` alone, and, in the population's milestone, `{count}`.
 
-The tips among the headlines are the `tip` set in the same file. One comes every few headlines, and oftener before anyone lives in the city. A tip says how the base game works, so check that it does.
+The tips among the headlines are the `tip` set in the same file. One comes every few headlines, and oftener before anyone lives in the city. A tip is a plain sentence, as a tool would say it, rather than a headline: `Press Space to pause or resume.` It says how the base game works, so check that it does.
+
+A line's colour on the ticker says who's talking:
+
+| Colour | Lines |
+|---|---|
+| White | The papers: headlines, stories, and news of deals |
+| Amber | The game itself: tips, and notices such as `Autosaved Joffburg` |
+| Yellow | What's wrong in the city |
+| Red | A disaster |
+| Blue, underlined | Anything that opens when it's clicked, whoever says it |
 
 A region's news, in `_24_fnn.cst`, works the same way, with `{city}`, `{other}`, and `{count}`. Its file says what each set is for.
 

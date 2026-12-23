@@ -69,20 +69,14 @@
 63.flavour ^Parrot Hired To Read Weather, Repeats Yesterday's^
 65.populationMilestone ^{city} Tops {count} People^
 66.newYear ^Happy New Year From {city}: Welcome To {year}^
-67.highTaxes ^Residents Grumble As Tax Bills Land In Mailboxes^
 68.highTaxes ^Tax Rate Tops Dinner Table Conversation In {city}^
 69.highTaxes ^Businesses Eye Neighbouring Towns As Taxes Bite^
 70.lowTaxes ^Low Taxes Draw Newcomers To {city}^
-71.lowTaxes ^Accountants Bored As Tax Season Passes In Minutes^
 72.housingShortage ^Housing Shortage: Families Line Up For Every New Home^
-73.housingShortage ^Realtors Report Bidding Wars Over Garden Sheds^
 74.housingShortage ^Newcomers Sleep In Cars As {city} Runs Out Of Homes^
 75.emptyHomes ^For Sale Signs Outnumber Lawn Gnomes In {city}^
-76.emptyHomes ^Landlords Offer Free Pizza To Fill Empty Apartments^
-77.shopsWanted ^Shoppers Travel Out Of Town For Basic Groceries^
 78.shopsWanted ^Entrepreneurs Ask {mayor} Where A Shop Might Go^
 79.jobsWanted ^Factories Ask {mayor} For Land As Workers Wait For Jobs^
-80.jobsWanted ^Job Hunters Outnumber Jobs, Say Unemployment Office Staff^
 81.inTheRed ^City Hall Checks Sofa Cushions As Treasury Runs Dry^
 82.inTheRed ^City Hall Out Of Red Ink; Switches To Dark Pink^
 83.fundsLow ^Council Cuts Doughnuts From Budget^
@@ -90,9 +84,7 @@
 85.heavyTraffic ^Commuters Swap Recipes While Stuck In Traffic^
 86.heavyTraffic ^Rush Hour Now Lasts Most Of The Day, Say Drivers^
 87.heavyTraffic ^Car Horn Symphony Performed Nightly On {city} Roads^
-88.unpowered ^Residents Read By Candlelight As Power Fails To Reach Homes^
 89.unpowered ^Candle Makers Report Record Sales In {city}^
-90.nuclearPower ^Nuclear Plant Workers Glow With Pride^
 91.fireStation ^Firefighters Rescue Tabby From Tree; Tabby Was Reading^
 92.firesOutOfReach ^Fire Drill In Outer Neighbourhoods Ends Before Engine Arrives^
 93.firesOutOfReach ^Insurers Raise Rates For Homes Far From Fire Station^
@@ -101,9 +93,7 @@
 96.homesByWoods ^Dry Brush Piles Up Behind Homes; Officials 'Keeping An Eye On It'^
 97.homesByWoods ^Campfire Season Opens In Woods Beside New Homes^
 98.policeStation ^Police Return Stolen Bicycle; Thief Had Fixed The Brakes^
-99.emptyCity ^Population Of {city}: Tumbleweeds, Mostly^
 100.emptyCity ^Town Planners Gaze At Empty Fields^
-101.winter ^Snowball Fights Break Out Downtown^
 102.winter ^Hot Chocolate Stands Do Brisk Winter Trade^
 103.summer ^Heat Wave Melts Ice Cream; Customers Handed Spoons, Then Straws^
 104.summer ^Summer Fair Fears Cotton Candy Shortage^
@@ -211,24 +201,24 @@
 223.flavour ^From The Desk Of A Raccoon: Everybody Is Somebody's Night Shift^
 
 // Tips: how the game works, now and then among the headlines, and oftener before anyone lives here.
-// Each has to be so in the base game. They don't mention mods.
-200.tip ^Turn The Mouse Wheel To Zoom^
-201.tip ^Space Pauses The City, And Starts It Again^
-202.tip ^Comma Slows The City Down, Period Speeds It Up^
-203.tip ^The Query Tool Opens A Window On Anything The City Has Built^
-204.tip ^RCI Stands For Residential, Commercial, And Industrial^
-205.tip ^Zones Grow With Power And A Road Beside Them^
-206.tip ^Buildings Along A Road Share Power^
-207.tip ^Bulldoze A Building By Its Centre^
-208.tip ^The Demand Meter Shows Which Zones Are Wanted^
-209.tip ^Click The Funds, Or Press B, For The Budget^
-210.tip ^Click The City's Name For Its Ordinances^
-211.tip ^Blue News Opens When Clicked^
-212.tip ^The Map Button Shows Power, Crime, Traffic, And More^
-213.tip ^Homes Near Water And Woods Are Worth More^
-214.tip ^A Station With No Power Covers Half As Much^
-215.tip ^Lower Taxes Raise Demand^
-216.tip ^Power Plants Share Their Load^
-217.tip ^Big Cities Want A Stadium, A Seaport, And An Airport^
-218.tip ^Drag A Window By Its Title Bar^
-219.tip ^F1 Opens The Help^
+// Each is a plain sentence, not a headline, and has to be so in the base game. They don't mention mods.
+200.tip ^Turn the mouse wheel to zoom.^
+201.tip ^Press Space to pause or resume.^
+202.tip ^Press the comma key to slow the city down, or the period key to speed it up.^
+203.tip ^Click anything the city has built with the Query tool to read about it.^
+204.tip ^RCI stands for residential, commercial, and industrial.^
+205.tip ^Zones grow with power and a road beside them.^
+206.tip ^Buildings along a road share power.^
+207.tip ^Click a building's centre with the bulldozer to clear it.^
+208.tip ^The demand meter shows which zones are wanted.^
+209.tip ^Click the funds or press B to open the budget.^
+210.tip ^Click the city's name to open its ordinances.^
+211.tip ^Click blue news to open it.^
+212.tip ^The map button shows power, crime, traffic, and more.^
+213.tip ^Homes near water and woods are worth more.^
+214.tip ^A station with no power covers half as much.^
+215.tip ^Lower taxes raise demand.^
+216.tip ^Power plants share their load.^
+217.tip ^Big cities want a stadium, a seaport, and an airport.^
+218.tip ^Drag a window by its title bar to move it.^
+219.tip ^Press F1 to open the help.^

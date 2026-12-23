@@ -156,7 +156,7 @@ The last band before 1.0, settled with Tony Bark on 2026-12-23.
 - [x] Phase 3: About CityLimits, from the main menu, after [PhotoCraft](https://github.com/storytold/photocraft)'s: the version and the licence; credits for the people and the AI models that worked on it, taken from Git as the game is built; and thanks to the work it's built on, with the licences. Electronic Arts' notice for Micropolis, which asks to go with every copy, comes with the game now.
 - [ ] Phase 4: text and docs: the game's voice, once Tony Bark has judged it, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta. The docs are done: [how CityLimits is put together](./architecture.md), and a README whose build was tried from a fresh clone on Ubuntu 24.04. The voice, settled with Tony Bark on 2026-12-23, is in four parts:
   - [x] Quitting and saving: quitting always asks, and offers to save when there's something to; a save that fails opens a window. An autosave is offered only after the game stopped without being asked to.
-  - [ ] The ticker: tips written as a tool would say them, in a colour of their own with the game's notices; the newer of each pair of repeated jokes; and disasters that say a little more.
+  - [x] The ticker: tips written as a tool would say them, in amber with the game's notices; blue for whatever can be clicked and nothing else; the newer of each pair of repeated jokes; and disasters that say a little more.
   - [ ] The advisors' opinions of petitions, which open with what the advisor believes and end with their verdict.
   - [ ] Title case for buttons, menus, and window titles.
 - [ ] Phase 5: packaging, to be discussed first.
@@ -433,6 +433,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.9xx, phase 4: the second part of the voice, the ticker: its colours, its tips, its repeated jokes, and its disasters. |
 | 2026-12-23 | minor | 0.9.9xx, phase 4: the voice is planned with Tony Bark in four parts, and the first is done: quitting asks, and offers to save, and a save that fails says so in a window. |
 | 2026-12-23 | minor | 0.9.9xx, phase 4 begun: an overview of the architecture, how to build and play in the README, and online play marked as a beta in the docs. |
 | 2026-12-23 | patch | About CityLimits and the README say who owns the SimCity and Micropolis names, the second in the words its licence asks for. |

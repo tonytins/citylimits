@@ -5,8 +5,7 @@ import Raylib
 /// The news ticker, after Tony Bark's mock-up in `docs/design`: a strip of news that scrolls from
 /// right to left and never stops. Lines posted to it wait their turn in a `NewsQueue`, disasters
 /// and advisories ahead of headlines, and when nothing is waiting a filler line keeps it running.
-/// Each line is drawn in its kind's colour; an ordinance's, a neighbour's, or an advisor's, in
-/// blue, can be clicked, and so can any other with a link, which is underlined.
+/// A line that can be clicked is blue and underlined; any other is in its kind's colour.
 ///
 /// A disaster takes the strip over: its lines go round in red until it's over, with only the
 /// game's notices between them, and then the news goes on from where it was.
@@ -55,7 +54,7 @@ final class NewsTicker {
         return x + textWidth
     }
 
-    /// Queues a line from the game, such as a save or a warning, in yellow.
+    /// Queues a line from the game, such as a save or a warning, in amber.
     func advise(_ text: String) { queue.post(NewsItem(text, kind: .notice)) }
 
     /// Moves the lines on by the time a frame took, across a strip `width` wide, and brings on the
@@ -113,9 +112,10 @@ final class NewsTicker {
     func draw(in bounds: Rectangle) {
         let textY = Int(bounds.y + (bounds.height - Float(fontSize)) / 2)
         for line in showing {
-            Interface.theme.drawText(line.item.text, x: Int(bounds.x + line.x), y: textY, size: fontSize, color: Self.color(of: line.item.kind))
+            let color = Self.color(of: line.item)
+            Interface.theme.drawText(line.item.text, x: Int(bounds.x + line.x), y: textY, size: fontSize, color: color)
             if line.item.link != nil {
-                DrawRectangleV(Vector2(x: bounds.x + line.x, y: Float(textY + fontSize)), Vector2(x: line.width, y: 1), Self.color(of: line.item.kind))
+                DrawRectangleV(Vector2(x: bounds.x + line.x, y: Float(textY + fontSize)), Vector2(x: line.width, y: 1), color)
             }
         }
     }
@@ -127,12 +127,13 @@ final class NewsTicker {
         return showing.first { $0.item.link != nil && x >= $0.x && x < $0.x + $0.width }?.item
     }
 
-    private static func color(of kind: NewsKind) -> Color {
-        switch kind {
+    private static func color(of item: NewsItem) -> Color {
+        if item.link != nil { return Palette.newsLink }
+        return switch item.kind {
         case .disaster: Palette.newsDisaster
-        case .ordinance, .neighbour, .advisor: Palette.newsOrdinance
-        case .advisory, .notice: Palette.newsAdvisory
-        case .headline: Palette.newsHeadline
+        case .advisory: Palette.newsAdvisory
+        case .notice, .tip: Palette.newsNotice
+        case .headline, .ordinance, .neighbour, .advisor: Palette.newsHeadline
         }
     }
 }

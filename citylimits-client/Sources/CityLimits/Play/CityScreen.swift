@@ -254,7 +254,7 @@ final class CityScreen {
         tools.take(look.tool, open: look.group)
     }
 
-    /// Puts a line from the game on the ticker, in yellow. With a link it can be clicked, which
+    /// Puts a line from the game on the ticker, in amber. With a link it can be clicked, which
     /// `onLink` hears of.
     func advise(_ text: String, link: String? = nil) { status.ticker.post(NewsItem(text, kind: .notice, link: link)) }
 
@@ -267,8 +267,8 @@ final class CityScreen {
     // MARK: What the city says
 
     // A disaster goes on the ticker in red the moment it starts, every time, since each one is
-    // news, and the ticker keeps at it while it lasts; the city's other messages go in yellow, unless one was said too lately. Ordinances
-    // and neighbours have news of their own, in blue.
+    // news, and the ticker keeps at it while it lasts; the city's other messages go in yellow, unless
+    // one was said too lately. Ordinances and neighbours have news of their own.
     private func hear(_ event: CityEvent) {
         view.show(event)
         let ticker = status.ticker

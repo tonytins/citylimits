@@ -51,10 +51,12 @@ enum Palette {
     static let hintText = rgb(0, 0, 0)
 
     static let newsStrip = rgb(5, 7, 11)
+    /// The papers, then the game itself, what's wrong in the city, disasters, and what can be clicked.
     static let newsHeadline = rgb(240, 240, 240)
+    static let newsNotice = rgb(255, 165, 70)
     static let newsAdvisory = rgb(250, 210, 60)
     static let newsDisaster = rgb(255, 80, 70)
-    static let newsOrdinance = rgb(92, 200, 245)
+    static let newsLink = rgb(92, 200, 245)
 
     static let dataPowered = rgb(110, 120, 230)
     static let dataUnpowered = rgb(240, 70, 50)
