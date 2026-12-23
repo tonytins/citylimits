@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.302
+
+- **A gear for the settings**, at the right end of the tools, opens them in one click. It's there in your own city, in a region played alone, and in the scenario editor.
+- **The camera opens a row with Take A Photo and Photo Album.** P still takes a photo right away.
+
 ## 0.9.301
 
 - **Look through your photos in the Photo Album**, on the main menu. Each city has an album, oldest photo first by the city's date, with its mayor, date, population, and funds beside each photo. Clicking `Saved a photo of Bridgeport` on the news ticker opens that photo.

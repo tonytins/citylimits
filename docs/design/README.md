@@ -34,7 +34,7 @@ The rows are laid out for a window 800 pixels high and scale with it. `Shell/Sky
 
 The game has the tools on a strip over the bar, as in the mock-up. Query and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
 
-At the right end are the three that aren't tools: the camera, Meet, for the advisors, and the data views. Meet isn't there in a city that's only visited or edited, and the camera isn't in the scenario editor.
+At the right end are the four that aren't tools: the camera, Meet, for the advisors, the data views, and the gear, for the settings. The camera opens a row of its own, to take a photo or open the album. Meet isn't there in a city that's only visited or edited, the camera isn't in the scenario editor, and the gear isn't in a region that's hosted or joined, where the settings don't open.
 
 In a region, a Region and City switch is at the left end of the strip, in the same place over both.
 

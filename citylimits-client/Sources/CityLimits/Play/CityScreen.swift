@@ -76,6 +76,7 @@ final class CityScreen {
             tools.onCamera = photosFolder == nil ? nil : { [unowned self] in isPhotoDue = true }
             album = photosFolder.map { AlbumWindow(folder: $0) }
             if let album { add(album.frame, dims: true) }
+            tools.onAlbum = { [unowned self] in album?.open(of: city.id, in: windows) }
         }
     }
     // Whether the next frame takes a photo, which can't be drawn while input is handled.
@@ -90,6 +91,11 @@ final class CityScreen {
     var onEscape: (() -> Void)?
     /// Told when Escape closes a window, so a session can act on it, as settings are saved.
     var onClosedByEscape: ((WindowFrame) -> Void)?
+    /// Told when the player asks for the settings from the tool strip, which has a button for them only
+    /// when this is set.
+    var onSettings: (() -> Void)? {
+        didSet { tools.onSettings = onSettings }
+    }
     /// Told when a line the session put on the ticker is clicked, with the link it gave.
     var onLink: ((String) -> Void)?
     /// Whether a disaster brings the city back to normal speed. Never where the speed is shared.
@@ -424,7 +430,7 @@ final class CityScreen {
                 view.cancelStroke()
             } else if let front = windows.frontWindow {
                 windows.close(front)
-            } else if tools.open != nil {
+            } else if tools.hasRow {
                 tools.closeRow()
             } else {
                 onEscape?()

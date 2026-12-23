@@ -1045,6 +1045,7 @@ public enum PhotoText: String, TextKey {
     case funds
     case cannotOpen
     case close
+    case photos
 
     public var variables: Int {
         switch self {

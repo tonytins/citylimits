@@ -15,10 +15,16 @@ final class ToolStrip {
         case group(ToolGroup)
         /// Opens the Meet window, beside the data views' button.
         case meet
-        /// Takes a photo of the city, beside the Meet window's button.
+        /// Opens a row with the two after it, beside the Meet window's button.
         case camera
-        /// Opens the data views, at the strip's right end.
+        /// Takes a photo of the city.
+        case takePhoto
+        /// Opens the photo album.
+        case photoAlbum
+        /// Opens the data views.
         case data
+        /// Opens the settings, at the strip's right end.
+        case settings
 
         var name: String {
             switch self {
@@ -26,7 +32,18 @@ final class ToolStrip {
             case .group(let group): group.rawValue
             case .meet: "meet"
             case .camera: "camera"
+            case .takePhoto: "takePhoto"
+            case .photoAlbum: "photoAlbum"
             case .data: "data"
+            case .settings: "settings"
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .takePhoto: "camera"
+            case .photoAlbum: "album"
+            default: name
             }
         }
 
@@ -35,8 +52,11 @@ final class ToolStrip {
             case .tool(let tool): tool.name
             case .group(let group): group.name
             case .meet: gameText.string(AdvisorText.title)
-            case .camera: gameText.string(PhotoText.take)
+            case .camera: gameText.string(PhotoText.photos)
+            case .takePhoto: gameText.string(PhotoText.take)
+            case .photoAlbum: gameText.string(PhotoText.album)
             case .data: gameText.string(DataText.title)
+            case .settings: gameText.string(MenuText.settings)
             }
         }
     }
@@ -63,7 +83,10 @@ final class ToolStrip {
     private let canBuild: Bool
     private let buttons: [Button]
     // The buttons at the strip's right end, which aren't tools: from the edge of the screen inwards.
-    private var endButtons: [Button] { [.data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera]) }
+    private var endButtons: [Button] {
+        (onSettings == nil ? [] : [.settings]) + [.data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
+    }
+    private static let photoButtons: [Button] = [.takePhoto, .photoAlbum]
     private static let endSize: Float = 30
     private static let endStep: Float = 38
     private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 38))
@@ -76,8 +99,13 @@ final class ToolStrip {
     /// Told when the player asks who they can meet. The button is there only when this is set, as
     /// nobody advises on a city that's only visited or edited.
     var onMeet: (() -> Void)?
-    /// Told when the player takes a photo. The button is there only when this is set.
+    /// Told when the player takes a photo. The camera's button is there only when this is set.
     var onCamera: (() -> Void)?
+    /// Told when the player asks for the photo album.
+    var onAlbum: (() -> Void)?
+    /// Told when the player asks for the settings. The button is there only when this is set, as
+    /// they don't open in every session.
+    var onSettings: (() -> Void)?
     /// Whether the Meet window is on the screen, which lights its button.
     var showsMeet: () -> Bool = { false }
     /// Whether the data views are on the screen, which lights their button.
@@ -86,7 +114,13 @@ final class ToolStrip {
     /// The tool held, or nil for none.
     private(set) var selected: PaletteTool?
     /// The group whose tools are in the row, or nil when it's closed.
-    private(set) var open: ToolGroup?
+    private(set) var open: ToolGroup? {
+        didSet { if open != nil { isPhotoRowOpen = false } }
+    }
+    // Whether the camera's row is open, which a group's takes the place of.
+    private var isPhotoRowOpen = false
+    /// Whether a row is open over the strip.
+    var hasRow: Bool { open != nil || isPhotoRowOpen }
 
     init(assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil, definitions: CityDefinitions, canBuild: Bool = true) {
         self.assets = assets
@@ -112,6 +146,7 @@ final class ToolStrip {
 
     func contains(_ point: Vector2, bottom: Float) -> Bool {
         CheckCollisionPointRec(point, bounds(bottom: bottom)) || row(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
+            || photoRow(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
     }
 
     private func button(at point: Vector2, bottom: Float) -> Button? {
@@ -175,6 +210,22 @@ final class ToolStrip {
         return Row(bounds: panel, tools: placed)
     }
 
+    // The camera's row, laid out over its button as a group's is, with buttons like the strip's.
+    private func photoRow(bottom: Float) -> (bounds: Rectangle, buttons: [(button: Button, bounds: Rectangle)])? {
+        guard isPhotoRowOpen, let camera = place(of: .camera, bottom: bottom) else { return nil }
+        let titles = ([.camera] + Self.photoButtons).map { Float(Interface.theme.textWidth(of: $0.title, size: Self.fontSize)) }
+        let buttonsWidth = Float(Self.photoButtons.count - 1) * Self.endStep + Self.endSize
+        let width = max(buttonsWidth, titles.max() ?? 0) + Self.padding * 2
+        let height = Self.padding * 2 + Self.lineHeight + Self.gap + Self.endSize
+        let left = min(camera.x + (camera.width - width) / 2, Float(GetScreenWidth()) - width - Self.padding).rounded()
+        let panel = Rectangle(x: left, y: top(bottom: bottom) - Self.lift - height, width: width, height: height)
+        let start = (panel.x + (width - buttonsWidth) / 2).rounded()
+        return (panel, Self.photoButtons.enumerated().map { index, button in
+            (button, Rectangle(
+                x: start + Float(index) * Self.endStep, y: panel.y + Self.padding + Self.lineHeight + Self.gap, width: Self.endSize, height: Self.endSize))
+        })
+    }
+
     // A zone type's own icon, or its core zone's, which the type marks with a letter.
     private func icon(_ tool: PaletteTool, selected: Bool) -> (texture: Texture2D, own: Bool)? {
         if let id = tool.zoneType?.id, let own = zoneTypeArt?.icon(id, selected: selected) { return (own, true) }
@@ -218,12 +269,19 @@ final class ToolStrip {
             toggle(tool)
             return
         }
-        switch button(at: point, bottom: bottom) {
+        let photoButton = photoRow(bottom: bottom)?.buttons.first { CheckCollisionPointRec(point, $0.bounds) }?.button
+        switch photoButton ?? button(at: point, bottom: bottom) {
         case .tool(let tool): toggle(PaletteTool(tool))
         case .group(let group): open = open == group ? nil : group
         case .meet: onMeet?()
-        case .camera: onCamera?()
+        case .camera: (open, isPhotoRowOpen) = (nil, !isPhotoRowOpen)
+        // The row stays open for the next one, as a group's does.
+        case .takePhoto: onCamera?()
+        case .photoAlbum:
+            closeRow()
+            onAlbum?()
         case .data: onData?()
+        case .settings: onSettings?()
         case nil: break
         }
     }
@@ -234,7 +292,7 @@ final class ToolStrip {
     }
 
     /// Closes the row, and leaves the tool held.
-    func closeRow() { open = nil }
+    func closeRow() { (open, isPhotoRowOpen) = (nil, false) }
 
     /// Picks a tool, or puts it down when it's already held.
     private func toggle(_ tool: PaletteTool) {
@@ -249,7 +307,7 @@ final class ToolStrip {
 
     // MARK: Snapshot
 
-    /// The strip's buttons, then the open row's tools, for the screen's snapshot. A tool is named
+    /// The strip's buttons, then what's in the open row, for the screen's snapshot. A tool is named
     /// as its case is, and a zone type's by its id.
     func snapshot(bottom: Float) -> [ControlSnapshot] {
         let strip = (buttons + endButtons.reversed()).compactMap { button -> ControlSnapshot? in
@@ -258,7 +316,8 @@ final class ToolStrip {
             case .tool(let tool): selected == PaletteTool(tool)
             case .group(let group): open == group
             case .meet: showsMeet()
-            case .camera: false
+            case .camera: isPhotoRowOpen
+            case .takePhoto, .photoAlbum, .settings: false
             case .data: showsData()
             }
             return ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title, isSelected: isSelected)
@@ -267,7 +326,10 @@ final class ToolStrip {
             ControlSnapshot(
                 name: tool.zoneType?.id ?? "\(tool.tool)", kind: .button, bounds: bounds, text: heading(tool), isSelected: selected == tool)
         }
-        return strip + (row ?? [])
+        let photos = photoRow(bottom: bottom)?.buttons.map { button, bounds in
+            ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title)
+        }
+        return strip + (row ?? photos ?? [])
     }
 
     // MARK: Drawing
@@ -290,7 +352,12 @@ final class ToolStrip {
             if let place = place(of: button, bottom: bottom) { draw(button, in: place, isHovered: hovered == button) }
         }
         if let row = row(bottom: bottom) { draw(row, pointer: pointer) }
-        if let hovered, hovered != open.map(Button.group), let bounds = place(of: hovered, bottom: bottom) {
+        if let row = photoRow(bottom: bottom) {
+            let hovered = pointer.flatMap { point in row.buttons.first { CheckCollisionPointRec(point, $0.bounds) } }?.button
+            drawPanel(row.bounds, title: (hovered ?? .camera).title)
+            for (button, place) in row.buttons { draw(button, in: place, isHovered: button == hovered) }
+        }
+        if let hovered, hovered != open.map(Button.group), hovered != .camera || !isPhotoRowOpen, let bounds = place(of: hovered, bottom: bottom) {
             drawTitle(hovered.title, over: bounds, top: strip.y)
         }
     }
@@ -309,7 +376,8 @@ final class ToolStrip {
         case .tool(let tool): (selected?.tool == tool, false)
         case .group(let group): (open == group, selected?.tool.group == group)
         case .meet: (showsMeet(), false)
-        case .camera: (false, false)
+        case .camera: (isPhotoRowOpen, false)
+        case .takePhoto, .photoAlbum, .settings: (false, false)
         case .data: (showsData(), false)
         }
         let center = Vector2(x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2)
@@ -317,7 +385,7 @@ final class ToolStrip {
         DrawCircleSector(center, radius, 0, 360, 48, isOn || isHovered || holds ? theme.accent : theme.border)
         if !isOn { DrawCircleSector(center, radius - (holds ? 2.5 : 1), 0, 360, 48, isHovered ? theme.selectedItem : theme.inputBackground) }
         let tint = isOn ? Palette.onAccent : theme.text
-        if let icon = assets.stripIcon(button.name) {
+        if let icon = assets.stripIcon(button.icon) {
             let target = Rectangle(x: center.x - Self.iconSize / 2, y: center.y - Self.iconSize / 2, width: Self.iconSize, height: Self.iconSize)
             DrawTexturePro(icon, Rectangle(x: 0, y: 0, width: Float(icon.width), height: Float(icon.height)), target, .zero, 0, tint)
         } else {
@@ -340,14 +408,20 @@ final class ToolStrip {
         theme.drawText(title, x: Int(box.x + Self.padding), y: Int(box.y) + 5, size: Self.fontSize, color: theme.text)
     }
 
+    // What a row is drawn on, with its title across the top.
+    private func drawPanel(_ bounds: Rectangle, title: String) {
+        let theme = Interface.theme
+        theme.fillRectangle(bounds, theme.panel)
+        theme.outlineRectangle(bounds, theme.border)
+        let titleX = Int(bounds.x + (bounds.width - Float(theme.textWidth(of: title, size: Self.fontSize))) / 2)
+        theme.drawText(title, x: titleX, y: Int(bounds.y + Self.padding), size: Self.fontSize, color: theme.text)
+    }
+
     private func draw(_ row: Row, pointer: Vector2?) {
         let theme = Interface.theme
-        theme.fillRectangle(row.bounds, theme.panel)
-        theme.outlineRectangle(row.bounds, theme.border)
         let shown = pointer.flatMap { point in row.tools.first { CheckCollisionPointRec(point, $0.bounds) } }?.tool ?? row.tools.first { $0.tool == selected }?.tool
         let title = Interface.shortened(shown.map(heading) ?? open?.name ?? "", size: Self.fontSize, to: row.bounds.width - Self.padding * 2)
-        let titleX = Int(row.bounds.x + (row.bounds.width - Float(theme.textWidth(of: title, size: Self.fontSize))) / 2)
-        theme.drawText(title, x: titleX, y: Int(row.bounds.y + Self.padding), size: Self.fontSize, color: theme.text)
+        drawPanel(row.bounds, title: title)
         for (tool, button) in row.tools {
             // The held tool shows its highlighted icon, as Micropolis' pressed button does.
             let isSelected = tool == selected

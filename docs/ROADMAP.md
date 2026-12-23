@@ -91,7 +91,7 @@ Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 
 - [x] Phase 1: the camera. A button and P save the view of the city, with no windows or bar, as a PNG that says whose city it is and how it stood. The ticker says so.
 - [x] Phase 2: the album, with the photos of each city and what they say of it, opened from the main menu and from the ticker's line. Pictures that don't say whose city they are have an album of their own.
-- [ ] Phase 3: the tool strip's right end. A gear opens the settings, and the camera opens a row with Take a Photo and Photo Album.
+- [x] Phase 3: the tool strip's right end. A gear opens the settings, wherever they already open in play, and the camera opens a row with Take A Photo and Photo Album.
 - [ ] Phase 4: captions, and deleting a photo.
 
 **0.9.4xx: The Meet window redrawn**
@@ -368,6 +368,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.3xx, phase 3: a gear on the tool strip, and the camera's row with the album in it. |
 | 2026-12-22 | minor | 0.9.3xx, phase 2: the photo album. Planned with Tony Bark first, which made the tool strip's gear and camera row a phase of their own, phase 3, and captions and deleting phase 4. |
 | 2026-12-22 | minor | 0.9.3xx begins, with its phase 1: photos of a city, each with its details inside. Tony Bark chose a photo album for this band, ahead of the Meet window redrawn, which becomes 0.9.4xx and no longer waits on Hudini. |
 | 2026-12-22 | minor | 0.9.2xx, phase 5: Draxon Tigerpaw's deal for a warehouse, one for now, as Tony Bark chose. The band is done. |
