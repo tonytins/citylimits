@@ -907,8 +907,6 @@ public enum AdvisorText: String, TextKey {
     case ciaraIntroduction
     case zackRole
     case zackIntroduction
-    /// An advisor's headline on the ticker.
-    case heard
     case openBudget
     case openDemand
     case showPlace
@@ -1028,6 +1026,8 @@ public enum AdvisorText: String, TextKey {
     case opinion
     /// The way from one advisor's opinion to the next one's.
     case nextAdvisor
+    /// In Meet, when there are none.
+    case noPetitions
 }
 
 /// Photos of the city.

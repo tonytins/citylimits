@@ -23,7 +23,6 @@
 14.zackRole ^Transportation Advisor^
 15.zackIntroduction ^Hey, {mayor}. {name}, transportation. I look after the roads, the rails, and everyone stuck between them. For the record, no train has ever circled the block looking for parking.^
 
-20.heard ^{name}: {headline}^
 21.openBudget ^Open the Budget^
 22.openDemand ^Open Demand^
 23.showPlace ^Show on the Map^
@@ -149,3 +148,6 @@
 
 // Over a petition, with one advisor's opinion of it.
 128.nextAdvisor ^Next Advisor^
+
+// In Meet, when nobody asks for anything.
+129.noPetitions ^No petitions^

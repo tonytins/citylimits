@@ -59,11 +59,6 @@ extension GameText {
         return AdvisorTopic.Words(headline: string(headline), advice: string(advice))
     }
 
-    /// An advisor's headline as the ticker carries it.
-    public func asksToBeHeard(_ advisor: AdvisorSpec, _ headline: String) -> String {
-        Self.filling(string(AdvisorText.heard), ["{name}": advisor.name, "{headline}": headline])
-    }
-
     /// A petition as its window tells it: who asks, for what, and in what words.
     public func words(for petition: Petition, in city: CitySimulation, mayor: String) -> (petitioner: String, wanted: String, plea: String) {
         let petitioner = city.definitions.petitioner(for: petition)

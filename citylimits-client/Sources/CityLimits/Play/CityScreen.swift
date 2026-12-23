@@ -529,10 +529,10 @@ final class CityScreen {
         case nil: break
         }
         for petition in playerTime.refusalsOver(in: city.ordinances) { pace.allowPetition(petition, in: city) }
-        if let topic = advisors?.lookOver(city, at: playerTime.seconds), let advisor = city.definitions.advisors.first(where: { $0.id == topic.advisor }),
+        if let topic = advisors?.lookOver(city, at: playerTime.seconds),
             let words = gameText.advice(on: topic, in: city, mayor: mayorTitle)
         {
-            status.ticker.post(NewsItem(gameText.asksToBeHeard(advisor, words.headline), kind: .advisor, link: topic.id))
+            status.ticker.post(NewsItem(words.headline, kind: .advisor, link: topic.id))
         }
     }
 

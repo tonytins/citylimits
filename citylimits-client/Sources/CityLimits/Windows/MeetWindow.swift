@@ -3,26 +3,22 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// Who the mayor can meet (`Interface/meet.uix`): the city's advisors, by their portraits, and the
+/// Who the mayor can meet (`Interface/meet.uix`): the city's advisors, by their portraits, over the
 /// petitions. Each opens in a window of its own. This one stays open beside the map and minimizes.
 @MainActor
 final class MeetWindow {
     // Out of the middle, and clear of the Query window's corner.
     private static let start = Vector2(x: 60, y: 60)
-    private static let margin: Float = 12
-    private static let lineHeight: Float = 18
-    private static let rowHeight: Float = 24
-    // How many petitions the document has buttons for.
-    private static let mostPetitions = 8
+    // What a row of the list leaves at its ends, with room for the scroll bar.
+    private static let rowInset: Float = 32
 
     let frame: WindowFrame
-    private let view = Interface.view("meet", fallbackSize: Vector2(x: 452, y: 260))
+    private let view = Interface.view("meet", fallbackSize: Vector2(x: 452, y: 240))
     private let orders: CityOrders
-    private let portraits: AdvisorPortraits
     // Who has something to say, by their ids.
     private var speaking: Set<String> = []
     private var asked: [Petition] = []
-    // The petitions as they're listed, so nothing is laid out again until they change.
+    // The petitions as they're listed, so the list is only filled when they change.
     private var shown: [String]?
     /// What the city calls its mayor, whom they speak to.
     var mayorTitle: () -> String = { "" }
@@ -39,16 +35,16 @@ final class MeetWindow {
     private var advisors: [AdvisorSpec] { city.definitions.advisors }
 
     init(orders: CityOrders, portraits: AdvisorPortraits) {
-        (self.orders, self.portraits) = (orders, portraits)
+        self.orders = orders
         frame = WindowFrame(view: view, title: gameText.string(AdvisorText.title))
         frame.showsMinimizeButton = true
-        view.setText(gameText.string(AdvisorText.petitions), named: "petitions")
         for index in 0..<SpecFormat.maxAdvisors {
             let name = Self.button(index)
             view.setHidden(!advisors.indices.contains(index), named: name)
-            guard advisors.indices.contains(index), let place = view.bounds(named: name, at: .zero) else { continue }
-            // Under the portrait, where it's what the screen's snapshot calls the button.
-            view.setText(Interface.shortened(advisors[index].name, size: Interface.theme.textSizes.body, to: place.width - 8), named: name)
+            guard advisors.indices.contains(index) else { continue }
+            view.setImage(portraits.portrait(of: advisors[index]), named: name)
+            // The portrait covers it, and the screen's snapshot gives it.
+            view.setText(advisors[index].name, named: name)
         }
     }
 
@@ -60,74 +56,54 @@ final class MeetWindow {
     private func open(in windows: WindowManager) {
         refresh()
         windows.open(frame, at: Self.start) { [unowned self, unowned windows] event in
-            if case .view(.pressed(control: let name)) = event { press(name) }
-            closeOrMinimize(event, frame, in: windows)
+            switch event {
+            case .view(.pressed(control: let name)): press(name)
+            // A quick second click means the same as the first.
+            case .view(.selected(control: "petitions", index: _, item: _)), .view(.submitted(control: "petitions", text: _)): openPicked()
+            default: closeOrMinimize(event, frame, in: windows)
+            }
         }
     }
 
     func isShown(in windows: WindowManager) -> Bool { windows.isOpen(frame) && !windows.isMinimized(frame) }
 
     private static func button(_ index: Int) -> String { "advisor\(index + 1)" }
-    private static func petition(_ index: Int) -> String { "petition\(index + 1)" }
 
     private func press(_ name: String) {
-        if let index = advisors.indices.first(where: { name == Self.button($0) }) {
-            onAdvisor?(advisors[index])
-        } else if let index = asked.indices.first(where: { name == Self.petition($0) }) {
-            onPetition?(asked[index])
-        }
+        if let index = advisors.indices.first(where: { name == Self.button($0) }) { onAdvisor?(advisors[index]) }
+    }
+
+    // Nothing stays selected, so the same petition can be picked again.
+    private func openPicked() {
+        guard let list = view.list(named: "petitions"), let row = list.selectedIndex else { return }
+        list.selectedIndex = nil
+        if asked.indices.contains(row) { onPetition?(asked[row]) }
     }
 
     /// Puts it in step with the city. Call while it's on the screen.
     func refresh() {
         speaking = Set(topics().map(\.advisor))
-        asked = Array(petitions().prefix(Self.mostPetitions))
+        asked = petitions()
         let mayor = mayorTitle()
         let now = asked.map { gameText.words(for: $0, in: city, mayor: mayor) }.map { "\($0.petitioner): \($0.wanted)" }
         guard now != shown else { return }
         shown = now
-        lay(out: now)
+        view.setHidden(now.isEmpty, named: "asking")
+        view.setHidden(!now.isEmpty, named: "noPetitions")
+        let room = (view.bounds(named: "petitions", at: .zero)?.width ?? 0) - Self.rowInset
+        view.list(named: "petitions")?.items = now.map { Interface.shortened($0, size: Interface.theme.textSizes.body, to: room) }
+        view.fitHeight()
     }
 
-    // Stacks the petitions under the last line of portraits, and ends the window below them.
-    private func lay(out petitions: [String]) {
-        let width = view.windowSize.x - Self.margin * 2
-        var y = (view.bounds(named: Self.button(advisors.count - 1), at: .zero).map { $0.y + $0.height } ?? 0) + Self.margin
-        func place(_ name: String, height: Float) {
-            view.setBounds(Rectangle(x: Self.margin, y: y, width: width, height: height), named: name)
-        }
-        view.setHidden(petitions.isEmpty, named: "petitions")
-        if !petitions.isEmpty {
-            place("petitions", height: Self.lineHeight)
-            y += Self.lineHeight
-        }
-        for index in 0..<Self.mostPetitions {
-            let name = Self.petition(index)
-            view.setHidden(!petitions.indices.contains(index), named: name)
-            guard petitions.indices.contains(index) else { continue }
-            place(name, height: Self.rowHeight - 4)
-            view.setText(Interface.shortened(petitions[index], size: Interface.theme.textSizes.body, to: width - Self.margin), named: name)
-            y += Self.rowHeight
-        }
-        view.setWindowSize(Vector2(x: view.windowSize.x, y: petitions.isEmpty ? y : y + Self.margin - 4))
-    }
-
-    /// Draws the window, with the portraits over their buttons, and a dot on whoever has something
-    /// to say.
+    /// Draws the window, with a dot on whoever has something to say.
     func draw(in window: Rectangle) {
         frame.draw(in: window)
         let content = WindowFrame.content(in: window)
-        let theme = Interface.theme
-        for (index, advisor) in advisors.enumerated() {
+        for (index, advisor) in advisors.enumerated() where speaking.contains(advisor.id) {
             guard let place = view.bounds(named: Self.button(index), at: Vector2(x: content.x, y: content.y)) else { continue }
-            let portrait = portraits.portrait(of: advisor)
-            DrawTexturePro(portrait, Rectangle(x: 0, y: 0, width: Float(portrait.width), height: Float(portrait.height)), place, .zero, 0, .white)
-            DrawRectangleLinesEx(place, 1, theme.border)
-            if speaking.contains(advisor.id) {
-                let dot = Vector2(x: place.x + place.width - 8, y: place.y + 8)
-                DrawCircleV(dot, 5, theme.border)
-                DrawCircleV(dot, 4, Palette.newsAdvisory)
-            }
+            let dot = Vector2(x: place.x + place.width - 8, y: place.y + 8)
+            DrawCircleV(dot, 5, Interface.theme.border)
+            DrawCircleV(dot, 4, Palette.newsAdvisory)
         }
     }
 }

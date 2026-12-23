@@ -1,14 +1,14 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9.4xx, the Meet window redrawn, phase 2 of 3) · **Stage:** beta
+> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9.4xx is done, the Meet window redrawn) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
 Keep it current: when work lands, tick it or take it off the list, and add a line to the revision history.
 
-## Now: the Meet window redrawn
+## Now: the rest of 0.9
 
-0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors, the petitioners, and a photo album, which are in, and more polish, and 1.0 starts a new cycle after that.
+0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors, the petitioners, a photo album, and Meet redrawn, which are in, and more polish, and 1.0 starts a new cycle after that.
 
 What's known to be open, in no order:
 
@@ -100,7 +100,7 @@ The Meet window, the petitions, and the advisors modelled after SimCity 3000's, 
 
 - [x] Phase 1: the petition window. The petitioner's portrait and plea, what it would do, and the answers, with what each advisor thinks of it in a panel over it. Meet's list and the ticker open it.
 - [x] Phase 2: the advisor window. Meet's portraits and the ticker open it, and headlines open into advice in place.
-- [ ] Phase 3: Meet as the way in.
+- [x] Phase 3: Meet as the way in, the portraits over a list of petitions that scrolls. An advisor's headline is on the ticker without their name, as Tony Bark asked.
 
 **Left for later in 0.9**, as feature bands of their own, in no order
 
@@ -372,6 +372,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.4xx, phase 3: Meet's petitions in a list, and advisors' headlines without their names. The band is done. |
 | 2026-12-22 | minor | 0.9.4xx, phase 2: an advisor in a window of their own, which leaves Meet the portraits and the petitions. |
 | 2026-12-22 | minor | 0.9.4xx begins, planned with Tony Bark in three phases, with its phase 1: a petition in a window of its own, and the advisors' opinions over it. |
 | 2026-12-22 | minor | 0.9.3xx, phase 4: captions and deleting, and hover text the tool strip shares with Query, as Tony Bark asked. The band is done; the Meet window redrawn, 0.9.4xx, is next. |

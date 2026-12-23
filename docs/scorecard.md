@@ -10,7 +10,7 @@ The C# build's rows, for the map, the simulation, the economy, traffic, and disa
 
 | Area | Done | Partial | Missing |
 |---|---:|---:|---:|
-| [The game](#the-game) | 20 | 1 | 2 |
+| [The game](#the-game) | 21 | 1 | 2 |
 | [Files and the new look, 0.8](#files-and-the-new-look-08) | 18 | 0 | 0 |
 | [Online play, 0.7](#online-play-07) | 11 | 1 | 0 |
 | [The Swift port, 0.6](#the-swift-port-06) | 13 | 1 | 0 |
@@ -37,6 +37,7 @@ Rows that began on the C# build and have changed since. What the Swift build doe
 | UI-18 | Hover text is one thing, for tiles and for the tool strip | done | `HoverTextTests`: it stays on the screen beside the pointer and over a control. On a virtual display on 2026-12-22, at 800 by 600, a held tool was named without its price and gave it when pointed at, the strip's buttons said what they are, and Query's readout was as before |
 | UI-19 | A petition has a window of its own, with the advisors' opinions over it | done | On a virtual display on 2026-12-22 it opened from Meet and from the ticker, closed on Enact and Turn Down, and stayed with its answers dimmed when the ordinance was enacted from the city's panel instead. The opinions went from Kit Welsh through a mod's advisors, and Escape closed one alone. For a deal it minimized for the building to be placed, and closed once it was. A mod's longest words fit at 800 by 600. Not seen: a refused answer, or one in a region |
 | UI-20 | An advisor has a window of their own, from Meet or the ticker | done | On a virtual display on 2026-12-22 each of the game's three and one from a mod opened from Meet's portraits, and Ciara Diamond's from the ticker without Meet, on what the headline said. Headlines opened and folded where they were, and led to the budget, the demand window, and the spot on the map. At 800 by 600 a mod's eight headlines and longest advice fit, and the window moved up as they came in. Not seen: in a region |
+| UI-21 | Meet shows who the mayor can hear from, however many there are | done | On a virtual display on 2026-12-22, at 800 by 600, it showed nine advisors and scrolled through more petitions than fit, any of which opened with a click, and the same one again, and said so when there were none. A headline on the ticker without a name opened its advisor's window |
 | UI-5 | A city saves to disk and reloads exactly, and a corrupt file is reported, not fatal | done | `CityContainerTests` and `CityFileTests`: a saved town opens and runs on in step, damage is refused, and an older file is kept in `Old saves` |
 | SIM-7 | A scenario sets up a city, runs it with no window, and checks it | done | `ScenarioTests` runs every built-in scenario, and CI runs `demo-town`. Since 0.6.303 a challenge is a `.scn`, its city and its XML in one file (`ChallengeFileTests`), and the built-in four report what they did before |
 | PLAT-5 | The game builds and runs on Windows | missing | Not tried. raylib-swift hasn't been built there |

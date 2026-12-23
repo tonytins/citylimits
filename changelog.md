@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.403
+
+- **Meet lists every petition** in a list that scrolls, under the advisors' portraits, and says so when there are none.
+- **An advisor's news on the ticker is the headline alone**, such as `Shoppers Seek Shops`. Click it to hear from whoever said it.
+
 ## 0.9.402
 
 - **An advisor opens in a window of their own**, from their portrait in Meet or straight from the news ticker, with a larger portrait. Their headlines open into advice where they are, and clicking one again closes it.

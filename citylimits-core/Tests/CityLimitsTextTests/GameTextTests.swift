@@ -88,7 +88,6 @@ struct GameTextTests {
         #expect(GameText.english.advice(on: taxes, in: city, mayor: "")?.advice.contains("15%") == true)
         // One with no words of its own isn't given an advisor's.
         #expect(GameText.english.advice(on: AdvisorTopic(id: "kit", advisor: "kit", condition: .crime), in: city, mayor: "") == nil)
-        #expect(GameText.english.asksToBeHeard(AdvisorSpec(id: "kit", name: "{headline}"), "Taxes") == "{headline}: Taxes")
     }
 
     @Test func everyPetitionerHasAPleaOfTheirOwn() throws {

@@ -457,7 +457,7 @@ They ask for two points less, but never at 7% or below, whatever a mod says, as 
 </definitions>
 ```
 
-Advisors speak up about what's going on in the city, each about their own topics. The Meet window shows them all, and each opens in a window of their own. Each asks to be heard on the news ticker, and has a headline that opens into advice. A [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise greenery`. The [parks advisor example](./examples/parks-advisor/README.md) is a whole mod that adds one, to copy and change.
+Advisors speak up about what's going on in the city, each about their own topics. The Meet window shows them all, and each opens in a window of their own. Each has a headline on the news ticker, without their name, that opens into advice. A [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise greenery`. The [parks advisor example](./examples/parks-advisor/README.md) is a whole mod that adds one, to copy and change.
 
 An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an advisor there already changes what it gives, such as Kit's portrait. There can be 16 in all.
 
@@ -480,7 +480,7 @@ A `<topic>` is something one of them raises once it has lasted 30 seconds of pla
 | `advisor` | Whose it is | An advisor's id |
 | `when`, `above`, `below` | When it's raised | As [a petition's](#when-residents-ask-for-one), without `never` |
 | `people` | The fewest people a city has before it's raised, so a village with no crime isn't news. A new topic's is 0 | 0 to 10 000 000 |
-| `<headline>` | What's on the ticker, after the advisor's name, and in the advisor's window, which shortens one too wide for it. It goes with `<advice>` | 1 to 120 characters |
+| `<headline>` | What's on the ticker, and in the advisor's window, which shortens one too wide for it. It goes with `<advice>` | 1 to 120 characters |
 | `<advice>` | What the headline opens into. It goes with `<headline>` | 1 to 400 characters |
 
 The headline and the advice can tell the city's own figures, as they stand:

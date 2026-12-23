@@ -1,35 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Who the mayor can meet: a place for each of up to 16 advisors, a button the game draws the
-     portrait over, and the open petitions, a button each. An advisor opens in a window of their own
-     (advisor.uix), and so does a petition (petition.uix). The game hides the places nobody has,
-     and ends the window under the last petition. -->
+<!-- Who the mayor can meet: the advisors, by their portraits, over the petitions, which scroll. An
+     advisor opens in a window of their own (advisor.uix), and so does a petition (petition.uix).
+     There's a button for each of up to 16 advisors, and the game hides the ones nobody has. With no
+     petitions, a line of text takes the list's room, and the game makes the window as high as what's
+     shown. -->
 <UIScript version="1">
-  <Window width="452" height="260"/>
+  <Window width="452" height="240"/>
 
-  <Button name="advisor1" x="12" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor2" x="66" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor3" x="120" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor4" x="174" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor5" x="228" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor6" x="282" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor7" x="336" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor8" x="390" y="12" width="50" height="50" style="button"/>
-  <Button name="advisor9" x="12" y="66" width="50" height="50" style="button"/>
-  <Button name="advisor10" x="66" y="66" width="50" height="50" style="button"/>
-  <Button name="advisor11" x="120" y="66" width="50" height="50" style="button"/>
-  <Button name="advisor12" x="174" y="66" width="50" height="50" style="button"/>
-  <Button name="advisor13" x="228" y="66" width="50" height="50" style="button"/>
-  <Button name="advisor14" x="282" y="66" width="50" height="50" style="button"/>
-  <Button name="advisor15" x="336" y="66" width="50" height="50" style="button"/>
-  <Button name="advisor16" x="390" y="66" width="50" height="50" style="button"/>
+  <String name="petitions" table="26" index="24"/>
+  <String name="noPetitions" table="26" index="129"/>
 
-  <Text name="petitions" x="12" y="74" width="428" height="14" style="dim"/>
-  <Button name="petition1" x="12" y="92" width="428" height="20" style="option"/>
-  <Button name="petition2" x="12" y="116" width="428" height="20" style="option"/>
-  <Button name="petition3" x="12" y="140" width="428" height="20" style="option"/>
-  <Button name="petition4" x="12" y="164" width="428" height="20" style="option"/>
-  <Button name="petition5" x="12" y="188" width="428" height="20" style="option"/>
-  <Button name="petition6" x="12" y="212" width="428" height="20" style="option"/>
-  <Button name="petition7" x="12" y="236" width="428" height="20" style="option"/>
-  <Button name="petition8" x="12" y="260" width="428" height="20" style="option"/>
+  <VStack name="page" x="12" y="12" width="428" spacing="12">
+    <Grid name="advisors" cellWidth="50" cellHeight="50" spacing="4">
+      <Button name="advisor1"/>
+      <Button name="advisor2"/>
+      <Button name="advisor3"/>
+      <Button name="advisor4"/>
+      <Button name="advisor5"/>
+      <Button name="advisor6"/>
+      <Button name="advisor7"/>
+      <Button name="advisor8"/>
+      <Button name="advisor9"/>
+      <Button name="advisor10"/>
+      <Button name="advisor11"/>
+      <Button name="advisor12"/>
+      <Button name="advisor13"/>
+      <Button name="advisor14"/>
+      <Button name="advisor15"/>
+      <Button name="advisor16"/>
+    </Grid>
+    <VStack name="asking" spacing="4">
+      <Text name="petitionsLabel" style="dim" string="petitions"/>
+      <List name="petitions" height="60" style="list" selectable="true"/>
+    </VStack>
+    <Text name="noPetitions" style="dim" string="noPetitions"/>
+  </VStack>
 </UIScript>
