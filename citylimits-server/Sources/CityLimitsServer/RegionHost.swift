@@ -63,6 +63,8 @@ public final class RegionHost {
         var sinceTalk = 0.0
         /// The art they've been sent. Each file goes once, so nobody has the region send for good.
         var fetched: Set<String> = []
+        /// The cities as they were shown last, so only what has changed since goes.
+        var shown: [RegionLand.Quarter: CityPicture] = [:]
         /// How much more may be asked for just now.
         var allowance = RegionHost.maxAllowance
 
@@ -505,8 +507,16 @@ public final class RegionHost {
     // What anyone in the region may see of a city.
     private func show(_ city: RegionCity, to connection: Connection) {
         let mayor = players.first { $0.city == city.id }.map { CitySight.Mayor(name: $0.name, isHere: $0.state == .here) }
-        say(.sight(city.quarter, people: max(0, city.city.census.cityPopulation), mayor: mayor), to: connection)
-        for part in CityPicture(of: city.city.map).parts { say(.picture(part), to: connection) }
+        let (people, picture) = (max(0, city.city.census.cityPopulation), CityPicture(of: city.city.map))
+        let changes = connection.shown[city.quarter].map(picture.changes(since:))
+        connection.shown[city.quarter] = picture
+        if let changes, changes.count < CityPicture.bytes {
+            say(.sight(city.quarter, people: people, mayor: mayor, changed: changes.count / CityPicture.bytesPerChange), to: connection)
+            for part in HostLine.parts(of: changes) { say(.tiles(part), to: connection) }
+        } else {
+            say(.sight(city.quarter, people: people, mayor: mayor, changed: nil), to: connection)
+            for part in picture.parts { say(.picture(part), to: connection) }
+        }
     }
 
     private func spend(_ cost: Double, _ connection: Connection) -> Bool {

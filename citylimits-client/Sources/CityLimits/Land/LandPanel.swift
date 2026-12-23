@@ -129,11 +129,11 @@ final class LandPanel {
     }
 
     /// Draws the panel, with lines between the quarters of a region's land on its picture.
-    func draw(in window: Rectangle, outlining land: CityView, showsQuarters: Bool, in windows: WindowManager) {
+    func draw(in window: Rectangle, outlining land: CityView, quartersOf region: RegionLand.Size?, in windows: WindowManager) {
         frame.draw(in: window)
         guard let bounds = pictureBounds(in: windows) else { return }
         picture.draw(in: bounds, outlining: land, bottom: Float(GetScreenHeight()))
         // The document gives the picture the land's own shape, so it fills its place.
-        if showsQuarters { RegionLand.Size.four.drawLines(over: bounds, thickness: 1) }
+        region?.drawLines(over: bounds, thickness: 1)
     }
 }

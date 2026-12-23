@@ -152,7 +152,7 @@ extension AgentTools.Tool {
     }
 
     private static let quarter = (key: "city", value: JSON.object([
-        ("type", .string("string")), ("enum", .array(AgentTools.quarters.map { .string($0) })), ("description", .string("The quarter of the region the city is in.")),
+        ("type", .string("string")), ("enum", .array(AgentTools.quarters.map { .string($0) })), ("description", .string("The quarter of the region the city is in. A region of four has only the corners.")),
     ]))
 
     private static func number(_ name: String, _ about: String, _ range: ClosedRange<Int>) -> (key: String, value: JSON) {

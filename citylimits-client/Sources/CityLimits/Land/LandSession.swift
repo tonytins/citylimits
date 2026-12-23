@@ -13,15 +13,15 @@ final class LandSession {
         case back
     }
 
-    /// What the land is for. A region goes by its name.
+    /// What the land is for. A region goes by its name, and has room for so many cities.
     enum Purpose {
         case city
         case scenario
-        case region(String)
+        case region(String, RegionLand.Size)
     }
 
     let draft: LandDraft
-    private let isRegion: Bool
+    private let region: RegionLand.Size?
     private(set) var leaving: Leave?
     // Only for the map's drawings, which are of a city: nobody lives in it, and it never runs.
     private let city: CitySimulation
@@ -35,12 +35,12 @@ final class LandSession {
 
     init(_ purpose: Purpose, seed: Int32, assets: GameAssets) {
         let title: String
-        if case .region(let name) = purpose {
-            (isRegion, title) = (true, gameText.string(RegionText.landTitle, name))
+        if case .region(let name, let size) = purpose {
+            (region, title) = (size, gameText.string(RegionText.landTitle, name))
         } else {
-            (isRegion, title) = (false, gameText.string(LandText.title))
+            (region, title) = (nil, gameText.string(LandText.title))
         }
-        draft = LandDraft(seed: seed, isRegion: isRegion)
+        draft = LandDraft(seed: seed, region: region)
         city = CitySimulation(map: draft.map, seed: seed)
         view = CityView(orders: CityOrders(city: city), assets: assets)
         panel = LandPanel(draft: draft, city: city, title: title)
@@ -123,14 +123,14 @@ final class LandSession {
         let pointer = GetMousePosition()
         let hover = panel.brush == nil || windows.hasModal || windows.contains(pointer) ? nil : view.tile(at: pointer)
         view.drawMap(hover: hover, hoverSize: panel.brushSize)
-        if isRegion {
+        if let region {
             let (corner, end) = (view.camera.screenPoint(forWorldPoint: .zero), view.camera.screenPoint(forWorldPoint: view.mapSize))
-            RegionLand.Size.four.drawLines(over: Rectangle(x: corner.x, y: corner.y, width: end.x - corner.x, height: end.y - corner.y))
+            region.drawLines(over: Rectangle(x: corner.x, y: corner.y, width: end.x - corner.x, height: end.y - corner.y))
         }
         for frame in windows.windows {
             guard let bounds = windows.bounds(of: frame) else { continue }
             if frame === panel.frame {
-                panel.draw(in: bounds, outlining: view, showsQuarters: isRegion, in: windows)
+                panel.draw(in: bounds, outlining: view, quartersOf: region, in: windows)
             } else {
                 DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay)
                 frame.draw(in: bounds)

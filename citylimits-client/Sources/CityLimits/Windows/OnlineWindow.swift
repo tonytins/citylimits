@@ -64,7 +64,9 @@ final class OnlineWindow {
             case .view(.pressed(control: "mods")):
                 if case .own(let folder) = picked { mods.open(for: folder, in: windows) }
             case .view(.pressed(control: "newRegion")):
-                newRegion.open(in: windows) { [unowned self, unowned windows] folder, port in shape(folder, isMoving: false, port: port, in: windows) }
+                newRegion.open(in: windows) { [unowned self, unowned windows] folder, size, port in
+                    shape(folder, isMoving: false, size: size, port: port, in: windows)
+                }
             case .view(.selected(control: "regions", let index, item: _)):
                 // An invite in the field would be the one meant, so picking a region clears it.
                 pick(listed.indices.contains(index) ? index : nil)
@@ -144,7 +146,7 @@ final class OnlineWindow {
             return confirm.ask(
                 gameText.string(RegionText.newLandTitle, folder.lastPathComponent), gameText.string(RegionText.newLandAbout),
                 yes: gameText.string(RegionText.chooseLand), no: gameText.string(ButtonText.cancel), in: windows
-            ) { [unowned self, unowned windows] isYes in if isYes { shape(folder, isMoving: true, port: port, in: windows) } }
+            ) { [unowned self, unowned windows] isYes in if isYes { shape(folder, isMoving: true, size: .four, port: port, in: windows) } }
         }
         guard let apart = Region.datesApart(folder) else { return start(.asItIs) }
         let dates = [apart.lowerBound, apart.upperBound].map { "\(CityCalendar.date(at: $0 / CityCalendar.stepsPerCount))" }
@@ -154,10 +156,10 @@ final class OnlineWindow {
         ) { isYes in if isYes { start(.together) } }
     }
 
-    private func shape(_ folder: URL, isMoving: Bool, port: Int, in windows: WindowManager) {
+    private func shape(_ folder: URL, isMoving: Bool, size: RegionLand.Size, port: Int, in windows: WindowManager) {
         newRegion.isUnderWay = !isMoving
         leave(windows)
-        onShape?(RegionToShape(folder: folder, isMoving: isMoving, name: name, port: port))
+        onShape?(RegionToShape(folder: folder, isMoving: isMoving, size: size, name: name, port: port))
     }
 
     // The player goes by the same name next time.
@@ -188,13 +190,14 @@ final class OnlineWindow {
     }
 }
 
-/// A new region's name and port, before its land is shaped (`Interface/newregion.uix`).
+/// A new region's name, port, and size, before its land is shaped (`Interface/newregion.uix`).
 @MainActor
 private final class NewRegionWindow {
     let frame: WindowFrame
-    private let view = Interface.view("newregion", fallbackSize: Vector2(x: 360, y: 138))
+    private let view = Interface.view("newregion", fallbackSize: Vector2(x: 360, y: 176))
     private let folder: URL
-    private var onNext: ((URL, _ port: Int) -> Void)?
+    private var onNext: ((URL, RegionLand.Size, _ port: Int) -> Void)?
+    private var size = RegionLand.Size.four
     /// Whether it led to the land being shaped now.
     var isUnderWay = false
 
@@ -203,12 +206,18 @@ private final class NewRegionWindow {
         frame = WindowFrame(view: view, title: gameText.string(RegionText.newRegionTitle))
     }
 
-    /// Opens it, and tells the folder the region is to have and its port.
-    func open(in windows: WindowManager, _ onNext: @escaping (URL, _ port: Int) -> Void) {
+    /// Opens it, and tells the folder the region is to have, its size, and its port.
+    func open(in windows: WindowManager, _ onNext: @escaping (URL, RegionLand.Size, _ port: Int) -> Void) {
         self.onNext = onNext
         view.setText("", named: "new")
         view.setText(String(RegionPort.usual), named: "port")
+        choose(.four)
         reopen(in: windows)
+    }
+
+    private func choose(_ size: RegionLand.Size) {
+        self.size = size
+        for each in RegionLand.Size.allCases { view.setSelected(each == size, named: "\(each)") }
     }
 
     /// Opens it as it was left.
@@ -217,10 +226,12 @@ private final class NewRegionWindow {
             switch event {
             case .closeRequested, .view(.pressed(control: "back")):
                 windows.close(frame)
+            case .view(.pressed(control: "four")): choose(.four)
+            case .view(.pressed(control: "nine")): choose(.nine)
             case .view(.submittedForm(form: "newRegionForm", texts: _)):
                 guard case .ready(let folder, let port) = reading() else { return }
                 windows.close(frame)
-                onNext?(folder, port)
+                onNext?(folder, size, port)
             default:
                 break
             }

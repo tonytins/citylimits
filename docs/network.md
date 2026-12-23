@@ -84,7 +84,7 @@ The player says:
 |---|---|
 | `join <version> <person or agent> <code or -> <name>` | Always the first. The version is CityLimits' `major.minor.patch`. A program that joins by itself, such as one for an AI model, says `agent`. The code is the invite's, or `-` from a player the host already trusts. The name is 1 to 32 characters. |
 | `fetch <file>` | Asks for an art file that the rules name and the player doesn't have |
-| `found <number> <quarter> <name>` | Founds the player's city in a quarter of [the region's land](./server.md#the-land) that has none: `northwest`, `northeast`, `southwest`, or `southeast` |
+| `found <number> <quarter> <name>` | Founds the player's city in a quarter of [the region's land](./server.md#the-land) that has none: `northwest`, `northeast`, `southwest`, or `southeast`, and in a region of nine, also `north`, `west`, `middle`, `east`, or `south` |
 | `open <number> <city>` | Asks for any city in the region, the player's own or another's, and for what happens to it from then on. It takes the place of the city that was open. |
 | `close` | Closes the open city, so nothing more comes of it. It has no number and no answer. |
 | `do <number> <command>` | Asks for one of [the commands](./server.md#lines) |
@@ -102,9 +102,10 @@ The host says:
 | `rules <bytes>` | What the region runs on, as [its rules file](./server.md#the-regions-rules). The bytes follow as `data`. It's the first thing a player who's in is told. |
 | `art <file> <bytes>` | A file that was asked for. The bytes follow as `data`. |
 | `noart <file>` | The host doesn't have that file, or has sent it on this connection already |
-| `land <seed> <bytes> <region's name>` | The region's land, what it grew from, and what the region is called. The bytes follow as `data`: [`land.txt`](./server.md#the-regions-folder) as the host keeps it, or would for a region that grows its land each time, 48,200 of them for four cities, or 108,300 for nine, which nobody can host yet. A player's game takes no other number, and no city on a quarter the land doesn't have. It comes before `welcome` and before any art. |
+| `land <seed> <bytes> <region's name>` | The region's land, what it grew from, and what the region is called. The bytes follow as `data`: [`land.txt`](./server.md#the-regions-folder) as the host keeps it, or would for a region that grows its land each time, 48,200 of them for four cities, or 108,300 for nine. A player's game takes no other number, and no city on a quarter the land doesn't have. It comes before `welcome` and before any art. |
 | `settled <quarter> <city's name>` | That quarter has a city, by that name. One comes for each before `welcome`, and again for a city that's new or renamed. |
-| `sight <quarter> <people> <here, away, or none> <mayor's name>` | How a city looks, one for each after a `look`: its population, and whether its mayor is in the region. With `none`, no name follows. |
+| `sight <quarter> <people> <whole or count> <here, away, or none> <mayor's name>` | How a city looks, one for each after a `look`: its population, and whether its mayor is in the region. With `none`, no name follows. The first time in a connection it's `whole`, and a `picture` follows. After that it's how many tiles have changed since the last one, which follow as `tiles`, or `whole` again when that's less to send. |
+| `tiles <base64>` | Tiles of that city that have changed, three bytes for each: its place, row by row from the north-west and the higher byte first, and then what stands on it, as `picture` has it. Up to 2,046 in a line. |
 | `picture <base64>` | What stands on that city, a byte for each of its 12,000 tiles, row by row from the north-west, up to 6,138 in a line. 0 to 3 are grass, water, trees, and rubble with nothing built there. From 4 on it's what is built, in the order `TileUse` lists them after `none`. |
 | `welcome <role> <city or ->` | The player is in, as a `mayor`, a `spectator`, or an `agent`. A city goes by its quarter. The city is their own, if they've founded it. |
 | `speed <paused, normal, fast, or superFast>` | How fast the clock goes |

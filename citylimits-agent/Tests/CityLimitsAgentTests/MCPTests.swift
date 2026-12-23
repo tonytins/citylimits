@@ -109,7 +109,7 @@ struct MCPTests {
         #expect(server.answer("  ") == nil && server.answer(#"{"jsonrpc":"2.0","method":"dance"}"#) == nil)
         #expect(server.answer(request("tools/list").replacingOccurrences(of: "2026-07-28", with: "2030-01-01"))?.contains(#""data":{"supported":["2026-07-28"],"requested":"2030-01-01"}"#) == true)
         // The model is told what's wrong with a call, before any region is.
-        for (tool, arguments) in [("city", "{}"), ("city", #"{"city":"north"}"#), ("map", #"{"city":"northwest","x":120}"#), ("region", #"{"a":1}"#), ("news", #"{"after":-1}"#), ("say", #"{"text":"a\nb"}"#)] {
+        for (tool, arguments) in [("city", "{}"), ("city", #"{"city":"up"}"#), ("map", #"{"city":"northwest","x":120}"#), ("region", #"{"a":1}"#), ("news", #"{"after":-1}"#), ("say", #"{"text":"a\nb"}"#)] {
             let answer = try #require(server.answer(request("tools/call", #","name":"\#(tool)","arguments":\#(arguments)"#)))
             #expect(answer.contains(#""isError":true"#) && !answer.contains("hasn't joined"), "\(answer)")
         }

@@ -1,6 +1,6 @@
 # Hosting a region
 
-A region is four cities on one land, and up to four mayors, you among them. One of you hosts: the region runs on your computer, your friends connect to it, and there's no account and no server of ours in between. This page is how to host, how friends reach you, and what to do when they can't.
+A region is four or nine cities on one land, and as many mayors, you among them. One of you hosts: the region runs on your computer, your friends connect to it, and there's no account and no server of ours in between. This page is how to host, how friends reach you, and what to do when they can't.
 
 For the server's commands and the region's folder see [The server](./server.md), and for how a connection is sealed, [Playing over a network](./network.md).
 
@@ -29,7 +29,7 @@ While a region is open, **Mods** shows what it runs on: in the host's window, an
 1. On the main menu, choose **Online**, and give your name.
 2. Pick one of your own regions, which say `yours`, and press **Host**. Leave the port at 4321 unless something else uses it.
 
-For a new one, press **New region** and name it. Its land comes next: choose where the sea is and what's in the middle, paint on it, or press Generate until you like it. The lines on it are the borders between its four cities. It can't be changed once the region begins, which is when you press **Accept**.
+For a new one, press **New region**, name it, and choose whether it has room for 4 or 9 cities. Its land comes next: choose where the sea is and what's in the middle, paint on it, or press Generate until you like it. The lines on it are the borders between its cities. Neither the land nor the room can be changed once the region begins, which is when you press **Accept**.
 
 If you've played the region alone, as CityLimits before 0.9.703 could, its cities may be at different dates. The game asks before it brings them together: the ones behind run up to the latest with no mayor and no disasters, and the region as it was stays in your list as `(offline)`.
 
@@ -37,7 +37,7 @@ You go straight in, and the region is open while you play. If you have no city t
 
 The host's window opens beside your city. Its button is at the left end of the tool strip, beside the Neighbours map's, and puts it away and brings it back.
 
-To host without playing, choose **Leave the region** where you'd pick a quarter. The host's window stays, your place among the four mayors is free for somebody else, and **Play here too** takes you back in. When four mayors have places already, you get that window from the start.
+To host without playing, choose **Leave the region** where you'd pick a quarter. The host's window stays, your place among the mayors is free for somebody else, and **Play here too** takes you back in. When there's a mayor for every city already, you get that window from the start.
 
 ## Let a friend in
 
@@ -55,7 +55,7 @@ Your friend picks an empty quarter and founds a city. From then on they come bac
 Someone can come to watch. Under the address, choose who the next invite is for:
 
 - **Mayor**: someone who plays.
-- **Spectator**: they look at every city and chat, and change nothing. There's room for 8, beside the four mayors.
+- **Spectator**: they look at every city and chat, and change nothing. There's room for 8, beside the mayors.
 - **Agent**: a program that watches, such as [one for an AI model](./agent.md). There's room for 4.
 
 A spectator joins as anyone does, from Online. To play later they need a mayor's invite.

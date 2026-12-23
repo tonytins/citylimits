@@ -108,7 +108,7 @@ public final class RegionClient {
     // What was asked that the player's own city has no part in, and that isn't answered yet.
     private var apart: Set<Int> = []
     // The city whose picture is coming in.
-    private var lookingAt: (quarter: RegionLand.Quarter, people: Int, mayor: CitySight.Mayor?, picture: CityPicture)?
+    private var lookingAt: (quarter: RegionLand.Quarter, people: Int, mayor: CitySight.Mayor?, picture: CityPicture, changesLeft: Int)?
     // The number of the last time a city was asked for, or 0 once that doesn't matter any more.
     private var opening = 0
     // Every time one was asked for that isn't answered yet, in order.
@@ -290,16 +290,25 @@ public final class RegionClient {
         case .settled(let quarter, let name):
             try check(quarter)
             settled[quarter] = name
-        case .sight(let quarter, let people, let mayor):
+        case .sight(let quarter, let people, let mayor, let changed):
             try check(quarter)
-            lookingAt = (quarter, people, mayor, CityPicture())
+            guard let changed else {
+                lookingAt = (quarter, people, mayor, CityPicture(), 0)
+                return
+            }
+            guard let known = sights[quarter] else { throw FormatError("The host sent what changed in a city it hasn't shown.") }
+            lookingAt = (quarter, people, mayor, known.picture, changed)
+            if changed == 0 { finishLooking() }
         case .picture(let data):
             guard lookingAt != nil else { throw FormatError("The host sent a picture of no city.") }
             try lookingAt!.picture.add(data)
-            if let (quarter, people, mayor, picture) = lookingAt, picture.isWhole {
-                sights[quarter] = CitySight(people: people, mayor: mayor, picture: picture)
-                lookingAt = nil
-            }
+            if lookingAt!.picture.isWhole { finishLooking() }
+        case .tiles(let data):
+            let count = data.count / CityPicture.bytesPerChange
+            guard let left = lookingAt?.changesLeft, count > 0, count <= left else { throw FormatError("The host sent tiles of no city.") }
+            try lookingAt!.picture.change(data)
+            lookingAt!.changesLeft -= count
+            if count == left { finishLooking() }
         case .welcome(let role, let own):
             guard land != nil else { throw FormatError("The host sent no land.") }
             (self.role, cityID) = (role, own)
@@ -353,6 +362,12 @@ public final class RegionClient {
         case .announced(let text): onNews?(.announced(text))
         case .elected(let name, let city): onNews?(.elected(name, city: city))
         }
+    }
+
+    private func finishLooking() {
+        guard let (quarter, people, mayor, picture, _) = lookingAt else { return }
+        sights[quarter] = CitySight(people: people, mayor: mayor, picture: picture)
+        lookingAt = nil
     }
 
     private func check(_ quarter: RegionLand.Quarter) throws(FormatError) {

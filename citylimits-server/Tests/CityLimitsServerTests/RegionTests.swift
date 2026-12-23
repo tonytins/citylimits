@@ -185,7 +185,7 @@ struct RegionTests {
 
     @Test func aRegionKeepsTheLandItWasGiven() throws {
         let folder = temporary.url.appendingPathComponent("shaped")
-        let draft = LandDraft(seed: 2000, settings: TerrainSettings(sea: [.west], middle: .lake), isRegion: true)
+        let draft = LandDraft(seed: 2000, settings: TerrainSettings(sea: [.west], middle: .lake), region: .four)
         draft.paint(.clear, from: (150, 20), to: (200, 60), size: 7)
         let land = RegionLand(seed: 2000, map: draft.map)
         try Region.create(at: folder, land: land)
@@ -330,13 +330,11 @@ struct ServerRunnerTests {
         #expect(result.output.map { $0.hasPrefix(#"{"ok":true"#) } == [false, true, true, true, true, false, false])
     }
 
-    @Test func aRegionOfNineRunsAndIsNotYetForOthersToJoin() {
+    @Test func aRegionOfNineRuns() {
         let folder = temporary.url.appendingPathComponent("region").path
         let found = (RegionLand.Quarter.allCases.map(\.rawValue) + ["middle"]).map { #"{"do":"found","city":"\#($0)","name":"C"}"# }
         let result = run([folder, "--new", "--cities", "9", "--seed", "2000"], found + [#"{"do":"run","steps":70}"#])
         #expect(result.output.map { $0.hasPrefix(#"{"ok":true"#) } == Array(repeating: true, count: 9) + [false, true])
-        let shared = run([folder, "--listen", "0"])
-        #expect(shared.code == 1 && shared.error.contains { $0.contains("9 cities") })
     }
 
     @Test(arguments: [[], ["a", "b"], ["a", "--year", "1920"], ["a", "--new", "--year", "1"], ["a", "--port", "1"], ["a", "--cities", "9"], ["a", "--new", "--cities", "5"], ["a", "--seed", "1"], ["a", "--new", "--new-land"], ["a", "--new", "--seed", "x"]])

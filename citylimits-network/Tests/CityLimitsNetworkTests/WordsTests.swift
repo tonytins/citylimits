@@ -17,7 +17,7 @@ struct WordsTests {
             .version("0.7.1"), .hybrid, .invite, .role, .agents, .name, .busy, .denied, .removed, .replaced, .silent, .garbled, .closing,
         ]
         let host: [HostLine] = [
-            .wait, .rules(5), .art(Self.art, 6), .noArt(Self.art), .land(seed: -5, bytes: 9, name: "The  Valley"), .sight(.southeast, people: 12_345, mayor: .init(name: "Ann Lee", isHere: true)), .sight(.southwest, people: 1, mayor: .init(name: "Bob", isHere: false)), .sight(.northeast, people: 0, mayor: nil), .picture(Data([3, 4])), .settled(.northwest, name: "Port  Town"), .welcome(.spectator, city: nil), .welcome(.mayor, city: "port-town"), .founded(city: "port-town"), .city("port-town", step: 5, save: 6, log: 7), .data(Data([0, 255])),
+            .wait, .rules(5), .art(Self.art, 6), .noArt(Self.art), .land(seed: -5, bytes: 9, name: "The  Valley"), .sight(.southeast, people: 12_345, mayor: .init(name: "Ann Lee", isHere: true), changed: nil), .sight(.southwest, people: 1, mayor: .init(name: "Bob", isHere: false), changed: 12), .sight(.middle, people: 0, mayor: nil, changed: 0), .tiles(Data([0, 5, 1])), .picture(Data([3, 4])), .settled(.northwest, name: "Port  Town"), .welcome(.spectator, city: nil), .welcome(.mayor, city: "port-town"), .founded(city: "port-town"), .city("port-town", step: 5, save: 6, log: 7), .data(Data([0, 255])),
             .took(1), .refused(2, reason: "noFunds"), .at(3, .declineOffer), .check(4, 5), .run(6), .speed(.superFast), .said(by: "Ann of  Porto", .mayor, "hi 3 you"),
             .said(by: "\u{301}é", .agent, "\u{301}"), .watching("Bo  B", .spectator), .watching("Bot", .agent), .announced("Back soon"), .elected("Ann Lee", city: "Port Town"),
         ] + refusals.map(HostLine.no)
@@ -36,7 +36,7 @@ struct WordsTests {
     }
 
     @Test(arguments: [
-        "", "dance", "rules", "rules -1", "art hotel.png 5", "art \(art)", "noart ../x", "land", "land 99999999999", "land 5", "land 5 Valley", "land 5 9", "land 5 9  ", "sight northwest", "sight north 5 Ann", "sight northwest -1 here Ann", "sight northwest 5 Ann", "sight northwest 5 here", "sight northwest 5 none Ann", "picture !", "settled up A", "settled northwest", "welcome", "welcome -", "welcome mayor", "welcome mayor Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
+        "", "dance", "rules", "rules -1", "art hotel.png 5", "art \(art)", "noart ../x", "land", "land 99999999999", "land 5", "land 5 Valley", "land 5 9", "land 5 9  ", "sight northwest", "sight up 5 whole none", "sight northwest -1 whole here Ann", "sight northwest 5 here Ann", "sight northwest 5 whole Ann", "sight northwest 5 whole here", "sight northwest 5 0 none Ann", "sight northwest 5 -1 none", "sight northwest 5 12001 none", "tiles !", "picture !", "settled up A", "settled northwest", "welcome", "welcome -", "welcome mayor", "welcome mayor Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
         "check 1 12", "check 1 +123456789abcdef", "run -1", "speed warp", "said 3 Ann hi", "said mayor 3 Ann", "said mayor 3 Ann ", "said mayor 9 Ann hi", "said mayor 2 Ann hi", "said mayor 0  hi", "watching Ann", "watching mayor Ann", "watching agent", "announced ", "elected 3 Ann ",
     ])
     func aHostsBadLineIsRefused(line: String) {

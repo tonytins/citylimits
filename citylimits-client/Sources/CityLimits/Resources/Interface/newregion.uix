@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A new region to host: its name and its port. Its land comes next (terrain.uix). -->
+<!-- A new region to host: its name, its port, and how many cities it has room for. Its land comes next (terrain.uix). -->
 <UIScript version="1">
-  <Window width="360" height="138"/>
+  <Window width="360" height="176"/>
 
   <String name="newLabel" table="22" index="72"/>
   <String name="portLabel" table="22" index="73"/>
+  <String name="sizeLabel" table="22" index="204"/>
+  <String name="four" table="22" index="205"/>
+  <String name="nine" table="22" index="206"/>
   <String name="back" table="1" index="2"/>
   <String name="next" table="4" index="16"/>
 
@@ -14,8 +17,11 @@
     <TextField name="new" x="14" y="26" width="240" height="28" maximumLength="32"/>
     <Text name="portLabel" x="262" y="11" width="84" height="12" style="small" string="portLabel"/>
     <TextField name="port" x="262" y="26" width="84" height="28" maximumLength="5"/>
-    <Text name="problem" x="14" y="66" width="332" height="12" style="smallWarning"/>
-    <Button name="back" x="158" y="96" width="90" height="28" string="back" style="button"/>
-    <Button name="next" x="256" y="96" width="90" height="28" string="next" style="primary"/>
+    <Text name="sizeLabel" x="14" y="72" width="150" height="14" style="figure" string="sizeLabel"/>
+    <Button name="four" x="168" y="66" width="87" height="26" string="four" style="option"/>
+    <Button name="nine" x="259" y="66" width="87" height="26" string="nine" style="option"/>
+    <Text name="problem" x="14" y="104" width="332" height="12" style="smallWarning"/>
+    <Button name="back" x="158" y="134" width="90" height="28" string="back" style="button"/>
+    <Button name="next" x="256" y="134" width="90" height="28" string="next" style="primary"/>
   </Form>
 </UIScript>

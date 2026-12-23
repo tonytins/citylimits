@@ -83,7 +83,7 @@ struct RegionLandTests {
     }
 
     @Test func shapedLandComesBackFromItsText() throws {
-        let draft = LandDraft(seed: 7, settings: TerrainSettings(sea: [.north], middle: .river), isRegion: true)
+        let draft = LandDraft(seed: 7, settings: TerrainSettings(sea: [.north], middle: .river), region: .four)
         draft.paint(.trees, from: (100, 150), to: (140, 150), size: 3)
         draft.paint(.water, from: (110, 90), to: (130, 110), size: 7)
         let land = RegionLand(seed: draft.seed, map: draft.map)
@@ -97,7 +97,7 @@ struct RegionLandTests {
     }
 
     @Test func aDraftForARegionStartsAsItsSeedGrows() {
-        let draft = LandDraft(seed: 2000, isRegion: true)
+        let draft = LandDraft(seed: 2000, region: .four)
         #expect(RegionLand(seed: 2000, map: draft.map) == RegionLand(seed: 2000))
         draft.startAgain(seed: 5)
         #expect(RegionLand(seed: 5, map: draft.map) == RegionLand(seed: 5))

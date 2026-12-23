@@ -166,8 +166,8 @@ struct AgentTests {
     }
 
     @Test(arguments: [
-        ["join"], ["join", "hello"], ["city"], ["city", "north"], ["map", "northwest", "--x", "120"], ["map", "northwest", "--x", "100", "--width", "21"], ["map", "northwest", "--height", "0"],
-        ["news", "north"], ["news", "--seconds", "0"], ["dance"],
+        ["join"], ["join", "hello"], ["city"], ["city", "up"], ["map", "northwest", "--x", "120"], ["map", "northwest", "--x", "100", "--width", "21"], ["map", "northwest", "--height", "0"],
+        ["news", "up"], ["news", "--seconds", "0"], ["dance"],
     ])
     func aWrongCommandLineIsRefused(arguments: [String]) {
         var errors = 0

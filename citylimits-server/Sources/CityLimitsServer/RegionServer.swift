@@ -32,7 +32,6 @@ final class RegionServer {
         _ region: Region, port: Int?, version: String, inbox: Inbox<Event> = Inbox(), output: @escaping (String) -> Void = { _ in },
         warn: @escaping (String) -> Void, onNotice: @escaping (RegionHost.Notice) -> Void
     ) throws(FormatError) {
-        guard port == nil || region.land.size == .four else { throw FormatError("Players can't join a region of \(region.land.size.count) cities yet.") }
         (self.inbox, self.output) = (inbox, output)
         host = try RegionHost(region, version: version, warn: warn, onNotice: onNotice)
         if let port {

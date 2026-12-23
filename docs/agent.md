@@ -37,7 +37,7 @@ It waits for the host to let it in. From then on it goes back by itself, to the 
 | `map <city>` | What stands on its map, a character a tile, with a legend of the ones used. `--x`, `--y`, `--width`, and `--height` choose a part of its 120 by 100 tiles. |
 | `news [<city>]` | What happens from now on, a line each, until it's stopped or for `--seconds`. With a city, what that city says too. |
 
-A city goes by its quarter: `northwest`, `northeast`, `southwest`, or `southeast`. Each answer is one line of JSON on stdout, so it can go straight into another program:
+A city goes by its quarter: `northwest`, `northeast`, `southwest`, or `southeast`, and in a region of nine, also `north`, `west`, `middle`, `east`, or `south`. Each answer is one line of JSON on stdout, so it can go straight into another program:
 
 ```sh
 citylimits-agent city northwest | jq .problems

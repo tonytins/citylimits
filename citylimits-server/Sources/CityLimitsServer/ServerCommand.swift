@@ -26,7 +26,7 @@ struct ServerCommand: ParsableCommand {
     @Flag(help: "Start a new region in the folder.")
     var new = false
 
-    @Option(help: ArgumentHelp("How many cities a new region has room for, 4 or 9 (default 4). Players can't join one of 9 yet.", valueName: "count"))
+    @Option(help: ArgumentHelp("How many cities a new region has room for, 4 or 9 (default 4).", valueName: "count"))
     var cities: Int?
 
     @Option(help: ArgumentHelp("The year a new region begins in (default \(CityCalendar.startYear)).", valueName: "year"))

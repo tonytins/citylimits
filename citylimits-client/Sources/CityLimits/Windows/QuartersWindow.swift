@@ -4,13 +4,12 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// A region's four quarters, for a player with no city on the screen to see its neighbours from
+/// A region's quarters, for a player with no city on the screen to see its neighbours from
 /// (`Interface/quarters.uix`): a new mayor picks where to found theirs, and anyone may visit one.
 /// It's all there is to the region until then, so closing it leaves.
 @MainActor
 final class QuartersWindow {
     private static let size = Vector2(x: 420, y: 432)
-    private static let labelWidth: Float = 174
     private static let nameWidth: Float = 396
 
     let frame: WindowFrame
@@ -19,10 +18,12 @@ final class QuartersWindow {
     private var drawn: (name: String, sights: [RegionLand.Quarter: CitySight])?
     private var around: RegionAround?
     private var chosen: RegionLand.Quarter?
-    // The document has buttons for four.
-    private var size: RegionLand.Size { around?.land.size ?? .four }
+    // How many quarters its buttons are placed for.
+    private var size = RegionLand.Size.four
     private var quarters: [RegionLand.Quarter] { size.quarters }
     private var hovered: RegionLand.Quarter?
+    // What fits over a quarter, with a little room to either side.
+    private var labelWidth: Float { (view.bounds(named: "map", at: .zero)?.width ?? 0) / Float(size.across) - 24 }
 
     /// Asked to go to a city.
     var onGo: ((RegionLand.Quarter) -> Void)?
@@ -37,6 +38,17 @@ final class QuartersWindow {
     init() {
         frame = WindowFrame(view: view, title: "")
         view.setHidden(true, named: "chat")
+        placeQuarters()
+    }
+
+    private func placeQuarters() {
+        guard let map = view.bounds(named: "map", at: .zero) else { return }
+        let (width, height) = (map.width / Float(size.across), map.height / Float(size.across))
+        for quarter in RegionLand.Quarter.allCases { view.setHidden(!quarters.contains(quarter), named: quarter.rawValue) }
+        for quarter in quarters {
+            let (column, row) = (Float(size.column(of: quarter)), Float(size.row(of: quarter)))
+            view.setBounds(Rectangle(x: map.x + column * width, y: map.y + row * height, width: width, height: height), named: quarter.rawValue)
+        }
     }
 
     /// Releases its picture. Call before `CloseWindow`.
@@ -76,6 +88,10 @@ final class QuartersWindow {
     func refresh(_ region: RegionAround?, about: String, in windows: WindowManager) {
         // What was known stays on it while the host can't be reached.
         if let region { around = region }
+        if let known = around?.land.size, known != size {
+            size = known
+            placeQuarters()
+        }
         frame.title = around?.name ?? ""
         view.setText(about, named: "about")
         hovered = nil
@@ -83,7 +99,7 @@ final class QuartersWindow {
         if windows.window(at: pointer) === frame, !windows.hasModal, let window = windows.bounds(of: frame) {
             hovered = quarters.first { CheckCollisionPointRec(pointer, bounds(of: $0.rawValue, window: window)) }
         }
-        for quarter in quarters { view.setText(name(of: quarter, width: Self.labelWidth), named: quarter.rawValue) }
+        for quarter in quarters { view.setText(name(of: quarter, width: labelWidth), named: quarter.rawValue) }
         view.setText(gameText.string(RegionText.people, Figures.count(around?.people ?? 0)), named: "region")
         showChosen()
     }
@@ -111,7 +127,7 @@ final class QuartersWindow {
         let sights = around.sights
         if drawn?.name != around.name || drawn?.sights != sights {
             drawn = (around.name, sights)
-            let (map, size) = (around.land.map, around.land.size)
+            let map = around.land.map
             for (quarter, sight) in sights { map.lay(sight, atX: size.column(of: quarter) * TileMap.defaultWidth, y: size.row(of: quarter) * TileMap.defaultHeight) }
             land.show(map)
         }
@@ -134,7 +150,7 @@ final class QuartersWindow {
             MapLabel.outline(place, isChosen: quarter == chosen, isHovered: quarter == hovered)
             let name = view.text(named: quarter.rawValue) ?? ""
             if let city = around?.cities[quarter] {
-                let lines = MapLabel.lines(name: name, mayor: city.mayor, people: city.sight?.people, width: Self.labelWidth)
+                let lines = MapLabel.lines(name: name, mayor: city.mayor, people: city.sight?.people, width: labelWidth)
                 MapLabel.draw(lines, in: place, isAtTop: true, isHere: city.sight?.mayor?.isHere == true)
             } else {
                 MapLabel.draw([(name, MapLabel.lineSize, Interface.theme.secondaryText)], in: place, isAtTop: false)

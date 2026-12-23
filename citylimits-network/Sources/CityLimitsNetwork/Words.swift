@@ -79,10 +79,12 @@ public enum HostLine: Equatable, Sendable {
     /// A quarter of the land has a city, by this name. It comes for each before `welcome`, and
     /// again when there's a new one or a new name.
     case settled(RegionLand.Quarter, name: String)
-    /// A city someone looked at: its people, and its mayor, if it has one. What stands on it
-    /// follows as `picture`, until there's a byte for every tile.
-    case sight(RegionLand.Quarter, people: Int, mayor: CitySight.Mayor?)
+    /// A city someone looked at: its people, and its mayor, if it has one. The first time, what
+    /// stands on it follows as `picture`, until there's a byte for every tile, and `changed` is nil.
+    /// After that, `changed` is how many tiles aren't as they were, which follow as `tiles`.
+    case sight(RegionLand.Quarter, people: Int, mayor: CitySight.Mayor?, changed: Int?)
     case picture(Data)
+    case tiles(Data)
     /// The player is in, as what the host has them as, with their city, if they've founded one.
     case welcome(RegionRole, city: String?)
     /// Ends the connection. It may also come before the seal, as a hint nothing vouches for.
@@ -112,8 +114,13 @@ public enum HostLine: Equatable, Sendable {
     /// The host gave a city to another player. Both are names to show.
     case elected(String, city: String)
 
-    /// The most bytes a `data` or `picture` line carries, in whole base64.
+    /// The most bytes a `data`, `picture`, or `tiles` line carries, in whole base64.
     public static let dataBytes = 6138
+
+    /// Bytes cut into as many as a line carries.
+    public static func parts(of bytes: [UInt8]) -> [Data] {
+        stride(from: 0, to: bytes.count, by: dataBytes).map { Data(bytes[$0..<min($0 + dataBytes, bytes.count)]) }
+    }
 
     public var line: String {
         switch self {
@@ -123,8 +130,9 @@ public enum HostLine: Equatable, Sendable {
         case .noArt(let name): "noart \(name)"
         case .land(let seed, let bytes, let name): "land \(seed) \(bytes) \(name)"
         case .settled(let quarter, let name): "settled \(quarter.rawValue) \(name)"
-        case .sight(let quarter, let people, let mayor): "sight \(quarter.rawValue) \(people) \(mayor.map { "\($0.isHere ? "here" : "away") \($0.name)" } ?? "none")"
+        case .sight(let quarter, let people, let mayor, let changed): "sight \(quarter.rawValue) \(people) \(changed.map(String.init) ?? "whole") \(mayor.map { "\($0.isHere ? "here" : "away") \($0.name)" } ?? "none")"
         case .picture(let data): "picture \(data.base64EncodedString())"
+        case .tiles(let data): "tiles \(data.base64EncodedString())"
         case .welcome(let role, let city): "welcome \(role.rawValue) \(city ?? "-")"
         case .no(let refusal): "no \(refusal.text)"
         case .founded(let city): "founded \(city)"
@@ -160,14 +168,17 @@ public enum HostLine: Equatable, Sendable {
             guard CitySimulation.isValidName(words.rest) else { throw Words.problem }
             self = .settled(quarter, name: words.rest)
         case "sight":
-            let (quarter, people, state, name) = (try words.quarter(), try words.number(), words.next(), words.rest)
+            let (quarter, people) = (try words.quarter(), try words.number())
+            let changed = try words.changed()
+            let (state, name) = (words.next(), words.rest)
             switch state {
-            case "none" where name.isEmpty: self = .sight(quarter, people: people, mayor: nil)
+            case "none" where name.isEmpty: self = .sight(quarter, people: people, mayor: nil, changed: changed)
             case "here" where CitySimulation.isValidName(name), "away" where CitySimulation.isValidName(name):
-                self = .sight(quarter, people: people, mayor: .init(name: name, isHere: state == "here"))
+                self = .sight(quarter, people: people, mayor: .init(name: name, isHere: state == "here"), changed: changed)
             default: throw Words.problem
             }
         case "picture": self = .picture(try words.data())
+        case "tiles": self = .tiles(try words.data())
         case "welcome":
             let (role, city) = (try words.role(), words.rest)
             guard city == "-" || SpecFormat.isValidId(city) else { throw Words.problem }
@@ -322,6 +333,15 @@ private struct Words {
     mutating func quarter() throws(FormatError) -> RegionLand.Quarter {
         guard let quarter = RegionLand.Quarter(rawValue: next()) else { throw Self.problem }
         return quarter
+    }
+
+    // How many of a city's tiles have changed, or nil for the whole of it.
+    mutating func changed() throws(FormatError) -> Int? {
+        if left.starts(with: "whole ".utf8) {
+            _ = next()
+            return nil
+        }
+        return try number(in: 0...CityPicture.bytes)
     }
 
     mutating func number(in range: ClosedRange<Int> = 0...Int(Int32.max)) throws(FormatError) -> Int {

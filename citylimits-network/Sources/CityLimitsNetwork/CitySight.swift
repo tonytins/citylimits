@@ -39,9 +39,32 @@ public struct CityPicture: Equatable, Sendable {
     }
 
     /// Its bytes, in as many `picture` lines as they take.
-    public var parts: [Data] {
-        stride(from: 0, to: codes.count, by: HostLine.dataBytes).map { Data(codes[$0..<min($0 + HostLine.dataBytes, codes.count)]) }
+    public var parts: [Data] { HostLine.parts(of: codes) }
+
+    /// What's to be told of it to someone who has it as it was: for each tile that has changed, its
+    /// place in two bytes, the higher first, and then its own.
+    public func changes(since old: CityPicture) -> [UInt8] {
+        var changes: [UInt8] = []
+        for (place, (code, was)) in zip(codes, old.codes).enumerated() where code != was {
+            changes += [UInt8(place >> 8), UInt8(place & 0xFF), code]
+        }
+        return changes
     }
+
+    public static let bytesPerChange = 3
+
+    /// Puts in what `changes` told, or as much of it as there is so far.
+    mutating func change(_ changes: Data) throws(FormatError) {
+        let bytes = [UInt8](changes)
+        guard bytes.count.isMultiple(of: Self.bytesPerChange) else { throw Self.problem }
+        for start in stride(from: 0, to: bytes.count, by: Self.bytesPerChange) {
+            let (place, code) = (Int(bytes[start]) << 8 | Int(bytes[start + 1]), bytes[start + 2])
+            guard codes.indices.contains(place), Self.tile(code) != nil else { throw Self.problem }
+            codes[place] = code
+        }
+    }
+
+    private static let problem = FormatError("The host sent a picture that isn't a city's.")
 
     /// One that's still coming in, which has to be `bytes` long before it's looked at.
     init() { codes = [] }
@@ -49,7 +72,7 @@ public struct CityPicture: Equatable, Sendable {
     var isWhole: Bool { codes.count == Self.bytes }
 
     mutating func add(_ bytes: some Collection<UInt8>) throws(FormatError) {
-        guard codes.count + bytes.count <= Self.bytes, bytes.allSatisfy({ Self.tile($0) != nil }) else { throw FormatError("The host sent a picture that isn't a city's.") }
+        guard codes.count + bytes.count <= Self.bytes, bytes.allSatisfy({ Self.tile($0) != nil }) else { throw Self.problem }
         codes += bytes
     }
 

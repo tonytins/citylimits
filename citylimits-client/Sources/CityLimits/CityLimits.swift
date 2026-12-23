@@ -254,7 +254,7 @@ struct CityLimits {
                 guard hosts(region, port: port) else { break menus }
                 continue menus
             case .shapeRegion(let region):
-                guard let land = shapeLand(for: .region(region.folder.lastPathComponent)) else { continue menus }
+                guard let land = shapeLand(for: .region(region.folder.lastPathComponent, region.size)) else { continue menus }
                 guard hosts(region.on(land), port: region.port) else { break menus }
                 continue menus
             }

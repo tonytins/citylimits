@@ -18,16 +18,16 @@ public final class LandDraft {
     // What was painted, by the tile's place row by row.
     private var painted: [Int: TileKind] = [:]
 
-    private let isRegion: Bool
+    private let region: RegionLand.Size?
 
-    /// `isRegion` says that it's for a region's four cities, and not for one.
-    public init(seed: Int32, settings: TerrainSettings = TerrainSettings(), isRegion: Bool = false) {
-        (self.seed, self.settings, self.isRegion) = (seed, settings, isRegion)
-        map = Self.grown(seed: seed, settings: settings, isRegion: isRegion)
+    /// `region` is how many cities it's for when it's a region's, and nil for one city.
+    public init(seed: Int32, settings: TerrainSettings = TerrainSettings(), region: RegionLand.Size? = nil) {
+        (self.seed, self.settings, self.region) = (seed, settings, region)
+        map = Self.grown(seed: seed, settings: settings, region: region)
     }
 
-    private static func grown(seed: Int32, settings: TerrainSettings, isRegion: Bool) -> TileMap {
-        isRegion ? RegionLand.grow(seed: seed, settings: settings, size: .four) : TerrainGenerator.generate(seed: seed, settings: settings)
+    private static func grown(seed: Int32, settings: TerrainSettings, region: RegionLand.Size?) -> TileMap {
+        region.map { RegionLand.grow(seed: seed, settings: settings, size: $0) } ?? TerrainGenerator.generate(seed: seed, settings: settings)
     }
 
     public var isPainted: Bool { !painted.isEmpty }
@@ -74,7 +74,7 @@ public final class LandDraft {
     }
 
     private func grow() {
-        let grown = Self.grown(seed: seed, settings: settings, isRegion: isRegion)
+        let grown = Self.grown(seed: seed, settings: settings, region: region)
         for y in 0..<map.height {
             for x in 0..<map.width { map.setState(x, y, TileState(painted[y * map.width + x] ?? grown[x, y].kind)) }
         }

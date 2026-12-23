@@ -332,7 +332,10 @@ final class NeighboursWindow {
             // The region's own land, whose cities are real.
             let size = Vector2(x: middle.width * Float(land.across), y: middle.height * Float(land.across))
             let corner = Vector2(x: middle.x - Float(land.column(of: home)) * middle.width, y: middle.y - Float(land.row(of: home)) * middle.height)
+            // From a corner of nine, the region goes on past the map.
+            BeginScissorMode(Int(map.x), Int(map.y), Int(map.width), Int(map.height))
             DrawRectangleLinesEx(Rectangle(x: corner.x, y: corner.y, width: size.x, height: size.y), 2, Fade(Interface.theme.inputBackground, 0.7))
+            EndScissorMode()
         }
         for place in places {
             let bounds = bounds(of: place.name, window: window)

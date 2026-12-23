@@ -201,7 +201,7 @@ struct RegionHostTests {
 
     @Test func shapedLandGoesToThePlayersAsItIs() throws {
         let folder = temporary.url.appendingPathComponent("shaped")
-        let draft = LandDraft(seed: 2000, settings: TerrainSettings(sea: [.south]), isRegion: true)
+        let draft = LandDraft(seed: 2000, settings: TerrainSettings(sea: [.south]), region: .four)
         draft.paint(.trees, from: (10, 10), to: (100, 20), size: 7)
         let land = RegionLand(seed: 2000, map: draft.map)
         try Region.create(at: folder, year: 1950, land: land)
@@ -965,7 +965,6 @@ struct RegionHostTests {
         #expect(throws: FormatError.self) { try HostBook(text: book.text, size: .nine) }
     }
 
-    /// Nobody joins one over a network yet, but a player in the same program is told the same.
     @Test func aRegionOfNineHasNineMayors() throws {
         let table = try Table(temporary.url.appendingPathComponent("nine"), size: .nine)
         for quarter in table.region.land.size.quarters { try table.settled(.make(), name: "Mayor \(quarter.number)", city: "The \(quarter.rawValue)", in: quarter) }
@@ -978,6 +977,36 @@ struct RegionHostTests {
         #expect(guest.client.sights[.middle]?.mayor?.name == "Mayor 4")
         try table.wait(2)
         #expect(try table.isAlike(guest))
+    }
+
+    @Test func aSecondLookSendsOnlyWhatChanged() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let other = try table.settled(bob, name: "Bob", city: "Hill Town", in: .southeast)
+        var bytes = 0
+        guest.onTheWay = {
+            bytes += $0.utf8.count
+            return $0
+        }
+        func look() -> Int {
+            bytes = 0
+            guest.client.look()
+            table.settle()
+            return bytes
+        }
+        #expect(look() > 2 * CityPicture.bytes)
+        #expect(look() < 1000)
+        let map = try table.region.city("southeast").city.map
+        for x in 0..<map.width { other.client.request(try command("build Road \(x) 50 \(x) 50")) }
+        try table.wait(10)
+        #expect(look() < 3000)
+        #expect(guest.client.sights[.southeast]?.picture == CityPicture(of: map))
+        // One who comes back has nothing to go by, and gets the whole again.
+        table.drop(guest)
+        let again = try table.connect(ann, table.invite())
+        again.client.look()
+        table.settle()
+        #expect(again.client.sights.count == 2 && again.client.sights[.southeast]?.picture == CityPicture(of: map))
     }
 
     @Test func aCityCantBeFoundedOffTheLand() throws {

@@ -30,7 +30,7 @@ citylimits-server my-region --new --cities 9
 
 A region of nine has land for three cities by three, 360 by 300 tiles. Its quarters are named by the way they lie from the one in the `middle`: `northwest`, `north`, `northeast`, `west`, `east`, `southwest`, `south`, and `southeast`. Everything else goes as it does with four. How many a region has room for is settled when it's made.
 
-It takes JSON lines only for now: `--listen` and the game refuse it, as nobody can join one yet.
+With nine cities of 40,000 people each, a region at the fastest speed took about a quarter of one core of an Apple silicon Mac, on 2026-12-23, and less than a tenth for four.
 
 ### Regions from before 0.7.123
 
@@ -178,7 +178,7 @@ The port is open to whatever network the computer is on. To reach it from outsid
 
 A spectator watches the region without playing in it. They see every city from above, open any of them, and talk with everyone, and change nothing. An agent is a spectator that's a program, such as one that lets an AI model look at the region. Both get in as a mayor does, with an invite of their own and your trust.
 
-- They take no mayor's place: there's room for 8 spectators and 4 agents beside the four mayors.
+- They take no mayor's place: there's room for 8 spectators and 4 agents beside the mayors, one for each city.
 - The clock stops when the last mayor leaves, whoever is still watching.
 - Everyone there is told when one arrives, and each is marked in what they say.
 - A spectator who'd like to play needs only a mayor's invite. They stay a spectator until you trust them with it.

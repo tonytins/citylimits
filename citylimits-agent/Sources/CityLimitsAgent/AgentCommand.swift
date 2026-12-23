@@ -140,10 +140,10 @@ struct MCPCommand: AgentTask {
 }
 
 struct QuarterArgument: ParsableArguments {
-    /// Where a city can be, in the regions that players can join.
-    static let quarters = RegionLand.Size.four.quarters
+    /// Where a city can be. A region of four has only the corners.
+    static let quarters = RegionLand.Quarter.allCases
 
-    @Argument(help: ArgumentHelp("Where the city is: northwest, northeast, southwest, or southeast.", valueName: "city"))
+    @Argument(help: ArgumentHelp("Where the city is: northwest, northeast, southwest, or southeast, and in a region of nine, also north, west, middle, east, or south.", valueName: "city"))
     var city: String
 
     var quarter: RegionLand.Quarter { RegionLand.Quarter(rawValue: city)! }

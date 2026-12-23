@@ -30,6 +30,8 @@ struct RegionToShape {
     let folder: URL
     /// Whether it's there already, on land from before its cities shared one.
     let isMoving: Bool
+    /// How many cities it's to have room for.
+    let size: RegionLand.Size
     /// What the player goes by in it.
     let name: String
     /// The port it's to be hosted on.

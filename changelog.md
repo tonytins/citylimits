@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.801
+
+- **Regions of nine cities.** A new region has room for 4 or 9, as you choose when you name it, with a mayor for each. Regions you already have stay as they are, and one of nine doesn't open in an earlier CityLimits.
+- **Less to send in a region**: the Neighbours map gets each city whole once, and after that only what's changed.
+
 ## 0.9.704
 
 - **A button for the host's window**, beside the Neighbours map's on the tool strip while you host a region. It opens the window, and puts it away.

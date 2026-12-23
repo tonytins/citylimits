@@ -183,3 +183,8 @@
 201.agentsChat ^Watch, chat^
 202.agentsAbout ^Agents may pass on what they see and hear^
 203.agentInviteCopied ^Copied, for one agent^
+
+// How many cities a new region has room for.
+204.sizeLabel ^Room for^
+205.fourCities ^4 cities^
+206.nineCities ^9 cities^
