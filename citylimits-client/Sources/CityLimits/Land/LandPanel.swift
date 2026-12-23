@@ -29,10 +29,10 @@ final class LandPanel {
     var onAccept: (() -> Void)?
 
     /// The panel for a draft, whose land `city` is on. Call after `InitWindow`.
-    init(draft: LandDraft, city: CitySimulation) {
+    init(draft: LandDraft, city: CitySimulation, title: String) {
         self.draft = draft
         picture = CityPicture(city: city, pixelsPerTile: 1)
-        frame = WindowFrame(view: view, title: gameText.string(LandText.title))
+        frame = WindowFrame(view: view, title: title)
         frame.showsCloseButton = false
     }
 
@@ -128,8 +128,12 @@ final class LandPanel {
         picture.drag(land, over: bounds, bottom: Float(GetScreenHeight()), takesPress: takesPress)
     }
 
-    func draw(in window: Rectangle, outlining land: CityView, in windows: WindowManager) {
+    /// Draws the panel, with lines between the quarters of a region's land on its picture.
+    func draw(in window: Rectangle, outlining land: CityView, showsQuarters: Bool, in windows: WindowManager) {
         frame.draw(in: window)
-        if let bounds = pictureBounds(in: windows) { picture.draw(in: bounds, outlining: land, bottom: Float(GetScreenHeight())) }
+        guard let bounds = pictureBounds(in: windows) else { return }
+        picture.draw(in: bounds, outlining: land, bottom: Float(GetScreenHeight()))
+        // The document gives the picture the land's own shape, so it fills its place.
+        if showsQuarters { RegionLand.Quarter.drawLines(over: bounds, thickness: 1) }
     }
 }

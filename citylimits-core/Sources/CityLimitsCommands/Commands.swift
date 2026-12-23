@@ -29,7 +29,7 @@ struct RootCommand: ParsableCommand {
     @Option(
         parsing: .unconditional,
         help: ArgumentHelp(
-            "The seed a new city is built from: with --headless, the city's (default \(CommandLineRunner.defaultSeed)); in the window, it fills in New Game.",
+            "The seed a new city is built from: with --headless, the city's (default \(CommandLineRunner.defaultSeed)); in the window, what new land starts from.",
             valueName: "seed"))
     var seed: Int32?
 

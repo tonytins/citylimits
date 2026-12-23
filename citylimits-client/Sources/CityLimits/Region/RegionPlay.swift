@@ -178,7 +178,7 @@ final class RegionPlay {
     private func updateRegion(_ elapsed: Float) {
         untilLook = max(0, untilLook - elapsed)
         if untilLook == 0, link.look() { untilLook = Self.lookSeconds }
-        if let land = link.land { regionView.show(land.name, seed: land.seed, settled: link.settled, sights: sights) }
+        if let land = link.land { regionView.show(land.name, land: land.ground, settled: link.settled, sights: sights) }
         // Escape closes the window in front, and then goes back to the city.
         let (wasTyping, front) = (chat?.isTyping == true, windows.frontWindow)
         splash.update()

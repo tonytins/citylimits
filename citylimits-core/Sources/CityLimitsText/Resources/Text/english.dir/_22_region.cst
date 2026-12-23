@@ -122,9 +122,9 @@
 132.noQuarters ^Every quarter has a city^
 133.landTitle ^The land of %s^
 134.seedLabel ^Map seed^
-135.landAbout ^Up to four cities share this land, a quarter each. Rivers run on from one to the next.^
 136.newLandTitle ^New land for %s^
-137.newLandAbout ^The cities here come from before a region had one land. They move to this one with their names, mayors, funds, taxes, and ordinances, but nothing that was built. The region as it was is kept beside it.^
+137.newLandAbout ^The cities here come from before a region had one land. They move to new land with their names, mayors, funds, taxes, and ordinances, but nothing that was built. The region as it was is kept beside it.^
+138.chooseLand ^Choose land^
 
 // The region view.
 140.regionSide ^Region^

@@ -40,10 +40,10 @@ public final class HostedRegion {
     /// What to do with a region's folder before it opens.
     public enum Start: Equatable, Sendable {
         case asItIs
-        /// Makes the region, on the land a seed grows.
-        case new(seed: Int32)
+        /// Makes the region, on that land.
+        case new(RegionLand)
         /// Moves a region from before cities shared a land, as `Region.moveToNewLand` does.
-        case newLand(seed: Int32)
+        case newLand(RegionLand)
         /// Has cities at different dates catch up, as `Region.bringTogether` does.
         case together
     }
@@ -101,8 +101,8 @@ public final class HostedRegion {
         let warn = { (text: String) in shared.warnings.put(text) }
         switch place.start {
         case .asItIs: break
-        case .new(let seed): try Region.create(at: place.folder, seed: seed)
-        case .newLand(let seed): try Region.moveToNewLand(place.folder, seed: seed, definitions: definitions, warn: warn)
+        case .new(let land): try Region.create(at: place.folder, land: land)
+        case .newLand(let land): try Region.moveToNewLand(place.folder, land: land, definitions: definitions, warn: warn)
         case .together: try Region.bringTogether(place.folder, definitions: definitions, warn: warn)
         }
         let region = try Region(opening: place.folder, definitions: definitions, isAlone: port == nil, warn: warn)

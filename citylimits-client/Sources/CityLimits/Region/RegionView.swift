@@ -15,7 +15,7 @@ final class RegionView {
 
     private let bar = Interface.view("regionview", fallbackSize: Vector2(x: 1024, y: 44))
     private let preview = MapPreview()
-    private var land: (seed: Int32, map: TileMap)?
+    private var land: RegionLand?
     private var settled: [RegionLand.Quarter: String] = [:]
     private var sights: [RegionLand.Quarter: CitySight] = [:]
     private var own: RegionLand.Quarter?
@@ -35,22 +35,23 @@ final class RegionView {
     var onLeave: (() -> Void)?
 
     /// Shows the region as it was last heard of. A city that hasn't been seen yet is bare land.
-    func show(_ name: String, seed: Int32, settled: [RegionLand.Quarter: String], sights: [RegionLand.Quarter: CitySight]) {
+    func show(_ name: String, land: RegionLand, settled: [RegionLand.Quarter: String], sights: [RegionLand.Quarter: CitySight]) {
         bar.setText(name, named: "region")
         self.settled = settled
         // A new connection has seen nothing yet, so what's here stays until it has.
         let seen = self.sights.merging(sights) { $1 }
-        let isSameLand = land?.seed == seed
+        let isSameLand = self.land == land
+        // Even when it's the same, as comparing a list with itself takes no time.
+        self.land = land
         guard !isSameLand || seen != self.sights else { return }
-        if !isSameLand { land = (seed, RegionLand(seed: seed).map) }
         self.sights = seen
         bar.setText(gameText.string(RegionText.people, Figures.count(seen.values.reduce(0) { $0 + $1.people })), named: "people")
-        if let land { preview.show(Self.picture(of: land.map, seen)) }
+        preview.show(Self.picture(of: land, seen))
     }
 
-    private static func picture(of land: TileMap, _ sights: [RegionLand.Quarter: CitySight]) -> TileMap {
+    private static func picture(of land: RegionLand, _ sights: [RegionLand.Quarter: CitySight]) -> TileMap {
         let (width, height) = (TileMap.defaultWidth, TileMap.defaultHeight)
-        let map = TileMap(width: land.width, height: land.height, terrain: (0..<land.height).flatMap { y in (0..<land.width).map { x in land[x, y].kind } })
+        let map = land.map
         for (quarter, sight) in sights {
             for y in 0..<height {
                 for x in 0..<width { map.setState(quarter.column * width + x, quarter.row * height + y, sight.picture[x, y]) }
@@ -72,7 +73,7 @@ final class RegionView {
     }
 
     private func quarter(at point: Vector2) -> RegionLand.Quarter? {
-        RegionLand.Quarter.allCases.first { CheckCollisionPointRec(point, LandPreview.bounds(of: $0, in: landBounds)) }
+        RegionLand.Quarter.allCases.first { CheckCollisionPointRec(point, $0.place(in: landBounds)) }
     }
 
     /// The bar's controls, then a region for each quarter of the land, named as the quarter is,
@@ -81,7 +82,7 @@ final class RegionView {
     func snapshot() -> [ControlSnapshot] {
         bar.snapshot(at: .zero) + RegionLand.Quarter.allCases.map { quarter in
             ControlSnapshot(
-                name: quarter.rawValue, kind: .region, bounds: LandPreview.bounds(of: quarter, in: landBounds), text: settled[quarter],
+                name: quarter.rawValue, kind: .region, bounds: quarter.place(in: landBounds), text: settled[quarter],
                 isDisabled: !isOpen(quarter), isSelected: quarter == own)
         }
     }
@@ -120,11 +121,9 @@ final class RegionView {
         ClearBackground(Palette.background)
         let place = landBounds
         preview.draw(in: place)
-        let line = Fade(theme.inputBackground, 0.7)
-        DrawRectangleRec(Rectangle(x: place.x + place.width / 2 - 1, y: place.y, width: 2, height: place.height), line)
-        DrawRectangleRec(Rectangle(x: place.x, y: place.y + place.height / 2 - 1, width: place.width, height: 2), line)
+        RegionLand.Quarter.drawLines(over: place)
         for quarter in RegionLand.Quarter.allCases {
-            let tile = LandPreview.bounds(of: quarter, in: place)
+            let tile = quarter.place(in: place)
             if quarter == hovered { DrawRectangleLinesEx(tile, 4, Palette.hover) } else if quarter == own { DrawRectangleLinesEx(tile, 3, theme.inputBackground) }
             drawLabel(of: quarter, in: tile)
         }

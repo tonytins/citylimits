@@ -34,8 +34,8 @@ struct CityLimits {
     }
 
     /// Opens the window: the loading screen, which loads the game, then the main menu, and the cities chosen from it,
-    /// until the player quits or closes the window. A seed from the command line fills in New
-    /// Game's seed. A recorder writes what's on the screen each frame it changes.
+    /// until the player quits or closes the window. A seed from the command line is what
+    /// new land starts from. A recorder writes what's on the screen each frame it changes.
     static func runWindow(seed: Int32?, folders: GameFolders, builtInScenarios: URL, assetsFolder: URL?, recorder: ScreenRecorder?) {
         if let problem = folders.problem { warn(problem) }
         for folder in [folders.modsFolder, folders.scenariosFolder] {
@@ -152,11 +152,11 @@ struct CityLimits {
             let mods = installed()
             return (loaded.city, file, words(from: mods), note(of: mods.problems) + loaded.notes)
         }
-        // The land for a new city or scenario, or nil when the player goes back for what they were
-        // asked before it, which the menu shows again, or closes the window.
-        func shapeLand(isScenario: Bool) -> LandDraft? {
+        // The land for something new, or nil when the player goes back for what they were asked
+        // before it, which the menu shows again, or closes the window.
+        func shapeLand(for purpose: LandSession.Purpose) -> LandDraft? {
             // Picking a seed is outside the simulation, so the system's random numbers may choose it.
-            let session = LandSession(seed: seed ?? Int32.random(in: 0...Int32.max), assets: assets)
+            let session = LandSession(purpose, seed: seed ?? Int32.random(in: 0...Int32.max), assets: assets)
             while !WindowShouldClose() && session.leaving == nil {
                 session.update()
                 recorder?.record { session.snapshot() }
@@ -165,7 +165,7 @@ struct CityLimits {
             defer { session.unload() }
             if session.leaving == .accepted { return session.draft }
             menu.show()
-            menu.reopenNew(isScenario: isScenario)
+            menu.reopen(from: purpose)
             return nil
         }
         // Edits a scenario until the player leaves it, and says whether that was for the menu.
@@ -182,13 +182,43 @@ struct CityLimits {
             menu.show()
             return true
         }
+        // Plays a region alone, or hosts it on a port, until the player leaves it, and says whether that
+        // was for the menu.
+        func plays(_ region: OwnRegion, port: Int?) -> Bool {
+            let leave = playInRegion { identity in
+                let mods = installed()
+                guard let port else {
+                    let session = SoloSession(
+                        region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: mods.definitions,
+                        photosFolder: folders.photosFolder, words: words(from: mods))
+                    while !WindowShouldClose() && session.leaving == nil {
+                        session.update()
+                        recorder?.record { session.snapshot() }
+                        session.draw()
+                    }
+                    defer { session.unload() }
+                    return session.leaving
+                }
+                let session = HostSession(
+                    region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
+                    photosFolder: folders.photosFolder, words: words(from: mods))
+                while !WindowShouldClose() && session.leaving == nil {
+                    session.update()
+                    recorder?.record { session.snapshot() }
+                    session.draw()
+                }
+                defer { session.unload() }
+                return session.leaving
+            }
+            return leave == .toMenu
+        }
         menus: while !WindowShouldClose() {
             var playing: (city: CitySimulation, file: URL?, words: TickerText, notes: [String])
             switch menu.run(recorder: recorder) {
             case .quit:
                 break menus
             case .newCity(let wanted):
-                guard let land = shapeLand(isScenario: false) else { continue menus }
+                guard let land = shapeLand(for: .city) else { continue menus }
                 gameLog.info("A new city, \(wanted.name), on land from seed \(land.seed)\(land.isPainted ? ", painted" : "")")
                 let mods = installed()
                 let city = CitySimulation(
@@ -199,7 +229,7 @@ struct CityLimits {
                 if let mayor = wanted.mayor { regions.change { $0.name = mayor } }
                 playing = (city, nil, words(from: mods), note(of: mods.problems))
             case .newScenario(let name):
-                guard let land = shapeLand(isScenario: true) else { continue menus }
+                guard let land = shapeLand(for: .scenario) else { continue menus }
                 do throws(FormatError) {
                     let edit = try ScenarioEdit.new(name: name, seed: land.seed, land: land.map, saveFolder: folders.scenariosFolder)
                     guard edits(edit, try edit.openCity()) else { break menus }
@@ -234,35 +264,14 @@ struct CityLimits {
                 guard leave == .toMenu else { break menus }
                 continue menus
             case .playRegion(let region):
-                let leave = playInRegion { identity in
-                    let mods = installed()
-                    let session = SoloSession(
-                        region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: mods.definitions,
-                        photosFolder: folders.photosFolder, words: words(from: mods))
-                    while !WindowShouldClose() && session.leaving == nil {
-                        session.update()
-                        recorder?.record { session.snapshot() }
-                        session.draw()
-                    }
-                    defer { session.unload() }
-                    return session.leaving
-                }
-                guard leave == .toMenu else { break menus }
+                guard plays(region, port: nil) else { break menus }
                 continue menus
             case .hostRegion(let region, let port):
-                let leave = playInRegion { identity in
-                    let mods = installed()
-                    let session = HostSession(region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
-                        photosFolder: folders.photosFolder, words: words(from: mods))
-                    while !WindowShouldClose() && session.leaving == nil {
-                        session.update()
-                        recorder?.record { session.snapshot() }
-                        session.draw()
-                    }
-                    defer { session.unload() }
-                    return session.leaving
-                }
-                guard leave == .toMenu else { break menus }
+                guard plays(region, port: port) else { break menus }
+                continue menus
+            case .shapeRegion(let region):
+                guard let land = shapeLand(for: .region(region.folder.lastPathComponent)) else { continue menus }
+                guard plays(region.on(land), port: region.port) else { break menus }
                 continue menus
             }
 

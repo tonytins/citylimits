@@ -36,7 +36,7 @@ struct RegionTests {
 
     private func twoCities(year: Int = 1900) throws -> Region {
         let folder = temporary.url.appendingPathComponent("region")
-        try Region.create(at: folder, year: year, seed: 2000)
+        try Region.create(at: folder, year: year, land: RegionLand(seed: 2000))
         let region = try open(folder)
         try region.found(.northwest, name: "Port Town")
         try region.found(.southeast, name: "Hill Town")
@@ -168,7 +168,7 @@ struct RegionTests {
         #expect(throws: FormatError.self) { try open(temporary.url) }
         let file = temporary.url.appendingPathComponent("region.json")
         for text in [
-            "", "[]", #"{"format":"other","version":1,"year":1900}"#, #"{"format":"citylimits-region","version":3,"year":1900,"seed":1}"#,
+            "", "[]", #"{"format":"other","version":1,"year":1900}"#, #"{"format":"citylimits-region","version":4,"year":1900,"seed":1}"#,
             #"{"format":"citylimits-region","version":2,"year":-1,"seed":1}"#, #"{"format":"citylimits-region","version":2,"year":1900}"#,
             #"{"format":"citylimits-region","version":2,"year":1900,"seed":2147483648}"#, #"{"format":"citylimits-region","version":1,"year":1900}"#,
         ] {
@@ -179,7 +179,46 @@ struct RegionTests {
         try #"{"format":"citylimits-region","version":2,"year":1920,"seed":-5,"motto":"Hi"}"#.write(to: file, atomically: true, encoding: .utf8)
         let region = try open(temporary.url)
         #expect(region.year == 1920 && region.land.seed == -5)
-        #expect(throws: FormatError.self) { try Region.create(at: temporary.url, seed: 1) }
+        #expect(throws: FormatError.self) { try Region.create(at: temporary.url, land: RegionLand(seed: 1)) }
+    }
+
+    @Test func aRegionKeepsTheLandItWasGiven() throws {
+        let folder = temporary.url.appendingPathComponent("shaped")
+        let draft = LandDraft(seed: 2000, settings: TerrainSettings(sea: [.west], middle: .lake), isRegion: true)
+        draft.paint(.clear, from: (150, 20), to: (200, 60), size: 7)
+        let land = RegionLand(seed: 2000, map: draft.map)
+        try Region.create(at: folder, land: land)
+        func founded(_ quarter: RegionLand.Quarter) throws -> [TileKind] {
+            let region = try open(folder)
+            #expect(region.land == land)
+            try region.found(quarter, name: "Town")
+            let map = try region.city(quarter.rawValue).city.map
+            return (0..<100).flatMap { y in (0..<120).map { x in map[x, y].kind } }
+        }
+        for quarter in [RegionLand.Quarter.northeast, .southwest] {
+            let map = land.map(of: quarter)
+            #expect(try founded(quarter) == (0..<100).flatMap { y in (0..<120).map { x in map[x, y].kind } })
+        }
+
+        // Without its land whole, it says so and isn't grown another.
+        let file = folder.appendingPathComponent("land.txt")
+        for text in ["", String(land.text.dropFirst(5)), nil] {
+            if let text { try text.write(to: file, atomically: true, encoding: .utf8) } else { try FileManager.default.removeItem(at: file) }
+            let problem = #expect(throws: FormatError.self) { try open(folder) }
+            #expect(problem?.message.contains("land.txt") == true)
+        }
+        try land.text.write(to: file, atomically: true, encoding: .utf8)
+        #expect(try open(folder).cities.count == 2)
+    }
+
+    @Test func anOlderRegionStillGrowsItsLand() throws {
+        let file = temporary.url.appendingPathComponent("region.json")
+        try #"{"format":"citylimits-region","version":2,"year":1900,"seed":2000}"#.write(to: file, atomically: true, encoding: .utf8)
+        #expect(try open(temporary.url).land == RegionLand(seed: 2000))
+        // Opening gives it an id, and leaves it one that the version it's from can read.
+        let kept = try String(contentsOf: file, encoding: .utf8)
+        #expect(kept.contains("\"id\"") && kept.contains("\"version\": 2,"))
+        #expect(!FileManager.default.fileExists(atPath: temporary.url.appendingPathComponent("land.txt").path))
     }
 
     @Test func aRegionOpensInOneServerAtATime() throws {

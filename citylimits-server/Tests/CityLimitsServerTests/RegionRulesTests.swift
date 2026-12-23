@@ -19,7 +19,7 @@ struct RegionKeepsItsRulesTests {
 
     // A region on the example mods, with a hotel zone and a log that goes on past its last save.
     private func hotels() throws -> Region {
-        try Region.create(at: folder, year: 1950, seed: 2000)
+        try Region.create(at: folder, year: 1950, land: RegionLand(seed: 2000))
         let region = try open(Self.modded)
         try region.found(.northwest, name: "Port Town")
         try region.found(.southeast, name: "Hill Town")

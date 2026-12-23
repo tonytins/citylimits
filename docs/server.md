@@ -14,7 +14,7 @@ swift run --package-path citylimits-server citylimits-server my-region --listen 
 
 ## The land
 
-A region has one map, 240 by 200 tiles, grown from its seed as a city's is. Each city has a quarter of it, the usual 120 by 100: `northwest`, `northeast`, `southwest`, or `southeast`, which is also the city's id. A river that leaves one city's map runs on into the next. A quarter can be dry, or mostly sea on an island.
+A region has one map, 240 by 200 tiles, kept in its folder from the start and never changed after. The server grows it from a seed, as a city's is. In the game it's shaped first, on the same screen as a city's, and a region made there can be opened by the server. Each city has a quarter of it, the usual 120 by 100: `northwest`, `northeast`, `southwest`, or `southeast`, which is also the city's id. A river that leaves one city's map runs on into the next. A quarter can be dry, or mostly sea on an island.
 
 Each city is still run on its own: a disaster stops at its border.
 
@@ -209,6 +209,7 @@ A region is the same either way, so one played alone can be hosted later, and th
 ```
 my-region/
   region.json              what the folder is, its id, the year it began in, and its land's seed
+  land.txt                 the land its cities share
   rules.xml                what its cities run on
   art/                     the art its rules name
   lock                     keeps a second server out
@@ -232,7 +233,9 @@ citylimits-log 1
 15424 checksum 3cfc1b08c0c17894
 ```
 
-`region.json` is at version 2. Version 1 had no seed, and a folder for each city under an id of its own. The `id`, a UUID, stays with the region whatever its folder is called, and one from before 0.7.133 is given one when it's opened. `ownDates` is there, and true, once it has been played alone, until its cities are brought together. A version before 0.7.133 ignores both, and runs the cities that are behind up to the latest without asking or keeping a copy.
+`land.txt` has a line of 240 characters for each of the land's 200 rows, from the north: `.` for bare land, `~` for water, and `T` for trees. A city takes its quarter when it's founded and keeps its own map from then on, so changing the file would only put the quarters still empty out of step with their neighbours. Without it, or with something else in it, the region doesn't open.
+
+`region.json` is at version 3, whose land is in `land.txt`. A version 2 region has only the seed, which its land is grown from each time it opens. It stays at version 2, so the CityLimits it was made in can still open it. A CityLimits before 0.9.603 refuses version 3, as it would found cities on other land. Version 1 had no seed, and a folder for each city under an id of its own. The `id`, a UUID, stays with the region whatever its folder is called, and one from before 0.7.133 is given one when it's opened. `ownDates` is there, and true, once it has been played alone, until its cities are brought together. A version before 0.7.133 ignores both, and runs the cities that are behind up to the latest without asking or keeping a copy.
 
 A command is in the log, on the disk, before it's answered. Opening a region opens each city's last save and plays its log again, so a server that's killed comes back with every command it answered. At most it loses the last steps it ran since a command or a month's end, and running them again gives the same city. A player who was there comes back to a clock that's up to a month behind, with everything they did still done. If cities' logs end at different steps, the ones behind catch up, unless the region is played alone.
 
@@ -240,6 +243,7 @@ A command is in the log, on the disk, before it's answered. Opening a region ope
 
 - **A log can't be replayed.** The server won't open the region, and names the log. The city didn't come out as it was played, most likely because CityLimits changed since. Open it with the version it was played with and stop the server there, which saves it. Or move the log away, which loses what happened after the last save.
 - **A city is from before 0.8.** The region doesn't open, and nothing in it is changed. [Move it](./saving.md#cities-from-06-and-07).
+- **`land.txt` is missing or can't be read.** The region doesn't open, and nothing in it is changed. Put back a copy of it.
 - **`rules.xml` can't be read.** The region doesn't open, and nothing in it is changed. Put back a copy of it. Or move it away, for the region to take the mods installed here, which have to be the ones it was played with if a city's log goes on past its save.
 - **A log can't be written**, as on a full disk. The region stops taking commands and the server ends with exit code 1. Make room and open it again.
 - **A save can't be written.** The server warns, and goes on with the last save and the log.

@@ -3,8 +3,8 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// Shaping the land a new city or a new scenario starts on, before anyone lives on it: the whole of
-/// it on the screen, with a panel for what it's grown with and what to paint it with. Nothing on it
+/// Shaping the land a new city, a new scenario, or a region starts on, before anyone lives on it: the
+/// whole of it on the screen, with a panel for what it's grown with and what to paint it with. Nothing on it
 /// runs or costs anything.
 @MainActor
 final class LandSession {
@@ -13,7 +13,15 @@ final class LandSession {
         case back
     }
 
+    /// What the land is for. A region goes by its name.
+    enum Purpose {
+        case city
+        case scenario
+        case region(String)
+    }
+
     let draft: LandDraft
+    private let isRegion: Bool
     private(set) var leaving: Leave?
     // Only for the map's drawings, which are of a city: nobody lives in it, and it never runs.
     private let city: CitySimulation
@@ -25,11 +33,17 @@ final class LandSession {
     // The tile the brush was last on, while it's painting.
     private var lastPainted: (x: Int, y: Int)?
 
-    init(seed: Int32, assets: GameAssets) {
-        draft = LandDraft(seed: seed)
+    init(_ purpose: Purpose, seed: Int32, assets: GameAssets) {
+        let title: String
+        if case .region(let name) = purpose {
+            (isRegion, title) = (true, gameText.string(RegionText.landTitle, name))
+        } else {
+            (isRegion, title) = (false, gameText.string(LandText.title))
+        }
+        draft = LandDraft(seed: seed, isRegion: isRegion)
         city = CitySimulation(map: draft.map, seed: seed)
         view = CityView(orders: CityOrders(city: city), assets: assets)
-        panel = LandPanel(draft: draft, city: city)
+        panel = LandPanel(draft: draft, city: city, title: title)
         panel.onGenerate = { [unowned self] in
             askIfPainted(.againTitle, .againQuestion, yes: gameText.string(NewCityText.generate)) { [unowned self] in
                 // Picking a seed is outside the simulation, so the system's random numbers may.
@@ -109,10 +123,14 @@ final class LandSession {
         let pointer = GetMousePosition()
         let hover = panel.brush == nil || windows.hasModal || windows.contains(pointer) ? nil : view.tile(at: pointer)
         view.drawMap(hover: hover, hoverSize: panel.brushSize)
+        if isRegion {
+            let (corner, end) = (view.camera.screenPoint(forWorldPoint: .zero), view.camera.screenPoint(forWorldPoint: view.mapSize))
+            RegionLand.Quarter.drawLines(over: Rectangle(x: corner.x, y: corner.y, width: end.x - corner.x, height: end.y - corner.y))
+        }
         for frame in windows.windows {
             guard let bounds = windows.bounds(of: frame) else { continue }
             if frame === panel.frame {
-                panel.draw(in: bounds, outlining: view, in: windows)
+                panel.draw(in: bounds, outlining: view, showsQuarters: isRegion, in: windows)
             } else {
                 DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay)
                 frame.draw(in: bounds)

@@ -401,7 +401,9 @@ public final class RegionHost {
         say(.rules(rules.count), to: connection)
         send(rules, to: connection)
         say(.speed(book.speed), to: connection)
-        say(.land(seed: region.land.seed, name: region.name), to: connection)
+        let land = Data(region.land.text.utf8)
+        say(.land(seed: region.land.seed, bytes: land.count, name: region.name), to: connection)
+        send(land, to: connection)
         for city in region.cities { say(.settled(city.quarter, name: city.city.name), to: connection) }
         say(.welcome(visitor.role, city: city), to: connection)
         for other in connections.values.sorted(by: { $0.id < $1.id }) where other.isHere && other.id != connection.id {

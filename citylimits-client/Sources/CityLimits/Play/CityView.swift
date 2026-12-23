@@ -97,6 +97,9 @@ final class CityView {
             x: Float(city.map.width) * size + beside / camera.zoom, y: Float(city.map.height) * size + covered / camera.zoom))
     }
 
+    /// How big the whole map is, as the camera counts.
+    var mapSize: Vector2 { Vector2(x: Float(city.map.width * MapRenderer.tileSize), y: Float(city.map.height * MapRenderer.tileSize)) }
+
     /// Shows as much of the map as fits to the left of the last `beside` pixels.
     func showAll(beside: Float) {
         let size = Float(MapRenderer.tileSize)

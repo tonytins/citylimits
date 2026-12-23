@@ -10,12 +10,12 @@ extension Region {
         return basics.seed == nil
     }
 
-    /// Moves a region to land that a seed grows, and returns where the old one is kept. The date,
+    /// Moves a region to new land, and returns where the old one is kept. The date,
     /// the host's settings and identity, the players, and each city's name, mayor, funds, taxes,
     /// funding, and ordinances carry over. What was built doesn't, so a city has at least what a
     /// new one starts with. The old region is only renamed, and not before the new one is whole.
     @discardableResult
-    public static func moveToNewLand(_ folder: URL, seed: Int32, definitions: CityDefinitions, warn: @escaping (String) -> Void) throws(FormatError) -> URL {
+    public static func moveToNewLand(_ folder: URL, land: RegionLand, definitions: CityDefinitions, warn: @escaping (String) -> Void) throws(FormatError) -> URL {
         let basics = try Basics(of: folder)
         guard basics.seed == nil else { throw FormatError("The cities of \(folder.path) already share a land.") }
         let folder = folder.standardizedFileURL
@@ -26,7 +26,7 @@ extension Region {
         // Still hidden if this is stopped partway, and made again the next time.
         let new = beside.appendingPathComponent(".\(name).new-land")
         if FileManager.default.fileExists(atPath: new.path) { try files { try FileManager.default.removeItem(at: new) } }
-        try create(at: new, year: basics.year, seed: seed)
+        try create(at: new, year: basics.year, land: land)
         do throws(FormatError) {
             try settle(new, from: folder, definitions: definitions, warn: warn)
         } catch {

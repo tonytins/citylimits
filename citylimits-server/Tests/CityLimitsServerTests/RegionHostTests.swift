@@ -46,7 +46,7 @@ private final class Table {
     private var lastID = 0
 
     init(_ folder: URL, isNew: Bool = true, definitions: CityDefinitions = .base) throws {
-        if isNew { try Region.create(at: folder, year: 1950, seed: 2000) }
+        if isNew { try Region.create(at: folder, year: 1950, land: RegionLand(seed: 2000)) }
         region = try Region(opening: folder, definitions: definitions, warn: { _ in })
         var notice: (RegionHost.Notice) -> Void = { _ in }
         art = ArtCache(folder: folder.deletingLastPathComponent().appendingPathComponent("fetched"))
@@ -179,13 +179,13 @@ struct RegionHostTests {
     @Test func everyoneKnowsTheLandAndWhoseQuartersAreTaken() throws {
         let table = try table()
         let guest = try table.settled(ann)
-        #expect(guest.client.land?.seed == 2000 && guest.client.land?.name == "region" && guest.client.settled == [.northwest: "Port Town"])
+        #expect(guest.client.land?.ground == RegionLand(seed: 2000) && guest.client.land?.name == "region" && guest.client.settled == [.northwest: "Port Town"])
         let other = try table.connect(bob, table.invite(), name: "Bob")
         // Who's still waiting is told nothing.
         #expect(other.client.land == nil && other.client.settled.isEmpty)
         try table.host.trust(fingerprint(bob))
         table.settle()
-        #expect(other.client.land?.seed == 2000 && other.client.settled == [.northwest: "Port Town"])
+        #expect(other.client.land?.ground == RegionLand(seed: 2000) && other.client.settled == [.northwest: "Port Town"])
 
         let taken = other.client.found(.northwest, name: "Hill Town")
         table.settle()
@@ -195,8 +195,21 @@ struct RegionHostTests {
         table.settle()
         for one in [guest, other] { #expect(one.client.settled == [.northwest: "Porto", .southeast: "Hill Town"]) }
         // Each has their own part of the one land.
-        let land = RegionLand(seed: 2000)
-        #expect(other.client.city?.map[0, 0] == land.map[120, 100] && guest.client.city?.map[119, 99] == land.map[119, 99])
+        let land = RegionLand(seed: 2000).map
+        #expect(other.client.city?.map[0, 0] == land[120, 100] && guest.client.city?.map[119, 99] == land[119, 99])
+    }
+
+    @Test func shapedLandGoesToThePlayersAsItIs() throws {
+        let folder = temporary.url.appendingPathComponent("shaped")
+        let draft = LandDraft(seed: 2000, settings: TerrainSettings(sea: [.south]), isRegion: true)
+        draft.paint(.trees, from: (10, 10), to: (100, 20), size: 7)
+        let land = RegionLand(seed: 2000, map: draft.map)
+        try Region.create(at: folder, year: 1950, land: land)
+        let table = try Table(folder, isNew: false)
+        let guest = try table.settled(ann)
+        #expect(guest.client.land?.ground == land && guest.client.land?.name == "shaped")
+        let mine = land.map(of: .northwest)
+        #expect((0..<100).allSatisfy { y in (0..<120).allSatisfy { x in guest.client.city?.map[x, y] == mine[x, y] } })
     }
 
     @Test func aPlayerSeesEveryCityFromAbove() throws {
@@ -544,7 +557,7 @@ struct RegionHostTests {
             }
         }
         #expect(try table.region.city("northwest").city.checksum() == before && table.region.city("southeast").city.budget.taxRate == 3)
-        #expect(heard == [.rules(table.region.rules.utf8.count), .speed(.normal), .land(seed: 2000, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(.mayor, city: "southeast"), .refused(1, reason: "notOpen"), .refused(2, reason: "noCity"), .took(3), .refused(4, reason: "notOpen")])
+        #expect(heard == [.rules(table.region.rules.utf8.count), .speed(.normal), .land(seed: 2000, bytes: RegionLand.textBytes, name: "region"), .settled(.northwest, name: "Port Town"), .settled(.southeast, name: "Hill Town"), .welcome(.mayor, city: "southeast"), .refused(1, reason: "notOpen"), .refused(2, reason: "noCity"), .took(3), .refused(4, reason: "notOpen")])
     }
 
     @Test func aChangedLineEndsTheConnectionAndNothingElse() throws {

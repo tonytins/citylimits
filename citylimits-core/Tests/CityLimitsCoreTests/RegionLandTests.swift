@@ -12,7 +12,8 @@ struct RegionLandTests {
 
     @Test func theQuartersAreTheLand() {
         let land = RegionLand(seed: 2000)
-        #expect(land.map.width == 240 && land.map.height == 200)
+        let whole = land.map
+        #expect(whole.width == 240 && whole.height == 200)
         var seen = Set<[Int]>()
         for quarter in RegionLand.Quarter.allCases {
             let map = land.map(of: quarter)
@@ -21,14 +22,14 @@ struct RegionLandTests {
             seen.insert([left, top])
             var differing = 0
             for y in 0..<map.height {
-                for x in 0..<map.width where map[x, y] != land.map[left + x, top + y] { differing += 1 }
+                for x in 0..<map.width where map[x, y] != whole[left + x, top + y] { differing += 1 }
             }
             #expect(differing == 0)
         }
         #expect(seen.count == 4)
     }
 
-    /// Everyone in a region grows the land for themselves, so it has to stay the same.
+    /// Regions from before they kept their land grow it each time, so it has to stay the same.
     @Test func aSeedKeepsMakingTheSameLand() {
         let map = RegionLand(seed: 2000).map
         var kinds = [0, 0, 0, 0]
@@ -41,6 +42,34 @@ struct RegionLandTests {
         }
         #expect(kinds == [21439, 8453, 18108, 0])
         #expect(fnv == 7_369_450_006_427_744_538)
+    }
+
+    @Test func shapedLandComesBackFromItsText() throws {
+        let draft = LandDraft(seed: 7, settings: TerrainSettings(sea: [.north], middle: .river), isRegion: true)
+        draft.paint(.trees, from: (100, 150), to: (140, 150), size: 3)
+        draft.paint(.water, from: (110, 90), to: (130, 110), size: 7)
+        let land = RegionLand(seed: draft.seed, map: draft.map)
+        #expect(land != RegionLand(seed: 7) && land.text.utf8.count == RegionLand.textBytes)
+        #expect(try RegionLand(seed: 7, text: land.text) == land)
+        #expect(try RegionLand(seed: 7, text: String(land.text.dropLast())) == land)
+        // The paint crosses the middle, so every quarter has some of it.
+        for (quarter, x, y) in [(RegionLand.Quarter.northwest, 119, 99), (.northeast, 0, 99), (.southwest, 119, 0), (.southeast, 0, 0)] {
+            #expect(land.map(of: quarter)[x, y].kind == .water)
+        }
+    }
+
+    @Test func aDraftForARegionStartsAsItsSeedGrows() {
+        let draft = LandDraft(seed: 2000, isRegion: true)
+        #expect(RegionLand(seed: 2000, map: draft.map) == RegionLand(seed: 2000))
+        draft.startAgain(seed: 5)
+        #expect(RegionLand(seed: 5, map: draft.map) == RegionLand(seed: 5))
+    }
+
+    @Test func textThatIsNoLandIsRefused() {
+        let text = RegionLand(seed: 2000).text
+        for wrong in ["", "\n", String(text.dropFirst()), String(text.dropFirst(241)), text + "\n", text + text, "x" + text.dropFirst(), "é" + text.dropFirst(2)] {
+            #expect(throws: FormatError.self) { try RegionLand(seed: 2000, text: wrong) }
+        }
     }
 
     @Test(arguments: [Int32.min, -1, 0, 1, 2000, .max])

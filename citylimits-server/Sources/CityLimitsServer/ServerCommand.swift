@@ -101,9 +101,9 @@ public struct ServerRunner {
             // A region that keeps its own rules has no use for what's installed.
             if try RegionRules.kept(in: folder) == nil { problems.forEach(warn) }
             let seed = command.seed ?? Int32.random(in: 0...Int32.max)
-            if command.new { try Region.create(at: folder, year: command.year ?? CityCalendar.startYear, seed: seed) }
+            if command.new { try Region.create(at: folder, year: command.year ?? CityCalendar.startYear, land: RegionLand(seed: seed)) }
             if command.newLand {
-                let old = try Region.moveToNewLand(folder, seed: seed, definitions: definitions, warn: warn)
+                let old = try Region.moveToNewLand(folder, land: RegionLand(seed: seed), definitions: definitions, warn: warn)
                 error("The region is on new land. The old one is kept in \(old.path).")
             } else if Region.needsNewLand(folder) {
                 throw FormatError(

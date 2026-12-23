@@ -847,9 +847,9 @@ public enum RegionText: String, TextKey {
     case pickQuarter
     case noQuarters
     case landTitle
-    case landAbout
     case newLandTitle
     case newLandAbout
+    case chooseLand
     case people
     case emptyQuarter
     case foundHere

@@ -28,6 +28,22 @@ struct OwnRegion {
     }
 }
 
+/// A region that waits for its land, which is shaped before it's made or moved.
+struct RegionToShape {
+    let folder: URL
+    /// Whether it's there already, on land from before its cities shared one.
+    let isMoving: Bool
+    /// What the player goes by in it.
+    let name: String
+    /// The port it's to be hosted on, or nil to play it alone.
+    let port: Int?
+
+    func on(_ land: LandDraft) -> OwnRegion {
+        let land = RegionLand(seed: land.seed, map: land.map)
+        return OwnRegion(place: .init(folder, isMoving ? .newLand(land) : .new(land)), name: name)
+    }
+}
+
 /// The regions in the player's Regions folder, to play alone or to host, and a place to start a
 /// new one.
 @MainActor
@@ -40,12 +56,11 @@ final class RegionsWindow {
     private let folder: URL
     private var folders: [URL] = []
     private var picked: URL?
-    /// Where a region that needs land gets its seed.
-    let land = LandWindow()
     private let confirm = ConfirmWindow()
     let mods: ChangeModsWindow
     var onPlay: ((OwnRegion) -> Void)?
     var onHost: ((OwnRegion, _ port: Int) -> Void)?
+    var onShape: ((RegionToShape) -> Void)?
 
     init(regions: RegionsKeeper, folder: URL, installed: @escaping () -> (definitions: CityDefinitions, problems: [String])) {
         mods = ChangeModsWindow(installed: installed)
@@ -61,6 +76,11 @@ final class RegionsWindow {
         view.setText(String(Self.usualPort), named: "port")
         view.list(named: "regions")?.items = folders.map(\.lastPathComponent)
         view.list(named: "regions")?.selectedIndex = picked == nil ? nil : 0
+        reopen(in: windows)
+    }
+
+    /// Opens it again as it was left, on the way back from the land.
+    func reopen(in windows: WindowManager) {
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
             case .closeRequested, .view(.pressed(control: "back")):
@@ -110,30 +130,40 @@ final class RegionsWindow {
     // Only hosting needs one.
     private var port: Int? { Int(field("port")).flatMap { (1...65535).contains($0) ? $0 : nil } }
 
-    private func play(in windows: WindowManager) { start(in: windows, isHosting: false) { [unowned self] region in onPlay?(region) } }
+    private func play(in windows: WindowManager) { start(in: windows, port: nil) { [unowned self] region in onPlay?(region) } }
 
     private func host(in windows: WindowManager) {
         guard let port else { return }
-        start(in: windows, isHosting: true) { [unowned self] region in onHost?(region, port) }
+        start(in: windows, port: port) { [unowned self] region in onHost?(region, port) }
     }
 
-    private func start(in windows: WindowManager, isHosting: Bool, _ go: @escaping (OwnRegion) -> Void) {
+    private func start(in windows: WindowManager, port: Int?, _ go: @escaping (OwnRegion) -> Void) {
         guard case .ready(let wanted) = read() else { return }
-        let start = { [unowned self, unowned windows] (start: HostedRegion.Start) in
+        let leave = { [unowned self, unowned windows] in
             windows.close(frame)
             regions.change { $0.name = wanted.name }
+        }
+        let start = { (start: HostedRegion.Start) in
+            leave()
             go(OwnRegion(place: .init(wanted.folder, start), name: wanted.name))
         }
-        let isOld = !wanted.isNew && Region.needsNewLand(wanted.folder)
-        guard wanted.isNew || isOld else {
-            guard isHosting, let apart = Region.datesApart(wanted.folder) else { return start(.asItIs) }
-            let dates = [apart.lowerBound, apart.upperBound].map { "\(CityCalendar.date(at: $0 / CityCalendar.stepsPerCount))" }
-            return confirm.ask(
-                gameText.string(RegionText.togetherTitle, wanted.folder.lastPathComponent), gameText.string(RegionText.togetherAbout, dates[0], dates[1]),
-                yes: gameText.string(RegionText.host), no: gameText.string(ButtonText.cancel), in: windows
-            ) { isYes in if isYes { start(.together) } }
+        let shape = { [unowned self] in
+            leave()
+            onShape?(RegionToShape(folder: wanted.folder, isMoving: !wanted.isNew, name: wanted.name, port: port))
         }
-        land.open(for: wanted.folder.lastPathComponent, isMoving: isOld, isHosting: isHosting, in: windows) { seed in start(isOld ? .newLand(seed: seed) : .new(seed: seed)) }
+        if wanted.isNew { return shape() }
+        if Region.needsNewLand(wanted.folder) {
+            return confirm.ask(
+                gameText.string(RegionText.newLandTitle, wanted.folder.lastPathComponent), gameText.string(RegionText.newLandAbout),
+                yes: gameText.string(RegionText.chooseLand), no: gameText.string(ButtonText.cancel), in: windows
+            ) { isYes in if isYes { shape() } }
+        }
+        guard port != nil, let apart = Region.datesApart(wanted.folder) else { return start(.asItIs) }
+        let dates = [apart.lowerBound, apart.upperBound].map { "\(CityCalendar.date(at: $0 / CityCalendar.stepsPerCount))" }
+        confirm.ask(
+            gameText.string(RegionText.togetherTitle, wanted.folder.lastPathComponent), gameText.string(RegionText.togetherAbout, dates[0], dates[1]),
+            yes: gameText.string(RegionText.host), no: gameText.string(ButtonText.cancel), in: windows
+        ) { isYes in if isYes { start(.together) } }
     }
 
     /// Says what's still missing. Call each frame while it's open.

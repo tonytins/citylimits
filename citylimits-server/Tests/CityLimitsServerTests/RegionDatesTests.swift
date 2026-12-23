@@ -20,7 +20,7 @@ struct RegionDatesTests {
 
     // Port Town three years and a bit in, and Hill Town two months.
     private func apart() throws {
-        try Region.create(at: folder, seed: 2000)
+        try Region.create(at: folder, land: RegionLand(seed: 2000))
         let region = try open(folder, isAlone: true)
         try region.found(.northwest, name: "Port Town")
         try region.run(steps: 3 * Self.year + 5, in: "northwest")
@@ -66,7 +66,7 @@ struct RegionDatesTests {
     }
 
     @Test func citiesAtOneDateNeedNothing() throws {
-        try Region.create(at: folder, seed: 2000)
+        try Region.create(at: folder, land: RegionLand(seed: 2000))
         do {
             let region = try open(folder, isAlone: true)
             for quarter in [RegionLand.Quarter.northwest, .southeast] {
@@ -92,7 +92,7 @@ struct RegionDatesTests {
     }
 
     @Test func aRegionKeepsItsIDAndAnOlderOneIsGivenOne() throws {
-        try Region.create(at: folder, seed: 2000)
+        try Region.create(at: folder, land: RegionLand(seed: 2000))
         let id = try open(folder, isAlone: false).id
         #expect(try open(folder, isAlone: false).id == id)
         let file = folder.appendingPathComponent(Region.fileName)

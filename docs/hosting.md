@@ -27,8 +27,8 @@ While a region is open, **Mods** shows what it runs on: in the host's window, an
 ## Open it
 
 1. On the main menu, choose **Regions**.
-2. Give your name, and pick a region or name a new one. A new one asks for its land: press Generate until you like it.
-3. Leave the port at 4321 unless something else uses it, and press **Host**.
+2. Give your name, and pick a region or name a new one. A new one's land comes next, once you've pressed Play or Host: choose where the sea is and what's in the middle, paint on it, or press Generate until you like it. The lines on it are the borders between its four cities. It can't be changed once the region begins.
+3. Leave the port at 4321 unless something else uses it, and press **Host**. For a new region, **Accept** then opens it on its land.
 
 If you've played the region alone, its cities may be at different dates. The game asks before it brings them together: the ones behind run up to the latest with no mayor and no disasters, and the region as it was stays in your list as `(offline)`.
 

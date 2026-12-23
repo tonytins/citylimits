@@ -38,7 +38,7 @@ struct RegionMoveTests {
         return identity
     }
 
-    private func move() throws -> URL { try Region.moveToNewLand(folder, seed: 7, definitions: .base, warn: { _ in }) }
+    private func move() throws -> URL { try Region.moveToNewLand(folder, land: RegionLand(seed: 7), definitions: .base, warn: { _ in }) }
     private func open() throws -> Region { try Region(opening: folder, definitions: .base, warn: { Issue.record("\($0)") }) }
     private func listing(_ folder: URL) throws -> [String: Data] {
         var files: [String: Data] = [:]
@@ -98,7 +98,7 @@ struct RegionMoveTests {
 
         // What a move that was killed leaves beside it isn't a region to list, or in the way.
         try text.write(to: log, atomically: true, encoding: .utf8)
-        try Region.create(at: temporary.url.appendingPathComponent(".Valley.new-land"), seed: 1)
+        try Region.create(at: temporary.url.appendingPathComponent(".Valley.new-land"), land: RegionLand(seed: 1))
         #expect(Region.folders(in: temporary.url).count == 1)
         _ = try move()
         #expect(try open().land.seed == 7)

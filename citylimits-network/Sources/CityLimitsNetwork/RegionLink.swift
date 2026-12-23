@@ -61,8 +61,8 @@ public final class RegionLink {
     public var cityID: String? { client?.cityID }
     /// Whose city the player is visiting or on the way to. A visit goes on after a break.
     public private(set) var visiting: RegionLand.Quarter?
-    /// What the region's land grows from and what it's called, once the player is in.
-    public var land: (seed: Int32, name: String)? { client?.land }
+    /// The region's land and what the region is called, once the player is in.
+    public var land: (ground: RegionLand, name: String)? { client?.land }
     /// The mods the region runs on, once its rules have come.
     public var mods: [AppliedMod]? { client?.definitions?.mods }
     /// The quarters of the land that have a city, and its name.

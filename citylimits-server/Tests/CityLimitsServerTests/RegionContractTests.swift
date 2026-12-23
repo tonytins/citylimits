@@ -24,7 +24,7 @@ struct RegionContractTests {
 
     private func region(isAlone: Bool = false) throws -> Region {
         let folder = temporary.url.appendingPathComponent("Valley")
-        try Region.create(at: folder, seed: 2000)
+        try Region.create(at: folder, land: RegionLand(seed: 2000))
         let region = try open(folder, isAlone: isAlone)
         try region.found(.northwest, name: "Port Town")
         try region.found(.northeast, name: "Hill Town")

@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.603
+
+- **Shape a region's land too**: a new region opens the same screen, with all four quarters on it. Regions you already have keep their land. One made from now on doesn't open in an earlier CityLimits.
+
 ## 0.9.602
 
 - **Shape the land before your city is on it**: New City's Next opens the whole of it. Choose which sides are sea, whether there's a river, a lake, or neither in the middle, and how much water and how many trees, and paint water, trees, and clear land by hand. New scenarios start there too.

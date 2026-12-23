@@ -73,8 +73,9 @@ public enum HostLine: Equatable, Sendable {
     case art(String, Int)
     /// The host doesn't have that file, or has sent it already.
     case noArt(String)
-    /// The seed the region's land grows from and the region's name, which come before `welcome`.
-    case land(seed: Int32, name: String)
+    /// The region's land, as `RegionLand` writes it in so many bytes, which follow as `data`, with
+    /// the seed it grew from and the region's name. It comes before `welcome`.
+    case land(seed: Int32, bytes: Int, name: String)
     /// A quarter of the land has a city, by this name. It comes for each before `welcome`, and
     /// again when there's a new one or a new name.
     case settled(RegionLand.Quarter, name: String)
@@ -120,7 +121,7 @@ public enum HostLine: Equatable, Sendable {
         case .rules(let bytes): "rules \(bytes)"
         case .art(let name, let bytes): "art \(name) \(bytes)"
         case .noArt(let name): "noart \(name)"
-        case .land(let seed, let name): "land \(seed) \(name)"
+        case .land(let seed, let bytes, let name): "land \(seed) \(bytes) \(name)"
         case .settled(let quarter, let name): "settled \(quarter.rawValue) \(name)"
         case .sight(let quarter, let people, let mayor): "sight \(quarter.rawValue) \(people) \(mayor.map { "\($0.isHere ? "here" : "away") \($0.name)" } ?? "none")"
         case .picture(let data): "picture \(data.base64EncodedString())"
@@ -151,9 +152,9 @@ public enum HostLine: Equatable, Sendable {
         case "art": self = .art(try words.art(), try words.number())
         case "noart": self = .noArt(try words.art())
         case "land":
-            let seed = Int32(try words.number(in: Int(Int32.min)...Int(Int32.max)))
+            let (seed, bytes) = (Int32(try words.number(in: Int(Int32.min)...Int(Int32.max))), try words.number())
             guard CitySimulation.isValidName(words.rest) else { throw Words.problem }
-            self = .land(seed: seed, name: words.rest)
+            self = .land(seed: seed, bytes: bytes, name: words.rest)
         case "settled":
             let quarter = try words.quarter()
             guard CitySimulation.isValidName(words.rest) else { throw Words.problem }

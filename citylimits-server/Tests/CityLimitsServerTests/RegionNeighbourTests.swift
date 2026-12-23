@@ -15,7 +15,7 @@ struct RegionNeighbourTests {
 
     private func found(_ quarters: [RegionLand.Quarter], isAlone: Bool = false) throws -> Region {
         let folder = temporary.url.appendingPathComponent("Valley")
-        try Region.create(at: folder, seed: 2000)
+        try Region.create(at: folder, land: RegionLand(seed: 2000))
         let region = try open(folder, isAlone: isAlone)
         for quarter in quarters { try region.found(quarter, name: "The \(quarter.rawValue)") }
         return region

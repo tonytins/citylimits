@@ -53,6 +53,7 @@ final class MainMenu {
         case editScenario(ScenarioEdit, city: CitySimulation)
         case playRegion(OwnRegion)
         case hostRegion(OwnRegion, port: Int)
+        case shapeRegion(RegionToShape)
         case joinRegion(JoinRequest)
         case quit
     }
@@ -126,6 +127,7 @@ final class MainMenu {
         ownRegions = RegionsWindow(regions: regions, folder: regionsFolder, installed: installed)
         join.onJoin = { [unowned self] request in choice = .joinRegion(request) }
         ownRegions.onPlay = { [unowned self] region in choice = .playRegion(region) }
+        ownRegions.onShape = { [unowned self] region in choice = .shapeRegion(region) }
         ownRegions.onHost = { [unowned self] region, port in choice = .hostRegion(region, port: port) }
         newCity.onStart = { [unowned self] chosen in choice = .newCity(chosen) }
         load.onOpen = { [unowned self] loaded, file in choice = .loadCity(loaded, file: file) }
@@ -166,7 +168,6 @@ final class MainMenu {
     func unload() {
         load.unload()
         album.unload()
-        ownRegions.land.unload()
         scenarios.unload()
         if let titleFont { UnloadFont(titleFont) }
     }
@@ -183,9 +184,15 @@ final class MainMenu {
         scenarios.refreshList(found?.challenges)
     }
 
-    /// Opens New City or New scenario again as it was left, for a player who came back from the land.
-    /// Call after `show`.
-    func reopenNew(isScenario: Bool) { (isScenario ? newScenario : newCity).reopen(in: windows) }
+    /// Opens the window that led to the land again as it was left, for a player who came back from
+    /// it. Call after `show`.
+    func reopen(from land: LandSession.Purpose) {
+        switch land {
+        case .city: newCity.reopen(in: windows)
+        case .scenario: newScenario.reopen(in: windows)
+        case .region: ownRegions.reopen(in: windows)
+        }
+    }
 
     /// Runs the menu until the player chooses, or the window closes, which counts as quitting.
     /// `recorder` writes what's on the screen, when the debug switch asks for it.
@@ -226,7 +233,6 @@ final class MainMenu {
         if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: windows) }
         if windows.isOpen(join.frame) { join.refresh() }
         if windows.isOpen(ownRegions.frame) { ownRegions.refresh() }
-        if windows.isOpen(ownRegions.land.frame) { ownRegions.land.refresh() }
         ownRegions.mods.refresh()
         load.refresh()
         album.refresh(in: windows)
@@ -322,9 +328,7 @@ final class MainMenu {
             guard let bounds = windows.bounds(of: frame) else { continue }
             // A sheet is over a window that has dimmed what's behind it already.
             if windows.parent(of: frame) == nil { DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay) }
-            if frame === ownRegions.land.frame {
-                ownRegions.land.draw(in: bounds)
-            } else if frame === load.frame {
+            if frame === load.frame {
                 load.draw(in: bounds)
             } else if frame === scenarios.frame {
                 scenarios.draw(in: bounds)

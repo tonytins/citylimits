@@ -10,7 +10,7 @@ import Testing
 struct HostedRegionTests {
     private let temporary = try! TemporaryFolder()
 
-    private func host(_ name: String = "region", _ start: HostedRegion.Start = .new(seed: 2000), port: Int? = 0) -> HostedRegion {
+    private func host(_ name: String = "region", _ start: HostedRegion.Start = .new(RegionLand(seed: 2000)), port: Int? = 0) -> HostedRegion {
         HostedRegion(.init(temporary.url.appendingPathComponent(name), start), port: port, version: "0.7.1", definitions: .base)
     }
 

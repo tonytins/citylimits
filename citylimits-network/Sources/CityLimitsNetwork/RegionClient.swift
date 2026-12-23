@@ -91,8 +91,8 @@ public final class RegionClient {
     /// Whose city the player is visiting, if it isn't their own that's open.
     public private(set) var visiting: RegionLand.Quarter?
     public private(set) var speed = GameSpeed.paused
-    /// What the region's land grows from and what it's called, once the player is in.
-    public private(set) var land: (seed: Int32, name: String)?
+    /// The region's land and what the region is called, once the player is in.
+    public private(set) var land: (ground: RegionLand, name: String)?
     /// The quarters of the land that have a city, and its name.
     public private(set) var settled: [RegionLand.Quarter: String] = [:]
     /// How each city looked when `look` last asked.
@@ -117,6 +117,8 @@ public final class RegionClient {
     private var lastResult = CommandResult.done
     private var heard = 0.0
     private var said = 0.0
+    // The land that's on its way.
+    private var landing: (seed: Int32, name: String, data: Data)?
     // The city that's on its way.
     private var arriving: (id: String, step: Int, save: Int, log: Int, data: Data)?
     // Whether the one on its way isn't wanted any more.
@@ -282,7 +284,9 @@ public final class RegionClient {
         case .noArt(let name):
             guard fetch != nil else { throw FormatError("The host sent art nobody asked for.") }
             try goOnFetching(fetch!.goWithout(name))
-        case .land(let seed, let name): land = (seed, name)
+        case .land(let seed, let bytes, let name):
+            guard land == nil, landing == nil, bytes == RegionLand.textBytes else { throw FormatError("The host sent land that isn't a region's.") }
+            landing = (seed, name, Data())
         case .settled(let quarter, let name): settled[quarter] = name
         case .sight(let quarter, let people, let mayor): lookingAt = (quarter, people, mayor, CityPicture())
         case .picture(let data):
@@ -293,6 +297,7 @@ public final class RegionClient {
                 lookingAt = nil
             }
         case .welcome(let role, let own):
+            guard land != nil else { throw FormatError("The host sent no land.") }
             (self.role, cityID) = (role, own)
             isWelcome = true
             if definitions != nil { comeIn() }
@@ -309,6 +314,8 @@ public final class RegionClient {
             limit = step
             settlePending()
             stage = .receiving(0)
+        // It comes whole before any art that was asked for.
+        case .data(let data) where landing != nil: try addLand(data)
         case .data(let data) where fetch != nil: try goOnFetching(fetch!.add(data))
         case .data(let data):
             guard let city = arriving, city.data.count + data.count <= city.save + city.log else { throw FormatError("The host sent more than it said it would.") }
@@ -342,6 +349,14 @@ public final class RegionClient {
         case .announced(let text): onNews?(.announced(text))
         case .elected(let name, let city): onNews?(.elected(name, city: city))
         }
+    }
+
+    private func addLand(_ data: Data) throws(FormatError) {
+        landing!.data.append(data)
+        guard let (seed, name, data) = landing, data.count >= RegionLand.textBytes else { return }
+        guard data.count == RegionLand.textBytes else { throw FormatError("The host sent more than it said it would.") }
+        land = (try RegionLand(seed: seed, text: String(decoding: data, as: UTF8.self)), name)
+        landing = nil
     }
 
     private func goOnFetching(_ names: [String]) {

@@ -1,4 +1,4 @@
-/// Land being shaped before a city is on it: what a seed grows with the settings chosen, and what
+/// Land being shaped before a city, or a region's cities, are on it: what a seed grows with the settings chosen, and what
 /// the player has painted over that. The paint stays where it was put while the seed or the settings
 /// change, until `startAgain`.
 public final class LandDraft {
@@ -18,9 +18,16 @@ public final class LandDraft {
     // What was painted, by the tile's place row by row.
     private var painted: [Int: TileKind] = [:]
 
-    public init(seed: Int32, settings: TerrainSettings = TerrainSettings()) {
-        (self.seed, self.settings) = (seed, settings)
-        map = TerrainGenerator.generate(seed: seed, settings: settings)
+    private let isRegion: Bool
+
+    /// `isRegion` says that it's for a region's four cities, and not for one.
+    public init(seed: Int32, settings: TerrainSettings = TerrainSettings(), isRegion: Bool = false) {
+        (self.seed, self.settings, self.isRegion) = (seed, settings, isRegion)
+        map = Self.grown(seed: seed, settings: settings, isRegion: isRegion)
+    }
+
+    private static func grown(seed: Int32, settings: TerrainSettings, isRegion: Bool) -> TileMap {
+        isRegion ? RegionLand.grow(seed: seed, settings: settings) : TerrainGenerator.generate(seed: seed, settings: settings)
     }
 
     public var isPainted: Bool { !painted.isEmpty }
@@ -67,7 +74,7 @@ public final class LandDraft {
     }
 
     private func grow() {
-        let grown = TerrainGenerator.generate(seed: seed, settings: settings, width: map.width, height: map.height)
+        let grown = Self.grown(seed: seed, settings: settings, isRegion: isRegion)
         for y in 0..<map.height {
             for x in 0..<map.width { map.setState(x, y, TileState(painted[y * map.width + x] ?? grown[x, y].kind)) }
         }
