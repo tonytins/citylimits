@@ -165,6 +165,17 @@ public final class BuildPlan {
 
     public var willChange: Bool { refusal == .none && !tiles.isEmpty }
 
+    /// What the stroke comes to when it changes nothing, or nil when it does its work. Of several
+    /// reasons, it's the one that matters most to the player.
+    public var emptyResult: BuildResult? {
+        if refusal != .none { return BuildResult(status: .refused, reason: refusal, cost: cost) }
+        guard tiles.isEmpty else { return nil }
+        for reason in [BuildRefusal.cannotBuildHere, .onFire, .flooded, .radioactive, .partOfAZone] where skipped(because: reason) > 0 {
+            return BuildResult(status: .refused, reason: reason)
+        }
+        return BuildResult(status: .unchanged, reason: skipped(because: .alreadyDone) > 0 ? .alreadyDone : .nothingToClear)
+    }
+
     /// How many tiles were left alone for a reason.
     public func skipped(because reason: BuildRefusal) -> Int { skipped[reason.rawValue] }
 
@@ -321,12 +332,7 @@ public final class CityBuilder {
     func apply(_ stroke: BuildStroke) -> BuildResult {
         plan(stroke, into: applying)
         let plan = applying
-        if plan.refusal != .none {
-            return BuildResult(status: .refused, reason: plan.refusal, cost: plan.cost)
-        }
-        if plan.tiles.isEmpty {
-            return Self.nothingChanged(plan)
-        }
+        if let result = plan.emptyResult { return result }
         guard treasury.spend(plan.cost) else {
             return BuildResult(status: .refused, reason: .notEnoughFunds, cost: plan.cost)
         }
@@ -345,16 +351,6 @@ public final class CityBuilder {
     @discardableResult
     func apply(_ action: BuildAction, _ x: Int, _ y: Int) -> BuildResult {
         apply(BuildStroke(action, x, y))
-    }
-
-    // When nothing would change, the result names the reason that matters most to the player.
-    private static func nothingChanged(_ plan: BuildPlan) -> BuildResult {
-        for reason in [BuildRefusal.cannotBuildHere, .onFire, .flooded, .radioactive, .partOfAZone]
-        where plan.skipped(because: reason) > 0 {
-            return BuildResult(status: .refused, reason: reason)
-        }
-        let reason: BuildRefusal = plan.skipped(because: .alreadyDone) > 0 ? .alreadyDone : .nothingToClear
-        return BuildResult(status: .unchanged, reason: reason)
     }
 
     // Roads, rail, and power lines are laid alike, as in Micropolis: in one straight line,

@@ -81,7 +81,6 @@ final class ToolStrip {
     private static let typeIconSize = Vector2(x: 34, y: 50)
     private static let iconSize: Float = 20
     private static let missingIconSize: Float = 34
-    private static let heldWidth: Float = 190
     private static let badgeSize: Float = 12
     private static let badgeFontSize = 10
 
@@ -375,8 +374,6 @@ final class ToolStrip {
         let strip = bounds(bottom: bottom)
         Interface.drawStrip(top: strip.y, height: strip.height)
         let hovered = pointer.flatMap { button(at: $0, bottom: bottom) }
-        let held = selected.map { heldName($0, width: heldWidth(bottom: bottom)) } ?? ""
-        view.setText(held, named: "held")
         view.draw(at: origin(bottom: bottom)) { [self] name, bounds in
             if name == "divider" {
                 if canBuild { DrawRectangleRec(bounds, theme.border) }
@@ -394,32 +391,14 @@ final class ToolStrip {
             for (button, place) in row.buttons { draw(button, in: place, isHovered: button == hovered) }
         }
         if let hovered, hovered != open.map(Button.group), hovered != .camera || !isPhotoRowOpen, let bounds = place(of: hovered, bottom: bottom) {
-            HoverText.draw([hovered.title], over: bounds, top: strip.y)
-        }
-        // A held tool whose name or price was left out says both.
-        if let pointer, let selected, held != heading(selected), let place = heldPlace(bottom: bottom), CheckCollisionPointRec(pointer, place) {
-            HoverText.draw([heading(selected)], over: place, top: strip.y)
+            HoverText.draw([hovered.title] + (heldTool(of: hovered).map { [heading($0)] } ?? []), over: bounds, top: strip.y)
         }
     }
 
-    // The held tool's name and price, or its name alone where there's no room for both.
-    private func heldName(_ tool: PaletteTool, width: Float) -> String {
-        let whole = heading(tool)
-        if Float(Interface.theme.textWidth(of: whole, size: Self.fontSize)) <= width { return whole }
-        return Interface.shortened(tool.name, size: Self.fontSize, to: width)
-    }
-
-    // Where the held tool's name is, as tall as the strip, so it's easy to point at.
-    private func heldPlace(bottom: Float) -> Rectangle? {
-        guard let held = view.bounds(named: "held", at: origin(bottom: bottom)) else { return nil }
-        let strip = bounds(bottom: bottom)
-        return Rectangle(x: held.x, y: strip.y, width: heldWidth(bottom: bottom), height: strip.height)
-    }
-
-    // What's held is named up to the buttons at the end, which a narrow screen brings near it.
-    private func heldWidth(bottom: Float) -> Float {
-        guard let held = view.bounds(named: "held", at: origin(bottom: bottom)), let end = endButtons.last.flatMap({ place(of: $0, bottom: bottom) }) else { return Self.heldWidth }
-        return min(Self.heldWidth, end.x - Self.padding - held.x)
+    // The tool held from a group, which its ringed button names.
+    private func heldTool(of button: Button) -> PaletteTool? {
+        guard case .group(let group) = button, let selected, selected.tool.group == group else { return nil }
+        return selected
     }
 
     // A round button, filled with the accent while its tool is held or its row is open. A group

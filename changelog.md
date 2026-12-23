@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.905
+
+- **A tool says why it does nothing.** Holding one down over a spot it can't use gives the reason, such as `Already there`, `Nothing to clear`, or `Can't build here`, instead of `Nothing to do here`, and a refused spot is outlined in red.
+- **The held tool's name is off the strip.** Its button stays ringed, and pointing at it gives the name and price.
+
 ## 0.9.903
 
 - **A city that wasn't saved is offered again.** When the game closes with changes that are only in an autosave, in a crash or by the window's close button, the main menu offers to open it next time.

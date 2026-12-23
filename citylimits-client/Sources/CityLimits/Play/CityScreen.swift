@@ -692,11 +692,14 @@ final class CityScreen {
         drawWindows()
 
         // Beside the pointer: what the stroke being dragged would cost, what the last one came
-        // to, or, with Query, what the tile under the pointer is.
+        // to, the building waiting for a place, which has no button to name it, or, with Query,
+        // what the tile under the pointer is.
         if view.stroke != nil {
             HoverText.draw([StrokeText.preview(view.preview)], beside: pointer, bottom: mapBottom)
         } else if hintLeft > 0, let hint {
             HoverText.draw([hint], beside: pointer, bottom: mapBottom)
+        } else if let building = tools.selected?.building, hover != nil {
+            HoverText.draw([building.name], beside: pointer, bottom: mapBottom)
         } else if tools.selected?.tool == .query, let hover {
             let readout = gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards)
             HoverText.draw([gameText.string(ToolText.tile, hover.x, hover.y), readout], beside: pointer, bottom: mapBottom)

@@ -26,6 +26,30 @@ struct TestCity {
     }
 }
 
+/// What the player is told before letting a stroke go is what they're told after.
+struct EmptyStrokeTests {
+    @Test func aStrokeThatChangesNothingSaysWhyBeforehand() {
+        let city = TestCity(funds: 60)
+        city.builder.apply(.road, 0, 0)
+        city.builder.apply(.park, 1, 0)
+        city.map.setState(5, 5, TileState(.water))
+        let cases: [(BuildAction, Int, Int, BuildResult.Status, BuildRefusal)] = [
+            (.road, 0, 0, .unchanged, .alreadyDone), (.park, 1, 0, .unchanged, .alreadyDone), (.bulldoze, 8, 8, .unchanged, .nothingToClear),
+            (.road, 1, 0, .refused, .cannotBuildHere), (.park, 5, 5, .refused, .cannotBuildHere), (.zoneResidential, 0, 4, .refused, .offTheMap),
+            (.coalPowerPlant, 6, 2, .refused, .notEnoughFunds),
+        ]
+        let plan = BuildPlan()
+        for (action, x, y, status, reason) in cases {
+            city.builder.plan(BuildStroke(action, x, y), into: plan)
+            let foretold = plan.emptyResult
+            #expect(foretold?.status == status && foretold?.reason == reason, "\(action)")
+            #expect(foretold == city.builder.apply(action, x, y))
+        }
+        city.builder.plan(BuildStroke(.road, 2, 2), into: plan)
+        #expect(plan.emptyResult == nil && plan.willChange)
+    }
+}
+
 struct BuildStrokeTests {
     @Test(arguments: [
         ((7, 5), TileRect(x: 3, y: 4, width: 5, height: 1)),  // mostly across: a line across

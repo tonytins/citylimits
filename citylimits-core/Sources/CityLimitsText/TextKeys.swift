@@ -520,9 +520,6 @@ public enum ToolText: String, TextKey {
     case airportShort
     case price
     case free
-    case previewNoMoney
-    case runsOff
-    case nothingToDo
     case previewFree
     case forFree
     case forPrice
@@ -561,7 +558,7 @@ public enum ToolText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .price, .previewNoMoney, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
+        case .price, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
             .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding: 1
         case .tile, .nameAndPrice, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned: 2
         default: 0

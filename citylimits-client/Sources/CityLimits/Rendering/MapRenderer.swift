@@ -238,7 +238,7 @@ final class MapRenderer {
         let bounds = plan.bounds, size = Float(Self.tileSize)
         DrawRectangleLinesEx(
             Rectangle(x: Float(bounds.x) * size, y: Float(bounds.y) * size, width: Float(bounds.width) * size, height: Float(bounds.height) * size),
-            2 / camera.zoom, plan.refusal == .none ? outline : Palette.error)
+            2 / camera.zoom, plan.emptyResult?.status == .refused ? Palette.error : outline)
     }
 
     // A planned zone is new, so it shows undeveloped; a planned tile is built on or cleared, so it

@@ -198,43 +198,38 @@ enum ToolGroup: String, CaseIterable {
 /// dragged, and what it came to once it's let go.
 enum StrokeText {
     static func preview(_ plan: BuildPlan) -> String {
-        switch plan.refusal {
-        case .offTheMap: return gameText.string(ToolText.runsOff)
-        case .notEnoughFunds: return gameText.string(ToolText.previewNoMoney, plan.cost)
-        case .unknownZoneType: return gameText.string(ToolText.zoneTypeMissing)
-        case .tooManyZoneTypes: return gameText.string(ToolText.tooManyZoneTypes)
-        case .unknownBuilding: return gameText.string(ToolText.buildingMissing)
-        case .notForSale: return gameText.string(ToolText.notForSale)
-        default:
-            if plan.tiles.isEmpty { return gameText.string(ToolText.nothingToDo) }
-            return plan.isFree ? gameText.string(ToolText.previewFree) : gameText.string(ToolText.price, plan.cost)
-        }
+        if let result = plan.emptyResult { return empty(result) }
+        return plan.isFree ? gameText.string(ToolText.previewFree) : gameText.string(ToolText.price, plan.cost)
     }
 
     static func result(_ action: BuildAction, _ result: BuildResult, free: Bool) -> String {
+        guard result.changed else { return empty(result) }
         let price = free ? gameText.string(ToolText.forFree) : gameText.string(ToolText.forPrice, result.cost)
         let zoned = result.tilesChanged / ZoneLayout.parts
         let tiles = result.tilesChanged == 1 ? gameText.string(ToolText.oneTile) : gameText.string(ToolText.tiles, result.tilesChanged)
+        switch action {
+        case .bulldoze: return gameText.string(ToolText.cleared, tiles, price)
+        case .road: return gameText.string(ToolText.builtRoad, tiles, price)
+        case .rail: return gameText.string(ToolText.laidRail, tiles, price)
+        case .park: return gameText.string(ToolText.laidPark, tiles, price)
+        case .powerLine: return gameText.string(ToolText.strungPowerLine, tiles, price)
+        case .coalPowerPlant: return gameText.string(ToolText.builtCoalPlant, price)
+        case .nuclearPowerPlant: return gameText.string(ToolText.builtNuclearPlant, price)
+        case .fireStation: return gameText.string(ToolText.builtFireStation, price)
+        case .policeStation: return gameText.string(ToolText.builtPoliceStation, price)
+        case .stadium: return gameText.string(ToolText.builtStadium, price)
+        case .seaport: return gameText.string(ToolText.builtSeaport, price)
+        case .airport: return gameText.string(ToolText.builtAirport, price)
+        case .building: return gameText.string(ToolText.builtBuilding, price)
+        case .zoneResidential, .zoneCommercial, .zoneIndustrial:
+            let zones = zoned == 1 ? gameText.string(ToolText.oneZone) : gameText.string(ToolText.zones, zoned)
+            return gameText.string(ToolText.zoned, zones, price)
+        }
+    }
+
+    // Why a stroke changes nothing, in the same words before it's let go as after.
+    private static func empty(_ result: BuildResult) -> String {
         switch (result.status, result.reason) {
-        case (.built, _):
-            switch action {
-            case .bulldoze: return gameText.string(ToolText.cleared, tiles, price)
-            case .road: return gameText.string(ToolText.builtRoad, tiles, price)
-            case .rail: return gameText.string(ToolText.laidRail, tiles, price)
-            case .park: return gameText.string(ToolText.laidPark, tiles, price)
-            case .powerLine: return gameText.string(ToolText.strungPowerLine, tiles, price)
-            case .coalPowerPlant: return gameText.string(ToolText.builtCoalPlant, price)
-            case .nuclearPowerPlant: return gameText.string(ToolText.builtNuclearPlant, price)
-            case .fireStation: return gameText.string(ToolText.builtFireStation, price)
-            case .policeStation: return gameText.string(ToolText.builtPoliceStation, price)
-            case .stadium: return gameText.string(ToolText.builtStadium, price)
-            case .seaport: return gameText.string(ToolText.builtSeaport, price)
-            case .airport: return gameText.string(ToolText.builtAirport, price)
-            case .building: return gameText.string(ToolText.builtBuilding, price)
-            case .zoneResidential, .zoneCommercial, .zoneIndustrial:
-                let zones = zoned == 1 ? gameText.string(ToolText.oneZone) : gameText.string(ToolText.zones, zoned)
-                return gameText.string(ToolText.zoned, zones, price)
-            }
         case (.unchanged, .alreadyDone): return gameText.string(ToolText.alreadyDone)
         case (.unchanged, _): return gameText.string(ToolText.nothingToClear)
         case (.refused, .partOfAZone): return gameText.string(ToolText.partOfAZone)
@@ -248,7 +243,7 @@ enum StrokeText {
         case (.refused, .tooManyZoneTypes): return gameText.string(ToolText.tooManyZoneTypes)
         case (.refused, .unknownBuilding): return gameText.string(ToolText.buildingMissing)
         case (.refused, .notForSale): return gameText.string(ToolText.notForSale)
-        case (.refused, _): return gameText.string(ToolText.refused)
+        default: return gameText.string(ToolText.refused)
         }
     }
 }
