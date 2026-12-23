@@ -34,6 +34,7 @@ final class CityScreen {
     private let data: DataWindow
     private let query: QueryWindow
     private let meet: MeetWindow
+    private let petition: PetitionWindow
     private let budget: BudgetWindow
     private let demand: DemandWindow
     private let deal: DealWindow
@@ -120,6 +121,7 @@ final class CityScreen {
         data = DataWindow(city: city)
         query = QueryWindow(city: city)
         meet = MeetWindow(orders: orders, portraits: portraits)
+        petition = PetitionWindow(orders: orders, portraits: portraits)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
@@ -145,11 +147,13 @@ final class CityScreen {
         meet.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
         meet.petitions = { [unowned self] in playerTime.openPetitions(in: city) }
         meet.onHelp = { [unowned self] help in carryOut(help) }
-        meet.onPlace = { [unowned self] building in
-            tools.hold(offered: building)
-            // Out of the way of the map.
-            windows.minimize(meet.frame)
-        }
+        meet.onPetition = { [unowned self] in petition.open(on: $0, in: windows) }
+        petition.mayorTitle = { [unowned self] in mayorTitle }
+        petition.petitions = { [unowned self] in playerTime.openPetitions(in: city) }
+        petition.onPlace = { [unowned self] building in tools.hold(offered: building) }
+        petition.onProblem = { [unowned self] problem in advise(problem) }
+        drawers[ObjectIdentifier(petition.frame)] = { [unowned self] bounds in petition.draw(in: bounds) }
+        drawers[ObjectIdentifier(petition.opinionFrame)] = { [unowned self] bounds in petition.drawOpinion(in: bounds) }
         if orders.canBeGiven {
             advisors = AdvisorDesk(topics: city.definitions.advisorTopics)
             tools.onMeet = { [unowned self] in meet.toggle(in: windows) }
@@ -351,7 +355,10 @@ final class CityScreen {
         view.order(stroke) { [unowned self] action, result in
             hint = StrokeText.result(action, result, free: city.builder.buildsForFree || result.cost == 0)
             hintLeft = Self.hintSeconds
-            if action == .building, result.changed { tools.hold(offered: nil) }
+            if action == .building, result.changed {
+                tools.hold(offered: nil)
+                petition.placed(stroke.type, in: windows)
+            }
         }
     }
 
@@ -492,6 +499,7 @@ final class CityScreen {
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(query.frame) { query.refresh(in: windows) }
         if meet.isShown(in: windows) { meet.refresh() }
+        if windows.isOpen(petition.frame) { petition.refresh(in: windows) }
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
@@ -553,9 +561,9 @@ final class CityScreen {
             if let topic = city.definitions.advisorTopics.first(where: { $0.id == item.link }) { meet.open(on: topic, in: windows) }
             return
         }
-        if item.kind == .ordinance, tools.onMeet != nil, let petition = playerTime.openPetitions(in: city).first(where: { $0.id == item.link }) {
+        if item.kind == .ordinance, tools.onMeet != nil, let asked = playerTime.openPetitions(in: city).first(where: { $0.id == item.link }) {
             view.cancelStroke()
-            meet.open(on: petition, in: windows)
+            petition.open(on: asked, in: windows)
             return
         }
         let side = item.kind == .neighbour && orders.canBeGiven ? item.link.flatMap(Side.init(name:)) : nil
@@ -742,7 +750,7 @@ final class CityScreen {
             theme.outlineRectangle(bounds, theme.border)
             let size = theme.textSizes.body
             theme.drawText(
-                frame.title, x: Int(bounds.x) + 8, y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size,
+                Interface.shortened(frame.title, size: size, to: bounds.width - 16), x: Int(bounds.x) + 8, y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size,
                 color: isHovered ? theme.accent : theme.text)
         }
     }

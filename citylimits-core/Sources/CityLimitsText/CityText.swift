@@ -64,7 +64,7 @@ extension GameText {
         Self.filling(string(AdvisorText.heard), ["{name}": advisor.name, "{headline}": headline])
     }
 
-    /// A petition as the Meet window tells it: who asks, for what, and in what words.
+    /// A petition as its window tells it: who asks, for what, and in what words.
     public func words(for petition: Petition, in city: CitySimulation, mayor: String) -> (petitioner: String, wanted: String, plea: String) {
         let petitioner = city.definitions.petitioner(for: petition)
         let name = petitioner?.name ?? string(AdvisorText.residents)

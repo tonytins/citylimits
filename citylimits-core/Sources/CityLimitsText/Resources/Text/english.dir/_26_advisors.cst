@@ -146,3 +146,6 @@
 125.kitOnTpawWarehouse ^For, and I counted my fingers after. It's {money} a year, and the building's free. Crime and pollution go up around it, and getting out costs {fee}. Read that last part twice, {mayor}. I did.^
 126.ciaraOnTpawWarehouse ^Against. It brings crime and smoke to everything around it, {mayor}, and land value goes the other way. If it has to be somewhere, put it far from the homes. I'd have said past the edge of the map, but I like it there.^
 127.zackOnTpawWarehouse ^No view. It won't put a car on the road or take one off. I did ask how the toilet paper gets in and out, {mayor}. Nobody at TPaw would say, and not one of them said by train.^
+
+// Over a petition, with one advisor's opinion of it.
+128.nextAdvisor ^Next Advisor^

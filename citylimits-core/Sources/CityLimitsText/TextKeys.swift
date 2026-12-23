@@ -893,7 +893,7 @@ public enum RegionText: String, TextKey {
     }
 }
 
-/// The Meet window. An advisor's own lines go by their id.
+/// The Meet window, and a petition's. An advisor's own lines go by their id.
 public enum AdvisorText: String, TextKey {
     public static let table = 26
 
@@ -1026,6 +1026,8 @@ public enum AdvisorText: String, TextKey {
     case zackOnTpawWarehouse
     /// What an advisor with no words on it says.
     case opinion
+    /// The way from one advisor's opinion to the next one's.
+    case nextAdvisor
 }
 
 /// Photos of the city.

@@ -1,0 +1,191 @@
+import CityLimitsCore
+import CityLimitsText
+import Hudini
+import Raylib
+
+/// One petition (`Interface/petition.uix`): who's asking, their plea, what it would do, and an answer
+/// each way. What an advisor thinks of it opens over it (`Interface/opinion.uix`). It stays open
+/// beside the map while the city runs and closes once it's answered.
+@MainActor
+final class PetitionWindow {
+    // Everything the two windows say, so nothing is laid out again until some of it changes.
+    private struct Shown: Hashable {
+        var wanted: String
+        var petitioner: String
+        var plea: String
+        var effects: [String]
+        var agree: AdvisorText
+        var isStanding: Bool
+    }
+    private struct Opinion: Hashable {
+        var advisor: Int
+        var role: String
+        var words: String
+    }
+
+    private static let margin: Float = 12
+
+    let frame: WindowFrame
+    let opinionFrame: WindowFrame
+    private let view = Interface.view("petition", fallbackSize: Vector2(x: 440, y: 240))
+    private let opinionView = Interface.view("opinion", fallbackSize: Vector2(x: 400, y: 180))
+    private let orders: CityOrders
+    private let portraits: AdvisorPortraits
+    private var petition: Petition?
+    // The advisor whose opinion is shown, or was last.
+    private var asked = 0
+    private var shown: Shown?
+    private var shownOpinion: Opinion?
+    /// What the city calls its mayor, whom they speak to.
+    var mayorTitle: () -> String = { "" }
+    /// The petitions that wait for an answer.
+    var petitions: () -> [Petition] = { [] }
+    /// Told when the player takes a deal, for them to place its building.
+    var onPlace: ((BuildingSpec) -> Void)?
+    /// Told when an answer didn't go through.
+    var onProblem: ((String) -> Void)?
+
+    private var city: CitySimulation { orders.city }
+    private var advisors: [AdvisorSpec] { city.definitions.advisors }
+
+    init(orders: CityOrders, portraits: AdvisorPortraits) {
+        (self.orders, self.portraits) = (orders, portraits)
+        frame = WindowFrame(view: view)
+        frame.showsMinimizeButton = true
+        opinionFrame = WindowFrame(view: opinionView)
+        view.setHidden(advisors.isEmpty, named: "ask")
+        opinionView.setHidden(advisors.count < 2, named: "next")
+    }
+
+    /// Opens it on a petition, in place of the one it had.
+    func open(on petition: Petition, in windows: WindowManager) {
+        if petition.id != self.petition?.id { windows.close(opinionFrame) }
+        self.petition = petition
+        refresh(in: windows)
+        windows.open(frame) { [unowned self, unowned windows] event in
+            if case .view(.pressed(control: let name)) = event { press(name, in: windows) }
+            closeOrMinimize(event, frame, in: windows)
+        }
+    }
+
+    /// Closes it if it's on the deal for a building, which has been placed.
+    func placed(_ building: String?, in windows: WindowManager) {
+        if case .deal(let offered, _) = petition, offered.id == building { windows.close(frame) }
+    }
+
+    private func press(_ name: String, in windows: WindowManager) {
+        guard let petition else { return }
+        switch name {
+        case "agree":
+            switch petition {
+            case .ordinance(let ordinance): answer(.setOrdinance(ordinance.id, enacted: true), in: windows)
+            case .taxCut(let cut): answer(.cutTax(to: cut.to), in: windows)
+            case .deal(let building, _):
+                // Out of the way of the map, until the building is placed.
+                windows.minimize(frame)
+                onPlace?(building)
+            }
+        case "turnDown": answer(.declinePetition(petition.id), in: windows)
+        case "ask":
+            asked = firstToAsk(about: petition)
+            refreshOpinion()
+            windows.open(opinionFrame, over: frame) { [unowned self, unowned windows] event in hear(event, in: windows) }
+        default: break
+        }
+    }
+
+    private func answer(_ command: CityCommand, in windows: WindowManager) {
+        windows.close(frame)
+        orders.give(command) { [weak self] result in
+            if case .refused(let reason)? = result { self?.onProblem?(reason.words) }
+        }
+    }
+
+    private func hear(_ event: WindowFrame.Event, in windows: WindowManager) {
+        switch event {
+        case .closeRequested, .view(.pressed(control: "ok")): windows.close(opinionFrame)
+        case .view(.pressed(control: "next")):
+            asked = (asked + 1) % max(advisors.count, 1)
+            refreshOpinion()
+        default: break
+        }
+    }
+
+    // Whoever looks after what the petition is about, or else the first of them.
+    private func firstToAsk(about petition: Petition) -> Int {
+        let topic = city.definitions.advisorTopics.first { $0.condition == petition.spec?.condition }
+        return advisors.firstIndex { $0.id == topic?.advisor } ?? 0
+    }
+
+    /// Puts what they say in step with the city. Call each frame while it's open.
+    func refresh(in windows: WindowManager) {
+        guard let last = petition else { return }
+        // One that isn't wanted any more stays to be read, with nothing left to answer.
+        let standing = petitions().first { $0.id == last.id }
+        let petition = standing ?? last
+        self.petition = petition
+        let told = gameText.words(for: petition, in: city, mayor: mayorTitle())
+        let (effects, agree) = terms(of: petition)
+        let now = Shown(
+            wanted: told.wanted, petitioner: told.petitioner, plea: told.plea, effects: effects, agree: agree, isStanding: standing != nil)
+        if now != shown {
+            shown = now
+            show(now, of: petition)
+        }
+        if windows.isOpen(opinionFrame) { refreshOpinion() }
+    }
+
+    // What it would do and cost, and the way to agree to it.
+    private func terms(of petition: Petition) -> (effects: [String], agree: AdvisorText) {
+        let money = [gameText.yearlyMoney(of: petition, in: city)].compactMap { $0 }
+        switch petition {
+        case .ordinance(let ordinance):
+            return ([ordinance.description, CityPanelWindow.effects(of: ordinance)].compactMap { $0 } + money, .enact)
+        case .taxCut(let cut): return ([CityPanelWindow.list(cut.effects, of: gameText.taxes(of: cut))] + money, .agree)
+        case .deal(let building, let deal): return (gameText.terms(of: building, deal) + money, .choosePlace)
+        }
+    }
+
+    private func show(_ now: Shown, of petition: Petition) {
+        frame.title = now.wanted
+        view.setText(now.petitioner, named: "name")
+        view.setText(now.plea, named: "plea")
+        view.setText(now.effects.joined(separator: "\n"), named: "effects")
+        view.setText(gameText.string(now.agree), named: "agree")
+        for name in ["agree", "turnDown"] { view.setDisabled(!now.isStanding, named: name) }
+        view.setImage(portraits.portrait(of: city.definitions.petitioner(for: petition)), named: "petitioner")
+        Self.fitHeight(of: view)
+    }
+
+    private func refreshOpinion() {
+        guard let petition, advisors.indices.contains(asked) else { return }
+        let (advisor, mayor) = (advisors[asked], mayorTitle())
+        let now = Opinion(
+            advisor: asked, role: gameText.words(for: advisor, mayor: mayor, city: city.name).role,
+            words: gameText.opinion(of: advisor, on: petition, in: city, mayor: mayor))
+        guard now != shownOpinion else { return }
+        shownOpinion = now
+        opinionFrame.title = advisor.name
+        opinionView.setText(now.role, named: "role")
+        opinionView.setText(now.words, named: "words")
+        opinionView.setImage(portraits.portrait(of: advisor), named: "advisor")
+        Self.fitHeight(of: opinionView)
+    }
+
+    private static func fitHeight(of view: UIView) {
+        view.setWindowSize(Vector2(x: view.windowSize.x, y: view.fittingHeight(margin: margin)))
+    }
+
+    /// Draws the petition's window, with an edge around the portrait.
+    func draw(in window: Rectangle) { draw(frame, view, "petitioner", in: window) }
+
+    /// Draws the opinion's window, with an edge around the portrait.
+    func drawOpinion(in window: Rectangle) { draw(opinionFrame, opinionView, "advisor", in: window) }
+
+    private func draw(_ frame: WindowFrame, _ view: UIView, _ portrait: String, in window: Rectangle) {
+        frame.draw(in: window)
+        let content = WindowFrame.content(in: window)
+        guard let place = view.bounds(named: portrait, at: Vector2(x: content.x, y: content.y)) else { return }
+        DrawRectangleLinesEx(place, 1, Interface.theme.border)
+    }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A petition, whose title says what's asked for: who's asking and their plea, what it would do, an
+     answer each way, and the way to what the advisors think of it (opinion.uix). The game fills in
+     the portrait and every word, and makes the window as high as they need. -->
+<UIScript version="1">
+  <Window width="440" height="240"/>
+
+  <String name="ask" table="26" index="29"/>
+  <String name="turnDown" table="26" index="26"/>
+
+  <VStack name="page" x="12" y="12" width="416" spacing="12">
+    <HStack name="petition" spacing="12">
+      <Visual name="petitioner" width="100" height="100"/>
+      <VStack name="said" spacing="6">
+        <Text name="name" style="accent" overflow="shorten"/>
+        <Text name="plea" style="figure" overflow="wrap"/>
+      </VStack>
+    </HStack>
+    <Text name="effects" style="dim" overflow="wrap"/>
+    <HStack name="answers" spacing="8">
+      <Button name="agree" width="124" height="24" style="primary"/>
+      <Button name="turnDown" width="104" height="24" string="turnDown" style="button"/>
+      <HStack name="gap"/>
+      <Button name="ask" width="136" height="24" string="ask" style="button"/>
+    </HStack>
+  </VStack>
+</UIScript>

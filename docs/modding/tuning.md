@@ -212,7 +212,7 @@ The base game has one:
 </building>
 ```
 
-A `<deal>` is somebody's offer to put a building in the city at no cost. It comes to the Meet window as any petition does, and the mayor takes it by placing the building, with the ground cleared for free. The deal is in force for as long as the building stands. Bulldozing it is backing out, which costs the `fee` and keeps the offer away as long as a refusal does. The game asks first, and the city has to have the money. A disaster that destroys the building ends the deal at no cost.
+A `<deal>` is somebody's offer to put a building in the city at no cost. It comes as any petition does, and the mayor takes it by placing the building, with the ground cleared for free. The deal is in force for as long as the building stands. Bulldozing it is backing out, which costs the `fee` and keeps the offer away as long as a refusal does. The game asks first, and the city has to have the money. A disaster that destroys the building ends the deal at no cost.
 
 | In `<deal>` | What it says | Limits |
 |---|---|---|
@@ -466,7 +466,7 @@ An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an
 | `id` | Who to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `name` | What they're called | 1 to 80 characters |
 | `role` | What they do, under their name. A new one's is `Advisor` | 1 to 80 characters |
-| `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 50 by 50 |
+| `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 50 by 50 in the Meet window, and at 100 by 100 beside their opinion |
 | `<introduction>` | What they say when they have no advice open, with `{name}`, `{mayor}`, and `{city}` | 1 to 400 characters |
 | `<opinions>` | [What they think of ordinances](#what-they-think-of-a-petition), an `<opinion>` each | 1 to 400 characters each, 65 in all |
 
@@ -508,7 +508,7 @@ The Meet window lists up to eight headlines for each advisor. The button under a
 
 ### What they think of a petition
 
-With a petition open in the Meet window, the mayor can ask any advisor about it.
+With a petition open, the mayor can ask the advisors about it, one after another, starting with whoever looks after its issue.
 
 ```xml
 <advisor id="kit">
@@ -535,7 +535,7 @@ Advisors change nothing in a city.
 </definitions>
 ```
 
-A petitioner speaks for the residents in the Meet window when they ask for an ordinance, over one issue: the `when` of its `<petition>`. Whoever has an issue brings every petition over it, a mod's too, and one for [a tax cut](#economy). An issue nobody has is brought by The Residents.
+A petitioner speaks for the residents when they ask for an ordinance, over one issue: the `when` of its `<petition>`. Whoever has an issue brings every petition over it, a mod's too, and one for [a tax cut](#economy). An issue nobody has is brought by The Residents.
 
 A `<petitioner>` with a new id adds one, who needs a `name`, and takes their `issue` over if the game has someone for it. One with no `issue` brings only [the deals](#deals) that name them. One with the id of a petitioner there already changes what it gives. There can be 32 in all.
 
@@ -544,7 +544,7 @@ A `<petitioner>` with a new id adds one, who needs a `name`, and takes their `is
 | `id` | Who to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `name` | What they're called | 1 to 80 characters |
 | `issue` | What they ask about | One of [a petition's](#when-residents-ask-for-one) `when`s, without `never` |
-| `portrait` | Their portrait, as [an advisor's](#advisors). Without one, they're a silhouette, as all the game's are for now | 50 by 50 or 100 by 100 pixels |
+| `portrait` | Their portrait, as [an advisor's](#advisors). Without one, they're a silhouette, as all the game's are for now | 50 by 50 or 100 by 100 pixels; it's drawn at 100 by 100 |
 | `<plea>` | What they say when they ask, with `{name}`, `{mayor}`, `{city}`, and `{ordinance}` for what they want, and for a deal, `{money}` for what it earns or costs in a year and `{fee}` for what backing out costs | 1 to 400 characters |
 
 Under the plea, the window has the ordinance's description, its effects, and what it earns or costs the city in a year.

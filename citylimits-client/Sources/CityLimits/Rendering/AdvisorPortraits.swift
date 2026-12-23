@@ -3,15 +3,16 @@ import Raylib
 
 /// The portraits of a city's advisors and petitioners: those its mods bring, loaded when the city opens and
 /// unloaded when it closes, and the game's own. One that's missing or the wrong size is reported,
-/// and the game's own, if there is one, stands in for it.
+/// and the game's own stands in for it, or a silhouette for someone who has none.
 @MainActor
 final class AdvisorPortraits {
-    /// The size a portrait is drawn at, and twice that, for one with more detail.
+    /// Half the size the largest portraits are drawn at, and all of it.
     private static let sizes = [50, 100]
 
     private let assets: GameAssets
     // The mods', by their files.
     private var brought: [String: Texture2D] = [:]
+    private let silhouette = drawnSilhouette()
 
     /// What couldn't be loaded: a line for the news ticker, and the file, for the log.
     private(set) var problems: [(text: String, file: String?)] = []
@@ -28,21 +29,38 @@ final class AdvisorPortraits {
                 UnloadTexture(texture)
                 continue
             }
-            // At half its size each pixel drawn is the average of four, so nothing is dropped.
+            // One drawn at another size than its own is blended, so no pixels are dropped or doubled.
             SetTextureFilter(texture, .bilinear)
             brought[file] = texture
         }
     }
 
-    /// An advisor's portrait, or nil for one who has none.
-    func portrait(of advisor: AdvisorSpec) -> Texture2D? { advisor.portrait.flatMap { brought[$0] } ?? assets.portrait(advisor.id) }
+    /// An advisor's portrait.
+    func portrait(of advisor: AdvisorSpec) -> Texture2D { advisor.portrait.flatMap { brought[$0] } ?? assets.portrait(advisor.id) ?? silhouette }
 
-    /// A petitioner's portrait, or nil for one who has none. The game has none of its own yet.
-    func portrait(of petitioner: PetitionerSpec) -> Texture2D? { petitioner.portrait.flatMap { brought[$0] } }
+    /// A petitioner's portrait, or the silhouette for residents with no petitioner. The game has none
+    /// of its own yet.
+    func portrait(of petitioner: PetitionerSpec?) -> Texture2D { petitioner?.portrait.flatMap { brought[$0] } ?? silhouette }
 
-    /// Releases the mods' portraits. Call before `CloseWindow`.
+    // Someone with no portrait: a head and shoulders in one colour. Drawn larger and shrunk, which
+    // smooths its edges.
+    private static func drawnSilhouette() -> Texture2D {
+        let (size, scale) = (100, 4)
+        let full = size * scale
+        var image = GenImageColor(full, full, Interface.theme.selectedItem)
+        ImageDrawCircle(&image, full / 2, full * 2 / 5, full / 5, Interface.theme.border)
+        ImageDrawCircle(&image, full / 2, full, full * 9 / 25, Interface.theme.border)
+        ImageResize(&image, size, size)
+        let texture = LoadTextureFromImage(image)
+        UnloadImage(image)
+        SetTextureFilter(texture, .bilinear)
+        return texture
+    }
+
+    /// Releases the mods' portraits and the silhouette. Call before `CloseWindow`.
     func unload() {
         for texture in brought.values { UnloadTexture(texture) }
         brought.removeAll()
+        UnloadTexture(silhouette)
     }
 }

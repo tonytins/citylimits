@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9.3xx is done, the photo album) · **Stage:** beta
+> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9.4xx, the Meet window redrawn, phase 1 of 3) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -96,7 +96,11 @@ Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 
 **0.9.4xx: The Meet window redrawn**
 
-The Meet window, the petitions, and the advisors modelled after SimCity 3000's, as Tony Bark chose: Meet as the way in, with the portraits over a list of what's asked for, and a petition and an advisor each in a window of their own, with what an advisor thinks of a petition over it. Hudini has the parts it needs. Its phases aren't planned yet.
+The Meet window, the petitions, and the advisors modelled after SimCity 3000's, as Tony Bark chose: Meet as the way in, with the portraits over a list of what's asked for, and a petition and an advisor each in a window of their own, with what an advisor thinks of a petition over it. Hudini has the parts it needs. Saves, mods, and online play don't change.
+
+- [x] Phase 1: the petition window. The petitioner's portrait and plea, what it would do, and the answers, with what each advisor thinks of it in a panel over it. Meet's list and the ticker open it.
+- [ ] Phase 2: the advisor window, opened from Meet's portraits and the ticker.
+- [ ] Phase 3: Meet as the way in.
 
 **Left for later in 0.9**, as feature bands of their own, in no order
 
@@ -368,6 +372,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.4xx begins, planned with Tony Bark in three phases, with its phase 1: a petition in a window of its own, and the advisors' opinions over it. |
 | 2026-12-22 | minor | 0.9.3xx, phase 4: captions and deleting, and hover text the tool strip shares with Query, as Tony Bark asked. The band is done; the Meet window redrawn, 0.9.4xx, is next. |
 | 2026-12-22 | minor | 0.9.3xx, phase 3: a gear on the tool strip, and the camera's row with the album in it. |
 | 2026-12-22 | minor | 0.9.3xx, phase 2: the photo album. Planned with Tony Bark first, which made the tool strip's gear and camera row a phase of their own, phase 3, and captions and deleting phase 4. |

@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.9.400
+
+- **A petition opens in a window of its own**, from Meet or the news ticker, with a larger portrait. It closes once you've answered, or after you've placed the building of a deal. If the city stops asking while you're reading, it stays open with its answers dimmed.
+- **Ask an Advisor opens their opinion over the petition**, starting with whoever looks after the issue. Next Advisor goes through the rest, a mod's too.
+- **An answer that doesn't go through says why** on the news ticker.
+- **For modders:** a petitioner's portrait, and an advisor's beside their opinion, is drawn at 100 by 100 pixels, so one of that size looks sharpest.
+
 ## 0.9.304
 
 - **Write a caption under a photo** in the Photo Album, up to 300 characters. It's saved when you go to another photo or close the album, and stays inside the picture with the rest of what it says.
