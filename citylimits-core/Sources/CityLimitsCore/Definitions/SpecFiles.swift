@@ -821,7 +821,7 @@ extension CityDefinitions {
         XMLTag("deal", [("petitioner", deal?.petitioner), ("fee", "\(deal?.fee ?? 0)")], children: [petitionTag(deal?.petition)])
     }
 
-    private static func attribute(of limit: ConditionLimit) -> (String, String?) {
+    static func attribute(of limit: ConditionLimit) -> (String, String?) {
         switch limit {
         case .isSo: ("above", nil)
         case .above(let number): ("above", "\(number)")

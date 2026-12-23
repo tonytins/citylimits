@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- When things are news, and how often. Most of the lines are in english.dir. -->
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <ticker>
+    <!-- A story's next line every 5 headlines, where the game waits for 6. The rest of the pace stays the game's. -->
+    <pace stories="5"/>
+    <!-- One of the game's stories, left out. -->
+    <silence stories="toiletPaper"/>
+
+    <!-- The game's own news, told sooner: it waits for 60. Its lines stay, and the table adds one. -->
+    <news id="heavyTraffic" when="traffic" above="40"/>
+
+    <!-- News of the mod's own. longNights has one line here and one in the table. -->
+    <news id="longNights" when="month" is="11 12 1" rest="20">
+      <and when="population" above="500"/>
+      <headline>Longest Nights Of The Year Arrive; Owls Ask For An Extension</headline>
+    </news>
+    <news id="quietStreets" when="traffic" below="10">
+      <and when="population" above="1000"/>
+    </news>
+  </ticker>
+</definitions>

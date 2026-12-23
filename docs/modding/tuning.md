@@ -628,7 +628,7 @@ A mod can say when something is news, with a `<news>` in any of its XML files:
 
 | In `<news>` | What it says | Limits |
 |---|---|---|
-| `id` | What it's called | 1 to 64 letters and digits, starting with a letter, and not one of the game's sets |
+| `id` | What it's called | 1 to 64 letters and digits, starting with a letter |
 | `when`, `above`, `below`, `is` | What has to be so of the city | As [a petition's](#when-residents-ask-for-one), without `never` |
 | `<and>` | Something else that has to be so, with a `when` of its own | 8 conditions in all |
 | `rest` | How many headlines go by before it can be news again | 1 to 1 000; 12 when left out |
@@ -636,7 +636,41 @@ A mod can say when something is news, with a `<news>` in any of its XML files:
 
 Its lines can go in `_21_headlines.cst` too, under its id, as in `1.frozenPipes ^Pipes Freeze^`. News with no lines is never told, and the log says so.
 
-About half of the ticker's headlines are flavour whatever goes on, and the rest come from what's so of the city, the game's sets and mods' news alike. A city with nobody in it has news too, so give yours an `<and when="population" above="0"/>` if it's about people. When a later mod has news with the same id, its conditions take the place of the earlier one's, and its lines join them.
+A city with nobody in it has news too, so give yours an `<and when="population" above="0"/>` if it's about people. When a later mod has news with the same id, its conditions take the place of the earlier one's, and its lines join them.
+
+### Changing the game's news
+
+The game's own news goes by the same conditions, written out in `ticker.xml` among [the base game's files](./README.md#the-base-games-files). To have one of its sets told at another time, give a `<news>` with its id:
+
+```xml
+<news id="heavyTraffic" when="traffic" above="40"/>
+```
+
+All of its conditions are replaced, and its rest is 12 unless you give one. Its lines stay, with any you add.
+
+Some sets are only for the game to tell when to use, and a `<news>` with one's id skips the mod: `flavour`, `tip`, `populationMilestone`, `newYear`, the hints of disasters, whose names end in `Signs`, and `firesOutOfReach`, `fireFundingCut`, and `homesByWoods`, which take a look over the map. You can still add lines to them.
+
+### How often
+
+`<pace>` shares the headlines out. Give only what you want changed; when two mods change the same thing, the later wins.
+
+```xml
+<definitions version="1">
+  <ticker>
+    <pace stories="4" flavour="30"/>
+  </ticker>
+</definitions>
+```
+
+| In `<pace>` | What it says | The game's | Limits |
+|---|---|---|---|
+| `stories` | Every so many headlines, one is a running story's next line | 6 | 1 to 1 000 |
+| `tips` | Every so many headlines, one is a tip | 9 | 1 to 1 000 |
+| `tipsInEmptyCity` | The same, while nobody lives in the city | 3 | 1 to 1 000 |
+| `flavour` | Of the headlines left, how many in 100 are flavour whatever goes on. The rest come from what's so of the city, when anything is | 50 | 0 to 100 |
+| `fnn` | In a region, every so many headlines, one is FNN's when nothing has happened there | 5 | 1 to 1 000 |
+
+A story comes before a tip when both are due, so `stories="1"` leaves room for nothing else. Milestones, the new year, and the hints of a challenge's disasters keep their own time.
 
 ### Leaving out the game's lines
 
@@ -659,6 +693,8 @@ To leave out the game's own lines, name their sets and stories in any of the mod
 Only the game's lines are left out, never a mod's, so a set can be silenced and written again.
 
 The ticker is for show and changes nothing in a city, so it's always the player's own mods that write it, in a challenge and in somebody else's region too. A city doesn't keep a mod that has nothing else, and opens the same without it. The lines are read when a city opens.
+
+The [night edition example](./examples/night-edition/README.md) does each of these.
 
 ## Mistakes the game catches
 

@@ -11,7 +11,7 @@ A mod can:
 - **Tune what's there**, such as cheaper zones, stronger power plants, cheaper roads, or a police station called a sheriff's office.
 - **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a button among the zones, and, if you like, buildings you drew.
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
-- **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them.
+- **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them, and when and how often each is told.
 - **Add buildings**, with money and effects of their own, and someone to offer them as [a deal](./tuning.md#deals). They have no button or drawing of their own yet.
 
 It can't change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
@@ -74,7 +74,7 @@ This mod makes commercial zones cost $40, calls them markets, and adds a zone of
 
 4. Start the game. Open the zones, along the bottom: commercial is $40, with a button for hotels below it, and the tile readout calls commercial zones markets.
 
-For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances, and the [parks advisor example](./examples/parks-advisor/README.md) for someone who advises the mayor.
+For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances, and the [parks advisor example](./examples/parks-advisor/README.md) for someone who advises the mayor, and the [night edition example](./examples/night-edition/README.md) for the news ticker.
 
 A mod only lists what it changes. Everything it leaves out keeps the base game's value, so a small mod stays small.
 
@@ -134,7 +134,7 @@ The base game keeps its own numbers in spec files too, in a folder called `commo
 - **Windows:** `%APPDATA%\CityLimits\common`
 - **A portable copy:** the `common` folder beside the program
 
-They are the same files a mod uses, with every value written out and one file for each kind of thing, so they show exactly what the game plays with. You can change them too: the game reads them when it starts, before any mod. But the game writes them again each time a new version or build of it starts, so a change you make there lasts only until you update. To keep a change, make it a mod. The JSON files earlier versions kept there are removed when the XML ones are written.
+They are the same files a mod uses, with every value written out and one file for each kind of thing, so they show exactly what the game plays with. `ticker.xml` says when the game's own news is told, and how often; its lines are in the game's text tables. You can change them too: the game reads them when it starts, before any mod. But the game writes them again each time a new version or build of it starts, so a change you make there lasts only until you update. To keep a change, make it a mod. The JSON files earlier versions kept there are removed when the XML ones are written.
 
 If a file in `common` has a problem, the whole folder is skipped, the game plays with its own numbers, and the log says why. Deleting the folder is safe; the game writes it again the next time it starts with a new version, and plays with its own numbers until then.
 
@@ -151,11 +151,11 @@ The definitions live in `citylimits-core/Sources/CityLimitsCore/Definitions/`:
 - `Specs.swift` holds the specs a city runs on (`ZoneSpec`, `PlantSpec`, `ServiceSpec`, `FacilitySpec`, `BuildingSpec`, `InfrastructureSpec`, `EconomySpec`, `OrdinanceSpec`), and `CityDefinitions.swift` gathers them. `CityDefinitions.base` is the base game's, in code, so they can't go missing; a city keeps the definitions it was made with (`CitySimulation.definitions`).
 - `SpecFiles.swift` reads and checks every spec file (`SpecFile`), reporting the first problem with where it is. `CityDefinitions.applying(_:folder:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes the base game's own.
 - `ModText.swift` reads a mod's tables of words (`ModTable`), and puts them in the definitions after its XML, so a region's rules carry them.
-- `ModTicker`, in `citylimits-core/Sources/CityLimitsCore/News/ModTicker.swift`, reads what a mod has the ticker say, apart from the definitions, as no city or region keeps it. `TickerText`, in `CityLimitsText`, puts it together with the game's own lines.
+- `ModTicker`, in `citylimits-core/Sources/CityLimitsCore/News/ModTicker.swift`, reads what a mod has the ticker say, apart from the definitions, as no city or region keeps it. `TickerText`, in `CityLimitsText`, puts it together with the game's own lines. `NewsTrigger.games` and `TickerPace`, in `Headlines.swift`, are what the game goes by, and `ModTicker.gamesFile` writes them into `common/`. An occasion only code can find is in `HeadlineOccasion.found`.
 - `XMLFields`, in `citylimits-core/Sources/CityLimitsCore/Formats/XML.swift`, gives a file's values by name, and keeps what wasn't read, for the log.
 - `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`). `installedMods` also says which are on, off, or skipped, for the settings' Mods page.
 - `RulesFile.swift` writes definitions whole, zone types and mods included, as the one file a region keeps, and reads it back. `RegionRules`, in `citylimits-network`, gathers and checks the art that goes with it.
-- The game reads the folders `GameFolders` works out (`citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `definitions(build:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
+- The game reads the folders `GameFolders` works out (`citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `installed(build:mods:off:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
 
 To make something moddable:
 

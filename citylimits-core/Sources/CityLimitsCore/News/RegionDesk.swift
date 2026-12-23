@@ -14,13 +14,14 @@ public struct RegionHeadlines: Sendable {
     public var rivals: [String]
     /// About a city whose mayor isn't in the region.
     public var mayorAway: [String]
+    public var pace: TickerPace
 
     public init(
         founded: [String] = [], renamed: [String] = [], milestone: [String] = [], largest: [String] = [], flavour: [String] = [],
-        rivals: [String] = [], mayorAway: [String] = []
+        rivals: [String] = [], mayorAway: [String] = [], pace: TickerPace = TickerPace()
     ) {
         (self.founded, self.renamed, self.milestone, self.largest) = (founded, renamed, milestone, largest)
-        (self.flavour, self.rivals, self.mayorAway) = (flavour, rivals, mayorAway)
+        (self.flavour, self.rivals, self.mayorAway, self.pace) = (flavour, rivals, mayorAway, pace)
     }
 }
 
@@ -40,8 +41,6 @@ public struct CityCoverage: Hashable, Sendable {
 /// the region since it last looked, and in between, a cable channel filling its hours. Like `NewsDesk`, it only
 /// reads, and uses the game's own random numbers.
 public struct RegionDesk {
-    /// Every so many headlines, one is FNN's, when nothing has happened.
-    static let chatterEvery = 5
     /// How many people a city needs before it can be the region's largest.
     static let fewestForLargest = 500
     /// How far ahead, in percent, a city has to be to take the title, so two close ones don't trade it.
@@ -52,7 +51,7 @@ public struct RegionDesk {
     private let headlines: RegionHeadlines
     private var chatter: [(line: String, subject: Subject)]
     private var chatterNext: Int
-    private var untilChatter = chatterEvery
+    private var untilChatter: Int
     private var known: [RegionLand.Quarter: CityCoverage] = [:]
     // The most milestones each city has passed, so one that shrinks and grows back isn't news twice.
     private var milestones: [RegionLand.Quarter: Int] = [:]
@@ -61,6 +60,7 @@ public struct RegionDesk {
 
     public init(headlines: RegionHeadlines) {
         self.headlines = headlines
+        untilChatter = headlines.pace.fnn
         chatter = headlines.flavour.map { ($0, .none) } + headlines.rivals.map { ($0, .two) } + headlines.mayorAway.map { ($0, .mayorAway) }
         chatterNext = chatter.count
     }
@@ -74,7 +74,7 @@ public struct RegionDesk {
         if !breaking.isEmpty { return NewsItem(breaking.removeFirst(), kind: .headline) }
         untilChatter -= 1
         guard untilChatter <= 0 else { return nil }
-        untilChatter = Self.chatterEvery
+        untilChatter = headlines.pace.fnn
         return nextChatter(cities, &random).map { NewsItem($0, kind: .headline) }
     }
 

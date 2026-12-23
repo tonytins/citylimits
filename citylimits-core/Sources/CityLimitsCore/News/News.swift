@@ -94,13 +94,6 @@ private struct LineBag {
 /// earned, a tip, or flavour. It uses the game's own random numbers, never the city's, since headlines are
 /// for show.
 public struct NewsDesk {
-    /// Every so many headlines, one tells the next line of a running story.
-    static let storyEvery = 6
-    /// Every so many headlines, one is a tip: oftener before anyone lives here, when there's a
-    /// city to start and little news of it.
-    static let tipEvery = 9
-    static let tipEveryInEmptyCity = 3
-
     // How many headlines go by before a challenge's disaster is hinted at again.
     private static let hintRest = 12
 
@@ -116,12 +109,13 @@ public struct NewsDesk {
     // The stories in the order they're told, over and over, and how far the one being told has come.
     private var stories: [[String]] = []
     private var storyLine = 0
-    private var untilStory = storyEvery
+    private var untilStory: Int
     private var milestonesPassed: Int
     private var newYearShown: Int
 
     public init(city: CitySimulation, headlines: Headlines) {
         self.headlines = headlines
+        untilStory = headlines.pace.stories
         flavour = LineBag(headlines.flavour)
         tips = LineBag(headlines.tips)
         milestonesPassed = Self.milestonesPassed(city.census.cityPopulation)
@@ -156,7 +150,7 @@ public struct NewsDesk {
         if let hint = hint(city, &random) { return hint }
         if let line = nextStoryLine(city, &random) { return line }
         if let tip = nextTip(city, &random) { return tip }
-        if Bool.random(using: &random), let reactive = reactive(city, &random) { return reactive }
+        if Int.random(in: 0..<100, using: &random) >= headlines.pace.flavour, let reactive = reactive(city, &random) { return reactive }
         return flavour.next(&random)
     }
 
@@ -175,8 +169,7 @@ public struct NewsDesk {
     // One of the lines whose state the city is in, and which hasn't been news lately.
     private mutating func reactive<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> String? {
         let occasions = HeadlineOccasion.allCases.filter { occasion in
-            resting[.occasion(occasion)] == nil && (!occasion.isAboutResidents || city.census.cityPopulation > 0)
-                && headlines.reactive[occasion]?.isEmpty == false && occasion.holds(in: city)
+            resting[.occasion(occasion)] == nil && headlines.reactive[occasion]?.isEmpty == false && occasion.holds(in: city)
         }.map { (Subject.occasion($0), headlines.reactive[$0] ?? [], $0.rest) }
         let news = headlines.news.filter { resting[.news($0.trigger.id)] == nil && !$0.lines.isEmpty && $0.trigger.holds(in: city) }
             .map { (Subject.news($0.trigger.id), $0.lines, $0.trigger.rest) }
@@ -191,7 +184,7 @@ public struct NewsDesk {
         guard !headlines.stories.isEmpty, city.census.cityPopulation > 0 else { return nil }
         untilStory -= 1
         guard untilStory == 0 else { return nil }
-        untilStory = Self.storyEvery
+        untilStory = headlines.pace.stories
         if stories.isEmpty { stories = headlines.stories.shuffled(using: &random) }
         let line = stories[0][storyLine]
         storyLine += 1
@@ -204,7 +197,7 @@ public struct NewsDesk {
 
     private mutating func nextTip<Random: RandomNumberGenerator>(_ city: CitySimulation, _ random: inout Random) -> String? {
         sinceTip += 1
-        guard sinceTip >= (city.census.cityPopulation > 0 ? Self.tipEvery : Self.tipEveryInEmptyCity) else { return nil }
+        guard sinceTip >= (city.census.cityPopulation > 0 ? headlines.pace.tips : headlines.pace.tipsInEmptyCity) else { return nil }
         sinceTip = 0
         return tips.next(&random)
     }

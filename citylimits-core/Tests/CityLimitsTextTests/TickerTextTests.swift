@@ -22,20 +22,27 @@ struct TickerTextTests {
         let ticker = GameText.english.ticker(with: mods)
         #expect(own.headlines.flavour.count > 50 && own.headlines.stories.count == StoryText.allCases.count && own.problems.isEmpty)
         #expect(ticker.headlines.flavour == own.headlines.flavour + ["Lighthouse Lost"])
-        #expect(ticker.headlines.reactive[.winter] == GameText.english.lines(HeadlineOccasion.winter) + ["Snow"])
+        #expect(ticker.headlines.news.first { $0.trigger.id == "winter" }?.lines == GameText.english.lines(HeadlineOccasion.winter) + ["Snow"])
         #expect(ticker.headlines.stories[3] == GameText.english.lines(StoryText.accordions) + ["More"])
         #expect(ticker.headlines.stories.last == ["One", "Two"] && ticker.headlines.stories.count == StoryText.allCases.count + 1)
         #expect(ticker.regionHeadlines.founded == own.regionHeadlines.founded + ["New!"])
         #expect(ticker.string(.highTaxes) == "Ouch" && ticker.string(.blackouts) == GameText.english.string(CityMessage.blackouts))
     }
 
+    @Test func everySetOfTheGamesHasAWayToBeTold() {
+        let headlines = GameText.english.ticker().headlines
+        let told = headlines.reactive.keys.map(\.rawValue) + headlines.news.map(\.trigger.id)
+        #expect(told.sorted() == HeadlineOccasion.allCases.map(\.rawValue).sorted())
+        #expect(headlines.reactive.values.allSatisfy { !$0.isEmpty } && headlines.news.allSatisfy { !$0.lines.isEmpty })
+    }
+
     @Test func aModsNewsKeepsItsLinesWhateverIsSilenced() {
         var mods = ModTicker()
-        mods.triggers = [NewsTrigger(id: "coldSnap", conditions: []), NewsTrigger(id: "mute", conditions: [])]
+        mods.triggers += [NewsTrigger(id: "coldSnap", conditions: []), NewsTrigger(id: "mute", conditions: [])]
         mods.headlines = ["coldSnap": ["Brr"]]
         mods.silentHeadlines.names = ["all"]
         let ticker = GameText.english.ticker(with: mods)
-        #expect(ticker.headlines.news.map(\.lines) == [["Brr"], []])
+        #expect(ticker.headlines.news.suffix(2).map(\.lines) == [["Brr"], []] && ticker.headlines.news.dropLast(2).allSatisfy(\.lines.isEmpty))
         #expect(ticker.problems == ["A mod's news 'mute' has no lines, so it's never told"])
     }
 
@@ -53,7 +60,8 @@ struct TickerTextTests {
         // The hints of disasters stay, as the city's messages do.
         let told = ticker.headlines.reactive.filter { !$0.value.isEmpty }
         let hints = Disaster.allCases.map(HeadlineOccasion.signs)
-        #expect(Set(told.keys) == Set(hints + [.winter]) && told[.winter] == ["Snow"])
+        #expect(Set(told.keys) == Set(hints))
+        #expect(ticker.headlines.news.filter { !$0.lines.isEmpty }.map(\.lines) == [["Snow"]])
         #expect(hints.allSatisfy { told[$0] == GameText.english.lines($0) })
         #expect(ticker.regionHeadlines.flavour.isEmpty && !ticker.regionHeadlines.rivals.isEmpty)
         // The city still says what's wrong.

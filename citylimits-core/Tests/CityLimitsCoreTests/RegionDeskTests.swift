@@ -51,7 +51,7 @@ struct RegionDeskTests {
         var random = SeededGenerator(seed: 5)
         func chatter(_ cities: [RegionLand.Quarter: CityCoverage]) -> Set<String> {
             var desk = RegionDesk(headlines: RegionHeadlines(flavour: ["flavour"], rivals: ["{city} and {other}"], mayorAway: ["{city} alone"]))
-            let told = (0..<RegionDesk.chatterEvery * 60).map { _ in desk.next(covering: cities, shown: nil, random: &random)?.text }
+            let told = (0..<TickerPace().fnn * 60).map { _ in desk.next(covering: cities, shown: nil, random: &random)?.text }
             #expect(told.compactMap(\.self).count == 60)
             #expect(told[0] == nil)
             return Set(told.compactMap(\.self))

@@ -1,4 +1,5 @@
-/// What mods have the news ticker say, beside the game's own lines or in place of them. It's for
+/// What the news ticker goes by: when each of its sets is news and how often, the game's until a mod
+/// changes it, and what mods have it say beside the game's own lines or in place of them. It's for
 /// show and changes nothing in a city, so it isn't part of the definitions: no city or region keeps
 /// it, and each player's ticker says what their own mods do.
 public struct ModTicker: Hashable, Sendable {
@@ -27,8 +28,9 @@ public struct ModTicker: Hashable, Sendable {
 
     /// Lines to add to the game's sets, by the set's name.
     public internal(set) var headlines: [String: [String]] = [:]
-    /// When each set of a mod's own is news. Its lines are among the headlines, by its id.
-    public internal(set) var triggers: [NewsTrigger] = []
+    /// When each set that goes by a trigger is news, the game's first. Its lines are among the headlines, by its id.
+    public internal(set) var triggers = NewsTrigger.games
+    public internal(set) var pace = TickerPace()
     /// Lines of running stories, by the story's name, and the names in the order they came. One the
     /// game tells too goes on where the game's leaves off.
     public internal(set) var stories: [String: [String]] = [:]
@@ -40,20 +42,23 @@ public struct ModTicker: Hashable, Sendable {
     public internal(set) var silentStories = Silence()
     public internal(set) var silentFNN = Silence()
 
+    /// The game's own, with nothing from mods.
     public init() {}
-
-    public var isEmpty: Bool { self == ModTicker() }
 }
 
 // MARK: Reading
 
 extension ModTicker {
-    /// Takes a spec file's `<ticker>`: what it silences, and the news of its own. The rest of the file is the definitions'.
+    /// Takes a spec file's `<ticker>`: its pace, what it silences, and the news of its own. The rest of the file is the definitions'.
     mutating func apply(_ file: SpecFile, folder: String) throws(FormatError) {
         let ignored = IgnoredParts()
         do throws(FormatError) {
             var root = try XMLFields.root(XMLTag.parse(file.text), "definitions", ignored: ignored)
             guard var ticker = try root.object("ticker") else { return }
+            if var given = try ticker.object("pace") {
+                try pace.change(&given)
+                given.finish()
+            }
             for var silence in ticker.elements("silence") {
                 guard silence.has("headlines") || silence.has("stories") || silence.has("fnn") else {
                     throw FormatError("\(silence.path): needs headlines, stories, or fnn.")
@@ -75,13 +80,15 @@ extension ModTicker {
         ignored.log("\(folder)/\(file.name)")
     }
 
-    // One with an id an earlier mod gave takes the place of its trigger, and adds to its lines.
+    // One with the id of a trigger that's there, the game's or an earlier mod's, takes its place, and adds to its lines.
     private mutating func addNews(_ news: inout XMLFields, seen: inout Set<String>) throws(FormatError) {
         let id = try news.requiredString("id")
         guard SpecFormat.isValidOrdinanceId(id) else {
             throw FormatError("\(news.at("id")): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
         }
-        guard !Headlines.setNames.contains(id) else { throw FormatError("\(news.at("id")): '\(id)' is a set of the game's, so news of your own needs another id.") }
+        guard !Headlines.setNames.contains(id) || NewsTrigger.games.contains(where: { $0.id == id }) else {
+            throw FormatError("\(news.at("id")): '\(id)' is a set only the game can tell when to use, so news of your own needs another id.")
+        }
         guard seen.insert(id).inserted else { throw FormatError("\(news.at("id")): '\(id)' is defined twice.") }
         var conditions = [try Self.condition(&news)]
         for var and in news.elements("and") {
@@ -156,5 +163,44 @@ extension ModTicker {
     private static func add(_ line: String, to name: String, in sets: inout [String: [String]], of known: Set<String>, _ ignored: IgnoredParts) {
         guard known.contains(name) else { return ignored.add("\(name): isn't a set this version knows, so it's ignored.") }
         sets[name, default: []].append(line)
+    }
+}
+
+extension TickerPace {
+    static let often = 1...1000
+
+    /// Takes what an entry gives, and leaves the rest.
+    mutating func change(_ entry: inout XMLFields) throws(FormatError) {
+        let given = (
+            stories: try entry.int("stories", in: Self.often), tips: try entry.int("tips", in: Self.often),
+            tipsInEmptyCity: try entry.int("tipsInEmptyCity", in: Self.often), flavour: try entry.int("flavour", in: 0...100),
+            fnn: try entry.int("fnn", in: Self.often))
+        stories = given.stories ?? stories
+        tips = given.tips ?? tips
+        tipsInEmptyCity = given.tipsInEmptyCity ?? tipsInEmptyCity
+        flavour = given.flavour ?? flavour
+        fnn = given.fnn ?? fnn
+    }
+
+    fileprivate var tag: XMLTag {
+        XMLTag("pace", [
+            ("stories", "\(stories)"), ("tips", "\(tips)"), ("tipsInEmptyCity", "\(tipsInEmptyCity)"), ("flavour", "\(flavour)"), ("fnn", "\(fnn)"),
+        ])
+    }
+}
+
+// MARK: Writing
+
+extension ModTicker {
+    /// The game's own triggers and pace, for `common/`, as a mod would write them.
+    static var gamesFile: SpecFile {
+        let games = ModTicker()
+        let news = games.triggers.map { trigger in
+            let conditions = trigger.conditions.map { [("when", $0.condition.rawValue), CityDefinitions.attribute(of: $0.limit)] as [(String, String?)] }
+            return XMLTag(
+                "news", [("id", trigger.id)] + (conditions.first ?? []) + [("rest", "\(trigger.rest)")], children: conditions.dropFirst().map { XMLTag("and", $0) })
+        }
+        let ticker = XMLTag("ticker", children: [games.pace.tag] + news)
+        return SpecFile("ticker.xml", XMLTag("definitions", SchemaLinks.attributes(for: "definitions"), children: [ticker]).document())
     }
 }

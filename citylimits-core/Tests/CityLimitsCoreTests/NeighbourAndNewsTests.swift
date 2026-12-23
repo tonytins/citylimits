@@ -269,16 +269,16 @@ struct NewsTests {
         let headlines = Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], reactive: [:], stories: stories)
         var desk = NewsDesk(city: city, headlines: headlines)
         var random = SeededGenerator(seed: 5)
-        let told = (0..<NewsDesk.storyEvery * 10).map { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text }
+        let told = (0..<headlines.pace.stories * 10).map { _ in desk.next(for: city, mayor: "Mayor", random: &random)?.text }
         let lines = told.compactMap { $0 == "flavour" ? nil : $0 }
-        #expect(told[NewsDesk.storyEvery - 1] != "flavour")
+        #expect(told[headlines.pace.stories - 1] != "flavour")
         #expect(lines == ["a1", "a2", "a3", "b1", "b2", "a1", "a2", "a3", "b1", "b2"] || lines == ["b1", "b2", "a1", "a2", "a3", "b1", "b2", "a1", "a2", "a3"])
     }
 
     @Test func tipsComeRoundOftenerBeforeAnyoneLivesHere() {
         let city = SimulationParityTests.scriptedTown()
         let headlines = Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], reactive: [:], tips: ["a", "b"])
-        for (people, every) in [(0, NewsDesk.tipEveryInEmptyCity), (100, NewsDesk.tipEvery)] {
+        for (people, every) in [(0, headlines.pace.tipsInEmptyCity), (100, headlines.pace.tips)] {
             city.census.cityPopulation = people
             var desk = NewsDesk(city: city, headlines: headlines)
             var random = SeededGenerator(seed: 5)
@@ -294,8 +294,9 @@ struct NewsTests {
         let city = SimulationParityTests.scriptedTown()
         city.census.cityPopulation = 0
         (city.demand.residential, city.demand.commercial, city.demand.industrial) = (CityDemand.residentialLimit, CityDemand.businessLimit, CityDemand.businessLimit)
-        let shortages: [HeadlineOccasion: [String]] = [.housingShortage: ["homes"], .shopsWanted: ["shops"], .jobsWanted: ["jobs"]]
-        let headlines = Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], reactive: shortages, stories: [["story"]])
+        let words = ["housingShortage": "homes", "shopsWanted": "shops", "jobsWanted": "jobs"]
+        let shortages = NewsTrigger.games.compactMap { trigger in words[trigger.id].map { CityNewsLines(trigger: trigger, lines: [$0]) } }
+        let headlines = Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], reactive: [:], news: shortages, stories: [["story"]])
         var desk = NewsDesk(city: city, headlines: headlines)
         var random = SeededGenerator(seed: 5)
         for _ in 0..<50 { #expect(desk.next(for: city, mayor: "Mayor", random: &random)?.text == "flavour") }

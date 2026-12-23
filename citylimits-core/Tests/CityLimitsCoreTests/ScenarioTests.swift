@@ -173,11 +173,11 @@ struct ScenarioTests {
                 try text.write(to: file, atomically: true, encoding: .utf8)
                 return file.path
             }
-            try check("definitions.v1.xsd", CityDefinitions.base.specFiles().map { try write($0.name, $0.text) })
+            try check("definitions.v1.xsd", (CityDefinitions.base.specFiles() + [ModTicker.gamesFile]).map { try write($0.name, $0.text) })
             let examples = ZoneTypeTests.modding.appendingPathComponent("examples")
-            try check("definitions.v1.xsd", ["tourism/zones.xml", "bylaws/ordinances.xml", "parks-advisor/advisors.xml"].map { examples.appendingPathComponent($0).path })
-            try check("definitions.v1.xsd", [try write("ticker.xml", #"<definitions version="1"><ticker><news id="coldSnap" when="month" is="12 1 2" rest="30"><and when="population" above="0"/><headline>Brr</headline></news><silence headlines="flavour tip" stories="all"/></ticker></definitions>"#)])
-            try check("mod.v1.xsd", ["tourism/mod.xml", "bylaws/mod.xml", "parks-advisor/mod.xml"].map { examples.appendingPathComponent($0).path })
+            try check("definitions.v1.xsd", ["tourism/zones.xml", "bylaws/ordinances.xml", "parks-advisor/advisors.xml", "night-edition/ticker.xml"].map { examples.appendingPathComponent($0).path })
+            try check("definitions.v1.xsd", [try write("ticker.xml", #"<definitions version="1"><ticker><pace tips="4" tipsInEmptyCity="1"/><news id="coldSnap" when="month" is="12 1 2" rest="30"><and when="population" above="0"/><headline>Brr</headline></news><silence headlines="flavour tip" stories="all"/></ticker></definitions>"#)])
+            try check("mod.v1.xsd", ["tourism/mod.xml", "bylaws/mod.xml", "parks-advisor/mod.xml", "night-edition/mod.xml"].map { examples.appendingPathComponent($0).path })
             var scenarios = [try write("demo.xml", DemoTown.text), try write("hotels.xml", Self.hotels)]
             for id in Self.catalog.ids().dropFirst() {
                 scenarios.append(try write("\(id).xml", try ScenarioWriter.text(Self.catalog.load(id))))

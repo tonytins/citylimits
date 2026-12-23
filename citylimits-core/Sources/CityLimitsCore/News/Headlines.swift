@@ -13,10 +13,11 @@ public struct Headlines: Sendable {
     public var flavour: [String]
     public var populationMilestone: [String]
     public var newYear: [String]
-    /// The lines for each occasion. One with no lines is never news.
+    /// The lines for each occasion the game's code finds. One with no lines is never news.
     public var reactive: [HeadlineOccasion: [String]]
-    /// What mods have as news, each with a time of its own.
+    /// The lines for everything that goes by a trigger, the game's and mods'.
     public var news: [CityNewsLines]
+    public var pace: TickerPace
     /// Running stories, each told from its first line to its last.
     public var stories: [[String]]
     /// How the game works, a line at a time.
@@ -24,7 +25,7 @@ public struct Headlines: Sendable {
 
     public init(
         flavour: [String], populationMilestone: [String], newYear: [String], reactive: [HeadlineOccasion: [String]], news: [CityNewsLines] = [],
-        stories: [[String]] = [], tips: [String] = []
+        stories: [[String]] = [], tips: [String] = [], pace: TickerPace = TickerPace()
     ) {
         self.flavour = flavour
         self.populationMilestone = populationMilestone
@@ -33,10 +34,11 @@ public struct Headlines: Sendable {
         self.news = news
         self.stories = stories.filter { !$0.isEmpty }
         self.tips = tips
+        self.pace = pace
     }
 }
 
-/// News of a mod's own: its lines, and what has to be so of the city for one to be told.
+/// News that goes by a trigger, the game's or a mod's: its lines, and what has to be so of the city for one to be told.
 public struct CityNewsLines: Hashable, Sendable {
     /// How many headlines go by before it can be news again, unless it says.
     public static let usualRest = 12
@@ -60,6 +62,52 @@ public struct NewsTrigger: Hashable, Sendable {
     var rest = CityNewsLines.usualRest
 
     func holds(in city: CitySimulation) -> Bool { conditions.allSatisfy { $0.limit.isMet(by: city.standing(on: $0.condition)) } }
+}
+
+extension NewsTrigger {
+    /// When the game's own sets are news, which `common/ticker.xml` says too.
+    static let games: [NewsTrigger] = [
+        NewsTrigger(.highTaxes, when(.taxRate, .above(11))),
+        NewsTrigger(.lowTaxes, when(.taxRate, .below(5)), withPeople),
+        NewsTrigger(.housingShortage, when(.residentialDemand, .above(CityDemand.residentialLimit / 2)), withPeople),
+        NewsTrigger(.emptyHomes, when(.residentialDemand, .below(-CityDemand.residentialLimit / 2))),
+        NewsTrigger(.shopsWanted, when(.commercialDemand, .above(CityDemand.businessLimit / 2)), withPeople),
+        NewsTrigger(.jobsWanted, when(.industrialDemand, .above(CityDemand.businessLimit / 2)), withPeople),
+        NewsTrigger(.inTheRed, when(.funds, .below(0))),
+        NewsTrigger(.fundsLow, when(.funds, .above(-1)), when(.funds, .below(1_000))),
+        NewsTrigger(.fullTreasury, when(.funds, .above(100_000))),
+        NewsTrigger(.heavyTraffic, when(.traffic, .above(60))),
+        NewsTrigger(.unpowered, when(.unpowered, .above(0)), withPeople),
+        NewsTrigger(.nuclearPower, when(.nuclearPlants, .above(0))),
+        NewsTrigger(.fireStation, when(.fireStations, .above(0))),
+        NewsTrigger(.policeStation, when(.policeStations, .above(0))),
+        NewsTrigger(.emptyCity, when(.population, .below(1))),
+        NewsTrigger(.winter, when(.month, .among([12, 1, 2]))),
+        NewsTrigger(.summer, when(.month, .among([6, 7, 8]))),
+    ]
+
+    // What people want isn't news in a city with nobody in it, however high its demand.
+    private static let withPeople = when(.population, .above(0))
+
+    private init(_ occasion: HeadlineOccasion, _ conditions: Condition...) { self.init(id: occasion.rawValue, conditions: conditions) }
+
+    private static func when(_ condition: CityCondition, _ limit: ConditionLimit) -> Condition { Condition(condition: condition, limit: limit) }
+}
+
+/// How the ticker shares its headlines out. A mod can change it.
+public struct TickerPace: Hashable, Sendable {
+    /// Every so many headlines, one tells the next line of a running story.
+    var stories = 6
+    /// Every so many headlines, one is a tip: oftener before anyone lives here, when there's a
+    /// city to start and little news of it.
+    var tips = 9
+    var tipsInEmptyCity = 3
+    /// Of the headlines left, how many in a hundred are flavour whatever the city is going through.
+    var flavour = 50
+    /// Every so many headlines in a region, one is FNN's, when nothing has happened there.
+    var fnn = 5
+
+    public init() {}
 }
 
 /// A state the city can be in that earns it headlines. Its raw value names its lines in the
@@ -94,9 +142,9 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
     case winter
     case summer
 
-    /// Whether its lines are about people who want something, which a city with nobody in it can't
-    /// report, however high its demand.
-    var isAboutResidents: Bool { [.housingShortage, .shopsWanted, .jobsWanted].contains(self) }
+    /// The ones only the game's code can find, by looking over the map or at what's coming. The rest
+    /// go by a trigger, `NewsTrigger.games`, as a mod's news does, and mods can change it.
+    public static let found = Set([.firesOutOfReach, .fireFundingCut, .homesByWoods] + Disaster.allCases.map(signs))
 
     /// The occasion that hints at a disaster before it strikes.
     static func signs(of disaster: Disaster) -> HeadlineOccasion {
@@ -119,19 +167,6 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
     /// Whether the city is in this state.
     public func holds(in city: CitySimulation) -> Bool {
         switch self {
-        case .highTaxes: city.budget.taxRate >= 12
-        case .lowTaxes: city.budget.taxRate <= 4 && city.census.cityPopulation > 0
-        case .housingShortage: city.demand.residential > CityDemand.residentialLimit / 2
-        case .emptyHomes: city.demand.residential < -CityDemand.residentialLimit / 2
-        case .shopsWanted: city.demand.commercial > CityDemand.businessLimit / 2
-        case .jobsWanted: city.demand.industrial > CityDemand.businessLimit / 2
-        case .inTheRed: city.treasury.funds < 0
-        case .fundsLow: (0..<1_000).contains(city.treasury.funds)
-        case .fullTreasury: city.treasury.funds > 100_000
-        case .heavyTraffic: city.traffic.average > 60 || city.traffic.busiest >= 192
-        case .unpowered: city.power.unpoweredBuildings > 0 && city.census.cityPopulation > 0
-        case .nuclearPower: city.power.nuclearPlants > 0
-        case .fireStation: city.services.fireStations > 0
         // Fire risk, hinted at ahead of a fire, as Tony Bark asked after SimCity 3000.
         case .firesOutOfReach: FireRisk.zonesOutOfReach(city)
         case .fireFundingCut: FireRisk.fundingIsCut(city)
@@ -144,10 +179,7 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
         case .shipwreckSigns: DisasterRisk.threatens(.shipwreck, city)
         case .tornadoSigns: DisasterRisk.threatens(.tornado, city)
         case .monsterSigns: DisasterRisk.threatens(.monster, city)
-        case .policeStation: city.services.policeStations > 0
-        case .emptyCity: city.census.cityPopulation == 0
-        case .winter: [12, 1, 2].contains(city.date.month)
-        case .summer: [6, 7, 8].contains(city.date.month)
+        default: NewsTrigger.games.first { $0.id == rawValue }?.holds(in: city) ?? false
         }
     }
 }

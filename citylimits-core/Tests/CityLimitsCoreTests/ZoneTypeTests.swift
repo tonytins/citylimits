@@ -253,6 +253,17 @@ struct ZoneTypeTests {
         #expect(topics[0].condition == game.condition && topics[0].limit == game.limit && topics[0].people == game.people)
     }
 
+    // Its lines are the ticker's, so no city is marked as having it.
+    @Test func theExampleModWritesTheNews() throws {
+        let (definitions, ticker, mods, problems) = SpecFolders.installedMods(Self.modding.appendingPathComponent("examples"), onto: .base, off: [])
+        #expect(problems == [] && mods.contains { $0.folder == "night-edition" && $0.state == .on } && !definitions.mods.contains { $0.id == "night-edition" })
+        #expect(ticker.triggers.suffix(2).map(\.id) == ["longNights", "quietStreets"])
+        #expect(ticker.triggers.allSatisfy { NewsTrigger.games.contains($0) == !["heavyTraffic", "longNights", "quietStreets"].contains($0.id) })
+        #expect(ticker.headlines["longNights"]?.count == 2 && ticker.headlines["quietStreets"]?.count == 1)
+        #expect(ticker.storyNames == ["nightWatchman"] && ticker.silentStories.names == ["toiletPaper"])
+        #expect(ticker.pace.stories == 5 && ticker.pace.tips == TickerPace().tips)
+    }
+
     // Each ordinance is asked for when the mod's page says, in its own words.
     @Test func theExampleModsOrdinancesAreAskedForInTheirOwnWords() throws {
         let definitions = try Self.examples()

@@ -410,8 +410,22 @@
   <!-- Its lines can be in tables of their own, in english.dir. -->
   <xs:complexType name="ticker">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
-      <!-- News of the mod's own, for when the city is as it and every <and> says. Its lines are here, or in
-           _21_headlines.cst under its id. -->
+      <!-- How the headlines are shared out. What's left out stays as it was. Give it once. -->
+      <xs:element name="pace">
+        <xs:complexType>
+          <!-- Every so many headlines, one is a running story's next line, a tip, a tip while nobody lives in the city, or FNN's. -->
+          <xs:attribute name="stories" type="headlineCount"/>
+          <xs:attribute name="tips" type="headlineCount"/>
+          <xs:attribute name="tipsInEmptyCity" type="headlineCount"/>
+          <xs:attribute name="fnn" type="headlineCount"/>
+          <!-- Of the headlines left, how many in 100 are flavour whatever goes on. -->
+          <xs:attribute name="flavour">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
+      <!-- News, for when the city is as it and every <and> says: the mod's own, or, by the id of one of the game's
+           that goes by a trigger, the game's at another time. Its lines are here, or in _21_headlines.cst under its id. -->
       <xs:element name="news">
         <xs:complexType>
           <xs:choice minOccurs="0" maxOccurs="unbounded">
@@ -423,9 +437,7 @@
           <xs:attribute name="id" type="lettersAndDigits" use="required"/>
           <xs:attributeGroup ref="newsWhen"/>
           <!-- How many headlines go by before it can be news again. 12 when left out. -->
-          <xs:attribute name="rest">
-            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
-          </xs:attribute>
+          <xs:attribute name="rest" type="headlineCount"/>
         </xs:complexType>
       </xs:element>
       <!-- Which of the game's own lines aren't told: all, or the names of sets or stories. The hints of disasters, such as floodSigns, are always told. At least one is required. -->
@@ -438,6 +450,9 @@
       </xs:element>
     </xs:choice>
   </xs:complexType>
+  <xs:simpleType name="headlineCount">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="1000"/></xs:restriction>
+  </xs:simpleType>
   <xs:attributeGroup name="newsWhen">
     <xs:attribute name="when" type="condition" use="required"/>
     <xs:attribute name="above" type="xs:integer"/>

@@ -216,7 +216,7 @@ public enum SpecFolders {
         if let written = try? String(contentsOf: stamp, encoding: .utf8), written.trimmingWhitespace == build { return false }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            for file in CityDefinitions.base.specFiles() {
+            for file in CityDefinitions.base.specFiles() + [ModTicker.gamesFile] {
                 try file.text.write(to: folder.appendingPathComponent(file.name), atomically: true, encoding: .utf8)
             }
             // The JSON files of the versions before would only repeat the XML ones.

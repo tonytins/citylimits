@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.9.503
+
+- **Mods can change when the game's own news is told, and how often**: the city's headlines, stories, tips, flavour, and FNN. The game's own are in `common/ticker.xml`. See [Changing the game's news](docs/modding/tuning.md#changing-the-games-news).
+- **An example mod for the ticker**, [Night Edition](docs/modding/examples/night-edition/README.md).
+- Headlines about heavy traffic go by the city's average, and no longer by a single packed road.
+- Headlines about stations, nuclear power, and buildings with no power no longer drop out for part of every count the city makes of itself.
+
 ## 0.9.502
 
 - **Mods can say when something is news**, by the city's numbers and several of them at once, such as a winter with more than 2,000 people. See [News of its own](docs/modding/tuning.md#news-of-its-own).
