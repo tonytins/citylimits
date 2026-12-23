@@ -151,11 +151,11 @@ enum CityNews {
         return NewsItem(text, kind: .ordinance, link: petition.id)
     }
 
-    static func deal(_ news: DealNews, city: String) -> NewsItem {
+    static func deal(_ news: DealNews, city: String, mayor: String) -> NewsItem {
         let name = GameText.headlineCase(news.building.name)
         let text = switch news.kind {
         case .agreed: gameText.string(NewsText.dealAgreed, name, city)
-        case .backedOut: gameText.string(NewsText.dealBackedOut, city, name)
+        case .backedOut: gameText.string(NewsText.dealBackedOut, mayor, name)
         case .lost: gameText.string(NewsText.dealLost, name, city)
         }
         return NewsItem(text, kind: .ordinance)

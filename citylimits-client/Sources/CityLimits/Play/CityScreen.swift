@@ -227,7 +227,7 @@ final class CityScreen {
         case .ordinance(let news):
             ticker.post(CityNews.ordinance(news, city: city.name))
         case .deal(let news):
-            ticker.post(CityNews.deal(news, city: city.name))
+            ticker.post(CityNews.deal(news, city: city.name, mayor: mayorTitle))
         // An offer is told of by the player's time, in `keepPlayerTime`.
         case .neighbour(let news) where news.kind != .offer:
             if let item = CityNews.neighbour(news, city: city.name) { ticker.post(item) }
