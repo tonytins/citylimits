@@ -4,16 +4,17 @@ What works today, and how it was checked. What comes next is in the [roadmap](./
 
 Maintained by hand: when a change affects a row, update its status and evidence in the same change. Statuses are `done`, `partial`, and `missing`. An id keeps its meaning, so new rows take new ones.
 
-The C# build's rows, for the map, the simulation, the economy, traffic, and disasters, are in [the archive](./archive/scorecard-0.5.md). The [Swift port](#the-swift-port-06) matched that build's numbers on 2026-11-12, but nobody has gone through its rows one by one since.
+The C# build's rows, for the map, the simulation, the economy, traffic, and disasters, are in [the archive](./archive/scorecard-0.5.md). They were gone through one by one on the Swift build on 2026-12-23, and [how it stands on them](#the-c-builds-rows) is here.
 
 ## Summary
 
 | Area | Done | Partial | Missing |
 |---|---:|---:|---:|
-| [The game](#the-game) | 28 | 1 | 2 |
+| [The game](#the-game) | 27 | 2 | 2 |
 | [Files and the new look, 0.8](#files-and-the-new-look-08) | 18 | 0 | 0 |
 | [Online play, 0.7](#online-play-07) | 13 | 1 | 0 |
 | [The Swift port, 0.6](#the-swift-port-06) | 13 | 1 | 0 |
+| [The C# build's rows](#the-c-builds-rows) | 55 | 3 | 1 |
 
 ## The game
 
@@ -48,10 +49,10 @@ Rows that began on the C# build and have changed since. What the Swift build doe
 | UI-5 | A city saves to disk and reloads exactly, and a corrupt file is reported, not fatal | done | `CityContainerTests` and `CityFileTests`: a saved town opens and runs on in step, damage is refused, and an older file is kept in `Old saves` |
 | SIM-7 | A scenario sets up a city, runs it with no window, and checks it | done | `ScenarioTests` runs every built-in scenario, and CI runs `demo-town`. Since 0.6.303 a challenge is a `.scn`, its city and its XML in one file (`ChallengeFileTests`), and the built-in four report what they did before |
 | PLAT-5 | The game builds and runs on Windows | missing | Not tried. raylib-swift hasn't been built there |
-| PLAT-6 | A release build can be handed to someone else | partial | `packaging/linux/package.sh` builds an AppImage and a `.tar.gz`, which run where glibc is as new as on the machine that built them. It hasn't been run since the new icon. The Windows and macOS scripts have never been run, and `citylimits-converter` isn't in any package. See [packaging](../packaging/README.md) |
-| REL-6 | CI builds and tests on every push | done | `.github/workflows/swift.yml` tests every package on x86 Linux, then runs a headless year and the demo town; the run for 0.8.107 on 2026-12-17 passed |
+| PLAT-6 | A release build can be handed to someone else | partial | `packaging/linux/package.sh` builds an AppImage and a `.tar.gz`, which run where glibc is as new as on the machine that built them. It hasn't been run since the new icon. The macOS script has been run on a Mac, but what came of it isn't written down, and nothing says the Windows one has been. `citylimits-converter` stays out of the packages, as Tony Bark chose. See [packaging](../packaging/README.md) |
+| REL-6 | CI builds and tests on every push | done | `.github/workflows/swift.yml` tests every package on x86 Linux, then runs a headless year and the demo town; the run for 0.9.803 on 2026-12-23 passed |
 | DOC-4 | An architecture overview in `docs/` | missing | The nearest is [Project structure](../AGENTS.md#project-structure) in `AGENTS.md` |
-| DOC-5 | A README for a person who has not seen the project | done | [README.md](../README.md) says what the game is and how to build it, and [the documentation's front page](./README.md) where to go from there |
+| DOC-5 | A README for a person who has not seen the project | partial | [README.md](../README.md) says what the game is and shows it, but not how to build or play it, or where the docs are. [The documentation's front page](./README.md) has the rest |
 
 ## Files and the new look, 0.8
 
@@ -123,3 +124,28 @@ swift run citylimits scenario demo-town --headless # exit code 0
 | PORT-12 | Every window shares one look | done | `Resources/Interface/appearance.xml`, read by every window's document (`InterfaceTests.theAppearanceReadsAndSoDoesEveryWindowWithIt`); on a virtual display on 2026-12-16 the menus, windows, and bar drew in it, and at 800 by 600 the bar kept to the bottom edge. A missing font fell back to raylib's. Not seen: a city in debt, or the look on a real desktop |
 | PORT-13 | A disaster interrupts the news | done | `NeighbourAndNewsTests.aDisasterHoldsBackAllButItsLinesAndTheGamesNotices` and `aFullQueueKeepsItsDisaster`; on a virtual display on 2026-12-16 a small town's fire turned the strip red for the month it burned, and the headline it had cut off came back first. Floods, tornadoes, and the monster share the check but weren't watched |
 | PORT-14 | Everything a player does goes through one checked command, and replays to the same city | done | `CommandTests`: every command reads back from its line, refused ones change nothing, and a town's six years replay to the same city, from its founding and from a save, with checksums fixed in the test. They match on macOS and Linux on ARM, and on x86 in CI. On a virtual display on 2026-12-16 a new city was built on, taxed, given an ordinance, and renamed in the Linux window, and its log replayed on macOS to the same checksum. Deals and the settings' disaster switches weren't clicked |
+
+## The C# build's rows
+
+Gone through on 2026-12-23, against [the archive's](./archive/scorecard-0.5.md) and the C# source. Rows that are above aren't repeated: UI-1, UI-5, SIM-7, PLAT-5, PLAT-6, REL-6, and DOC-4 to DOC-6.
+
+Most rest on one comparison. Both builds, side by side, grew the land of 300 seeds, ran Bridgeport for 20 years, and ran twelve towns with every kind of building for 12 years, then struck them with each disaster and ran them three more. Funds, population, demand, hazards, messages, the hash of every tile, and the hash of the land value, pollution, crime, density, traffic, fire, and police maps were the same line for line, once the C# build was given the one rule changed on purpose since, that fire burns radiation away. No plane was flying to be crashed; `SimulationParityTests` covers that.
+
+| Id | Target | Status | Evidence |
+|---|---|---|---|
+| CORE-1 to CORE-8 | A window, a core apart from it, fixed ticks and speeds, the camera, one seeded generator, and settings | done | `SeededGeneratorTests` and `SettingsTests`. On a virtual display Bridgeport panned, stopped at the map's edge, zoomed to the pointer and out to the whole map, and stood still while paused |
+| MAP-1 to MAP-4 | The map, its land from a seed, its drawing, and the tile under the pointer | done | The comparison, and `TerrainGeneratorTests`. The readout says what a tile is, and no longer what can be built on it. No allocation per tile in drawing was read in the code, not measured |
+| ZONE-1 to ZONE-5 | Roads, zones, and the bulldozer, with their prices | done | The comparison, and `BuildingTests`. On a virtual display Escape let go of a stroke, and nothing was spent |
+| SIM-1 to SIM-6 | Growth, decline, demand, and the same city from the same seed | done | The comparison, and `SimulationTests` |
+| ECON-1 to ECON-6 | Power, the budget, services, and the stadium, seaport, and airport | done | The comparison. ECON-4 was partial for parks, which raise land value, as Micropolis' do, and have no cover of their own. On a virtual display the budget held the city's date while it was open. How services' cover, their funding, and the ports' caps work out is checked by the comparison and `SimulationParityTests`, with few tests of their own |
+| TRAF-1 | A road graph is built from the tile map and rebuilt only when roads change | partial | As it was: `RoadNetwork` knows the road tiles and who they serve, and isn't a graph. Traffic finds its way over the tiles, as Micropolis' does, and nothing needs one yet |
+| TRAF-2 to TRAF-5 | Traffic from trips, on the roads and in its view, and rail | done | The comparison, whose hashes include the traffic map |
+| ENV-1 to ENV-5 | Land value, pollution, fires, floods, earthquakes, and recovery | done | The comparison, with every disaster but a plane crash struck in each town that could have it. A shipwreck needs a ship, which six of the twelve had |
+| UI-2 | A HUD with population, funds, date, speed, and the demand bars | done | Seen on a virtual display, with the keys and settings of the C# build, and help |
+| UI-3 | Panels for the budget, power, and the city score | partial | The budget and power are in, and there's no city score |
+| UI-4 | A city score that rates the city the way the classic games do | missing | Neither build has one |
+| The archive's UI-6 | A start screen and a new city's name, seed, and map | done | The main menu, New City, and [the land screen](#the-game). UI-6 is another row now |
+| PLAT-1 to PLAT-4, PLAT-7 to PLAT-10 | It builds and runs on Linux, with no display too; the command line refuses what it can't use; mods; versioned files with schemas | done | CI, `CommandLineTests`, `DefinitionTests`, and `CitySchemaTests`. Of ten command lines run on both builds, seven of them wrong, nine gave the same exit code, and the demo town's JSON report was the same; `--headless` given twice is refused now, where the C# build let it by. raylib comes with raylib-swift, at the version in `Package.resolved` |
+| REL-1 | Nothing ends the player's session: the frame loop catches, reports, and keeps drawing | partial | The C# build caught any failure in a frame, said so, and went on. Swift can't catch a mistake in the code, such as a tile off the map, so one ends the game, and the player has the last autosave, up to 15 minutes of play old, unless they're off. Files, input, and commands are checked before they get that far (REL-3) |
+| REL-2 to REL-5 | The core never calls the engine, what comes in is checked, and tests cover it | done | PORT-1, PORT-2, and PORT-14 above, and every package's tests |
+| DOC-1 to DOC-3 | A guide for contributors, a roadmap, and a scorecard | done | [AGENTS.md](../AGENTS.md), [the roadmap](./ROADMAP.md), and this page |

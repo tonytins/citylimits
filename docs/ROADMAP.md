@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (playing neighbours offline dropped) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 1) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -8,15 +8,15 @@ Keep it current: when work lands, tick it or take it off the list, and add a lin
 
 ## Now: the rest of 0.9
 
-0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors, the petitioners, a photo album, and Meet redrawn, which are in, [new cities and a map of the neighbours](#09-the-advisors-and-the-petitioners), which are under way, and more polish, and 1.0 starts a new cycle after that.
+0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x. The advisors, the petitioners, a photo album, Meet redrawn, new cities, and a map of the neighbours are in, and its last band is [polish](#09-the-advisors-and-the-petitioners). 1.0 starts a new cycle after that.
 
 What's known to be open, in no order:
 
 - [ ] **The game's voice.** The rules are in [AGENTS.md](../AGENTS.md#game), and the text has had a first pass, for Tony Bark to judge.
-- [ ] **Online play between two computers**, at home and over the internet, the last step of [Yokohama](#yokohama-online-play). It's Tony Bark's to try.
+- [ ] **Online play between two computers**, at home and over the internet, the last step of [Yokohama](#yokohama-online-play). It's Tony Bark's to try. Online play is a beta, so 1.0 doesn't wait for it.
 - [ ] **An AI model watching a region** through `citylimits-agent`. MCP's own clients have, and no model yet.
-- [ ] **The C# build's rows, gone through on the Swift build.** The port was checked as a whole, not against each row of [the old scorecard](./archive/scorecard-0.5.md).
-- [ ] **Packaging**, to be discussed first: `citylimits-converter` isn't in the downloads, a Linux package only runs where glibc is as new as on the machine that built it, and the Windows and macOS scripts have never been run.
+- [ ] **What the C# build did and this one doesn't**, or neither does: [the scorecard's rows](./scorecard.md#the-c-builds-rows) that aren't done, for Tony Bark to decide on in [0.9.9xx](#09-the-advisors-and-the-petitioners).
+- [ ] **Packaging**, 0.9.9xx's phase 5, to be discussed first: a Linux package only runs where glibc is as new as on the machine that built it, and what the Windows and macOS scripts can do isn't written down. `citylimits-converter` stays out of the downloads, as Tony Bark chose.
 
 ## Next: the city finds its voice
 
@@ -147,12 +147,22 @@ Settled with Tony Bark on 2026-12-23, during 0.9.7xx's phase 4:
 - **Up to nine cities in a region.** Four was only as many as the old view had room for.
 - **Playing while waiting for others is hosting.** There's no separate way to play a region alone.
 
-#### Left for later in 0.9
+**0.9.9xx: Polish**
 
-As feature bands of their own, in no order:
+The last band before 1.0, settled with Tony Bark on 2026-12-23.
 
-- [ ] Services from mods, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
-- [ ] Mods the mayor can tune while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
+- [x] Phase 1: the C# build's rows, gone through one by one on the Swift build. The cities come out the same, and what differs is [in the scorecard](./scorecard.md#the-c-builds-rows).
+- [ ] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing.
+- [ ] Phase 3: About CityLimits, from the main menu, after [PhotoCraft](https://github.com/storytold/photocraft)'s: the version and the licence; credits for the people and the AI models that worked on it, taken from Git; and thanks to the work it's built on, with the licences.
+- [ ] Phase 4: text and docs: the game's voice, once Tony Bark has judged it, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta.
+- [ ] Phase 5: packaging, to be discussed first.
+
+#### After 0.9
+
+As feature bands of their own, in this order:
+
+- [ ] **1.0.1xx: Mods the mayor can tune** while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
+- [ ] **1.0.2xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
 
 Left for after that: a warning seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
@@ -419,6 +429,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.9xx, Polish, planned with Tony Bark as the last band before 1.0, and its phase 1: the C# build's rows gone through on the Swift build. Mods a mayor can tune and services from mods move to 1.0, and online play is a beta. |
 | 2026-12-23 | minor | Playing neighbours offline is dropped, not left for later: neighbours stay as SimCity 3000's are, as Tony Bark chose. The code for playing a region alone is gone. One from before can still be hosted. |
 | 2026-12-23 | minor | 0.9.8xx is done. Playing neighbours offline, its phase 2, is left for later in 0.9. |
 | 2026-12-23 | minor | 0.9.8xx, phase 3: a region online can have nine cities. Tony Bark put phase 2, neighbours played offline, on the back burner. |
