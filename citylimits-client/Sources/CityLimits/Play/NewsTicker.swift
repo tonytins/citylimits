@@ -161,45 +161,47 @@ enum CityNews {
         return NewsItem(text, kind: .ordinance)
     }
 
-    static func ordinance(_ news: OrdinanceNews, city: String) -> NewsItem {
+    static func ordinance(_ news: OrdinanceNews, mayor: String) -> NewsItem {
         let name = GameText.headlineCase(news.ordinance.name)
         let text = switch news.kind {
-        case .enacted: gameText.string(NewsText.enacted, name, city)
-        case .repealed: gameText.string(NewsText.repealed, name, city)
+        case .enacted: gameText.string(NewsText.enacted, mayor, name)
+        case .repealed: gameText.string(NewsText.repealed, mayor, name)
         }
         return NewsItem(text, kind: .ordinance, link: news.ordinance.id)
     }
 
     /// A neighbour's news, or nil for what needs no saying: a deal the player has just signed, or
     /// an offer they let go.
-    static func neighbour(_ news: NeighbourNews, city: String) -> NewsItem? {
+    static func neighbour(_ news: NeighbourNews, city: String, mayor: String) -> NewsItem? {
         let name = news.neighbour.name
         let (power, money) = (Figures.count(news.power), Figures.money(news.money))
         let text: String? = switch (news.kind, news.deal) {
         case (.offer, .cityBuys): gameText.string(NewsText.offerToSell, name, city, power, money)
         case (.offer, .citySells): gameText.string(NewsText.offerToBuy, name, power, city, money)
         case (.accepted, _), (.lapsed, _): nil
-        case (.declined, _): gameText.string(NewsText.dealDeclined, city, name)
+        case (.declined, _): gameText.string(NewsText.dealDeclined, mayor, name)
         case (.ended, _): gameText.string(NewsText.dealEnded, city, name)
-        case (.broken, _): gameText.string(NewsText.dealBroken, city, name)
+        case (.broken, _): gameText.string(NewsText.dealBroken, mayor, name)
         }
         return text.map { NewsItem($0, kind: .neighbour, link: news.neighbour.side.name) }
     }
 
     /// A power contract's news, or nil for one that's just been signed, which both mayors know.
-    static func contract(_ news: ContractNews, city: String) -> NewsItem? {
+    /// The other city speaks for its mayor when `otherMayor` isn't known.
+    static func contract(_ news: ContractNews, city: String, mayor: String, otherMayor: String?) -> NewsItem? {
         let (other, terms) = (news.name, news.terms)
         let (power, money) = (Figures.count(terms.power), Figures.money(terms.money))
         let (seller, buyer) = terms.kind == .cityBuys ? (other, city) : (city, other)
         func between(_ text: NewsText, byOther: Bool) -> String { gameText.string(text, byOther ? other : city, byOther ? city : other) }
+        func byMayor(_ text: NewsText, byOther: Bool) -> String { gameText.string(text, byOther ? otherMayor ?? other : mayor, byOther ? city : other) }
         let text: String? = switch news.kind {
         case .asked where terms.kind == .cityBuys: gameText.string(NewsText.offerToSell, other, city, power, money)
         case .asked: gameText.string(NewsText.offerToBuy, other, power, city, money)
         case .withdrawn: between(.offerWithdrawn, byOther: true)
         case .signed: nil
-        case .declined(let byOther): between(.dealDeclined, byOther: byOther)
+        case .declined(let byOther): byMayor(.dealDeclined, byOther: byOther)
         case .ended: between(.dealEnded, byOther: false)
-        case .broken(let byOther): between(.dealBroken, byOther: byOther)
+        case .broken(let byOther): byMayor(.dealBroken, byOther: byOther)
         case .short(let tiles): gameText.string(NewsText.powerShort, Figures.count(tiles), power, seller, buyer)
         case .whole: gameText.string(NewsText.powerWhole, power, seller, buyer)
         case .unpaid: between(.powerUnpaid, byOther: false)

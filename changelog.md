@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.208
+
+- **Headlines name the mayor for what the mayor did**, such as enacting an ordinance, turning down a neighbour's offer, or breaking a power deal. In a region, the mayor next door gets the same treatment.
+
 ## 0.9.206
 
 - **Draxon Tigerpaw has a deal for you.** When your city loses money, TPaw may offer to put a warehouse in it. It costs nothing, clears its own ground, and pays $250 a year while it has power. Crime and pollution go up around it. Read the terms in the Meet window, ask your advisors, and choose a place for it, or turn it down.

@@ -225,14 +225,15 @@ final class CityScreen {
         case .petition(let petition):
             if playerTime.hearsPetition(for: petition.id) { ticker.post(CityNews.petition(petition, in: city, mayor: mayorTitle)) }
         case .ordinance(let news):
-            ticker.post(CityNews.ordinance(news, city: city.name))
+            ticker.post(CityNews.ordinance(news, mayor: mayorTitle))
         case .deal(let news):
             ticker.post(CityNews.deal(news, city: city.name, mayor: mayorTitle))
         // An offer is told of by the player's time, in `keepPlayerTime`.
         case .neighbour(let news) where news.kind != .offer:
-            if let item = CityNews.neighbour(news, city: city.name) { ticker.post(item) }
+            if let item = CityNews.neighbour(news, city: city.name, mayor: mayorTitle) { ticker.post(item) }
         case .contract(let news):
-            if let item = CityNews.contract(news, city: city.name) { ticker.post(item) }
+            let otherMayor = cityPanel.mayorNextDoor?(news.side).map { MayorTitle.of($0) }
+            if let item = CityNews.contract(news, city: city.name, mayor: mayorTitle, otherMayor: otherMayor) { ticker.post(item) }
         case .money(let news):
             ticker.post(CityNews.money(news, city: city.name))
         case .yearSettled(let year):
@@ -470,7 +471,7 @@ final class CityScreen {
         guard shownSpeed != .paused else { return }
         switch playerTime.advance(Double(elapsed), offer: city.neighbours.offer) {
         case .tell(let offer):
-            if let item = CityNews.neighbour(city.neighbours.news(of: offer), city: city.name) { status.ticker.post(item) }
+            if let item = CityNews.neighbour(city.neighbours.news(of: offer), city: city.name, mayor: mayorTitle) { status.ticker.post(item) }
         case .withdraw: pace.withdrawOffer(from: city)
         case nil: break
         }
