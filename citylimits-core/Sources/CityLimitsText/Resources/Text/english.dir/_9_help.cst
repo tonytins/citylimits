@@ -44,10 +44,10 @@ Building
 Building is free while a scenario is edited, paused or playing, and its money stays as the scenario has it.
 
 Its details
-Click the city's name on the bar for the city panel, then Edit scenario under the goals: its name, dates, money, and briefing, its goals, and its disasters, each of which may repeat. Apply checks them and Cancel drops them.
+Click the city's name on the bar for the city panel, then Edit Scenario under the goals: its name, dates, money, and briefing, its goals, and its disasters, each of which may repeat. Apply checks them and Cancel drops them.
 
 Testing
-Play to test it: the city is kept as it stands, and the scenario runs on it as a player would see it. The Escape menu's Reset the test undoes the test; Start over opens it afresh.
+Play to test it: the city is kept as it stands, and the scenario runs on it as a player would see it. The Escape menu's Reset the Test undoes the test; Start Over opens it afresh.
 
 Saving
 Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, city and all, as one file.^

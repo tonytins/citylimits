@@ -152,7 +152,8 @@ struct PaletteTool: Hashable {
     /// What a stroke of it names: the zone type, or the building.
     var type: String? { zoneType?.id ?? building?.id }
 
-    var name: String { zoneType?.name ?? building?.name ?? tool.name }
+    /// In title case, as any button's, whoever wrote it.
+    var name: String { GameText.headlineCase(zoneType?.name ?? building?.name ?? tool.name) }
 
     /// A few letters, for a button whose icon is missing.
     var shortName: String { zoneType.map { String($0.name.prefix(3)) } ?? tool.shortName }

@@ -18,7 +18,7 @@ final class CityPanelWindow {
     private static let wideWidth: Float = 720
     private static let cityHeight: Float = 226
     private static let challengeHeight: Float = 380
-    // The Edit scenario button's row, under a draft's goals.
+    // The Edit Scenario button's row, under a draft's goals.
     private static let editRow: Float = 36
     private static let ordinanceRow: Float = 26
     // More than this and the list scrolls, rather than the window outgrowing the screen.
@@ -51,7 +51,7 @@ final class CityPanelWindow {
     /// The scenario being edited, as a challenge not yet begun, which the City tab shows while
     /// the city plays none; nil outside the editor, or while a test plays the real one.
     var draft: Challenge?
-    /// Asked to open the scenario's details. The Edit scenario button shows only with a draft.
+    /// Asked to open the scenario's details. The Edit Scenario button shows only with a draft.
     var onEditScenario: (() -> Void)?
 
     /// The name the city's player goes by, in a region.

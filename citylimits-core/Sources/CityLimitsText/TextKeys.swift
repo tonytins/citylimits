@@ -79,7 +79,7 @@ public enum MenuText: String, TextKey {
     case about
 }
 
-/// New Game and New scenario: a name, a seed, and the map it grows.
+/// New Game and New Scenario: a name, a seed, and the map it grows.
 public enum NewCityText: String, TextKey {
     public static let table = 4
 

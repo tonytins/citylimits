@@ -12,13 +12,15 @@ Tables are Caret-Separated Text, read with [swift-cst](https://github.com/tonyti
 
 ```text
 // A comment, for whoever edits the text next.
-1.notSavedTitle ^Not saved^
+1.notSavedTitle ^Not Saved^
 ```
 
 - The text is between the carets, and may run over several lines. It can't hold a caret.
 - The number and the name before it are how the game finds the text. Change neither, and don't use a number twice.
 - `%s` is filled in by the game, such as with a city's name. Keep as many as you found, in the same order: they're filled from first to last, so they can't be swapped round yet.
 - A percent sign is written `%%`.
+
+Buttons, menu items, tabs, and window titles are in title case, as Apple and Gnome have it: every word begins with a capital but `a`, `an`, `and`, `or`, `the`, and the short prepositions, such as `of` and `to`, unless it's first or last: `Copy an Invite`, `Let In`. Labels, descriptions, and questions, a window's title that asks one included, are in sentence case.
 
 The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from, but for `tow`, the one that brings the main menu in. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, `{mayor}`, which is `Mayor Ann` or `Mayor` alone, and, in the population's milestone, `{count}`.
 

@@ -272,7 +272,7 @@ final class EditorMenuWindow {
         frame = WindowFrame(view: view, title: gameText.string(MenuText.title))
     }
 
-    /// Opens the menu; Reset the test is offered only while a test plays.
+    /// Opens the menu; Reset the Test is offered only while a test plays.
     func open(testing: Bool, in windows: WindowManager) {
         view.setDisabled(!testing, named: "reset")
         view.setText(gameText.string(testing ? MenuText.testing : .editing), named: "paused")

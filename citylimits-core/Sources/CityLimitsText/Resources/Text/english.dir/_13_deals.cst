@@ -4,7 +4,7 @@
 1.decline ^Decline^
 2.accept ^Accept^
 3.message ^%s, a city of %s to the %s, has written to city hall. %s The deal runs %s years, while the power line to %s stands. Breaking it costs a year's money, and %s won't deal again for %s years. Offers stand for %s minutes of play.^
-4.title ^A deal from %s^
+4.title ^A Deal from %s^
 5.offerToSell ^%s offers to sell %s %s tiles of power, for %s a year.^
 6.offerToBuy ^%s offers to buy %s tiles of %s's spare power, for %s a year.^
 7.breakTitle ^Break the deal with %s?^

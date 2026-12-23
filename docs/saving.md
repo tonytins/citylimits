@@ -44,7 +44,7 @@ A city saves itself every 15 minutes of play, counting only time it runs: paused
 
 ## Photos
 
-Take A Photo, in the row the camera on the tool strip opens, or P, saves a picture of the part of the city on the screen, with no windows, tools, or bar. It's a PNG in `Documents/CityLimits/Photos`, or in a `Photos` folder beside a portable game, inside a folder for its city, such as `Bridgeport/Bridgeport 2197-07.png`. A second photo from the same month is numbered, and so is the folder of another city with the same name. A photo never replaces another. The scenario editor takes none.
+Take a Photo, in the row the camera on the tool strip opens, or P, saves a picture of the part of the city on the screen, with no windows, tools, or bar. It's a PNG in `Documents/CityLimits/Photos`, or in a `Photos` folder beside a portable game, inside a folder for its city, such as `Bridgeport/Bridgeport 2197-07.png`. A second photo from the same month is numbered, and so is the folder of another city with the same name. A photo never replaces another. The scenario editor takes none.
 
 **A photo says whose city it is.** Its details are inside the file, so they stay with it when it's copied or renamed, and anyone it's sent to can read them, the mayor's name and the caption included. They're JSON in one of PNG's own text chunks (`iTXt`, with the keyword `CityLimits`), which other programs skip. One that saves the picture again may drop them.
 

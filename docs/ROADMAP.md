@@ -154,11 +154,11 @@ The last band before 1.0, settled with Tony Bark on 2026-12-23.
 - [x] Phase 1: the C# build's rows, gone through one by one on the Swift build. The cities come out the same, and what differs is [in the scorecard](./scorecard.md#the-c-builds-rows).
 - [ ] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing. Bridges open for ships, which find their way to the port and out again, an advisor's window has only the advice and OK, Meet keeps its empty list, an autosave is offered after a crash, and a tool shows where it fits before a click, says why it does nothing, and is put down by Escape. The path finding, `PathField`, knows nothing of ships, for whatever needs it next. A city score waits for a wider discussion, since later games made it the mayor's.
 - [x] Phase 3: About CityLimits, from the main menu, after [PhotoCraft](https://github.com/storytold/photocraft)'s: the version and the licence; credits for the people and the AI models that worked on it, taken from Git as the game is built; and thanks to the work it's built on, with the licences. Electronic Arts' notice for Micropolis, which asks to go with every copy, comes with the game now.
-- [ ] Phase 4: text and docs: the game's voice, once Tony Bark has judged it, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta. The docs are done: [how CityLimits is put together](./architecture.md), and a README whose build was tried from a fresh clone on Ubuntu 24.04. The voice, settled with Tony Bark on 2026-12-23, is in four parts:
+- [x] Phase 4: text and docs: the game's voice, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta. The docs are done: [how CityLimits is put together](./architecture.md), and a README whose build was tried from a fresh clone on Ubuntu 24.04. The voice, settled with Tony Bark on 2026-12-23, is in four parts:
   - [x] Quitting and saving: quitting always asks, and offers to save when there's something to; a save that fails opens a window. An autosave is offered only after the game stopped without being asked to.
   - [x] The ticker: tips written as a tool would say them, in amber with the game's notices; blue for whatever can be clicked and nothing else; the newer of each pair of repeated jokes; and disasters that say a little more.
   - [x] The advisors' opinions of petitions, which open with what the advisor believes and end with their verdict.
-  - [ ] Title case for buttons, menus, and window titles.
+  - [x] Title case for buttons, menus, and window titles.
 - [ ] Phase 5: packaging, to be discussed first.
 
 #### After 0.9
@@ -433,6 +433,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | patch | 0.9.9xx, phase 4: the last part of the voice, title case for buttons, menus, and window titles. The phase is done; phase 5, packaging, is to be discussed first. |
 | 2026-12-23 | patch | 0.9.9xx, phase 4: the third part of the voice, what the advisors think of a petition. |
 | 2026-12-23 | minor | 0.9.9xx, phase 4: the second part of the voice, the ticker: its colours, its tips, its repeated jokes, and its disasters. |
 | 2026-12-23 | minor | 0.9.9xx, phase 4: the voice is planned with Tony Bark in four parts, and the first is done: quitting asks, and offers to save, and a save that fails says so in a window. |

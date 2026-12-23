@@ -20,7 +20,7 @@ To give the region the mods you have now:
 
 1. Close it, and on the main menu choose **Online**.
 2. Pick the region and press **Mods**. It lists what the region runs on, who made each, and what you have.
-3. Press **Use my mods**. It takes all of yours, and the prices and balance of your version with them.
+3. Press **Use My Mods**. It takes all of yours, and the prices and balance of your version with them.
 
 Zones from a mod the region loses play as ordinary ones until it's back. It can't change while a city is in a disaster.
 
@@ -31,7 +31,7 @@ While a region is open, **Mods** shows what it runs on: in the host's window, an
 1. On the main menu, choose **Online**, and give your name.
 2. Pick one of your own regions, which say `yours`, and press **Host**. Leave the port at 4321 unless something else uses it.
 
-For a new one, press **New region**, name it, and choose whether it has room for 4 or 9 cities. Its land comes next: choose where the sea is and what's in the middle, paint on it, or press Generate until you like it. The lines on it are the borders between its cities. Neither the land nor the room can be changed once the region begins, which is when you press **Accept**.
+For a new one, press **New Region**, name it, and choose whether it has room for 4 or 9 cities. Its land comes next: choose where the sea is and what's in the middle, paint on it, or press Generate until you like it. The lines on it are the borders between its cities. Neither the land nor the room can be changed once the region begins, which is when you press **Accept**.
 
 If you've played the region alone, as CityLimits before 0.9.703 could, its cities may be at different dates. The game asks before it brings them together: the ones behind run up to the latest with no mayor and no disasters, and the region as it was stays in your list as `(offline)`.
 
@@ -39,14 +39,14 @@ You go straight in, and the region is open while you play. If you have no city t
 
 The host's window opens beside your city. Its button is at the left end of the tool strip, beside the Neighbours map's, and puts it away and brings it back.
 
-To host without playing, choose **Leave the region** where you'd pick a quarter. The host's window stays, your place among the mayors is free for somebody else, and **Play here too** takes you back in. When there's a mayor for every city already, you get that window from the start.
+To host without playing, choose **Leave the Region** where you'd pick a quarter. The host's window stays, your place among the mayors is free for somebody else, and **Play Here Too** takes you back in. When there's a mayor for every city already, you get that window from the start.
 
 ## Let a friend in
 
 1. In the host's window, check **Where players reach you**. It starts as your address on your own network, and [the next section](#how-friends-reach-you) says what to put there for a friend elsewhere.
-2. Press **Copy an invite** and send it to them, somewhere private. An invite is for one person, so make one each.
+2. Press **Copy an Invite** and send it to them, somewhere private. An invite is for one person, so make one each.
 3. They choose **Online** on the main menu, give a name, paste it, and press **Join**.
-4. Their name shows up in your list. Pick it, and compare the key under the list with the one on their screen, over a call or a chat you trust. If they match, press **Let in**.
+4. Their name shows up in your list. Pick it, and compare the key under the list with the one on their screen, over a call or a chat you trust. If they match, press **Let In**.
 
 Comparing keys is worth the few seconds: whoever reads an invite first can use it, and can call themselves anything. The key can't be faked.
 
@@ -62,7 +62,7 @@ Someone can come to watch. Under the address, choose who the next invite is for:
 
 A spectator joins as anyone does, from Online. To play later they need a mayor's invite.
 
-Agents stay out until you say otherwise. **Agents may** has the choice for all of them: **Stay out**, **Watch**, or **Watch, chat**. What an agent sees and hears, it may pass on to whoever runs it, and from there to a company whose AI it is, so ask your players first. Choosing **Stay out** again sends away any who are there.
+Agents stay out until you say otherwise. **Agents may** has the choice for all of them: **Stay Out**, **Watch**, or **Watch, Chat**. What an agent sees and hears, it may pass on to whoever runs it, and from there to a company whose AI it is, so ask your players first. Choosing **Stay Out** again sends away any who are there.
 
 Everyone can tell who's who. A bust goes before the name of anyone who plays or watches, and a robot before an agent's, in your list, the chat, and the news. The game leaves those icons out of names and messages, so nobody can write one themselves.
 
@@ -111,7 +111,7 @@ sudo firewall-cmd --permanent --add-port=4321/tcp && sudo firewall-cmd --reload 
 - **The clock** runs at your speed while anyone's there, and stops when the last mayor leaves.
 - **A neighbour's offer** waits two minutes for its mayor at any speed, and longer while they're away.
 - **Disasters** only strike a city while its mayor is in it. Cities whose mayors are away or visiting go on without.
-- **A mayor who's gone for good**, or who lost their key, leaves a city behind. Pick someone without one and press **Elect mayor...** to give it to them.
+- **A mayor who's gone for good**, or who lost their key, leaves a city behind. Pick someone without one and press **Elect Mayor...** to give it to them.
 - **Remove** stops trusting someone. Their city stays, and they need a new invite to come back.
 - **Stronger encryption only** turns away Macs older than macOS 26, whose connections have no protection against a future quantum computer.
 
@@ -157,7 +157,7 @@ Their key is the first 16 digits of the fingerprint. Run it in `tmux` or `screen
 | The host's rules can't be used | Your region's `rules.xml` is damaged, or was changed by hand. Put back a copy from a backup. |
 | An icon or a zone's drawings are missing | Your region has lost a file of its art, and the zones look like ordinary ones. Close it and [give it your mods](#its-mods) again. |
 | The invite is for an agent, and this isn't one | Copy them an invite with Mayor or Spectator chosen. |
-| The host has closed the region | They can press Try again once it's open. |
+| The host has closed the region | They can press Try Again once it's open. |
 | The connection broke. Trying again | Nothing to do. The game goes on trying, and picks the city up where the region has it. |
 
 In the host's window, "The region isn't open" with a port already in use means another program has it, or another CityLimits. Choose another port, and send new invites with it.

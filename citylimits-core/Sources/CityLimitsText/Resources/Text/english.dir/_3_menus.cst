@@ -5,11 +5,11 @@
 3.save ^Save^
 4.load ^Load^
 5.settings ^Settings^
-6.mainMenu ^Main menu^
+6.mainMenu ^Main Menu^
 7.quit ^Quit^
 8.editing ^Editing^
-9.reset ^Reset the test^
-10.startOver ^Start over^
+9.reset ^Reset the Test^
+10.startOver ^Start Over^
 11.title ^Menu^
 12.testing ^Testing^
 13.newGame ^New Game^

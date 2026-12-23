@@ -7,7 +7,7 @@ import Raylib
 /// Editing a scenario: its city on the screen, built on for free, with the editor's rules around
 /// it. It opens paused; playing tests the scenario as a challenge on the city as it stands, and
 /// the Escape menu resets the test or starts over. Ctrl+S saves the scenario with its city beside
-/// it, the city panel's Edit scenario opens its details, and it never autosaves or opens another
+/// it, the city panel's Edit Scenario opens its details, and it never autosaves or opens another
 /// city. Playing is a session of its own beside this one.
 @MainActor
 final class EditorSession {

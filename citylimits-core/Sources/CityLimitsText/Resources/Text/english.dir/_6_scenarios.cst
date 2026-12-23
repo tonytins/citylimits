@@ -17,7 +17,7 @@
 15.noMapCity ^No map: its city can't be read^
 16.goalsBy ^By %s:^
 17.draftBriefing ^A draft, with no goals yet.^
-18.newTitle ^New scenario^
+18.newTitle ^New Scenario^
 19.newName ^New Scenario^
-20.couldNotOpen ^The scenario couldn't be opened^
-21.couldNotStart ^The scenario couldn't be started^
+20.couldNotOpen ^The Scenario Couldn't Be Opened^
+21.couldNotStart ^The Scenario Couldn't Be Started^

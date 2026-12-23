@@ -1,6 +1,6 @@
 // The Neighbours map: the city among the cities around it, and what's between it and the one chosen.
 
-1.title ^Neighbours map^
+1.title ^Neighbours Map^
 2.break ^Break^
 3.power ^Power^
 4.answer ^Answer^
@@ -27,6 +27,6 @@
 
 // In a region, whose other cities are on the map.
 25.visit ^Visit^
-27.goBack ^Go back^
-28.found ^Found a city^
+27.goBack ^Go Back^
+28.found ^Found a City^
 29.region ^%s, %s people in all^

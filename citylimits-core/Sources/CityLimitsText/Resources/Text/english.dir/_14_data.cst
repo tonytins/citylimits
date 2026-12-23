@@ -1,10 +1,10 @@
 // The data views and the status bar.
 
-1.title ^Data views^
+1.title ^Data Views^
 2.powerMap ^Power^
 3.fireMap ^Fire^
 4.policeMap ^Police^
-5.valueMap ^Land value^
+5.valueMap ^Land Value^
 6.peopleMap ^People^
 7.trafficMap ^Traffic^
 8.pollutionMap ^Pollution^

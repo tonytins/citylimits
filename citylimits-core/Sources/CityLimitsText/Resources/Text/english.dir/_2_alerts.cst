@@ -1,12 +1,12 @@
 // What the game tells the player in a notice, a question, or a line on the ticker.
 
-1.notSavedTitle ^Not saved^
+1.notSavedTitle ^Not Saved^
 2.notSavedDuringDisaster ^The city can't be saved during a disaster.^
-3.challengeWonTitle ^Challenge won!^
-4.challengeLostTitle ^Challenge lost^
+3.challengeWonTitle ^Challenge Won!^
+4.challengeLostTitle ^Challenge Lost^
 5.challengeWon ^%s: every goal met by %s. The city is yours to keep.^
 6.challengeLost ^%s: by %s, %s of %s goals were missed: %s. The city is yours to keep.^
-7.autosaveFailed ^Autosave failed^
+7.autosaveFailed ^Autosave Failed^
 8.meetGoals ^%s: goals due by %s^
 9.badFileName ^%s can't be used as a file's name^
 10.replaceCityTitle ^Replace a saved city?^
@@ -24,7 +24,7 @@
 23.replaceExport ^%s is already in the Exports folder.^
 24.openAutosaveTitle ^Open the autosave?^
 25.openAutosave ^%s wasn't saved before the game closed. Its autosave is from %s.^
-26.autosaveUnreadableTitle ^The autosave can't be opened^
+26.autosaveUnreadableTitle ^The Autosave Can't Be Opened^
 27.autosaveUnreadable ^%s: %s^
 28.quitTitle ^Quit CityLimits^
 29.quit ^Are you sure you want to quit?^
@@ -33,5 +33,5 @@
 32.quitWithoutSaving ^Quit Without Saving^
 33.saveAndLeave ^Save and Leave^
 34.leaveWithoutSaving ^Leave Without Saving^
-35.notExportedTitle ^Not exported^
-36.settingsNotSavedTitle ^Settings not saved^
+35.notExportedTitle ^Not Exported^
+36.settingsNotSavedTitle ^Settings Not Saved^

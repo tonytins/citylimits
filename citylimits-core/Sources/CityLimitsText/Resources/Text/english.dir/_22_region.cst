@@ -5,12 +5,12 @@
 3.paste ^Paste^
 4.ownRegion ^%s, yours^
 5.join ^Join^
-6.newRegionTitle ^New region^
+6.newRegionTitle ^New Region^
 7.region ^%s, at %s^
 8.newRegion ^No city yet, at %s^
 9.needsInvite ^Pick a region, or paste an invite^
-10.foundTitle ^Found your city^
-11.progressTitle ^Joining the region^
+10.foundTitle ^Found Your City^
+11.progressTitle ^Joining the Region^
 12.connecting ^Looking for %s^
 13.securing ^Securing the connection^
 14.waitingForTrust ^Waiting for the host to let you in, Mayor %s^
@@ -20,8 +20,8 @@
 168.fetching ^Fetching the region's rules^
 18.arrived ^Welcome, Mayor %s^
 19.broken ^The connection broke. Trying again^
-20.stoppedTitle ^Not in the region^
-21.tryAgain ^Try again^
+20.stoppedTitle ^Not in the Region^
+21.tryAgain ^Try Again^
 22.unreachable ^Nobody answered at %s, port %s.^
 23.lost ^The connection broke.^
 24.version ^The region runs CityLimits %s, and this is %s.^
@@ -44,15 +44,15 @@
 43.mayor ^Mayor %s^
 44.took ^Mayor %s Takes Office In %s^
 45.back ^Mayor %s is back in %s^
-46.leave ^Leave the region^
+46.leave ^Leave the Region^
 47.menuTitle ^Region^
-48.notFounded ^The city wasn't founded^
+48.notFounded ^The City Wasn't Founded^
 49.keepTrying ^The city is stopped until the connection is back.^
 50.nameLength ^A mayor's name needs 1 to %s characters^
 51.sealedHybrid ^Encrypted with X25519 and ML-KEM-768^
 52.sealedClassical ^Encrypted with X25519 alone^
 53.yourKey ^Your key is %s^
-54.chatTitle ^Region chat^
+54.chatTitle ^Region Chat^
 55.said ^Mayor %s: %s^
 56.hostSaid ^The host: %s^
 57.unsayable ^Messages take 1 to %s characters^
@@ -63,7 +63,7 @@
 62.sayPlaceholder ^Say something to the region^
 
 // Hosting a region.
-70.hostTitle ^Host a region^
+70.hostTitle ^Host a Region^
 71.regionsLabel ^Regions^
 72.newLabel ^Region name^
 73.portLabel ^Port^
@@ -73,10 +73,10 @@
 77.badPort ^A port is a number from 1 to 65535^
 78.opening ^Opening %s^
 79.saving ^Saving the region^
-80.notHostedTitle ^The region isn't open^
-81.deskTitle ^%s, on port %s^
+80.notHostedTitle ^The Region Isn't Open^
+81.deskTitle ^%s, on Port %s^
 82.addressLabel ^Where players reach you^
-83.invite ^Copy an invite^
+83.invite ^Copy an Invite^
 84.inviteAbout ^Each invite lets in one person, with your approval^
 85.inviteCopied ^Copied, for one person^
 86.mayorsLabel ^Mayors, spectators, and agents^
@@ -86,9 +86,9 @@
 90.rowYou ^%s, %s, you^
 91.noCity ^no city yet^
 92.key ^Key %s^
-93.letIn ^Let in^
+93.letIn ^Let In^
 94.remove ^Remove^
-95.elect ^Elect mayor...^
+95.elect ^Elect Mayor...^
 96.speedLabel ^Speed^
 97.paused ^Paused^
 98.normal ^Normal^
@@ -99,9 +99,9 @@
 103.hybridAbout ^Turns away Macs older than macOS 26^
 104.off ^Off^
 105.on ^On^
-106.playToo ^Play here too^
-107.closeRegion ^Close the region^
-108.mayorsAndInvites ^Players and invites^
+106.playToo ^Play Here Too^
+107.closeRegion ^Close the Region^
+108.mayorsAndInvites ^Players and Invites^
 110.arrivedNews ^Mayor %s is in the region^
 111.leftNews ^Mayor %s has left the region^
 112.foundedNews ^Mayor %s Founds %s^
@@ -121,11 +121,11 @@
 // The land a region's cities share.
 131.pickQuarter ^Pick an empty quarter for your city^
 132.noQuarters ^Every quarter has a city^
-133.landTitle ^The land of %s^
+133.landTitle ^The Land of %s^
 134.seedLabel ^Map seed^
 136.newLandTitle ^New land for %s^
 137.newLandAbout ^The cities here come from before a region had one land. They move to new land with their names, mayors, funds, taxes, and ordinances, but nothing that was built. The region as it was is kept beside it.^
-138.chooseLand ^Choose land^
+138.chooseLand ^Choose Land^
 
 // A region on a map, and visiting its cities.
 141.people ^%s people in all^
@@ -135,7 +135,7 @@
 147.pickCity ^Pick a city to visit it^
 148.visiting ^Visiting %s^
 149.visitingNews ^Looking around %s. Only its mayor can change it^
-150.tripTitle ^On the way^
+150.tripTitle ^On the Way^
 
 // Hosting a region that was played alone, which it could be before 0.9.703.
 166.togetherTitle ^Bring %s together?^
@@ -145,11 +145,11 @@
 170.mods ^Mods^
 171.modsLabel ^The region runs on^
 172.yoursLabel ^You have^
-173.useMyMods ^Use my mods^
+173.useMyMods ^Use My Mods^
 174.modsTitle ^Mods in %s^
 175.modBy ^%s, by %s^
 176.noMods ^No mods^
-177.changeModsAbout ^Use my mods gives the region the ones you have now, and this version's prices and balance. Zones from a mod it loses play as ordinary ones until it's back.^
+177.changeModsAbout ^Use My Mods gives the region the ones you have now, and this version's prices and balance. Zones from a mod it loses play as ordinary ones until it's back.^
 178.modsWhenOpened ^The region takes the mods you have when it's first opened.^
 179.changingMods ^Saving the cities and changing the mods^
 180.modsChanged ^The region runs on your mods now^
@@ -175,13 +175,13 @@
 196.asSpectator ^Spectator^
 197.asAgent ^Agent^
 198.agentsLabel ^Agents may^
-199.agentsOff ^Stay out^
+199.agentsOff ^Stay Out^
 200.agentsWatch ^Watch^
-201.agentsChat ^Watch, chat^
+201.agentsChat ^Watch, Chat^
 202.agentsAbout ^Agents may pass on what they see and hear^
 203.agentInviteCopied ^Copied, for one agent^
 
 // How many cities a new region has room for.
 204.sizeLabel ^Room for^
-205.fourCities ^4 cities^
-206.nineCities ^9 cities^
+205.fourCities ^4 Cities^
+206.nineCities ^9 Cities^

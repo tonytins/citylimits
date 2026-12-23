@@ -9,11 +9,11 @@
 7.commercial ^Commercial^
 8.industrial ^Industrial^
 9.bulldozer ^Bulldozer^
-10.coalPowerPlant ^Coal plant^
-11.nuclearPowerPlant ^Nuclear plant^
-12.powerLine ^Power line^
-13.fireStation ^Fire station^
-14.policeStation ^Police station^
+10.coalPowerPlant ^Coal Plant^
+11.nuclearPowerPlant ^Nuclear Plant^
+12.powerLine ^Power Line^
+13.fireStation ^Fire Station^
+14.policeStation ^Police Station^
 15.park ^Park^
 16.rail ^Rail^
 17.stadium ^Stadium^

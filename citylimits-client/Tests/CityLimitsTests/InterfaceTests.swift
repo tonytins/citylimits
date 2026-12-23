@@ -31,6 +31,29 @@ struct InterfaceTests {
         #expect(asked > 0)
     }
 
+    @Test func everyButtonIsInTitleCase() throws {
+        let small: Set = ["a", "an", "and", "or", "the", "of", "to", "in", "for", "on", "by", "at", "from", "with"]
+        let documents = try FileManager.default.contentsOfDirectory(at: Self.interface, includingPropertiesForKeys: nil)
+        var checked = 0
+        for document in documents where document.pathExtension == "uix" {
+            let reader = StringReader()
+            let parser = try #require(XMLParser(contentsOf: document))
+            parser.delegate = reader
+            #expect(parser.parse())
+            for name in reader.buttons {
+                let (table, index) = try #require(reader.named[name], "\(document.lastPathComponent) has no string \(name)")
+                let text = try #require(Int(index).flatMap { GameText.english.string(table: table, index: $0) })
+                let words = text.split(separator: " ")
+                for (place, word) in words.enumerated() where word.first?.isLetter == true {
+                    let isInside = place > 0 && place < words.count - 1
+                    #expect(isInside && small.contains(String(word)) || word.first?.isUppercase == true, "\(text), in \(document.lastPathComponent)")
+                }
+                checked += 1
+            }
+        }
+        #expect(checked > 0)
+    }
+
     // Every window is read with the appearance, so a mistake in it leaves them all out of the game.
     @Test func theAppearanceReadsAndSoDoesEveryWindowWithIt() throws {
         let interface = Self.interface
@@ -53,11 +76,19 @@ struct InterfaceTests {
 // The text a document's `<String>` elements ask for.
 private final class StringReader: NSObject, XMLParserDelegate {
     var strings: [(table: String, index: String)] = []
+    var named: [String: (table: String, index: String)] = [:]
+    /// The strings the document's buttons show.
+    var buttons: [String] = []
 
     func parser(
         _ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?,
         attributes: [String: String] = [:]
     ) {
-        if name == "String" { strings.append((attributes["table"] ?? "", attributes["index"] ?? "")) }
+        if name == "String" {
+            let string = (attributes["table"] ?? "", attributes["index"] ?? "")
+            strings.append(string)
+            if let name = attributes["name"] { named[name] = string }
+        }
+        if name == "Button", let string = attributes["string"] { buttons.append(string) }
     }
 }

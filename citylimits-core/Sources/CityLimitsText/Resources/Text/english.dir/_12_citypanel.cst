@@ -2,10 +2,10 @@
 
 1.renamed ^Renamed^
 2.demandLabel ^Demand^
-3.copySeed ^click to copy^
+3.copySeed ^Copy^
 4.challengeLabel ^Challenge^
 5.eventsLabel ^Disasters to come^
-6.editScenario ^Edit scenario^
+6.editScenario ^Edit Scenario^
 8.event ^%s, %s^
 9.renameKeys ^Enter to rename, Escape to cancel^
 10.renameHint ^Click the name to rename the city^
@@ -13,7 +13,7 @@
 12.lastYear ^Last year: %s^
 13.noYearYet ^Last year: none yet^
 14.seed ^Seed %s^
-15.copied ^copied^
+15.copied ^Copied^
 16.scenarioLabel ^Scenario^
 17.ends ^Ends %s^
 18.beingEdited ^Being edited^

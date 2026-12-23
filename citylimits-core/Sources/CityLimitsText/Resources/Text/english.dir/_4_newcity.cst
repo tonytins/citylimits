@@ -1,9 +1,9 @@
-// New Game and New scenario: a name, and for a city its mayor's, how hard it is, and when it starts.
+// New Game and New Scenario: a name, and for a city its mayor's, how hard it is, and when it starts.
 
 1.nameLabel ^Name^
 3.generate ^Generate^
 4.start ^Start^
-6.title ^New city^
+6.title ^New City^
 8.noMap ^No map: a seed is a whole number^
 9.badSeed ^A seed is a whole number^
 10.noMayor ^Blank for none^

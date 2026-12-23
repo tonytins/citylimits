@@ -12,7 +12,7 @@
 10.reset ^Reset^
 11.startOverTitle ^Start %s over?^
 12.startOverWarning ^The city opens as the scenario has it. Every change since is undone.^
-13.startOver ^Start over^
+13.startOver ^Start Over^
 14.notWhileTesting ^A scenario can't be saved while it's being tested.^
 15.replaceTitle ^Replace a saved scenario?^
 16.replace ^%s already holds a scenario. Saving replaces it and its city.^

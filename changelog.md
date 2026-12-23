@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.914
+
+- **Buttons, menus, and window titles are in title case** throughout, such as `Start Over` and `Load a City`, where some were and some weren't.
+
 ## 0.9.913
 
 - **Advisors argue their case.** What they think of a petition starts with what they care about and ends with where they stand, where it used to open with "For" or "Against".

@@ -236,6 +236,7 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 
 - Keep it tight: no padding, no remedies, and no advice.
 - Say what the player can see happening, and add only the context they can't see. `Part of a zone or building` says why a tile won't clear, and stops there.
+- Buttons, menu items, tabs, and window titles are in title case, as Apple and Gnome have it: `Start Over`, `Load a City`. Labels, descriptions, and questions are in sentence case. [Game text](docs/text.md#editing-a-table) has the rule.
 - Say what a choice would lose, such as changes since the last save. That's context, not advice.
 - Use the game's own words where they're part of playing, such as calling a player in a region a mayor.
 
