@@ -182,23 +182,10 @@ struct CityLimits {
             menu.show()
             return true
         }
-        // Plays a region alone, or hosts it on a port, until the player leaves it, and says whether that
-        // was for the menu.
-        func plays(_ region: OwnRegion, port: Int?) -> Bool {
+        // Hosts a region until the player closes it, and says whether that was for the menu.
+        func hosts(_ region: OwnRegion, port: Int) -> Bool {
             let leave = playInRegion { identity in
                 let mods = installed()
-                guard let port else {
-                    let session = SoloSession(
-                        region, identity: identity, settings: settings, assets: assets, version: GitVersion.version, definitions: mods.definitions,
-                        photosFolder: folders.photosFolder, words: words(from: mods))
-                    while !WindowShouldClose() && session.leaving == nil {
-                        session.update()
-                        recorder?.record { session.snapshot() }
-                        session.draw()
-                    }
-                    defer { session.unload() }
-                    return session.leaving
-                }
                 let session = HostSession(
                     region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
                     photosFolder: folders.photosFolder, words: words(from: mods))
@@ -263,15 +250,12 @@ struct CityLimits {
                 }
                 guard leave == .toMenu else { break menus }
                 continue menus
-            case .playRegion(let region):
-                guard plays(region, port: nil) else { break menus }
-                continue menus
             case .hostRegion(let region, let port):
-                guard plays(region, port: port) else { break menus }
+                guard hosts(region, port: port) else { break menus }
                 continue menus
             case .shapeRegion(let region):
                 guard let land = shapeLand(for: .region(region.folder.lastPathComponent)) else { continue menus }
-                guard plays(region.on(land), port: region.port) else { break menus }
+                guard hosts(region.on(land), port: region.port) else { break menus }
                 continue menus
             }
 

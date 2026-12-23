@@ -6,8 +6,8 @@ import Foundation
 import Hudini
 import Raylib
 
-/// Hosting a region, with or without a city of the host's own. The region runs on a thread of its
-/// own, and the host's city joins it as any other mayor's does.
+/// Hosting a region, which the host plays in while others come and go, or only watches over. It runs
+/// on a thread of its own, and the host's city joins it as any other mayor's does.
 @MainActor
 final class HostSession {
     // What a program that's ending gives the region to save and let everyone go.
@@ -41,6 +41,12 @@ final class HostSession {
     private var isDonePlaying = false
     // The host's own city, as of the last frame.
     private var ownCity: String?
+    // Whether the host has been taken into the region, which happens by itself once.
+    private var hasEntered = false
+    // Whether they're on the way in, so nothing else is shown meanwhile.
+    private var isEntering = false
+    // Whether the desk was on the screen, as of the last frame, so it goes along from city to city.
+    private var showsDesk = false
 
     private var me: String { identity.publicIdentity.fingerprint }
     private var windows: WindowManager { play?.windows ?? splash.manager }
@@ -61,7 +67,7 @@ final class HostSession {
         progress.onTryAgain = { [unowned self] in tryAgain() }
         menu.onChoice = { [unowned self] choice in
             switch choice {
-            case .desk: desk.open(isAlone: false, in: windows)
+            case .desk: openDesk()
             case .chat: play?.openChat()
             case .leave: askToClose(.toMenu)
             case .quit: askToClose(.quit)
@@ -150,14 +156,10 @@ final class HostSession {
                 if access != .off { desk.say(gameText.string(RegionText.agentsAbout)) }
             }
         case .requiresHybrid(let isOn): ask { host throws(FormatError) in try host.set(requiresHybrid: isOn) }
-        case .play:
-            let (me, name) = (me, region.name)
-            ask { host throws(FormatError) in try host.admit(me, name: name) } then: { [unowned self] in startPlaying() }
+        case .play: enter()
         case .mods: if let standing = hosted.standing { mods.open(standing.mods, of: region.regionName, in: windows) }
         case .chat:
-            guard let play else { return chat.open(in: windows) }
-            windows.close(desk.frame)
-            play.openChat()
+            if let play { play.openChat() } else { chat.open(in: windows) }
         case .close: askToClose(.toMenu)
         }
     }
@@ -176,12 +178,33 @@ final class HostSession {
             case .success(let value): done(value)
             case .failure(let problem):
                 desk.say(problem.message, isProblem: true)
-                if !windows.isOpen(desk.frame) { play?.advise(problem.message) }
+                if !desk.isShown(in: windows) { play?.advise(problem.message) }
             }
         }
     }
 
     // MARK: The host's own city
+
+    // The host plays in their own region as any mayor does, and takes a place among them.
+    private func enter() {
+        guard !isEntering, play == nil else { return }
+        isEntering = true
+        let (me, name) = (me, region.name)
+        hosted.ask { host throws(FormatError) in try host.admit(me, name: name) } then: { [weak self] result in
+            guard let self else { return }
+            isEntering = false
+            switch result {
+            case .success: startPlaying()
+            case .failure(let problem): desk.say(problem.message, isProblem: true)
+            }
+        }
+    }
+
+    // Whether there's a place for the host, if they haven't one already.
+    private func hasRoom(_ standing: HostedRegion.Standing) -> Bool {
+        let mayors = standing.players.filter { $0.role == .mayor && $0.state != .waiting }
+        return mayors.contains { $0.fingerprint == me } || mayors.count < Region.maxCities
+    }
 
     private func startPlaying() {
         guard play == nil, closing == nil, let standing = hosted.standing else { return }
@@ -192,17 +215,31 @@ final class HostSession {
         own.onLeave = { [unowned self] in isDonePlaying = true }
         own.onSpeed = { [unowned self] speed in set(speed: speed) }
         own.onEscape = { [unowned self] in menu.open(keyExchange: play?.keyExchange, in: windows) }
-        own.onLink = { [unowned self] link in if link == Self.deskLink { desk.open(isAlone: false, in: windows) } }
+        own.onLink = { [unowned self] link in if link == Self.deskLink { openDesk() } }
         own.onScreen = { [unowned self] screen in
-            for frame in [menu.frame, desk.frame, elect.frame, notice.frame, mods.frame] { screen.add(frame, dims: true) }
+            for frame in [menu.frame, elect.frame, notice.frame, mods.frame] { screen.add(frame, dims: true) }
             screen.add(confirm.frame, dims: true, closesWithEscape: false)
+            let isTyping = screen.isTyping
+            screen.isTyping = { [unowned self] in isTyping() || desk.isTyping }
+            if showsDesk { openDesk() }
         }
         play = own
+        // It's there from the start, to invite others from.
+        showsDesk = true
     }
 
+    private func openDesk() { desk.open(isAlone: false, in: windows) }
+
     private func stopPlaying() {
-        play?.unload()
-        (play, isDonePlaying) = (nil, false)
+        guard let play else { return }
+        let hasCity = ownCity != nil || play.ownCity != nil
+        play.unload()
+        (self.play, isDonePlaying) = (nil, false)
+        // One who only watches over the region leaves their place to someone who'd play.
+        if closing == nil, !hasCity {
+            let me = me
+            ask { host throws(FormatError) in try host.remove(me) }
+        }
     }
 
     // MARK: Closing
@@ -239,6 +276,8 @@ final class HostSession {
         }
         if let play {
             play.update()
+            // It waits for a city, so it's not in the way of founding one.
+            if play.screen != nil { showsDesk = desk.isShown(in: windows) }
             if isDonePlaying { stopPlaying() }
             return
         }
@@ -262,12 +301,16 @@ final class HostSession {
     }
 
     private func follow(_ standing: HostedRegion.Standing) {
-        splash.manager.close(progress.frame)
         desk.show(standing)
         // The host goes to their city when there's one: at first, and when they're elected to it.
         let city = standing.players.first { $0.fingerprint == me }?.city
         if city != nil, city != ownCity { startPlaying() }
         ownCity = city
+        // Without one, they go to find a place for it.
+        if !hasEntered, play == nil, hasRoom(standing) { enter() }
+        hasEntered = true
+        guard !isEntering else { return }
+        splash.manager.close(progress.frame)
         if play == nil, !splash.manager.isOpen(desk.frame) { desk.open(isAlone: true, in: splash.manager) }
     }
 

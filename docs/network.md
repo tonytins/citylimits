@@ -1,6 +1,6 @@
 # Playing over a network
 
-This is the protocol a player and a region's host talk over: who each is, the invite that brings them together, the lines that begin a connection and seal the rest, and what's said inside the seal. [The server](./server.md) speaks the host's side. The game speaks the player's, from Join Region on its main menu, and the host's from Regions. A region played alone uses the same protocol inside the game, over a pair of connected sockets and no port.
+This is the protocol a player and a region's host talk over: who each is, the invite that brings them together, the lines that begin a connection and seal the rest, and what's said inside the seal. [The server](./server.md) speaks the host's side. The game speaks the player's, and the host's, from Online on its main menu. A region played alone uses the same protocol inside the game, over a pair of connected sockets and no port.
 
 What the seal is for: nobody on the way can read what's sent, change it without its being noticed, or pass for either side. There are no certificates and no central server to trust. The code is `citylimits-network/Sources/CityLimitsNetwork/`, over Apple's swift-crypto.
 

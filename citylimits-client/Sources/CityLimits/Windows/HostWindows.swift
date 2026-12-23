@@ -51,11 +51,19 @@ final class HostDeskWindow {
 
     private var picked: RegionHost.Player? { standing?.players.first { $0.fingerprint == pickedKey } }
 
-    /// Opens it. Alone it's all there is of the region, and leaves the chat its turn in front.
+    /// Whether something is being typed, so the keys aren't the city's.
+    var isTyping: Bool { ["address", "port"].contains { view.textField(named: $0)?.isFocused == true } }
+
+    func isShown(in windows: WindowManager) -> Bool { windows.isOpen(frame) && !windows.isMinimized(frame) }
+
+    /// Opens it, in the middle of the screen when it's all there is of the region, and else beside
+    /// the host's city, which goes on meanwhile.
     func open(isAlone: Bool, in windows: WindowManager) {
         view.setHidden(!isAlone, named: "play")
-        windows.open(frame, at: isAlone ? view.middleOfScreen : nil, modal: !isAlone, dimsBehind: !isAlone) { [unowned self] event in
+        frame.showsMinimizeButton = !isAlone
+        windows.open(frame, at: isAlone ? view.middleOfScreen : Vector2(x: 8, y: 0)) { [unowned self, unowned windows] event in
             switch event {
+            case .minimizeRequested: windows.minimize(frame)
             case .closeRequested: onClose?()
             case .view(.selected(control: "mayors", let index, item: _)):
                 pickedKey = standing.flatMap { $0.players.indices.contains(index) ? $0.players[index].fingerprint : nil }
@@ -71,7 +79,7 @@ final class HostDeskWindow {
         switch name {
         case "invite":
             let address = (view.text(named: "address") ?? "").trimmingCharacters(in: .whitespaces)
-            guard let port = Int(view.text(named: "port") ?? ""), (1...65535).contains(port) else { return say(gameText.string(RegionText.badPort), isProblem: true) }
+            guard let port = RegionPort(view.trimmed("port"))?.number else { return say(gameText.string(RegionText.badPort), isProblem: true) }
             onChoice?(.invite(invitesAs, address: address, port: port))
         case "letIn": if let picked { onChoice?(.letIn(picked)) }
         case "remove": if let picked { onChoice?(.remove(picked)) }

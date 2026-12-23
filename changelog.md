@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.703
+
+- **Online on the main menu** takes the place of Regions and Join Region. Your own regions and the ones you've joined are in one list: pick one to host or join it, or paste an invite.
+- **Host and you're in.** Found a city and play while you wait for others, with the invites and players in a window beside it. It no longer stops you playing while it's open.
+- **Regions are for playing online.** One you've played alone can still be hosted. A city on its own plays as it always has.
+
 ## 0.9.702
 
 - **The Neighbours map takes over from the region view.** Its button is at the left end of the tool strip, where the Region and City switch was, and in every kind of game. The tools have their room back in a small window.

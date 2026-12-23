@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A new region to host: its name and its port. Its land comes next (terrain.uix). -->
+<UIScript version="1">
+  <Window width="360" height="138"/>
+
+  <String name="newLabel" table="22" index="72"/>
+  <String name="portLabel" table="22" index="73"/>
+  <String name="back" table="1" index="2"/>
+  <String name="next" table="4" index="16"/>
+
+  <!-- Next, or Enter in a field, goes on to the land. -->
+  <Form name="newRegionForm" submit="next">
+    <Text name="newLabel" x="14" y="11" width="240" height="12" style="small" string="newLabel"/>
+    <TextField name="new" x="14" y="26" width="240" height="28" maximumLength="32"/>
+    <Text name="portLabel" x="262" y="11" width="84" height="12" style="small" string="portLabel"/>
+    <TextField name="port" x="262" y="26" width="84" height="28" maximumLength="5"/>
+    <Text name="problem" x="14" y="66" width="332" height="12" style="smallWarning"/>
+    <Button name="back" x="158" y="96" width="90" height="28" string="back" style="button"/>
+    <Button name="next" x="256" y="96" width="90" height="28" string="next" style="primary"/>
+  </Form>
+</UIScript>

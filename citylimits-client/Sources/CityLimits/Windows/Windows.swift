@@ -18,6 +18,9 @@ extension UIView {
         setHidden(!warning, named: name + "Warning")
     }
 
+    /// What's in a field, without the spaces around it.
+    func trimmed(_ name: String) -> String { (text(named: name) ?? "").trimmingCharacters(in: .whitespaces) }
+
     /// Wraps `text` to the width of the control called `name`, at the size its style gives,
     /// keeping its own line breaks.
     func setWrapped(_ text: String, named name: String, fontSize: Int? = nil) {

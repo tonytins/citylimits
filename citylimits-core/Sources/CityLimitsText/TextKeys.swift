@@ -52,8 +52,7 @@ public enum AlertText: String, TextKey {
 public enum MenuText: String, TextKey {
     public static let table = 3
 
-    case joinRegion
-    case regions
+    case online
     case settings
     case quit
     case editing
@@ -783,7 +782,8 @@ public enum RegionNewsText: String, TextKey {
 public enum RegionText: String, TextKey {
     public static let table = 22
 
-    case joinTitle
+    case ownRegion
+    case newRegionTitle
     case region
     case newRegion
     case needsInvite
@@ -881,7 +881,6 @@ public enum RegionText: String, TextKey {
     case visiting
     case visitingNews
     case tripTitle
-    case regionsTitle
     case pickOrFound
     case pickToPlay
     case regionSaved
@@ -912,11 +911,11 @@ public enum RegionText: String, TextKey {
     case agentInviteCopied
     case leave
     case host
-    case play
+    case join
 
     public var variables: Int {
         switch self {
-        case .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .otherReason, .notDone, .mayor, .nameLength,
+        case .ownRegion, .newRegion, .connecting, .waitingForTrust, .founding, .arrived, .otherReason, .notDone, .mayor, .nameLength,
             .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
             .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .regionSaved, .togetherTitle, .modsTitle, .loseMods, .spectatorNews, .agentNews, .spectatorWaiting, .agentWaiting: 1
         case .region, .unreachable, .version, .took, .back,

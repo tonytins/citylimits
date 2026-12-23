@@ -16,7 +16,7 @@ A region takes the mods installed on your computer when it begins, or the first 
 
 To give the region the mods you have now:
 
-1. Close it, and on the main menu choose **Regions**.
+1. Close it, and on the main menu choose **Online**.
 2. Pick the region and press **Mods**. It lists what the region runs on, who made each, and what you have.
 3. Press **Use my mods**. It takes all of yours, and the prices and balance of your version with them.
 
@@ -26,24 +26,29 @@ While a region is open, **Mods** shows what it runs on: in the host's window, an
 
 ## Open it
 
-1. On the main menu, choose **Regions**.
-2. Give your name, and pick a region or name a new one. A new one's land comes next, once you've pressed Play or Host: choose where the sea is and what's in the middle, paint on it, or press Generate until you like it. The lines on it are the borders between its four cities. It can't be changed once the region begins.
-3. Leave the port at 4321 unless something else uses it, and press **Host**. For a new region, **Accept** then opens it on its land.
+1. On the main menu, choose **Online**, and give your name.
+2. Pick one of your own regions, which say `yours`, and press **Host**. Leave the port at 4321 unless something else uses it.
 
-If you've played the region alone, its cities may be at different dates. The game asks before it brings them together: the ones behind run up to the latest with no mayor and no disasters, and the region as it was stays in your list as `(offline)`.
+For a new one, press **New region** and name it. Its land comes next: choose where the sea is and what's in the middle, paint on it, or press Generate until you like it. The lines on it are the borders between its four cities. It can't be changed once the region begins, which is when you press **Accept**.
 
-That opens the host's window. **Play here too** gives you a city of your own. To come back to the window while you play, press Escape and choose **Players and invites**.
+If you've played the region alone, as CityLimits before 0.9.703 could, its cities may be at different dates. The game asks before it brings them together: the ones behind run up to the latest with no mayor and no disasters, and the region as it was stays in your list as `(offline)`.
+
+You go straight in, and the region is open while you play. If you have no city there, pick an empty quarter and found one, and friends can join whenever they like.
+
+The host's window opens beside your city. Close it when it's in the way, and to have it back, press Escape and choose **Players and invites**.
+
+To host without playing, choose **Leave the region** where you'd pick a quarter. The host's window stays, your place among the four mayors is free for somebody else, and **Play here too** takes you back in. When four mayors have places already, you get that window from the start.
 
 ## Let a friend in
 
 1. In the host's window, check **Where players reach you**. It starts as your address on your own network, and [the next section](#how-friends-reach-you) says what to put there for a friend elsewhere.
 2. Press **Copy an invite** and send it to them, somewhere private. An invite is for one person, so make one each.
-3. They choose **Join Region** on the main menu, paste it, and press Join.
+3. They choose **Online** on the main menu, give a name, paste it, and press **Join**.
 4. Their name shows up in your list. Pick it, and compare the key under the list with the one on their screen, over a call or a chat you trust. If they match, press **Let in**.
 
 Comparing keys is worth the few seconds: whoever reads an invite first can use it, and can call themselves anything. The key can't be faked.
 
-Your friend picks an empty quarter and founds a city. From then on they come back from the list in Join Region, with no invite.
+Your friend picks an empty quarter and founds a city. From then on they come back from the list in Online, with no invite.
 
 ## Spectators and agents
 
@@ -53,7 +58,7 @@ Someone can come to watch. Under the address, choose who the next invite is for:
 - **Spectator**: they look at every city and chat, and change nothing. There's room for 8, beside the four mayors.
 - **Agent**: a program that watches, such as [one for an AI model](./agent.md). There's room for 4.
 
-A spectator joins as anyone does, from Join Region. To play later they need a mayor's invite.
+A spectator joins as anyone does, from Online. To play later they need a mayor's invite.
 
 Agents stay out until you say otherwise. **Agents may** has the choice for all of them: **Stay out**, **Watch**, or **Watch, chat**. What an agent sees and hears, it may pass on to whoever runs it, and from there to a company whose AI it is, so ask your players first. Choosing **Stay out** again sends away any who are there.
 

@@ -1,14 +1,14 @@
 // Joining a region over a network, and playing in one. On screen, a player is a mayor.
 
 1.mayorLabel ^Your name, Mayor^
-2.inviteLabel ^Invite, from the region's host^
+2.inviteLabel ^Or an invite, from a region's host^
 3.paste ^Paste^
-4.knownLabel ^Regions you've been let into^
+4.ownRegion ^%s, yours^
 5.join ^Join^
-6.joinTitle ^Join a region^
+6.newRegionTitle ^New region^
 7.region ^%s, at %s^
 8.newRegion ^No city yet, at %s^
-9.needsInvite ^Paste an invite, or pick a region^
+9.needsInvite ^Pick a region, or paste an invite^
 10.foundTitle ^Found your city^
 11.progressTitle ^Joining the region^
 12.connecting ^Looking for %s^
@@ -63,11 +63,11 @@
 
 // Hosting a region.
 70.hostTitle ^Host a region^
-71.regionsLabel ^Your regions^
-72.newLabel ^Or a new one, named^
+71.regionsLabel ^Regions^
+72.newLabel ^Region name^
 73.portLabel ^Port^
 74.host ^Host^
-75.needsRegion ^Pick a region, or name a new one^
+75.needsRegion ^Name the region^
 76.regionExists ^There's already a region called %s^
 77.badPort ^A port is a number from 1 to 65535^
 78.opening ^Opening %s^
@@ -137,9 +137,6 @@
 150.tripTitle ^On the way^
 
 // Playing a region alone.
-160.regionsTitle ^Regions^
-161.play ^Play^
-162.playAbout ^Play has every city to yourself. Host lets other mayors in.^
 163.pickOrFound ^Pick a city to play, or an empty quarter to found one^
 164.pickToPlay ^Pick a city to play^
 165.regionSaved ^Every city in %s is saved^

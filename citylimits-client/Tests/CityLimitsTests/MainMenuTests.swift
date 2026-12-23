@@ -32,7 +32,7 @@ struct MainMenuTests {
     @Test(arguments: [(800, 600), (1280, 720), (3840, 2160), (2560, 620), (800, 1400)])
     func theMenuFitsItsWindow(width: Int, height: Int) {
         let layout = MainMenuLayout(width: Float(width), height: Float(height))
-        let last = layout.optionBounds(7, textWidth: 140)
+        let last = layout.optionBounds(6, textWidth: 140)
         #expect(last.y + last.height < Float(height))
         let tower = layout.tower(shape: 784.0 / 2000)
         #expect(tower.x > last.x + last.width)

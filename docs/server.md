@@ -145,7 +145,7 @@ The clock then runs by itself while any mayor is there, so `run` is refused, and
 A player gets in with an invite, and only once you trust them:
 
 1. Ask for an invite, with the address your computer has for them, and send them the line. Each is for one person.
-2. They choose Join Region on the game's main menu and paste it, and a `waiting` event gives their fingerprint.
+2. They choose Online on the game's main menu and paste it, and a `waiting` event gives their fingerprint.
 3. `trust` that fingerprint. From then on they come back without an invite.
 
 | Line | Does | Answer besides `ok` |
@@ -189,20 +189,17 @@ The game joins with a spectator's invite as with any other, and [a host in the g
 
 [Hosting a region](./hosting.md) is the guide to this, step by step.
 
-Regions on the main menu lists your regions, and makes new ones. Pick one and **Host** to open it, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
+Online on the main menu lists your regions with the ones you've joined, and makes new ones. Pick one of yours and **Host** to open it, with no server to run beside it. Its folder is in `Documents/CityLimits/Regions`, or a `Regions` folder beside a portable game, and is the same as a server's, so either can open it, one at a time.
 
-One window has what the host decides: an invite to copy for a mayor, a spectator, or an agent, who may come in, who leaves, who is elected mayor of a city whose own isn't there, the speed, the disasters, what agents may do, and whether the hybrid is required. **Play here too** gives the host a city of their own, under the same rules as anyone's. The region is open for as long as the game is hosting it, and closing it saves every city.
+One window has what the host decides: an invite to copy for a mayor, a spectator, or an agent, who may come in, who leaves, who is elected mayor of a city whose own isn't there, the speed, the disasters, what agents may do, and whether the hybrid is required. It opens beside the host's own city, which they play while others come and go, under the same rules as anyone's. A host may also leave the playing to others. The region is open for as long as the game is hosting it, and closing it saves every city.
 
 The address in the window is this computer's on its own network. Change it to the one players reach you by if they aren't on it.
 
 ## Playing a region alone
 
-**Play**, in the same window, opens a region with no port, so nothing outside the game can reach it. Every city in it is yours: pick one on the neighbours map to play it, or an empty quarter to found another. Only the city you're in moves on, with the disasters chosen in Settings. The others wait, each at its own date, and a new one begins when the region did. It runs on while you look at the map, and waits while a menu or another window holds the screen or you visit another mayor's city. What you do is kept as you do it, so there's nothing to lose by not saving.
+The game could do this until 0.9.703, and what's left of it is to go, as [the roadmap](./ROADMAP.md) says. A region played alone had no port, and only the city its player was in moved on. The others waited, each at its own date.
 
-A region is the same either way, so one played alone can be hosted later, and the other way round:
-
-- Hosting it, its cities [come to one date](#regions-played-alone) first, and you're mayor of the city you played last. The others have no mayor, and you can elect players to them.
-- Playing a region you've hosted, the other mayors' cities stay theirs, and you can visit them. A city with no mayor is yours to play.
+One can still be hosted. Its cities [come to one date](#regions-played-alone) first, and you're mayor of the city you played last. The others have no mayor, and you can elect players to them.
 
 ## The region's folder
 

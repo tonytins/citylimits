@@ -40,8 +40,8 @@ struct MainMenuLayout {
     }
 }
 
-/// The main menu: the game's name over New Game, Load Game, Scenarios, Regions, Join Region, Photo
-/// Album, Settings, and Quit, and a tower over the skyline that scrolls by behind them. Its windows open
+/// The main menu: the game's name over New Game, Load Game, Scenarios, Online, Photo Album,
+/// Settings, and Quit, and a tower over the skyline that scrolls by behind them. Its windows open
 /// over it.
 @MainActor
 final class MainMenu {
@@ -51,7 +51,6 @@ final class MainMenu {
         case loadCity(LoadedCity, file: URL?)
         case playChallenge(CitySimulation)
         case editScenario(ScenarioEdit, city: CitySimulation)
-        case playRegion(OwnRegion)
         case hostRegion(OwnRegion, port: Int)
         case shapeRegion(RegionToShape)
         case joinRegion(JoinRequest)
@@ -65,15 +64,14 @@ final class MainMenu {
     }
 
     private enum Item: CaseIterable {
-        case newGame, loadGame, scenarios, regions, joinRegion, photoAlbum, settings, quit
+        case newGame, loadGame, scenarios, online, photoAlbum, settings, quit
 
         var title: String {
             switch self {
             case .newGame: gameText.string(MenuText.newGame)
             case .loadGame: gameText.string(MenuText.loadGame)
             case .scenarios: gameText.string(MenuText.scenarios)
-            case .joinRegion: gameText.string(MenuText.joinRegion)
-            case .regions: gameText.string(MenuText.regions)
+            case .online: gameText.string(MenuText.online)
             case .photoAlbum: gameText.string(PhotoText.album)
             case .settings: gameText.string(MenuText.settings)
             case .quit: gameText.string(MenuText.quit)
@@ -98,9 +96,8 @@ final class MainMenu {
     private let album: AlbumWindow
     private let load: LoadWindow
     private let scenarios: ScenarioWindow
-    private let join: JoinWindow
     private let regions: RegionsKeeper
-    private let ownRegions: RegionsWindow
+    private let online: OnlineWindow
     private let installed: () -> (definitions: CityDefinitions, problems: [String])
     private var choice: Choice?
     // What brings the menu in, and the phrases that are left on the rooftops afterwards.
@@ -122,13 +119,11 @@ final class MainMenu {
         self.load = load
         album = AlbumWindow(folder: photosFolder)
         self.scenarios = scenarios
-        join = JoinWindow(regions: regions)
         self.regions = regions
-        ownRegions = RegionsWindow(regions: regions, folder: regionsFolder, installed: installed)
-        join.onJoin = { [unowned self] request in choice = .joinRegion(request) }
-        ownRegions.onPlay = { [unowned self] region in choice = .playRegion(region) }
-        ownRegions.onShape = { [unowned self] region in choice = .shapeRegion(region) }
-        ownRegions.onHost = { [unowned self] region, port in choice = .hostRegion(region, port: port) }
+        online = OnlineWindow(regions: regions, folder: regionsFolder, installed: installed)
+        online.onJoin = { [unowned self] request in choice = .joinRegion(request) }
+        online.onShape = { [unowned self] region in choice = .shapeRegion(region) }
+        online.onHost = { [unowned self] region, port in choice = .hostRegion(region, port: port) }
         newCity.onStart = { [unowned self] chosen in choice = .newCity(chosen) }
         load.onOpen = { [unowned self] loaded, file in choice = .loadCity(loaded, file: file) }
         scenarios.onPlay = { [unowned self] city in choice = .playChallenge(city) }
@@ -190,7 +185,7 @@ final class MainMenu {
         switch land {
         case .city: newCity.reopen(in: windows)
         case .scenario: newScenario.reopen(in: windows)
-        case .region: ownRegions.reopen(in: windows)
+        case .region: online.reopenNew(in: windows)
         }
     }
 
@@ -231,13 +226,12 @@ final class MainMenu {
         if windows.isOpen(newCity.frame) { newCity.refresh() }
         if windows.isOpen(newScenario.frame) { newScenario.refresh() }
         if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: windows) }
-        if windows.isOpen(join.frame) { join.refresh() }
-        if windows.isOpen(ownRegions.frame) { ownRegions.refresh() }
-        ownRegions.mods.refresh()
+        if windows.isOpen(online.frame) { online.refresh(in: windows) }
+        online.mods.refresh()
         load.refresh()
         album.refresh(in: windows)
         scenarios.refresh()
-        if IsKeyPressed(.escape), let front = windows.frontWindow, front !== ownRegions.mods.frame || !ownRegions.mods.isWorking {
+        if IsKeyPressed(.escape), let front = windows.frontWindow, front !== online.mods.frame || !online.mods.isWorking {
             windows.close(front)
             if front === settingsWindow.frame { settings.save() }
         }
@@ -250,8 +244,7 @@ final class MainMenu {
         case .loadGame: load.open(in: windows)
         case .scenarios: scenarios.open(in: windows)
         case .photoAlbum: album.open(in: windows)
-        case .joinRegion: join.open(in: windows)
-        case .regions: ownRegions.open(in: windows)
+        case .online: online.open(in: windows)
         }
     }
 
