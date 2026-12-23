@@ -6,7 +6,7 @@
 4.challengeLostTitle ^Challenge lost^
 5.challengeWon ^%s: every goal met by %s. The city is yours to keep.^
 6.challengeLost ^%s: by %s, %s of %s goals were missed: %s. The city is yours to keep.^
-7.autosaveFailed ^Autosave failed: %s^
+7.autosaveFailed ^Autosave failed^
 8.meetGoals ^%s: goals due by %s^
 9.badFileName ^%s can't be used as a file's name^
 10.replaceCityTitle ^Replace a saved city?^
@@ -14,7 +14,6 @@
 12.saved ^Saved %s to %s^
 13.autosaved ^Autosaved %s^
 14.leaveForMenu ^Leave %s for the menu?^
-15.leaveAndQuit ^Leave %s and quit?^
 16.leaveForCity ^Leave %s for %s?^
 17.unsavedDuringDisaster ^Changes since the last save will be lost. The city can't be saved until the disaster is over.^
 18.unsaved ^Changes since the last save will be lost.^
@@ -27,3 +26,12 @@
 25.openAutosave ^%s wasn't saved before the game closed. Its autosave is from %s.^
 26.autosaveUnreadableTitle ^The autosave can't be opened^
 27.autosaveUnreadable ^%s: %s^
+28.quitTitle ^Quit CityLimits^
+29.quit ^Are you sure you want to quit?^
+30.hasChanges ^%s has changes that aren't saved.^
+31.saveAndQuit ^Save and Quit^
+32.quitWithoutSaving ^Quit Without Saving^
+33.saveAndLeave ^Save and Leave^
+34.leaveWithoutSaving ^Leave Without Saving^
+35.notExportedTitle ^Not exported^
+36.settingsNotSavedTitle ^Settings not saved^

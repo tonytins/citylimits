@@ -32,6 +32,7 @@ final class HostSession {
     private let desk: HostDeskWindow
     private let elect = ElectWindow()
     private let confirm = ConfirmWindow()
+    private let leaveWindow = LeaveWindow()
     private let notice = NoticeWindow()
     private let mods = ModsWindow()
     private let menu = RegionMenuWindow(document: "hostmenu")
@@ -70,7 +71,7 @@ final class HostSession {
             case .desk: openDesk()
             case .chat: play?.openChat()
             case .leave: askToClose(.toMenu)
-            case .quit: askToClose(.quit)
+            case .quit: askToQuit()
             case .mods: break
             }
         }
@@ -217,7 +218,7 @@ final class HostSession {
         own.onEscape = { [unowned self] in menu.open(keyExchange: play?.keyExchange, in: windows) }
         own.onLink = { [unowned self] link in if link == Self.deskLink { openDesk() } }
         own.onScreen = { [unowned self] screen in
-            for frame in [menu.frame, elect.frame, notice.frame, mods.frame] { screen.add(frame, dims: true) }
+            for frame in [menu.frame, elect.frame, notice.frame, mods.frame, leaveWindow.frame] { screen.add(frame, dims: true) }
             screen.add(confirm.frame, dims: true, closesWithEscape: false)
             let isTyping = screen.isTyping
             screen.isTyping = { [unowned self] in isTyping() || desk.isTyping }
@@ -249,8 +250,24 @@ final class HostSession {
 
     // MARK: Closing
 
+    // The mayors who'd have to stop playing.
+    private var others: [RegionHost.Player] {
+        hosted.standing?.players.filter { $0.state == .here && $0.role == .mayor && $0.fingerprint != me } ?? []
+    }
+
+    /// Asks before the game quits, as when the window's close button is pressed. With others in the
+    /// region, the question is about them.
+    func askToQuit() {
+        if case .closed = hosted.stage { return leaving = .quit }
+        // It's being saved, and the game quits after it.
+        guard closing == nil else { return closing = .quit }
+        guard others.isEmpty else { return askToClose(.quit) }
+        play?.screen?.view.cancelStroke()
+        leaveWindow.askToQuit(in: windows) { [unowned self] in close(.quit) }
+    }
+
     private func askToClose(_ leave: RegionLeave) {
-        let others = hosted.standing?.players.filter { $0.state == .here && $0.role == .mayor && $0.fingerprint != me } ?? []
+        let others = others
         guard let first = others.first else { return close(leave) }
         confirm.ask(
             gameText.string(RegionText.closeTitle),

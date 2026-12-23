@@ -7,6 +7,8 @@ public enum ButtonText: String, TextKey {
     case replace
     case leave
     case stay
+    case yes
+    case no
 }
 
 /// What the game tells the player in a notice, a question, or a line on the ticker.
@@ -27,7 +29,6 @@ public enum AlertText: String, TextKey {
     case saved
     case autosaved
     case leaveForMenu
-    case leaveAndQuit
     case leaveForCity
     case unsavedDuringDisaster
     case unsaved
@@ -40,10 +41,19 @@ public enum AlertText: String, TextKey {
     case openAutosave
     case autosaveUnreadableTitle
     case autosaveUnreadable
+    case quitTitle
+    case quit
+    case hasChanges
+    case saveAndQuit
+    case quitWithoutSaving
+    case saveAndLeave
+    case leaveWithoutSaving
+    case notExportedTitle
+    case settingsNotSavedTitle
 
     public var variables: Int {
         switch self {
-        case .autosaveFailed, .badFileName, .replaceCity, .autosaved, .leaveForMenu, .leaveAndQuit, .modsSkipped, .replaceExport: 1
+        case .badFileName, .replaceCity, .autosaved, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport: 1
         case .challengeWon, .meetGoals, .saved, .leaveForCity, .exported, .openAutosave, .autosaveUnreadable: 2
         case .savedKeepingOld: 3
         case .challengeLost: 5

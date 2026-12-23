@@ -20,6 +20,7 @@ final class PlaySession {
     let screen: CityScreen
     private var city: CitySimulation { screen.city }
     private let gameMenu = GameMenuWindow()
+    private let leaveWindow = LeaveWindow()
     private let settingsWindow = SettingsWindow()
     private let load: LoadWindow
     private let settings: SettingsKeeper
@@ -50,6 +51,7 @@ final class PlaySession {
         self.exportsFolder = exportsFolder
         self.unsaved = unsaved
         screen.add(gameMenu.frame, dims: true)
+        screen.add(leaveWindow.frame, dims: true)
         settingsWindow.add(to: screen)
         screen.add(load.frame, dims: true) { [unowned load] bounds in load.draw(in: bounds) }
         screen.onEscape = { [unowned self] in gameMenu.open(in: screen.windows) }
@@ -63,7 +65,7 @@ final class PlaySession {
             city.perform(.setDisasters(chosen.randomDisasters))
         }
         settingsWindow.onClose = { [unowned settings] _ in settings.save() }
-        settings.onProblem = { [unowned screen] problem in screen.advise(problem) }
+        settings.onProblem = { [unowned self] problem in tell(.settingsNotSavedTitle, problem) }
         city.perform(.setDisasters(settings.settings.randomDisasters))
         // A city copied out of a region has made-up neighbours again.
         city.neighbours.leaveRegion()
@@ -117,7 +119,7 @@ final class PlaySession {
         case .export: export(confirmed: false)
         case .settings: settingsWindow.open(settings, in: screen.windows)
         case .mainMenu: leaveOrAsk(.toMenu)
-        case .quit: leaveOrAsk(.quit)
+        case .quit: askToQuit()
         }
     }
 
@@ -125,11 +127,12 @@ final class PlaySession {
 
     /// Saves the city under its name. Saving over its own file is plain saving, an autosave's
     /// city counting as its own; replacing another city's file of the same name asks first. While
-    /// a disaster is under way, it doesn't save at all, and a notice says so.
-    private func save(confirmed: Bool) {
+    /// a disaster is under way, it doesn't save at all, and a notice says so. `then` is done once
+    /// the city is saved, and not if it isn't.
+    private func save(confirmed: Bool, then: @escaping () -> Void = {}) {
         guard !noticeDisaster() else { return }
         guard let name = CityFiles.fileName(for: city.name) else {
-            screen.advise(gameText.string(AlertText.badFileName, city.name))
+            tell(.notSavedTitle, gameText.string(AlertText.badFileName, city.name))
             return
         }
         let file = citiesFolder.appendingPathComponent(name)
@@ -145,7 +148,7 @@ final class PlaySession {
                 gameText.string(AlertText.replaceCityTitle), gameText.string(AlertText.replaceCity, name),
                 yes: gameText.string(ButtonText.replace), no: gameText.string(ButtonText.cancel), in: screen.windows
             ) { [unowned self] isYes in
-                if isYes { save(confirmed: true) }
+                if isYes { save(confirmed: true, then: then) }
             }
             return
         }
@@ -155,7 +158,7 @@ final class PlaySession {
             kept = try CityFiles.write(city, to: file)
         } catch {
             warn(error.message)
-            screen.advise(error.message)
+            tell(.notSavedTitle, error.message)
             return
         }
         (cityFile, savedCity, autosavedCity) = (file, snapshot, snapshot)
@@ -166,6 +169,14 @@ final class PlaySession {
         } else {
             screen.advise(gameText.string(AlertText.saved, city.name, name))
         }
+        then()
+    }
+
+    // What the player asked for wasn't done, and it could cost them the city, so it isn't left to
+    // the ticker.
+    private func tell(_ title: AlertText, _ problem: String) {
+        screen.view.cancelStroke()
+        screen.notice.show(gameText.string(title), problem, in: screen.windows)
     }
 
     // Says a city isn't written while a disaster is under way. False when there's none.
@@ -182,7 +193,7 @@ final class PlaySession {
     private func export(confirmed: Bool) {
         guard !noticeDisaster() else { return }
         guard let name = CityFiles.fileName(for: city.name, extension: MicropolisImport.fileExtension) else {
-            screen.advise(gameText.string(AlertText.badFileName, city.name))
+            tell(.notExportedTitle, gameText.string(AlertText.badFileName, city.name))
             return
         }
         let file = exportsFolder.appendingPathComponent(name)
@@ -199,7 +210,7 @@ final class PlaySession {
             try CityFiles.write(city, to: file)
         } catch {
             warn(error.message)
-            screen.advise(error.message)
+            tell(.notExportedTitle, error.message)
             return
         }
         gameLog.info("Exported \(city.name) to \(file.path)")
@@ -229,7 +240,7 @@ final class PlaySession {
             kept = try CityFiles.write(city, to: file)
         } catch {
             warn("Autosave failed: \(error.message)")
-            screen.advise(gameText.string(AlertText.autosaveFailed, error.message))
+            tell(.autosaveFailed, error.message)
             return
         }
         autosavedCity = snapshot
@@ -245,22 +256,31 @@ final class PlaySession {
         do throws(FormatError) { try unsaved.remove() } catch { warn(error.message) }
     }
 
-    // Leaving a city with changes since its last save asks first, so a city isn't lost by a click.
+    /// Asks before the game quits, as when the window's close button is pressed.
+    func askToQuit() {
+        if hasUnsavedChanges { return leaveOrAsk(.quit) }
+        screen.view.cancelStroke()
+        leaveWindow.askToQuit(in: screen.windows) { [unowned self] in leaving = .quit }
+    }
+
+    // Leaving a city with changes since its last save asks whether to save it first. One that
+    // can't be saved, as during a disaster, can only be left as it is.
     private func leaveOrAsk(_ leave: Leave) {
         guard hasUnsavedChanges else {
             leaving = leave
             return
         }
-        let question = switch leave {
-        case .toMenu: gameText.string(AlertText.leaveForMenu, city.name)
-        case .quit: gameText.string(AlertText.leaveAndQuit, city.name)
-        case .open(let loaded, _): gameText.string(AlertText.leaveForCity, city.name, loaded.city.name)
+        let (title, destination): (String, LeaveWindow.Destination) = switch leave {
+        case .toMenu: (gameText.string(AlertText.leaveForMenu, city.name), .elsewhere)
+        case .quit: (gameText.string(AlertText.quitTitle), .quit)
+        case .open(let loaded, _): (gameText.string(AlertText.leaveForCity, city.name, loaded.city.name), .elsewhere)
         }
-        let unsaved = gameText.string(city.holdsSaving ? AlertText.unsavedDuringDisaster : .unsaved)
-        screen.confirm.ask(
-            question, unsaved, yes: gameText.string(ButtonText.leave), no: gameText.string(ButtonText.stay), in: screen.windows
-        ) { [unowned self] isYes in
-            if isYes { leaving = leave }
-        }
+        let isHeld = city.holdsSaving
+        screen.view.cancelStroke()
+        leaveWindow.ask(
+            title, isHeld ? gameText.string(AlertText.unsavedDuringDisaster) : gameText.string(AlertText.hasChanges, city.name),
+            to: destination, in: screen.windows,
+            save: isHeld ? nil : { [unowned self] in save(confirmed: false) { [unowned self] in leaving = leave } }
+        ) { [unowned self] in leaving = leave }
     }
 }

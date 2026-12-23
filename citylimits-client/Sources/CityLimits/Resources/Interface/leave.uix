@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Asked before the player quits, or leaves something they've changed, in a modal window that dims
+     what's behind it. The game gives it the question and the words on its buttons, and shows Save
+     only while there's something that can be saved. Yes is for when nothing would be lost. -->
+<UIScript version="1">
+  <Window width="440" height="132"/>
+
+  <String name="yes" table="1" index="7"/>
+
+  <Text name="message" x="14" y="14" width="412" height="72"/>
+  <HStack name="answers" x="14" y="94" width="412" spacing="8">
+    <HStack name="gap"/>
+    <Button name="cancel" width="96" height="26" style="button"/>
+    <Button name="leave" width="164" height="26" style="button"/>
+    <Button name="yes" width="96" height="26" string="yes" style="button"/>
+    <Button name="save" width="128" height="26" style="primary"/>
+  </HStack>
+</UIScript>

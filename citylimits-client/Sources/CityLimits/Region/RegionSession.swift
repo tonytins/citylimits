@@ -31,7 +31,7 @@ final class RegionSession {
             case .mods: play.openMods()
             case .chat: play.openChat()
             case .leave: leave(.toMenu)
-            case .quit: leave(.quit)
+            case .quit: askToQuit()
             case .desk: break
             }
         }
@@ -41,6 +41,9 @@ final class RegionSession {
 
     /// Lets go of the region, and releases what the session drew with. Call before `CloseWindow`.
     func unload() { play.unload() }
+
+    /// Asks before the game quits, as when the window's close button is pressed.
+    func askToQuit() { play.askToQuit { [unowned self] in leave(.quit) } }
 
     private func leave(_ leave: RegionLeave) {
         // It may have been renamed since.

@@ -11,6 +11,7 @@ final class LandSession {
     enum Leave {
         case accepted
         case back
+        case quit
     }
 
     /// What the land is for. A region goes by its name, and has room for so many cities.
@@ -30,6 +31,7 @@ final class LandSession {
     private let windows = WindowManager()
     private lazy var wholeWindows = WholeWindows(windows)
     private let confirm = ConfirmWindow()
+    private let leaveWindow = LeaveWindow()
     // The tile the brush was last on, while it's painting.
     private var lastPainted: (x: Int, y: Int)?
 
@@ -63,6 +65,9 @@ final class LandSession {
         panel.unload()
     }
 
+    /// Asks before the game quits, as when the window's close button is pressed.
+    func askToQuit() { leaveWindow.askToQuit(in: windows) { [unowned self] in leaving = .quit } }
+
     private func goBack() {
         askIfPainted(.leaveTitle, .leaveQuestion, yes: gameText.string(ButtonText.back)) { [unowned self] in leaving = .back }
     }
@@ -85,6 +90,7 @@ final class LandSession {
         panel.movePicture(view, in: windows)
         if windows.hasModal {
             lastPainted = nil
+            if IsKeyPressed(.escape) { windows.close(leaveWindow.frame) }
         } else {
             let wheel = GetMouseWheelMove()
             if wheel != 0, !windows.contains(pointer) { view.camera.zoom(at: pointer, by: wheel) }

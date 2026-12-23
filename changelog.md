@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.911
+
+- **Quitting asks first**, from the menu or the window's close button, and offers to save if there's anything to save. Leaving a city for the menu or for another one offers it too.
+- **A save that fails opens a window** that says why, instead of a line on the news ticker. So does an autosave or an export.
+
 ## 0.9.909
 
 - **About CityLimits**, on the main menu: the version and the licence, the people and the AI models that worked on it, and the work it's built with, each with its licence to read.

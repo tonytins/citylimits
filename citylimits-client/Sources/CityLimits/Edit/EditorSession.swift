@@ -21,6 +21,7 @@ final class EditorSession {
     private let assets: GameAssets
     private let settings: SettingsKeeper
     private let menu = EditorMenuWindow()
+    private let leaveWindow = LeaveWindow()
     private let settingsWindow = SettingsWindow()
     private let details = ScenarioDetailsWindow()
     private(set) var leaving: Leave?
@@ -50,6 +51,7 @@ final class EditorSession {
     private func attach() {
         screen.leaveOutAdvisors()
         screen.add(menu.frame, dims: true)
+        screen.add(leaveWindow.frame, dims: true)
         settingsWindow.add(to: screen)
         screen.add(details.frame, dims: true)
         screen.onEscape = { [unowned self] in menu.open(testing: edit.isTesting, in: screen.windows) }
@@ -60,7 +62,7 @@ final class EditorSession {
             guard !edit.isTesting else { return }
             details.open(edit.scenario, canMoveStart: edit.canMoveStart(city), in: screen.windows)
         }
-        settings.onProblem = { [unowned self] problem in screen.advise(problem) }
+        settings.onProblem = { [unowned self] problem in tell(.settingsNotSavedTitle, problem) }
         city.perform(.setDisasters(settings.settings.randomDisasters))
         refreshDraft()
     }
@@ -128,7 +130,7 @@ final class EditorSession {
         case .mainMenu:
             leaveOrAsk(.toMenu)
         case .quit:
-            leaveOrAsk(.quit)
+            askToQuit()
         }
     }
 
@@ -165,16 +167,17 @@ final class EditorSession {
 
     /// Saves the scenario, its city with it, to the player's scenarios folder. Saving over
     /// its own file is plain saving; replacing another scenario of the same name asks first.
-    private func save(confirmed: Bool) {
+    /// `then` is done once it's saved, and not if it isn't.
+    private func save(confirmed: Bool, then: @escaping () -> Void = {}) {
         guard !edit.isTesting else {
-            screen.advise(gameText.string(EditorText.notWhileTesting))
+            tell(.notSavedTitle, gameText.string(EditorText.notWhileTesting))
             return
         }
         let path: URL
         do throws(FormatError) {
             path = try edit.savePath()
         } catch {
-            screen.advise(error.message)
+            tell(.notSavedTitle, error.message)
             return
         }
         if !confirmed, FileManager.default.fileExists(atPath: path.path), path.standardizedFileURL != edit.file.standardizedFileURL {
@@ -182,7 +185,7 @@ final class EditorSession {
                 gameText.string(EditorText.replaceTitle), gameText.string(EditorText.replace, path.lastPathComponent),
                 yes: gameText.string(ButtonText.replace), no: gameText.string(ButtonText.cancel), in: screen.windows
             ) { [unowned self] isYes in
-                if isYes { save(confirmed: true) }
+                if isYes { save(confirmed: true, then: then) }
             }
             return
         }
@@ -191,7 +194,7 @@ final class EditorSession {
             kept = try edit.save(city)
         } catch {
             warn(error.message)
-            screen.advise(error.message)
+            tell(.notSavedTitle, error.message)
             return
         }
         refreshDraft()
@@ -200,19 +203,36 @@ final class EditorSession {
         } else {
             screen.advise(gameText.string(AlertText.saved, edit.scenario.name, edit.file.lastPathComponent))
         }
+        then()
     }
 
-    // Leaving with changes since the last save asks first.
+    private func tell(_ title: AlertText, _ problem: String) {
+        screen.view.cancelStroke()
+        screen.notice.show(gameText.string(title), problem, in: screen.windows)
+    }
+
+    /// Asks before the game quits, as when the window's close button is pressed.
+    func askToQuit() {
+        if edit.hasChanges(city) { return leaveOrAsk(.quit) }
+        screen.view.cancelStroke()
+        leaveWindow.askToQuit(in: screen.windows) { [unowned self] in leaving = .quit }
+    }
+
+    // Leaving with changes since the last save asks whether to save first. A test has to be reset
+    // before that, so during one it can only be left.
     private func leaveOrAsk(_ leave: Leave) {
         guard edit.hasChanges(city) else {
             leaving = leave
             return
         }
-        screen.confirm.ask(
-            gameText.string(leave == .toMenu ? AlertText.leaveForMenu : .leaveAndQuit, edit.scenario.name),
-            gameText.string(AlertText.unsaved), yes: gameText.string(ButtonText.leave), no: gameText.string(ButtonText.stay), in: screen.windows
-        ) { [unowned self] isYes in
-            if isYes { leaving = leave }
-        }
+        let name = edit.scenario.name
+        screen.view.cancelStroke()
+        leaveWindow.ask(
+            leave == .quit ? gameText.string(AlertText.quitTitle) : gameText.string(AlertText.leaveForMenu, name),
+            edit.isTesting
+                ? gameText.string(AlertText.unsaved) + " " + gameText.string(EditorText.notWhileTesting) : gameText.string(AlertText.hasChanges, name),
+            to: leave == .quit ? .quit : .elsewhere, in: screen.windows,
+            save: edit.isTesting ? nil : { [unowned self] in save(confirmed: false) { [unowned self] in leaving = leave } }
+        ) { [unowned self] in leaving = leave }
     }
 }

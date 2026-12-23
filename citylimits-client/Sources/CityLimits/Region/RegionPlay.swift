@@ -35,6 +35,7 @@ final class RegionPlay {
     private let photosFolder: URL
     private let splash: SplashWindows
     private let chat: ChatWindow
+    private let leaveWindow = LeaveWindow()
     private let connect: () -> RegionLink
 
     private var link: RegionLink
@@ -120,7 +121,7 @@ final class RegionPlay {
     /// Lets go of the region, and releases what it drew with. Call before `CloseWindow`.
     func unload() {
         link.leave()
-        for frame in [progress.frame, founding.frame, notice.frame, mods.frame, chat.frame] { splash.manager.close(frame) }
+        for frame in [progress.frame, founding.frame, notice.frame, mods.frame, chat.frame, leaveWindow.frame] { splash.manager.close(frame) }
         splash.remove(quarters.frame)
         quarters.unload()
         screen?.unload()
@@ -179,7 +180,9 @@ final class RegionPlay {
         if windows.isOpen(founding.frame) { founding.refresh() }
         if hasQuarters, !wasTyping, !windows.hasModal, IsKeyPressed(.t) { openChat() }
         guard IsKeyPressed(.escape) else { return }
-        if !hasQuarters {
+        if front === leaveWindow.frame {
+            windows.close(leaveWindow.frame)
+        } else if !hasQuarters {
             onLeave?()
         } else if let front, front !== quarters.frame {
             if front !== progress.frame { windows.close(front) }
@@ -293,6 +296,13 @@ final class RegionPlay {
         mods.open(running, of: land.name, in: windows)
     }
 
+    /// Asks before the game quits, as when the window's close button is pressed. The host has the
+    /// cities, so there's nothing here to save.
+    func askToQuit(then quit: @escaping () -> Void) {
+        screen?.view.cancelStroke()
+        leaveWindow.askToQuit(in: windows, then: quit)
+    }
+
     func openChat() {
         screen?.view.cancelStroke()
         chat.open(in: windows)
@@ -330,6 +340,7 @@ final class RegionPlay {
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
         opened.add(founding.frame, dims: true)
         opened.add(notice.frame, dims: true)
+        opened.add(leaveWindow.frame, dims: true)
         opened.neighbours.onGo = { [unowned self] quarter in go(to: quarter) }
         opened.neighbours.onFound = { [unowned self] quarter in founding.open(for: quarter, in: windows) }
         opened.neighbours.onChat = { [unowned self] in openChat() }

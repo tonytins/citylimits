@@ -154,18 +154,22 @@ struct CityLimits {
             let mods = installed()
             return (loaded.city, file, words(from: mods), note(of: mods.problems) + loaded.notes)
         }
+        var isQuitting = false
         // The land for something new, or nil when the player goes back for what they were asked
-        // before it, which the menu shows again, or closes the window.
+        // before it, which the menu shows again, or quits.
         func shapeLand(for purpose: LandSession.Purpose) -> LandDraft? {
             // Picking a seed is outside the simulation, so the system's random numbers may choose it.
             let session = LandSession(purpose, seed: seed ?? Int32.random(in: 0...Int32.max), assets: assets)
-            while !WindowShouldClose() && session.leaving == nil {
+            while session.leaving == nil {
+                if WindowShouldClose() { session.askToQuit() }
                 session.update()
                 recorder?.record { session.snapshot() }
                 session.draw()
             }
             defer { session.unload() }
             if session.leaving == .accepted { return session.draft }
+            isQuitting = session.leaving == .quit
+            guard !isQuitting else { return nil }
             menu.show()
             menu.reopen(from: purpose)
             return nil
@@ -174,7 +178,8 @@ struct CityLimits {
         func edits(_ edit: ScenarioEdit, _ city: CitySimulation) -> Bool {
             gameLog.info("Editing the scenario \(edit.scenario.name) from \(edit.file.path)")
             let session = EditorSession(edit: edit, city: city, assets: assets, settings: settings)
-            while !WindowShouldClose() && session.leaving == nil {
+            while session.leaving == nil {
+                if WindowShouldClose() { session.askToQuit() }
                 session.update()
                 recorder?.record { session.screen.snapshot(.editor) }
                 session.draw()
@@ -191,7 +196,8 @@ struct CityLimits {
                 let session = HostSession(
                     region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
                     photosFolder: folders.photosFolder, words: words(from: mods))
-                while !WindowShouldClose() && session.leaving == nil {
+                while session.leaving == nil {
+                    if WindowShouldClose() { session.askToQuit() }
                     session.update()
                     recorder?.record { session.snapshot() }
                     session.draw()
@@ -201,7 +207,7 @@ struct CityLimits {
             }
             return leave == .toMenu
         }
-        menus: while !WindowShouldClose() {
+        menus: while !isQuitting {
             var playing: (city: CitySimulation, file: URL?, words: TickerText, notes: [String])
             switch menu.run(recorder: recorder) {
             case .quit:
@@ -242,7 +248,8 @@ struct CityLimits {
                     let session = RegionSession(
                         request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder,
                         photosFolder: folders.photosFolder, words: words(from: installed()))
-                    while !WindowShouldClose() && session.leaving == nil {
+                    while session.leaving == nil {
+                        if WindowShouldClose() { session.askToQuit() }
                         session.update()
                         recorder?.record { session.snapshot() }
                         session.draw()
@@ -269,7 +276,8 @@ struct CityLimits {
                     definitions: definitions, words: playing.words)
                 session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }
-                while !WindowShouldClose() && session.leaving == nil {
+                while session.leaving == nil {
+                    if WindowShouldClose() { session.askToQuit() }
                     session.update()
                     recorder?.record { session.screen.snapshot(.play) }
                     session.draw()
