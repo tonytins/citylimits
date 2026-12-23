@@ -43,7 +43,7 @@ The names in its credits come from the Git history when the game is built, so bu
 
 ## The icon
 
-`icon.svg` is the source of every icon the packages carry, with `icon-small.svg`, a simpler drawing, for 24 pixels and under. `packaging/icons.sh` draws the rest from them: `icon.png`, `icon.ico`, `icon.icns`, and the tower on its own (`Assets/tower.png`), for the main menu. It runs on a Mac, for `iconutil`, with `rsvg-convert` and ImageMagick from Homebrew. They're all kept in the repository, so it only needs running when a drawing changes.
+`icon.svg` is the source of every icon the packages carry, with `icon-small.svg`, a simpler drawing, for 24 pixels and under. `packaging/icons.sh` draws the rest from them: `icon.png`, `icon.ico`, `icon.icns`, and the tower on its own (`Assets/tower.png`), for the main menu. It draws the menu's helicopter too, from `docs/design/fnn-helicopter.svg`. It runs on a Mac, for `iconutil`, with `rsvg-convert` and ImageMagick from Homebrew. They're all kept in the repository, so it only needs running when a drawing changes.
 
 ## Linux
 

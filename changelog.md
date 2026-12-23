@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.916
+
+- **FNN's helicopter flies past the main menu's tower** now and then, and off into the sky. It stays away with **Moving skyline** off in Settings.
+
 ## 0.9.915
 
 - **The main menu's skyline carries on into Online**, behind a region's windows until there's a city on the screen, in place of plain blue. **Moving skyline** in Settings holds it still there too.

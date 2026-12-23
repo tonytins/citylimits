@@ -106,6 +106,7 @@ final class MainMenu {
     // What brings the menu in, and the phrases that are left on the rooftops afterwards.
     private var tow: Tow?
     private var phrases: LoadingPhrases?
+    private var helicopter = NewsHelicopter()
     // Asked about once the menu is in.
     private var unsaved: (note: UnsavedNote, autosave: SavedCitySummary)?
 
@@ -178,6 +179,7 @@ final class MainMenu {
     func show(found: Found? = nil, phrases: LoadingPhrases? = nil) {
         self.phrases = phrases
         tow = phrases?.startTow()
+        helicopter = NewsHelicopter()
         choice = nil
         // Load Game, Scenarios, and Photo Album are dimmed while there's nothing to open.
         album.lookForPhotos()
@@ -266,6 +268,7 @@ final class MainMenu {
         if settings.settings.movingSkyline { skyline.update(GetFrameTime()) }
         // The click that ends the tow isn't also one on the menu.
         guard !updateTow() else { return }
+        if settings.settings.movingSkyline { helicopter.update(GetFrameTime()) }
         askAboutUnsaved()
         if let phrases {
             phrases.update(GetFrameTime())
@@ -337,6 +340,11 @@ final class MainMenu {
         return layout.optionBounds(Item.allCases.firstIndex(of: item) ?? 0, textWidth: Float(width))
     }
 
+    private func titleWidth(_ layout: MainMenuLayout) -> Float {
+        guard let titleFont else { return Float(Interface.theme.textWidth(of: title, size: layout.titleSize)) }
+        return MeasureTextEx(titleFont, title, Float(layout.titleSize), 0).x
+    }
+
     private func drawTitle(_ layout: MainMenuLayout) {
         guard let titleFont else {
             Interface.theme.drawText(title, x: Int(layout.left), y: Int(layout.titleTop), size: layout.titleSize, color: Palette.splashTitle)
@@ -352,6 +360,10 @@ final class MainMenu {
         if let tower = assets.tower {
             let (width, height) = (Float(tower.width), Float(tower.height))
             DrawTexturePro(tower, Rectangle(x: 0, y: 0, width: width, height: height), layout.tower(shape: width / height), .zero, 0, .white)
+        }
+        // It's gone while the skyline is held still, rather than hanging in the air.
+        if settings.settings.movingSkyline, let texture = assets.newsHelicopter {
+            helicopter.draw(texture, over: layout, titleWidth: titleWidth(layout))
         }
         skyline.drawInFront()
         phrases?.draw()

@@ -10,6 +10,7 @@ import Raylib
 final class GameAssets {
     private(set) var tileSheet: Texture2D?
     private(set) var tower: Texture2D?
+    private(set) var newsHelicopter: Texture2D?
     private var icons: [Tool: Texture2D] = [:]
     private var selectedIcons: [Tool: Texture2D] = [:]
     private var stripIcons: [String: Texture2D] = [:]
@@ -65,6 +66,7 @@ final class GameAssets {
         var wanted = [
             Wanted(file: folder.appendingPathComponent("tiles.png"), name: "The tile sheet") { $0.tileSheet = $1 },
             Wanted(file: folder.appendingPathComponent("tower.png"), name: "The main menu's tower", isSmooth: true) { $0.tower = $1 },
+            Wanted(file: folder.appendingPathComponent("fnn-helicopter.png"), name: "The main menu's helicopter", isSmooth: true) { $0.newsHelicopter = $1 },
         ]
         let tools = folder.appendingPathComponent("tools")
         for tool in Tool.allCases {
@@ -169,6 +171,7 @@ final class GameAssets {
         loaded.removeAll()
         tileSheet = nil
         tower = nil
+        newsHelicopter = nil
         icons.removeAll()
         selectedIcons.removeAll()
         stripIcons.removeAll()

@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** patch (0.9.9xx: Polish, the skyline behind Online) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** patch (0.9.9xx: Polish, FNN's helicopter) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -159,9 +159,10 @@ The last band before 1.0, settled with Tony Bark on 2026-12-23.
   - [x] The ticker: tips written as a tool would say them, in amber with the game's notices; blue for whatever can be clicked and nothing else; the newer of each pair of repeated jokes; and disasters that say a little more.
   - [x] The advisors' opinions of petitions, which open with what the advisor believes and end with their verdict.
   - [x] Title case for buttons, menus, and window titles.
-- [ ] Before phase 5, two touches from Tony Bark:
+- [ ] Before phase 5, from Tony Bark:
   - [x] The main menu's skyline behind a region's windows, until there's a city on the screen.
-  - [ ] FNN's helicopter on the main menu, flying in front of the tower and away into the sky.
+  - [x] FNN's helicopter on the main menu, flying in front of the tower and away into the sky (`Shell/NewsHelicopter.swift`).
+  - [ ] FNN in a city played alone, where it covers the neighbours, and each one the city passes. Disasters stay the game's own alerts, never FNN's.
 - [ ] Phase 5: packaging, to be discussed first.
 
 #### After 0.9
@@ -436,6 +437,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | patch | 0.9.9xx: FNN's helicopter flies past the main menu's tower. FNN in a city played alone, settled with Tony Bark, comes before phase 5. |
 | 2026-12-23 | patch | 0.9.9xx: the main menu's skyline is behind a region's windows too, until there's a city on the screen. FNN's helicopter comes next, then phase 5, packaging. |
 | 2026-12-23 | patch | 0.9.9xx, phase 4: the last part of the voice, title case for buttons, menus, and window titles. The phase is done; phase 5, packaging, is to be discussed first. |
 | 2026-12-23 | patch | 0.9.9xx, phase 4: the third part of the voice, what the advisors think of a petition. |

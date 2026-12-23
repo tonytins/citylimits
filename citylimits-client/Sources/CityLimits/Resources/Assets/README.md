@@ -27,6 +27,8 @@ groups/              the round buttons' icons, white, which the game tints: quer
                      (the data views), neighbours (their map), hosting (the host's window),
                      meet (the advisors), camera (photos), album (their album), settings, and
                      the groups, roads, zones, power, safety, leisure, and ports
+tower.png            the main menu's tower
+fnn-helicopter.png   FNN's helicopter on the main menu, without its rotors' blades, which the game draws
 sprites/obj1-0.png   the train running north or south; obj1-1 east or west, obj1-2 turning
                      between north and west, obj1-3 between north and east, obj1-4 in a tunnel
 sprites/obj3-0.png   the plane heading north; obj3-1 to obj3-7 the next headings clockwise, and
@@ -269,7 +271,8 @@ the industrial building at tiles 675 to 683, with its smokestacks and vents pain
 
 CityLimits' own art is dedicated to the public domain: the portraits in `advisors/`, which are Tony
 Bark's own from his earlier build of CityLimits in Godot; the icons in `groups/`, whose sources are in
-`docs/design/icons/`; and `tower.png`, from the game's icon, `icon.svg` at the root. They're under
+`docs/design/icons/`; `tower.png`, from the game's icon,
+`icon.svg` at the root; and `fnn-helicopter.png`, after Tony Bark's drawing, from `docs/design/fnn-helicopter.svg`. They're under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They can be used for anything, with no
 credit needed. The rest of this folder is Micropolis', as above.
 

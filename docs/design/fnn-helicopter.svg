@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- FNN's helicopter for the main menu, after Tony Bark's drawing, in the icon's colours. The game draws the
+     rotors' blades itself, so they can turn: Shell/NewsHelicopter.swift knows where they go. CC0 1.0. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="220" viewBox="-170 -130 440 220">
+<g id="helicopter">
+  <g id="tail-rotor" transform="translate(219 -72)">
+    <circle r="27" fill="#fff" opacity=".22"/>
+  </g>
+  <path d="M-52 52L-60 78M34 52L42 78" stroke="#888a85" stroke-width="6" fill="none"/>
+  <path d="M-100 68Q-94 80-80 80H72" stroke="#888a85" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M6-96h9v24h-9z" fill="#888a85"/>
+  <path d="M-32-52L-20-77H42L56-52z" fill="#d3d7cf"/>
+  <path d="M186-46L207-94H230L222-26z" fill="#d3d7cf"/>
+  <path d="M-102 12C-102-28-72-54-32-56H40C68-56 80-44 98-39L222-54V-26L92 8C80 40 52 58 10 58H-58C-88 58-102 38-102 12z" fill="#d3d7cf"/>
+  <path d="M-102 12C-102-28-72-54-32-56H40C68-56 80-44 98-39L222-54V-35L96-3C50 20-50 26-102 12z" fill="#eeeeec"/>
+  <path d="M-102 12C-102-28-72-54-36-56L-46 14C-62 24-88 24-102 12z" fill="#19aeff"/>
+  <path d="M-74-38C-66-44-60-47-54-49L-66 18Q-74 20-82 18z" fill="#fff" opacity=".3"/>
+  <path d="M-24-40H20V2H-30z" fill="#19aeff"/>
+  <path d="M-8-40H0L-6 2H-14z" fill="#fff" opacity=".3"/>
+  <path transform="translate(108 -31) rotate(-10)" d="M0 22V0H14M0 11H11M25 22V0L39 22V0M50 22V0L64 22V0" fill="none" stroke="#cc0000" stroke-width="6" stroke-linejoin="bevel"/>
+  <g id="rotor" transform="translate(10 -98) scale(1 .16)">
+    <circle r="152" fill="#fff" opacity=".22"/>
+  </g>
+</g>
+</svg>

@@ -76,4 +76,44 @@ struct MainMenuTests {
         let (first, second) = (layout.optionBounds(0, textWidth: 100), layout.optionBounds(1, textWidth: 100))
         #expect(first.y + first.height <= second.y)
     }
+
+    // The title is about 288 pixels wide at its larger size, and 211 at its smaller.
+    @Test(arguments: [(800, 600, 211), (1280, 720, 288), (3840, 2160, 288), (2560, 620, 211), (800, 1400, 211)])
+    func theHelicopterNeverCrossesTheMenusText(width: Int, height: Int, titleWidth: Int) {
+        let layout = MainMenuLayout(width: Float(width), height: Float(height))
+        let edge = max(layout.left + Float(titleWidth), layout.optionBounds(0, textWidth: 160).x + 180)
+        for step in 0...200 {
+            let pose = NewsHelicopter.pose(at: Float(step) / 200, over: layout, titleWidth: Float(titleWidth))
+            // The rotor reaches further ahead than the nose does, and less than half the drawing's width.
+            #expect(pose.position.x - pose.width / 2 > edge)
+        }
+    }
+
+    @Test func aFlightStartsOutOfSightAndIsNearestAtTheTower() {
+        let layout = MainMenuLayout(width: 1280, height: 720)
+        func pose(_ progress: Float) -> NewsHelicopter.Pose { NewsHelicopter.pose(at: progress, over: layout, titleWidth: 288) }
+        #expect(pose(0).position.x - pose(0).width / 2 > 1280)
+        #expect(abs(pose(0.5).position.x - layout.tower(shape: 0).x) < 1)
+        #expect((0...100).allSatisfy { pose(Float($0) / 100).width <= pose(0.5).width })
+        #expect(pose(1).opacity == 0)
+        // The two halves meet, with no jump between them.
+        #expect(abs(pose(0.4999).position.x - pose(0.5).position.x) < 1)
+    }
+
+    @Test func flightsComeAgainAfterAWait() {
+        var helicopter = NewsHelicopter()
+        var (flown, flights, wasFlying) = (0, 0, false)
+        for _ in 0..<(60 * 60) {
+            helicopter.update(1.0 / 60)
+            let isFlying = helicopter.progress != nil
+            if isFlying { flown += 1 }
+            if isFlying, !wasFlying { flights += 1 }
+            wasFlying = isFlying
+            #expect((0...1).contains(helicopter.progress ?? 0))
+        }
+        // In a minute: 4 seconds, a flight of 10, a wait of 20, another flight, and most of a wait.
+        #expect(flights == 2)
+        #expect(abs(flown - 1200) < 10)
+        helicopter.update(.nan)
+    }
 }
