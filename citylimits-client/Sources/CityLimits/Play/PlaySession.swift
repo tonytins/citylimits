@@ -25,7 +25,9 @@ final class PlaySession {
     private let settings: SettingsKeeper
     private let citiesFolder: URL
     private let exportsFolder: URL
-    private(set) var leaving: Leave?
+    private let unsaved: UnsavedNote
+    // A player who leaves has chosen to, so the autosave isn't offered to them next time.
+    private(set) var leaving: Leave? { didSet { forgetUnsaved() } }
 
     // The file Ctrl+S saves to, once the city has one, and the city as last saved, as a
     // snapshot, which later saves and leaving are compared with.
@@ -37,7 +39,7 @@ final class PlaySession {
 
     /// Plays a city: a new one, or one opened from `file`, which is then the file Ctrl+S saves to.
     init(
-        city: CitySimulation, file: URL? = nil, assets: GameAssets, settings: SettingsKeeper, citiesFolder: URL, exportsFolder: URL, photosFolder: URL,
+        city: CitySimulation, file: URL? = nil, assets: GameAssets, settings: SettingsKeeper, citiesFolder: URL, exportsFolder: URL, photosFolder: URL, unsaved: UnsavedNote,
         definitions: @escaping () -> CityDefinitions, words: TickerText
     ) {
         screen = CityScreen(city: city, assets: assets, speed: settings.settings.speed, words: words)
@@ -46,6 +48,7 @@ final class PlaySession {
         self.settings = settings
         self.citiesFolder = citiesFolder
         self.exportsFolder = exportsFolder
+        self.unsaved = unsaved
         screen.add(gameMenu.frame, dims: true)
         settingsWindow.add(to: screen)
         screen.add(load.frame, dims: true) { [unowned load] bounds in load.draw(in: bounds) }
@@ -156,6 +159,7 @@ final class PlaySession {
             return
         }
         (cityFile, savedCity, autosavedCity) = (file, snapshot, snapshot)
+        forgetUnsaved()
         if let kept {
             gameLog.info("\(name) couldn't be read before it was replaced, and is kept as \(kept.path)")
             screen.advise(gameText.string(AlertText.savedKeepingOld, city.name, name, CityFiles.oldSavesFolder))
@@ -229,11 +233,16 @@ final class PlaySession {
             return
         }
         autosavedCity = snapshot
+        do throws(FormatError) { try unsaved.write(file) } catch { warn(error.message) }
         if kept != nil {
             screen.advise(gameText.string(AlertText.savedKeepingOld, city.name, file.lastPathComponent, CityFiles.oldSavesFolder))
         } else {
             screen.advise(gameText.string(AlertText.autosaved, city.name))
         }
+    }
+
+    private func forgetUnsaved() {
+        do throws(FormatError) { try unsaved.remove() } catch { warn(error.message) }
     }
 
     // Leaving a city with changes since its last save asks first, so a city isn't lost by a click.

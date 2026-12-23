@@ -176,6 +176,34 @@ struct AutosaveTests {
         }
     }
 
+    @Test func anAutosaveIsNotedUntilItsPutAway() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let note = UnsavedNote(file: folder.appendingPathComponent("settings/unsaved.json"))
+            #expect(try note.read() == nil)
+            try note.remove()
+            for slot in 1...2 {
+                let name = try #require(Autosave.fileName(for: "São Town", slot: slot))
+                try note.write(folder.appendingPathComponent(name))
+                #expect(try note.read() == name)
+            }
+            try note.remove()
+            #expect(try note.read() == nil)
+        }
+    }
+
+    /// Nothing but an autosave among the player's cities is offered to them.
+    @Test(arguments: [
+        "", "not a note", "[]", "{}", #"{"Autosave": 3}"#, #"{"Autosave": "Town.ctyx"}"#, #"{"Autosave": "../Town (autosave).ctyx"}"#,
+        #"{"Autosave": "/etc/Town (autosave).ctyx"}"#,
+    ])
+    func aNoteThatNamesNoAutosaveIsRefused(text: String) throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let note = UnsavedNote(file: folder.appendingPathComponent("unsaved.json"))
+            try Data(text.utf8).write(to: note.file)
+            #expect(throws: FormatError.self) { try note.read() }
+        }
+    }
+
     @Test func aFireHoldsSavingUntilItsOut() throws {
         let city = CitySimulation(map: TerrainGenerator.generate(seed: 4), seed: 4)
         #expect(!city.holdsSaving)

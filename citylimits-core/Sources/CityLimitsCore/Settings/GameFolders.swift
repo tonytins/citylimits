@@ -32,6 +32,9 @@ public struct GameFolders: Sendable {
     /// The regions the player has been let into.
     public var regionsFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("regions.json") }
 
+    /// Which autosave has changes the player hasn't saved, while there is one.
+    public var unsavedFile: URL { settingsFile.deletingLastPathComponent().appendingPathComponent("unsaved.json") }
+
     /// Every folder beside the program, as a portable copy keeps them.
     public static func beside(_ folder: URL, problem: String? = nil) -> GameFolders {
         GameFolders(

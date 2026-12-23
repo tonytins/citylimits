@@ -36,11 +36,15 @@ public enum AlertText: String, TextKey {
     case exported
     case replaceExportTitle
     case replaceExport
+    case openAutosaveTitle
+    case openAutosave
+    case autosaveUnreadableTitle
+    case autosaveUnreadable
 
     public var variables: Int {
         switch self {
         case .autosaveFailed, .badFileName, .replaceCity, .autosaved, .leaveForMenu, .leaveAndQuit, .modsSkipped, .replaceExport: 1
-        case .challengeWon, .meetGoals, .saved, .leaveForCity, .exported: 2
+        case .challengeWon, .meetGoals, .saved, .leaveForCity, .exported, .openAutosave, .autosaveUnreadable: 2
         case .savedKeepingOld: 3
         case .challengeLost: 5
         default: 0
@@ -89,6 +93,7 @@ public enum LoadText: String, TextKey {
     public static let table = 5
 
     case title
+    case open
     case pick
     case micropolis
     case autosave

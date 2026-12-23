@@ -91,6 +91,7 @@ final class MainMenu {
     private let newCity = NewCityWindow()
     private let newScenario = NewCityWindow()
     private let notice = NoticeWindow()
+    private let confirm = ConfirmWindow()
     private let scenariosFolder: URL
     private let settingsWindow = SettingsWindow()
     private let album: AlbumWindow
@@ -103,6 +104,8 @@ final class MainMenu {
     // What brings the menu in, and the phrases that are left on the rooftops afterwards.
     private var tow: Tow?
     private var phrases: LoadingPhrases?
+    // Asked about once the menu is in.
+    private var unsaved: (note: UnsavedNote, autosave: SavedCitySummary)?
 
     /// A menu that loads cities from `load` and lists challenges from `scenarios`.
     init(
@@ -179,6 +182,49 @@ final class MainMenu {
         scenarios.refreshList(found?.challenges)
     }
 
+    /// Offers the autosave of a city that was open when the game closed, if there's a note of one.
+    /// Call after `show`.
+    func offerUnsaved(_ note: UnsavedNote) {
+        do throws(FormatError) {
+            guard let name = try note.read() else { return }
+            if let city = load.city(inFileNamed: name) { return unsaved = (note, city) }
+            warn("\(name) had changes that weren't saved, and is gone")
+        } catch {
+            warn(error.message)
+        }
+        forget(note)
+    }
+
+    // The note stays until the player answers, and until they save or leave the city if they open it.
+    private func askAboutUnsaved() {
+        guard let (note, autosave) = unsaved else { return }
+        unsaved = nil
+        guard !autosave.isUnreadable else { return open(autosave, noted: note) }
+        confirm.ask(
+            gameText.string(AlertText.openAutosaveTitle), gameText.string(AlertText.openAutosave, autosave.name, Figures.month(autosave.date)),
+            yes: gameText.string(LoadText.open), no: gameText.string(ButtonText.cancel), in: windows
+        ) { [unowned self] isYes in
+            if isYes { open(autosave, noted: note) } else { forget(note) }
+        }
+    }
+
+    // Opens a noted autosave, or says why it can't be.
+    private func open(_ autosave: SavedCitySummary, noted note: UnsavedNote) {
+        do throws(FormatError) {
+            choice = .loadCity(try CityFiles.read(autosave.file, definitions: installed().definitions), file: autosave.file)
+        } catch {
+            warn(error.message)
+            forget(note)
+            tell(
+                gameText.string(AlertText.autosaveUnreadableTitle),
+                gameText.string(AlertText.autosaveUnreadable, autosave.file.lastPathComponent, error.message))
+        }
+    }
+
+    private func forget(_ note: UnsavedNote) {
+        do throws(FormatError) { try note.remove() } catch { warn(error.message) }
+    }
+
     /// Opens the window that led to the land again as it was left, for a player who came back from
     /// it. Call after `show`.
     func reopen(from land: LandSession.Purpose) {
@@ -217,6 +263,7 @@ final class MainMenu {
         if settings.settings.movingSkyline { skyline.update(GetFrameTime()) }
         // The click that ends the tow isn't also one on the menu.
         guard !updateTow() else { return }
+        askAboutUnsaved()
         if let phrases {
             phrases.update(GetFrameTime())
             if phrases.isEmpty { self.phrases = nil }
@@ -231,7 +278,7 @@ final class MainMenu {
         load.refresh()
         album.refresh(in: windows)
         scenarios.refresh()
-        if IsKeyPressed(.escape), let front = windows.frontWindow, front !== online.mods.frame || !online.mods.isWorking {
+        if IsKeyPressed(.escape), let front = windows.frontWindow, front !== confirm.frame, front !== online.mods.frame || !online.mods.isWorking {
             windows.close(front)
             if front === settingsWindow.frame { settings.save() }
         }

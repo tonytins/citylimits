@@ -127,6 +127,8 @@ struct CityLimits {
         guard isLoaded, let menu = made else { return close() }
         // With the skyline held still, nothing that big moves across it either.
         menu.show(found: found.value, phrases: skipsIntro || !isMoving ? nil : loading.phrases)
+        let unsaved = UnsavedNote(file: folders.unsavedFile)
+        menu.offerUnsaved(unsaved)
         // Both need to know who the player is first, and show the menu again afterwards.
         func playInRegion(_ play: (Identity) -> RegionLeave?) -> RegionLeave? {
             let identity: Identity
@@ -263,7 +265,7 @@ struct CityLimits {
             cities: while true {
                 let session = PlaySession(
                     city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
-                    exportsFolder: folders.exportsFolder, photosFolder: folders.photosFolder,
+                    exportsFolder: folders.exportsFolder, photosFolder: folders.photosFolder, unsaved: unsaved,
                     definitions: definitions, words: playing.words)
                 session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }

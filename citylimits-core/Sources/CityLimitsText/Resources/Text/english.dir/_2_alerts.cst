@@ -23,3 +23,7 @@
 21.exported ^Exported %s for Micropolis to %s^
 22.replaceExportTitle ^Replace an exported city?^
 23.replaceExport ^%s is already in the Exports folder.^
+24.openAutosaveTitle ^Open the autosave?^
+25.openAutosave ^%s wasn't saved before the game closed. Its autosave is from %s.^
+26.autosaveUnreadableTitle ^The autosave can't be opened^
+27.autosaveUnreadable ^%s: %s^

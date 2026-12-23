@@ -33,6 +33,9 @@ final class LoadWindow {
         cities = found ?? folders.flatMap(CityFiles.list)
     }
 
+    /// The player's city in a file of this name, as of the last look.
+    func city(inFileNamed name: String) -> SavedCitySummary? { cities.first { !$0.isBuiltIn && $0.file.lastPathComponent == name } }
+
     func open(in windows: WindowManager) {
         refreshList()
         view.list(named: "cities")?.items = cities.map(Self.line)

@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.903
+
+- **A city that wasn't saved is offered again.** When the game closes with changes that are only in an autosave, in a crash or by the window's close button, the main menu offers to open it next time.
+
 ## 0.9.902
 
 - **An advisor's window has their advice, and nothing else to press but OK.** It has the headline over the advice, and the advisor on the right. The list of headlines is gone, and so are the buttons to the budget, demand, and the map. From the ticker it opens on what the headline said, and from Meet on the first thing on their mind.
