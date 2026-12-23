@@ -73,6 +73,16 @@ public enum NewCityText: String, TextKey {
     case seedPicked
     case noMap
     case badSeed
+    case easy
+    case medium
+    case hard
+
+    public var variables: Int {
+        switch self {
+        case .easy, .medium, .hard: 1
+        default: 0
+        }
+    }
 }
 
 /// Load Game: the saved cities.

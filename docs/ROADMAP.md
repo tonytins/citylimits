@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9.5xx, phase 4: the ticker's triggers and pace, which ends the band) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.6xx begins, with its phase 1: difficulty and start year in New City) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -8,7 +8,7 @@ Keep it current: when work lands, tick it or take it off the list, and add a lin
 
 ## Now: the rest of 0.9
 
-0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors, the petitioners, a photo album, and Meet redrawn, which are in, and more polish, and 1.0 starts a new cycle after that.
+0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors, the petitioners, a photo album, and Meet redrawn, which are in, [new cities and a map of the neighbours](#09-the-advisors-and-the-petitioners), which are under way, and more polish, and 1.0 starts a new cycle after that.
 
 What's known to be open, in no order:
 
@@ -110,6 +110,23 @@ The news ticker made for mods to change, as Tony Bark asked, so that only what d
 - [x] Phase 2: lines and stories. A mod's own headlines, running stories, tips, and FNN's news, in tables named as the game's are, and the city's messages in its words.
 - [x] Phase 3: news with a trigger of its own, by the conditions petitions and topics go by, with a few more of them.
 - [x] Phase 4: the game's own triggers and pacing in `common/`, as a mod would write them, with an example mod and its docs. What takes a look over the map or ahead, such as fires out of reach and the hints of disasters, stays in code.
+
+**0.9.6xx: New cities**
+
+Planned with Tony Bark on 2026-12-23, after SimCity 3000's: New City asks who and how, then opens the land to shape before anyone lives on it, and accepting it starts the city. The land is flat and one size, so there are no hills to raise and no size to pick.
+
+- [x] Phase 1: difficulty and a start year in New City. Difficulty is starting money only, as Tony Bark chose: $20,000, $10,000, or $5,000, or the same shares of what a mod starts a city with. The year is 1900, 1950, or 2000, and only sets the calendar.
+- [ ] Phase 2: the generator's settings, for which edges are sea, what's in the middle, and how much water and how many trees. With none chosen, a seed grows the land it does today.
+- [ ] Phase 3: the land screen, with those settings, Generate, and tools for water, trees, and clearing. The seed and the map move there from New City, and New scenario gets it too.
+- [ ] Phase 4: the same screen when a region is made, over all four quarters. The region keeps the land itself and the host sends it, where it was grown again from the seed. It's fixed once the region begins, and founding a city still only asks for its name.
+
+**0.9.7xx: The Neighbours Map**
+
+After SimCity 3000's too. It takes the place of the region view, as Tony Bark chose, and of the city panel's Neighbours tab, so deals, power contracts, and sending money are in one place.
+
+- [ ] Phase 1: a window for a city on its own, with the city in the middle, its four neighbours around it, and the chosen one's deals below. The land past the border is only for show.
+- [ ] Phase 2: the same window in a region, with the real cities, visiting, founding, chat, and which mayors are there.
+- [ ] Phase 3: the region view goes. A player who joins with no city gets the map instead, on the region's four quarters.
 
 **Left for later in 0.9**, as feature bands of their own, in no order
 
@@ -381,6 +398,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.6xx, new cities, and 0.9.7xx, the Neighbours Map, planned with Tony Bark, and 0.9.6xx's phase 1: difficulty and a start year in New City. |
 | 2026-12-22 | patch | Petitioners answer back once the mayor has. The in-universe text has all been gone over but the stories of Ishard and Draxon Tigerpaw, which are Tony Bark's. |
 | 2026-12-22 | patch | The petitioners' pleas written afresh, each for a group of their own. |
 | 2026-12-22 | patch | The advisors' advice and opinions written afresh as briefings, after the ticker's lines, and how advisors and petitioners speak set down in AGENTS.md. |

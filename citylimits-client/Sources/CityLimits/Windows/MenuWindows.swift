@@ -4,16 +4,31 @@ import Foundation
 import Hudini
 import Raylib
 
-/// A new city's name, its mayor's, and its seed, with the map the seed grows. `onStart` gets the
-/// name, the seed or nil for any, and the mayor's name or nil for none. A new scenario has no mayor.
+/// What a new city is to be.
+struct NewCityChoice {
+    let name: String
+    /// What its map grows from, or nil for any.
+    let seed: Int32?
+    /// The mayor's name, or nil for none.
+    let mayor: String?
+    let difficulty: Difficulty
+    let startYear: Int
+}
+
+/// A new city's name, its mayor's, how hard it is, when it starts, and its seed, with the map the
+/// seed grows. A new scenario has only a name and a seed: its money and dates are among its details.
 @MainActor
 final class NewCityWindow {
+    private static let years = [1900, 1950, 2000]
+
     let frame: WindowFrame
-    private let view = Interface.view("newcity", fallbackSize: Vector2(x: 420, y: 388))
+    private let view = Interface.view("newcity", fallbackSize: Vector2(x: 420, y: 496))
     private let preview = MapPreview()
     private var shownSeed: String?
-    var onStart: ((String, Int32?, String?) -> Void)?
-    private var asksForMayor = false
+    var onStart: ((NewCityChoice) -> Void)?
+    private var isForScenario = false
+    private var difficulty = Difficulty.easy
+    private var startYear = years[0]
     /// Told when the window is closed without starting.
     var onBack: (() -> Void)?
 
@@ -21,20 +36,46 @@ final class NewCityWindow {
         frame = WindowFrame(view: view)
     }
 
-    /// Opens it titled `title`, with a name to start from, as New scenario uses it too. `mayor` is
-    /// the name the mayor's starts as, and nil leaves the mayor out.
-    func open(
-        title: String = gameText.string(NewCityText.title), name: String = CitySimulation.defaultName, mayor: String?, seed: Int32?,
-        in windows: WindowManager
-    ) {
+    /// Opens it for a new city. `mayor` is the name the mayor's starts as, and `startingFunds` the
+    /// money the installed mods start a city with.
+    func open(mayor: String, startingFunds: Int, seed: Int32?, in windows: WindowManager) {
+        (isForScenario, difficulty, startYear) = (false, .easy, Self.years[0])
+        view.setText(mayor, named: "mayor")
+        for each in Difficulty.allCases {
+            let words: NewCityText = switch each {
+            case .easy: .easy
+            case .medium: .medium
+            case .hard: .hard
+            }
+            view.setText(gameText.string(words, Figures.money(each.funds(from: startingFunds))), named: "difficulty\(each.rawValue)")
+        }
+        for (index, year) in Self.years.enumerated() { view.setText(String(year), named: "year\(index)") }
+        showChoices()
+        open(title: gameText.string(NewCityText.title), name: CitySimulation.defaultName, seed: seed, in: windows)
+    }
+
+    /// Opens it for a new scenario.
+    func openForScenario(seed: Int32?, in windows: WindowManager) {
+        isForScenario = true
+        open(title: gameText.string(ScenarioText.newTitle), name: gameText.string(ScenarioText.newName), seed: seed, in: windows)
+    }
+
+    private func showChoices() {
+        for each in Difficulty.allCases { view.setSelected(each == difficulty, named: "difficulty\(each.rawValue)") }
+        for (index, year) in Self.years.enumerated() { view.setSelected(year == startYear, named: "year\(index)") }
+    }
+
+    private func choose(_ button: String) {
+        if let chosen = Difficulty.allCases.first(where: { button == "difficulty\($0.rawValue)" }) { difficulty = chosen }
+        if let index = Self.years.indices.first(where: { button == "year\($0)" }) { startYear = Self.years[index] }
+        showChoices()
+    }
+
+    private func open(title: String, name: String, seed: Int32?, in windows: WindowManager) {
         frame.title = title
-        asksForMayor = mayor != nil
         view.setText(name, named: "name")
-        view.setText(mayor ?? "", named: "mayor")
-        for control in ["mayorLabel", "mayor"] { view.setHidden(!asksForMayor, named: control) }
-        let nameWidth: Float = asksForMayor ? 192 : 392
-        view.setBounds(Rectangle(x: 14, y: 11, width: nameWidth, height: 12), named: "nameLabel")
-        view.setBounds(Rectangle(x: 14, y: 26, width: nameWidth, height: 28), named: "name")
+        for box in ["mayorBox", "difficultyBox", "yearBox"] { view.setHidden(isForScenario, named: box) }
+        view.fitHeight()
         view.setText(seed.map(String.init) ?? "", named: "seed")
         shownSeed = nil
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
@@ -46,6 +87,8 @@ final class NewCityWindow {
                 view.setText(String(Int32.random(in: 0...Int32.max)), named: "seed")
             case .view(.submittedForm(form: "newCityForm", texts: _)):
                 start(in: windows)
+            case .view(.pressed(control: let name)):
+                choose(name)
             default:
                 break
             }
@@ -61,10 +104,11 @@ final class NewCityWindow {
 
     private func start(in windows: WindowManager) {
         let name = view.text(named: "name") ?? ""
-        let mayor = MayorTitle.typed(asksForMayor ? view.text(named: "mayor") : nil)
+        let mayor = MayorTitle.typed(isForScenario ? nil : view.text(named: "mayor"))
         guard CitySimulation.isValidName(name), mayor.isValid, let seed else { return }
         windows.close(frame)
-        onStart?(name.trimmingCharacters(in: .whitespaces), seed, mayor.name)
+        onStart?(NewCityChoice(
+            name: name.trimmingCharacters(in: .whitespaces), seed: seed, mayor: mayor.name, difficulty: difficulty, startYear: startYear))
     }
 
     /// Grows the map for a seed that changed, and says what's wrong, if anything. Call each frame
@@ -81,7 +125,7 @@ final class NewCityWindow {
         }
         preview.refresh()
         let nameOK = CitySimulation.isValidName(view.text(named: "name"))
-        let mayorOK = !asksForMayor || MayorTitle.typed(view.text(named: "mayor")).isValid
+        let mayorOK = isForScenario || MayorTitle.typed(view.text(named: "mayor")).isValid
         let problem = !nameOK
             ? gameText.string(SharedText.cityNameLength, CitySimulation.maxNameLength)
             : !mayorOK ? gameText.string(CityPanelText.mayorLength, CitySimulation.maxNameLength)

@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.600
+
+- **New City asks how hard and when**: start with $20,000, $10,000, or $5,000, in 1900, 1950, or 2000. With a mod that changes the starting money, Medium is half of it and Hard a quarter.
+
 ## 0.9.506
 
 - **Petitioners answer back**: agree to a petition or turn it down, and whoever brought it has a last word. A mod's can too.

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A new city: its name, its mayor's, which a new scenario hasn't, and the seed its map grows from, with the map that seed makes. The game
-     draws the map into its region. -->
+<!-- A new city: its name and its mayor's, how hard it is, the year it starts in, and the seed its map
+     grows from, with the map that seed makes. A new scenario has only the name and the seed, so the
+     game hides the rest and makes the window as high as what's left. The game draws the map into its
+     region, and puts the money in the difficulties' buttons and the years in theirs. -->
 <UIScript version="1">
-  <Window width="420" height="388"/>
+  <Window width="420" height="496"/>
 
   <String name="nameLabel" table="4" index="1"/>
   <String name="seedLabel" table="4" index="2"/>
@@ -12,19 +14,56 @@
   <String name="anySeed" table="4" index="5"/>
   <String name="mayorLabel" table="22" index="1"/>
   <String name="noMayor" table="4" index="10"/>
+  <String name="difficultyLabel" table="4" index="11"/>
+  <String name="yearLabel" table="4" index="15"/>
 
   <!-- Start, or Enter in a field, starts the city. -->
   <Form name="newCityForm" submit="start">
-    <Text name="nameLabel" x="14" y="11" width="192" height="12" style="small" string="nameLabel"/>
-    <TextField name="name" x="14" y="26" width="192" height="28" maximumLength="32"/>
-    <Text name="mayorLabel" x="214" y="11" width="192" height="12" style="small" string="mayorLabel"/>
-    <TextField name="mayor" x="214" y="26" width="192" height="28" maximumLength="32" placeholderString="noMayor"/>
-    <Text name="seedLabel" x="14" y="65" width="392" height="12" style="small" string="seedLabel"/>
-    <TextField name="seed" x="14" y="80" width="280" height="28" maximumLength="11" placeholderString="anySeed"/>
-    <Button name="generate" x="302" y="80" width="104" height="28" string="generate" style="button"/>
-    <Region name="preview" x="90" y="120" width="240" height="200"/>
-    <Text name="problem" x="14" y="325" width="392" height="12" style="smallWarning"/>
-    <Button name="back" x="206" y="348" width="96" height="28" string="back" style="button"/>
-    <Button name="start" x="310" y="348" width="96" height="28" string="start" style="primary"/>
+    <VStack name="page" x="14" y="12" width="392" spacing="12">
+      <HStack name="names" spacing="8">
+        <VStack name="nameBox" spacing="3">
+          <Text name="nameLabel" style="small" string="nameLabel"/>
+          <TextField name="name" height="28" maximumLength="32"/>
+        </VStack>
+        <VStack name="mayorBox" spacing="3">
+          <Text name="mayorLabel" style="small" string="mayorLabel"/>
+          <TextField name="mayor" height="28" maximumLength="32" placeholderString="noMayor"/>
+        </VStack>
+      </HStack>
+      <VStack name="difficultyBox" spacing="3">
+        <Text name="difficultyLabel" style="small" string="difficultyLabel"/>
+        <HStack name="difficulties" spacing="4">
+          <Button name="difficulty0" height="26" style="option"/>
+          <Button name="difficulty1" height="26" style="option"/>
+          <Button name="difficulty2" height="26" style="option"/>
+        </HStack>
+      </VStack>
+      <VStack name="yearBox" spacing="3">
+        <Text name="yearLabel" style="small" string="yearLabel"/>
+        <HStack name="years" spacing="4">
+          <Button name="year0" height="26" style="option"/>
+          <Button name="year1" height="26" style="option"/>
+          <Button name="year2" height="26" style="option"/>
+        </HStack>
+      </VStack>
+      <VStack name="seedBox" spacing="3">
+        <Text name="seedLabel" style="small" string="seedLabel"/>
+        <HStack name="seeds" spacing="8">
+          <TextField name="seed" height="28" maximumLength="11" placeholderString="anySeed"/>
+          <Button name="generate" width="104" height="28" string="generate" style="button"/>
+        </HStack>
+      </VStack>
+      <HStack name="map">
+        <HStack name="left"/>
+        <Region name="preview" width="240" height="200"/>
+        <HStack name="right"/>
+      </HStack>
+      <Text name="problem" height="12" style="smallWarning"/>
+      <HStack name="answers" spacing="8">
+        <HStack name="gap"/>
+        <Button name="back" width="96" height="28" string="back" style="button"/>
+        <Button name="start" width="96" height="28" string="start" style="primary"/>
+      </HStack>
+    </VStack>
   </Form>
 </UIScript>

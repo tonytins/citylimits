@@ -10,3 +10,8 @@
 8.noMap ^No map: a seed is a whole number^
 9.badSeed ^A seed is a whole number^
 10.noMayor ^Blank for none^
+11.difficultyLabel ^Difficulty^
+12.easy ^Easy, %s^
+13.medium ^Medium, %s^
+14.hard ^Hard, %s^
+15.yearLabel ^Start year^

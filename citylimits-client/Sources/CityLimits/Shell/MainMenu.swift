@@ -46,7 +46,7 @@ struct MainMenuLayout {
 @MainActor
 final class MainMenu {
     enum Choice {
-        case newCity(name: String, seed: Int32?, mayor: String?)
+        case newCity(NewCityChoice)
         case loadCity(LoadedCity, file: URL?)
         case playChallenge(CitySimulation)
         case editScenario(ScenarioEdit, city: CitySimulation)
@@ -99,6 +99,7 @@ final class MainMenu {
     private let join: JoinWindow
     private let regions: RegionsKeeper
     private let ownRegions: RegionsWindow
+    private let installed: () -> (definitions: CityDefinitions, problems: [String])
     private var commandLineSeed: Int32?
     private var choice: Choice?
     // What brings the menu in, and the phrases that are left on the rooftops afterwards.
@@ -115,6 +116,7 @@ final class MainMenu {
         titleFont = Interface.font(for: title, size: 64)
         self.scenariosFolder = scenariosFolder
         self.version = version
+        self.installed = installed
         self.settings = settings
         self.load = load
         album = AlbumWindow(folder: photosFolder)
@@ -125,20 +127,16 @@ final class MainMenu {
         join.onJoin = { [unowned self] request in choice = .joinRegion(request) }
         ownRegions.onPlay = { [unowned self] region in choice = .playRegion(region) }
         ownRegions.onHost = { [unowned self] region, port in choice = .hostRegion(region, port: port) }
-        newCity.onStart = { [unowned self] name, seed, mayor in choice = .newCity(name: name, seed: seed, mayor: mayor) }
+        newCity.onStart = { [unowned self] chosen in choice = .newCity(chosen) }
         load.onOpen = { [unowned self] loaded, file in choice = .loadCity(loaded, file: file) }
         scenarios.onPlay = { [unowned self] city in choice = .playChallenge(city) }
-        scenarios.onNew = { [unowned self] in
-            newScenario.open(
-                title: gameText.string(ScenarioText.newTitle), name: gameText.string(ScenarioText.newName), mayor: nil, seed: commandLineSeed,
-                in: windows)
-        }
+        scenarios.onNew = { [unowned self] in newScenario.openForScenario(seed: commandLineSeed, in: windows) }
         scenarios.onEdit = { [unowned self] file in
             startEditing(failing: .couldNotOpen) { () throws(FormatError) in try ScenarioEdit.open(file, saveFolder: scenariosFolder) }
         }
-        newScenario.onStart = { [unowned self] name, seed, _ in
+        newScenario.onStart = { [unowned self] chosen in
             startEditing(failing: .couldNotStart) { () throws(FormatError) in
-                try ScenarioEdit.new(name: name, seed: seed ?? Int32.random(in: 0...Int32.max), saveFolder: scenariosFolder)
+                try ScenarioEdit.new(name: chosen.name, seed: chosen.seed ?? Int32.random(in: 0...Int32.max), saveFolder: scenariosFolder)
             }
         }
         album.onProblem = { [unowned self] problem in notice.show(gameText.string(PhotoText.album), problem, in: windows) }
@@ -233,7 +231,8 @@ final class MainMenu {
         }
         guard !windows.hasModal, !wasOverWindow, IsMouseButtonPressed(.left), let item = item(at: GetMousePosition()) else { return }
         switch item {
-        case .newGame: newCity.open(mayor: regions.known.name, seed: commandLineSeed, in: windows)
+        case .newGame:
+            newCity.open(mayor: regions.known.name, startingFunds: installed().definitions.economy.startingFunds, seed: commandLineSeed, in: windows)
         case .settings: settingsWindow.open(settings, in: windows)
         case .quit: choice = .quit
         case .loadGame: load.open(in: windows)

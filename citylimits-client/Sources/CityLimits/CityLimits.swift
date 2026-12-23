@@ -157,16 +157,18 @@ struct CityLimits {
             switch menu.run(recorder: recorder) {
             case .quit:
                 break menus
-            case .newCity(let name, let wanted, let mayor):
+            case .newCity(let wanted):
                 // Picking a seed is outside the simulation, so the system's random numbers may
                 // choose it; the line printed keeps it, so the city can be grown again with --seed.
-                let chosen = wanted ?? Int32.random(in: 0...Int32.max)
-                gameLog.info("A new city, \(name), from seed \(chosen)")
+                let seed = wanted.seed ?? Int32.random(in: 0...Int32.max)
+                gameLog.info("A new city, \(wanted.name), from seed \(seed)")
                 let mods = installed()
-                let city = CitySimulation(map: TerrainGenerator.generate(seed: chosen), seed: chosen, definitions: mods.definitions)
-                city.perform(.rename(name))
-                city.perform(.setMayor(mayor))
-                if let mayor { regions.change { $0.name = mayor } }
+                let city = CitySimulation(
+                    map: TerrainGenerator.generate(seed: seed), seed: seed, funds: wanted.difficulty.funds(from: mods.definitions.economy.startingFunds),
+                    definitions: mods.definitions, startYear: wanted.startYear)
+                city.perform(.rename(wanted.name))
+                city.perform(.setMayor(wanted.mayor))
+                if let mayor = wanted.mayor { regions.change { $0.name = mayor } }
                 playing = (city, nil, words(from: mods), note(of: mods.problems))
             case .loadCity(let loaded, let file):
                 playing = opened(loaded, from: file)

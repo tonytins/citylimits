@@ -460,7 +460,7 @@ What a new city starts with, and when residents want lower taxes. A city that al
 
 | Attribute | What it changes | Limits |
 |---|---|---|
-| `startingFunds` | The money a new city starts with. The base game's is $20,000 | 0 to 1 000 000 |
+| `startingFunds` | The money a new city starts with on Easy. Medium starts with half of it, and Hard with a quarter. A region's cities start with all of it. The base game's is $20,000 | 0 to 1 000 000 |
 | `taxRate` | The tax rate a new city starts at, in percent. The base game's is 7 | 0 to 20 |
 | `<taxCut>` | When residents ask for a tax cut, as [an ordinance's `<petition>`](#when-residents-ask-for-one) says it, `never` and a headline of its own included. The base game's is a `taxRate` above 8, with a `priority` of 45, behind the petitions of a city short of money | As a petition's |
 
