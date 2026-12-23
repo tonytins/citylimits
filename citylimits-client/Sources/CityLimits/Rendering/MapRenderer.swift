@@ -146,6 +146,7 @@ final class MapRenderer {
                 if hazards.isBurning(x, y) { drawSheet(TileAtlas.fire(x, y, frame: fireFrame), x, y, fallback: Palette.fire) }
             }
         }
+        drawOpenBridges()
         drawStadiumGames(view, frame: fireFrame)
 
         if camera.zoom >= 0.75 {
@@ -168,6 +169,14 @@ final class MapRenderer {
             for x in view.minX...view.maxX where city.map[x, y].isBuildingCenter && !city.map[x, y].powered {
                 drawSheet(TileAtlas.lightningBolt, x, y, fallback: Palette.unpowered)
             }
+        }
+    }
+
+    // The bridges that are up for the ship, over the road and its traffic.
+    private func drawOpenBridges() {
+        guard sheet != nil, let ship = city.vehicles.ship else { return }
+        for bridge in Drawbridge.open(for: ship, on: city.map) {
+            for tile in MicropolisTiles.openDrawings(of: bridge, on: city.map) { drawSheet(tile.number, tile.x, tile.y) }
         }
     }
 

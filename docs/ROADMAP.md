@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 1) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 2 begun) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -152,7 +152,7 @@ Settled with Tony Bark on 2026-12-23, during 0.9.7xx's phase 4:
 The last band before 1.0, settled with Tony Bark on 2026-12-23.
 
 - [x] Phase 1: the C# build's rows, gone through one by one on the Swift build. The cities come out the same, and what differs is [in the scorecard](./scorecard.md#the-c-builds-rows).
-- [ ] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing.
+- [ ] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing. Bridges open for ships.
 - [ ] Phase 3: About CityLimits, from the main menu, after [PhotoCraft](https://github.com/storytold/photocraft)'s: the version and the licence; credits for the people and the AI models that worked on it, taken from Git; and thanks to the work it's built on, with the licences.
 - [ ] Phase 4: text and docs: the game's voice, once Tony Bark has judged it, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta.
 - [ ] Phase 5: packaging, to be discussed first.
@@ -429,6 +429,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.9xx, phase 2 begins with what Tony Bark found playing: ships got stuck at bridges, which now open for them and stop the traffic, as Micropolis' do. |
 | 2026-12-23 | minor | 0.9.9xx, Polish, planned with Tony Bark as the last band before 1.0, and its phase 1: the C# build's rows gone through on the Swift build. Mods a mayor can tune and services from mods move to 1.0, and online play is a beta. |
 | 2026-12-23 | minor | Playing neighbours offline is dropped, not left for later: neighbours stay as SimCity 3000's are, as Tony Bark chose. The code for playing a region alone is gone. One from before can still be hosted. |
 | 2026-12-23 | minor | 0.9.8xx is done. Playing neighbours offline, its phase 2, is left for later in 0.9. |

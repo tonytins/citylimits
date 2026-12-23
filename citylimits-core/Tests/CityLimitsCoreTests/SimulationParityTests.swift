@@ -110,7 +110,7 @@ struct SimulationParityTests {
 
     /// The town with a road along the water, a seaport and an airport on it, a power line to the
     /// east edge, and a road off it, so aircraft, ships, and neighbours all take part.
-    static func scriptedPort(fullSize: Bool = false) -> CitySimulation {
+    static func scriptedPort(fullSize: Bool = false, seaport: Bool = true) -> CitySimulation {
         let city = scriptedTown(fullSize: fullSize)
         func drag(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int) {
             var stroke = BuildStroke(action, x1, y1)
@@ -118,7 +118,7 @@ struct SimulationParityTests {
             city.builder.apply(stroke)
         }
         drag(.road, 2, 35, 61, 35)
-        city.builder.apply(.seaport, 10, 37)
+        if seaport { city.builder.apply(.seaport, 10, 37) }
         city.builder.apply(.airport, 12, 47)
         drag(.road, 17, 48, 29, 48)
         drag(.powerLine, 58, 12, 63, 12)
@@ -126,31 +126,51 @@ struct SimulationParityTests {
         return city
     }
 
-    @Test func aPortTownWithAircraftAndShipsRunsAsItDoesInTheCSharpBuild() {
-        let city = Self.scriptedPort()
+    // Year, funds, population, the map's hash, the fires, and whether the plane, the helicopter,
+    // and the ship are about.
+    typealias Port = (year: Int, funds: Int, population: Int, hash: UInt64, fires: Int, plane: Bool, helicopter: Bool, ship: Bool)
+
+    /// Ships pass bridges in their own way since 0.9.901 (`DrawbridgeTests`), so the town with a
+    /// ship has no bridge, and the one with the bridge its airport needs has no seaport.
+    @Test(arguments: [true, false])
+    func aPortTownRunsAsItDoesInTheCSharpBuild(flies: Bool) {
+        let expected: [Port] = flies ? [
+            (0, 76790, 0, 0xE6A1_1D6D_14FB_0C0F, 0, false, false, false),
+            (1, 76783, 3060, 0xB81E_4ABA_CF9D_556C, 31, true, true, false),
+            (2, 76464, 5960, 0x4187_61DE_746A_F43C, 12, true, false, false),
+            (3, 76297, 9960, 0x5096_8E59_242C_5E90, 8, true, false, false),
+            (4, 76247, 10820, 0xD0BE_909D_1455_5ACF, 5, true, false, false),
+            (5, 76301, 12320, 0x738F_4657_0CCE_1DDE, 2, true, false, false),
+            (6, 76337, 15160, 0x49F5_F46E_3AB2_3AC0, 1, true, false, false),
+            (7, 76463, 14040, 0xD3B7_FDAA_351B_D5F8, 0, true, false, false),
+            (8, 76595, 17740, 0x6519_40A1_BFC5_4DC6, 0, true, false, false),
+        ] : [
+            (0, 73786, 0, 0x8D7C_ACD7_C983_2D47, 0, false, false, false),
+            (1, 73779, 1700, 0xD0F3_DFE6_EA42_9B02, 0, false, false, true),
+            (2, 73450, 3480, 0x40A8_4F17_B7CC_8FCA, 0, false, false, true),
+            (3, 73182, 6440, 0x4502_99E5_5242_81A1, 0, false, false, true),
+            (4, 72981, 10240, 0x2ED2_0D20_E4EF_5664, 0, false, false, true),
+            (5, 72911, 11480, 0xF727_FA7C_26F8_D387, 0, false, false, true),
+            (6, 72912, 13880, 0x7A56_FB68_34E9_A03E, 0, false, false, true),
+            (7, 72963, 18000, 0xEFA8_F2DB_2662_343A, 0, false, false, true),
+            (8, 73084, 17020, 0xE915_BCB1_CA53_E15D, 0, false, false, true),
+        ]
+        let city = Self.scriptedPort(seaport: !flies)
+        if !flies {
+            var bridge = BuildStroke(.bulldoze, 30, 40)
+            bridge.drag(to: 30, 43)
+            city.builder.apply(bridge)
+        }
         var crashes = 0
         city.onEvent = { if case .message(.planeCrashReported) = $0 { crashes += 1 } }
-        // Year, funds, population, the map's hash, the fires, and whether the plane, the
-        // helicopter, and the ship are about.
-        let expected: [(Int, Int, Int, UInt64, Int, Bool, Bool, Bool)] = [
-            (0, 73790, 0, 0xECF1_E0A4_7A85_0E47, 0, false, false, false),
-            (1, 73783, 1940, 0x87A6_2FC9_550F_603B, 10, true, false, true),
-            (2, 73444, 4940, 0x2695_CDE9_6B0A_9F03, 13, false, false, true),
-            (3, 73212, 5260, 0xADB1_3A3D_B5B7_D03B, 50, false, false, true),
-            (4, 73034, 8300, 0x8028_F5A4_C683_CBD3, 23, false, false, true),
-            (5, 72926, 7420, 0x7771_0B0A_9BAD_6EC4, 16, false, false, true),
-            (6, 72867, 11020, 0x233A_54C9_64E8_00FA, 6, false, false, true),
-            (7, 72836, 10560, 0xBA34_D0DB_AE47_0C3B, 2, false, false, true),
-            (8, 72864, 11560, 0x3E0C_331C_37F6_B16D, 0, false, false, true),
-        ]
-        for (year, funds, population, hash, fires, plane, helicopter, ship) in expected {
-            if year > 0 { city.run(steps: CityCalendar.stepsPerYear) }
-            #expect(city.treasury.funds == funds, "funds in year \(year)")
-            #expect(city.census.cityPopulation == population, "population in year \(year)")
-            #expect(Self.hash(city.map) == hash, "the map in year \(year)")
-            #expect(city.hazards.fires.count == fires, "fires in year \(year)")
-            #expect((city.vehicles.plane != nil, city.vehicles.helicopter != nil, city.vehicles.ship != nil) == (plane, helicopter, ship))
+        for now in expected {
+            if now.year > 0 { city.run(steps: CityCalendar.stepsPerYear) }
+            #expect(city.treasury.funds == now.funds, "funds in year \(now.year)")
+            #expect(city.census.cityPopulation == now.population, "population in year \(now.year)")
+            #expect(Self.hash(city.map) == now.hash, "the map in year \(now.year)")
+            #expect(city.hazards.fires.count == now.fires, "fires in year \(now.year)")
+            #expect((city.vehicles.plane != nil, city.vehicles.helicopter != nil, city.vehicles.ship != nil) == (now.plane, now.helicopter, now.ship))
         }
-        #expect(crashes == 5)
+        #expect(crashes == (flies ? 1 : 0))
     }
 }

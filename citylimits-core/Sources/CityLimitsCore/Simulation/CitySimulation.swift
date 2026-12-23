@@ -260,6 +260,7 @@ public final class CitySimulation {
             roadTiles = 0
             railTiles = 0
         case 1...CityCalendar.scanBands:
+            trips.openBridges = vehicles.ship.map { Drawbridge.open(for: $0, on: map) } ?? []
             scanBand(phase - 1)
         case Self.censusPhase:
             if cityTime % CityCalendar.countsPerMonth == 0 {

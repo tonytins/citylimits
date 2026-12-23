@@ -119,7 +119,13 @@ Traffic is drawn over a road, a bridge, or a road crossing a line, from
 the drawing for the same road in one of four animation frames: the road's
 index less 64, added to 80, 128, 112, or 96 for light traffic, and 144,
 192, 176, or 160 for heavy, played in that order, as Micropolis plays
-them. Tiles 79 and 95, a drawbridge, aren't used.
+them. Tiles 79 and 95, a drawbridge's opening, aren't used.
+
+A bridge that's up for a ship is drawn over the road: water, tile 2, on the
+three tiles in the middle, and the road raised on either side. Tile 828 is
+the west end's road and 829 its top, on the tile above, and 830 and 831 the
+east end's. For a bridge that runs down, tile 948 is the north end's road
+and 949 its top, on the tile to the right, and 950 and 951 the south end's.
 
 Rubble, which a bulldozed zone leaves, is tiles 44 to 47, chosen by the
 tile's place.

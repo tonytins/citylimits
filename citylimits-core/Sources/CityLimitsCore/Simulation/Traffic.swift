@@ -123,6 +123,8 @@ public final class TripPlanner {
     private let traffic: TrafficMap?
     /// Every other tile of the last trip that arrived, the tiles that take its traffic.
     public private(set) var route: [(x: Int, y: Int)] = []
+    /// The bridges that are up, which no trip crosses.
+    var openBridges: [Drawbridge] = []
 
     public init(traffic: TrafficMap? = nil) {
         self.traffic = traffic
@@ -164,7 +166,7 @@ public final class TripPlanner {
             let direction = (first + turn) % Self.directions.count
             if direction == cameFrom { continue }
             let (dx, dy) = Self.directions[direction]
-            guard map.state(atOrDefault: x + dx, y + dy).carriesTrips else { continue }
+            guard map.state(atOrDefault: x + dx, y + dy).carriesTrips, !openBridges.contains(where: { $0.isGap(x + dx, y + dy) }) else { continue }
             x += dx
             y += dy
             cameFrom = (direction + 2) % Self.directions.count

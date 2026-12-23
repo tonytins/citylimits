@@ -28,6 +28,13 @@ public struct Ship: Hashable, Sendable {
     public internal(set) var newDirection: Int
     public internal(set) var wayBack: Int
     public internal(set) var count: Int
+
+    /// Turns toward a way, an eighth at a time.
+    mutating func head(_ way: Int) {
+        newDirection = way
+        frame = Vehicles.turn(frame, toward: way)
+        wayBack = Vehicles.opposite(way)
+    }
 }
 
 /// What came of the vehicles' move, for the city to answer.
@@ -67,6 +74,10 @@ public final class Vehicles {
     private static let fromEast = 7
     private static let fromSouth = 1
     private static let fromWest = 3
+    // How many tiles off a ship sees a bridge's opening, and how far it turns to make for it, in
+    // eighths. One that turned further would go back and forth through it.
+    private static let openingSight = 8
+    private static let widestTurn = 1
     // A ship searching for a way has none to come back by.
     private static let noWayBack = 10
 
@@ -186,7 +197,8 @@ public final class Vehicles {
 
     // As Micropolis' ship: every ninth move it turns toward its way, or, facing it, looks for the
     // next, at random among the eight, never straight back; between, it sails on two pixels. A
-    // ship that looked and found only land runs aground, and one that leaves the map is gone.
+    // ship that looked and found only land runs aground, and one that leaves the map is gone. Over a
+    // bridge or a line it goes straight on, or back if it has to, so it never stays there.
     private func moveShip(_ map: TileMap, _ random: inout SeededGenerator, _ shipwrecks: Bool, _ events: inout [VehicleEvent]) {
         guard var ship else { return }
         var aground = false
@@ -199,23 +211,33 @@ public final class Vehicles {
                 return
             }
             let first = random.next(in: 0..<8)
-            var found = false
-            for tried in first..<(first + 8) {
-                let z = tried % 8 + 1
-                if z == ship.wayBack { continue }
-                let (x, y) = (ship.x / Self.tileSize + Self.shipTileDx[z], ship.y / Self.tileSize + Self.shipTileDy[z])
+            var found = false, isBlocked = false
+            let (hereX, hereY) = (ship.x / Self.tileSize, ship.y / Self.tileSize)
+            let isCrossing = Self.isCrossing(map, hereX, hereY)
+            let toOpening = isCrossing ? nil : Self.wayToOpening(map, hereX, hereY, besides: ship.wayBack)
+            // The eight ways from the first, but on before any other over a crossing, and to an
+            // opening the ship has come in line with.
+            for tried in (isCrossing || toOpening != nil ? -1 : 0)..<8 {
+                let z = tried < 0 ? toOpening ?? Self.opposite(ship.wayBack) : (first + tried) % 8 + 1
+                guard (1...8).contains(z), z != ship.wayBack else { continue }
+                let (x, y) = (hereX + Self.shipTileDx[z], hereY + Self.shipTileDy[z])
                 guard map.contains(x, y) else { continue }
                 // The last tile looked at decides whether it runs aground, as in Micropolis.
-                let state = map[x, y]
-                aground = state.kind != .water
-                if Self.isChannel(map, x, y) || Self.isBridge(state) || Self.isStraightThrough(state, wayBack: ship.wayBack, direction: z) {
-                    ship.newDirection = z
-                    ship.frame = Self.turn(ship.frame, toward: z)
-                    ship.wayBack = z + 4 > 8 ? z - 4 : z + 4
+                aground = map[x, y].kind != .water
+                isBlocked = isBlocked || Self.isCrossing(map, x, y)
+                if Self.canSail(map, onto: x, y, direction: z, isCrossing: isCrossing) {
+                    ship.head(z)
                     found = true
                     aground = false
                     break
                 }
+            }
+            // Where a bridge or a line is in the way, it turns back.
+            if !found, isCrossing || isBlocked, (1...8).contains(ship.wayBack),
+                Self.canSail(map, onto: hereX + Self.shipTileDx[ship.wayBack], hereY + Self.shipTileDy[ship.wayBack], direction: ship.wayBack, isCrossing: isCrossing) {
+                ship.head(ship.wayBack)
+                found = true
+                aground = false
             }
             if !found {
                 ship.wayBack = Self.noWayBack
@@ -268,14 +290,51 @@ public final class Vehicles {
         return Sides.steps.allSatisfy { map.state(atOrDefault: x + $0.dx, y + $0.dy, fallback: TileState(.water)).kind == .water }
     }
 
-    // A ship passes under a bridge, as under Micropolis' drawbridges.
-    private static func isBridge(_ state: TileState) -> Bool { state.kind == .water && state.hasRoad }
+    /// Whether a tile is water with a power line or a tunnel under it, which ships pass over.
+    static func isUnderwater(_ state: TileState) -> Bool { state.kind == .water && (state.hasPowerLine || state.isRail) && !state.hasRoad }
 
-    // It passes over a power line or a tunnel only going straight on, as in Micropolis.
-    private static func isStraightThrough(_ state: TileState, wayBack: Int, direction: Int) -> Bool {
-        let ahead = wayBack + 4 > 8 ? wayBack - 4 : wayBack + 4
-        return direction == ahead && state.kind == .water && (state.hasPowerLine || state.isRail)
+    // Whether a ship on a tile is over something it has to cross.
+    private static func isCrossing(_ map: TileMap, _ x: Int, _ y: Int) -> Bool {
+        let state = map.state(atOrDefault: x, y)
+        return state.isBridge || isUnderwater(state)
     }
+
+    // Whether a ship can go on to the next tile: open water, or a crossing it can get over.
+    private static func canSail(_ map: TileMap, onto x: Int, _ y: Int, direction: Int, isCrossing: Bool) -> Bool {
+        !isCrossing && isChannel(map, x, y) || leadsAcross(map, x, y, direction: direction)
+    }
+
+    // The way to a bridge's opening in line with a ship, near enough to make for.
+    private static func wayToOpening(_ map: TileMap, _ x: Int, _ y: Int, besides wayBack: Int) -> Int? {
+        [1, 3, 5, 7].first { z in
+            guard z != wayBack, wayBack == noWayBack || eighths(z, opposite(wayBack)) <= widestTurn else { return false }
+            var (x, y) = (x + shipTileDx[z], y + shipTileDy[z])
+            for _ in 0..<openingSight where isChannel(map, x, y) || isUnderwater(map.state(atOrDefault: x, y)) {
+                (x, y) = (x + shipTileDx[z], y + shipTileDy[z])
+            }
+            return map.state(atOrDefault: x, y).isBridge && leadsAcross(map, x, y, direction: z)
+        }
+    }
+
+    // How many eighths of a turn are between two ways.
+    private static func eighths(_ one: Int, _ other: Int) -> Int { min(abs(one - other), 8 - abs(one - other)) }
+
+    // Whether a ship going north, east, south, or west onto a tile comes to open water by going
+    // straight on, over lines and tunnels, and through bridges where they open.
+    private static func leadsAcross(_ map: TileMap, _ x: Int, _ y: Int, direction: Int) -> Bool {
+        let (dx, dy) = (shipTileDx[direction], shipTileDy[direction])
+        guard dx == 0 || dy == 0 else { return false }
+        var (x, y) = (x, y)
+        while isCrossing(map, x, y) {
+            if map[x, y].isBridge {
+                guard let bridge = Drawbridge(ofBridgeAt: x, y, on: map), bridge.runsAcross == (dx == 0), bridge.isPassage(x, y) else { return false }
+            }
+            (x, y) = (x + dx, y + dy)
+        }
+        return isChannel(map, x, y)
+    }
+
+    static func opposite(_ direction: Int) -> Int { direction + 4 > 8 ? direction - 4 : direction + 4 }
 
     // Micropolis' getDir: which of the eight ways points most nearly from one place to another.
     static func direction(_ fromX: Int, _ fromY: Int, _ toX: Int, _ toY: Int) -> Int {

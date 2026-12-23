@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.901
+
+- **Bridges open for ships.** A bridge goes up in the middle while a ship is near, and the ship goes through there. Before, ships could sail along the road, get stuck, or run aground at a bridge with a tunnel or a power line beside it. While it's up, nobody drives across.
+
 ## 0.9.801
 
 - **Regions of nine cities.** A new region has room for 4 or 9, as you choose when you name it, with a mayor for each. Regions you already have stay as they are, and one of nine doesn't open in an earlier CityLimits.

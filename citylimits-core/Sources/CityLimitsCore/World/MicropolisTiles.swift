@@ -113,6 +113,40 @@ public enum MicropolisTiles {
         }
     }
 
+    // MARK: Bridges
+
+    // The two halves of a raised bridge: each with the tile its road ends on, and its top beside that.
+    private static let raisedAcross = (west: (road: 828, top: 829), east: (road: 830, top: 831))
+    private static let raisedDown = (north: (road: 948, top: 949), south: (road: 950, top: 951))
+
+    /// What to draw over a bridge that's up: water where ships pass, and the road raised on either
+    /// side, as far as there's bridge to raise.
+    public static func openDrawings(of bridge: Drawbridge, on map: TileMap) -> [(x: Int, y: Int, number: Int)] {
+        var drawings: [(x: Int, y: Int, number: Int)] = []
+        func add(_ number: Int, _ x: Int, _ y: Int) {
+            if map.contains(x, y) { drawings.append((x, y, number)) }
+        }
+        for row in 0..<bridge.depth {
+            // The tops rise over the water north or east of the bridge, so only that side's has them.
+            if bridge.runsAcross {
+                let y = bridge.y + row
+                for step in Drawbridge.gap { add(water, bridge.x + step, y) }
+                for (x, half) in [(bridge.x - 2, raisedAcross.west), (bridge.x + 2, raisedAcross.east)] where map.state(atOrDefault: x, y).isBridge {
+                    add(half.road, x, y)
+                    if row == 0 { add(half.top, x, y - 1) }
+                }
+            } else {
+                let x = bridge.x + row
+                for step in Drawbridge.gap { add(water, x, bridge.y + step) }
+                for (y, half) in [(bridge.y - 2, raisedDown.north), (bridge.y + 2, raisedDown.south)] where map.state(atOrDefault: x, y).isBridge {
+                    add(half.road, x, y)
+                    if row == bridge.depth - 1 { add(half.top, x + 1, y) }
+                }
+            }
+        }
+        return drawings
+    }
+
     // MARK: A tile's number
 
     /// The number of a tile from its state, what it joins, and its zone's centre, without the
