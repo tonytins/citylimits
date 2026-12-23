@@ -79,4 +79,36 @@ struct PhotoFileTests {
         }
         for length in 0..<photo.count { _ = try? PhotoFile.details(in: Array(photo[..<length])) }
     }
+
+    @Test func aCaptionIsAddedChangedAndTakenAwayAndNothingElseIs() throws {
+        let photo = try PhotoFile.adding(Self.details, to: Self.png)
+        let captioned = try PhotoFile.captioning(photo, "  The bridge,\n\"finished\" 🌉 ")
+        var expected = Self.details
+        expected.caption = "The bridge,\n\"finished\" 🌉"
+        #expect(try PhotoFile.details(in: captioned) == expected)
+        #expect(captioned.starts(with: Self.png[..<33]) && captioned.suffix(Self.png.count - 33) == Self.png[33...])
+        #expect(try PhotoFile.details(in: PhotoFile.captioning(captioned, "Again"))?.caption == "Again")
+        #expect(try PhotoFile.captioning(captioned, " \n") == photo)
+    }
+
+    @Test func aCaptionLeavesALaterVersionsKeys() throws {
+        let photo = Self.photo("{\"version\":1,\(Self.id),\"weather\":{\"rain\":true},\"city\":\"Joffburg\",\"year\":1900,\"month\":1,\"people\":0,\"funds\":0}")
+        let captioned = try PhotoFile.captioning(photo, "Rain")
+        #expect(try PhotoFile.details(in: captioned)?.caption == "Rain")
+        #expect(String(decoding: captioned, as: UTF8.self).contains(#""weather":{"rain":true}"#))
+    }
+
+    @Test func aCaptionThatCantBeKeptIsRefused() throws {
+        let photo = try PhotoFile.adding(Self.details, to: Self.png)
+        #expect(throws: FormatError.self) { try PhotoFile.captioning(photo, String(repeating: "a", count: 301)) }
+        #expect(throws: FormatError.self) { try PhotoFile.captioning(photo, "a" + String(repeating: "\u{301}", count: 5000)) }
+        #expect(throws: FormatError.self) { try PhotoFile.captioning(photo, "a\tb") }
+        #expect(throws: FormatError.self) { try PhotoFile.captioning(Self.png, "Nobody's") }
+        #expect(throws: FormatError.self) { try PhotoFile.captioning(Self.photo(#"{"version":2}"#), "Later") }
+        // Nor is one read from a file that has it.
+        let long = String(repeating: "a", count: 301)
+        #expect(throws: FormatError.self) {
+            try PhotoFile.details(in: Self.photo("{\"version\":1,\(Self.id),\"city\":\"A\",\"year\":1900,\"month\":1,\"people\":0,\"funds\":0,\"caption\":\"\(long)\"}"))
+        }
+    }
 }

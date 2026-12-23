@@ -14,3 +14,8 @@
 12.cannotOpen ^Can't open the photo: %s^
 13.close ^Close^
 14.photos ^Photos^
+15.caption ^Caption^
+16.delete ^Delete^
+17.deleteQuestion ^Delete this photo? It can't be undone.^
+18.captionNotSaved ^Caption not saved: %s^
+19.notDeleted ^Photo not deleted: %s^

@@ -141,6 +141,7 @@ final class MainMenu {
                 try ScenarioEdit.new(name: name, seed: seed ?? Int32.random(in: 0...Int32.max), saveFolder: scenariosFolder)
             }
         }
+        album.onProblem = { [unowned self] problem in notice.show(gameText.string(PhotoText.album), problem, in: windows) }
         settingsWindow.onChange = { [unowned settings] chosen in settings.settings = chosen }
         settingsWindow.onClose = { [unowned settings] _ in settings.save() }
     }
@@ -314,7 +315,8 @@ final class MainMenu {
 
         for frame in windows.windows where !windows.isMinimized(frame) {
             guard let bounds = windows.bounds(of: frame) else { continue }
-            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay)
+            // A sheet is over a window that has dimmed what's behind it already.
+            if windows.parent(of: frame) == nil { DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay) }
             if frame === newCity.frame {
                 newCity.draw(in: bounds)
             } else if frame === newScenario.frame {

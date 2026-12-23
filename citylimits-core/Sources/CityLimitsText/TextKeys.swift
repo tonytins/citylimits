@@ -1046,11 +1046,13 @@ public enum PhotoText: String, TextKey {
     case cannotOpen
     case close
     case photos
+    case captionNotSaved
+    case notDeleted
 
     public var variables: Int {
         switch self {
         case .place: 2
-        case .saved, .notTaken, .funds, .cannotOpen: 1
+        case .saved, .notTaken, .funds, .cannotOpen, .captionNotSaved, .notDeleted: 1
         default: 0
         }
     }

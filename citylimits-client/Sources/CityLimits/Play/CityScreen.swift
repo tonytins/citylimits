@@ -76,6 +76,7 @@ final class CityScreen {
             tools.onCamera = photosFolder == nil ? nil : { [unowned self] in isPhotoDue = true }
             album = photosFolder.map { AlbumWindow(folder: $0) }
             if let album { add(album.frame, dims: true) }
+            album?.onProblem = { [unowned self] problem in advise(problem) }
             tools.onAlbum = { [unowned self] in album?.open(of: city.id, in: windows) }
         }
     }

@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.304
+
+- **Write a caption under a photo** in the Photo Album, up to 300 characters. It's saved when you go to another photo or close the album, and stays inside the picture with the rest of what it says.
+- **Delete a photo from the album.** The game asks first, since it can't be undone.
+
 ## 0.9.303
 
 - **In a small window, the held tool keeps its whole name**, such as `Industrial`, and leaves out the price rather than cutting both short. Point at it for the price.

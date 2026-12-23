@@ -1,14 +1,14 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9.3xx begins, the photo album) · **Stage:** beta
+> **Last reviewed:** 2026-12-22 · **Last updated:** 2026-12-22 · **Change:** minor (0.9.3xx is done, the photo album) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
 Keep it current: when work lands, tick it or take it off the list, and add a line to the revision history.
 
-## Now: the photo album
+## Now: the Meet window redrawn
 
-0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors and the petitioners, who are in, a photo album, and more polish, and 1.0 starts a new cycle after that.
+0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x with the advisors, the petitioners, and a photo album, which are in, and more polish, and 1.0 starts a new cycle after that.
 
 What's known to be open, in no order:
 
@@ -92,7 +92,7 @@ Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 - [x] Phase 1: the camera. A button and P save the view of the city, with no windows or bar, as a PNG that says whose city it is and how it stood. The ticker says so.
 - [x] Phase 2: the album, with the photos of each city and what they say of it, opened from the main menu and from the ticker's line. Pictures that don't say whose city they are have an album of their own.
 - [x] Phase 3: the tool strip's right end. A gear opens the settings, wherever they already open in play, and the camera opens a row with Take A Photo and Photo Album.
-- [ ] Phase 4: captions, and deleting a photo.
+- [x] Phase 4: captions, kept in the photo, and deleting one, with the question as a sheet over the album. The hover text Query uses is the tool strip's too, and names a held tool that's cut short. The band is done.
 
 **0.9.4xx: The Meet window redrawn**
 
@@ -368,6 +368,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.3xx, phase 4: captions and deleting, and hover text the tool strip shares with Query, as Tony Bark asked. The band is done; the Meet window redrawn, 0.9.4xx, is next. |
 | 2026-12-22 | minor | 0.9.3xx, phase 3: a gear on the tool strip, and the camera's row with the album in it. |
 | 2026-12-22 | minor | 0.9.3xx, phase 2: the photo album. Planned with Tony Bark first, which made the tool strip's gear and camera row a phase of their own, phase 3, and captions and deleting phase 4. |
 | 2026-12-22 | minor | 0.9.3xx begins, with its phase 1: photos of a city, each with its details inside. Tony Bark chose a photo album for this band, ahead of the Meet window redrawn, which becomes 0.9.4xx and no longer waits on Hudini. |

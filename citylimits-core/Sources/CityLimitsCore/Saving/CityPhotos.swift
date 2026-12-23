@@ -9,7 +9,7 @@ public struct PhotoAlbum: Equatable, Sendable {
     public struct Photo: Equatable, Sendable {
         public let file: URL
         /// What it says of its city, or nil when it says nothing, as after another program saved it.
-        public let details: PhotoDetails?
+        public var details: PhotoDetails?
     }
 
     /// The city's id, or nil for the album of the photos that don't say whose they are.
@@ -17,7 +17,7 @@ public struct PhotoAlbum: Equatable, Sendable {
     /// The city's name in its last photo, or nil for that album.
     public var name: String? { photos.last?.details?.city }
     /// Never empty.
-    public let photos: [Photo]
+    public var photos: [Photo]
 }
 
 /// The photos of cities, in a folder for each city inside the photos folder.
@@ -141,5 +141,28 @@ public enum CityPhotos {
             throw FormatError("\(file.lastPathComponent) is bigger than \(PhotoFile.maxBytes / (1024 * 1024)) MB.")
         }
         return Array(bytes)
+    }
+
+    // MARK: Changing them
+
+    /// Gives a photo another caption, or none for a blank one.
+    public static func caption(_ file: URL, _ caption: String) throws(FormatError) {
+        let bytes = try PhotoFile.captioning(read(file), caption)
+        // The album goes by when it was taken, which is when its file was last changed.
+        let taken = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
+        try DiskFile.replace(file, with: bytes)
+        if let taken { try? FileManager.default.setAttributes([.modificationDate: taken], ofItemAtPath: file.path) }
+    }
+
+    /// Deletes a photo for good, and the folder of its city once that's empty.
+    public static func delete(_ file: URL, in photosFolder: URL) throws(FormatError) {
+        do {
+            try FileManager.default.removeItem(at: file)
+        } catch {
+            throw FormatError("\(file.lastPathComponent) couldn't be deleted: \(error.localizedDescription)")
+        }
+        let folder = file.deletingLastPathComponent().standardizedFileURL
+        // rmdir leaves a folder with anything in it alone.
+        if folder.path != photosFolder.standardizedFileURL.path { rmdir(folder.path) }
     }
 }

@@ -12,9 +12,11 @@ public struct PhotoDetails: Equatable, Sendable {
     public var month: Int
     public var people: Int
     public var funds: Int
+    /// What the player wrote about it, or nil for nothing.
+    public var caption: String?
 
-    public init(cityID: UUID, city: String, mayor: String?, year: Int, month: Int, people: Int, funds: Int) {
-        (self.cityID, self.city, self.mayor) = (cityID, city, mayor)
+    public init(cityID: UUID, city: String, mayor: String?, year: Int, month: Int, people: Int, funds: Int, caption: String? = nil) {
+        (self.cityID, self.city, self.mayor, self.caption) = (cityID, city, mayor, caption)
         (self.year, self.month, self.people, self.funds) = (year, month, people, funds)
     }
 }
@@ -35,6 +37,9 @@ public enum PhotoFile {
     // The most of a file's start that's looked through for its details.
     private static let headBytes = 64 * 1024
     private static let mostNameLength = 200
+    /// The longest caption, in characters, and in bytes of UTF-8, since one character may take many.
+    public static let mostCaptionLength = 300
+    private static let mostCaptionBytes = 8 * 1024
 
     // MARK: Writing
 
@@ -44,6 +49,28 @@ public enum PhotoFile {
             throw FormatError("The picture isn't a PNG.")
         }
         return Array(png[..<headerEnd]) + chunk(json(details).line()) + Array(png[headerEnd...])
+    }
+
+    /// A photo with another caption, or none for a blank one. The picture and the rest of its details stay
+    /// as they are, those from a later version too.
+    public static func captioning(_ photo: [UInt8], _ caption: String) throws(FormatError) -> [UInt8] {
+        guard let place = try detailsPlace(in: photo) else { throw FormatError("The photo doesn't say whose city it is.") }
+        let text = try text(in: photo[place])
+        _ = try read(text)
+        guard case .object(var fields) = try JSON.parse(text) else { throw FormatError("The photo's details aren't an object.") }
+        let caption = caption.trimmingCharacters(in: .whitespacesAndNewlines)
+        fields.removeAll { $0.key == "caption" }
+        if !caption.isEmpty { fields.append(("caption", .string(try checked(caption: caption)))) }
+        // The chunk's length and type come before its contents, and its checksum after them.
+        return Array(photo[..<(place.lowerBound - 8)]) + chunk(JSON.object(fields).line()) + Array(photo[(place.upperBound + 4)...])
+    }
+
+    private static func checked(caption: String) throws(FormatError) -> String {
+        guard caption.count <= mostCaptionLength, caption.utf8.count <= mostCaptionBytes else { throw FormatError("photo.caption: is too long.") }
+        guard !caption.unicodeScalars.contains(where: { $0.properties.generalCategory == .control && $0 != "\n" }) else {
+            throw FormatError("photo.caption: isn't plain text.")
+        }
+        return caption
     }
 
     // PNG's international text: the keyword, no compression, and no language, then the text in UTF-8.
@@ -62,6 +89,7 @@ public enum PhotoFile {
         ]
         if let mayor = details.mayor { fields.append(("mayor", .string(mayor))) }
         fields += [("year", .int(details.year)), ("month", .int(details.month)), ("people", .int(details.people)), ("funds", .int(details.funds))]
+        if let caption = details.caption { fields.append(("caption", .string(caption))) }
         return .object(fields)
     }
 
@@ -88,6 +116,12 @@ public enum PhotoFile {
 
     /// The details in a PNG, or in as much of its start as is given.
     public static func details(in png: [UInt8]) throws(FormatError) -> PhotoDetails? {
+        guard let place = try detailsPlace(in: png) else { return nil }
+        return try read(text(in: png[place]))
+    }
+
+    // Where the contents of the chunk with the details are, or nil when there's none.
+    private static func detailsPlace(in png: [UInt8]) throws(FormatError) -> Range<Int>? {
         guard png.starts(with: signature) else { throw FormatError("The file isn't a PNG.") }
         let start = Array("iTXt".utf8) + Array(keyword.utf8) + [0]
         var position = signature.count
@@ -100,20 +134,25 @@ public enum PhotoFile {
                 guard CRC32.compute(contents) == BigEndian.read32(png, position + 8 + length) else {
                     throw FormatError("The photo's details are damaged: their checksum doesn't match.")
                 }
-                return try read(contents.dropFirst(start.count))
+                return (position + 8)..<(position + 8 + length)
             }
             position += 12 + length
         }
         return nil
     }
 
-    // The rest of the chunk after its keyword.
-    private static func read(_ rest: ArraySlice<UInt8>) throws(FormatError) -> PhotoDetails {
+    // The text in the chunk, after its keyword and what PNG says of the text.
+    private static func text(in contents: ArraySlice<UInt8>) throws(FormatError) -> String {
+        let rest = contents.dropFirst(keyword.utf8.count + 1)
         // Another program may have rewritten the chunk compressed, or with a language.
         guard rest.first == 0 else { throw FormatError("The photo's details are compressed, which CityLimits doesn't read.") }
         let parts = rest.dropFirst(2).split(separator: 0, maxSplits: 2, omittingEmptySubsequences: false)
         guard parts.count == 3 else { throw FormatError("The photo's details end too soon.") }
-        var fields = try JSONFields(JSON.parse(String(decoding: parts[2], as: UTF8.self)), at: "photo")
+        return String(decoding: parts[2], as: UTF8.self)
+    }
+
+    private static func read(_ text: String) throws(FormatError) -> PhotoDetails {
+        var fields = try JSONFields(JSON.parse(text), at: "photo")
         let found = try fields.requiredInt("version")
         guard found == version else {
             throw FormatError("The photo's details are version \(found); this CityLimits reads version \(version).")
@@ -123,7 +162,8 @@ public enum PhotoFile {
         return PhotoDetails(
             cityID: id, city: try name(fields.requiredString("city"), at: "photo.city"), mayor: try fields.string("mayor").map { text throws(FormatError) in try name(text, at: "photo.mayor") },
             year: try fields.requiredInt("year", in: 0...1_000_000), month: try fields.requiredInt("month", in: 1...12),
-            people: try fields.requiredInt("people", in: 0...Int(Int32.max)), funds: try fields.requiredInt("funds"))
+            people: try fields.requiredInt("people", in: 0...Int(Int32.max)), funds: try fields.requiredInt("funds"),
+            caption: try fields.string("caption").map { text throws(FormatError) in try checked(caption: text) })
     }
 
     // Names are drawn on the screen, so one that couldn't be is refused.

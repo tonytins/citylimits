@@ -101,4 +101,33 @@ struct CityPhotosTests {
             #expect(throws: FormatError.self) { try CityPhotos.read(folder.appendingPathComponent("gone.png")) }
         }
     }
+
+    @Test func aCaptionedPhotoKeepsItsPlaceInTheAlbum() throws {
+        try inAFolder { folder in
+            let id = UUID()
+            let photos = [try take(id, "Zed", 1900, 6, age: 7200, in: folder), try take(id, "Zed", 1900, 6, age: 3600, in: folder)]
+            try CityPhotos.caption(photos[0], "The first")
+            let album = try #require(CityPhotos.albums(in: folder).first)
+            #expect(album.photos.map(\.file.lastPathComponent) == photos.map(\.lastPathComponent))
+            #expect(album.photos.map(\.details?.caption) == ["The first", nil])
+        }
+    }
+
+    @Test func aDeletedPhotoTakesOnlyAnEmptyFolderWithIt() throws {
+        try inAFolder { folder in
+            let id = UUID()
+            let photos = [try take(id, "Zed", 1900, 6, in: folder), try take(id, "Zed", 1900, 7, in: folder)]
+            let loose = folder.appendingPathComponent("loose.png")
+            try Data(Self.png).write(to: loose)
+            let own = photos[0].deletingLastPathComponent()
+
+            try CityPhotos.delete(photos[0], in: folder)
+            #expect(FileManager.default.fileExists(atPath: photos[1].path))
+            try CityPhotos.delete(photos[1], in: folder)
+            #expect(!FileManager.default.fileExists(atPath: own.path))
+            #expect(throws: FormatError.self) { try CityPhotos.delete(photos[1], in: folder) }
+            try CityPhotos.delete(loose, in: folder)
+            #expect(FileManager.default.fileExists(atPath: folder.path) && !CityPhotos.hasPhotos(in: folder))
+        }
+    }
 }
