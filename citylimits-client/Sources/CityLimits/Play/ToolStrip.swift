@@ -340,7 +340,8 @@ final class ToolStrip {
         let strip = bounds(bottom: bottom)
         Interface.drawStrip(top: strip.y, height: strip.height)
         let hovered = pointer.flatMap { button(at: $0, bottom: bottom) }
-        view.setText(selected.map { Interface.shortened(heading($0), size: Self.fontSize, to: heldWidth(bottom: bottom)) } ?? "", named: "held")
+        let held = selected.map { heldName($0, width: heldWidth(bottom: bottom)) } ?? ""
+        view.setText(held, named: "held")
         view.draw(at: origin(bottom: bottom)) { [self] name, bounds in
             if name == "divider" {
                 if canBuild { DrawRectangleRec(bounds, theme.border) }
@@ -358,8 +359,26 @@ final class ToolStrip {
             for (button, place) in row.buttons { draw(button, in: place, isHovered: button == hovered) }
         }
         if let hovered, hovered != open.map(Button.group), hovered != .camera || !isPhotoRowOpen, let bounds = place(of: hovered, bottom: bottom) {
-            drawTitle(hovered.title, over: bounds, top: strip.y)
+            HoverText.draw([hovered.title], over: bounds, top: strip.y)
         }
+        // A held tool whose name or price was left out says both.
+        if let pointer, let selected, held != heading(selected), let place = heldPlace(bottom: bottom), CheckCollisionPointRec(pointer, place) {
+            HoverText.draw([heading(selected)], over: place, top: strip.y)
+        }
+    }
+
+    // The held tool's name and price, or its name alone where there's no room for both.
+    private func heldName(_ tool: PaletteTool, width: Float) -> String {
+        let whole = heading(tool)
+        if Float(Interface.theme.textWidth(of: whole, size: Self.fontSize)) <= width { return whole }
+        return Interface.shortened(tool.name, size: Self.fontSize, to: width)
+    }
+
+    // Where the held tool's name is, as tall as the strip, so it's easy to point at.
+    private func heldPlace(bottom: Float) -> Rectangle? {
+        guard let held = view.bounds(named: "held", at: origin(bottom: bottom)) else { return nil }
+        let strip = bounds(bottom: bottom)
+        return Rectangle(x: held.x, y: strip.y, width: heldWidth(bottom: bottom), height: strip.height)
     }
 
     // What's held is named up to the buttons at the end, which a narrow screen brings near it.
@@ -395,17 +414,6 @@ final class ToolStrip {
                 letter, x: Int(center.x) - theme.textWidth(of: letter, size: Self.fontSize) / 2, y: Int(center.y) - Self.fontSize / 2,
                 size: Self.fontSize, color: tint)
         }
-    }
-
-    // What a button is, over it.
-    private func drawTitle(_ title: String, over button: Rectangle, top: Float) {
-        let theme = Interface.theme
-        let width = Float(theme.textWidth(of: title, size: Self.fontSize)) + Self.padding * 2
-        let left = min(button.x + (button.width - width) / 2, Float(GetScreenWidth()) - width - Self.padding)
-        let box = Rectangle(x: left.rounded(), y: top - Self.lift - 24, width: width, height: 24)
-        theme.fillRectangle(box, theme.panel)
-        theme.outlineRectangle(box, theme.border)
-        theme.drawText(title, x: Int(box.x + Self.padding), y: Int(box.y) + 5, size: Self.fontSize, color: theme.text)
     }
 
     // What a row is drawn on, with its title across the top.
@@ -446,29 +454,5 @@ final class ToolStrip {
         DrawRectangleLinesEx(box, 1, Palette.hintText)
         let textX = Int(box.x) + (Int(Self.badgeSize) - Interface.theme.textWidth(of: letter, size: Self.badgeFontSize)) / 2 + 1
         Interface.theme.drawText(letter, x: textX, y: Int(box.y) + 1, size: Self.badgeFontSize, color: Palette.hintText)
-    }
-}
-
-/// A hint beside the pointer, in black on yellow, of one line or two. It stays on the screen,
-/// moving left or up from the pointer when an edge is near.
-@MainActor
-enum PointerHint {
-    private static let fontSize = 14
-    private static let padding = 6
-    private static let line = 18
-    private static let margin = 3
-
-    static func draw(at pointer: Vector2, _ text: String, _ second: String? = nil, bottom: Int) {
-        guard !text.isEmpty else { return }
-        let lines: Int = second == nil ? 1 : 2
-        let textWidth = max(Interface.theme.textWidth(of: text, size: fontSize), second.map { Interface.theme.textWidth(of: $0, size: fontSize) } ?? 0)
-        let (width, height) = (textWidth + padding * 2, lines * line + margin * 2)
-        var (x, y) = (Int(pointer.x) + 16, Int(pointer.y) + 16)
-        if x + width > GetScreenWidth() { x = Int(pointer.x) - 8 - width }
-        if y + height > bottom { y = Int(pointer.y) - 8 - height }
-        DrawRectangle(x, y, width, height, Palette.hintBackground)
-        let textY = y + margin + (line - fontSize) / 2
-        Interface.theme.drawText(text, x: x + padding, y: textY, size: fontSize, color: Palette.hintText)
-        if let second { Interface.theme.drawText(second, x: x + padding, y: textY + line, size: fontSize, color: Palette.hintText) }
     }
 }

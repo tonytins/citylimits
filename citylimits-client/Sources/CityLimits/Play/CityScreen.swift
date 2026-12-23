@@ -703,13 +703,12 @@ final class CityScreen {
         // Beside the pointer: what the stroke being dragged would cost, what the last one came
         // to, or, with Query, what the tile under the pointer is.
         if view.stroke != nil {
-            PointerHint.draw(at: pointer, StrokeText.preview(view.preview), bottom: Int(mapBottom))
+            HoverText.draw([StrokeText.preview(view.preview)], beside: pointer, bottom: mapBottom)
         } else if hintLeft > 0, let hint {
-            PointerHint.draw(at: pointer, hint, bottom: Int(mapBottom))
+            HoverText.draw([hint], beside: pointer, bottom: mapBottom)
         } else if tools.selected?.tool == .query, let hover {
-            PointerHint.draw(
-                at: pointer, gameText.string(ToolText.tile, hover.x, hover.y),
-                gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards), bottom: Int(mapBottom))
+            let readout = gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards)
+            HoverText.draw([gameText.string(ToolText.tile, hover.x, hover.y), readout], beside: pointer, bottom: mapBottom)
         }
         windows.drawTooltip()
         FrameRate.draw()

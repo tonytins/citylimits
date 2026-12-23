@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.303
+
+- **In a small window, the held tool keeps its whole name**, such as `Industrial`, and leaves out the price rather than cutting both short. Point at it for the price.
+- **The names over the tools' buttons** look like the text Query shows beside the pointer.
+
 ## 0.9.302
 
 - **A gear for the settings**, at the right end of the tools, opens them in one click. It's there in your own city, in a region played alone, and in the scenario editor.
