@@ -2,12 +2,14 @@ import Hudini
 import Raylib
 
 /// Runs a screen's windows, and brings one that hangs past the screen's edge back onto it as it's
-/// opened or the screen changes size. The player can still drag one past the edge.
+/// opened, as it grows, or as the screen changes size. The player can still drag one past the edge,
+/// where it stays.
 @MainActor
 final class WholeWindows {
     private let windows: WindowManager
     private var screen = Vector2.zero
-    private var showing: Set<ObjectIdentifier> = []
+    // Where each window on the screen was, a frame ago.
+    private var showing: [ObjectIdentifier: Rectangle] = [:]
 
     init(_ windows: WindowManager) { self.windows = windows }
 
@@ -18,8 +20,15 @@ final class WholeWindows {
         let isResized = size.x != screen.x || size.y != screen.y
         screen = size
         let shown = windows.windows.filter { !windows.isMinimized($0) }
-        for frame in shown where isResized || !showing.contains(ObjectIdentifier(frame)) { bringBack(frame) }
-        showing = Set(shown.map(ObjectIdentifier.init))
+        for frame in shown where isResized || isNewOrGrown(frame) { bringBack(frame) }
+        showing = Dictionary(uniqueKeysWithValues: shown.compactMap { frame in windows.bounds(of: frame).map { (ObjectIdentifier(frame), $0) } })
+    }
+
+    // One that was past the edge already was dragged there, so it stays however it grows.
+    private func isNewOrGrown(_ frame: WindowFrame) -> Bool {
+        guard let last = showing[ObjectIdentifier(frame)], let bounds = windows.bounds(of: frame) else { return true }
+        let wasWhole = last.x >= 0 && last.y >= 0 && last.x + last.width <= screen.x && last.y + last.height <= screen.y
+        return wasWhole && (bounds.width > last.width || bounds.height > last.height)
     }
 
     // Hudini has no call to move a window, so this drags it by the corner of its title bar. One

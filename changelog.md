@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.402
+
+- **An advisor opens in a window of their own**, from their portrait in Meet or straight from the news ticker, with a larger portrait. Their headlines open into advice where they are, and clicking one again closes it.
+- **Meet is only the way in now**: the advisors' portraits over the petitions, each of which opens beside it.
+- **A window that grows while it's open**, as an advisor's does when there's more to say, moves up rather than running off the screen.
+
 ## 0.9.401
 
 - **Choosing a place for a deal's building** minimizes Meet as well as the petition.

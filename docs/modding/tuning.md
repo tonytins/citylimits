@@ -457,7 +457,7 @@ They ask for two points less, but never at 7% or below, whatever a mod says, as 
 </definitions>
 ```
 
-Advisors speak up about what's going on in the city, each about their own topics. The Meet window shows them all. Each asks to be heard on the news ticker, and has a headline there that opens into advice. A [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise greenery`. The [parks advisor example](./examples/parks-advisor/README.md) is a whole mod that adds one, to copy and change.
+Advisors speak up about what's going on in the city, each about their own topics. The Meet window shows them all, and each opens in a window of their own. Each asks to be heard on the news ticker, and has a headline that opens into advice. A [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise greenery`. The [parks advisor example](./examples/parks-advisor/README.md) is a whole mod that adds one, to copy and change.
 
 An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an advisor there already changes what it gives, such as Kit's portrait. There can be 16 in all.
 
@@ -466,7 +466,7 @@ An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an
 | `id` | Who to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `name` | What they're called | 1 to 80 characters |
 | `role` | What they do, under their name. A new one's is `Advisor` | 1 to 80 characters |
-| `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 50 by 50 in the Meet window, and at 100 by 100 beside their opinion |
+| `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 50 by 50 in the Meet window, and at 100 by 100 in their own and beside their opinion |
 | `<introduction>` | What they say when they have no advice open, with `{name}`, `{mayor}`, and `{city}` | 1 to 400 characters |
 | `<opinions>` | [What they think of ordinances](#what-they-think-of-a-petition), an `<opinion>` each | 1 to 400 characters each, 65 in all |
 
@@ -480,7 +480,7 @@ A `<topic>` is something one of them raises once it has lasted 30 seconds of pla
 | `advisor` | Whose it is | An advisor's id |
 | `when`, `above`, `below` | When it's raised | As [a petition's](#when-residents-ask-for-one), without `never` |
 | `people` | The fewest people a city has before it's raised, so a village with no crime isn't news. A new topic's is 0 | 0 to 10 000 000 |
-| `<headline>` | What's on the ticker, after the advisor's name, and in the Meet window, which shortens one too wide for it. It goes with `<advice>` | 1 to 120 characters |
+| `<headline>` | What's on the ticker, after the advisor's name, and in the advisor's window, which shortens one too wide for it. It goes with `<advice>` | 1 to 120 characters |
 | `<advice>` | What the headline opens into. It goes with `<headline>` | 1 to 400 characters |
 
 The headline and the advice can tell the city's own figures, as they stand:
@@ -504,7 +504,7 @@ The game's own:
 
 `safeStreets`, `cleanAir`, and `clearRoads` are good news, for a city of 5000 people or more.
 
-The Meet window lists up to eight headlines for each advisor. The button under a piece of advice goes by its `when`: money and funding open the budget, demand opens the demand window, and `brownout`, `crime`, `pollution`, `traffic`, and `fires` show where it's worst, unless the topic is `below` a limit.
+An advisor's window lists up to eight headlines. The button under a piece of advice goes by its `when`: money and funding open the budget, demand opens the demand window, and `brownout`, `crime`, `pollution`, `traffic`, and `fires` show where it's worst, unless the topic is `below` a limit.
 
 ### What they think of a petition
 

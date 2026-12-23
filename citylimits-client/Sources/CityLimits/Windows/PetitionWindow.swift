@@ -23,8 +23,6 @@ final class PetitionWindow {
         var words: String
     }
 
-    private static let margin: Float = 12
-
     let frame: WindowFrame
     let opinionFrame: WindowFrame
     private let view = Interface.view("petition", fallbackSize: Vector2(x: 440, y: 240))
@@ -151,7 +149,7 @@ final class PetitionWindow {
         view.setText(gameText.string(now.agree), named: "agree")
         for name in ["agree", "turnDown"] { view.setDisabled(!now.isStanding, named: name) }
         view.setImage(portraits.portrait(of: city.definitions.petitioner(for: petition)), named: "petitioner")
-        Self.fitHeight(of: view)
+        view.fitHeight()
     }
 
     private func refreshOpinion() {
@@ -166,23 +164,18 @@ final class PetitionWindow {
         opinionView.setText(now.role, named: "role")
         opinionView.setText(now.words, named: "words")
         opinionView.setImage(portraits.portrait(of: advisor), named: "advisor")
-        Self.fitHeight(of: opinionView)
-    }
-
-    private static func fitHeight(of view: UIView) {
-        view.setWindowSize(Vector2(x: view.windowSize.x, y: view.fittingHeight(margin: margin)))
+        opinionView.fitHeight()
     }
 
     /// Draws the petition's window, with an edge around the portrait.
-    func draw(in window: Rectangle) { draw(frame, view, "petitioner", in: window) }
+    func draw(in window: Rectangle) {
+        frame.draw(in: window)
+        view.outline("petitioner", in: window)
+    }
 
     /// Draws the opinion's window, with an edge around the portrait.
-    func drawOpinion(in window: Rectangle) { draw(opinionFrame, opinionView, "advisor", in: window) }
-
-    private func draw(_ frame: WindowFrame, _ view: UIView, _ portrait: String, in window: Rectangle) {
-        frame.draw(in: window)
-        let content = WindowFrame.content(in: window)
-        guard let place = view.bounds(named: portrait, at: Vector2(x: content.x, y: content.y)) else { return }
-        DrawRectangleLinesEx(place, 1, Interface.theme.border)
+    func drawOpinion(in window: Rectangle) {
+        opinionFrame.draw(in: window)
+        opinionView.outline("advisor", in: window)
     }
 }

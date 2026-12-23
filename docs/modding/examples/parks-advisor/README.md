@@ -20,7 +20,7 @@ Moss asks to be heard on the news ticker when one of these has lasted half a min
 | `greenery`, the mod's own | Crime is above 60, in a city of 2,000 people |
 | `cleanAir`, taken over from Ciara Diamond | As in the game: pollution is below 50, in a city of 5,000 |
 
-When residents have a petition, open it in Meet and pick Moss to hear what a tortoise makes of it.
+When residents have a petition, open it from Meet and choose Ask an Advisor, then Next Advisor until it's Moss, to hear what a tortoise makes of it.
 
 Advisors change nothing in a city, so you can add the mod to one you have, or remove it, whenever you like. Open the city again for the change to show. The game says it may play differently, as it does whenever a city's mods change, but with this one it won't.
 

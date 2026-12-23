@@ -40,6 +40,18 @@ func closeOrMinimize(_ event: WindowFrame.Event, _ frame: WindowFrame, in window
     }
 }
 
+extension UIView {
+    /// Makes the window as high as what it shows, over the margin every window has.
+    func fitHeight() { setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: 12))) }
+
+    /// Draws an edge around a picture, in a window drawn at `window`.
+    func outline(_ picture: String, in window: Rectangle) {
+        let content = WindowFrame.content(in: window)
+        guard let place = bounds(named: picture, at: Vector2(x: content.x, y: content.y)) else { return }
+        DrawRectangleLinesEx(place, 1, Interface.theme.border)
+    }
+}
+
 /// A yes-or-no question in a modal window that dims what's behind it. One window serves every
 /// question: whoever asks passes the answers' labels and what to do with the answer.
 @MainActor

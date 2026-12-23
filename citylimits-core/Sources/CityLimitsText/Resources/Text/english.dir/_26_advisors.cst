@@ -3,7 +3,7 @@
 // city calls its mayor, and {city} its name.
 //
 // A topic's lines go by its id, as in taxesHeadline and taxesAdvice. The headline is on the ticker
-// and in the Meet window, and opens into the advice. They can use {mayor} and {city}, {figure} for
+// and in the advisor's window, and opens into the advice. They can use {mayor} and {city}, {figure} for
 // the number the topic goes by, and last year's {income} and what was {spent}.
 //
 // A petitioner's plea goes by their id, as in otisPlea. {ordinance} is what they ask for, and for a

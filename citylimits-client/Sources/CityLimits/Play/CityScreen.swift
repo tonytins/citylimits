@@ -35,6 +35,7 @@ final class CityScreen {
     private let query: QueryWindow
     private let meet: MeetWindow
     private let petition: PetitionWindow
+    private let advisor: AdvisorWindow
     private let budget: BudgetWindow
     private let demand: DemandWindow
     private let deal: DealWindow
@@ -122,6 +123,7 @@ final class CityScreen {
         query = QueryWindow(city: city)
         meet = MeetWindow(orders: orders, portraits: portraits)
         petition = PetitionWindow(orders: orders, portraits: portraits)
+        advisor = AdvisorWindow(orders: orders, portraits: portraits)
         budget = BudgetWindow(orders: orders)
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
@@ -146,7 +148,11 @@ final class CityScreen {
         drawers[ObjectIdentifier(meet.frame)] = { [unowned self] bounds in meet.draw(in: bounds) }
         meet.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
         meet.petitions = { [unowned self] in playerTime.openPetitions(in: city) }
-        meet.onHelp = { [unowned self] help in carryOut(help) }
+        meet.onAdvisor = { [unowned self] in advisor.open($0, in: windows) }
+        advisor.mayorTitle = { [unowned self] in mayorTitle }
+        advisor.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
+        advisor.onHelp = { [unowned self] help in carryOut(help) }
+        drawers[ObjectIdentifier(advisor.frame)] = { [unowned self] bounds in advisor.draw(in: bounds) }
         meet.onPetition = { [unowned self] in petition.open(on: $0, in: windows) }
         petition.mayorTitle = { [unowned self] in mayorTitle }
         petition.petitions = { [unowned self] in playerTime.openPetitions(in: city) }
@@ -504,6 +510,7 @@ final class CityScreen {
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(query.frame) { query.refresh(in: windows) }
         if meet.isShown(in: windows) { meet.refresh() }
+        if windows.isOpen(advisor.frame) { advisor.refresh() }
         if windows.isOpen(petition.frame) { petition.refresh(in: windows) }
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
@@ -535,7 +542,7 @@ final class CityScreen {
     }
 
     // What an advisor's advice leads to: a window, or the spot on the map, outlined for a while.
-    private func carryOut(_ help: MeetWindow.Help) {
+    private func carryOut(_ help: AdvisorWindow.Help) {
         view.cancelStroke()
         switch help {
         case .budget: openBudget()
@@ -563,7 +570,7 @@ final class CityScreen {
         }
         if item.kind == .advisor {
             view.cancelStroke()
-            if let topic = city.definitions.advisorTopics.first(where: { $0.id == item.link }) { meet.open(on: topic, in: windows) }
+            if let topic = city.definitions.advisorTopics.first(where: { $0.id == item.link }) { advisor.open(on: topic, in: windows) }
             return
         }
         if item.kind == .ordinance, tools.onMeet != nil, let asked = playerTime.openPetitions(in: city).first(where: { $0.id == item.link }) {

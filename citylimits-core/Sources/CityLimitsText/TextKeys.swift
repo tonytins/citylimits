@@ -893,7 +893,7 @@ public enum RegionText: String, TextKey {
     }
 }
 
-/// The Meet window, and a petition's. An advisor's own lines go by their id.
+/// The Meet window, and an advisor's and a petition's. An advisor's own lines go by their id.
 public enum AdvisorText: String, TextKey {
     public static let table = 26
 
