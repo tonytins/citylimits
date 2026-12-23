@@ -6,7 +6,8 @@
 // and in the Meet window, and opens into the advice. They can use {mayor} and {city}, {figure} for
 // the number the topic goes by, and last year's {income} and what was {spent}.
 //
-// A petitioner's plea goes by their id, as in otisPlea. {ordinance} is what they ask for.
+// A petitioner's plea goes by their id, as in otisPlea. {ordinance} is what they ask for, and for a
+// deal, {money} is what it earns the city in a year and {fee} what backing out costs.
 //
 // What an advisor thinks of one goes by both ids, as in kitOnSalesTax, and is only said while the
 // ordinance does what it does in the game. {money} is what it earns or costs the city in a year.
@@ -36,6 +37,13 @@
 61.taxCut ^A Tax Cut To {rate}^
 62.agree ^Cut Taxes^
 63.taxes ^Taxes go from {from} to {to}^
+// What a deal over a building comes with.
+64.choosePlace ^Choose a Place^
+65.nearby ^Nearby: {effects}^
+66.landValueNearby ^land value^
+67.crimeNearby ^crime^
+68.pollutionNearby ^pollution^
+69.backingOut ^Backing out costs {fee}^
 
 30.budgetHeadline ^Last Year's Budget Comes Up Short^
 31.budgetAdvice ^Last year {city} took in {income} and spent {spent}, {mayor}. I added it up three times, hoping. A point on the taxes would help, and so would paying for a little less.^
@@ -132,3 +140,9 @@
 121.kitOnHighTaxCut ^For, and it hurts to say so. It'd cost {money} a year, but {taxRate}% keeps away the very people who'd pay it. Do it quickly, {mayor}, while I'm looking at something else.^
 122.ciaraOnTaxCut ^For. Homes, shops, and factories would all want a little more of {city}, {mayor}. A tax rate is the one sign you can read from past the edge of the map.^
 123.zackOnTaxCut ^For. More people would want to come to {city}, and they'd all need a way to get around it. I have a suggestion about that, {mayor}. You'll never guess.^
+
+// Someone with a deal to offer, and what the advisors think of it.
+124.draxonPlea ^{mayor}! {name}, of TPaw. I hear {city} is short of money, and I happen to be short of a warehouse. I'll build it, you'll have {money} a year, and nobody has to look inside. It's toilet paper. You needn't look.^
+125.kitOnTpawWarehouse ^For, and I counted my fingers after. It's {money} a year, and the building's free. Crime and pollution go up around it, and getting out costs {fee}. Read that last part twice, {mayor}. I did.^
+126.ciaraOnTpawWarehouse ^Against. It brings crime and smoke to everything around it, {mayor}, and land value goes the other way. If it has to be somewhere, put it far from the homes. I'd have said past the edge of the map, but I like it there.^
+127.zackOnTpawWarehouse ^No view. It won't put a car on the road or take one off. I did ask how the toilet paper gets in and out, {mayor}. Nobody at TPaw would say, and not one of them said by train.^

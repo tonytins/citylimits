@@ -398,6 +398,28 @@ struct RegionHostTests {
         #expect(try table.isAlike(guest))
     }
 
+    /// Placing it is the agreement and bulldozing it backs out, so both ends come to the same deal.
+    @Test func aPlayerTakesADealAndBacksOut() throws {
+        let table = try table()
+        let guest = try table.settled(ann)
+        let city = try table.region.city("northwest").city
+        for each in [city, try #require(guest.client.city)] { each.census.cityPopulation = 4000 }
+        let map = city.map
+        let place = try #require((3..<90).flatMap { y in (3..<110).map { ($0, y) } }.first { x, y in
+            (y - 1...y + 1).allSatisfy { y in (x - 1...x + 1).allSatisfy { map[$0, y] == .grass } }
+        })
+        let at = "\(place.0) \(place.1) \(place.0) \(place.1)", funds = city.treasury.funds
+        let placed = guest.client.request(try command("build Building \(at) tpaw-warehouse"))
+        let again = guest.client.request(try command("build Building \(place.0 + 5) \(place.1) \(place.0 + 5) \(place.1) tpaw-warehouse"))
+        table.settle()
+        #expect(guest.answers[placed] == "taken" && guest.answers[again] != "taken" && city.treasury.funds == funds)
+        #expect(city.map[place.0, place.1].type > 0 && guest.client.city?.map[place.0, place.1].type == city.map[place.0, place.1].type)
+        let left = guest.client.request(try command("build Bulldoze \(at)"))
+        table.settle()
+        #expect(guest.answers[left] == "taken" && city.treasury.funds == funds - 501 && guest.client.city?.treasury.funds == funds - 501)
+        #expect(city.ordinances.turnedDown == ["deal-tpaw-warehouse"] && guest.client.city?.ordinances.turnedDown == city.ordinances.turnedDown)
+    }
+
     @Test func aPlayerGetsTheRulesAndTheirArtFromTheHost() throws {
         let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
         let modded = SpecFolders.loadMods(examples, onto: .base).definitions

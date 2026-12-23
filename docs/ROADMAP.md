@@ -85,7 +85,7 @@ Their data comes first, in [0.8.6xx](#next-the-city-finds-its-voice).
 - [x] Phase 2: asking an advisor what they think of a petition. Each of the three has a view of each of the game's ordinances, and judges a mod's by what it does. A mod can give an advisor views of its own.
 - [x] Phase 3: asking for a tax cut, but not when taxes are already low. Doris Goose asks for two points less from 9% up, never below 7%, and rests for a year of play once she's answered, either way.
 - [x] Phase 4: buildings as data, the way in for TPaw's warehouse and for mods. A `<building>` has a name, a price, yearly money, and effects on the land around it, and stands on a hospital's plot, which is all an older version sees. It can be placed, bulldozed, saved, and played in a region, and the Query window tells of it. There's no button for one yet.
-- [ ] Phase 5: Draxon Tigerpaw, whose company, TPaw, offers a city short of money a deal it may regret: a warehouse that pays each year, while crime and pollution rise around it. The mayor can back out, for a fee.
+- [x] Phase 5: Draxon Tigerpaw, whose company, TPaw, offers a city short of money a deal it may regret: a warehouse that pays each year, while crime and pollution rise around it. The mayor takes it by placing the warehouse, and backs out by bulldozing it, for a fee. A deal is data, so a mod can add one. The band is done.
 
 **Left for later in 0.9**, as feature bands of their own, not in order past the first
 
@@ -358,6 +358,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-22 | minor | 0.9.2xx, phase 5: Draxon Tigerpaw's deal for a warehouse, one for now, as Tony Bark chose. The band is done. |
 | 2026-12-22 | minor | 0.9.2xx, phase 4: buildings as data, with TPaw's warehouse the first. Tony Bark chose to split it from Draxon Tigerpaw's deal, which is phase 5. |
 | 2026-12-22 | minor | Bridgeport, a city Tony Bark built, comes with the game, listed in Load Game after the player's own. |
 | 2026-12-22 | minor | 0.9.2xx, phase 3: residents ask for lower taxes, unless they're low already. What was left for 1.x becomes later bands of 0.9, as Tony Bark chose, with the Meet window and its petitions and advisors after SimCity 3000's first. |

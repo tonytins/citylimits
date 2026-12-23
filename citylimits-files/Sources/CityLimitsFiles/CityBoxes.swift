@@ -16,8 +16,10 @@ public enum CityBoxes {
     /// its zones' centres as x and y in turn.
     public static let zoneTypes = BoxShape("ZTYP", "zoneTypes", fields: [("types", .list(.group(BoxFields.zoneType, sameBy: ["id", "core"])))])
     /// The definitions' buildings, which the map holds as hospitals, each kind with its centres as x
-    /// and y in turn.
-    public static let buildings = BoxShape("BLDG", "buildings", fields: [("kinds", .list(.group(BoxFields.building, sameBy: ["id", "core"])))])
+    /// and y in turn, and the ones whose deal was turned down.
+    public static let buildings = BoxShape("BLDG", "buildings", fields: [
+        ("kinds", .list(.group(BoxFields.building, sameBy: ["id", "core"]))), ("turnedDown", .added(.list(.string), default: .array([]))),
+    ])
     /// Where the simulation had got to, so the city runs on step for step. Without it, what it
     /// holds is worked out again.
     public static let resume = BoxShape("RSME", "resume", fields: BoxFields.resume)

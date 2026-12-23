@@ -65,7 +65,7 @@ public enum BuildRefusal: Int, CaseIterable, Sendable {
     case tooManyZoneTypes
     /// The stroke names a building the definitions don't have.
     case unknownBuilding
-    /// The building has no price, so it isn't for the player to buy.
+    /// The building has no price, and nobody offers it now, so it isn't for the player to place.
     case notForSale
 }
 
@@ -149,8 +149,10 @@ public final class BuildPlan {
     public private(set) var tiles: [Tile] = []
     public private(set) var bounds = TileRect(x: 0, y: 0, width: 0, height: 0)
     public private(set) var cost = 0
-    /// Whether the cost was waived, as the scenario editor waives it.
+    /// Whether the cost was waived, as the scenario editor waives it, and a deal does.
     public private(set) var isFree = false
+    /// How much of the cost is for backing out of deals.
+    public private(set) var fees = 0
     /// Why the whole stroke is refused, or `.none`.
     public private(set) var refusal = BuildRefusal.none
     /// The zone type or building the stroke lays, by id, or nil for none.
@@ -191,6 +193,7 @@ public final class BuildPlan {
         self.bounds = bounds
         cost = 0
         isFree = false
+        fees = 0
         refusal = .none
         type = nil
     }
@@ -204,8 +207,14 @@ public final class BuildPlan {
 
     func addCost(_ cost: Int) { self.cost += cost }
 
+    func addFee(_ fee: Int) {
+        cost += fee
+        fees += fee
+    }
+
     func waive() {
         cost = 0
+        fees = 0
         isFree = true
     }
 
@@ -231,6 +240,9 @@ public final class CityBuilder {
 
     /// Whether building costs nothing, as in the scenario editor.
     public var buildsForFree = false
+
+    /// Whether a building, by its id, is one somebody offers the city now, clearing the ground included.
+    var isOffered: (String) -> Bool = { _ in false }
 
     public init(map: TileMap, treasury: Treasury, roads: RoadNetwork, definitions: CityDefinitions = .base, hazards: Hazards? = nil) {
         self.map = map
@@ -285,7 +297,8 @@ public final class CityBuilder {
                 plan.refuse(.unknownBuilding)
                 return
             }
-            guard let price = building.price ?? (buildsForFree ? 0 : nil) else {
+            let isOffered = !buildsForFree && isOffered(id)
+            guard let price = isOffered || buildsForFree ? 0 : building.price else {
                 plan.refuse(.notForSale)
                 return
             }
@@ -294,12 +307,13 @@ public final class CityBuilder {
                 return
             }
             planFootprint(bounds.x, bounds.y, stroke.action.use, price: price, type: number, plan)
+            if isOffered { plan.waive() }
         case .coalPowerPlant, .nuclearPowerPlant, .fireStation, .policeStation, .stadium, .seaport, .airport:
             planFootprint(bounds.x, bounds.y, stroke.action.use, price: definitions.cost(of: stroke.action), plan)
         }
 
         if buildsForFree { plan.waive() }
-        if plan.cost > treasury.funds { plan.refuse(.notEnoughFunds) }
+        if !treasury.canAfford(plan.cost) { plan.refuse(.notEnoughFunds) }
     }
 
     /// Does a stroke's work and pays for it, or says why not.
@@ -482,7 +496,8 @@ public final class CityBuilder {
     }
 
     // The bulldozer clears lines, trees, and rubble tile by tile, for $1 each. A zone or building
-    // comes down only when its centre is in the stroke: all its tiles turn to rubble, for $1.
+    // comes down only when its centre is in the stroke: all its tiles turn to rubble, for $1, and the
+    // fee when a deal put it there.
     private func planBulldozer(_ bounds: TileRect, _ plan: BuildPlan) {
         for y in bounds.y..<(bounds.y + bounds.height) {
             for x in bounds.x..<(bounds.x + bounds.width) {
@@ -515,6 +530,7 @@ public final class CityBuilder {
                     }
                 }
                 plan.addCost(definitions.infrastructure.bulldozer)
+                if let deal = definitions.building(of: map[x, y], on: map)?.deal { plan.addFee(deal.fee) }
             }
         }
     }

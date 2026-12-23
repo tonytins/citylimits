@@ -588,9 +588,14 @@
             "required": ["id", "core", "centres"],
             "additionalProperties": false
           }
+        },
+        "turnedDown": {
+          "description": "The ids of the buildings whose deal the mayor turned down or backed out of, not offered until the refusal is over. Added in 0.9.206.",
+          "type": "array",
+          "items": { "type": "string" }
         }
       },
-      "required": ["kinds"],
+      "required": ["kinds", "turnedDown"],
       "additionalProperties": false
     },
     "resume": {

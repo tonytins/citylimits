@@ -6,11 +6,13 @@ import CityLimitsText
 enum Tool: CaseIterable, Hashable {
     case query, bulldozer, road, rail, residential, commercial, industrial
     case powerLine, coalPowerPlant, nuclearPowerPlant, fireStation, policeStation, park, stadium, seaport, airport
+    /// Places a building the city was offered. It has no button: the Meet window hands it over.
+    case building
 
     /// The group it's in, or nil for one with a button of its own.
     var group: ToolGroup? {
         switch self {
-        case .query, .bulldozer: nil
+        case .query, .bulldozer, .building: nil
         case .road, .rail: .roads
         case .residential, .commercial, .industrial: .zones
         case .powerLine, .coalPowerPlant, .nuclearPowerPlant: .power
@@ -39,6 +41,7 @@ enum Tool: CaseIterable, Hashable {
         case .stadium: .stadium
         case .seaport: .seaport
         case .airport: .airport
+        case .building: .building
         }
     }
 
@@ -60,6 +63,8 @@ enum Tool: CaseIterable, Hashable {
         case .stadium: gameText.string(ToolText.stadium)
         case .seaport: gameText.string(ToolText.seaport)
         case .airport: gameText.string(ToolText.airport)
+        // What's held is the building, which has a name of its own.
+        case .building: ""
         }
     }
 
@@ -82,11 +87,12 @@ enum Tool: CaseIterable, Hashable {
         case .stadium: gameText.string(ToolText.stadiumShort)
         case .seaport: gameText.string(ToolText.seaportShort)
         case .airport: gameText.string(ToolText.airportShort)
+        case .building: ""
         }
     }
 
-    /// Its icon's file in `Assets/tools`, without `.png`; the highlighted one adds `hi`.
-    var iconName: String {
+    /// Its icon's file in `Assets/tools`, without `.png`, or nil for one with no button; the highlighted one adds `hi`.
+    var iconName: String? {
         switch self {
         case .query: "icqry"
         case .road: "icroad"
@@ -104,6 +110,7 @@ enum Tool: CaseIterable, Hashable {
         case .stadium: "icstad"
         case .seaport: "icseap"
         case .airport: "icairp"
+        case .building: nil
         }
     }
 
@@ -114,27 +121,38 @@ enum Tool: CaseIterable, Hashable {
 }
 
 /// What the player holds: one of the game's tools, or a zone tool laying one of the
-/// definitions' zone types, which draws with its core zone's icon until it has its own.
+/// definitions' zone types, which draws with its core zone's icon until it has its own, or a building
+/// the city was offered.
 struct PaletteTool: Hashable {
     let tool: Tool
     /// The zone type a zone tool lays, or nil for the tool itself.
     let zoneType: ZoneSpec?
+    /// The building the building tool places, for free.
+    let building: BuildingSpec?
 
     init(_ tool: Tool) {
         self.tool = tool
-        zoneType = nil
+        (zoneType, building) = (nil, nil)
+    }
+
+    init(offered building: BuildingSpec) {
+        tool = .building
+        (zoneType, self.building) = (nil, building)
     }
 
     /// A zone type's tool, on its core zone's; nil for a type on no core zone there's a tool for.
     init?(zoneType: ZoneSpec) {
         guard let core = Tool.allCases.first(where: { $0.action?.use == zoneType.use && $0.action?.laysZones == true }) else { return nil }
         tool = core
-        self.zoneType = zoneType
+        (self.zoneType, building) = (zoneType, nil)
     }
 
     var action: BuildAction? { tool.action }
 
-    var name: String { zoneType?.name ?? tool.name }
+    /// What a stroke of it names: the zone type, or the building.
+    var type: String? { zoneType?.id ?? building?.id }
+
+    var name: String { zoneType?.name ?? building?.name ?? tool.name }
 
     /// A few letters, for a button whose icon is missing.
     var shortName: String { zoneType.map { String($0.name.prefix(3)) } ?? tool.shortName }
@@ -143,7 +161,8 @@ struct PaletteTool: Hashable {
     var badge: String? { zoneType?.name.first.map { String($0).uppercased() } }
 
     func price(_ definitions: CityDefinitions) -> String {
-        zoneType.map { gameText.string(ToolText.price, $0.price) } ?? tool.price(definitions)
+        if building != nil { return gameText.string(ToolText.free) }
+        return zoneType.map { gameText.string(ToolText.price, $0.price) } ?? tool.price(definitions)
     }
 }
 

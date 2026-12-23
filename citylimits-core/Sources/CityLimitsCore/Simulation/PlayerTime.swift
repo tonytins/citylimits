@@ -78,7 +78,7 @@ public struct PlayerTime: Sendable {
     /// while the city wants it, and for two minutes at least, so there's time to open it.
     public func openPetitions(in city: CitySimulation) -> [Petition] {
         let ordinances = city.ordinances
-        let all = ordinances.all.map(Petition.ordinance) + (city.possibleTaxCut.map { [.taxCut($0)] } ?? [])
+        let all = ordinances.all.map(Petition.ordinance) + (city.possibleTaxCut.map { [.taxCut($0)] } ?? []) + city.openDeals
         return all.enumerated().compactMap { index, petition -> (heard: Double, index: Int, petition: Petition)? in
             guard let heard = heardPetitions[petition.id], let spec = petition.spec,
                 !ordinances.isEnacted(petition.id), !ordinances.turnedDown.contains(petition.id),

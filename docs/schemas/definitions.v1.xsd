@@ -205,6 +205,15 @@
   <xs:complexType name="building">
     <xs:all>
       <xs:element name="influences" type="influences" minOccurs="0"/>
+      <!-- Someone's offer to put one in the city for free, with what backing out costs. A petition that
+           never comes takes the deal away. -->
+      <xs:element name="deal" minOccurs="0">
+        <xs:complexType>
+          <xs:all><xs:element name="petition" type="petition"/></xs:all>
+          <xs:attribute name="petitioner" type="lettersAndDigits"/>
+          <xs:attribute name="fee" type="money" use="required"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="description" type="line" minOccurs="0"/>
       <xs:element name="readings" type="readings" minOccurs="0"/>
     </xs:all>
@@ -238,6 +247,10 @@
     <xs:attribute name="carriesPower" type="xs:boolean"/>
   </xs:complexType>
 
+  <xs:simpleType name="petitionId">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9]{0,63}|deal-[a-z0-9]+(-[a-z0-9]+)*"/></xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="lettersAndDigits">
     <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9]{0,63}"/></xs:restriction>
   </xs:simpleType>
@@ -257,14 +270,15 @@
   <xs:complexType name="advisor">
     <xs:all>
       <xs:element name="introduction" type="speech" minOccurs="0"/>
-      <!-- What they think of an ordinance, by its id, or, with no on, of any they have no other words for. -->
+      <!-- What they think of an ordinance, by its id, or of a building's deal, as deal- and the building's
+           id, or, with no on, of any they have no other words for. -->
       <xs:element name="opinions" minOccurs="0">
         <xs:complexType>
           <xs:sequence>
             <xs:element name="opinion" minOccurs="0" maxOccurs="65">
               <xs:complexType>
                 <xs:simpleContent>
-                  <xs:extension base="speech"><xs:attribute name="on" type="lettersAndDigits"/></xs:extension>
+                  <xs:extension base="speech"><xs:attribute name="on" type="petitionId"/></xs:extension>
                 </xs:simpleContent>
               </xs:complexType>
             </xs:element>
@@ -295,7 +309,7 @@
   </xs:complexType>
 
   <!-- Someone who brings the petitions over an issue. One of the game's, such as otis, to change them,
-       or a new one, who needs a name and an issue. -->
+       or a new one, who needs a name. One with no issue brings only the deals that name them. -->
   <xs:complexType name="petitioner">
     <xs:all>
       <xs:element name="plea" type="speech" minOccurs="0"/>

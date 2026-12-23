@@ -51,6 +51,12 @@ public struct CityDefinitions: Hashable, Sendable {
     /// before the game's.
     public func petitioner(for issue: CityCondition) -> PetitionerSpec? { petitioners.last { $0.issue == issue } }
 
+    /// Who brings a petition: for a deal, whoever offers it.
+    public func petitioner(for petition: Petition) -> PetitionerSpec? {
+        if case .deal(_, let deal) = petition, let offering = petitioners.first(where: { $0.id == deal.petitioner }) { return offering }
+        return petition.spec.flatMap { petitioner(for: $0.condition) }
+    }
+
     // The specs for a use. Every zone, plant, service, and facility use has one in the base game,
     // and a mod can only change them, so asking for one that isn't there is a programmer error.
 
@@ -199,10 +205,12 @@ extension CityDefinitions {
                 influences: [InfluenceSpec(effect: .landValue, strength: -30, reach: 3)]),
         ],
         buildings: [
-            // Not for sale: it comes with a deal.
+            // Not for sale: it comes with a deal, offered ahead of the petitions of a city short of
+            // money, or a mayor would answer those for a year before hearing of it.
             BuildingSpec(
                 id: "tpaw-warehouse", name: "TPaw warehouse", money: 250,
-                influences: [InfluenceSpec(effect: .crime, strength: 40, reach: 2), InfluenceSpec(effect: .pollution, strength: 40, reach: 2)]),
+                influences: [InfluenceSpec(effect: .crime, strength: 40, reach: 2), InfluenceSpec(effect: .pollution, strength: 40, reach: 2)],
+                deal: DealSpec(petitioner: "draxon", fee: 500, petition: PetitionSpec(condition: .budgetTrouble, priority: 51))),
         ],
         infrastructure: InfrastructureSpec(
             road: 10, bridge: 50, rail: 20, tunnel: 100, powerLine: 5, underwaterPowerLine: 25, park: 10,
@@ -279,5 +287,6 @@ extension CityDefinitions {
             PetitionerSpec(id: "priya", name: "Dr. Priya Salamander", issue: .pollution), PetitionerSpec(id: "fern", name: "Fern Hedgehog", issue: .fires),
             PetitionerSpec(id: "clement", name: "Clement Magpie", issue: .budgetTrouble), PetitionerSpec(id: "rosa", name: "Rosa Otter", issue: .commercialDemand),
             PetitionerSpec(id: "hank", name: "Hank Moose", issue: .industrialDemand), PetitionerSpec(id: "doris", name: "Doris Goose", issue: .taxRate),
+            PetitionerSpec(id: "draxon", name: "Draxon Tigerpaw", issue: nil),
         ])
 }

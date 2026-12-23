@@ -179,7 +179,7 @@ The base game's are CityLimits' own, not Micropolis': a stadium raises land valu
 </definitions>
 ```
 
-A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. **There's no button for a building yet**, so for now only a [scenario](../scenarios.md#actions) or [a command](../server.md) places one, and it looks like a hospital.
+A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. **There's no button for a building yet**, so for now only [a deal](#deals), a [scenario](../scenarios.md#actions), or [a command](../server.md) places one, and it looks like a hospital.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
@@ -189,6 +189,7 @@ A `<building>` is one the engine doesn't have. Give an `id` of your own to add o
 | `price` | What one costs to build. One without a price isn't for sale | 0 to 1 000 000 |
 | `money` | What one earns each year, or below zero what it costs. One without power earns nothing, but costs as much. It's with the deals in the budget. 0 when left out | -100 000 to 100 000 |
 | `<influences>` | What a powered one does to the land around it, as [a facility's](#facilities) do. The list replaces the one there | Each effect at most once |
+| `<deal>` | Someone's offer to put one in the city for free; see [below](#deals) | At most one |
 
 It isn't one of the city's hospitals, though it burns, is bulldozed, and is repaired like one. A city can use up to 255 zone types and buildings together, and the definitions hold up to 64 buildings. Without the mod, a city's buildings stand as hospitals that do nothing, and are back once it is.
 
@@ -196,7 +197,32 @@ The base game has one:
 
 | `id` | Name | Price | Money a year | Influences |
 |---|---|---|---|---|
-| `tpaw-warehouse` | TPaw warehouse | Not for sale | +$250 | Crime +40 and pollution +40, both with reach 2 |
+| `tpaw-warehouse` | TPaw warehouse | Not for sale, but there's a deal | +$250 | Crime +40 and pollution +40, both with reach 2 |
+
+### Deals
+
+```xml
+<building id="seed-vault" on="hospital" name="Seed vault" money="120">
+  <influences>
+    <influence effect="landValue" strength="-15" reach="2"/>
+  </influences>
+  <deal petitioner="fern" fee="300">
+    <petition when="budgetTrouble" priority="40">Hedgehog Offers {city} A Vault, Won't Say Why</petition>
+  </deal>
+</building>
+```
+
+A `<deal>` is somebody's offer to put a building in the city at no cost. It comes to the Meet window as any petition does, and the mayor takes it by placing the building, with the ground cleared for free. The deal is in force for as long as the building stands. Bulldozing it is backing out, which costs the `fee` and keeps the offer away as long as a refusal does. The game asks first, and the city has to have the money. A disaster that destroys the building ends the deal at no cost.
+
+| In `<deal>` | What it says | Limits |
+|---|---|---|
+| `petitioner` | The id of the [petitioner](#petitioners) who offers it. Without one, or when nobody has the id, it's whoever has the petition's issue | 1 to 64 letters and digits, starting with a letter |
+| `fee` | What backing out costs, and required | 0 to 1 000 000 |
+| `<petition>` | When it's offered and its headline, as [an ordinance's](#when-residents-ask-for-one), and required. `never` takes the deal away | One |
+
+A city is offered a building only while it has none of that kind, and needs 2,000 people, as for any petition. One with a `price` besides can be bought as well, and bulldozing it costs the fee either way. A `<deal>` replaces the whole of the one there.
+
+The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTrouble`, with a `priority` of 51, ahead of the other petitions of a city short of money, and a fee of $500.
 
 ## Infrastructure
 
@@ -325,6 +351,7 @@ The game's own, the most pressing first:
 | `neighbourhoodWatch` | `crime` above 100 | 80 |
 | `pollutionControls` | `pollution` above 60 | 70 |
 | `smokeDetectors` | `fires` above 0 | 60 |
+| [`tpaw-warehouse`'s deal](#deals) | `budgetTrouble` | 51 |
 | `salesTax`, `incomeTax`, `parkingFines`, `legalizedGambling` | `budgetTrouble` | 50, 49, 48, 47 |
 | `tourismPromotion` | `commercialDemand` below -500 | 40 |
 | `industrialPromotion` | `industrialDemand` below -500 | 30 |
@@ -492,9 +519,9 @@ With a petition open in the Meet window, the mayor can ask any advisor about it.
 </advisor>
 ```
 
-An `<opinion>` is `on` an ordinance, by its id, or a tax cut, as `taxCut`, or, without `on`, on any petition they have no other words for. It can use `{name}`, `{mayor}`, `{city}`, `{ordinance}`, `{taxRate}`, and `{money}`, what the petition would earn or cost the city in a year. It's added to those the advisor has, or replaces the one on the same ordinance. An ordinance that isn't there is no mistake, as it may be another mod's, so check the id if an opinion is never heard.
+An `<opinion>` is `on` an ordinance, by its id, a tax cut, as `taxCut`, or [a building's deal](#deals), as `deal-` and the building's id, such as `deal-seed-vault`, or, without `on`, on any petition they have no other words for. It can use `{name}`, `{mayor}`, `{city}`, `{ordinance}`, `{taxRate}`, `{money}`, what the petition would earn or cost the city in a year, and `{fee}`, what backing out of a deal costs. It's added to those the advisor has, or replaces the one on the same ordinance. An ordinance that isn't there is no mistake, as it may be another mod's, so check the id if an opinion is never heard.
 
-The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. Kit Welsh judges any other by its money, Ciara Diamond by whether its effects help or hurt, and Zack Casey by its traffic, so a mod's ordinance needs no opinions of its own. An advisor from a mod without any has no strong view.
+The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. They have words on the game's one deal, too. Kit Welsh judges any other by its money, Ciara Diamond by whether its effects help or hurt, and Zack Casey by its traffic, so a mod's ordinance or deal needs no opinions of its own. An advisor from a mod without any has no strong view.
 
 Advisors change nothing in a city.
 
@@ -510,7 +537,7 @@ Advisors change nothing in a city.
 
 A petitioner speaks for the residents in the Meet window when they ask for an ordinance, over one issue: the `when` of its `<petition>`. Whoever has an issue brings every petition over it, a mod's too, and one for [a tax cut](#economy). An issue nobody has is brought by The Residents.
 
-A `<petitioner>` with a new id adds one, who needs a `name` and an `issue`, and takes the issue over if the game has someone for it. One with the id of a petitioner there already changes what it gives. There can be 32 in all.
+A `<petitioner>` with a new id adds one, who needs a `name`, and takes their `issue` over if the game has someone for it. One with no `issue` brings only [the deals](#deals) that name them. One with the id of a petitioner there already changes what it gives. There can be 32 in all.
 
 | In `<petitioner>` | What it changes | Limits |
 |---|---|---|
@@ -518,7 +545,7 @@ A `<petitioner>` with a new id adds one, who needs a `name` and an `issue`, and 
 | `name` | What they're called | 1 to 80 characters |
 | `issue` | What they ask about | One of [a petition's](#when-residents-ask-for-one) `when`s, without `never` |
 | `portrait` | Their portrait, as [an advisor's](#advisors). Without one, they're a silhouette, as all the game's are for now | 50 by 50 or 100 by 100 pixels |
-| `<plea>` | What they say when they ask, with `{name}`, `{mayor}`, `{city}`, and `{ordinance}` for what they want | 1 to 400 characters |
+| `<plea>` | What they say when they ask, with `{name}`, `{mayor}`, `{city}`, and `{ordinance}` for what they want, and for a deal, `{money}` for what it earns or costs in a year and `{fee}` for what backing out costs | 1 to 400 characters |
 
 Under the plea, the window has the ordinance's description, its effects, and what it earns or costs the city in a year.
 
@@ -532,8 +559,9 @@ Under the plea, the window has the ordinance's description, its effects, and wha
 | `rosa`, Rosa Otter | `commercialDemand` |
 | `hank`, Hank Moose | `industrialDemand` |
 | `doris`, Doris Goose | `taxRate`, for a tax cut |
+| `draxon`, Draxon Tigerpaw | None: they offer [TPaw's warehouse](#deals) |
 
-Petitioners change nothing in a city. The ordinance does.
+Petitioners change nothing in a city. The ordinance does, or the building.
 
 ## Mistakes the game catches
 

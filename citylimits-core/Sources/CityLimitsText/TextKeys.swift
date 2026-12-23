@@ -607,12 +607,18 @@ public enum QueryText: String, TextKey {
     case heavy
     case budget
     case earns
+    /// What backing out of a building's deal costs, the way to, and the question first.
+    case backingOut
+    case backOut
+    case backOutTitle
+    case backOutCost
+    case keep
     /// A set: who may have drawn a building up.
     case architectName
 
     public var variables: Int {
         switch self {
-        case .houses, .powerTiles, .yearly, .percent: 1
+        case .houses, .powerTiles, .yearly, .percent, .backOutTitle, .backOutCost: 1
         case .level, .powerUsed: 2
         default: 0
         }
@@ -679,6 +685,10 @@ public enum NewsText: String, TextKey {
 
     case petition
     case taxCut
+    case dealOffered
+    case dealAgreed
+    case dealBackedOut
+    case dealLost
     case enacted
     case repealed
     case offerToSell
@@ -694,8 +704,8 @@ public enum NewsText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .petition, .taxCut, .moneySent, .powerWhole: 3
-        case .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
+        case .petition, .taxCut, .dealOffered, .moneySent, .powerWhole: 3
+        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }
@@ -913,6 +923,13 @@ public enum AdvisorText: String, TextKey {
     case taxCut
     case agree
     case taxes
+    /// The way to take a deal, which goes on to a place for its building, and what it comes with.
+    case choosePlace
+    case nearby
+    case landValueNearby
+    case crimeNearby
+    case pollutionNearby
+    case backingOut
     /// Who asks when no petitioner has the issue.
     case residents
     /// What a petitioner with no words of their own says. The game's have theirs, by their id.
@@ -925,6 +942,7 @@ public enum AdvisorText: String, TextKey {
     case rosaPlea
     case hankPlea
     case dorisPlea
+    case draxonPlea
     // What's said of each topic, by its id.
     case budgetHeadline
     case budgetAdvice
@@ -1002,6 +1020,10 @@ public enum AdvisorText: String, TextKey {
     case kitOnHighTaxCut
     case ciaraOnTaxCut
     case zackOnTaxCut
+    // And of the game's one deal.
+    case kitOnTpawWarehouse
+    case ciaraOnTpawWarehouse
+    case zackOnTpawWarehouse
     /// What an advisor with no words on it says.
     case opinion
 }

@@ -9,7 +9,7 @@ public enum CityCommand: Hashable, Sendable {
     case setOrdinance(String, enacted: Bool)
     /// Cuts taxes to the rate the residents ask for. Refused when that isn't what they ask.
     case cutTax(to: Int)
-    /// Turns down residents who ask for an ordinance or a tax cut. They don't ask again until the refusal is over.
+    /// Turns down a petition, an ordinance's, a tax cut's, or a deal's. It isn't brought again until the refusal is over.
     case declinePetition(String)
     /// The refusal has lasted its time. Whoever keeps the player's time gives it.
     case allowPetition(String)
@@ -113,7 +113,7 @@ extension CitySimulation {
         case .build(let stroke):
             // Far enough off the map, a stroke's arithmetic could overflow.
             guard stroke.isWithinReach else { return .built(BuildResult(status: .refused, reason: .offTheMap)) }
-            return .built(builder.apply(stroke))
+            return .built(build(stroke))
         case .setTaxRate(let rate):
             return budget.setTaxRate(rate) ? .done : .refused(.taxRateOutOfRange)
         case .setFunding(let roads, let fire, let police):
@@ -125,7 +125,7 @@ extension CitySimulation {
         case .declinePetition(Petition.taxCutID):
             return definitions.economy.taxCut != nil && ordinances.quiet(Petition.taxCutID) ? .done : .refused(.noPetition)
         case .declinePetition(let id):
-            return ordinances.decline(id) ? .done : .refused(.noPetition)
+            return ordinances.decline(id) || declineDeal(id) ? .done : .refused(.noPetition)
         case .allowPetition(let id):
             return ordinances.allow(id) ? .done : .refused(.noPetition)
         case .acceptOffer:

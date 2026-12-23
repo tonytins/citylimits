@@ -10,7 +10,7 @@ extension CitySimulation {
         var parts = [(CityBoxes.city, cityPart()), (CityBoxes.budget, budgetPart()), (CityBoxes.neighbours, neighboursPart())]
         if let challenge { parts.append((CityBoxes.challenge, challenge.capture())) }
         if let zoneTypes = typesPart("types", places: "zones", of: \.isZone) { parts.append((CityBoxes.zoneTypes, zoneTypes)) }
-        if let buildings = typesPart("kinds", places: "centres", of: { !$0.isZone }) { parts.append((CityBoxes.buildings, buildings)) }
+        if let buildings = buildingsPart() { parts.append((CityBoxes.buildings, buildings)) }
         parts.append((CityBoxes.resume, resumePart()))
         return parts
     }
@@ -46,7 +46,8 @@ extension CitySimulation {
             ("dealIncomeFund", .int(budget.dealIncomeFund)), ("dealCostFund", .int(budget.dealCostFund)),
             ("cut", .bool(budget.cutThisYear)), ("lastYear", year(budget.lastYear)), ("estimated", year(budget.estimated)),
             ("ordinances", .array(ordinances.saved.map(JSON.string))),
-            ("turnedDown", .array(ordinances.turnedDown.map(JSON.string))),
+            // A deal's is with the buildings, as versions before them take only an ordinance's id here.
+            ("turnedDown", .array(ordinances.turnedDown.filter { Petition.buildingID(ofDeal: $0) == nil }.map(JSON.string))),
         ])
     }
 
@@ -140,6 +141,13 @@ extension CitySimulation {
         return .object([(list, .array(order.map { entry in
             .object([("id", .string(entry.id)), ("core", .string("\(entry.core)")), (places, .array(centres[entry] ?? []))])
         }))])
+    }
+
+    private func buildingsPart() -> JSON? {
+        let kinds = typesPart("kinds", places: "centres", of: { !$0.isZone })?.field("kinds")
+        let refused = ordinances.turnedDown.compactMap(Petition.buildingID(ofDeal:))
+        guard kinds != nil || !refused.isEmpty else { return nil }
+        return .object([("kinds", kinds ?? .array([])), ("turnedDown", .array(refused.map(JSON.string)))])
     }
 
     // MARK: Where the simulation had got to

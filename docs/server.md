@@ -92,12 +92,12 @@ The commands are:
 
 | Command | |
 |---|---|
-| `build <tool> <from x> <from y> <to x> <to y> [zone type or building]` | One use of a tool, named as [scenarios](./scenarios.md) name them, such as `build Road 2 10 61 10`. `Building` needs the building's id |
+| `build <tool> <from x> <from y> <to x> <to y> [zone type or building]` | One use of a tool, named as [scenarios](./scenarios.md) name them, such as `build Road 2 10 61 10`. `Building` needs the building's id. One with no price is refused, unless it's [a deal](./modding/tuning.md#deals) the city can take, which placing it does |
 | `tax <percent>` | |
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
 | `ordinance <id> on` or `off` | |
 | `taxcut <percent>` | Cuts taxes to the rate the residents ask for: two points less, and never below 7%. Any other rate is refused, and `tax` sets one. They don't ask again for as long as after a refusal |
-| `petition <id> decline` | Turns down the residents who ask for that ordinance, or, with `taxCut`, for lower taxes. They don't ask again until the refusal is over, or once it's enacted |
+| `petition <id> decline` | Turns down the residents who ask for that ordinance, with `taxCut`, for lower taxes, or, with `deal-` and a building's id, such as `deal-tpaw-warehouse`, whoever offers it. They don't ask again until the refusal is over, or once it's enacted. Bulldozing a deal's building does the same, and costs its fee |
 | `petition <id> allow` | Ends the refusal. A host does it by itself, after 192 seconds of the mayor's time, a year at normal speed, counted as an offer's is. With `run`, a refusal stands until something ends it |
 | `offer accept` or `decline` | A neighbour's offer |
 | `offer withdraw` | Lets a neighbour's offer lapse. A host does it by itself, two minutes after the mayor is told of it, not counting while the region is paused or the mayor is away or visiting. With `run`, an offer stands until something answers it |

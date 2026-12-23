@@ -8,7 +8,8 @@ public final class Treasury {
         self.funds = funds
     }
 
-    public func canAfford(_ cost: Int) -> Bool { cost <= funds }
+    /// What's free is always afforded, even in debt.
+    public func canAfford(_ cost: Int) -> Bool { cost == 0 || cost <= funds }
 
     /// Spends the money if the city has it, and says whether it did.
     public func spend(_ amount: Int) -> Bool {

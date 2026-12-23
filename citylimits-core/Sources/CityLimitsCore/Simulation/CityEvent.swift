@@ -52,9 +52,10 @@ public enum CityEvent: Sendable {
     case exploded(x: Int, y: Int)
     /// The ground shook, for shaking the view.
     case earthquake
-    /// The residents ask the mayor for something.
+    /// The mayor is asked for something.
     case petition(Petition)
     case ordinance(OrdinanceNews)
+    case deal(DealNews)
     case neighbour(NeighbourNews)
     case money(MoneyNews)
     case contract(ContractNews)

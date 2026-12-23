@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.206
+
+- **Draxon Tigerpaw has a deal for you.** When your city loses money, TPaw may offer to put a warehouse in it. It costs nothing, clears its own ground, and pays $250 a year while it has power. Crime and pollution go up around it. Read the terms in the Meet window, ask your advisors, and choose a place for it, or turn it down.
+- **Backing out costs $500.** Bulldoze the warehouse, or choose Back Out in its Query window, and the game asks before it takes the money. A disaster that destroys it ends the deal for free.
+- **For modders:** [`<deal>`](docs/modding/tuning.md#deals) has somebody offer a building of yours, and a petitioner no longer needs an issue.
+
 ## 0.9.205
 
 - **For modders:** [`<building>`](docs/modding/tuning.md#buildings) adds a building with a name, a price, money it earns or costs each year, and effects on the land, crime, and pollution around it. The Query window tells of it. There's no button to place one yet; a scenario can, with the `Building` tool. A city keeps its buildings when their mod is gone, and an older CityLimits shows them as hospitals.

@@ -115,12 +115,18 @@ final class CityScreen {
         drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
         drawers[ObjectIdentifier(query.frame)] = { [unowned self] bounds in query.draw(in: bounds, map: view.renderer, fireFrame: view.fireFrame) }
         query.onBudget = { [unowned self] in openBudget() }
+        if orders.canBeGiven { query.onBackOut = { [unowned self] x, y in askToBackOut(BuildStroke(.bulldoze, x, y)) } }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
         meet.mayorTitle = { [unowned self] in mayorTitle }
         drawers[ObjectIdentifier(meet.frame)] = { [unowned self] bounds in meet.draw(in: bounds) }
         meet.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
         meet.petitions = { [unowned self] in playerTime.openPetitions(in: city) }
         meet.onHelp = { [unowned self] help in carryOut(help) }
+        meet.onPlace = { [unowned self] building in
+            tools.hold(offered: building)
+            // Out of the way of the map.
+            windows.minimize(meet.frame)
+        }
         if orders.canBeGiven {
             advisors = AdvisorDesk(topics: city.definitions.advisorTopics)
             tools.onMeet = { [unowned self] in meet.toggle(in: windows) }
@@ -217,9 +223,11 @@ final class CityScreen {
         case .message(let message) where messages.shouldPass(message, cityTime: playerTime.counts):
             ticker.post(NewsItem(gameText.string(message), kind: .advisory))
         case .petition(let petition):
-            if playerTime.hearsPetition(for: petition.id) { ticker.post(CityNews.petition(petition, city: city.name, mayor: mayorTitle)) }
+            if playerTime.hearsPetition(for: petition.id) { ticker.post(CityNews.petition(petition, in: city, mayor: mayorTitle)) }
         case .ordinance(let news):
             ticker.post(CityNews.ordinance(news, city: city.name))
+        case .deal(let news):
+            ticker.post(CityNews.deal(news, city: city.name))
         // An offer is told of by the player's time, in `keepPlayerTime`.
         case .neighbour(let news) where news.kind != .offer:
             if let item = CityNews.neighbour(news, city: city.name) { ticker.post(item) }
@@ -285,6 +293,34 @@ final class CityScreen {
             orders.give(.breakDeal(side)) { [weak self] result in
                 if case .refused(let reason)? = result { self?.advise(reason.words) }
             }
+        }
+    }
+
+    // Bulldozing a building that stands by a deal costs a fee, so it's asked about first. What can't
+    // be done, or paid for, says so beside the pointer.
+    private func askToBackOut(_ stroke: BuildStroke) {
+        let plan = BuildPlan()
+        city.builder.plan(stroke, into: plan)
+        let building = plan.tiles.lazy.compactMap { [city] in city.definitions.building(of: city.map[$0.x, $0.y], on: city.map) }.first { $0.deal != nil }
+        guard plan.willChange, plan.fees > 0, let building else {
+            order(stroke)
+            return
+        }
+        confirm.ask(
+            gameText.string(QueryText.backOutTitle, building.name), gameText.string(QueryText.backOutCost, Figures.money(plan.cost)),
+            yes: gameText.string(QueryText.backOut), no: gameText.string(QueryText.keep), in: windows
+        ) { [unowned self] isYes in
+            if isYes { order(stroke) }
+        }
+    }
+
+    // Orders a stroke, and says beside the pointer what came of it. A building that was offered is
+    // placed once.
+    private func order(_ stroke: BuildStroke) {
+        view.order(stroke) { [unowned self] action, result in
+            hint = StrokeText.result(action, result, free: city.builder.buildsForFree || result.cost == 0)
+            hintLeft = Self.hintSeconds
+            if action == .building, result.changed { tools.hold(offered: nil) }
         }
     }
 
@@ -465,7 +501,8 @@ final class CityScreen {
     }
 
     // A blue line on the ticker opens what it's about: an advisor's advice, a petition or that
-    // neighbour's offer while it stands, or else the city's neighbours, its ordinances, or its budget.
+    // neighbour's offer while it stands, or else the city's neighbours, its ordinances, or its budget,
+    // which a deal's money is in.
     private func openLink(_ item: NewsItem) {
         if item.kind == .notice {
             view.cancelStroke()
@@ -489,7 +526,7 @@ final class CityScreen {
         } else if let side, city.neighbours.offer?.side == side {
             view.cancelStroke()
             deal.open(in: windows)
-        } else if item.link == Petition.taxCutID {
+        } else if item.link == Petition.taxCutID || item.link.flatMap(Petition.buildingID(ofDeal:)) != nil {
             openBudget()
         } else {
             openCityPanel(item.kind == .neighbour ? .neighbours : .ordinances)
@@ -511,7 +548,7 @@ final class CityScreen {
             }
             if tools.selected?.tool == .query, let tile { query.open(tile.x, tile.y, in: windows) }
             if let held = tools.selected, let action = held.action, let tile {
-                view.beginStroke(action, type: held.zoneType?.id, at: tile)
+                view.beginStroke(action, type: held.type, at: tile)
                 hintLeft = 0
             }
             return
@@ -520,10 +557,10 @@ final class CityScreen {
             if let tile { view.stretchStroke(to: tile) }
             return
         }
-        view.finishStroke { [unowned self] action, result in
-            hint = StrokeText.result(action, result, free: city.builder.buildsForFree)
-            hintLeft = Self.hintSeconds
-        }
+        guard let stroke = view.stroke else { return }
+        let isBackingOut = view.preview.willChange && view.preview.fees > 0
+        view.cancelStroke()
+        if isBackingOut { askToBackOut(stroke) } else { order(stroke) }
     }
 
     // MARK: Snapshot

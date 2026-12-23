@@ -174,7 +174,7 @@ public struct ScenarioRunner {
                 let action = actions[nextAction]
                 nextAction += 1
                 city.builder.plan(action.stroke, into: plan)
-                let result = city.builder.apply(action.stroke)
+                let result = city.build(action.stroke)
                 var skipped: [BuildRefusal: Int] = [:]
                 for reason in BuildRefusal.allCases where plan.skipped(because: reason) > 0 { skipped[reason] = plan.skipped(because: reason) }
                 let made = ScenarioReport.Action(

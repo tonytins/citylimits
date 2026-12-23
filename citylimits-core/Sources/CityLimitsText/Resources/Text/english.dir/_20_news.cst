@@ -14,3 +14,8 @@
 14.powerWhole ^All %s Tiles Of Power %s Sells %s Arrive Again^
 15.powerUnpaid ^%s Misses Payment To %s; Power Cut For The Month^
 16.taxCut ^Residents Of %s Petition %s: Taxes Down To %s^
+// A deal over a building: offered, taken, and ended by the mayor or by a disaster.
+17.dealOffered ^%s Offers %s A Deal: %s^
+18.dealAgreed ^%s Opens In %s^
+19.dealBackedOut ^%s Backs Out Of Deal; %s Comes Down^
+20.dealLost ^%s Destroyed; Deal With %s Ends^

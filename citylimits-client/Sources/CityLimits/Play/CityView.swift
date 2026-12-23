@@ -130,10 +130,8 @@ final class CityView {
 
     func cancelStroke() { stroke = nil }
 
-    /// Orders the stroke being dragged, and says what came of it once that's known.
-    func finishStroke(then answer: @escaping (BuildAction, BuildResult) -> Void) {
-        guard let stroke else { return }
-        self.stroke = nil
+    /// Orders a stroke, and says what came of it once that's known.
+    func order(_ stroke: BuildStroke, then answer: @escaping (BuildAction, BuildResult) -> Void) {
         lastOrder += 1
         let order = lastOrder
         let plan = BuildPlan()

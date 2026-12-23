@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- What the Query tool was clicked on, in a window that stays open beside the map: its picture,
      which the game draws into its region, what's wrong there and the way to the
-     budget under it, its name, and its readings, filled from the top down. The game makes the window
+     budget under it, and out of the deal a building stands by, its name, and its readings, filled from the top down. The game makes the window
      as high as they need. -->
 <UIScript version="1">
   <Window width="340" height="320"/>
@@ -13,6 +13,7 @@
   <Text name="condition" x="12" y="112" width="96" height="14" style="warning"/>
 
   <Button name="budget" x="12" y="130" width="96" height="20" style="button" string="budget"/>
+  <Button name="backOut" x="12" y="154" width="96" height="20" style="button"/>
 
   <Text name="label1" x="120" y="34" width="88" height="14" style="dim"/>
   <Text name="value1" x="212" y="34" width="116" height="14" style="figure"/>

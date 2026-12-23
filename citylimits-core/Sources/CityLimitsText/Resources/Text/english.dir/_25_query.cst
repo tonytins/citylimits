@@ -63,3 +63,9 @@
 50.architectName ^Emil Woodchuck^
 51.architectName ^Theo Marmot^
 66.earns ^Earns^
+// A building that stands by a deal.
+67.backingOut ^Backing out^
+68.backOut ^Back Out^
+69.backOutTitle ^Back out of the deal for the %s?^
+70.backOutCost ^It costs %s, and the building comes down.^
+71.keep ^Keep It^

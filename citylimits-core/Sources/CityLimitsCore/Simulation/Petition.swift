@@ -1,15 +1,31 @@
-/// Something a city's residents ask the mayor for.
+/// Something the mayor is asked for: by the city's residents, or by someone with a deal to offer.
 public enum Petition: Hashable, Sendable {
     case ordinance(OrdinanceSpec)
     case taxCut(TaxCut)
+    /// A building someone would put in the city for free.
+    case deal(BuildingSpec, DealSpec)
 
     /// What a tax cut goes by where an ordinance has its id, so no ordinance can have it.
     public static let taxCutID = "taxCut"
+
+    // An ordinance's id has no hyphen, so none can be taken for a deal.
+    private static let dealPrefix = "deal-"
+
+    /// What a building's deal goes by, such as `deal-tpaw-warehouse`.
+    public static func dealID(of building: String) -> String { dealPrefix + building }
+
+    /// The building a deal's id is for, or nil when it isn't one's.
+    public static func buildingID(ofDeal id: String) -> String? {
+        guard id.hasPrefix(dealPrefix) else { return nil }
+        let building = String(id.dropFirst(dealPrefix.count))
+        return SpecFormat.isValidId(building) ? building : nil
+    }
 
     public var id: String {
         switch self {
         case .ordinance(let ordinance): ordinance.id
         case .taxCut: Self.taxCutID
+        case .deal(let building, _): Self.dealID(of: building.id)
         }
     }
 
@@ -18,8 +34,24 @@ public enum Petition: Hashable, Sendable {
         switch self {
         case .ordinance(let ordinance): ordinance.petition
         case .taxCut(let cut): cut.spec
+        case .deal(_, let deal): deal.petition
         }
     }
+}
+
+/// What came of a deal over a building.
+public struct DealNews: Hashable, Sendable {
+    public enum Kind: Sendable {
+        /// The mayor placed the building.
+        case agreed
+        /// The mayor bulldozed it, and paid the fee.
+        case backedOut
+        /// A disaster destroyed it, which ends the deal at no cost.
+        case lost
+    }
+
+    public var building: BuildingSpec
+    public var kind: Kind
 }
 
 /// A cut in the tax rate, as the residents would have it.
@@ -50,20 +82,57 @@ extension CitySimulation {
     /// The tax cut residents would ask for now, or nil when taxes are low or nobody asks for one.
     var possibleTaxCut: TaxCut? { definitions.economy.taxCut.flatMap { TaxCut(from: budget.taxRate, spec: $0) } }
 
-    /// What residents ask for now: the most wanted ordinance, or a tax cut when that's more pressing.
+    /// The deals the city may take: each for a building that isn't there yet, in a city big enough
+    /// to be asked for things, and not turned down. Whether one is pressing isn't asked, so that a
+    /// mayor who's looking for a place for it still can when the trouble it came with is over.
+    var openDeals: [Petition] {
+        guard census.cityPopulation >= CityOrdinances.petitionPopulation else { return [] }
+        return definitions.buildings.compactMap { building in
+            guard let deal = building.deal, !ordinances.turnedDown.contains(Petition.dealID(of: building.id)),
+                !buildingTally.kinds.contains(building.id)
+            else { return nil }
+            return .deal(building, deal)
+        }
+    }
+
+    /// What the mayor is asked for now: the most wanted ordinance, or a tax cut or a deal when that's
+    /// more pressing.
     var mostWanted: Petition? {
-        let ordinance = ordinances.mostWanted(population: census.cityPopulation, standing: standing(on:))
-        guard census.cityPopulation >= CityOrdinances.petitionPopulation, !ordinances.turnedDown.contains(Petition.taxCutID),
-            let cut = possibleTaxCut, cut.spec.limit.isMet(by: standing(on: cut.spec.condition)),
-            cut.spec.priority > ordinance?.petition?.priority ?? 0
-        else { return ordinance.map(Petition.ordinance) }
-        return .taxCut(cut)
+        guard census.cityPopulation >= CityOrdinances.petitionPopulation else { return nil }
+        var wanted = ordinances.mostWanted(population: census.cityPopulation, standing: standing(on:)).map(Petition.ordinance)
+        let taxCut = ordinances.turnedDown.contains(Petition.taxCutID) ? nil : possibleTaxCut.map(Petition.taxCut)
+        for other in (taxCut.map { [$0] } ?? []) + openDeals {
+            guard let spec = other.spec, spec.limit.isMet(by: standing(on: spec.condition)), spec.priority > wanted?.spec?.priority ?? 0 else { continue }
+            wanted = other
+        }
+        return wanted
+    }
+
+    /// Turns down a deal that's open, and says whether it was.
+    func declineDeal(_ id: String) -> Bool { openDeals.contains { $0.id == id } && ordinances.quiet(id) }
+
+    /// Uses a tool, and sees to the deals it began or ended: placing a deal's building takes the
+    /// deal, and bulldozing the last of them backs out, after which it isn't offered again until as
+    /// long has gone by as after a refusal.
+    func build(_ stroke: BuildStroke) -> BuildResult {
+        let before = buildingTally.kinds
+        let result = builder.apply(stroke)
+        // The scenario editor makes no deals.
+        guard result.changed, !builder.buildsForFree else { return result }
+        let after = buildingTally.kinds
+        for building in definitions.buildings where building.deal != nil && before.contains(building.id) != after.contains(building.id) {
+            let isAgreed = after.contains(building.id)
+            if !isAgreed { _ = ordinances.quiet(Petition.dealID(of: building.id)) }
+            onEvent?(.deal(DealNews(building: building, kind: isAgreed ? .agreed : .backedOut)))
+        }
+        return result
     }
 
     /// What a petition would earn the city in a year, or cost it below zero, at its size today.
     public func yearlyMoney(of petition: Petition) -> Int {
         switch petition {
         case .ordinance(let ordinance): return ordinance.yearlyMoney(population: census.cityPopulation)
+        case .deal(let building, _): return building.money
         case .taxCut(let cut):
             func income(_ rate: Int) -> Int {
                 CityBudget.taxIncome(population: demand.taxablePopulation, landValueAverage: maps.landValueAverage, rate: rate)

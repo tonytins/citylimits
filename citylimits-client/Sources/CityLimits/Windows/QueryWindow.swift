@@ -22,11 +22,15 @@ final class QueryWindow {
     private var query: CityQuery?
     /// Told when the player asks for the budget.
     var onBudget: (() -> Void)?
+    /// Told when the player backs out of the deal the building at a tile stands by. The button is there
+    /// only when this is set.
+    var onBackOut: ((_ x: Int, _ y: Int) -> Void)?
 
     /// The window about places in `city`. Call after `InitWindow`.
     init(city: CitySimulation) {
         self.city = city
         frame = WindowFrame(view: view, title: gameText.string(QueryText.title))
+        view.setText(gameText.string(QueryText.backOut), named: "backOut")
     }
 
     /// Opens it on what's built at a tile, or turns it to that when it's open. Bare land leaves it
@@ -36,6 +40,7 @@ final class QueryWindow {
         show(found)
         windows.open(frame, at: Self.start) { [unowned self, unowned windows] event in
             if case .view(.pressed(control: "budget")) = event { onBudget?() }
+            if case .view(.pressed(control: "backOut")) = event, let query { onBackOut?(query.x, query.y) }
             closeOrMinimize(event, frame, in: windows)
         }
     }
@@ -62,7 +67,11 @@ final class QueryWindow {
             set(row?.value ?? "", on: "value\(index + 1)")
         }
         view.setHidden(!words.isInBudget, named: "budget")
-        let underPicture = (view.bounds(named: words.isInBudget ? "budget" : "condition", at: .zero)).map { $0.y + $0.height } ?? 0
+        let hasDeal = if case .building(_, .some) = query.details { true } else { false }
+        // The editor makes no deals.
+        let canBackOut = hasDeal && onBackOut != nil && !city.builder.buildsForFree
+        view.setHidden(!canBackOut, named: "backOut")
+        let underPicture = (view.bounds(named: canBackOut ? "backOut" : words.isInBudget ? "budget" : "condition", at: .zero)).map { $0.y + $0.height } ?? 0
         let underRows = Self.firstRow + Float(words.rows.count) * Self.rowHeight
         var bottom = max(underPicture, underRows)
         if var place = view.bounds(named: "description", at: .zero) {

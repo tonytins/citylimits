@@ -68,9 +68,10 @@ final class GameAssets {
         ]
         let tools = folder.appendingPathComponent("tools")
         for tool in Tool.allCases {
-            wanted.append(Wanted(file: tools.appendingPathComponent("\(tool.iconName).png"), name: "The \(tool.name) tool's icon") { $0.icons[tool] = $1 })
+            guard let icon = tool.iconName else { continue }
+            wanted.append(Wanted(file: tools.appendingPathComponent("\(icon).png"), name: "The \(tool.name) tool's icon") { $0.icons[tool] = $1 })
             wanted.append(
-                Wanted(file: tools.appendingPathComponent("\(tool.iconName)hi.png"), name: "The \(tool.name) tool's highlighted icon") { $0.selectedIcons[tool] = $1 })
+                Wanted(file: tools.appendingPathComponent("\(icon)hi.png"), name: "The \(tool.name) tool's highlighted icon") { $0.selectedIcons[tool] = $1 })
         }
         let groups = folder.appendingPathComponent("groups")
         for name in ["query", "bulldozer", "meet", "data"] + ToolGroup.allCases.map(\.rawValue) {

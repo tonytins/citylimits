@@ -95,7 +95,9 @@ struct GameTextTests {
         let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
         let city = CitySimulation(map: map, seed: 1)
         for petitioner in city.definitions.petitioners {
-            let ordinance = OrdinanceSpec(id: "naps", name: "Afternoon naps", money: 0, effects: [:], petition: PetitionSpec(condition: petitioner.issue))
+            // One with no issue brings deals, tested below.
+            guard let issue = petitioner.issue else { continue }
+            let ordinance = OrdinanceSpec(id: "naps", name: "Afternoon naps", money: 0, effects: [:], petition: PetitionSpec(condition: issue))
             let told = GameText.english.words(for: .ordinance(ordinance), in: city, mayor: "Mayor Ann")
             #expect(told.petitioner == petitioner.name && told.wanted == "Afternoon Naps")
             #expect(told.plea.contains("Mayor Ann") && told.plea.contains("Afternoon Naps") && told.plea.contains(petitioner.name))
@@ -163,6 +165,30 @@ struct GameTextTests {
         #expect(GameText.english.opinion(of: moss, on: fair.petition, in: fair.city, mayor: "") == "From 12%.")
         guard case .taxCut(let cut) = fair.petition else { Issue.record("not a tax cut"); return }
         #expect(GameText.english.taxes(of: cut) == "Taxes go from 12% to 10%")
+    }
+
+    @Test func aDealIsOfferedAndJudgedInWords() throws {
+        let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1)
+        var warehouse = try #require(city.definitions.building("tpaw-warehouse"))
+        let deal = try #require(warehouse.deal)
+        func offered() -> Petition { .deal(warehouse, deal) }
+        let told = GameText.english.words(for: offered(), in: city, mayor: "Mayor Ann")
+        #expect(told.petitioner == "Draxon Tigerpaw" && told.wanted == "TPaw Warehouse")
+        #expect(told.plea.contains("Mayor Ann") && told.plea.contains("$250 a year") && !told.plea.contains("{") && told.plea.count <= 400)
+        #expect(GameText.english.yearlyMoney(of: offered(), in: city) == "Earns $250 a year")
+        #expect(GameText.english.terms(of: warehouse, deal) == ["Nearby: crime +40, pollution +40", "Backing out costs $500"])
+        func opinions() -> [String] { CityDefinitions.base.advisors.map { GameText.english.opinion(of: $0, on: offered(), in: city, mayor: "Mayor Ann") } }
+        let said = opinions()
+        #expect(said.allSatisfy { !$0.contains("{") && !$0.contains("no strong view") && $0.count <= 400 } && Set(said).count == 3)
+        #expect(said[0].contains("$250 a year") && said[0].contains("$500"))
+        // Changed by a mod, it's judged by what it does.
+        warehouse.money = -20
+        warehouse.influences = [InfluenceSpec(effect: .crime, strength: -10, reach: 1)]
+        let changed = opinions()
+        #expect(changed[0].hasPrefix("Against. It costs $20 a year") && changed[1].hasPrefix("For.") && changed[2].hasPrefix("No view."))
+        var moss = AdvisorSpec(id: "moss", name: "Moss")
+        moss.opinions = [.init(ordinance: "deal-tpaw-warehouse", words: "{fee} to leave.")]
+        #expect(GameText.english.opinion(of: moss, on: offered(), in: city, mayor: "") == "$500 to leave.")
     }
 
     @Test func aModsOpinionsComeBeforeTheGames() throws {

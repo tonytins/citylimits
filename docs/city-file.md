@@ -219,7 +219,7 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `ordinances` | list of text | The ids of the ordinances in force. One that no installed definitions have, such as a missing mod's, is kept and written back, and is off until it's installed again |
 | `turnedDown` | list of text | The ids of the petitions the mayor turned down, which residents don't bring until the refusal is over: an ordinance's, or `taxCut`, which is here after a cut the mayor agreed to as well. How long it has left isn't saved, so it's a whole year of play again when the city is opened. May be missing. Added in 0.9.200 |
 
-`turnedDown` is left out of a city's checksum while it's empty, since a region compares it with older versions'.
+`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'.
 
 ### NBRS
 
@@ -290,8 +290,11 @@ Added in 0.9.205.
 | Field | Kind | Meaning |
 |---|---|---|
 | `kinds` | list of groups | `id`, text; `core`, text, what it stands on, always `hospital`; and `centres`, a list of numbers, the x and y of each building's centre in turn |
+| `turnedDown` | list of text | The ids of the buildings whose [deal](./modding/tuning.md#deals) the mayor turned down or backed out of, which aren't offered until the refusal is over, as `BUDG`'s `turnedDown` has it. They're here because versions before 0.9.206 refuse a city with any but an ordinance's id there. May be missing. Added in 0.9.206 |
 
 An entry counts only while a hospital still stands there. A version that doesn't know the box shows a hospital and counts it as one of the city's own, so it may turn it back into a zone when there are too many. A building no installed mod has stands idle as a hospital, and stays in the file.
+
+A deal in force isn't said anywhere: it's in force while its building stands.
 
 ### RSME
 

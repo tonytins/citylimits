@@ -221,6 +221,11 @@ final class ToolStrip {
         }
     }
 
+    /// Holds the tool that places a building the city was offered, or puts it down again once it's placed.
+    func hold(offered building: BuildingSpec?) {
+        if let building { selected = PaletteTool(offered: building) } else if selected?.building != nil { selected = nil }
+    }
+
     /// Closes the row, and leaves the tool held.
     func closeRow() { open = nil }
 

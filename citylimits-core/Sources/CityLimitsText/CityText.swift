@@ -66,18 +66,27 @@ extension GameText {
 
     /// A petition as the Meet window tells it: who asks, for what, and in what words.
     public func words(for petition: Petition, in city: CitySimulation, mayor: String) -> (petitioner: String, wanted: String, plea: String) {
-        let petitioner = petition.spec.flatMap { city.definitions.petitioner(for: $0.condition) }
+        let petitioner = city.definitions.petitioner(for: petition)
         let name = petitioner?.name ?? string(AdvisorText.residents)
         let plea = petitioner?.plea ?? string(petitioner.flatMap { AdvisorText(rawValue: $0.id + "Plea") } ?? .plea)
         let wanted = self.wanted(petition)
-        return (name, wanted, Self.filling(plea, ["{name}": name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted]))
+        let values = Self.moneyValues(of: petition, in: city)
+            .merging(["{name}": name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted]) { $1 }
+        return (name, wanted, Self.filling(plea, values))
     }
 
-    // What a petition is for, as a name: an ordinance's, or a tax cut's.
+    // What a petition earns or costs in a year, and what backing out of one costs, for its words.
+    private static func moneyValues(of petition: Petition, in city: CitySimulation) -> [String: String] {
+        let fee = if case .deal(_, let deal) = petition { deal.fee } else { 0 }
+        return ["{money}": "$" + NewsDesk.grouped(abs(city.yearlyMoney(of: petition))), "{fee}": "$" + NewsDesk.grouped(fee)]
+    }
+
+    // What a petition is for, as a name: an ordinance's, a tax cut's, or a building's.
     private func wanted(_ petition: Petition) -> String {
         switch petition {
         case .ordinance(let ordinance): Self.headlineCase(ordinance.name)
         case .taxCut(let cut): Self.filling(string(AdvisorText.taxCut), ["{rate}": "\(cut.to)%"])
+        case .deal(let building, _): Self.headlineCase(building.name)
         }
     }
 
@@ -91,10 +100,9 @@ extension GameText {
         let words =
             given(on: petition.id) ?? subjects.own.lazy.compactMap(own).first ?? given(on: nil)
             ?? subjects.general.lazy.compactMap(own).first ?? string(AdvisorText.opinion)
-        return Self.filling(words, [
-            "{name}": advisor.name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted(petition),
-            "{money}": "$" + NewsDesk.grouped(abs(city.yearlyMoney(of: petition))), "{taxRate}": "\(city.budget.taxRate)",
-        ])
+        return Self.filling(words, Self.moneyValues(of: petition, in: city).merging([
+            "{name}": advisor.name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted(petition), "{taxRate}": "\(city.budget.taxRate)",
+        ]) { $1 })
     }
 
     // What the game's words on a petition go by: those on it alone, and those on any like it.
@@ -107,7 +115,32 @@ extension GameText {
             let games = CityDefinitions.base.ordinance(ordinance.id)
             let isTheGames = games?.money == ordinance.money && games?.effects == ordinance.effects
             return (isTheGames ? [ordinance.id.prefix(1).uppercased() + ordinance.id.dropFirst()] : [], traits(of: ordinance))
+        case .deal(let building, let deal):
+            let games = CityDefinitions.base.building(building.id)
+            let isTheGames = games?.money == building.money && games?.influences == building.influences && games?.deal?.fee == deal.fee
+            let id = building.id.split(separator: "-").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
+            return (isTheGames ? [id] : [], traits(of: building))
         }
+    }
+
+    // As an ordinance's, by the building's money and what it does to the land around it. It has no traffic of its own.
+    private static func traits(of building: BuildingSpec) -> [String] {
+        let influences = building.influences.filter { $0.strength != 0 }
+        let good = influences.contains { ($0.strength > 0) == ($0.effect == .landValue) }, bad = influences.contains { ($0.strength > 0) != ($0.effect == .landValue) }
+        return [
+            building.money == 0 ? "Free" : building.money > 0 ? "Earner" : "Cost", "SameTraffic",
+            good && bad ? "Mixed" : good ? "Help" : bad ? "Harm" : "NoEffect",
+        ]
+    }
+
+    /// What a deal's building does to the land around it, and what backing out costs, a line each.
+    public func terms(of building: BuildingSpec, _ deal: DealSpec) -> [String] {
+        let around = building.influences.filter { $0.strength != 0 }.map { influence in
+            let name = string(influence.effect == .landValue ? AdvisorText.landValueNearby : influence.effect == .crime ? .crimeNearby : .pollutionNearby)
+            return "\(name) \(influence.strength > 0 ? "+" : "")\(influence.strength)"
+        }
+        return (around.isEmpty ? [] : [Self.filling(string(AdvisorText.nearby), ["{effects}": around.joined(separator: ", ")])])
+            + [Self.filling(string(AdvisorText.backingOut), ["{fee}": "$" + NewsDesk.grouped(deal.fee)])]
     }
 
     // What an advisor can go by when they've no words on an ordinance: each of the game's has words
@@ -196,10 +229,12 @@ extension GameText {
             isInBudget = true
             if let traffic { add(.traffic, string(traffic == .none ? QueryText.none : traffic == .light ? .light : .heavy)) }
             add(.funding, string(QueryText.percent, funding))
-        case .building(let money):
-            guard let money else { break }
-            isInBudget = true
-            add(money < 0 ? .upkeep : .earns, string(QueryText.yearly, "$" + NewsDesk.grouped(abs(money))))
+        case .building(let money, let fee):
+            if let money {
+                isInBudget = true
+                add(money < 0 ? .upkeep : .earns, string(QueryText.yearly, "$" + NewsDesk.grouped(abs(money))))
+            }
+            if let fee { add(.backingOut, "$" + NewsDesk.grouped(fee)) }
         case .nothingMore: break
         }
         if let isPowered = query.isPowered { add(.power, string(isPowered ? QueryText.yes : .no)) }

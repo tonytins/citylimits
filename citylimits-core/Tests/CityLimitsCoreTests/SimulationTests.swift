@@ -142,6 +142,7 @@ struct CitySimulationTests {
         short.budget.lastYear = BudgetYear(
             taxRate: 12, taxIncome: 0, roadRequest: 0, roadFunded: 10, fireRequest: 0, fireFunded: 0, policeRequest: 0, policeFunded: 0,
             cut: false, ordinanceIncome: 0, ordinanceCost: 0, dealIncome: 0, dealCost: 0)
+        #expect(short.mostWanted?.id == "deal-tpaw-warehouse" && short.perform(.declinePetition("deal-tpaw-warehouse")) == .done)
         #expect(short.mostWanted?.id == "salesTax")
     }
 

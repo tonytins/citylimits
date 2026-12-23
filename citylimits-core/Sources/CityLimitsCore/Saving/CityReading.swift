@@ -34,7 +34,11 @@ extension CitySimulation {
 
         let tiles = try MicropolisTiles.read(body.map, width: body.width, height: body.height)
         if var zoneTypes = try fields("zoneTypes") { notes += try zoneTypes.applyZoneTypes(to: tiles.map, definitions) }
-        if var buildings = try fields("buildings") { notes += try buildings.applyBuildings(to: tiles.map, definitions) }
+        var refusedDeals: [String] = []
+        if var buildings = try fields("buildings") {
+            notes += try buildings.applyBuildings(to: tiles.map, definitions)
+            refusedDeals = try buildings.refusedDeals()
+        }
         do throws(FormatError) {
             try checkZones(tiles.map, definitions)
         } catch where differs {
@@ -51,6 +55,7 @@ extension CitySimulation {
         city.foundedYear = try JSONFields.check(founded, in: CityCalendar.startYear...max(CityCalendar.startYear, city.date.year), at: "city.founded")
 
         if var budget = try fields("budget") { try budget.restoreBudget(city) }
+        for id in refusedDeals { _ = city.ordinances.quiet(id) }
         city.applyOrdinances()
         if !city.ordinances.missing.isEmpty {
             notes.append("Its ordinances \(city.ordinances.missing.joined(separator: ", ")) come from mods that aren't installed, so they're off until the mods are back.")
@@ -129,6 +134,16 @@ private extension JSONFields {
         try applyTypes("kinds", places: "centres", to: map, of: { $0 == BuildingSpec.standsOn }).map(\.id)
             .filter { definitions.building($0) == nil }
             .map { "Its '\($0)' buildings stand idle as hospitals, since no mod installed adds them. They're kept, for when one does." }
+    }
+
+    /// The ids of the deals the mayor turned down, from the ids of their buildings.
+    mutating func refusedDeals() throws(FormatError) -> [String] {
+        let ids = try strings("turnedDown") ?? []
+        guard ids.count <= Self.mostSavedOrdinances else {
+            throw FormatError("\(at("turnedDown")): lists \(ids.count) buildings; the most is \(Self.mostSavedOrdinances).")
+        }
+        for id in ids where !SpecFormat.isValidId(id) { throw FormatError("\(at("turnedDown")): '\(id)' can't name a building.") }
+        return ids.map(Petition.dealID)
     }
 
     // Marks the centres each entry of a list names with its type, and gives the types that still

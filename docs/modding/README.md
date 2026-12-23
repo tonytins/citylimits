@@ -12,7 +12,9 @@ A mod can do three things:
 - **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a button among the zones, and, if you like, buildings you drew.
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
 
-It can't add other kinds of buildings or change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
+- **Add buildings**, with money and effects of their own, and someone to offer them as [a deal](./tuning.md#deals). They have no button or drawing of their own yet.
+
+It can't change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
 
 Mods are plain XML text, so they're safe to share: a mod can't run code, and a broken mod can't crash the game.
 

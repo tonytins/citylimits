@@ -359,8 +359,8 @@ struct DefinitionTests {
     }
 
     @Test(arguments: [
-        (#"<petitioner id="moss" name="Moss"/>"#, "line 2, <petitioner> id: 'moss' isn't a petitioner yet. A new one needs a name and an issue."),
-        (#"<petitioner id="moss" issue="crime"/>"#, "line 2, <petitioner> id: 'moss' isn't a petitioner yet. A new one needs a name and an issue."),
+        (#"<petitioner id="moss"/>"#, "line 2, <petitioner> id: 'moss' isn't a petitioner yet. A new one needs a name."),
+        (#"<petitioner id="moss" issue="crime"/>"#, "line 2, <petitioner> id: 'moss' isn't a petitioner yet. A new one needs a name."),
     ])
     func aPetitionerWithoutWhatItNeedsIsRefused(entry: String, problem: String) {
         #expect(throws: FormatError("any-name.xml: \(problem)")) { try CityDefinitions.base.applying([Self.xml(entry)]) }
@@ -377,6 +377,7 @@ struct DefinitionTests {
         let base = CityDefinitions.base
         for condition in base.ordinances.compactMap(\.petition?.condition) { #expect(base.petitioner(for: condition) != nil, "\(condition)") }
         #expect(Set(base.petitioners.map(\.issue)).count == base.petitioners.count)
+        for deal in base.buildings.compactMap(\.deal) { #expect(base.petitioners.contains { $0.id == deal.petitioner }) }
     }
 
     @Test func aModChangesWhenResidentsAskForATaxCut() throws {

@@ -125,6 +125,123 @@ struct BuildingKindTests {
         #expect(GameText.english.readout(11, 11, on: city.map, definitions: city.definitions, hazards: city.hazards) == "Damaged - TPaw warehouse")
     }
 
+    // MARK: Deals
+
+    private static let deal = "deal-tpaw-warehouse"
+
+    // A city of 4,000 that lost money last year.
+    private static func short(_ definitions: CityDefinitions = .base) -> CitySimulation {
+        let city = Self.city(definitions)
+        city.census.cityPopulation = 4000
+        city.budget.lastYear = BudgetYear(
+            taxRate: 7, taxIncome: 0, roadRequest: 10, roadFunded: 10, fireRequest: 0, fireFunded: 0, policeRequest: 0, policeFunded: 0,
+            cut: false, ordinanceIncome: 0, ordinanceCost: 0, dealIncome: 0, dealCost: 0)
+        return city
+    }
+
+    @Test func aDealIsTakenByPlacingItsBuildingForFree() {
+        let city = Self.short()
+        var news: [DealNews.Kind] = []
+        city.onEvent = { if case .deal(let item) = $0 { news.append(item.kind) } }
+        #expect(city.mostWanted?.id == Self.deal)
+        // On trees, by a city in debt: TPaw clears the ground.
+        city.map.setState(10, 10, TileState(.trees))
+        city.treasury.restore(-300)
+        #expect(Self.place(Self.warehouse, 10, 10, in: city) == BuildResult(status: .built, reason: .none, cost: 0, tilesChanged: 9))
+        #expect(city.treasury.funds == -300 && news == [.agreed])
+        // One at a time.
+        #expect(city.mostWanted?.id == "salesTax" && Self.place(Self.warehouse, 20, 20, in: city).reason == .notForSale)
+        #expect(city.perform(.declinePetition(Self.deal)) == .refused(.noPetition))
+    }
+
+    @Test func aDealWaitsForAPlaceButNotForAVillageOrARefusal() {
+        let city = Self.short()
+        // The trouble is over, and the mayor is still looking for a place.
+        city.budget.lastYear = nil
+        #expect(city.mostWanted == nil && !city.openDeals.isEmpty)
+        #expect(city.perform(.declinePetition(Self.deal)) == .done && city.perform(.declinePetition(Self.deal)) == .refused(.noPetition))
+        #expect(Self.place(Self.warehouse, 10, 10, in: city).reason == .notForSale)
+        #expect(city.perform(.allowPetition(Self.deal)) == .done)
+        city.census.cityPopulation = 1999
+        #expect(Self.place(Self.warehouse, 10, 10, in: city).reason == .notForSale)
+        city.census.cityPopulation = 2000
+        #expect(Self.place(Self.warehouse, 10, 10, in: city).changed)
+    }
+
+    @Test func backingOutCostsTheFeeAndRestsAsARefusalDoes() {
+        let city = Self.short()
+        #expect(Self.place(Self.warehouse, 10, 10, in: city).changed)
+        var news: [DealNews.Kind] = []
+        city.onEvent = { if case .deal(let item) = $0 { news.append(item.kind) } }
+        let bulldoze = BuildStroke(.bulldoze, 10, 10)
+        let plan = BuildPlan()
+        city.builder.plan(bulldoze, into: plan)
+        #expect(plan.cost == 501 && plan.fees == 500)
+        city.treasury.restore(500)
+        #expect(city.perform(.build(bulldoze)) == .built(BuildResult(status: .refused, reason: .notEnoughFunds, cost: 501)) && news.isEmpty)
+        city.treasury.restore(501)
+        #expect(city.perform(.build(bulldoze)).wasTaken && city.treasury.funds == 0 && news == [.backedOut])
+        #expect(city.ordinances.turnedDown == [Self.deal] && city.mostWanted?.id == "salesTax")
+        #expect(city.perform(.allowPetition(Self.deal)) == .done && city.mostWanted?.id == Self.deal)
+    }
+
+    @Test(arguments: [true, false])
+    func aDisasterEndsADealAtNoCost(isFire: Bool) {
+        let city = Self.short()
+        #expect(Self.place(Self.warehouse, 10, 10, in: city).changed)
+        var news: [DealNews.Kind] = []
+        city.onEvent = { if case .deal(let item) = $0 { news.append(item.kind) } }
+        let funds = city.treasury.funds
+        if isFire { city.ignite(10, 10) } else { city.flood(10, 10) }
+        #expect(news == [.lost] && city.treasury.funds == funds && city.ordinances.turnedDown.isEmpty && !city.openDeals.isEmpty)
+    }
+
+    @Test func theEditorMakesNoDeals() {
+        let city = Self.short()
+        city.builder.buildsForFree = true
+        #expect(Self.place(Self.warehouse, 10, 10, in: city).changed && Self.place(Self.warehouse, 20, 20, in: city).changed)
+        #expect(city.perform(.build(BuildStroke(.bulldoze, 10, 10))).wasTaken && city.perform(.build(BuildStroke(.bulldoze, 20, 20))).wasTaken)
+        #expect(city.treasury.funds == 100_000 && city.ordinances.turnedDown.isEmpty)
+    }
+
+    @Test func aRefusedDealIsSavedApartFromTheOrdinances() throws {
+        let city = Self.short()
+        city.budget.lastYear = nil
+        #expect(city.perform(.declinePetition("salesTax")) == .done && city.perform(.declinePetition(Self.deal)) == .done)
+        let parts = Dictionary(uniqueKeysWithValues: city.parts().map { ($0.box.name, $0.value) })
+        // A version that only takes ordinances' ids there still opens it.
+        #expect(parts["budget"]?.field("turnedDown") == .array([.string("salesTax")]))
+        #expect(parts["buildings"]?.field("turnedDown") == .array([.string(Self.warehouse)]))
+        let again = try Self.reopened(city, .base)
+        #expect(again.city.ordinances.turnedDown == ["salesTax", Self.deal] && CitySnapshot(of: again.city) == CitySnapshot(of: city))
+        var broken = parts
+        broken["buildings"] = .object([("kinds", .array([])), ("turnedDown", .array([.string("No Such")]))])
+        #expect(throws: FormatError("buildings.turnedDown: 'No Such' can't name a building.")) {
+            try CitySimulation.open(CityBody(of: city), broken, fileName: "Box", definitions: .base)
+        }
+    }
+
+    @Test func aModAddsADealAndTakesOneAway() throws {
+        let definitions = try Self.applying(#"""
+            <building id="tpaw-warehouse" on="hospital"><deal fee="0"><petition when="never"/></deal></building>
+            <building id="seed-vault" on="hospital" name="Seed vault" money="120">
+              <deal petitioner="moss" fee="300"><petition when="population" above="1" priority="60">Vault For {city}</petition></deal>
+            </building>
+            <petitioner id="moss" name="Moss"/>
+            <advisor id="kit"><opinions><opinion on="deal-seed-vault">Seeds.</opinion></opinions></advisor>
+            """#)
+        #expect(definitions.building(Self.warehouse)?.deal == nil)
+        let vault = try #require(definitions.building("seed-vault"))
+        let deal = DealSpec(petitioner: "moss", fee: 300, petition: PetitionSpec(condition: .population, limit: .above(1), priority: 60, headline: "Vault For {city}"))
+        #expect(vault.deal == deal && definitions.petitioner(for: .deal(vault, deal))?.name == "Moss")
+        #expect(try CityDefinitions.base.applying(definitions.specFiles()) == definitions)
+        #expect(Self.short(definitions).mostWanted?.id == "deal-seed-vault")
+        // Named after someone who isn't there, it's brought by whoever has the issue.
+        var orphan = deal
+        (orphan.petitioner, orphan.petition.condition) = ("nobody", .crime)
+        #expect(definitions.petitioner(for: .deal(vault, orphan))?.id == "margo")
+    }
+
     // MARK: Saving
 
     private static func reopened(_ city: CitySimulation, _ definitions: CityDefinitions) throws -> LoadedCity {
@@ -200,6 +317,8 @@ struct BuildingKindTests {
         (#"<building id="Castle" on="hospital" name="Castle"/>"#, "lowercase letters"),
         (#"<building id="castle" on="hospital" name="Castle" price="-1"/>"#, "price"),
         (#"<building id="castle" on="hospital" name="Castle" money="100001"/>"#, "money"),
+        (#"<building id="castle" on="hospital" name="Castle"><deal fee="1"/></building>"#, "needs a petition"),
+        (#"<building id="castle" on="hospital" name="Castle"><deal><petition when="crime" above="1"/></deal></building>"#, "fee: is required"),
         (#"<building id="castle" on="hospital" name="Castle"/><building id="castle" on="hospital"/>"#, "defined twice"),
         (#"<building id="castle" on="hospital" name="Castle"><influences><influence effect="joy" strength="1" reach="1"/></influences></building>"#, "'joy' is not one of"),
         (#"<building id="castle" on="hospital" name="Castle"><readings><reading label="A" levels="1 2 3 4"/></readings></building>"#, "only a zone has levels"),

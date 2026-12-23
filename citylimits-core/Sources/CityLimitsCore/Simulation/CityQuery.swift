@@ -32,8 +32,8 @@ public struct CityQuery: Hashable, Sendable {
         /// Both shares are in percent.
         case station(upkeep: Int, funding: Int, cover: Int)
         /// What one of the definitions' buildings is making a year now, or below zero what it costs,
-        /// or nil for one with no money in it.
-        case building(money: Int?)
+        /// or nil for one with no money in it, and what backing out of the deal it stands by costs, if any.
+        case building(money: Int?, fee: Int?)
         /// The kind of zone a stadium, seaport, or airport lets go on growing.
         case facility(serves: TileUse)
         /// A road's traffic, or nil for rail alone, and the share of its upkeep it was paid, in percent.
@@ -156,7 +156,7 @@ public struct CityQuery: Hashable, Sendable {
                 cover: strength * 100 / CityBudget.fullServiceEffect)
         }
         if let building = definitions.building(of: state, on: city.map) {
-            return .building(money: building.money == 0 ? nil : building.money < 0 || state.powered ? building.money : 0)
+            return .building(money: building.money == 0 ? nil : building.money < 0 || state.powered ? building.money : 0, fee: building.deal?.fee)
         }
         switch state.use {
         case .stadium: return .facility(serves: .residential)

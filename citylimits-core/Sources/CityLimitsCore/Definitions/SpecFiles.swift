@@ -357,6 +357,7 @@ extension CityDefinitions {
             if let price = try Self.price(&entry) { building.price = price }
             if let money = try entry.int("money", in: -SpecFormat.maxBuildingMoney...SpecFormat.maxBuildingMoney) { building.money = money }
             if let influences = try Self.influences(&entry) { building.influences = influences }
+            if let deal = try Self.deal(&entry) { building.deal = deal }
             try building.notes.change(&entry)
             guard let known else {
                 guard buildings.count < SpecFormat.maxBuildings else {
@@ -368,6 +369,17 @@ extension CityDefinitions {
             buildings[known] = building
         }
         self.buildings = buildings
+    }
+
+    // A given deal replaces the whole. Nil when an entry has none, which leaves it as it is, and a
+    // nil one inside when nobody offers it.
+    private static func deal(_ entry: inout XMLFields) throws(FormatError) -> DealSpec?? {
+        guard var fields = try entry.object("deal") else { return nil }
+        let petitioner = try fields.string("petitioner").map { (id: String) throws(FormatError) in try validId(id, at: fields.at("petitioner")) }
+        let fee = try fields.requiredInt("fee", in: 0...SpecFormat.maxPrice)
+        guard let petition = try Self.petition(&fields) else { throw FormatError("\(fields.path): needs a petition, for when it's offered.") }
+        fields.finish()
+        return .some(petition.map { DealSpec(petitioner: petitioner, fee: fee, petition: $0) })
     }
 
     private mutating func applyInfrastructure(_ entries: [XMLFields]) throws(FormatError) {
@@ -496,7 +508,7 @@ extension CityDefinitions {
     private static func addOpinions(to advisor: inout AdvisorSpec, _ entry: inout XMLFields) throws(FormatError) {
         var seen = Set<String?>()
         for var each in try entry.entries("opinions", of: "opinion") ?? [] {
-            let ordinance = try each.string("on").map { (id: String) throws(FormatError) in try validId(id, at: each.at("on")) }
+            let ordinance = try each.string("on").map { (id: String) throws(FormatError) in Petition.buildingID(ofDeal: id) == nil ? try validId(id, at: each.at("on")) : id }
             guard seen.insert(ordinance).inserted else { throw FormatError("\(each.path): '\(ordinance ?? "any other")' is given twice.") }
             each.finish()
             let words = try SpecFormat.line(each.tag.text, atMost: SpecFormat.maxSpeechLength, at: each.path)
@@ -547,7 +559,7 @@ extension CityDefinitions {
     }
 
     // A petitioner the definitions have is changed by what an entry gives. One they don't is added,
-    // and needs a name and an issue.
+    // and needs a name. One with no issue brings only the deals that name them.
     private mutating func applyPetitioners(_ entries: [XMLFields], folder: URL?) throws(FormatError) {
         var petitioners = self.petitioners
         func change(_ petitioner: inout PetitionerSpec, _ entry: inout XMLFields) throws(FormatError) {
@@ -563,8 +575,8 @@ extension CityDefinitions {
                 try change(&petitioners[index], &entry)
                 return
             }
-            guard let name, let issue else {
-                throw FormatError("\(entry.at("id")): '\(id)' isn't a petitioner yet. A new one needs a name and an issue.")
+            guard let name else {
+                throw FormatError("\(entry.at("id")): '\(id)' isn't a petitioner yet. A new one needs a name.")
             }
             guard petitioners.count < SpecFormat.maxPetitioners else {
                 throw FormatError("\(entry.at("id")): '\(id)' would be petitioner \(petitioners.count + 1); the most is \(SpecFormat.maxPetitioners).")
@@ -699,7 +711,7 @@ extension CityDefinitions {
                 XMLTag("building", [
                     ("id", building.id), ("on", "\(BuildingSpec.standsOn)"), ("name", building.name), ("price", building.price.map { "\($0)" }),
                     ("money", "\(building.money)"),
-                ], children: [Self.influencesTag(building.influences)] + tags(building.notes))
+                ], children: [Self.influencesTag(building.influences), Self.dealTag(building.deal)] + tags(building.notes))
             }),
             ("infrastructure", [
                 infrastructureEntry("road", infrastructure.road, carries: infrastructure.roadCarriesPower),
@@ -736,7 +748,7 @@ extension CityDefinitions {
                 } ?? [])
             } + petitioners.map { petitioner in
                 XMLTag(
-                    "petitioner", [("id", petitioner.id), ("name", petitioner.name), ("issue", petitioner.issue.rawValue), ("portrait", petitioner.portrait.flatMap(art))],
+                    "petitioner", [("id", petitioner.id), ("name", petitioner.name), ("issue", petitioner.issue?.rawValue), ("portrait", petitioner.portrait.flatMap(art))],
                     children: petitioner.plea.map { [XMLTag("plea", text: $0)] } ?? [])
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")], children: [Self.petitionTag(economy.taxCut, "taxCut")])]),
@@ -773,6 +785,10 @@ extension CityDefinitions {
     private static func petitionTag(_ petition: PetitionSpec?, _ element: String = "petition") -> XMLTag {
         guard let petition else { return XMLTag(element, [("when", SpecFormat.noPetition)]) }
         return XMLTag(element, [("when", petition.condition.rawValue), attribute(of: petition.limit), ("priority", "\(petition.priority)")], text: petition.headline ?? "")
+    }
+
+    private static func dealTag(_ deal: DealSpec?) -> XMLTag {
+        XMLTag("deal", [("petitioner", deal?.petitioner), ("fee", "\(deal?.fee ?? 0)")], children: [petitionTag(deal?.petition)])
     }
 
     private static func attribute(of limit: ConditionLimit) -> (String, String?) {

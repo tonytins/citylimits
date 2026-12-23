@@ -140,7 +140,20 @@ public struct BuildingSpec: Hashable, Sendable {
     public var money = 0
     /// What a powered one does to the land around it, each effect at most once.
     public var influences: [InfluenceSpec] = []
+    /// The deal that brings one to a city for free, or nil when nobody offers it.
+    public var deal: DealSpec?
     public var notes = PlaceNotes()
+}
+
+/// Someone's offer to put a building in a city at no cost. The mayor takes it by placing the
+/// building, and it stands for as long as the building does.
+public struct DealSpec: Hashable, Sendable {
+    /// The id of the petitioner who offers it. When nobody has it, whoever has the petition's issue does.
+    public var petitioner: String?
+    /// What bulldozing the building costs beyond the bulldozer, for backing out.
+    public var fee: Int
+    /// When it's offered.
+    public var petition: PetitionSpec
 }
 
 /// What the city's infrastructure costs, per tile, and what carries power besides lines.

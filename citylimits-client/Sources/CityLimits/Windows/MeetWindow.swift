@@ -6,7 +6,7 @@ import Raylib
 /// Who the mayor can meet (`Interface/meet.uix`): the city's advisors, by their portraits, the
 /// residents with a petition, and what the one picked has to say. An advisor's headlines open into
 /// advice, with the way to what it's about; with none open, they introduce themselves. A petition is
-/// enacted or turned down, and while one is open the portraits ask what an advisor thinks of it. It stays open beside the map and minimizes.
+/// enacted or turned down, or for a deal, leads to a place for its building, and while one is open the portraits ask what an advisor thinks of it. It stays open beside the map and minimizes.
 @MainActor
 final class MeetWindow {
     /// What an advisor's advice leads to.
@@ -74,6 +74,8 @@ final class MeetWindow {
     var petitions: () -> [Petition] = { [] }
     /// Told when the player follows a piece of advice.
     var onHelp: ((Help) -> Void)?
+    /// Told when the player takes a deal, for them to place its building.
+    var onPlace: ((BuildingSpec) -> Void)?
 
     private var city: CitySimulation { orders.city }
     private var advisors: [AdvisorSpec] { city.definitions.advisors }
@@ -147,6 +149,7 @@ final class MeetWindow {
             switch petition {
             case .ordinance(let ordinance): orders.give(.setOrdinance(ordinance.id, enacted: true))
             case .taxCut(let cut): orders.give(.cutTax(to: cut.to))
+            case .deal(let building, _): onPlace?(building)
             }
         } else if name == "turnDown", let openPetition {
             orders.give(.declinePetition(openPetition))
@@ -193,6 +196,9 @@ final class MeetWindow {
             case .taxCut(let cut):
                 now.effects = [CityPanelWindow.list(cut.effects, of: gameText.taxes(of: cut))]
                 now.agree = .agree
+            case .deal(let building, let deal):
+                now.effects = gameText.terms(of: building, deal)
+                now.agree = .choosePlace
             }
             if let money = gameText.yearlyMoney(of: petition, in: city) { now.effects.append(money) }
             if let consulted, advisors.indices.contains(consulted) {
@@ -317,8 +323,8 @@ final class MeetWindow {
                 DrawCircleV(dot, 4, Palette.newsAdvisory)
             }
         }
-        if let place = petitionerPlace, let issue = asked.first(where: { $0.id == openPetition })?.spec?.condition {
-            let portrait = city.definitions.petitioner(for: issue).flatMap { portraits.portrait(of: $0) }
+        if let place = petitionerPlace, let petition = asked.first(where: { $0.id == openPetition }) {
+            let portrait = city.definitions.petitioner(for: petition).flatMap { portraits.portrait(of: $0) }
             draw(portrait, in: Rectangle(x: content.x + place.x, y: content.y + place.y, width: place.width, height: place.height), isPicked: false)
         }
     }

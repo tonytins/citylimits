@@ -123,7 +123,7 @@ public final class CitySimulation {
     public let maps: CityMaps
     public let services: ServiceCoverage
     public let influences: FacilityInfluences
-    private let buildingMoney: BuildingMoney
+    let buildingTally: BuildingTally
     public let traffic: TrafficMap
     public let trips: TripPlanner
     public let power = PowerGrid()
@@ -182,7 +182,7 @@ public final class CitySimulation {
         maps = CityMaps(map: map, definitions: definitions)
         services = ServiceCoverage(map: map, definitions: definitions)
         influences = FacilityInfluences(map: map, definitions: definitions)
-        buildingMoney = BuildingMoney(map: map, definitions: definitions)
+        buildingTally = BuildingTally(map: map, definitions: definitions)
         traffic = TrafficMap(map: map)
         trips = TripPlanner(traffic: traffic)
         budget = CityBudget(fireStationUpkeep: definitions.service(.fireStation).upkeep, policeStationUpkeep: definitions.service(.policeStation).upkeep)
@@ -190,6 +190,7 @@ public final class CitySimulation {
         ordinances = CityOrdinances(definitions: definitions)
         neighbours = CityNeighbours(map: map, seed: seed)
         growth = ZoneGrowth(map: map, trips: trips, definitions: definitions, demand: demand, maps: maps, community: community, hazards: hazards)
+        builder.isOffered = { [unowned self] id in openDeals.contains { $0.id == Petition.dealID(of: id) } }
     }
 
     /// Makes the city one of its own, apart from the one it was copied from.
@@ -437,7 +438,7 @@ public final class CitySimulation {
     /// What a full year would bring in and cost at today's numbers.
     public func estimateBudget() -> BudgetYear {
         let ordinanceMoney = ordinances.yearlyMoney(population: census.cityPopulation)
-        let dealMoney = neighbours.yearlyMoney(), buildingMoney = buildingMoney.yearly()
+        let dealMoney = neighbours.yearlyMoney(), buildingMoney = buildingTally.yearly
         return budget.estimate(
             population: demand.taxablePopulation, landValueAverage: maps.landValueAverage,
             roadTiles: budgetedRoadTiles + budgetedRailTiles * Self.roadTilesPerRail,
@@ -590,7 +591,9 @@ public final class CitySimulation {
     // A building whose centre catches may explode: as in Micropolis, industry with a building,
     // power plants, stations, stadiums, seaports, and airports do.
     func ignite(_ x: Int, _ y: Int) {
+        let lost = dealBuilding(x, y)
         guard let building = hazards.ignite(x, y) else { return }
+        if let lost { onEvent?(.deal(DealNews(building: lost, kind: .lost))) }
         let explodes: Bool
         switch building.use {
         case .industrial: explodes = building.development > 0
@@ -598,6 +601,19 @@ public final class CitySimulation {
         default: explodes = false
         }
         if explodes { explode(x, y) }
+    }
+
+    // Water takes a building whole from its centre, as fire does.
+    func flood(_ x: Int, _ y: Int) {
+        let lost = dealBuilding(x, y)
+        hazards.flood(x, y)
+        if let lost, !map[x, y].isBuildingCenter { onEvent?(.deal(DealNews(building: lost, kind: .lost))) }
+    }
+
+    // The building here that stands by a deal, by its centre.
+    private func dealBuilding(_ x: Int, _ y: Int) -> BuildingSpec? {
+        guard map.contains(x, y), map[x, y].isBuildingCenter, let building = definitions.building(of: map[x, y], on: map), building.deal != nil else { return nil }
+        return building
     }
 
     // The explosion sets fire to the tiles at the centre's corners that can burn, or are bare
@@ -722,7 +738,7 @@ public final class CitySimulation {
     private func visitFlood(_ x: Int, _ y: Int) {
         if hazards.floodCyclesLeft > 0 {
             for step in Sides.steps where random.next(in: 0..<Self.floodSpreadChance) == 0 {
-                hazards.flood(x + step.dx, y + step.dy)
+                flood(x + step.dx, y + step.dy)
             }
             return
         }

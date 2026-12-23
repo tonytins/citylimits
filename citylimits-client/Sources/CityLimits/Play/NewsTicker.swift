@@ -137,16 +137,28 @@ final class NewsTicker {
     }
 }
 
-/// What the ticker says about the city's ordinances and its neighbours.
+/// What the ticker says about the city's petitions, ordinances, deals, and neighbours.
 enum CityNews {
-    static func petition(_ petition: Petition, city: String, mayor: String) -> NewsItem {
+    static func petition(_ petition: Petition, in place: CitySimulation, mayor: String) -> NewsItem {
+        let city = place.name
         let text = petition.spec?.headline(in: city, mayor: mayor) ?? {
             switch petition {
             case .ordinance(let ordinance): gameText.string(NewsText.petition, city, mayor, GameText.headlineCase(ordinance.name))
             case .taxCut(let cut): gameText.string(NewsText.taxCut, city, mayor, "\(cut.to)%")
+            case .deal(let building, _): gameText.string(NewsText.dealOffered, gameText.words(for: petition, in: place, mayor: mayor).petitioner, city, GameText.headlineCase(building.name))
             }
         }()
         return NewsItem(text, kind: .ordinance, link: petition.id)
+    }
+
+    static func deal(_ news: DealNews, city: String) -> NewsItem {
+        let name = GameText.headlineCase(news.building.name)
+        let text = switch news.kind {
+        case .agreed: gameText.string(NewsText.dealAgreed, name, city)
+        case .backedOut: gameText.string(NewsText.dealBackedOut, city, name)
+        case .lost: gameText.string(NewsText.dealLost, name, city)
+        }
+        return NewsItem(text, kind: .ordinance)
     }
 
     static func ordinance(_ news: OrdinanceNews, city: String) -> NewsItem {

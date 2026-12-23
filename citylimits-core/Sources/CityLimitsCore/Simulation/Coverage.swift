@@ -168,31 +168,43 @@ public final class FacilityInfluences {
     private static func influence(on effect: InfluenceEffect, of kind: [InfluenceSpec]) -> InfluenceSpec? { kind.first { $0.effect == effect } }
 }
 
-/// What the definitions' buildings earn and cost in a year, added up from the map when it has
-/// changed since. One without power earns nothing, and costs as much.
-final class BuildingMoney {
+/// Which of the definitions' buildings stand in the city, and what they earn and cost in a year, added
+/// up from the map when it has changed since. One without power earns nothing, and costs as much.
+final class BuildingTally {
     private let map: TileMap
     private let definitions: CityDefinitions
     private var isStale = true
     private var total = (income: 0, cost: 0)
+    private var standing = Set<String>()
 
     init(map: TileMap, definitions: CityDefinitions) {
         (self.map, self.definitions) = (map, definitions)
         map.watch { [weak self] _, _ in self?.isStale = true }
     }
 
-    func yearly() -> (income: Int, cost: Int) {
-        guard isStale else { return total }
-        (total, isStale) = ((0, 0), false)
-        guard !map.typeIDs.isEmpty else { return total }
+    /// The ids of those that stand.
+    var kinds: Set<String> {
+        count()
+        return standing
+    }
+
+    var yearly: (income: Int, cost: Int) {
+        count()
+        return total
+    }
+
+    private func count() {
+        guard isStale else { return }
+        (total, standing, isStale) = ((0, 0), [], false)
+        guard !map.typeIDs.isEmpty else { return }
         for y in 0..<map.height {
             for x in 0..<map.width {
                 let state = map[x, y]
                 guard state.type > 0, let building = definitions.building(of: state, on: map) else { continue }
+                standing.insert(building.id)
                 if building.money < 0 { total.cost -= building.money } else if state.powered { total.income += building.money }
             }
         }
-        return total
     }
 }
 
