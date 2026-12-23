@@ -20,20 +20,34 @@ public struct Helicopter: Hashable, Sendable {
     public internal(set) var movesLeft: Int
 }
 
-/// A ship called in by a seaport, sailing the channels.
+/// A ship called in by a seaport: it comes from an edge of the map to the port, stops there, and
+/// leaves again.
 public struct Ship: Hashable, Sendable {
     public internal(set) var x: Int
     public internal(set) var y: Int
     public internal(set) var frame: Int
     public internal(set) var newDirection: Int
-    public internal(set) var wayBack: Int
     public internal(set) var count: Int
+    /// Whether it's on its way out. One from before ships had anywhere to go leaves.
+    public internal(set) var isLeaving = true
+    /// The centre of the port it's for.
+    public internal(set) var portX = 0
+    public internal(set) var portY = 0
+    /// How many moves it stays where it is.
+    public internal(set) var wait = 0
+
+    var tile: (x: Int, y: Int) { (x / Vehicles.tileSize, y / Vehicles.tileSize) }
 
     /// Turns toward a way, an eighth at a time.
-    mutating func head(_ way: Int) {
-        newDirection = way
-        frame = Vehicles.turn(frame, toward: way)
-        wayBack = Vehicles.opposite(way)
+    mutating func head(_ way: Way) {
+        newDirection = way.rawValue
+        frame = Vehicles.turn(frame, toward: way.rawValue)
+    }
+
+    /// Stays put, and then looks around again.
+    mutating func stop(for moves: Int) {
+        wait = moves
+        count = 1
     }
 }
 
@@ -64,29 +78,28 @@ public final class Vehicles {
     private static let planeDy = [0, -8, -6, 0, 6, 8, 6, 0, -6, 0, 0, 0]
     private static let helicopterDx = [0, 0, 3, 5, 3, 0, -3, -5, -3]
     private static let helicopterDy = [0, -5, -3, 0, 3, 5, 3, 0, -3]
-    private static let shipTileDx = [0, 0, 1, 1, 1, 0, -1, -1, -1]
-    private static let shipTileDy = [0, -1, -1, 0, 1, 1, 1, 0, -1]
     private static let shipDx = [0, 0, 2, 2, 2, 0, -2, -2, -2]
     private static let shipDy = [0, -2, -2, 0, 2, 2, 2, 0, -2]
     private static let directions = [0, 3, 2, 1, 3, 4, 5, 7, 6, 5, 7, 8, 1]
-    // The way a ship faces as it comes in from each edge: south from the north, and so on.
-    private static let fromNorth = 5
-    private static let fromEast = 7
-    private static let fromSouth = 1
-    private static let fromWest = 3
-    // How many tiles off a ship sees a bridge's opening, and how far it turns to make for it, in
-    // eighths. One that turned further would go back and forth through it.
-    private static let openingSight = 8
-    private static let widestTurn = 1
-    // A ship searching for a way has none to come back by.
-    private static let noWayBack = 10
+    // How many moves a ship takes over a tile, and how many it stays at the port, which is a month,
+    // or waits before it looks again for a way out.
+    private static let shipMovesPerTile = 9
+    static let shipStay = CityCalendar.stepsPerMonth * 2
+    static let shipHold = 60
+    /// How seldom a ship runs aground: one in this many tiles sailed by the shore.
+    static let shipwreckChance = 300
 
     public internal(set) var plane: Plane?
     public internal(set) var helicopter: Helicopter?
     public internal(set) var ship: Ship?
     public internal(set) var cycle = 0
 
+    private let pilot = ShipPilot()
+
     public init() {}
+
+    /// The bridges that are up for the ship.
+    public func openBridges(on map: TileMap) -> [Drawbridge] { ship.map { pilot.openBridges(for: $0, on: map) } ?? [] }
 
     /// A powered airport sends up a plane now and then, and the helicopter.
     func visitAirport(_ x: Int, _ y: Int, map: TileMap, random: inout SeededGenerator) {
@@ -105,24 +118,14 @@ public final class Vehicles {
         }
     }
 
-    /// A powered seaport calls a ship in from a channel at one edge of the map, picked at random.
-    func visitSeaport(map: TileMap, random: inout SeededGenerator) {
+    /// A powered seaport calls a ship in from one edge of the map, picked at random, if there's a way
+    /// to it from there.
+    func visitSeaport(_ x: Int, _ y: Int, map: TileMap, random: inout SeededGenerator) {
         guard ship == nil else { return }
-        let found: (x: Int, y: Int, facing: Int)?
-        switch random.next(in: 0..<4) {
-        case 0:
-            found = (4..<max(4, map.width - 2)).first { Self.isChannel(map, $0, 0) }.map { ($0, 0, Self.fromNorth) }
-        case 1:
-            found = (1..<max(1, map.height - 2)).first { Self.isChannel(map, 0, $0) }.map { (0, $0, Self.fromWest) }
-        case 2:
-            found = (4..<max(4, map.width - 2)).first { Self.isChannel(map, $0, map.height - 1) }.map { ($0, map.height - 1, Self.fromSouth) }
-        default:
-            found = (1..<max(1, map.height - 2)).first { Self.isChannel(map, map.width - 1, $0) }.map { (map.width - 1, $0, Self.fromEast) }
-        }
-        if let found {
-            let (sx, sy) = Self.centre(found.x, found.y)
-            ship = Ship(x: sx, y: sy, frame: found.facing, newDirection: found.facing, wayBack: Self.noWayBack, count: 1)
-        }
+        let inwards = [Way.south, .east, .north, .west][random.next(in: 0..<4)]
+        guard let at = pilot.arrival(for: (x, y), inwards: inwards, on: map) else { return }
+        let (sx, sy) = Self.centre(at.x, at.y)
+        ship = Ship(x: sx, y: sy, frame: inwards.rawValue, newDirection: inwards.rawValue, count: 1, isLeaving: false, portX: x, portY: y)
     }
 
     /// Moves every vehicle once. Micropolis moves its sprites twice a step, so `move` is 0 or 1.
@@ -195,69 +198,42 @@ public final class Vehicles {
         self.helicopter = helicopter
     }
 
-    // As Micropolis' ship: every ninth move it turns toward its way, or, facing it, looks for the
-    // next, at random among the eight, never straight back; between, it sails on two pixels. A
-    // ship that looked and found only land runs aground, and one that leaves the map is gone. Over a
-    // bridge or a line it goes straight on, or back if it has to, so it never stays there.
+    // A ship looks around once a tile, and turns an eighth at a time before it goes on.
     private func moveShip(_ map: TileMap, _ random: inout SeededGenerator, _ shipwrecks: Bool, _ events: inout [VehicleEvent]) {
         guard var ship else { return }
-        var aground = false
+        var isWrecked = false
+        defer { self.ship = !isWrecked && map.contains(ship.tile.x, ship.tile.y) ? ship : nil }
+        if ship.wait > 0 {
+            ship.wait -= 1
+            return
+        }
         ship.count -= 1
-        if ship.count <= 0 {
-            ship.count = 9
-            if ship.newDirection != ship.frame {
-                ship.frame = Self.turn(ship.frame, toward: ship.newDirection)
-                self.ship = ship
-                return
+        guard ship.count <= 0 else {
+            if ship.frame == ship.newDirection {
+                ship.x += Self.shipDx[ship.frame]
+                ship.y += Self.shipDy[ship.frame]
             }
-            let first = random.next(in: 0..<8)
-            var found = false, isBlocked = false
-            let (hereX, hereY) = (ship.x / Self.tileSize, ship.y / Self.tileSize)
-            let isCrossing = Self.isCrossing(map, hereX, hereY)
-            let toOpening = isCrossing ? nil : Self.wayToOpening(map, hereX, hereY, besides: ship.wayBack)
-            // The eight ways from the first, but on before any other over a crossing, and to an
-            // opening the ship has come in line with.
-            for tried in (isCrossing || toOpening != nil ? -1 : 0)..<8 {
-                let z = tried < 0 ? toOpening ?? Self.opposite(ship.wayBack) : (first + tried) % 8 + 1
-                guard (1...8).contains(z), z != ship.wayBack else { continue }
-                let (x, y) = (hereX + Self.shipTileDx[z], hereY + Self.shipTileDy[z])
-                guard map.contains(x, y) else { continue }
-                // The last tile looked at decides whether it runs aground, as in Micropolis.
-                aground = map[x, y].kind != .water
-                isBlocked = isBlocked || Self.isCrossing(map, x, y)
-                if Self.canSail(map, onto: x, y, direction: z, isCrossing: isCrossing) {
-                    ship.head(z)
-                    found = true
-                    aground = false
-                    break
-                }
-            }
-            // Where a bridge or a line is in the way, it turns back.
-            if !found, isCrossing || isBlocked, (1...8).contains(ship.wayBack),
-                Self.canSail(map, onto: hereX + Self.shipTileDx[ship.wayBack], hereY + Self.shipTileDy[ship.wayBack], direction: ship.wayBack, isCrossing: isCrossing) {
-                ship.head(ship.wayBack)
-                found = true
-                aground = false
-            }
-            if !found {
-                ship.wayBack = Self.noWayBack
-                ship.newDirection = random.next(in: 0..<8) + 1
-            }
-        } else if ship.frame == ship.newDirection {
-            ship.x += Self.shipDx[ship.frame]
-            ship.y += Self.shipDy[ship.frame]
-        }
-
-        if !map.contains(ship.x / Self.tileSize, ship.y / Self.tileSize) {
-            self.ship = nil
             return
         }
-        if aground && shipwrecks {
-            events.append(VehicleEvent(kind: .shipwreck, x: ship.x / Self.tileSize, y: ship.y / Self.tileSize))
-            self.ship = nil
+        ship.count = Self.shipMovesPerTile
+        guard ship.frame == ship.newDirection else {
+            ship.frame = Self.turn(ship.frame, toward: ship.newDirection)
             return
         }
-        self.ship = ship
+        // The dice are rolled whether shipwrecks are on or not, as a meltdown's are.
+        if pilot.isByShore(ship, on: map), random.next(in: 0..<Self.shipwreckChance) == 0, shipwrecks {
+            events.append(VehicleEvent(kind: .shipwreck, x: ship.tile.x, y: ship.tile.y))
+            isWrecked = true
+            return
+        }
+        if !ship.isLeaving, pilot.hasArrived(ship, on: map) {
+            ship.isLeaving = true
+            ship.stop(for: Self.shipStay)
+            return
+        }
+        // With no way to the port any more, it leaves, and with no way out either, it waits for one.
+        if !ship.isLeaving, pilot.way(for: ship, on: map) == nil { ship.isLeaving = true }
+        if let way = pilot.way(for: ship, on: map) { ship.head(way) } else { ship.stop(for: Self.shipHold) }
     }
 
     /// Brings the plane down, for a scenario's plane crash; returns the tile it fell on.
@@ -292,49 +268,6 @@ public final class Vehicles {
 
     /// Whether a tile is water with a power line or a tunnel under it, which ships pass over.
     static func isUnderwater(_ state: TileState) -> Bool { state.kind == .water && (state.hasPowerLine || state.isRail) && !state.hasRoad }
-
-    // Whether a ship on a tile is over something it has to cross.
-    private static func isCrossing(_ map: TileMap, _ x: Int, _ y: Int) -> Bool {
-        let state = map.state(atOrDefault: x, y)
-        return state.isBridge || isUnderwater(state)
-    }
-
-    // Whether a ship can go on to the next tile: open water, or a crossing it can get over.
-    private static func canSail(_ map: TileMap, onto x: Int, _ y: Int, direction: Int, isCrossing: Bool) -> Bool {
-        !isCrossing && isChannel(map, x, y) || leadsAcross(map, x, y, direction: direction)
-    }
-
-    // The way to a bridge's opening in line with a ship, near enough to make for.
-    private static func wayToOpening(_ map: TileMap, _ x: Int, _ y: Int, besides wayBack: Int) -> Int? {
-        [1, 3, 5, 7].first { z in
-            guard z != wayBack, wayBack == noWayBack || eighths(z, opposite(wayBack)) <= widestTurn else { return false }
-            var (x, y) = (x + shipTileDx[z], y + shipTileDy[z])
-            for _ in 0..<openingSight where isChannel(map, x, y) || isUnderwater(map.state(atOrDefault: x, y)) {
-                (x, y) = (x + shipTileDx[z], y + shipTileDy[z])
-            }
-            return map.state(atOrDefault: x, y).isBridge && leadsAcross(map, x, y, direction: z)
-        }
-    }
-
-    // How many eighths of a turn are between two ways.
-    private static func eighths(_ one: Int, _ other: Int) -> Int { min(abs(one - other), 8 - abs(one - other)) }
-
-    // Whether a ship going north, east, south, or west onto a tile comes to open water by going
-    // straight on, over lines and tunnels, and through bridges where they open.
-    private static func leadsAcross(_ map: TileMap, _ x: Int, _ y: Int, direction: Int) -> Bool {
-        let (dx, dy) = (shipTileDx[direction], shipTileDy[direction])
-        guard dx == 0 || dy == 0 else { return false }
-        var (x, y) = (x, y)
-        while isCrossing(map, x, y) {
-            if map[x, y].isBridge {
-                guard let bridge = Drawbridge(ofBridgeAt: x, y, on: map), bridge.runsAcross == (dx == 0), bridge.isPassage(x, y) else { return false }
-            }
-            (x, y) = (x + dx, y + dy)
-        }
-        return isChannel(map, x, y)
-    }
-
-    static func opposite(_ direction: Int) -> Int { direction + 4 > 8 ? direction - 4 : direction + 4 }
 
     // Micropolis' getDir: which of the eight ways points most nearly from one place to another.
     static func direction(_ fromX: Int, _ fromY: Int, _ toX: Int, _ toY: Int) -> Int {

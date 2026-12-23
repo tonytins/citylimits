@@ -867,9 +867,15 @@
               "type": "array",
               "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
               "maxItems": 6
+            },
+            "shipTrip": {
+              "description": "Whether the ship is leaving, 0 or 1, the x and y of the centre of the port it's for, and the moves it stays where it is. Without it, the ship leaves. Added in 0.9.908.",
+              "type": "array",
+              "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+              "maxItems": 4
             }
           },
-          "required": ["plane", "helicopter", "ship"],
+          "required": ["plane", "helicopter", "ship", "shipTrip"],
           "additionalProperties": false
         }
       },

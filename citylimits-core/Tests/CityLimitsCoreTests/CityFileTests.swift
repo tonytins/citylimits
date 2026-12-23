@@ -26,9 +26,12 @@ struct CityFileTests {
     // Saved at any step, it opens and runs on step for step as if it had never stopped.
     @Test(arguments: [0, 7, CityCalendar.stepsPerYear + 3, 3 * CityCalendar.stepsPerYear + 5])
     func aSavedCityRunsOnInStepWithTheOriginal(steps: Int) throws {
+        // With no disasters, as a city isn't saved during one.
         let original = SimulationParityTests.scriptedPort(fullSize: true)
+        original.randomDisasters = []
         original.run(steps: steps)
         let loaded = try Self.reopened(original)
+        loaded.city.randomDisasters = []
         #expect(loaded.notes.isEmpty)
         for _ in 0..<8 {
             #expect(CitySnapshot(of: loaded.city) == CitySnapshot(of: original))
@@ -368,6 +371,7 @@ struct CityFileTests {
 
     @Test func anExportedCityOpensAgainAsAMicropolisCity() throws {
         let city = SimulationParityTests.scriptedPort(fullSize: true)
+        city.randomDisasters = []
         city.run(steps: 3 * CityCalendar.stepsPerYear)
         let bytes = try CityFiles.micropolisBytes(city)
         #expect(bytes.count == 27120)

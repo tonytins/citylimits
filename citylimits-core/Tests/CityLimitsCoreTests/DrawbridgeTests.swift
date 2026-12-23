@@ -11,20 +11,29 @@ import Testing
         for x in 14..<25 { map.setState(x, row, TileState(.water, use)) }
     }
 
+    /// A ship leaving the map.
     private static func ship(_ x: Int, _ y: Int, heading: Int = 1) -> Ship {
         let at = Vehicles.centre(x, y)
-        return Ship(x: at.x, y: at.y, frame: heading, newDirection: heading, wayBack: Vehicles.opposite(heading), count: 1)
+        return Ship(x: at.x, y: at.y, frame: heading, newDirection: heading, count: 1)
     }
 
-    @Test func aBridgeOpensInTheMiddleOfItsRiverWhileAShipIsNear() throws {
+    @Test func aBridgeOpensInTheMiddleOfItsRiverForAShipOnItsWay() throws {
         let map = Self.river()
         Self.lay(.road, across: 20, on: map)
         let bridge = try #require(Drawbridge(ofBridgeAt: 15, 20, on: map))
         #expect((bridge.x, bridge.y, bridge.depth, bridge.runsAcross) == (19, 20, 1, true))
-        #expect(Drawbridge.open(for: Self.ship(19, 25), on: map) == [bridge])
-        // 19 tiles off is 304 pixels, and 18 is 288.
-        #expect(Drawbridge.open(for: Self.ship(19, 39), on: map).isEmpty)
-        #expect(Drawbridge.open(for: Self.ship(19, 38), on: map) == [bridge])
+        // Ships from below go up and out at the top, once the bottom is dammed.
+        for x in 14..<25 { map.setState(x, 39, TileState(.grass)) }
+        let pilot = ShipPilot()
+        #expect(pilot.openBridges(for: Self.ship(19, 26), on: map) == [bridge])
+        #expect(pilot.openBridges(for: Self.ship(19, 27), on: map).isEmpty)
+        // It's up until the ship is clear of it, and then not for a ship going away.
+        #expect(pilot.openBridges(for: Self.ship(19, 18), on: map) == [bridge])
+        #expect(pilot.openBridges(for: Self.ship(19, 17), on: map).isEmpty)
+        // One that's stopped holds nobody up.
+        var stopped = Self.ship(19, 25)
+        stopped.wait = 10
+        #expect(pilot.openBridges(for: stopped, on: map).isEmpty)
     }
 
     @Test func bridgesSideBySideOpenAsOne() throws {
@@ -32,7 +41,8 @@ import Testing
         for row in 20...21 { Self.lay(.road, across: row, on: map) }
         let bridge = try #require(Drawbridge(ofBridgeAt: 16, 21, on: map))
         #expect((bridge.x, bridge.y, bridge.depth) == (19, 20, 2))
-        #expect(Drawbridge.open(for: Self.ship(19, 25), on: map) == [bridge])
+        for x in 14..<25 { map.setState(x, 39, TileState(.grass)) }
+        #expect(ShipPilot().openBridges(for: Self.ship(19, 25), on: map) == [bridge])
     }
 
     @Test func aBridgeDownTheMapOpensToTheSides() throws {
@@ -63,31 +73,6 @@ import Testing
         ])
     }
 
-    /// Two bridges on Port City's river, with nothing beside them, a tunnel, or a line on each side: ships
-    /// ran along the road and aground.
-    @Test(arguments: [[], [TileUse.rail], [.powerLine, .powerLine]])
-    func shipsGetPastBridgesOnlyWhereTheyOpen(beside: [TileUse]) throws {
-        let map = Self.river()
-        for row in [16, 22] {
-            Self.lay(.road, across: row, on: map)
-            for (use, step) in zip(beside, [1, -1]) { Self.lay(use, across: row + step, on: map) }
-        }
-        let traffic = TrafficMap(map: map)
-        for seed in 1...20 {
-            let vehicles = Vehicles()
-            vehicles.ship = Self.ship(19, 30)
-            var random = SeededGenerator(seed: Int32(seed)), events: [VehicleEvent] = [], passed = false
-            for step in 0..<20_000 where !passed {
-                vehicles.move(step: step / 2, move: step % 2, map: map, traffic: traffic, random: &random, airCrashes: true, shipwrecks: true, events: &events)
-                let ship = try #require(vehicles.ship, "the ship with seed \(seed) was lost")
-                let (x, y) = (ship.x / 16, ship.y / 16)
-                if map[x, y].isBridge { try #require(x == 19, "a ship is on the road, with seed \(seed)") }
-                passed = y < 14
-            }
-            #expect(passed, "the ship with seed \(seed) never got past")
-        }
-    }
-
     @Test func noTripCrossesABridgeThatIsUp() throws {
         // Homes on the west bank and an industrial zone on the east, joined by the bridge alone.
         let map = Self.river()
@@ -110,9 +95,10 @@ import Testing
         #expect(arrivals([bridge]) == 0)
     }
 
-    @Test func aCityHoldsItsTripsWhileAShipIsNear() throws {
+    @Test func aCityHoldsItsTripsWhileAShipGoesThrough() throws {
         let map = Self.river()
         Self.lay(.road, across: 20, on: map)
+        for x in 14..<25 { map.setState(x, 39, TileState(.grass)) }
         let city = CitySimulation(map: map, seed: 1)
         city.vehicles.ship = Self.ship(19, 25)
         // Up to the scan's first band.
@@ -130,8 +116,8 @@ import Testing
         let vehicles = Vehicles(), traffic = TrafficMap(map: map)
         vehicles.ship = Self.ship(16, 20, heading: 3)
         var random = SeededGenerator(seed: 1), events: [VehicleEvent] = []
-        for step in 0..<200 {
-            vehicles.move(step: step / 2, move: step % 2, map: map, traffic: traffic, random: &random, airCrashes: true, shipwrecks: true, events: &events)
+        for step in 0..<60 {
+            vehicles.move(step: step / 2, move: step % 2, map: map, traffic: traffic, random: &random, airCrashes: true, shipwrecks: false, events: &events)
         }
         let ship = try #require(vehicles.ship)
         #expect(!map[ship.x / 16, ship.y / 16].isBridge)

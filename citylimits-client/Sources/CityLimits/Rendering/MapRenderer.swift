@@ -174,8 +174,8 @@ final class MapRenderer {
 
     // The bridges that are up for the ship, over the road and its traffic.
     private func drawOpenBridges() {
-        guard sheet != nil, let ship = city.vehicles.ship else { return }
-        for bridge in Drawbridge.open(for: ship, on: city.map) {
+        guard sheet != nil else { return }
+        for bridge in city.vehicles.openBridges(on: city.map) {
             for tile in MicropolisTiles.openDrawings(of: bridge, on: city.map) { drawSheet(tile.number, tile.x, tile.y) }
         }
     }

@@ -115,7 +115,8 @@ extension CitySimulation {
             ("helicopter", ints(vehicles.helicopter.map {
                 [$0.x, $0.y, $0.frame, $0.destinationX, $0.destinationY, $0.homeX, $0.homeY, $0.movesLeft]
             } ?? [])),
-            ("ship", ints(vehicles.ship.map { [$0.x, $0.y, $0.frame, $0.newDirection, $0.wayBack, $0.count] } ?? [])),
+            ("ship", ints(vehicles.ship.map { [$0.x, $0.y, $0.frame, $0.newDirection, Way(rawValue: $0.newDirection)?.opposite.rawValue ?? 10, $0.count] } ?? [])),
+            ("shipTrip", ints(vehicles.ship.map { [$0.isLeaving ? 1 : 0, $0.portX, $0.portY, $0.wait] } ?? [])),
         ])
     }
 

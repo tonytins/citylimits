@@ -260,7 +260,7 @@ public final class CitySimulation {
             roadTiles = 0
             railTiles = 0
         case 1...CityCalendar.scanBands:
-            trips.openBridges = vehicles.ship.map { Drawbridge.open(for: $0, on: map) } ?? []
+            trips.openBridges = vehicles.openBridges(on: map)
             scanBand(phase - 1)
         case Self.censusPhase:
             if cityTime % CityCalendar.countsPerMonth == 0 {
@@ -366,7 +366,7 @@ public final class CitySimulation {
                     if powered && state.use == .airport {
                         vehicles.visitAirport(x, y, map: map, random: &random)
                     } else if powered && state.use == .seaport {
-                        vehicles.visitSeaport(map: map, random: &random)
+                        vehicles.visitSeaport(x, y, map: map, random: &random)
                     }
                     repairNowAndThen(x, y, every: state.use == .airport ? Self.buildingRepairCounts : Self.communityRepairCounts)
                     facilities.count(state.use)

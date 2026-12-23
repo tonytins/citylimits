@@ -371,11 +371,20 @@ private extension JSONFields {
                 x: n[0], y: n[1], frame: try Self.range(n[2], 1...8, "resume.vehicles.helicopter frame"), destinationX: n[3], destinationY: n[4],
                 homeX: n[5], homeY: n[6], movesLeft: try Self.range(n[7], 0...Vehicles.helicopterFlight, "resume.vehicles.helicopter moves left"))
         }
+        // The way it came from is for versions before ships had somewhere to go.
         vehicles.ship = try sprite("ship", count: 6).map { n throws(FormatError) in
-            Ship(
+            _ = try Self.range(n[4], 1...10, "resume.vehicles.ship way back")
+            return Ship(
                 x: n[0], y: n[1], frame: try Self.range(n[2], 1...8, "resume.vehicles.ship frame"),
                 newDirection: try Self.range(n[3], 1...8, "resume.vehicles.ship new direction"),
-                wayBack: try Self.range(n[4], 1...10, "resume.vehicles.ship way back"), count: try Self.range(n[5], 0...9, "resume.vehicles.ship count"))
+                count: try Self.range(n[5], 0...9, "resume.vehicles.ship count"))
+        }
+        if let trip = try sprite("shipTrip", count: 4) {
+            guard var ship = vehicles.ship else { throw FormatError("resume.vehicles.shipTrip: there's no ship to make it.") }
+            ship.isLeaving = try Self.range(trip[0], 0...1, "resume.vehicles.shipTrip leaving") == 1
+            (ship.portX, ship.portY) = (trip[1], trip[2])
+            ship.wait = try Self.range(trip[3], 0...Vehicles.shipStay, "resume.vehicles.shipTrip wait")
+            vehicles.ship = ship
         }
     }
 

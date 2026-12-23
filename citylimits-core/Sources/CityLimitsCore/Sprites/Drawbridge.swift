@@ -1,10 +1,9 @@
 /// Where a bridge opens for a ship. Every bridge a ship could pass has one opening, in the middle
-/// of where there's open water on both sides, and it's up while a ship is near, as Micropolis'
-/// drawbridges are, and no trip crosses it then. It all follows from the map and the ship, so
-/// nothing about it is saved.
+/// of where there's open water on both sides. It's up for a ship on its way through, and no trip
+/// crosses it then. It all follows from the map and the ship, so nothing about it is saved.
 public struct Drawbridge: Hashable, Sendable {
-    /// How near a ship brings it up, in pixels across and down together, 16 to a tile.
-    public static let range = 300
+    // How near its opening a ship still keeps it up, in tiles: clear of it, bow and stern.
+    private static let clearance = 2
     /// The road that's missing while it's up, in tiles along the bridge from the middle.
     static let gap = -1...1
 
@@ -26,20 +25,15 @@ public struct Drawbridge: Hashable, Sendable {
         Self.gap.contains { runsAcross ? isPassage(x - $0, y) : isPassage(x, y - $0) }
     }
 
-    /// The bridges that are up for a ship.
-    public static func open(for ship: Ship, on map: TileMap) -> [Drawbridge] {
-        let reach = range / Vehicles.tileSize + 1
-        let (shipX, shipY) = (ship.x / Vehicles.tileSize, ship.y / Vehicles.tileSize)
-        var open: [Drawbridge] = []
-        for y in max(0, shipY - reach)..<max(0, min(map.height, shipY + reach + 1)) {
-            for x in max(0, shipX - reach)..<max(0, min(map.width, shipX + reach + 1)) where map[x, y].isBridge {
-                let middle = Vehicles.centre(x, y)
-                guard Vehicles.distance(ship.x, ship.y, middle.x, middle.y) < range, let bridge = Drawbridge(ofBridgeAt: x, y, on: map), (bridge.x, bridge.y) == (x, y)
-                else { continue }
-                open.append(bridge)
+    /// The bridges that open so near a tile that a ship there would be in the way.
+    static func near(_ x: Int, _ y: Int, on map: TileMap) -> [Drawbridge] {
+        var near: [Drawbridge] = []
+        for row in y - clearance...y + clearance {
+            for column in x - clearance...x + clearance where map.state(atOrDefault: column, row).isBridge {
+                if let bridge = Drawbridge(ofBridgeAt: column, row, on: map), bridge.isPassage(column, row), !near.contains(bridge) { near.append(bridge) }
             }
         }
-        return open
+        return near
     }
 
     /// The opening of the bridge a tile is part of, or nil when there's nowhere for a ship to pass.

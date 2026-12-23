@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.908
+
+- **Ships know where they're going.** A ship comes in from the edge of the map, sails to your seaport, stays about a month, and leaves again. It finds another way if you build in front of it, and none comes to a port it can't get to.
+- **Bridges open only for a ship on its way through**, and close behind it. Before, one could stay up for years while a ship went round in circles nearby.
+- **Shipwrecks are rare.** A ship that sails close to shore may run aground now and then, instead of whenever it lost its way.
+
 ## 0.9.907
 
 - **Escape puts the tool down** before it opens the menu.

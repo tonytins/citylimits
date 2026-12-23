@@ -147,12 +147,12 @@ struct CommandLogTests {
 
     /// The same numbers on every machine: these were written on ARM, and CI runs on x86.
     @Test func checksumsAreTheSameOnEveryMachine() {
-        #expect(Self.town.log.startChecksum.hex == "244abfca0acecbfc")
+        #expect(Self.town.log.startChecksum.hex == "4e2ac3af7d923697")
         guard case .checksum(let end)? = Self.town.log.entries.last?.entry else {
             Issue.record("the log ends with no checksum")
             return
         }
-        #expect(end.hex == "3cfc1b08c0c17894")
+        #expect(end.hex == "c8c92f4ec9f035db")
     }
 
     @Test func aLogReadsBackFromItsText() throws {

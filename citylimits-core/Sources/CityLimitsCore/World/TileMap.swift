@@ -14,6 +14,8 @@ public final class TileMap {
     /// in use. A zone type and a building can share an id, and so a number: what the centre is of
     /// tells them apart.
     public private(set) var typeIDs: [String] = []
+    /// How many times the water has changed, or what's on it, for whoever works something out from it.
+    public private(set) var waterChanges = 0
     private var tiles: [TileState]
     private var watchers: [Int: (Int, Int) -> Void] = [:]
     private var nextWatcher = 0
@@ -61,6 +63,7 @@ public final class TileMap {
         precondition(state.type <= typeIDs.count, "type \(state.type) isn't one the map names")
         let index = y * width + x
         guard tiles[index] != state else { return }
+        if tiles[index].kind == .water || state.kind == .water { waterChanges += 1 }
         tiles[index] = state
         for watcher in watchers.values {
             watcher(x, y)

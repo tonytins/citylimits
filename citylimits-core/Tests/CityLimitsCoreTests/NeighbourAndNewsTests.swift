@@ -321,7 +321,7 @@ struct NewsTests {
         city.maps.pollutionAverage = CitySimulation.monsterPollution + 1
         city.power.nuclearPlants = 1
         city.vehicles.plane = Plane(x: 0, y: 0, frame: 1, destinationX: 0, destinationY: 0)
-        city.vehicles.ship = Ship(x: 0, y: 0, frame: 1, newDirection: 1, wayBack: 1, count: 1)
+        city.vehicles.ship = Ship(x: 0, y: 0, frame: 1, newDirection: 1, count: 1)
         #expect(Set(Self.told(city, headlines: 300)) == Set(Disaster.allCases.map { "\($0)" }))
 
         city.perform(.setDisasters([.tornado]))

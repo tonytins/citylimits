@@ -130,10 +130,11 @@ struct SimulationParityTests {
     // and the ship are about.
     typealias Port = (year: Int, funds: Int, population: Int, hash: UInt64, fires: Int, plane: Bool, helicopter: Bool, ship: Bool)
 
-    /// Ships pass bridges in their own way since 0.9.901 (`DrawbridgeTests`), so the town with a
-    /// ship has no bridge, and the one with the bridge its airport needs has no seaport.
+    /// The town with an airport is as the C# build made it. Ships have found their way since 0.9.908
+    /// (`ShipTests`), where the C# build's roll for each turn, so the town with a ship is as this build
+    /// makes it, to show when that changes.
     @Test(arguments: [true, false])
-    func aPortTownRunsAsItDoesInTheCSharpBuild(flies: Bool) {
+    func aPortTownRunsAsItDid(flies: Bool) {
         let expected: [Port] = flies ? [
             (0, 76790, 0, 0xE6A1_1D6D_14FB_0C0F, 0, false, false, false),
             (1, 76783, 3060, 0xB81E_4ABA_CF9D_556C, 31, true, true, false),
@@ -146,14 +147,14 @@ struct SimulationParityTests {
             (8, 76595, 17740, 0x6519_40A1_BFC5_4DC6, 0, true, false, false),
         ] : [
             (0, 73786, 0, 0x8D7C_ACD7_C983_2D47, 0, false, false, false),
-            (1, 73779, 1700, 0xD0F3_DFE6_EA42_9B02, 0, false, false, true),
-            (2, 73450, 3480, 0x40A8_4F17_B7CC_8FCA, 0, false, false, true),
-            (3, 73182, 6440, 0x4502_99E5_5242_81A1, 0, false, false, true),
-            (4, 72981, 10240, 0x2ED2_0D20_E4EF_5664, 0, false, false, true),
-            (5, 72911, 11480, 0xF727_FA7C_26F8_D387, 0, false, false, true),
-            (6, 72912, 13880, 0x7A56_FB68_34E9_A03E, 0, false, false, true),
-            (7, 72963, 18000, 0xEFA8_F2DB_2662_343A, 0, false, false, true),
-            (8, 73084, 17020, 0xE915_BCB1_CA53_E15D, 0, false, false, true),
+            (1, 73779, 640, 0x5104_AE84_7304_87CE, 0, false, false, true),
+            (2, 73426, 4540, 0xF502_0EAD_7DEF_9F2F, 0, false, false, true),
+            (3, 73175, 6380, 0xD22A_A190_2D65_149F, 0, false, false, true),
+            (4, 73036, 8280, 0x79B0_25A4_7FB2_3453, 0, false, false, true),
+            (5, 72943, 12420, 0x8AF0_5856_A9D0_1EC7, 0, false, false, true),
+            (6, 72951, 12280, 0xF3D2_B919_31C7_716A, 0, false, false, true),
+            (7, 72975, 16600, 0x9A02_BD79_2B37_01B5, 0, false, false, true),
+            (8, 73056, 16980, 0xA2BE_6EAE_CA0C_157A, 0, false, false, true),
         ]
         let city = Self.scriptedPort(seaport: !flies)
         if !flies {
