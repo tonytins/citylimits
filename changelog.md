@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.700
+
+- **The Neighbours map**: your city in the middle and its four neighbours around it, from a new button on the right of the tool strip. Click a neighbour for its deals, and to answer an offer. In a region it's where you trade power and send money too. It takes the place of the city panel's Neighbours tab, and the city keeps running while it's open.
+
 ## 0.9.603
 
 - **Shape a region's land too**: a new region opens the same screen, with all four quarters on it. Regions you already have keep their land. One made from now on doesn't open in an earlier CityLimits.

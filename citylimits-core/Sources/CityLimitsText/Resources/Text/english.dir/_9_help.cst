@@ -29,9 +29,9 @@
 27.miniMapControl ^Mini map^
 28.miniMap ^Click or drag to move the view there^
 29.cityPanelControl ^City name^
-30.cityPanel ^Open the city, its goals, ordinances, and neighbours^
+30.cityPanel ^Open the city, its goals, and its ordinances^
 31.newsControl ^Blue news^
-32.news ^Open the ordinances, or a neighbour's offer^
+32.news ^Open the ordinances, the neighbours map, or an offer^
 33.demandControl ^Demand meter^
 34.demand ^Open the demand chart^
 37.windowsControl ^Title bars^
@@ -56,7 +56,7 @@ Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, c
 44.groupControl ^A group's button^
 45.group ^Open its tools; click again to close^
 46.dataControl ^Right-hand buttons^
-47.data ^Photos, advisors, maps of power, crime, and more, and settings^
+47.data ^Photos, advisors, neighbours, maps of power, crime, and more, and settings^
 50.photoControl ^P^
 51.photo ^Take a photo of the city^
 48.switchControl ^Region, City^

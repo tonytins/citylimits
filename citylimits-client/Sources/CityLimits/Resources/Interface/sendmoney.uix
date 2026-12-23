@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Sending money to the real city next door, in a modal window over the city panel. -->
+<!-- Sending money to the real city next door, in a modal window. -->
 <UIScript version="1">
   <Window width="300" height="146"/>
 

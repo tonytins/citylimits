@@ -259,7 +259,7 @@ public enum DemandText: String, TextKey {
     }
 }
 
-/// The city panel: the city, its challenge, its ordinances, and its neighbours.
+/// The city panel: the city, its challenge, and its ordinances.
 public enum CityPanelText: String, TextKey {
     public static let table = 12
 
@@ -298,26 +298,7 @@ public enum CityPanelText: String, TextKey {
     case powerEffect
     case trafficEffect
     case moneyPerThousand
-    case neighbour
-    case notConnected
-    case sellsPower
-    case buysPower
-    case offer
-    case noOffer
-    case roadLink
-    case railLink
-    case powerLink
     case ordinancesNone
-    case neighbourWithMayor
-    case stopsShort
-    case moneyCrossed
-    case power
-    case answer
-    case asksToSell
-    case asksToBuy
-    case offeredToBuy
-    case offeredToSell
-    case partly
     case mayor
     case mayorLength
 
@@ -325,10 +306,47 @@ public enum CityPanelText: String, TextKey {
         switch self {
         case .thisYear, .lastYear, .seed, .mayorLength, .ends, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
             .noEffects, .residentialEffect, .commercialEffect, .industrialEffect, .crimeEffect, .pollutionEffect,
-            .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand, .stopsShort, .offer: 1
-        case .event, .effects, .partly: 2
-        case .ordinanceMoney, .neighbour, .moneyCrossed: 3
-        case .sellsPower, .buysPower, .neighbourWithMayor, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell: 4
+            .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand: 1
+        case .event, .effects: 2
+        case .ordinanceMoney: 3
+        default: 0
+        }
+    }
+}
+
+/// The Neighbours map: the city among the cities around it, and what's between it and the one chosen.
+public enum NeighbourText: String, TextKey {
+    public static let table = 29
+
+    case title
+    case power
+    case answer
+    case place
+    case people
+    case peopleAndMayor
+    case offerMark
+    case dealMark
+    case notConnected
+    case roadLink
+    case railLink
+    case powerLink
+    case stopsShort
+    case sellsPower
+    case buysPower
+    case asksToSell
+    case asksToBuy
+    case offeredToBuy
+    case offeredToSell
+    case partly
+    case dealWith
+    case moneyCrossed
+    case noDeal
+
+    public var variables: Int {
+        switch self {
+        case .people, .stopsShort: 1
+        case .place, .peopleAndMayor, .partly, .dealWith, .moneyCrossed: 2
+        case .sellsPower, .buysPower, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell: 3
         default: 0
         }
     }

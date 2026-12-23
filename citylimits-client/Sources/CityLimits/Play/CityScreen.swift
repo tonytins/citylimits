@@ -5,7 +5,7 @@ import Hudini
 import Raylib
 
 /// A city on the screen: its map in a camera, the tools, the bar and ticker, the mini map, the
-/// windows about the city (budget, demand, the data views, queries, help, the city panel, deals, questions, and notices),
+/// windows about the city (budget, demand, the data views, queries, help, the city panel, the Neighbours map, deals, questions, and notices),
 /// and the pace it runs at. Playing and editing are sessions that each own
 /// one and add their own rules around it; it knows nothing of saving or of either session.
 ///
@@ -32,6 +32,7 @@ final class CityScreen {
     private let miniMap: MiniMap
     private let edges = MapEdges()
     private let data: DataWindow
+    let neighbours: NeighboursWindow
     private let query: QueryWindow
     private let meet: MeetWindow
     private let petition: PetitionWindow
@@ -124,6 +125,7 @@ final class CityScreen {
         tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
         miniMap = MiniMap(city: city)
         data = DataWindow(city: city)
+        neighbours = NeighboursWindow(orders: orders)
         query = QueryWindow(city: city)
         meet = MeetWindow(orders: orders, portraits: portraits)
         petition = PetitionWindow(orders: orders, portraits: portraits)
@@ -144,10 +146,13 @@ final class CityScreen {
             demand.drawChart(window: bounds)
         }
         drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
+        drawers[ObjectIdentifier(neighbours.frame)] = { [unowned self] bounds in neighbours.draw(in: bounds) }
         drawers[ObjectIdentifier(query.frame)] = { [unowned self] bounds in query.draw(in: bounds, map: view.renderer, fireFrame: view.fireFrame) }
         query.onBudget = { [unowned self] in openBudget() }
         if orders.canBeGiven { query.onBackOut = { [unowned self] x, y in askToBackOut(BuildStroke(.bulldoze, x, y)) } }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
+        tools.onNeighbours = { [unowned self] in neighbours.toggle(in: windows) }
+        tools.showsNeighbours = { [unowned self] in neighbours.isShown(in: windows) }
         meet.mayorTitle = { [unowned self] in mayorTitle }
         drawers[ObjectIdentifier(meet.frame)] = { [unowned self] bounds in meet.draw(in: bounds) }
         meet.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
@@ -178,12 +183,9 @@ final class CityScreen {
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
         status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }
         city.onEvent = { [unowned self] event in hear(event) }
-        cityPanel.onShowOffer = { [unowned self] in deal.open(in: windows) }
-        cityPanel.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
-        cityPanel.onSendMoney = { [unowned self] side in sendMoney.open(to: side, in: windows) }
-        cityPanel.onPower = { [unowned self] side in
-            if city.neighbours.power[side]?.asked == nil { offer.open(to: side, in: windows) } else { deal.open(from: side, in: windows) }
-        }
+        neighbours.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
+        neighbours.onSendMoney = { [unowned self] side in sendMoney.open(to: side, in: windows) }
+        neighbours.onPower = { [unowned self] side in if !openOffer(from: side) { offer.open(to: side, in: windows) } }
         sendMoney.onProblem = { [unowned self] problem in advise(problem) }
         offer.onProblem = { [unowned self] problem in advise(problem) }
         deal.onProblem = { [unowned self] problem in advise(problem) }
@@ -197,7 +199,7 @@ final class CityScreen {
     var mayorTitle: String { MayorTitle.of(cityPanel.mayor ?? city.mayor) }
 
     // The mayor of the city next door in a region, or nil when it has none to name.
-    private func otherMayor(to side: Side) -> String? { cityPanel.mayorNextDoor?(side).map { MayorTitle.of($0) } }
+    private func otherMayor(to side: Side) -> String? { neighbours.mayorNextDoor?(side).map { MayorTitle.of($0) } }
 
     /// Leaves out the advisors and the petitioners, for a city with nobody to advise.
     func leaveOutAdvisors() { (tools.onMeet, advisors) = (nil, nil) }
@@ -226,6 +228,7 @@ final class CityScreen {
         status.ticker.filler = nil
         miniMap.unload()
         data.unload()
+        neighbours.unload()
         view.unload()
         zoneTypeArt.unload()
         portraits.unload()
@@ -505,6 +508,7 @@ final class CityScreen {
         if windows.isOpen(budget.frame) { budget.show() }
         if windows.isOpen(demand.frame) { demand.show() }
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
+        if neighbours.isShown(in: windows) { neighbours.refresh(in: windows) }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(query.frame) { query.refresh(in: windows) }
         if meet.isShown(in: windows) { meet.refresh() }
@@ -553,7 +557,7 @@ final class CityScreen {
     }
 
     // A blue line on the ticker opens what it's about: an advisor's advice, a petition or that
-    // neighbour's offer while it stands, or else the city's neighbours, its ordinances, or its budget,
+    // neighbour's offer while it stands, or else the Neighbours map, its ordinances, or its budget,
     // which a deal's money is in.
     private func openLink(_ item: NewsItem) {
         if item.kind == .notice {
@@ -576,18 +580,30 @@ final class CityScreen {
             petition.open(on: asked, in: windows)
             return
         }
-        let side = item.kind == .neighbour && orders.canBeGiven ? item.link.flatMap(Side.init(name:)) : nil
-        if let side, city.neighbours.nextDoor[side] != nil, city.neighbours.power[side]?.asked != nil {
+        if item.kind == .neighbour {
             view.cancelStroke()
-            deal.open(from: side, in: windows)
-        } else if let side, city.neighbours.offer?.side == side {
-            view.cancelStroke()
-            deal.open(in: windows)
-        } else if item.link == Petition.taxCutID || item.link.flatMap(Petition.buildingID(ofDeal:)) != nil {
+            let side = item.link.flatMap(Side.init(name:))
+            if let side, orders.canBeGiven, openOffer(from: side) { return }
+            neighbours.open(on: side, in: windows)
+            return
+        }
+        if item.link == Petition.taxCutID || item.link.flatMap(Petition.buildingID(ofDeal:)) != nil {
             openBudget()
         } else {
-            openCityPanel(item.kind == .neighbour ? .neighbours : .ordinances)
+            openCityPanel(.ordinances)
         }
+    }
+
+    // Opens the offer that waits from a side, a real city's or a made-up neighbour's, and says whether there is one.
+    private func openOffer(from side: Side) -> Bool {
+        if city.neighbours.nextDoor[side] != nil, city.neighbours.power[side]?.asked != nil {
+            deal.open(from: side, in: windows)
+        } else if city.neighbours.offer?.side == side {
+            deal.open(in: windows)
+        } else {
+            return false
+        }
+        return true
     }
 
     private func openBudget() {
@@ -698,6 +714,7 @@ final class CityScreen {
         view.refresh()
         miniMap.refresh()
         data.refresh(in: windows)
+        neighbours.redraw(in: windows)
         if isPhotoDue { takePhoto() }
         beforeFrame()
         BeginDrawing()

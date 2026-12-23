@@ -97,9 +97,13 @@ Its first mock-up, as a strip along the top, is in [the archive](../archive/desi
 
 ### The mini map and the data views
 
-The whole city is on a small map at the bottom right, at a pixel a tile, with what's on the screen outlined. The simulation's maps, such as crime and land value, are in a window of their own, opened by the round button at the right end of the strip. Between them they take the place of the mock-up's overview, so nothing is over the top of the city.
+The whole city is on a small map at the bottom right, at a pixel a tile, with what's on the screen outlined. The simulation's maps, such as crime and land value, are in a window of their own, opened by a round button at the right end of the strip. Between them they take the place of the mock-up's overview, so nothing is over the top of the city.
 
 The data views' colours run from low to high with no figures, since the simulation's scores have no unit. Power is blue where there is some and red where there's none.
+
+### The Neighbours map
+
+Beside the data views' button, another opens the city among its neighbours, each a third of the map across. The land past the border is made up to suit the city's own, and is only for show. The neighbour chosen is outlined, with what joins it to the city and any deal below, and one that has made an offer or has a deal says so on the map.
 
 ### Windows
 

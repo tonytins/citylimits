@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- An offer to buy power from the real city next door, or to sell it some, in a modal window over
-     the city panel. One that stands already can be changed here, or withdrawn. -->
+<!-- An offer to buy power from the real city next door, or to sell it some, in a modal window. One
+     that stands already can be changed here, or withdrawn. -->
 <UIScript version="1">
   <Window width="360" height="212"/>
 

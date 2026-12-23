@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.6xx, phase 4: a region's land) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.7xx, phase 1: the Neighbours map) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -124,8 +124,8 @@ Planned with Tony Bark on 2026-12-23, after SimCity 3000's: New City asks who an
 
 After SimCity 3000's too. It takes the place of the region view, as Tony Bark chose, and of the city panel's Neighbours tab, so deals, power contracts, and sending money are in one place.
 
-- [ ] Phase 1: a window for a city on its own, with the city in the middle, its four neighbours around it, and the chosen one's deals below. The land past the border is only for show.
-- [ ] Phase 2: the same window in a region, with the real cities, visiting, founding, chat, and which mayors are there.
+- [x] Phase 1: the window, opened from the tool strip, with the city in the middle, its four neighbours around it, and the chosen one's deals below. The land past the border is only for show, and the water at the city's edge runs on into it. The tab is gone, in regions too, so the window has a region's contracts and sending money already.
+- [ ] Phase 2: the rest of a region in the same window: the cities next door as they stand on the land they share, visiting, founding, chat, and which mayors are there.
 - [ ] Phase 3: the region view goes. A player who joins with no city gets the map instead, on the region's four quarters.
 
 **Left for later in 0.9**, as feature bands of their own, in no order
@@ -398,6 +398,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.7xx, phase 1: the Neighbours map takes the place of the city panel's Neighbours tab. |
 | 2026-12-23 | minor | 0.9.6xx, phase 4: a region's land is shaped before it begins, kept in its folder, and sent to its players. `region.json` goes to version 3 for new regions. The band is done. |
 | 2026-12-23 | minor | 0.9.6xx, phase 3: the land is shaped on a screen of its own before a city or a scenario starts. |
 | 2026-12-23 | minor | 0.9.6xx, phase 2: settings for the land a seed grows, with nothing in the game to set them yet. |

@@ -2,7 +2,7 @@ import CityLimitsCore
 import Hudini
 import Raylib
 
-/// The whole city drawn small, for the mini map and the data views: in flat colours, or one of the
+/// The whole city drawn small, for the mini map, the data views, and the Neighbours map: in flat colours, or one of the
 /// simulation's maps over them. It's drawn into a texture and redrawn only when the city's map
 /// changes, another map is chosen, or the city starts a new count, since its maps change once a
 /// cycle; without the texture it's drawn straight to the screen.
@@ -71,6 +71,12 @@ final class CityPicture {
 
     /// Draws it as big as fits `region`, with what `view` shows above `bottom` outlined.
     func draw(in region: Rectangle, outlining view: CityView, bottom: Float) {
+        draw(in: region)
+        drawOutline(view.camera, bottom: bottom, in: place(in: region))
+    }
+
+    /// Draws it as big as fits `region`.
+    func draw(in region: Rectangle) {
         let place = place(in: region)
         if let texture {
             // A render texture is stored upside down, so it's drawn with a negative height.
@@ -79,7 +85,6 @@ final class CityPicture {
         } else {
             drawTiles(left: place.x, top: place.y, pixels: place.width / Float(city.map.width))
         }
-        drawOutline(view.camera, bottom: bottom, in: place)
     }
 
     // The city keeps its shape, centred in the region.

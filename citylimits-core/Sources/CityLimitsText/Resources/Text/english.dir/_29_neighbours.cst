@@ -1,0 +1,26 @@
+// The Neighbours map: the city among the cities around it, and what's between it and the one chosen.
+
+1.title ^Neighbours map^
+2.break ^Break^
+3.power ^Power^
+4.answer ^Answer^
+5.place ^%s, to the %s^
+6.people ^%s people^
+7.peopleAndMayor ^%s people, Mayor %s^
+8.offerMark ^Offer^
+9.dealMark ^Deal^
+10.notConnected ^Not connected^
+11.roadLink ^road^
+12.railLink ^rail^
+13.powerLink ^power^
+14.stopsShort ^%s up to the border^
+15.sellsPower ^Sells you %s power for %s a year to %s^
+16.buysPower ^Buys %s power for %s a year to %s^
+17.asksToSell ^Offers you %s power for %s a year, for %s years^
+18.asksToBuy ^Asks for %s power for %s a year, for %s years^
+19.offeredToBuy ^You ask for %s power for %s a year, for %s years^
+20.offeredToSell ^You offer %s power for %s a year, for %s years^
+21.partly ^%s of %s^
+22.dealWith ^%s: %s^
+23.moneyCrossed ^Sent %s, received %s^
+24.noDeal ^No deal^

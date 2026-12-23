@@ -63,7 +63,7 @@ final class DealWindow {
             case .view(.pressed(control: "accept")): answer(accept)
             case .view(.pressed(control: "decline")): answer(decline)
             case .closeRequested:
-                // Closing leaves the offer standing, to answer later from the city panel.
+                // Closing leaves the offer standing, to answer later from the Neighbours map.
                 windows.close(frame)
             default:
                 break
@@ -72,7 +72,7 @@ final class DealWindow {
     }
 }
 
-/// Sends money to the real city on a side, in a modal window over the city panel.
+/// Sends money to the real city on a side, in a modal window.
 @MainActor
 final class SendMoneyWindow {
     let frame: WindowFrame
@@ -126,8 +126,8 @@ final class SendMoneyWindow {
     }
 }
 
-/// Offers the real city on a side a power contract, in a modal window over the city panel. An offer
-/// that stands can be changed, or withdrawn.
+/// Offers the real city on a side a power contract, in a modal window. An offer that stands
+/// can be changed, or withdrawn.
 @MainActor
 final class PowerOfferWindow {
     // What a made-up neighbour asks for its power.

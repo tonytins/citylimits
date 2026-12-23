@@ -13,7 +13,7 @@ final class ToolStrip {
     private enum Button: Hashable {
         case tool(Tool)
         case group(ToolGroup)
-        /// Opens the Meet window, beside the data views' button.
+        /// Opens the Meet window, beside the Neighbours map's button.
         case meet
         /// Opens a row with the two after it, beside the Meet window's button.
         case camera
@@ -21,6 +21,8 @@ final class ToolStrip {
         case takePhoto
         /// Opens the photo album.
         case photoAlbum
+        /// Opens the Neighbours map, beside the data views' button.
+        case neighbours
         /// Opens the data views.
         case data
         /// Opens the settings, at the strip's right end.
@@ -34,6 +36,7 @@ final class ToolStrip {
             case .camera: "camera"
             case .takePhoto: "takePhoto"
             case .photoAlbum: "photoAlbum"
+            case .neighbours: "neighbours"
             case .data: "data"
             case .settings: "settings"
             }
@@ -55,6 +58,7 @@ final class ToolStrip {
             case .camera: gameText.string(PhotoText.photos)
             case .takePhoto: gameText.string(PhotoText.take)
             case .photoAlbum: gameText.string(PhotoText.album)
+            case .neighbours: gameText.string(NeighbourText.title)
             case .data: gameText.string(DataText.title)
             case .settings: gameText.string(MenuText.settings)
             }
@@ -74,6 +78,7 @@ final class ToolStrip {
     private static let iconSize: Float = 20
     private static let missingIconSize: Float = 34
     private static let heldWidth: Float = 190
+    private static let leastHeldWidth: Float = 76
     private static let badgeSize: Float = 12
     private static let badgeFontSize = 10
 
@@ -84,7 +89,7 @@ final class ToolStrip {
     private let buttons: [Button]
     // The buttons at the strip's right end, which aren't tools: from the edge of the screen inwards.
     private var endButtons: [Button] {
-        (onSettings == nil ? [] : [.settings]) + [.data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
+        (onSettings == nil ? [] : [.settings]) + [.data, .neighbours] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
     }
     private static let photoButtons: [Button] = [.takePhoto, .photoAlbum]
     private static let endSize: Float = 30
@@ -96,6 +101,8 @@ final class ToolStrip {
 
     /// Told when the data views are asked for.
     var onData: (() -> Void)?
+    /// Told when the Neighbours map is asked for.
+    var onNeighbours: (() -> Void)?
     /// Told when the player asks who they can meet. The button is there only when this is set, as
     /// nobody advises on a city that's only visited or edited.
     var onMeet: (() -> Void)?
@@ -108,6 +115,8 @@ final class ToolStrip {
     var onSettings: (() -> Void)?
     /// Whether the Meet window is on the screen, which lights its button.
     var showsMeet: () -> Bool = { false }
+    /// Whether the Neighbours map is on the screen, which lights its button.
+    var showsNeighbours: () -> Bool = { false }
     /// Whether the data views are on the screen, which lights their button.
     var showsData: () -> Bool = { false }
 
@@ -137,9 +146,17 @@ final class ToolStrip {
         Rectangle(x: 0, y: bottom - view.windowSize.y, width: Float(GetScreenWidth()), height: view.windowSize.y)
     }
 
+    // The tools are in the middle, or left of it on a screen where the buttons at the end would leave
+    // no room for the name of the one held.
     private func origin(bottom: Float) -> Vector2 {
-        Vector2(x: ((Float(GetScreenWidth()) - view.windowSize.x) / 2).rounded(), y: bottom - view.windowSize.y)
+        let middle = (Float(GetScreenWidth()) - view.windowSize.x) / 2
+        let held = view.bounds(named: "held", at: .zero)?.x ?? 0
+        let end = endX(endButtons.count - 1)
+        return Vector2(x: min(middle, end - Self.padding - Self.leastHeldWidth - held).rounded(), y: bottom - view.windowSize.y)
     }
+
+    // Where the buttons at the end start, by their place from the edge of the screen inwards.
+    private func endX(_ index: Int) -> Float { Float(GetScreenWidth()) - Self.endSize - 10 - Float(index) * Self.endStep }
 
     /// The top of the strip, where the map ends.
     func top(bottom: Float) -> Float { bounds(bottom: bottom).y }
@@ -158,7 +175,7 @@ final class ToolStrip {
         guard let index = endButtons.firstIndex(of: button) else { return view.bounds(named: button.name, at: origin(bottom: bottom)) }
         let strip = bounds(bottom: bottom)
         return Rectangle(
-            x: strip.width - Self.endSize - 10 - Float(index) * Self.endStep, y: strip.y + (strip.height - Self.endSize) / 2, width: Self.endSize, height: Self.endSize)
+            x: endX(index), y: strip.y + (strip.height - Self.endSize) / 2, width: Self.endSize, height: Self.endSize)
     }
 
     /// The open group's tools, laid out over its button and kept on the screen.
@@ -280,6 +297,7 @@ final class ToolStrip {
         case .photoAlbum:
             closeRow()
             onAlbum?()
+        case .neighbours: onNeighbours?()
         case .data: onData?()
         case .settings: onSettings?()
         case nil: break
@@ -318,6 +336,7 @@ final class ToolStrip {
             case .meet: showsMeet()
             case .camera: isPhotoRowOpen
             case .takePhoto, .photoAlbum, .settings: false
+            case .neighbours: showsNeighbours()
             case .data: showsData()
             }
             return ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title, isSelected: isSelected)
@@ -397,6 +416,7 @@ final class ToolStrip {
         case .meet: (showsMeet(), false)
         case .camera: (isPhotoRowOpen, false)
         case .takePhoto, .photoAlbum, .settings: (false, false)
+        case .neighbours: (showsNeighbours(), false)
         case .data: (showsData(), false)
         }
         let center = Vector2(x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2)

@@ -5,26 +5,21 @@ import Hudini
 import Raylib
 
 /// The city panel, a modal window that pauses the city: its title is the city's name, edited in
-/// place, and its tabs show the city (with the challenge it's played as, if any), its ordinances,
-/// and its neighbours. What it can't do itself, such as asking before a deal is broken or showing
-/// an offer, it asks the session for through `onBreakDeal` and `onShowOffer`.
+/// place, and its tabs show the city (with the challenge it's played as, if any) and its
+/// ordinances.
 @MainActor
 final class CityPanelWindow {
     enum Tab: String, CaseIterable {
         case city = "cityTab"
         case ordinances = "ordinancesTab"
-        case neighbours = "neighboursTab"
     }
 
     private static let narrowWidth: Float = 420
     private static let wideWidth: Float = 720
-    // With room for a city's name and its mayor's on one line.
-    private static let nextDoorWidth: Float = 680
     private static let cityHeight: Float = 226
     private static let challengeHeight: Float = 380
     // The Edit scenario button's row, under a draft's goals.
     private static let editRow: Float = 36
-    private static let neighboursHeight: Float = 226
     private static let ordinanceRow: Float = 26
     // More than this and the list scrolls, rather than the window outgrowing the screen.
     private static let shownOrdinances = 10
@@ -44,7 +39,6 @@ final class CityPanelWindow {
         "challengeLabel", "challengeName", "ends", "state", "stateWarning", "stateWon", "eventsLabel", "events",
         "goalsLabel", "goals", "goalStates",
     ]
-    private static let neighbourControls = Side.allCases.flatMap { ["neighbour\($0.rawValue)", "links\($0.rawValue)", "deal\($0.rawValue)", "break\($0.rawValue)", "power\($0.rawValue)", "send\($0.rawValue)"] } + ["offer"]
 
     let frame: WindowFrame
     private let view = Interface.view("citypanel", fallbackSize: Vector2(x: narrowWidth, y: cityHeight))
@@ -53,17 +47,7 @@ final class CityPanelWindow {
     private var tab = Tab.city
     private var renamedAt = -Double.infinity
     private var copiedAt = -Double.infinity
-    // The sides that had a real city when the neighbours were laid out.
-    private var laidFor: Set<Side> = []
 
-    /// Asked to break the deal with a side, which the session confirms first.
-    var onBreakDeal: ((Side) -> Void)?
-    /// Asked to send money to the real city on a side.
-    var onSendMoney: ((Side) -> Void)?
-    /// Asked for power: to offer a real city a contract, or to answer its offer.
-    var onPower: ((Side) -> Void)?
-    /// Asked to show the offer standing.
-    var onShowOffer: (() -> Void)?
     /// The scenario being edited, as a challenge not yet begun, which the City tab shows while
     /// the city plays none; nil outside the editor, or while a test plays the real one.
     var draft: Challenge?
@@ -74,10 +58,6 @@ final class CityPanelWindow {
     var mayor: String?
     /// Asked to name the mayor of a city outside a region. Without it, the mayor's name is only shown.
     var onNameMayor: (() -> Void)?
-    /// The mayor of a region's city on a side, if it has one.
-    var mayorNextDoor: ((Side) -> String?)?
-    /// Told when the neighbours are shown, to find out who their mayors are.
-    var onNeighbours: (() -> Void)?
 
     private var challenge: Challenge? { city.challenge ?? draft }
     private var isDraft: Bool { city.challenge == nil && draft != nil }
@@ -126,14 +106,6 @@ final class CityPanelWindow {
                 onNameMayor?()
             } else if name == "editScenario" {
                 onEditScenario?()
-            } else if name == "offer" {
-                onShowOffer?()
-            } else if name.hasPrefix("break"), let index = Int(name.dropFirst(5)), let side = Side(rawValue: index) {
-                onBreakDeal?(side)
-            } else if name.hasPrefix("send"), let index = Int(name.dropFirst(4)), let side = Side(rawValue: index) {
-                onSendMoney?(side)
-            } else if name.hasPrefix("power"), let index = Int(name.dropFirst(5)), let side = Side(rawValue: index) {
-                onPower?(side)
             }
         default:
             break
@@ -147,7 +119,6 @@ final class CityPanelWindow {
         for name in Self.cityControls { view.setHidden(chosen != .city, named: name) }
         for name in Self.challengeControls { view.setHidden(chosen != .city || !hasChallenge, named: name) }
         view.setHidden(chosen != .city || !isDraft || onEditScenario == nil, named: "editScenario")
-        for name in Self.neighbourControls { view.setHidden(chosen != .neighbours, named: name) }
         view.setHidden(chosen != .ordinances, named: "ordinances")
         view.setHidden(chosen != .ordinances, named: "ordinanceNote")
         for name in Self.aboutControls { view.setHidden(chosen != .ordinances, named: name) }
@@ -168,9 +139,6 @@ final class CityPanelWindow {
             // The base game's say what they do by their effects alone.
             let about = city.ordinances.all.contains { $0.description != nil } ? Float(Self.aboutControls.count) * Self.aboutRow : 0
             view.setWindowSize(Vector2(x: Self.narrowWidth, y: 8 + rows + 30 + about))
-        case .neighbours:
-            layNeighbours()
-            onNeighbours?()
         }
         refresh()
     }
@@ -183,8 +151,6 @@ final class CityPanelWindow {
             if let challenge { showChallenge(challenge) }
         case .ordinances:
             showOrdinanceNote()
-        case .neighbours:
-            showNeighbours()
         }
     }
 
@@ -378,110 +344,5 @@ final class CityPanelWindow {
         let thumbY = track.y + (track.height - thumbHeight) * Float(firstOrdinance) / Float(lastFirstOrdinance)
         theme.fillRectangle(track, theme.inputBackground)
         theme.fillRectangle(Rectangle(x: track.x, y: thumbY, width: track.width, height: thumbHeight), theme.secondaryText)
-    }
-
-    // MARK: Neighbours
-
-    // The document has them at the narrow width, and the rest of each line is the window's.
-    private func layNeighbours() {
-        laidFor = Set(city.neighbours.nextDoor.keys)
-        let width = laidFor.isEmpty ? Self.narrowWidth : Self.nextDoorWidth
-        for side in Side.allCases {
-            let (index, y) = (side.rawValue, Float(side.rawValue) * 48)
-            view.setBounds(Rectangle(x: 12, y: 10 + y, width: width - 24, height: 14), named: "neighbour\(index)")
-            // A real city has Send at the end of its line, with Power before it, or Break while a deal runs.
-            let send: Float = laidFor.contains(side) ? 64 : 0
-            for line in ["links", "deal"] { view.setBounds(Rectangle(x: 12, y: 30 + y, width: width - 90 - send, height: 12), named: "\(line)\(index)") }
-            for button in ["break", "power"] { view.setBounds(Rectangle(x: width - 70 - send, y: 24 + y, width: 58, height: 20), named: "\(button)\(index)") }
-            view.setBounds(Rectangle(x: width - 70, y: 24 + y, width: 58, height: 20), named: "send\(index)")
-        }
-        view.setBounds(Rectangle(x: 12, y: 200, width: width - 24, height: 18), named: "offer")
-        view.setWindowSize(Vector2(x: width, y: Self.neighboursHeight))
-    }
-
-    // What runs off the map, and for a real city next door, which of it stops at the border.
-    private static func links(_ connections: Connections, joined: Connections?) -> String {
-        func list(_ connections: Connections) -> String {
-            [(Connections.road, CityPanelText.roadLink), (.rail, .railLink), (.power, .powerLink)]
-                .filter { connections.contains($0.0) }.map { gameText.string($0.1) }.joined(separator: ", ")
-        }
-        let across = connections.intersection(joined ?? connections)
-        let short = connections.subtracting(across)
-        var parts: [String] = []
-        if !across.isEmpty { parts.append(list(across)) }
-        if !short.isEmpty { parts.append(gameText.string(CityPanelText.stopsShort, list(short))) }
-        let text = parts.isEmpty ? gameText.string(CityPanelText.notConnected) : parts.joined(separator: "; ")
-        return text.prefix(1).uppercased() + text.dropFirst()
-    }
-
-    // The contract with a real city, or the offer of one, theirs before ours as it waits for an answer.
-    private static func words(for dealings: PowerDealings, links: String, at step: Int) -> String? {
-        if let contract = dealings.contract {
-            let terms = contract.terms
-            let all = Figures.count(terms.power)
-            let isShort = step >= contract.startStep && contract.delivered < terms.power
-            let power = isShort ? gameText.string(CityPanelText.partly, Figures.count(contract.delivered), all) : all
-            let ends = CityCalendar.date(at: contract.endStep / CityCalendar.stepsPerCount)
-            return gameText.string(terms.kind == .cityBuys ? CityPanelText.sellsPower : .buysPower, links, power, Figures.money(terms.money), ends)
-        }
-        func offer(_ terms: PowerTerms, buying: CityPanelText, selling: CityPanelText) -> String {
-            gameText.string(terms.kind == .cityBuys ? buying : selling, links, Figures.count(terms.power), Figures.money(terms.money), terms.years)
-        }
-        return dealings.asked.map { offer($0, buying: .asksToSell, selling: .asksToBuy) }
-            ?? dealings.offered.map { offer($0, buying: .offeredToBuy, selling: .offeredToSell) }
-    }
-
-    private func showNeighbours() {
-        let neighbours = city.neighbours
-        if Set(neighbours.nextDoor.keys) != laidFor { layNeighbours() }
-        let population = city.census.cityPopulation
-        for side in Side.allCases {
-            let index = side.rawValue
-            let neighbour = neighbours.neighbour(side)
-            let nextDoor = neighbours.nextDoor[side]
-            let (name, people) = nextDoor.map { ($0.name, $0.people) } ?? (neighbour.name, neighbour.population(beside: population))
-            let mayor = nextDoor == nil ? nil : mayorNextDoor?(side)
-            view.setText(
-                mayor.map { gameText.string(CityPanelText.neighbourWithMayor, name, side.title, Figures.count(people), $0) }
-                    ?? gameText.string(CityPanelText.neighbour, name, side.title, Figures.count(people)),
-                named: "neighbour\(index)")
-            let connections = neighbours.connections(to: side)
-            let links = Self.links(connections, joined: nextDoor?.joined)
-            let deal = neighbours.deal(with: side)
-            let power = nextDoor == nil ? nil : neighbours.power[side]
-            let isDealing = deal != nil || power?.contract != nil
-            if let deal {
-                let ends = CityCalendar.date(at: deal.endStep / CityCalendar.stepsPerCount)
-                // A deal from before a real city came is still with the one that made it.
-                let about = nextDoor == nil ? links : neighbour.name
-                let terms = deal.kind == .cityBuys
-                    ? gameText.string(CityPanelText.sellsPower, about, Figures.count(deal.power), Figures.money(deal.money), ends)
-                    : gameText.string(CityPanelText.buysPower, about, Figures.count(deal.power), Figures.money(deal.money), ends)
-                view.setText(terms, named: "deal\(index)")
-            } else if let dealt = power.flatMap({ Self.words(for: $0, links: links, at: city.tickCount) }) {
-                view.setText(dealt, named: "deal\(index)")
-            } else {
-                let money = nextDoor == nil ? nil : neighbours.money[side]
-                view.setText(
-                    money.map { gameText.string(CityPanelText.moneyCrossed, links, Figures.money($0.sent), Figures.money($0.received)) } ?? links,
-                    named: "links\(index)")
-            }
-            let isTalking = isDealing || power?.asked != nil || power?.offered != nil
-            view.setHidden(!isTalking, named: "deal\(index)")
-            view.setHidden(isTalking, named: "links\(index)")
-            view.setHidden(!isDealing || !orders.canBeGiven, named: "break\(index)")
-            view.setHidden(nextDoor == nil || isDealing || !orders.canBeGiven, named: "power\(index)")
-            view.setText(gameText.string(power?.asked == nil ? CityPanelText.power : .answer), named: "power\(index)")
-            view.setHidden(nextDoor == nil || !orders.canBeGiven, named: "send\(index)")
-        }
-        if let offer = neighbours.offer {
-            view.setText(gameText.string(CityPanelText.offer, neighbours.neighbour(offer.side).name), named: "offer")
-        } else {
-            view.setText(gameText.string(CityPanelText.noOffer), named: "offer")
-        }
-        // "No offers" would be wrong while a real city's waits for an answer in its row.
-        let isAsked = neighbours.offer == nil && neighbours.power.contains { neighbours.nextDoor[$0.key] != nil && $0.value.asked != nil }
-        view.setHidden(!orders.canBeGiven || isAsked, named: "offer")
-        view.setDisabled(neighbours.offer == nil, named: "offer")
     }
 }

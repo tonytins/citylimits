@@ -1,4 +1,4 @@
-// The city panel: the city, its challenge, its ordinances, and its neighbours.
+// The city panel: the city, its challenge, and its ordinances.
 
 1.renamed ^Renamed^
 2.demandLabel ^Demand^
@@ -6,7 +6,6 @@
 4.challengeLabel ^Challenge^
 5.eventsLabel ^Disasters to come^
 6.editScenario ^Edit scenario^
-7.break ^Break^
 8.event ^%s, %s^
 9.renameKeys ^Enter to rename, Escape to cancel^
 10.renameHint ^Click the name to rename the city^
@@ -40,25 +39,6 @@
 38.powerEffect ^power plants' capacity %s%%^
 39.trafficEffect ^traffic %s%%^
 40.moneyPerThousand ^%s per 1,000^
-41.neighbour ^%s, to the %s: %s people^
-42.notConnected ^Not connected^
-43.sellsPower ^%s. Sells you %s power for %s a year to %s^
-44.buysPower ^%s. Buys %s power for %s a year to %s^
-45.offer ^%s offers a deal: click to answer^
-46.noOffer ^No offers^
-47.roadLink ^road^
-48.railLink ^rail^
-49.powerLink ^power^
 50.ordinancesNone ^None enacted^
-51.neighbourWithMayor ^%s, to the %s: %s people, Mayor %s^
-52.stopsShort ^%s up to the border^
-53.moneyCrossed ^%s. Sent %s, received %s^
-54.power ^Power^
-55.answer ^Answer^
-56.asksToSell ^%s. Offers you %s power for %s a year, for %s years^
-57.asksToBuy ^%s. Asks for %s power for %s a year, for %s years^
-58.offeredToBuy ^%s. You ask for %s power for %s a year, for %s years^
-59.offeredToSell ^%s. You offer %s power for %s a year, for %s years^
-60.partly ^%s of %s^
 61.mayor ^Mayor^
 62.mayorLength ^A mayor's name has up to %s characters^

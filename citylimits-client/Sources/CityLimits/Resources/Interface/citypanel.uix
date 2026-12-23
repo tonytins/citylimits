@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The city panel, a modal window that pauses the city. Its title is the city's name, edited in
-     place, and its toolbar items are tabs: the city, its ordinances, and its neighbours. A city
-     played as a challenge widens the City tab with the challenge and its goals. The game draws the
-     ordinances, whose number mods can change, into their region. -->
+     place, and its toolbar items are tabs: the city and its ordinances. A city played as a
+     challenge widens the City tab with the challenge and its goals. The game draws the ordinances,
+     whose number mods can change, into their region. -->
 <UIScript version="1">
   <Window width="420" height="226"/>
 
   <TitleField name="cityName" placeholder="Name your city"/>
   <ToolbarItem name="cityTab" title="City"/>
   <ToolbarItem name="ordinancesTab" title="Ordinances"/>
-  <ToolbarItem name="neighboursTab" title="Neighbours"/>
 
   <String name="renamed" table="12" index="1"/>
   <String name="demandLabel" table="12" index="2"/>
@@ -17,9 +16,6 @@
   <String name="challengeLabel" table="12" index="4"/>
   <String name="eventsLabel" table="12" index="5"/>
   <String name="editScenario" table="12" index="6"/>
-  <String name="break" table="12" index="7"/>
-  <String name="send" table="13" index="12"/>
-  <String name="power" table="12" index="54"/>
 
   <!-- City -->
   <Text name="renameNote" x="12" y="7" width="396" height="12" style="small"/>
@@ -61,31 +57,4 @@
   <Text name="ordinanceNote" x="12" y="19" width="396" height="12" style="small"/>
   <Text name="ordinanceAbout0" x="12" y="33" width="396" height="12" style="small"/>
   <Text name="ordinanceAbout1" x="12" y="47" width="396" height="12" style="small"/>
-
-  <!-- Neighbours -->
-  <Text name="neighbour0" x="12" y="10" width="396" height="14" style="figure"/>
-  <Text name="links0" x="12" y="30" width="330" height="12" style="small"/>
-  <Text name="deal0" x="12" y="30" width="330" height="12" style="note"/>
-  <Button name="break0" x="350" y="24" width="58" height="20" style="break" string="break"/>
-  <Button name="power0" x="350" y="24" width="58" height="20" style="button" string="power"/>
-  <Button name="send0" x="350" y="24" width="58" height="20" style="button" string="send"/>
-  <Text name="neighbour1" x="12" y="58" width="396" height="14" style="figure"/>
-  <Text name="links1" x="12" y="78" width="330" height="12" style="small"/>
-  <Text name="deal1" x="12" y="78" width="330" height="12" style="note"/>
-  <Button name="break1" x="350" y="72" width="58" height="20" style="break" string="break"/>
-  <Button name="power1" x="350" y="72" width="58" height="20" style="button" string="power"/>
-  <Button name="send1" x="350" y="72" width="58" height="20" style="button" string="send"/>
-  <Text name="neighbour2" x="12" y="106" width="396" height="14" style="figure"/>
-  <Text name="links2" x="12" y="126" width="330" height="12" style="small"/>
-  <Text name="deal2" x="12" y="126" width="330" height="12" style="note"/>
-  <Button name="break2" x="350" y="120" width="58" height="20" style="break" string="break"/>
-  <Button name="power2" x="350" y="120" width="58" height="20" style="button" string="power"/>
-  <Button name="send2" x="350" y="120" width="58" height="20" style="button" string="send"/>
-  <Text name="neighbour3" x="12" y="154" width="396" height="14" style="figure"/>
-  <Text name="links3" x="12" y="174" width="330" height="12" style="small"/>
-  <Text name="deal3" x="12" y="174" width="330" height="12" style="note"/>
-  <Button name="break3" x="350" y="168" width="58" height="20" style="break" string="break"/>
-  <Button name="power3" x="350" y="168" width="58" height="20" style="button" string="power"/>
-  <Button name="send3" x="350" y="168" width="58" height="20" style="button" string="send"/>
-  <Button name="offer" x="12" y="200" width="396" height="18" style="link"/>
 </UIScript>
