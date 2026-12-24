@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.917
+
+- **FNN is on in every city**, where it was only in a region. It covers your neighbours as they grow, and each one your city passes, and fills the rest of the day as best it can. Mods' lines for FNN are told there too.
+
 ## 0.9.916
 
 - **FNN's helicopter flies past the main menu's tower** now and then, and off into the sky. It stays away with **Moving skyline** off in Settings.

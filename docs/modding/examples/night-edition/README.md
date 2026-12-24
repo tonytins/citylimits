@@ -8,7 +8,7 @@ night-edition/
   ticker.xml                      when things are news, and how often
   english.dir/_21_headlines.cst   headlines
   english.dir/_23_stories.cst     a running story
-  english.dir/_24_fnn.cst         a line for FNN, in a region
+  english.dir/_24_fnn.cst         a line for FNN
 ```
 
 ## Trying it
@@ -17,7 +17,7 @@ Copy the whole `night-edition` folder into your [`Mods` folder](../../README.md#
 
 | Lines | When |
 |---|---|
-| `flavour` | Any time |
+| `flavour`, FNN's too | Any time |
 | `nightWatchman`, a story | A line every so often, once someone lives in the city |
 | `longNights` | November to January, in a city of more than 500 people |
 | `quietStreets` | Traffic is below 10, in a city of more than 1,000 |

@@ -603,7 +603,7 @@ A mod can give the news ticker lines of its own, in tables named as [the game's]
 |---|---|
 | `_21_headlines.cst` | Headlines and tips, to the game's sets |
 | `_23_stories.cst` | Running stories |
-| `_24_fnn.cst` | FNN's lines, for a region |
+| `_24_fnn.cst` | FNN's lines, for a region, or a city and its neighbours |
 | `_19_messages.cst` | The city's own messages, in place of the game's words |
 
 ```text
@@ -615,7 +615,7 @@ A mod can give the news ticker lines of its own, in tables named as [the game's]
 - Each line has a number of its own, then the name of its set. Lines with the same name are one set, and join the game's. Each is 1 to 120 characters.
 - **Headlines** go in one of the sets in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_21_headlines.cst). `flavour` is for any time, `tip` for how the game works, told in amber as a plain sentence rather than a headline, `populationMilestone` and `newYear` for those, and each of the rest for when the city is as its name says, such as `heavyTraffic`, `winter`, or `floodSigns`. They can use `{city}`, `{mayor}`, `{year}`, and, in `populationMilestone`, `{count}`.
 - **Stories** are the lines of one name, told from first to last, a line every few headlines. A new name is a new story, and one of the game's, `ishard`, `toiletPaper`, `tigerpaw`, or `accordions`, goes on where the game's leaves off.
-- **FNN's** sets are `founded`, `renamed`, `milestone`, `largest`, `flavour`, `rivals`, and `mayorAway`, and [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_24_fnn.cst) says what each can use.
+- **FNN's** sets are `founded`, `renamed`, `milestone`, `largest`, `passed`, `flavour`, `rivals`, and `mayorAway`. A city played alone has `milestone`, `passed`, `flavour`, and `rivals`, and a region all but `passed`. [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_24_fnn.cst) says what each can use.
 - **Messages** are each given once, by the name in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_19_messages.cst). They tell the player what's wrong, so they can be reworded but not taken away. When two mods word one, the later wins.
 - A set or message the game doesn't know is ignored, with a warning in the log.
 
@@ -676,7 +676,7 @@ Some sets are only for the game to tell when to use, and a `<news>` with one's i
 | `tips` | Every so many headlines, one is a tip | 9 | 1 to 1 000 |
 | `tipsInEmptyCity` | The same, while nobody lives in the city | 3 | 1 to 1 000 |
 | `flavour` | Of the headlines left, how many in 100 are flavour whatever goes on. The rest come from what's so of the city, when anything is | 50 | 0 to 100 |
-| `fnn` | In a region, every so many headlines, one is FNN's when nothing has happened there | 5 | 1 to 1 000 |
+| `fnn` | Every so many headlines, one is FNN's when nothing has happened in the region or next door | 5 | 1 to 1 000 |
 
 A story comes before a tip when both are due, so `stories="1"` leaves room for nothing else. Milestones, the new year, and the hints of a challenge's disasters keep their own time.
 

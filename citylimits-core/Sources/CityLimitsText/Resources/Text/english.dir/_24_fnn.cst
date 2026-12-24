@@ -1,8 +1,9 @@
-// FNN, the Furry News Network: a region's cable news, on the ticker between a city's own papers.
-// It's on all day and night, so it's about the trouble of filling the time. Ordinary news is the papers'.
+// FNN, the Furry News Network: the cable news of a region, or of a city and its neighbours, on the ticker
+// between the city's own papers. It's on all day and night, so it's about the trouble of filling the time.
+// Ordinary news is the papers', and a disaster is never FNN's: the game's own alerts tell of it.
 // Lines with the same name are a set the game picks from: add more, with a new number each.
-// {city} is the city a line is about, {other} another in the region (for renamed, the old name,
-// and for largest, the city it passed), and {count} the population just reached.
+// {city} is the city a line is about, {other} another in the region or next door (for renamed, the
+// old name, and for largest and passed, the city it passed), and {count} the population just reached.
 
 1.founded ^FNN Breaking: New City {city} Founded, Story Developing^
 2.founded ^FNN: Live Coverage Of {city}'s First Day Enters Hour Nine^
@@ -12,6 +13,10 @@
 6.milestone ^FNN: {city} Tops {count} People; More After These Messages^
 7.largest ^FNN Breaking: {city} Passes {other}; Analysts Called In From Home^
 8.largest ^FNN: Is {city} Too Big? Tonight's Panel Says Yes And No^
+
+// A city played alone has outgrown a neighbour. founded, renamed, largest, and mayorAway are only for a region.
+10.passed ^FNN Breaking: {city} Now Bigger Than {other}; {other} Asked How It Feels^
+11.passed ^FNN: {city} Passes {other}, Which Says It Was Not A Race^
 
 // The trouble with filling every hour.
 20.flavour ^FNN: Breaking News Continues To Break^
@@ -31,7 +36,7 @@
 34.flavour ^FNN: Weather Map Shown For Forty Minutes Before Anyone Notices It Is A Cow^
 35.flavour ^FNN: Expert On Silence Given Extra Ten Minutes^
 
-// About two cities of the region.
+// About two cities, of the region or next door.
 40.rivals ^FNN: Panel Debates {city} Versus {other} For Sixth Straight Hour^
 41.rivals ^FNN Asks: Is {other} The New {city}?^
 42.rivals ^FNN: Split Screen Of {city} And {other} Shows Both Still There^

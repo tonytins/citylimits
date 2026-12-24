@@ -36,7 +36,7 @@ A line's colour on the ticker says who's talking:
 | Red | A disaster |
 | Blue, underlined | Anything that opens when it's clicked, whoever says it |
 
-A region's news, in `_24_fnn.cst`, works the same way, with `{city}`, `{other}`, and `{count}`. Its file says what each set is for.
+FNN's news, of a region or of a city's neighbours, in `_24_fnn.cst`, works the same way, with `{city}`, `{other}`, and `{count}`. Its file says what each set is for.
 
 The sets ending in `Signs` hint at a disaster before it strikes, without saying so.
 

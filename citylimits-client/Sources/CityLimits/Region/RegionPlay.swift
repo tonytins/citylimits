@@ -335,7 +335,7 @@ final class RegionPlay {
         opened.add(progress.frame, dims: true, closesWithEscape: false)
         opened.add(mods.frame, dims: true)
         opened.isTyping = { [unowned self] in chat.isTyping }
-        opened.regionNews = { [unowned self] in nextRegionNews() }
+        opened.cableNews = { [unowned self] in nextRegionNews() }
         opened.onEscape = { [unowned self] in onEscape?() }
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
         opened.add(founding.frame, dims: true)

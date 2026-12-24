@@ -28,6 +28,8 @@ The loading screen is the same skyline without the tower, and its phrases run al
 
 The menu comes in from the right behind one of those phrases, the title and options first and then the tower, with the skyline going by faster while it does. That phrase (`tow` in `_21_headlines.cst`) is in among the others, with two more after it, and nothing points it out: it's a joke for whoever catches it. It isn't in the set the others are picked from, so it never goes by without the menu behind it. A key or a click while loading starts the tow early, and another puts the menu in its place.
 
+FNN's helicopter flies past now and then: in from above on the right, across the front of the tower, and away into the sky short of the title. Tony Bark drew it (`fnn-helicopter.png`, from `fnn-helicopter.anicraft`, an AniCraft project), and `fnn-helicopter.svg` is that redrawn in the icon's colours for the game, without the rotors' blades, which `Shell/NewsHelicopter.swift` turns.
+
 The rows are laid out for a window 800 pixels high and scale with it. `Shell/Skyline.swift` picks the buildings from a seed, so it's the same city every time. **Moving skyline** in the settings holds it still, and the menu then appears in its place rather than being towed. **Skip intro** brings the menu up as soon as the game has loaded.
 
 ### The tools

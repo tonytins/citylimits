@@ -4,7 +4,7 @@ import CityLimitsCore
 /// the player at this computer among them.
 public struct TickerText: Sendable {
     public let headlines: Headlines
-    /// What FNN has to say of a region.
+    /// What FNN has to say of a region, or of a city and its neighbours.
     public let regionHeadlines: RegionHeadlines
     /// What a mod asked for that the game doesn't have, for the log: one line each.
     public let problems: [String]
@@ -40,8 +40,8 @@ public struct TickerText: Sendable {
             news: mods.triggers.map(news),
             stories: StoryText.allCases.map { set($0, mods.silentStories, mods.stories) } + theirs, tips: headline(HeadlineText.tip), pace: mods.pace)
         regionHeadlines = RegionHeadlines(
-            founded: fnn(.founded), renamed: fnn(.renamed), milestone: fnn(.milestone), largest: fnn(.largest), flavour: fnn(.flavour),
-            rivals: fnn(.rivals), mayorAway: fnn(.mayorAway), pace: mods.pace)
+            founded: fnn(.founded), renamed: fnn(.renamed), milestone: fnn(.milestone), largest: fnn(.largest), passed: fnn(.passed),
+            flavour: fnn(.flavour), rivals: fnn(.rivals), mayorAway: fnn(.mayorAway), pace: mods.pace)
         problems = mods.silentStories.each.subtracting(own).sorted().map { "A mod silences the story '\($0)', which the game doesn't tell" }
             + mods.triggers.filter { HeadlineOccasion(rawValue: $0.id) == nil && mods.headlines[$0.id] == nil }.map { "A mod's news '\($0.id)' has no lines, so it's never told" }
     }

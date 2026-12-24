@@ -777,7 +777,7 @@ public enum StoryText: String, TextKey {
     case accordions
 }
 
-/// The Furry News Network's headlines, for a region. Each is a set the game picks from.
+/// The Furry News Network's headlines, for a region or a city and its neighbours. Each is a set the game picks from.
 public enum RegionNewsText: String, TextKey {
     public static let table = 24
 
@@ -785,6 +785,7 @@ public enum RegionNewsText: String, TextKey {
     case renamed
     case milestone
     case largest
+    case passed
     case flavour
     case rivals
     case mayorAway

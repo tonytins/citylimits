@@ -65,9 +65,9 @@ final class CityScreen {
     // The windows only their own buttons close.
     private var staying: [WindowFrame] = []
 
-    /// News from beyond the city, if it's in a region: a headline when one is due, or nil for the
-    /// city's own.
-    var regionNews: (() -> NewsItem?)?
+    /// FNN's news from beyond the city: a headline when one is due, or nil for the city's own. There's
+    /// none in the editor.
+    var cableNews: (() -> NewsItem?)?
     /// The mayor of a region's city on a side, if it has one.
     var mayorNextDoor: ((Side) -> String?)?
     /// What the bar shows in place of the city's name, if anything.
@@ -178,7 +178,7 @@ final class CityScreen {
         }
         tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
-        status.ticker.filler = { [unowned self] in regionNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }
+        status.ticker.filler = { [unowned self] in cableNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }
         city.onEvent = { [unowned self] event in hear(event) }
         neighbours.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
         neighbours.onSendMoney = { [unowned self] side in sendMoney.open(to: side, in: windows) }

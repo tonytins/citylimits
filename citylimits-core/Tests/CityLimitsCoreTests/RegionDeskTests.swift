@@ -77,6 +77,65 @@ struct RegionDeskTests {
         #expect(told.contains { $0.contains("1,000") })
     }
 
+    // A city played alone whose neighbours never change, with as many people as it's given.
+    private static func city() -> CitySimulation {
+        let city = CitySimulation(map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12_000)), seed: 1)
+        city.perform(.rename("Ash"))
+        return city
+    }
+
+    @Test mutating func aCityAloneIsNewsWhenItPassesANeighbourAndOnlyOnce() throws {
+        desk = RegionDesk(headlines: RegionHeadlines(founded: ["founded"], largest: ["largest"], passed: ["{city} passes {other}"]))
+        let city = Self.city()
+        // The first neighbour a growing city can pass, and how many people that takes.
+        let marks = city.neighbours.all.filter { $0.share < 100 }.map { (name: $0.name, people: $0.start * 100 / (100 - $0.share) + 2) }
+        let first = try #require(marks.min { $0.people < $1.people })
+        #expect(first.people > 2000)
+
+        func told(_ people: Int, _ desk: inout RegionDesk) -> [String] {
+            city.census.cityPopulation = people
+            var random = SeededGenerator(seed: 5)
+            var told: [String] = []
+            while told.count < 10, let item = desk.next(aroundAlone: city, random: &random) { told.append(item.text) }
+            return told
+        }
+        #expect(told(0, &desk).isEmpty)
+        #expect(told(first.people - 100, &desk).isEmpty)
+        #expect(told(first.people, &desk) == ["Ash passes \(first.name)"])
+        #expect(told(100, &desk).isEmpty)
+        #expect(told(first.people, &desk).isEmpty)
+        // One that was behind already when the city is opened isn't news.
+        var opened = RegionDesk(headlines: RegionHeadlines(passed: ["{city} passes {other}"]))
+        #expect(told(first.people, &opened).isEmpty)
+        // A neighbour that grows as fast as the city is never passed, whatever the city's size.
+        #expect(told(10_000_000, &desk).count == marks.count - 1)
+    }
+
+    @Test mutating func aCityAloneHearsOfItsNeighboursMilestonesAndNotItsOwn() {
+        let city = Self.city()
+        var told: [String] = []
+        for people in stride(from: 0, through: 60_000, by: 500) {
+            city.census.cityPopulation = people
+            if let item = desk.next(aroundAlone: city, random: &random) { told.append(item.text) }
+        }
+        #expect(!told.isEmpty)
+        #expect(told.allSatisfy { line in city.neighbours.all.contains { line.hasPrefix("\($0.name) has ") } })
+        #expect(Set(told).count == told.count)
+    }
+
+    @Test func fnnFillsItsTurnInACityAlone() {
+        var desk = RegionDesk(headlines: GameText.english.ticker().regionHeadlines)
+        var random = SeededGenerator(seed: 5)
+        let city = Self.city()
+        let told = (0..<TickerPace().fnn * 60).compactMap { _ in desk.next(aroundAlone: city, random: &random)?.text }
+        #expect(told.count == 60)
+        #expect(told.allSatisfy { $0.hasPrefix("FNN") && !$0.contains("{") })
+        #expect(told.contains { $0.contains("Ash") })
+        // Nobody's mayor is away: a neighbour's isn't known.
+        let away = GameText.english.lines(RegionNewsText.mayorAway).compactMap { $0.split(separator: "{").first }
+        #expect(!told.contains { line in away.contains { line.hasPrefix($0) } })
+    }
+
     @Test func aDeskWithNoLinesHasNoNews() {
         var desk = RegionDesk(headlines: RegionHeadlines())
         var random = SeededGenerator(seed: 5)

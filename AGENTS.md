@@ -254,7 +254,7 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 - News that needs the player's attention says what's wrong first, and jokes after, if at all.
 - Foreshadow with an ordinary story. `Campfire Season Opens In Woods Beside New Homes` never mentions a fire to come.
 - The citizens are animals, and they're people: nobody is a pet, and a species is only who someone is, as in `Penguin Arrives At Beach Party Overdressed, As Usual`.
-- Report nonsense with a straight face. The *Pawprint Press* is dignified about trifles, its rival the *Scratching Post* prints first and checks later, and a raccoon has a column. In a region, FNN, the cable news, is on day and night, and its jokes are about filling the time; ordinary news is the papers'.
+- Report nonsense with a straight face. The *Pawprint Press* is dignified about trifles, its rival the *Scratching Post* prints first and checks later, and a raccoon has a column. FNN, the cable news, covers the neighbours, or a region's cities. It's on day and night, and its jokes are about filling the time; ordinary news is the papers', and a disaster is never FNN's, since the game's own alerts take the ticker over.
 - Write new lines rather than borrowing another game's.
 
 ### Credits

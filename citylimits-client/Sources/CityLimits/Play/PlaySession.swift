@@ -27,6 +27,9 @@ final class PlaySession {
     private let citiesFolder: URL
     private let exportsFolder: URL
     private let unsaved: UnsavedNote
+    // FNN covers the city and its neighbours, for show, so its random numbers aren't the city's.
+    private var cableDesk: RegionDesk
+    private var newsRandom = SystemRandomNumberGenerator()
     // A player who leaves has chosen to, so the autosave isn't offered to them next time.
     private(set) var leaving: Leave? { didSet { forgetUnsaved() } }
 
@@ -50,10 +53,12 @@ final class PlaySession {
         self.citiesFolder = citiesFolder
         self.exportsFolder = exportsFolder
         self.unsaved = unsaved
+        cableDesk = RegionDesk(headlines: words.regionHeadlines)
         screen.add(gameMenu.frame, dims: true)
         screen.add(leaveWindow.frame, dims: true)
         settingsWindow.add(to: screen)
         screen.add(load.frame, dims: true) { [unowned load] bounds in load.draw(in: bounds) }
+        screen.cableNews = { [unowned self] in cableDesk.next(aroundAlone: self.city, random: &newsRandom) }
         screen.onEscape = { [unowned self] in gameMenu.open(in: screen.windows) }
         screen.onSettings = { [unowned self] in settingsWindow.open(settings, in: screen.windows) }
         screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }
