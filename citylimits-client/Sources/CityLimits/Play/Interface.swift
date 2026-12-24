@@ -38,6 +38,21 @@ enum Interface {
         return plain.withAppearance(appearance, mode: nil) { loaded[$0] }
     }()
 
+    /// The theme in bold, for a heading or a value the game draws itself.
+    static let boldTheme: InterfaceTheme = {
+        guard let appearance, let resource = appearance.fonts["bold"], let bold = font(resource) else { return theme }
+        return theme.withFonts(from: appearance) { _ in bold }
+    }()
+
+    /// A window around a view, with its title in bold. Hudini draws a title in the font of the text
+    /// under it, so the frame has the bold theme, and the view gets the plain one back.
+    static func frame(_ view: UIView, title: String = "") -> WindowFrame {
+        let frame = WindowFrame(view: view, title: title)
+        frame.theme = boldTheme
+        view.theme = theme
+        return frame
+    }
+
     private static func file(_ path: String) -> URL? {
         let url = Bundle.module.resourceURL?.appendingPathComponent("Interface").appendingPathComponent(path)
         return url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
@@ -62,10 +77,10 @@ enum Interface {
         return font
     }
 
-    /// The windows' font with only the characters of `text`, for text bigger than the theme's is
+    /// The windows' bold font with only the characters of `text`, for text bigger than the theme's is
     /// loaded for, or nil, reported, if it can't be loaded. The caller unloads it.
     static func font(for text: String, size: Int) -> Font? {
-        let path = "fonts/Figtree-SemiBold.ttf"
+        let path = "fonts/Figtree-Bold.ttf"
         let needed = Set(text.unicodeScalars).map { Int32($0.value) }.sorted()
         guard let url = file(path), !needed.isEmpty else {
             warn("Interface/\(path) is missing, so the windows' font stands in")
@@ -126,7 +141,7 @@ enum Interface {
     }
 
     /// Text cut short to fit `width`, with an ellipsis when it was.
-    static func shortened(_ text: String, size: Int, to width: Float) -> String {
+    static func shortened(_ text: String, size: Int, to width: Float, theme: InterfaceTheme = theme) -> String {
         func fits(_ text: String) -> Bool { Float(theme.textWidth(of: text, size: size)) <= width }
         guard !fits(text) else { return text }
         var kept = text

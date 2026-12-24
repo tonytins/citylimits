@@ -10,7 +10,7 @@
   <VStack name="page" x="12" y="12" width="416" spacing="12">
     <HStack name="advice" spacing="16">
       <VStack name="said" spacing="10">
-        <Text name="headline" style="accent" overflow="wrap"/>
+        <Text name="headline" style="heading" overflow="wrap"/>
         <Text name="words" style="figure" overflow="wrap"/>
       </VStack>
       <VStack name="who" width="100" spacing="6">

@@ -39,7 +39,7 @@
   <Text name="descriptionLabel" x="14" y="201" width="236" height="12" style="small" string="descriptionLabel"/>
   <TextArea name="description" x="14" y="214" width="236" height="170" maximumLength="500"/>
 
-  <Text name="goalsHeading" x="266" y="10" width="200" height="14" style="figure" string="goalsHeading"/>
+  <Text name="goalsHeading" x="266" y="10" width="200" height="14" style="heading" string="goalsHeading"/>
   <Button name="addGoal" x="660" y="6" width="100" height="22" style="smallAction" string="add"/>
   <Text name="goalMeasureLabel" x="266" y="31" width="100" height="12" style="small" string="goalMeasureLabel"/>
   <Text name="goalLeastLabel" x="372" y="31" width="80" height="12" style="small" string="goalLeastLabel"/>
@@ -70,7 +70,7 @@
   <TextField name="goalMost4" x="458" y="164" width="80" height="24" maximumLength="11"/>
   <TextField name="goalText4" x="544" y="164" width="196" height="24" maximumLength="120"/>
   <Button name="goalRemove4" x="744" y="164" width="22" height="24" style="remove" text="x"/>
-  <Text name="eventsHeading" x="266" y="206" width="200" height="14" style="figure" string="eventsHeading"/>
+  <Text name="eventsHeading" x="266" y="206" width="200" height="14" style="heading" string="eventsHeading"/>
   <Button name="addEvent" x="660" y="202" width="100" height="22" style="smallAction" string="add"/>
   <Text name="eventAtLabel" x="266" y="227" width="80" height="12" style="small" string="eventAtLabel"/>
   <Text name="eventWeekLabel" x="350" y="227" width="40" height="12" style="small" string="eventWeekLabel"/>

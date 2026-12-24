@@ -18,7 +18,7 @@ final class LeaveWindow {
     private var onSave: (() -> Void)?
 
     init() {
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
         frame.showsCloseButton = false
     }
 

@@ -62,7 +62,7 @@ final class ProgressWindow {
     var onTryAgain: (() -> Void)?
 
     init() {
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
         frame.showsCloseButton = false
     }
 
@@ -109,7 +109,7 @@ final class ChatWindow {
     /// Says something, then tells why it wasn't said, or nil when it was.
     var onSay: ((String, _ then: @escaping (String?) -> Void) -> Void)?
 
-    init() { frame = WindowFrame(view: view, title: gameText.string(RegionText.chatTitle)) }
+    init() { frame = Interface.frame(view, title: gameText.string(RegionText.chatTitle)) }
 
     /// Whether the player is typing in it, so the keys aren't the city's.
     var isTyping: Bool { view.textField(named: "text")?.isFocused == true }
@@ -163,7 +163,7 @@ final class RegionMenuWindow {
 
     init(document: String = "regionmenu") {
         view = Interface.view(document, fallbackSize: Vector2(x: 220, y: 224))
-        frame = WindowFrame(view: view, title: gameText.string(RegionText.menuTitle))
+        frame = Interface.frame(view, title: gameText.string(RegionText.menuTitle))
     }
 
     /// Opens it, saying how the connection is sealed.

@@ -16,7 +16,7 @@ final class DealWindow {
 
     init(orders: CityOrders) {
         self.orders = orders
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
     }
 
     /// Opens the offer standing, if there is one.
@@ -84,7 +84,7 @@ final class SendMoneyWindow {
 
     init(orders: CityOrders) {
         self.orders = orders
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
     }
 
     func open(to side: Side, in windows: WindowManager) {
@@ -144,7 +144,7 @@ final class PowerOfferWindow {
 
     init(orders: CityOrders) {
         self.orders = orders
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
     }
 
     func open(to side: Side, in windows: WindowManager) {

@@ -54,6 +54,23 @@ struct InterfaceTests {
         #expect(checked > 0)
     }
 
+    // The accent says something can be clicked, so words that can't be don't have it.
+    @Test func onlyWhatCanBeClickedIsInTheAccent() throws {
+        func read(_ url: URL) throws -> StringReader {
+            let reader = StringReader()
+            let parser = try #require(XMLParser(contentsOf: url))
+            parser.delegate = reader
+            #expect(parser.parse())
+            return reader
+        }
+        let accented = try read(Self.interface.appendingPathComponent("appearance.xml")).accented
+        #expect(accented.contains("link"))
+        let documents = try FileManager.default.contentsOfDirectory(at: Self.interface, includingPropertiesForKeys: nil)
+        for document in documents where document.pathExtension == "uix" {
+            #expect(try read(document).textStyles.isDisjoint(with: accented), "\(document.lastPathComponent)")
+        }
+    }
+
     // Every window is read with the appearance, so a mistake in it leaves them all out of the game.
     @Test func theAppearanceReadsAndSoDoesEveryWindowWithIt() throws {
         let interface = Self.interface
@@ -79,6 +96,9 @@ private final class StringReader: NSObject, XMLParserDelegate {
     var named: [String: (table: String, index: String)] = [:]
     /// The strings the document's buttons show.
     var buttons: [String] = []
+    /// The styles its `<Text>` has, and the ones it defines with words in the accent.
+    var textStyles: Set<String> = []
+    var accented: Set<String> = []
 
     func parser(
         _ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?,
@@ -89,6 +109,8 @@ private final class StringReader: NSObject, XMLParserDelegate {
             strings.append(string)
             if let name = attributes["name"] { named[name] = string }
         }
+        if name == "Text", let style = attributes["style"] { textStyles.insert(style) }
+        if name == "Style", attributes["textColor"] == "accent", let style = attributes["name"] { accented.insert(style) }
         if name == "Button", let string = attributes["string"] { buttons.append(string) }
     }
 }

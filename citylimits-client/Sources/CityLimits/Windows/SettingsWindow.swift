@@ -62,7 +62,7 @@ final class SettingsWindow {
     var onClose: ((GameSettings) -> Void)?
 
     init() {
-        frame = WindowFrame(view: view, title: gameText.string(SettingsText.title))
+        frame = Interface.frame(view, title: gameText.string(SettingsText.title))
         var pages: [String: ScrollingPage] = [:]
         for page in Self.pages { pages[page.name] = ScrollingPage(view, rows: page.rows.map(\.controls)) }
         modsPage = ModsPage(view)

@@ -57,13 +57,13 @@
   <Button name="restore" x="14" y="370" width="132" height="26" style="button" string="restore"/>
 
   <Pane name="gamePage" title="Game">
-    <Text name="savingHeading" x="14" y="14" width="432" height="14" style="accent" string="savingHeading"/>
+    <Text name="savingHeading" x="14" y="14" width="432" height="14" style="heading" string="savingHeading"/>
     <Text name="autosaveLabel" x="14" y="38" width="210" height="14" style="figure" string="autosaveLabel"/>
     <Button name="autosave0" x="258" y="40" width="60" height="26" style="option" string="off"/>
     <Button name="autosave1" x="322" y="40" width="60" height="26" style="option" string="one"/>
     <Button name="autosave2" x="386" y="40" width="60" height="26" style="option" string="two"/>
     <Text name="autosaveAbout" x="14" y="56" width="432" height="12" style="small" string="autosaveAbout"/>
-    <Text name="speedHeading" x="14" y="90" width="432" height="14" style="accent" string="speedHeading"/>
+    <Text name="speedHeading" x="14" y="90" width="432" height="14" style="heading" string="speedHeading"/>
     <Text name="slowForDisastersLabel" x="14" y="114" width="210" height="14" style="figure" string="slowForDisastersLabel"/>
     <Button name="slowForDisasters0" x="322" y="116" width="60" height="26" style="option" string="off"/>
     <Button name="slowForDisasters1" x="386" y="116" width="60" height="26" style="option" string="on"/>
@@ -71,12 +71,12 @@
   </Pane>
 
   <Pane name="displayPage" title="Display">
-    <Text name="windowHeading" x="14" y="14" width="432" height="14" style="accent" string="windowHeading"/>
+    <Text name="windowHeading" x="14" y="14" width="432" height="14" style="heading" string="windowHeading"/>
     <Text name="fullscreenLabel" x="14" y="38" width="210" height="14" style="figure" string="fullscreenLabel"/>
     <Button name="fullscreen0" x="322" y="40" width="60" height="26" style="option" string="off"/>
     <Button name="fullscreen1" x="386" y="40" width="60" height="26" style="option" string="on"/>
     <Text name="fullscreenAbout" x="14" y="56" width="432" height="12" style="small" string="fullscreenAbout"/>
-    <Text name="mainMenuHeading" x="14" y="90" width="432" height="14" style="accent" string="mainMenuHeading"/>
+    <Text name="mainMenuHeading" x="14" y="90" width="432" height="14" style="heading" string="mainMenuHeading"/>
     <Text name="movingSkylineLabel" x="14" y="114" width="210" height="14" style="figure" string="movingSkylineLabel"/>
     <Button name="movingSkyline0" x="322" y="116" width="60" height="26" style="option" string="off"/>
     <Button name="movingSkyline1" x="386" y="116" width="60" height="26" style="option" string="on"/>
@@ -88,12 +88,12 @@
   </Pane>
 
   <Pane name="disastersPage" title="Disasters">
-    <Text name="randomHeading" x="14" y="14" width="432" height="14" style="accent" string="randomHeading"/>
+    <Text name="randomHeading" x="14" y="14" width="432" height="14" style="heading" string="randomHeading"/>
     <Text name="disastersLabel" x="14" y="38" width="210" height="14" style="figure" string="disastersLabel"/>
     <Button name="disasters0" x="322" y="40" width="60" height="26" style="option" string="off"/>
     <Button name="disasters1" x="386" y="40" width="60" height="26" style="option" string="on"/>
     <Text name="disastersAbout" x="14" y="56" width="432" height="12" style="small" string="disastersAbout"/>
-    <Text name="kindsHeading" x="14" y="90" width="432" height="14" style="accent" string="kindsHeading"/>
+    <Text name="kindsHeading" x="14" y="90" width="432" height="14" style="heading" string="kindsHeading"/>
     <Text name="firesLabel" x="14" y="114" width="210" height="14" style="figure" string="firesLabel"/>
     <Button name="fires0" x="322" y="116" width="60" height="26" style="option" string="off"/>
     <Button name="fires1" x="386" y="116" width="60" height="26" style="option" string="on"/>
@@ -128,7 +128,7 @@
     <Text name="monstersAbout" x="14" y="440" width="432" height="12" style="small" string="monstersAbout"/>
   </Pane>
   <Pane name="modsPage" title="Mods">
-    <Text name="modsHeading" x="14" y="14" width="432" height="14" style="accent" string="modsHeading"/>
+    <Text name="modsHeading" x="14" y="14" width="432" height="14" style="heading" string="modsHeading"/>
     <Text name="modsNote" x="14" y="34" width="432" height="12" style="small"/>
     <Text name="modsProblem" x="14" y="50" width="432" height="12" style="smallWarning"/>
     <Text name="modName0" x="14" y="14" width="300" height="14" style="figure"/>

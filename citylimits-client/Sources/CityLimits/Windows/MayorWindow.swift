@@ -37,7 +37,7 @@ final class MayorWindow {
 
     init(orders: CityOrders) {
         self.orders = orders
-        frame = WindowFrame(view: view, title: gameText.string(CityPanelText.mayor))
+        frame = Interface.frame(view, title: gameText.string(CityPanelText.mayor))
     }
 
     func open(in windows: WindowManager) {

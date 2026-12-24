@@ -22,7 +22,7 @@ final class ModsWindow {
     let frame: WindowFrame
     private let view = Interface.view("mods", fallbackSize: Vector2(x: 380, y: 172))
 
-    init() { frame = WindowFrame(view: view) }
+    init() { frame = Interface.frame(view) }
 
     func open(_ mods: [AppliedMod], of region: String, in windows: WindowManager) {
         frame.title = gameText.string(RegionText.modsTitle, region)
@@ -54,7 +54,7 @@ final class ChangeModsWindow {
 
     init(installed: @escaping () -> (definitions: CityDefinitions, problems: [String])) {
         self.installed = installed
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
     }
 
     func open(for region: URL, in windows: WindowManager) {

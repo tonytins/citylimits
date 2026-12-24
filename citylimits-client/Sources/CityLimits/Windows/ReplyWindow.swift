@@ -13,7 +13,7 @@ final class ReplyWindow {
 
     init(portraits: AdvisorPortraits) {
         self.portraits = portraits
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
     }
 
     /// Opens it on the answer to a petition, in place of the last one's.

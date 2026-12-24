@@ -22,7 +22,7 @@ final class LoadWindow {
     init(folders: [URL], definitions: @escaping () -> CityDefinitions) {
         self.folders = folders
         self.definitions = definitions
-        frame = WindowFrame(view: view, title: gameText.string(LoadText.title))
+        frame = Interface.frame(view, title: gameText.string(LoadText.title))
     }
 
     /// Whether there's any saved city to load, as of the last look.
@@ -146,7 +146,7 @@ final class ScenarioWindow {
 
     init(folders: [URL]) {
         catalog = ScenarioCatalog(folders: folders)
-        frame = WindowFrame(view: view, title: gameText.string(ScenarioText.title))
+        frame = Interface.frame(view, title: gameText.string(ScenarioText.title))
     }
 
     /// Whether there's any challenge to list, as of the last look.

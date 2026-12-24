@@ -8,7 +8,8 @@ Tony Bark picked the look from four drawn side by side: a mix of the later SimCi
 
 - **Windows, the tools, and the bar** are slate blue with navy text. The button that carries a window on is filled with the accent, a deep blue.
 - **The news strip** is black, so the colours of its lines stand out.
-- **The font** is Figtree, at 12, 14, 16, and 20 pixels, with two characters of CityLimits' own: a bust for players and a robot for agents, beside their names. After changing `player.svg` or `agent.svg` in `icons/`, run `uv run docs/design/icons/add_to_font.py` to draw them into the font.
+- **What stands out** is what matters. A window's one big figure is 20 pixels and bold, headings and values are 14 and bold, labels and running text are 14 and medium, and notes are 12. The accent is only on what can be clicked or is chosen, and red is only a problem or money going out. A window's facts sit on pale panels, and the slate is its frame.
+- **The font** is Figtree, in medium and bold, at 12, 14, 16, and 20 pixels, with two characters of CityLimits' own: a bust for players and a robot for agents, beside their names. After changing `player.svg` or `agent.svg` in `icons/`, run `uv run docs/design/icons/add_to_font.py` to draw them into both.
 
 It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearance.xml`, which every window reads: change a colour or a style there and it changes everywhere. The colours of what isn't a window, such as the map and the news, are in `Rendering/Palette.swift`.
 

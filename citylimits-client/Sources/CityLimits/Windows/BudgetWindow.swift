@@ -53,7 +53,7 @@ final class BudgetWindow {
 
     init(orders: CityOrders) {
         self.orders = orders
-        frame = WindowFrame(view: view, title: gameText.string(BudgetText.title))
+        frame = Interface.frame(view, title: gameText.string(BudgetText.title))
     }
 
     /// Opens the budget, on a tab or the one it was last on, with the reason it opened by itself, if it did.

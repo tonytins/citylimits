@@ -7,7 +7,7 @@
   <String name="cancel" table="1" index="3"/>
   <String name="send" table="13" index="12"/>
 
-  <Text name="funds" x="14" y="12" width="272" height="14" style="figure"/>
+  <Text name="funds" x="14" y="12" width="272" height="14" style="value"/>
   <!-- Send, or Enter in the amount, sends it. -->
   <Form name="sendForm" submit="send">
     <Text name="amountLabel" x="14" y="34" width="272" height="12" style="small" string="amountLabel"/>

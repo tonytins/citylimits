@@ -17,7 +17,7 @@ final class DataWindow {
     /// The data views of `city`. Call after `InitWindow`.
     init(city: CitySimulation) {
         picture = CityPicture(city: city, pixelsPerTile: 2)
-        frame = WindowFrame(view: view, title: gameText.string(DataText.title))
+        frame = Interface.frame(view, title: gameText.string(DataText.title))
         frame.showsMinimizeButton = true
         choose(.power)
     }

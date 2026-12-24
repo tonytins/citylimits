@@ -16,7 +16,7 @@ final class LoanWindow {
 
     init(city: CitySimulation, portraits: AdvisorPortraits) {
         (self.city, self.portraits) = (city, portraits)
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
     }
 
     /// Opens it on a loan, over `parent`, and does `borrow` if the player goes on. `backsUp` is

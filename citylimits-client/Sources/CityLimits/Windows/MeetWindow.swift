@@ -36,7 +36,7 @@ final class MeetWindow {
 
     init(orders: CityOrders, portraits: AdvisorPortraits) {
         self.orders = orders
-        frame = WindowFrame(view: view, title: gameText.string(AdvisorText.title))
+        frame = Interface.frame(view, title: gameText.string(AdvisorText.title))
         frame.showsMinimizeButton = true
         for index in 0..<SpecFormat.maxAdvisors {
             let name = Self.button(index)

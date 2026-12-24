@@ -64,7 +64,7 @@ final class CityPanelWindow {
 
     init(orders: CityOrders) {
         self.orders = orders
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
         frame.allowsTitleEditing = true
         view.setDisabled(!orders.canBeGiven, named: "cityName")
         frame.validateTitle = { name in
@@ -172,7 +172,7 @@ final class CityPanelWindow {
         view.setText(mayor.map { RegionRole.mayor.line(.mayor, $0) } ?? "", named: "mayor")
         if namesMayor {
             let size = Interface.theme.textSizes.tooltip
-            view.setText(Interface.shortened(MayorTitle.of(city.mayor), size: size, to: 180), named: "nameMayor")
+            view.setText(Interface.shortened(MayorTitle.of(city.mayor), size: size, to: 180, theme: Interface.boldTheme), named: "nameMayor")
         }
         let census = city.census
         view.setText(gameText.string(SharedText.population, Figures.count(census.cityPopulation)), named: "population")

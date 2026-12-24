@@ -6,14 +6,15 @@
 
   <Region name="chart" x="12" y="12" width="396" height="110"/>
   <Text name="span" x="12" y="127" width="396" height="12" style="small"/>
-  <Text name="residential" x="12" y="148" width="120" height="14" style="residential"/>
-  <Text name="commercial" x="140" y="148" width="120" height="14" style="commercial"/>
-  <Text name="industrial" x="268" y="148" width="120" height="14" style="industrial"/>
-  <Text name="pulls" x="12" y="171" width="396" height="12" style="small"/>
-  <Text name="taxes" x="12" y="187" width="396" height="12" style="small"/>
-  <Text name="ratios" x="12" y="203" width="396" height="12" style="small"/>
-  <Text name="heldBack" x="12" y="219" width="396" height="12" style="small"/>
-  <Text name="heldBackWarning" x="12" y="219" width="396" height="12" style="smallWarning"/>
-  <Text name="population" x="12" y="244" width="396" height="14" style="figure"/>
-  <Text name="breakdown" x="12" y="265" width="396" height="12" style="small"/>
+  <List name="figures" x="12" y="142" width="396" height="146" style="list"/>
+  <Text name="residential" x="20" y="148" width="120" height="14" style="residential"/>
+  <Text name="commercial" x="148" y="148" width="120" height="14" style="commercial"/>
+  <Text name="industrial" x="276" y="148" width="120" height="14" style="industrial"/>
+  <Text name="pulls" x="20" y="171" width="380" height="12" style="small"/>
+  <Text name="taxes" x="20" y="187" width="380" height="12" style="small"/>
+  <Text name="ratios" x="20" y="203" width="380" height="12" style="small"/>
+  <Text name="heldBack" x="20" y="219" width="380" height="12" style="small"/>
+  <Text name="heldBackWarning" x="20" y="219" width="380" height="12" style="smallWarning"/>
+  <Text name="population" x="20" y="244" width="380" height="14" style="value"/>
+  <Text name="breakdown" x="20" y="265" width="380" height="12" style="small"/>
 </UIScript>

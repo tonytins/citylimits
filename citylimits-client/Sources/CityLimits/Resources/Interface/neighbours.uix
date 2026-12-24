@@ -5,7 +5,7 @@
      region the window is taller, with a row for the way to its other cities and its chat, and the
      city past the corner has a button too. -->
 <UIScript version="1">
-  <Window width="420" height="432"/>
+  <Window width="420" height="438"/>
 
   <String name="break" table="29" index="2"/>
   <String name="send" table="13" index="12"/>
@@ -22,17 +22,18 @@
   <Button name="southwest" x="12" y="230" width="132" height="110" style="plain"/>
   <Button name="southeast" x="276" y="230" width="132" height="110" style="plain"/>
 
-  <Text name="name" x="12" y="354" width="264" height="14" style="figure"/>
+  <List name="details" x="12" y="344" width="396" height="84" style="list"/>
+  <Text name="name" x="20" y="354" width="250" height="14" style="heading"/>
   <!-- The first two take each other's place: only one of them is ever there. -->
-  <Button name="break" x="286" y="349" width="58" height="24" style="break" string="break"/>
-  <Button name="power" x="286" y="349" width="58" height="24" style="button"/>
-  <Button name="send" x="350" y="349" width="58" height="24" style="button" string="send"/>
-  <Text name="people" x="12" y="377" width="396" height="12" style="small"/>
-  <Text name="links" x="12" y="394" width="396" height="12" style="small"/>
-  <Text name="deal" x="12" y="411" width="396" height="12" style="note"/>
-  <Text name="money" x="12" y="411" width="396" height="12" style="small"/>
+  <Button name="break" x="278" y="349" width="58" height="24" style="break" string="break"/>
+  <Button name="power" x="278" y="349" width="58" height="24" style="button"/>
+  <Button name="send" x="342" y="349" width="58" height="24" style="button" string="send"/>
+  <Text name="people" x="20" y="377" width="380" height="12" style="small"/>
+  <Text name="links" x="20" y="394" width="380" height="12" style="small"/>
+  <Text name="deal" x="20" y="411" width="380" height="12" style="note"/>
+  <Text name="money" x="20" y="411" width="380" height="12" style="small"/>
 
-  <Button name="go" x="12" y="432" width="104" height="24" style="button"/>
-  <Text name="region" x="124" y="438" width="218" height="12" style="small" alignment="center"/>
-  <Button name="chat" x="350" y="432" width="58" height="24" style="button" string="chat"/>
+  <Button name="go" x="12" y="438" width="104" height="24" style="button"/>
+  <Text name="region" x="124" y="444" width="218" height="12" style="small" alignment="center"/>
+  <Button name="chat" x="350" y="438" width="58" height="24" style="button" string="chat"/>
 </UIScript>

@@ -793,8 +793,8 @@ final class CityScreen {
             theme.fillRectangle(bounds, isHovered ? theme.selectedItem : theme.titleBar)
             theme.outlineRectangle(bounds, theme.border)
             let size = theme.textSizes.body
-            theme.drawText(
-                Interface.shortened(frame.title, size: size, to: bounds.width - 16), x: Int(bounds.x) + 8, y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size,
+            Interface.boldTheme.drawText(
+                Interface.shortened(frame.title, size: size, to: bounds.width - 16, theme: Interface.boldTheme), x: Int(bounds.x) + 8, y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size,
                 color: isHovered ? theme.accent : theme.text)
         }
     }

@@ -34,7 +34,7 @@ final class AdvisorWindow {
 
     init(orders: CityOrders, portraits: AdvisorPortraits) {
         (self.orders, self.portraits) = (orders, portraits)
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
         frame.showsMinimizeButton = true
     }
 

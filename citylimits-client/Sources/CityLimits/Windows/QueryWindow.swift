@@ -29,7 +29,7 @@ final class QueryWindow {
     /// The window about places in `city`. Call after `InitWindow`.
     init(city: CitySimulation) {
         self.city = city
-        frame = WindowFrame(view: view, title: gameText.string(QueryText.title))
+        frame = Interface.frame(view, title: gameText.string(QueryText.title))
         view.setText(gameText.string(QueryText.backOut), named: "backOut")
     }
 
@@ -90,7 +90,8 @@ final class QueryWindow {
     // Shortened to its place, as a mod's words can be too long for it.
     private func set(_ text: String, on name: String) {
         let room = view.bounds(named: name, at: .zero)?.width ?? 0
-        view.setText(Interface.shortened(text, size: Interface.theme.textSizes.body, to: room), named: name)
+        let theme = name.hasPrefix("label") ? Interface.theme : Interface.boldTheme
+        view.setText(Interface.shortened(text, size: theme.textSizes.body, to: room, theme: theme), named: name)
     }
 
     /// Draws the window, with the place as `map` draws it.

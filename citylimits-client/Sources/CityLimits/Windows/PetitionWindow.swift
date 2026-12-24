@@ -50,9 +50,9 @@ final class PetitionWindow {
 
     init(orders: CityOrders, portraits: AdvisorPortraits) {
         (self.orders, self.portraits) = (orders, portraits)
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
         frame.showsMinimizeButton = true
-        opinionFrame = WindowFrame(view: opinionView)
+        opinionFrame = Interface.frame(opinionView)
         reply = ReplyWindow(portraits: portraits)
         view.setHidden(advisors.isEmpty, named: "ask")
         opinionView.setHidden(advisors.count < 2, named: "next")

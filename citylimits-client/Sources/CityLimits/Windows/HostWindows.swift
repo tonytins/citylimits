@@ -36,7 +36,7 @@ final class HostDeskWindow {
     /// For a region called `name`, whose host has the key `me`.
     init(name: String, port: Int, me: String) {
         self.me = me
-        frame = WindowFrame(view: view, title: gameText.string(RegionText.deskTitle, name, port))
+        frame = Interface.frame(view, title: gameText.string(RegionText.deskTitle, name, port))
         view.setText(LocalAddresses.all().first ?? "", named: "address")
         view.setText(String(port), named: "port")
         view.setWrapped(gameText.string(RegionText.hybridAbout), named: "hybridAbout", fontSize: Interface.theme.textSizes.tooltip)
@@ -152,7 +152,7 @@ final class ElectWindow {
     let frame: WindowFrame
     private let view = Interface.view("elect", fallbackSize: Vector2(x: 380, y: 214))
 
-    init() { frame = WindowFrame(view: view) }
+    init() { frame = Interface.frame(view) }
 
     /// The cities with no mayor here, and the mayor each would lose.
     static func open(in standing: HostedRegion.Standing) -> [(city: HostedRegion.City, mayor: RegionHost.Player?)] {

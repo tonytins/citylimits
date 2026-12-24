@@ -64,7 +64,7 @@ final class ConfirmWindow {
     private var answer: ((Bool) -> Void)?
 
     init() {
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
         // A question needs an answer, so the window closes only through one of its buttons.
         frame.showsCloseButton = false
     }
@@ -102,7 +102,7 @@ final class NoticeWindow {
     private let view = Interface.view("notice", fallbackSize: Vector2(x: 380, y: 200))
 
     init() {
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
     }
 
     func show(_ title: String, _ message: String, in windows: WindowManager) {
@@ -126,7 +126,7 @@ final class DemandWindow {
 
     init(city: CitySimulation) {
         self.city = city
-        frame = WindowFrame(view: view, title: gameText.string(DemandText.title))
+        frame = Interface.frame(view, title: gameText.string(DemandText.title))
         frame.showsMinimizeButton = true
     }
 
@@ -231,7 +231,7 @@ final class HelpWindow {
     private let keyControls: [String]
 
     init() {
-        frame = WindowFrame(view: view, title: gameText.string(HelpText.title))
+        frame = Interface.frame(view, title: gameText.string(HelpText.title))
         frame.showsMinimizeButton = true
         let view = self.view
         keyControls = (0..<64).flatMap { ["row\($0)", "key\($0)", "action\($0)"] }.filter { view.bounds(named: $0, at: .zero) != nil }

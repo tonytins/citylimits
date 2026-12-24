@@ -25,7 +25,9 @@ enum MapLabel {
     /// whose mayor is in the region has a border.
     static func draw(_ lines: [Line], in place: Rectangle, isAtTop: Bool, isHere: Bool = false) {
         let theme = Interface.theme
-        let width = Float(lines.map { theme.textWidth(of: $0.text, size: $0.size) }.max() ?? 0) + 16
+        // The name is in bold, over the rest.
+        func font(_ size: Int) -> InterfaceTheme { size == nameSize ? Interface.boldTheme : theme }
+        let width = Float(lines.map { font($0.size).textWidth(of: $0.text, size: $0.size) }.max() ?? 0) + 16
         let height = Float(lines.reduce(0) { $0 + $1.size + 3 }) + 7
         let top = isAtTop ? place.y + 6 : place.y + (place.height - height) / 2
         let label = Rectangle(x: (place.x + (place.width - width) / 2).rounded(), y: top.rounded(), width: width, height: height)
@@ -35,7 +37,7 @@ enum MapLabel {
         theme.fillRectangle(label, theme.inputBackground)
         var y = Int(label.y) + 5
         for (text, size, color) in lines {
-            theme.drawText(text, x: Int(place.x + (place.width - Float(theme.textWidth(of: text, size: size))) / 2), y: y, size: size, color: color)
+            font(size).drawText(text, x: Int(place.x + (place.width - Float(font(size).textWidth(of: text, size: size))) / 2), y: y, size: size, color: color)
             y += size + 3
         }
     }

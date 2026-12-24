@@ -201,7 +201,7 @@ final class ToolStrip {
     private func contents(of group: ToolGroup) -> Contents {
         if let known = contents[group] { return known }
         let tools = group.tools(definitions)
-        let widest = (tools.map(heading) + [group.name]).map { Float(Interface.theme.textWidth(of: $0, size: Self.fontSize)) }.max() ?? 0
+        let widest = (tools.map(heading) + [group.name]).map { Float(Interface.boldTheme.textWidth(of: $0, size: Self.fontSize)) }.max() ?? 0
         let found = (tools, min(widest, Self.titleWidth))
         contents[group] = found
         return found
@@ -242,7 +242,7 @@ final class ToolStrip {
     // The camera's row, laid out over its button as a group's is, with buttons like the strip's.
     private func photoRow(bottom: Float) -> (bounds: Rectangle, buttons: [(button: Button, bounds: Rectangle)])? {
         guard isPhotoRowOpen, let camera = place(of: .camera, bottom: bottom) else { return nil }
-        let titles = ([.camera] + Self.photoButtons).map { Float(Interface.theme.textWidth(of: $0.title, size: Self.fontSize)) }
+        let titles = ([.camera] + Self.photoButtons).map { Float(Interface.boldTheme.textWidth(of: $0.title, size: Self.fontSize)) }
         let buttonsWidth = Float(Self.photoButtons.count - 1) * Self.endStep + Self.endSize
         let width = max(buttonsWidth, titles.max() ?? 0) + Self.padding * 2
         let height = Self.padding * 2 + Self.lineHeight + Self.gap + Self.endSize
@@ -439,14 +439,15 @@ final class ToolStrip {
         let theme = Interface.theme
         theme.fillRectangle(bounds, theme.panel)
         theme.outlineRectangle(bounds, theme.border)
-        let titleX = Int(bounds.x + (bounds.width - Float(theme.textWidth(of: title, size: Self.fontSize))) / 2)
-        theme.drawText(title, x: titleX, y: Int(bounds.y + Self.padding), size: Self.fontSize, color: theme.text)
+        let bold = Interface.boldTheme
+        let titleX = Int(bounds.x + (bounds.width - Float(bold.textWidth(of: title, size: Self.fontSize))) / 2)
+        bold.drawText(title, x: titleX, y: Int(bounds.y + Self.padding), size: Self.fontSize, color: theme.text)
     }
 
     private func draw(_ row: Row, pointer: Vector2?) {
         let theme = Interface.theme
         let shown = pointer.flatMap { point in row.tools.first { CheckCollisionPointRec(point, $0.bounds) } }?.tool ?? row.tools.first { $0.tool == selected }?.tool
-        let title = Interface.shortened(shown.map(heading) ?? open?.name ?? "", size: Self.fontSize, to: row.bounds.width - Self.padding * 2)
+        let title = Interface.shortened(shown.map(heading) ?? open?.name ?? "", size: Self.fontSize, to: row.bounds.width - Self.padding * 2, theme: Interface.boldTheme)
         drawPanel(row.bounds, title: title)
         for (tool, button) in row.tools {
             // The held tool shows its highlighted icon, as Micropolis' pressed button does.

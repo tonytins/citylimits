@@ -40,7 +40,7 @@ final class AlbumWindow {
     private static let changeSeconds = 3.0
     // Whether the window was open at the last look, since it may be closed from outside.
     private var isShown = false
-    private let question = WindowFrame(view: Interface.view("deletephoto", fallbackSize: Vector2(x: 340, y: 104)))
+    private let question = Interface.frame(Interface.view("deletephoto", fallbackSize: Vector2(x: 340, y: 104)))
     /// Told what went wrong with a change once the window is closed.
     var onProblem: ((String) -> Void)?
     /// Whether there was any photo at the last look.
@@ -48,7 +48,7 @@ final class AlbumWindow {
 
     init(folder: URL) {
         self.folder = folder
-        frame = WindowFrame(view: view, title: gameText.string(PhotoText.album))
+        frame = Interface.frame(view, title: gameText.string(PhotoText.album))
     }
 
     /// Looks at whether there's any photo to open the window for.

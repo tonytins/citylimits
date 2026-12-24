@@ -56,7 +56,7 @@ final class AboutWindow {
 
     init(version: String, assets: GameAssets) {
         self.assets = assets
-        frame = WindowFrame(view: view, title: gameText.string(AboutText.title))
+        frame = Interface.frame(view, title: gameText.string(AboutText.title))
         view.setText(gameText.string(AboutText.version, version), named: "version")
         view.setText(Self.site, named: "site")
         view.textArea(named: "people")?.text = Self.lines(GitCredits.people)

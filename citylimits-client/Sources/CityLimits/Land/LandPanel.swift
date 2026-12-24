@@ -32,7 +32,7 @@ final class LandPanel {
     init(draft: LandDraft, city: CitySimulation, title: String) {
         self.draft = draft
         picture = CityPicture(city: city, pixelsPerTile: 1)
-        frame = WindowFrame(view: view, title: title)
+        frame = Interface.frame(view, title: title)
         frame.showsCloseButton = false
     }
 

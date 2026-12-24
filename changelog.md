@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.922
+
+- **Windows are easier to read at a glance.** Headings and values are in bold, and labels aren't.
+- **Dark teal words can be clicked**, and nothing else is that colour but what's chosen. Red is for problems and money going out.
+- **Demand, the neighbours map, and a region's quarters** have their facts on a pale panel.
+
 ## 0.9.921
 
 - **Your city can borrow money.** The budget has a Loans tab with three lenders, for $1,000, $2,500, or $5,000, each paid back with a fifth more over ten years. You can have one from each at a time, and pay one off early for all that's owed.

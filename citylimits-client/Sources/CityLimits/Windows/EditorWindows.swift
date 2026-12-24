@@ -21,7 +21,7 @@ final class ScenarioDetailsWindow {
     var onApply: ((ScenarioDetails) -> String?)?
 
     init() {
-        frame = WindowFrame(view: view, title: gameText.string(ScenarioDetailsText.title))
+        frame = Interface.frame(view, title: gameText.string(ScenarioDetailsText.title))
     }
 
     /// Whether a field has the keyboard, so Escape and the game's keys leave it alone.
@@ -269,7 +269,7 @@ final class EditorMenuWindow {
     var onChoice: ((Choice) -> Void)?
 
     init() {
-        frame = WindowFrame(view: view, title: gameText.string(MenuText.title))
+        frame = Interface.frame(view, title: gameText.string(MenuText.title))
     }
 
     /// Opens the menu; Reset the Test is offered only while a test plays.

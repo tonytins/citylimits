@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["fonttools"]
 # ///
-"""Draws player.svg and agent.svg into the game's font, so they go wherever text does.
+"""Draws player.svg and agent.svg into the game's fonts, so they go wherever text does.
 
     uv run docs/design/icons/add_to_font.py
 
@@ -16,7 +16,7 @@ from fontTools.svgLib import SVGPath
 from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).parent
-FONT = HERE / "../../../citylimits-client/Sources/CityLimits/Resources/Interface/fonts/Figtree-SemiBold.ttf"
+FONTS = HERE / "../../../citylimits-client/Sources/CityLimits/Resources/Interface/fonts"
 # Characters for private use, which `RegionRole.icon` in the game writes.
 ICONS = {"player": 0xE000, "agent": 0xE001}
 GRID = 24
@@ -24,20 +24,21 @@ SIZE = 0.92  # Of the font's size, with the foot a little under the line as a ro
 FOOT = -0.1
 SPACE = 0.03
 
-font = TTFont(FONT)
-em = font["head"].unitsPerEm
-scale = em * SIZE / GRID
-for name, code in ICONS.items():
-    pen = TTGlyphPen(None)
-    transform = (scale, 0, 0, -scale, em * SPACE, em * (SIZE + FOOT))
-    SVGPath(HERE / f"{name}.svg", transform=transform).draw(Cu2QuPen(pen, max_err=1, reverse_direction=False))
-    glyph = pen.glyph()
-    if name not in font.getGlyphOrder():
-        font.setGlyphOrder(font.getGlyphOrder() + [name])
-    font["glyf"][name] = glyph
-    glyph.recalcBounds(font["glyf"])
-    font["hmtx"][name] = (round(em * (SIZE + 2 * SPACE)), glyph.xMin)
-    for table in font["cmap"].tables:
-        if table.isUnicode():
-            table.cmap[code] = name
-font.save(FONT)
+for path in sorted(FONTS.glob("*.ttf")):
+    font = TTFont(path)
+    em = font["head"].unitsPerEm
+    scale = em * SIZE / GRID
+    for name, code in ICONS.items():
+        pen = TTGlyphPen(None)
+        transform = (scale, 0, 0, -scale, em * SPACE, em * (SIZE + FOOT))
+        SVGPath(HERE / f"{name}.svg", transform=transform).draw(Cu2QuPen(pen, max_err=1, reverse_direction=False))
+        glyph = pen.glyph()
+        if name not in font.getGlyphOrder():
+            font.setGlyphOrder(font.getGlyphOrder() + [name])
+        font["glyf"][name] = glyph
+        glyph.recalcBounds(font["glyf"])
+        font["hmtx"][name] = (round(em * (SIZE + 2 * SPACE)), glyph.xMin)
+        for table in font["cmap"].tables:
+            if table.isUnicode():
+                table.cmap[code] = name
+    font.save(path)

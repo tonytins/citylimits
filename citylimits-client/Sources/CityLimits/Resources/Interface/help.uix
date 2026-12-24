@@ -58,7 +58,7 @@
   <String name="editingGuide" table="9" index="39"/>
   <String name="cityGuide" table="9" index="41"/>
 
-  <Text name="row0" x="12" y="12" width="496" height="14" style="accent" string="keysHeading"/>
+  <Text name="row0" x="12" y="12" width="496" height="14" style="heading" string="keysHeading"/>
   <Text name="key1" x="12" y="32" width="130" height="14" style="figure" string="moveControl"/>
   <Text name="action1" x="142" y="32" width="366" height="14" style="dim" string="move"/>
   <Text name="key2" x="12" y="52" width="130" height="14" style="figure" string="pauseControl"/>
@@ -79,7 +79,7 @@
   <Text name="action9" x="142" y="192" width="366" height="14" style="dim" string="chat"/>
   <Text name="key10" x="12" y="212" width="130" height="14" style="figure" string="escapeControl"/>
   <Text name="action10" x="142" y="212" width="366" height="14" style="dim" string="escape"/>
-  <Text name="row11" x="12" y="232" width="496" height="14" style="accent" string="mouseHeading"/>
+  <Text name="row11" x="12" y="232" width="496" height="14" style="heading" string="mouseHeading"/>
   <Text name="key12" x="12" y="252" width="130" height="14" style="figure" string="groupControl"/>
   <Text name="action12" x="142" y="252" width="366" height="14" style="dim" string="group"/>
   <Text name="key13" x="12" y="272" width="130" height="14" style="figure" string="toolControl"/>

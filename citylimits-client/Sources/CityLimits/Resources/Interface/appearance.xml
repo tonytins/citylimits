@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The look every window shares: the theme, the font, and the text styles. A window that needs a
+<!-- The look every window shares: the theme, the fonts, and the text styles. A window that needs a
      style to differ defines its own of the same name. The colours of the map, the news, and the
      bar's drawings are in Rendering/Palette.swift. -->
 <Appearance version="1">
@@ -12,29 +12,36 @@
 
   <!-- Figtree, under the SIL Open Font License in fonts/OFL.txt, with CityLimits' icons for
        players and agents added. -->
-  <Font name="figtree" path="fonts/Figtree-SemiBold.ttf" size="28"/>
-  <Fonts default="figtree"/>
+  <Font name="medium" path="fonts/Figtree-Medium.ttf" size="28"/>
+  <Font name="bold" path="fonts/Figtree-Bold.ttf" size="28"/>
+  <Fonts default="medium"/>
 
+  <!-- What a window says, by how much it matters. largeFigure is for the one thing a window is
+       about. Headings and values are bold, and what's beside them isn't. The accent is only for
+       what can be clicked or is chosen, and red for a problem or money going out. -->
+  <Style name="largeFigure" textColor="text" font="bold" fontSize="largeTitle"/>
+  <Style name="largeWarning" textColor="#96101A" font="bold" fontSize="largeTitle"/>
+  <Style name="heading" textColor="text" font="bold" fontSize="body"/>
+  <Style name="value" textColor="text" font="bold" fontSize="body"/>
+  <Style name="good" textColor="#14501A" font="bold" fontSize="body"/>
+  <Style name="warning" textColor="#96101A" font="bold" fontSize="body"/>
   <Style name="figure" textColor="text" fontSize="body"/>
   <Style name="dim" textColor="secondaryText" fontSize="body"/>
-  <Style name="accent" textColor="accent" fontSize="body"/>
-  <Style name="warning" textColor="#96101A" fontSize="body"/>
 
   <Style name="smallFigure" textColor="text" fontSize="caption"/>
   <Style name="small" textColor="secondaryText" fontSize="caption"/>
-  <Style name="note" textColor="accent" fontSize="caption"/>
+  <Style name="note" textColor="text" font="bold" fontSize="caption"/>
   <Style name="smallWarning" textColor="#96101A" fontSize="caption"/>
 
   <Style name="onPhoto" textColor="#EBF0F6" fontSize="body"/>
-  <Style name="largeFigure" textColor="text" fontSize="largeTitle"/>
-  <Style name="largeWarning" textColor="#96101A" fontSize="largeTitle"/>
 
+  <!-- A list, or an empty one put behind a window's text as a pale panel, as Hudini has no panels. -->
   <Style name="list" backgroundColor="inputBackground"/>
 
   <!-- The zones' names, in their colours. -->
-  <Style name="residential" textColor="#14501A" fontSize="body"/>
-  <Style name="commercial" textColor="#123A80" fontSize="body"/>
-  <Style name="industrial" textColor="#5A3A00" fontSize="body"/>
+  <Style name="residential" textColor="#14501A" font="bold" fontSize="body"/>
+  <Style name="commercial" textColor="#123A80" font="bold" fontSize="body"/>
+  <Style name="industrial" textColor="#5A3A00" font="bold" fontSize="body"/>
 
   <!-- Buttons. primary is a window's way on. option and mode are one of a row, held down while
        chosen, and the game fills the one that is with the accent. -->
@@ -48,12 +55,12 @@
 
   <!-- Buttons that are only their words. -->
   <Style name="plain" textColor="secondaryText" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
-  <Style name="link" textColor="accent" highlightedTextColor="text" disabledTextColor="secondaryText" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
-  <Style name="smallAction" textColor="accent" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" fontSize="caption"/>
+  <Style name="link" textColor="accent" highlightedTextColor="text" disabledTextColor="secondaryText" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="caption"/>
+  <Style name="smallAction" textColor="accent" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="caption"/>
   <Style name="remove" textColor="secondaryText" highlightedTextColor="#96101A" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
 
   <!-- The bar's figures, which are buttons. -->
-  <Style name="barName" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
-  <Style name="barFunds" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
-  <Style name="barDebt" textColor="#96101A" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+  <Style name="barName" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
+  <Style name="barFunds" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
+  <Style name="barDebt" textColor="#96101A" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
 </Appearance>

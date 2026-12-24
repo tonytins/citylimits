@@ -12,7 +12,7 @@ final class FoundWindow {
     private var quarter = RegionLand.Quarter.northwest
     var onStart: ((String, RegionLand.Quarter) -> Void)?
 
-    init() { frame = WindowFrame(view: view, title: gameText.string(RegionText.foundTitle)) }
+    init() { frame = Interface.frame(view, title: gameText.string(RegionText.foundTitle)) }
 
     func open(for quarter: RegionLand.Quarter, in windows: WindowManager) {
         self.quarter = quarter

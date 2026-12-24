@@ -29,7 +29,7 @@ final class NewCityWindow {
     var onBack: (() -> Void)?
 
     init() {
-        frame = WindowFrame(view: view)
+        frame = Interface.frame(view)
     }
 
     /// Opens it for a new city. `mayor` is the name the mayor's starts as, and `startingFunds` the
@@ -124,7 +124,7 @@ final class GameMenuWindow {
     var onChoice: ((Choice) -> Void)?
 
     init() {
-        frame = WindowFrame(view: Interface.view("gamemenu", fallbackSize: Vector2(x: 220, y: 282)), title: gameText.string(MenuText.title))
+        frame = Interface.frame(Interface.view("gamemenu", fallbackSize: Vector2(x: 220, y: 282)), title: gameText.string(MenuText.title))
     }
 
     func open(in windows: WindowManager) {

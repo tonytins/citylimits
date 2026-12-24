@@ -9,38 +9,38 @@
   <String name="budget" table="25" index="65"/>
 
   <Region name="picture" x="12" y="12" width="96" height="96"/>
-  <Text name="name" x="120" y="12" width="208" height="14" style="figure"/>
+  <Text name="name" x="120" y="12" width="208" height="14" style="heading"/>
   <Text name="condition" x="12" y="112" width="96" height="14" style="warning"/>
 
   <Button name="budget" x="12" y="130" width="96" height="20" style="button" string="budget"/>
   <Button name="backOut" x="12" y="154" width="96" height="20" style="button"/>
 
   <Text name="label1" x="120" y="34" width="88" height="14" style="dim"/>
-  <Text name="value1" x="212" y="34" width="116" height="14" style="figure"/>
+  <Text name="value1" x="212" y="34" width="116" height="14" style="value"/>
   <Text name="label2" x="120" y="52" width="88" height="14" style="dim"/>
-  <Text name="value2" x="212" y="52" width="116" height="14" style="figure"/>
+  <Text name="value2" x="212" y="52" width="116" height="14" style="value"/>
   <Text name="label3" x="120" y="70" width="88" height="14" style="dim"/>
-  <Text name="value3" x="212" y="70" width="116" height="14" style="figure"/>
+  <Text name="value3" x="212" y="70" width="116" height="14" style="value"/>
   <Text name="label4" x="120" y="88" width="88" height="14" style="dim"/>
-  <Text name="value4" x="212" y="88" width="116" height="14" style="figure"/>
+  <Text name="value4" x="212" y="88" width="116" height="14" style="value"/>
   <Text name="label5" x="120" y="106" width="88" height="14" style="dim"/>
-  <Text name="value5" x="212" y="106" width="116" height="14" style="figure"/>
+  <Text name="value5" x="212" y="106" width="116" height="14" style="value"/>
   <Text name="label6" x="120" y="124" width="88" height="14" style="dim"/>
-  <Text name="value6" x="212" y="124" width="116" height="14" style="figure"/>
+  <Text name="value6" x="212" y="124" width="116" height="14" style="value"/>
   <Text name="label7" x="120" y="142" width="88" height="14" style="dim"/>
-  <Text name="value7" x="212" y="142" width="116" height="14" style="figure"/>
+  <Text name="value7" x="212" y="142" width="116" height="14" style="value"/>
   <Text name="label8" x="120" y="160" width="88" height="14" style="dim"/>
-  <Text name="value8" x="212" y="160" width="116" height="14" style="figure"/>
+  <Text name="value8" x="212" y="160" width="116" height="14" style="value"/>
   <Text name="label9" x="120" y="178" width="88" height="14" style="dim"/>
-  <Text name="value9" x="212" y="178" width="116" height="14" style="figure"/>
+  <Text name="value9" x="212" y="178" width="116" height="14" style="value"/>
   <Text name="label10" x="120" y="196" width="88" height="14" style="dim"/>
-  <Text name="value10" x="212" y="196" width="116" height="14" style="figure"/>
+  <Text name="value10" x="212" y="196" width="116" height="14" style="value"/>
   <Text name="label11" x="120" y="214" width="88" height="14" style="dim"/>
-  <Text name="value11" x="212" y="214" width="116" height="14" style="figure"/>
+  <Text name="value11" x="212" y="214" width="116" height="14" style="value"/>
   <Text name="label12" x="120" y="232" width="88" height="14" style="dim"/>
-  <Text name="value12" x="212" y="232" width="116" height="14" style="figure"/>
+  <Text name="value12" x="212" y="232" width="116" height="14" style="value"/>
   <Text name="label13" x="120" y="250" width="88" height="14" style="dim"/>
-  <Text name="value13" x="212" y="250" width="116" height="14" style="figure"/>
+  <Text name="value13" x="212" y="250" width="116" height="14" style="value"/>
 
   <!-- What a mod says of it, which the game puts under all the rest. -->
   <Text name="description" x="12" y="280" width="316" height="54" style="dim"/>

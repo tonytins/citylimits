@@ -9,8 +9,8 @@ import Raylib
 /// It's all there is to the region until then, so closing it leaves.
 @MainActor
 final class QuartersWindow {
-    private static let size = Vector2(x: 420, y: 432)
-    private static let nameWidth: Float = 396
+    private static let size = Vector2(x: 420, y: 442)
+    private static let nameWidth: Float = 380
 
     let frame: WindowFrame
     private let view = Interface.view("quarters", fallbackSize: size)
@@ -36,7 +36,7 @@ final class QuartersWindow {
 
     /// Call after `InitWindow`.
     init() {
-        frame = WindowFrame(view: view, title: "")
+        frame = Interface.frame(view, title: "")
         placeQuarters()
     }
 
@@ -104,7 +104,7 @@ final class QuartersWindow {
     }
 
     private func name(of quarter: RegionLand.Quarter, width: Float) -> String {
-        Interface.shortened(around?.cities[quarter]?.name ?? gameText.string(RegionText.emptyQuarter), size: MapLabel.nameSize, to: width)
+        Interface.shortened(around?.cities[quarter]?.name ?? gameText.string(RegionText.emptyQuarter), size: MapLabel.nameSize, to: width, theme: Interface.boldTheme)
     }
 
     private func showChosen() {

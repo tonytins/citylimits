@@ -44,7 +44,7 @@ final class OnlineWindow {
         mods = ChangeModsWindow(installed: installed)
         newRegion = NewRegionWindow(folder: folder)
         (self.regions, self.folder) = (regions, folder)
-        frame = WindowFrame(view: view, title: gameText.string(MenuText.online))
+        frame = Interface.frame(view, title: gameText.string(MenuText.online))
     }
 
     func open(in windows: WindowManager) {
@@ -203,7 +203,7 @@ private final class NewRegionWindow {
 
     init(folder: URL) {
         self.folder = folder
-        frame = WindowFrame(view: view, title: gameText.string(RegionText.newRegionTitle))
+        frame = Interface.frame(view, title: gameText.string(RegionText.newRegionTitle))
     }
 
     /// Opens it, and tells the folder the region is to have, its size, and its port.

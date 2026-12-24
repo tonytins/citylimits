@@ -24,9 +24,9 @@
   <Text name="copyright" x="200" y="352" width="480" height="14" style="dim" string="copyright"/>
   <Button name="site" x="200" y="372" width="240" height="24" style="button"/>
 
-  <Text name="peopleHeading" x="12" y="14" width="332" height="14" style="accent" string="people"/>
+  <Text name="peopleHeading" x="12" y="14" width="332" height="14" style="heading" string="people"/>
   <TextArea name="people" x="12" y="36" width="332" height="372" readOnly="true"/>
-  <Text name="modelsHeading" x="356" y="14" width="332" height="14" style="accent" string="models"/>
+  <Text name="modelsHeading" x="356" y="14" width="332" height="14" style="heading" string="models"/>
   <TextArea name="models" x="356" y="36" width="332" height="372" readOnly="true"/>
 
   <List name="works" x="12" y="12" width="160" height="396" style="list" selectable="true"/>

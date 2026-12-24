@@ -15,7 +15,7 @@
   <String name="crime" table="14" index="9"/>
 
   <Region name="map" x="12" y="12" width="240" height="200"/>
-  <Text name="shown" x="264" y="14" width="116" height="14" style="figure"/>
+  <Text name="shown" x="264" y="14" width="116" height="14" style="heading"/>
   <Region name="legend" x="264" y="38" width="116" height="80"/>
 
   <Button name="power" x="12" y="222" width="89" height="20" style="mode" string="power"/>

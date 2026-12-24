@@ -26,13 +26,13 @@ final class NeighboursWindow {
         static let all = Side.allCases.map(Place.side) + RegionLand.Size.four.quarters.map(Place.corner)
     }
 
-    private static let nameWidth: Float = 264
-    private static let besideSend: Float = 286
-    private static let atEnd: Float = 350
+    private static let nameWidth: Float = 250
+    private static let besideSend: Float = 278
+    private static let atEnd: Float = 342
     private static let buttonTop: Float = 349
     private static let labelWidth: Float = 108
-    private static let size = Vector2(x: 420, y: 432)
-    private static let regionSize = Vector2(x: 420, y: 466)
+    private static let size = Vector2(x: 420, y: 438)
+    private static let regionSize = Vector2(x: 420, y: 472)
 
     let frame: WindowFrame
     private let view = Interface.view("neighbours", fallbackSize: size)
@@ -69,7 +69,7 @@ final class NeighboursWindow {
     init(orders: CityOrders) {
         self.orders = orders
         picture = CityPicture(city: orders.city, pixelsPerTile: 2)
-        frame = WindowFrame(view: view, title: gameText.string(NeighbourText.title))
+        frame = Interface.frame(view, title: gameText.string(NeighbourText.title))
         frame.showsMinimizeButton = true
         view.setDisabled(true, named: "city")
     }
@@ -174,12 +174,12 @@ final class NeighboursWindow {
             hovered = places.first { CheckCollisionPointRec(pointer, bounds(of: $0.name, window: window)) }
         }
         for place in Place.all { view.setText(shortName(of: place), named: place.name) }
-        view.setText(Interface.shortened(city.name, size: MapLabel.nameSize, to: 100), named: "city")
+        view.setText(Interface.shortened(city.name, size: MapLabel.nameSize, to: 100, theme: Interface.boldTheme), named: "city")
         showChosen()
     }
 
     private func shortName(of place: Place) -> String {
-        Interface.shortened(neighbour(place)?.name ?? gameText.string(RegionText.emptyQuarter), size: MapLabel.nameSize, to: Self.labelWidth)
+        Interface.shortened(neighbour(place)?.name ?? gameText.string(RegionText.emptyQuarter), size: MapLabel.nameSize, to: Self.labelWidth, theme: Interface.boldTheme)
     }
 
     private func showChosen() {
@@ -205,7 +205,7 @@ final class NeighboursWindow {
         showRegion()
     }
 
-    private func showName(_ text: String) { view.setText(Interface.shortened(text, size: MapLabel.nameSize, to: Self.nameWidth), named: "name") }
+    private func showName(_ text: String) { view.setText(Interface.shortened(text, size: MapLabel.nameSize, to: Self.nameWidth, theme: Interface.boldTheme), named: "name") }
 
     // The row for the region: what the player can do about the quarter chosen, and the way to its chat.
     private func showRegion() {
