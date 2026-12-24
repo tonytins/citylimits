@@ -342,6 +342,37 @@ struct DefinitionTests {
         #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 7, taxCut: CityDefinitions.base.economy.taxCut, lenders: CityDefinitions.base.economy.lenders))
     }
 
+    @Test func anOrdinanceHasLevelsOverItsOwnNumbers() throws {
+        let lanes = Self.xml("""
+            <ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
+              <effects><effect on="traffic" amount="-10"/></effects>
+              <levels base="Painted">
+                <level id="protected" name="Protected" money="-5"><effects><effect on="traffic" amount="-20"/></effects></level>
+                <level id="signed" name="Signs only"/>
+                <level id="ignored" name="Ignored"><effects/></level>
+              </levels>
+            </ordinance>
+            """)
+        let made = try CityDefinitions.base.applying([lanes])
+        let ordinance = try #require(made.ordinance("bikeLanes"))
+        #expect(ordinance.money == -2 && ordinance.effects == [.traffic: -10])
+        #expect(ordinance.levels == OrdinanceLevels(base: "Painted", others: [
+            OrdinanceLevel(id: "protected", name: "Protected", money: -5, effects: [.traffic: -20]),
+            OrdinanceLevel(id: "signed", name: "Signs only", money: nil, effects: nil),
+            OrdinanceLevel(id: "ignored", name: "Ignored", money: nil, effects: [:]),
+        ]))
+
+        // A later mod keeps the levels it says nothing of, replaces them whole, or takes them away.
+        func levels(after entry: String) throws -> OrdinanceLevels? {
+            try made.applying([Self.xml("<ordinance id=\"bikeLanes\"\(entry)")]).ordinance("bikeLanes")?.levels
+        }
+        #expect(try levels(after: #" money="-3"/>"#) == ordinance.levels)
+        #expect(try levels(after: #"><levels base="Some"><level id="more" name="More"/></levels></ordinance>"#)
+            == OrdinanceLevels(base: "Some", others: [OrdinanceLevel(id: "more", name: "More", money: nil, effects: nil)]))
+        #expect(try levels(after: "><levels/></ordinance>") == nil)
+        #expect(CityDefinitions.base.ordinances.allSatisfy { $0.levels == nil })
+    }
+
     @Test func aModAddsOrdinancesUpToTheMost() throws {
         let changed = try CityDefinitions.base.applying([Self.xml("""
             <ordinance id="curfew" name="Curfew" category="safety" money="-2"><effects><effect on="crime" amount="-10"/></effects><petition when="crime" above="80"/></ordinance>
@@ -537,6 +568,17 @@ struct DefinitionTests {
         (#"<ordinance id="curfew" name="Curfew"/>"#, "line 2, <ordinance> id: 'curfew' isn't an ordinance yet. A new one needs a name and a category."),
         (#"<ordinance id="late-night" name="Curfew" category="safety"/>"#, "line 2, <ordinance> id: 'late-night' needs 1 to 64 letters and digits, starting with a letter."),
         (#"<ordinance id="curfew" name="Curfew" category="bedtime"/>"#, "line 2, <ordinance> category: 'bedtime' is not one of money, safety, environment, business, other."),
+        (#"<ordinance id="salesTax"><levels><level id="high" name="High"/></levels></ordinance>"#, "line 2, <levels> base: is required, to name the ordinance's own level."),
+        (#"<ordinance id="salesTax"><levels base="Low"/></ordinance>"#, "line 2, <levels>: needs a level besides 'Low'."),
+        (#"<ordinance id="salesTax"><levels base=" "/></ordinance>"#, "line 2, <levels> base: needs 1 to 80 characters, not 0."),
+        (#"<ordinance id="salesTax"><levels base="Low"><level name="High"/></levels></ordinance>"#, "line 2, <level> id: is required."),
+        (#"<ordinance id="salesTax"><levels base="Low"><level id="high"/></levels></ordinance>"#, "line 2, <level> name: is required."),
+        (#"<ordinance id="salesTax"><levels base="Low"><level id="base" name="High"/></levels></ordinance>"#, "line 2, <level> id: 'base' is what the first level goes by, so no other can have it."),
+        (#"<ordinance id="salesTax"><levels base="Low"><level id="a" name="A"/><level id="a" name="B"/></levels></ordinance>"#, "line 2, <level> id: 'a' is defined twice."),
+        (#"<ordinance id="salesTax"><levels base="Low"><level id="high" name="High" money="1001"/></levels></ordinance>"#, "line 2, <level> money: needs a number from -1000 to 1000, not 1001."),
+        (#"<ordinance id="salesTax"><levels base="Low"><level id="high" name="High"><effects><effect on="fires" amount="1"/></effects></level></levels></ordinance>"#, "line 2, <effect> amount: needs a number from -100 to 0, not 1."),
+        (#"<ordinance id="salesTax"><levels base="Low"><level id="b" name="B"/><level id="c" name="C"/><level id="d" name="D"/><level id="e" name="E"/><level id="f" name="F"/></levels></ordinance>"#, "line 2, <level> id: 'f' would be level 6; the most is 5, the ordinance's own among them."),
+        (#"<ordinance id="salesTax"><levels base="Low"/><levels base="Low"/></ordinance>"#, "line 2, <levels>: is given twice."),
         (#"<advisor id="moss"/>"#, "line 2, <advisor> id: 'moss' isn't an advisor yet. A new one needs a name."),
         (#"<advisor id="finance" portrait="finance.png"/>"#, "line 2, <advisor> portrait: only definitions read from a file can name art."),
         (#"<advisor id="finance"><introduction> </introduction></advisor>"#, "line 2, <introduction>: needs 1 to 400 characters, not 0."),

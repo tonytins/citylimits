@@ -186,6 +186,8 @@ struct ScenarioTests {
             let examples = ZoneTypeTests.modding.appendingPathComponent("examples")
             try check("definitions.v1.xsd", ["tourism/zones.xml", "bylaws/ordinances.xml", "parks-advisor/advisors.xml", "night-edition/ticker.xml"].map { examples.appendingPathComponent($0).path })
             try check("definitions.v1.xsd", [try write("ticker.xml", #"<definitions version="1"><ticker><pace tips="4" tipsInEmptyCity="1"/><news id="coldSnap" when="month" is="12 1 2" rest="30"><and when="population" above="0"/><headline>Brr</headline></news><silence headlines="flavour tip" stories="all"/></ticker></definitions>"#)])
+            let levels = #"<levels base="Low"><level id="high" name="High" money="5"><effects><effect on="crime" amount="-5"/></effects></level><level id="same" name="Same"/></levels>"#
+            try check("definitions.v1.xsd", [try write("levels.xml", #"<definitions version="1"><ordinance id="salesTax">\#(levels)</ordinance><ordinance id="incomeTax"><levels/></ordinance></definitions>"#)])
             try check("mod.v1.xsd", ["tourism/mod.xml", "bylaws/mod.xml", "parks-advisor/mod.xml", "night-edition/mod.xml"].map { examples.appendingPathComponent($0).path })
             var scenarios = [try write("demo.xml", DemoTown.text), try write("hotels.xml", Self.hotels)]
             for id in Self.catalog.ids().dropFirst() {

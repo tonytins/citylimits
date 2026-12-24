@@ -199,7 +199,7 @@ The band is done.
 
 As feature bands of their own, in this order:
 
-- [ ] **1.0.1xx: Final touches**, for how the game is to use, and the groundwork the bands after it build on. Its phases aren't planned yet.
+- [x] **1.0.1xx: Final touches**, for how the game is to use, and the groundwork the next band builds on.
   - [x] Fixes from going through the game for lost work and friction: autosave counts paused time, quitting from painted land says it's lost, the main menu tells of settings that couldn't be read, and the ticker says when the city is paused.
   - [x] Cmd+S and Cmd+O on a Mac, beside Ctrl.
   - [x] Undo and redo for what's built, until time moves, outside a region (`StrokeHistory`).
@@ -209,6 +209,7 @@ As feature bands of their own, in this order:
   - [x] The bar redrawn, with a bigger demand meter, the year's balance, and residents' face.
   - [x] A [developer console](./console.md), alone or for a region's host, whose cheats wait for `testingcheats true`.
   - [x] People leaving count against the mayor's rating, so taxing a city empty no longer ends in a good one.
+  - [x] Groundwork for 1.0.2xx: an ordinance's levels, read from a mod, checked, in the schema, and kept in a region's rules. Nothing picks one yet, so an ordinance with levels plays by its own numbers, as it does in a version that doesn't know them.
 - [ ] **1.0.2xx: Mods the mayor can tune** while playing, as SimCity 4's can be: an ordinance can have up to five levels, each with a name, money, and effects of its own, and the mayor picks one, with the ordinance on or off. It starts at 1.0.200.
   - [ ] Phase 1: the city. Picking a level is a command, so that replays and regions stay in step; the level's money and effects count; and it's kept in the save.
   - [ ] Phase 2: levels in the Ordinances tab, from a mock-up first, and for the game's own Neighbourhood Watch and Pollution Controls, with numbers for Tony Bark to approve.
@@ -484,6 +485,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | minor | 1.0.1xx is done, ending on groundwork for 1.0.2xx: ordinances can have levels, which nothing picks yet. Tony Bark settled 1.0.2xx's plan, and that a band ends on the next one's scaffold. |
 | 2026-12-24 | minor | People leaving count against the mayor's rating, by up to 40 points, as Tony Bark chose. |
 | 2026-12-24 | minor | A developer console, with cheats that wait for `testingcheats true`, as Tony Bark asked for. Scripting over the same commands is planned for later. |
 | 2026-12-24 | minor | The bar redrawn after a mock-up Tony Bark chose, with a lettered demand meter, the year's balance, and a face for the mayor rating. |

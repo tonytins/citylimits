@@ -29,6 +29,9 @@ public enum SpecFormat {
     public static let maxOrdinanceMoney = 1000
     /// The most ordinances a city's definitions can hold, the game's and every mod's.
     public static let maxOrdinances = 64
+    /// The most levels an ordinance has, its first among them, and what that one goes by, so no other can.
+    public static let maxOrdinanceLevels = 5
+    static let baseLevelID = "base"
     /// The most buildings a city's definitions can hold, and the most one can earn or cost in a year.
     public static let maxBuildings = 64
     public static let maxBuildingMoney = 100_000
@@ -500,8 +503,9 @@ extension CityDefinitions {
             guard id != Petition.taxCutID else { throw FormatError("\(entry.at("id")): '\(id)' is what a tax cut goes by, so no ordinance can have it.") }
             let name = try Self.name(&entry)
             let category = try Self.category(&entry)
-            let money = try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
+            let money = try Self.ordinanceMoney(&entry)
             let effects = try Self.ordinanceEffects(&entry)
+            let levels = try Self.ordinanceLevels(&entry)
             let petition = try Self.petition(&entry)
             let description = try entry.lineOfText("description")
             if let index = ordinances.firstIndex(where: { $0.id == id }) {
@@ -509,6 +513,7 @@ extension CityDefinitions {
                 if let category { ordinances[index].category = category }
                 if let money { ordinances[index].money = money }
                 if let effects { ordinances[index].effects = effects }
+                if let levels { ordinances[index].levels = levels }
                 if let petition { ordinances[index].petition = petition }
                 if let description { ordinances[index].description = description }
                 return
@@ -520,7 +525,8 @@ extension CityDefinitions {
                 throw FormatError("\(entry.at("id")): '\(id)' would be ordinance \(ordinances.count + 1); the most is \(SpecFormat.maxOrdinances).")
             }
             ordinances.append(OrdinanceSpec(
-                id: id, name: name, money: money ?? 0, effects: effects ?? [:], category: category, description: description, petition: petition ?? nil))
+                id: id, name: name, money: money ?? 0, effects: effects ?? [:], category: category, description: description, petition: petition ?? nil,
+                levels: levels ?? nil))
         }
         self.ordinances = ordinances
     }
@@ -721,6 +727,32 @@ extension CityDefinitions {
         }
     }
 
+    private static func ordinanceMoney(_ entry: inout XMLFields) throws(FormatError) -> Int? {
+        try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
+    }
+
+    // Given levels replace an ordinance's whole, and an empty <levels/> takes them away.
+    private static func ordinanceLevels(_ entry: inout XMLFields) throws(FormatError) -> OrdinanceLevels?? {
+        guard var fields = try entry.object("levels") else { return nil }
+        let base = try fields.shortText("base")
+        var others: [OrdinanceLevel] = []
+        try each(fields.elements("level"), ids: Self.id) { (level: inout XMLFields, id: String) throws(FormatError) in
+            guard id != SpecFormat.baseLevelID else { throw FormatError("\(level.at("id")): '\(id)' is what the first level goes by, so no other can have it.") }
+            guard others.count < SpecFormat.maxOrdinanceLevels - 1 else {
+                throw FormatError("\(level.at("id")): '\(id)' would be level \(others.count + 2); the most is \(SpecFormat.maxOrdinanceLevels), the ordinance's own among them.")
+            }
+            guard let name = try Self.name(&level) else { throw FormatError("\(level.at("name")): is required.") }
+            others.append(OrdinanceLevel(id: id, name: name, money: try ordinanceMoney(&level), effects: try ordinanceEffects(&level)))
+        }
+        fields.finish()
+        guard let base else {
+            guard others.isEmpty else { throw FormatError("\(fields.at("base")): is required, to name the ordinance's own level.") }
+            return .some(nil)
+        }
+        guard !others.isEmpty else { throw FormatError("\(fields.path): needs a level besides '\(base)'.") }
+        return OrdinanceLevels(base: base, others: others)
+    }
+
     // Given effects replace an ordinance's whole.
     private static func ordinanceEffects(_ entry: inout XMLFields) throws(FormatError) -> [OrdinanceEffect: Int]? {
         guard let items = try entry.entries("effects", of: "effect") else { return nil }
@@ -798,11 +830,9 @@ extension CityDefinitions {
             }),
             ("ordinances", ordinances.map { ordinance in
                 XMLTag("ordinance", [("id", ordinance.id), ("name", ordinance.name), ("category", ordinance.category.rawValue), ("money", "\(ordinance.money)")], children: [
-                    XMLTag("effects", children: SpecFormat.ordinanceEffects.compactMap { pair in
-                        ordinance.effects[pair.value].map { XMLTag("effect", [("on", pair.key), ("amount", "\($0)")]) }
-                    }),
+                    Self.effectsTag(ordinance.effects),
                     Self.petitionTag(ordinance.petition),
-                ] + (ordinance.description.map { [XMLTag("description", text: $0)] } ?? []))
+                ] + (ordinance.levels.map { [Self.levelsTag($0)] } ?? []) + (ordinance.description.map { [XMLTag("description", text: $0)] } ?? []))
             }),
             (Self.advisorsFile, advisors.map { advisor in
                 XMLTag(
@@ -852,6 +882,18 @@ extension CityDefinitions {
             XMLTag("influence", [
                 ("effect", SpecFormat.name(influence.effect)), ("strength", "\(influence.strength)"), ("reach", "\(influence.reach)"),
             ])
+        })
+    }
+
+    private static func effectsTag(_ effects: [OrdinanceEffect: Int]) -> XMLTag {
+        XMLTag("effects", children: SpecFormat.ordinanceEffects.compactMap { pair in
+            effects[pair.value].map { XMLTag("effect", [("on", pair.key), ("amount", "\($0)")]) }
+        })
+    }
+
+    private static func levelsTag(_ levels: OrdinanceLevels) -> XMLTag {
+        XMLTag("levels", [("base", levels.base)], children: levels.others.map { level in
+            XMLTag("level", [("id", level.id), ("name", level.name), ("money", level.money.map { "\($0)" })], children: level.effects.map { [effectsTag($0)] } ?? [])
         })
     }
 

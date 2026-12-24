@@ -368,28 +368,48 @@
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
-  <xs:complexType name="ordinance">
-    <xs:all>
-      <xs:element name="effects" minOccurs="0">
+  <xs:complexType name="ordinanceEffects">
+    <xs:sequence>
+      <xs:element name="effect" minOccurs="0" maxOccurs="8">
         <xs:complexType>
-          <xs:sequence>
-            <xs:element name="effect" minOccurs="0" maxOccurs="8">
-              <xs:complexType>
-                <xs:attribute name="on" use="required">
-                  <xs:simpleType>
-                    <xs:restriction base="xs:string">
-                      <xs:enumeration value="residentialDemand"/><xs:enumeration value="commercialDemand"/><xs:enumeration value="industrialDemand"/>
-                      <xs:enumeration value="crime"/><xs:enumeration value="industrialPollution"/><xs:enumeration value="fires"/>
-                      <xs:enumeration value="powerCapacity"/><xs:enumeration value="traffic"/>
-                    </xs:restriction>
-                  </xs:simpleType>
-                </xs:attribute>
-                <xs:attribute name="amount" type="xs:integer" use="required"/>
-              </xs:complexType>
-            </xs:element>
-          </xs:sequence>
+          <xs:attribute name="on" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="residentialDemand"/><xs:enumeration value="commercialDemand"/><xs:enumeration value="industrialDemand"/>
+                <xs:enumeration value="crime"/><xs:enumeration value="industrialPollution"/><xs:enumeration value="fires"/>
+                <xs:enumeration value="powerCapacity"/><xs:enumeration value="traffic"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="amount" type="xs:integer" use="required"/>
         </xs:complexType>
       </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="ordinanceMoney">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="-1000"/><xs:maxInclusive value="1000"/></xs:restriction>
+  </xs:simpleType>
+  <!-- An ordinance's own numbers are its first level, which base names, and these come after it. Empty, with no base, takes an earlier mod's away. -->
+  <xs:complexType name="ordinanceLevels">
+    <xs:sequence>
+      <xs:element name="level" minOccurs="0" maxOccurs="4">
+        <!-- Left out, its money or effects are the ordinance's. -->
+        <xs:complexType>
+          <xs:all><xs:element name="effects" type="ordinanceEffects" minOccurs="0"/></xs:all>
+          <!-- Any but base, which is the first level's. -->
+          <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+          <xs:attribute name="name" type="words" use="required"/>
+          <xs:attribute name="money" type="ordinanceMoney"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="base" type="words"/>
+  </xs:complexType>
+  <xs:complexType name="ordinance">
+    <xs:all>
+      <xs:element name="effects" type="ordinanceEffects" minOccurs="0"/>
+      <!-- The levels it can be taken at. The game doesn't offer them to the mayor yet. -->
+      <xs:element name="levels" type="ordinanceLevels" minOccurs="0"/>
       <!-- When residents ask for it. -->
       <xs:element name="petition" type="petition" minOccurs="0"/>
       <!-- What it does, in a line. -->
@@ -406,9 +426,7 @@
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>
-    <xs:attribute name="money">
-      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-1000"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
-    </xs:attribute>
+    <xs:attribute name="money" type="ordinanceMoney"/>
   </xs:complexType>
   <xs:complexType name="economy">
     <xs:choice minOccurs="0" maxOccurs="unbounded">

@@ -22,7 +22,7 @@ struct RulesFileTests {
               <infrastructure id="underwaterPowerLine" price="18"/><infrastructure id="park" price="19"/><infrastructure id="bulldozer" price="20"/>
               <infrastructure id="clearing" price="21"/>
               <ordinance id="salesTax" name="VAT" money="-22"><effects><effect on="crime" amount="-23"/><effect on="traffic" amount="24"/></effects><petition when="residentialDemand" below="-27" priority="28">Residents &amp; {city} 100% Fed Up</petition><description>Taxes &lt;everything&gt;</description></ordinance>
-              <ordinance id="parkingFines"><effects/><petition when="never"/></ordinance>
+              <ordinance id="parkingFines"><effects/><petition when="never"/><levels base="Paper &amp; pen"><level id="towed" name="&lt;Towed&gt;" money="-31"><effects><effect on="crime" amount="32"/></effects></level><level id="same" name="Same"/><level id="none" name="None"><effects/></level></levels></ordinance>
               <economy startingFunds="25" taxRate="6"/>
               <zoneType id="hotel" on="commercial" name="Hôtel" price="26" populations="5 4 3 2 1" trips="commercial residential">
                 <art drawings="a.png" icon="b.png" selectedIcon="c.png"/>

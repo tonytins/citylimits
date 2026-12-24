@@ -328,6 +328,25 @@ public struct PetitionSpec: Hashable, Sendable {
     }
 }
 
+/// The levels a mayor can take an ordinance at. Its own numbers are the first, and the only ones
+/// it has in a version that doesn't know levels. Nothing in a city picks one yet.
+public struct OrdinanceLevels: Hashable, Sendable {
+    /// What the first level is called.
+    public var base: String
+    /// The levels after it, one at least.
+    public var others: [OrdinanceLevel]
+}
+
+/// A level of an ordinance after its first.
+public struct OrdinanceLevel: Hashable, Sendable {
+    public var id: String
+    public var name: String
+    /// What it earns or costs instead, or nil for what the ordinance does.
+    public var money: Int?
+    /// All it does instead, or nil for what the ordinance does.
+    public var effects: [OrdinanceEffect: Int]?
+}
+
 /// A city ordinance, after SimCity 3000's: a rule the player enacts or repeals at any time, which
 /// earns or costs money each year by population and nudges the city. Mods can change the game's
 /// and add their own.
@@ -342,6 +361,8 @@ public struct OrdinanceSpec: Hashable, Sendable {
     public var description: String?
     /// When residents ask for it, or nil when they never do.
     public var petition: PetitionSpec?
+    /// The levels it can be taken at, or nil when it's only on or off.
+    public var levels: OrdinanceLevels?
 
     public func amount(of effect: OrdinanceEffect) -> Int { effects[effect] ?? 0 }
 
