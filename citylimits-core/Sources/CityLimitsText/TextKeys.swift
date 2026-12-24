@@ -224,7 +224,7 @@ public enum SettingsText: String, TextKey {
     }
 }
 
-/// Help: what each key and press does, and how a scenario is made.
+/// Help, and the tip window.
 public enum HelpText: String, TextKey {
     public static let table = 9
 
@@ -232,6 +232,23 @@ public enum HelpText: String, TextKey {
     case saveControlMac
     case loadControlMac
     case undoControlMac
+    case noTips
+    case tipTitle
+    case aboutMap
+    case aboutTime
+    case aboutQuery
+    case aboutZones
+    case aboutPower
+    case aboutBulldozer
+    case aboutBudget
+    case aboutOrdinances
+    case aboutNews
+    case aboutMaps
+    case aboutLand
+    case aboutStations
+    case aboutPorts
+    case aboutWindows
+    case aboutHelp
 }
 
 /// The budget.

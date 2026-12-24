@@ -20,6 +20,11 @@
   <String name="speedHeading" table="8" index="46"/>
   <String name="slowForDisastersLabel" table="8" index="47"/>
   <String name="slowForDisastersAbout" table="8" index="48"/>
+  <String name="tipsHeading" table="8" index="49"/>
+  <String name="tipWindowLabel" table="8" index="50"/>
+  <String name="tipWindowAbout" table="8" index="51"/>
+  <String name="tickerTipsLabel" table="8" index="52"/>
+  <String name="tickerTipsAbout" table="8" index="53"/>
   <String name="windowHeading" table="8" index="34"/>
   <String name="fullscreenLabel" table="8" index="1"/>
   <String name="fullscreenAbout" table="8" index="17"/>
@@ -68,6 +73,15 @@
     <Button name="slowForDisasters0" x="322" y="116" width="60" height="26" style="option" string="off"/>
     <Button name="slowForDisasters1" x="386" y="116" width="60" height="26" style="option" string="on"/>
     <Text name="slowForDisastersAbout" x="14" y="132" width="432" height="12" style="small" string="slowForDisastersAbout"/>
+    <Text name="tipsHeading" x="14" y="166" width="432" height="14" style="heading" string="tipsHeading"/>
+    <Text name="tipWindowLabel" x="14" y="190" width="210" height="14" style="figure" string="tipWindowLabel"/>
+    <Button name="tipWindow0" x="322" y="192" width="60" height="26" style="option" string="off"/>
+    <Button name="tipWindow1" x="386" y="192" width="60" height="26" style="option" string="on"/>
+    <Text name="tipWindowAbout" x="14" y="208" width="432" height="12" style="small" string="tipWindowAbout"/>
+    <Text name="tickerTipsLabel" x="14" y="234" width="210" height="14" style="figure" string="tickerTipsLabel"/>
+    <Button name="tickerTips0" x="322" y="236" width="60" height="26" style="option" string="off"/>
+    <Button name="tickerTips1" x="386" y="236" width="60" height="26" style="option" string="on"/>
+    <Text name="tickerTipsAbout" x="14" y="252" width="432" height="12" style="small" string="tickerTipsAbout"/>
   </Pane>
 
   <Pane name="displayPage" title="Display">

@@ -289,6 +289,8 @@ struct NewsTests {
             // Each once before either comes round again.
             let tips = told.filter { $0 != "flavour" }
             #expect(Set(tips.prefix(2)) == ["a", "b"] && Set(tips.suffix(2)) == ["a", "b"])
+            // Turned off, they leave no gap.
+            #expect((0..<every * 4).allSatisfy { _ in desk.next(for: city, mayor: "Mayor", givesTips: false, random: &random)?.text == "flavour" })
         }
     }
 

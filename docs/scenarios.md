@@ -47,7 +47,7 @@ A test from the same checkpoint runs the same every time, as the simulation is d
 
 Ctrl+S, or the Escape menu's Save, saves the scenario to the player's `Documents/CityLimits/Scenarios` as `<name>.scn`, its city and the challenge in [one file](#the-challenge-file) (`ScenarioEdit.save(_:)`): from then on it starts from that city, whatever it was made from, its strokes, goals, and disasters kept. A game's own scenario is saved there as a copy, and the original is left as it was; an XML or a JSON scenario edited there is saved as a `.scn`, its own files left where they were, and the list then shows the `.scn` if they share a name; saving over another scenario of the same name asks first, and leaving asks only when something changed since the last save. A city that is burning or flooded, or isn't 120 by 100, can't be saved, as [in play](./saving.md#saving-and-loading-in-the-game), and what was saved before stays. A saved city's start year and money can still move while the city is at its founding, as a seed's can.
 
-The Help window's Editing tab, from the question mark on the bar or F1, sums this up in the game.
+The Help window's Scenario Editor topic, from the question mark on the bar or F1, sums this up in the game.
 
 The Scenarios list's New asks for a name, then opens the land to shape, as New Game does (`LandSession`): which sides are sea, what's in the middle, how much water and how many trees, a seed, and brushes to paint with. Accept opens it to edit on that land, from 1900 with $20,000, running ten years, with no goals or disasters yet.
 

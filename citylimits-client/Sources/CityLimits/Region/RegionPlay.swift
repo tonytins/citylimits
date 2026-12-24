@@ -59,6 +59,7 @@ final class RegionPlay {
     // FNN covers the region, whichever of its cities is on the screen.
     private var regionDesk: RegionDesk
     private let words: TickerText
+    private let showsTips: Bool
     private var newsRandom = SystemRandomNumberGenerator()
     private var untilNewsLook: Float = 0
     // What happened before there was a ticker to put it on.
@@ -96,9 +97,9 @@ final class RegionPlay {
 
     init(
         _ region: KnownRegion, code: String?, name: String, identity: Identity, assets: GameAssets, version: String, art: ArtCache, photosFolder: URL,
-        splash: SplashWindows, chat: ChatWindow, words: TickerText
+        splash: SplashWindows, chat: ChatWindow, words: TickerText, showsTips: Bool
     ) {
-        (self.words, regionDesk) = (words, RegionDesk(headlines: words.regionHeadlines))
+        (self.words, self.showsTips, regionDesk) = (words, showsTips, RegionDesk(headlines: words.regionHeadlines))
         (self.region, self.name, self.identity, self.assets, self.version) = (region, name, identity, assets, version)
         (self.splash, self.chat, self.photosFolder) = (splash, chat, photosFolder)
         connect = { RegionLink(region, identity, code: code, name: name, version: version, art: art) }
@@ -333,6 +334,7 @@ final class RegionPlay {
         let orders = visiting == nil ? CityOrders(city: city) { [unowned self] command, answer in order(command, then: answer) } : CityOrders(visiting: city)
         let opened = CityScreen(orders: orders, pace: HostPace(link: link) { [unowned self] speed in onSpeed?(speed) }, assets: assets, words: words)
         opened.photosFolder = photosFolder
+        opened.showsTips = { [showsTips] in showsTips }
         opened.add(progress.frame, dims: true, closesWithEscape: false)
         opened.add(mods.frame, dims: true)
         opened.isTyping = { [unowned self] in chat.isTyping }

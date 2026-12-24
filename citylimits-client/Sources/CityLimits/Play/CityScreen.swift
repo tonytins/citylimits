@@ -103,6 +103,8 @@ final class CityScreen {
     var onLink: ((String) -> Void)?
     /// Whether a disaster brings the city back to normal speed. Never where the speed is shared.
     var slowsForDisasters: () -> Bool = { false }
+    /// Whether tips run among the ticker's headlines.
+    var showsTips: () -> Bool = { true }
     /// Told whether the player may type in a window, so Escape leaves the window alone.
     var isTyping: () -> Bool = { false }
 
@@ -187,8 +189,9 @@ final class CityScreen {
         }
         tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
-        status.ticker.filler = { [unowned self] in cableNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, random: &newsRandom) }
+        status.ticker.filler = { [unowned self] in cableNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, givesTips: showsTips(), random: &newsRandom) }
         city.onEvent = { [unowned self] event in hear(event) }
+        help.tips = { [unowned self] in tips }
         neighbours.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
         neighbours.onSendMoney = { [unowned self] side in sendMoney.open(to: side, in: windows) }
         neighbours.onPower = { [unowned self] side in if !openOffer(from: side) { offer.open(to: side, in: windows) } }
@@ -200,6 +203,9 @@ final class CityScreen {
             advise(problem.text)
         }
     }
+
+    /// Every tip, the game's and then the mods', in the words of this city.
+    var tips: [String] { words.headlines.tips.map { NewsDesk.filled($0, for: city, mayor: mayorTitle) } }
 
     /// What the city calls its mayor: the player's name in a region, or else the name it has.
     var mayorTitle: String { MayorTitle.of(cityPanel.mayor ?? city.mayor) }

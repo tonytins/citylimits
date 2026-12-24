@@ -154,18 +154,20 @@ public struct NewsDesk {
     }
 
     /// The next headline, or nil when there are no lines to write one from. `mayor` is what the city
-    /// calls its mayor, such as `Mayor Ann`.
-    public mutating func next<Random: RandomNumberGenerator>(for city: CitySimulation, mayor: String, random: inout Random) -> NewsItem? {
-        func item(_ line: String, _ kind: NewsKind) -> NewsItem {
-            let filled = line.replacing("{mayor}", with: mayor).replacing("{year}", with: String(city.date.year)).replacing("{city}", with: city.name)
-            return NewsItem(filled, kind: kind)
-        }
+    /// calls its mayor, such as `Mayor Ann`. There's no tip among them unless `givesTips`.
+    public mutating func next<Random: RandomNumberGenerator>(for city: CitySimulation, mayor: String, givesTips: Bool = true, random: inout Random) -> NewsItem? {
+        func item(_ line: String, _ kind: NewsKind) -> NewsItem { NewsItem(Self.filled(line, for: city, mayor: mayor), kind: kind) }
         resting = resting.mapValues { $0 - 1 }.filter { $0.value > 0 }
         hinted = hinted.mapValues { $0 - 1 }.filter { $0.value > 0 }
 
         if let line = timely(for: city, &random) { return item(line, .headline) }
-        if let tip = nextTip(city, &random) { return item(tip, .tip) }
+        if givesTips, let tip = nextTip(city, &random) { return item(tip, .tip) }
         return usual(for: city, &random).map { item($0, .headline) }
+    }
+
+    /// A line with the city's own words in place of `{city}`, `{year}`, and `{mayor}`.
+    public static func filled(_ line: String, for city: CitySimulation, mayor: String) -> String {
+        line.replacing("{mayor}", with: mayor).replacing("{year}", with: String(city.date.year)).replacing("{city}", with: city.name)
     }
 
     // What has its own time to be told: a milestone, the new year, a hint, or a story's next line.

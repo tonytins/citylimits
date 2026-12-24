@@ -1,6 +1,6 @@
-// Help: what each key and press does, how the city works, and how a scenario is made.
+// Help: how to start a city, what each key and press does, how the city works, and how a scenario
+// is made. The names of its topics are in help.uix.
 
-1.keysHeading ^Keys^
 2.moveControl ^WASD, arrows^
 3.move ^Move around the map^
 4.pauseControl ^Space^
@@ -22,8 +22,7 @@
 14.helpControl ^F1^
 15.help ^Open or close this help^
 16.escapeControl ^Escape^
-17.escape ^Cancel a stroke, close what's open, put the tool down, or open the menu^
-18.mouseHeading ^Mouse^
+17.escape ^Close what's open, or open the menu^
 19.toolControl ^A tool's button^
 20.tool ^Select the tool; click again to deselect^
 21.buildControl ^Drag on the map^
@@ -42,48 +41,82 @@
 34.demand ^Open the demand chart^
 37.windowsControl ^Title bars^
 38.windows ^Drag a window to move it^
-39.editingGuide
-^Opening one
-Scenarios on the main menu lists them: Edit opens the one picked, paused, and New starts one on land you shape.
-
-Building
-Building is free while a scenario is edited, paused or playing, and its money stays as the scenario has it.
-
-Its details
-Click the city's name on the bar for the scenario's goals, then Edit Scenario: its name, dates, money, and briefing, its goals, and its disasters, each of which may repeat. Apply checks them and Cancel drops them.
-
-Testing
-Play to test it: the city is kept as it stands, and the scenario runs on it as a player would see it. The Escape menu's Reset the Test undoes the test; Start Over opens it afresh.
-
-Saving
-Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, city and all, as one file.^
 42.chatControl ^T^
-43.chat ^Talk to the other mayors in a region^
+43.chat ^Talk to the other mayors^
 44.groupControl ^A group's button^
 45.group ^Open its tools; click again to close^
 46.dataControl ^Right-hand buttons^
-47.data ^Photos, advisors, maps of power, crime, and more, and the budget^
+47.data ^Photos, advisors, maps of the city, and the budget^
 50.photoControl ^P^
 51.photo ^Take a photo of the city^
 48.neighboursControl ^Left-hand button^
 49.neighbours ^Open the neighbours map^
 40.title ^Help^
-41.cityGuide
-^Ground
-Grass is ready to build on. Trees and rubble are cleared at a small charge. Roads cross water as bridges and rail as tunnels, and power lines run under it.
 
-Bulldozing
-A zone or a building comes down when its centre is bulldozed.
-
-Fire, flood, and fallout
-A fire burns out to rubble, sooner near a fire station. A flood drains to bare ground. Radioactive ground can take decades to recover.
-A damaged zone is rebuilt as it grows. Other buildings are repaired in time, once the ground is clear.
-
-Parks
-A park is woods in places and a fountain in others. The woods make the land around them worth more.
-
-Hospitals and churches
-The city builds these itself, on residential zones.
-
-Neighbours
-A road, rail, or power line that runs off the edge of the map connects the city to the neighbour there. Power is bought and sold over power lines. In a region, a neighbour can be a real city with a mayor of its own, and you can send it money. Where the power lines of both meet at the border, either can offer the other a power contract.^
+// Each topic's headings, with what's under them.
+57.startZonesHeading ^Zones^
+58.startZones ^Homes, shops, and factories are built by the people who move in. Drag out residential, commercial, and industrial zones for them.^
+59.startPowerHeading ^Power and roads^
+60.startPower ^A zone grows with power and a road beside it. Build a power plant, then join it to a road with a power line. Buildings along a road share its power.^
+61.startDemandHeading ^Demand^
+62.startDemand ^The demand meter on the bar shows which zones are wanted.^
+63.startMoneyHeading ^Money^
+64.startMoney ^Taxes pay for the city. Click the funds to set them, and to see where the money goes.^
+65.toolsHeading ^Tools^
+66.cancelControl ^Escape^
+67.cancel ^Cancel a stroke, or put the tool down^
+68.changesHeading ^Changing your mind^
+69.bulldozerControl ^Bulldozer^
+70.bulldozer ^Clear a zone or a building by its centre^
+71.mapHeading ^The map^
+72.timeHeading ^Time^
+73.savingHeading ^Saving^
+74.onBarHeading ^On the bar^
+75.besideToolsHeading ^Beside the tools^
+76.windowKeysHeading ^Windows^
+77.groundHeading ^Ground^
+78.ground ^Grass is ready to build on. Trees and rubble are cleared at a small charge. Roads cross water as bridges and rail as tunnels, and power lines run under it.^
+79.parksHeading ^Parks^
+80.parks ^A park is woods in places and a fountain in others. The woods make the land around them worth more.^
+81.hospitalsHeading ^Hospitals and churches^
+82.hospitals ^The city builds these itself, on residential zones.^
+83.fireHeading ^Fire^
+84.fire ^A fire burns out to rubble, sooner near a fire station.^
+85.floodHeading ^Flood and fallout^
+86.flood ^A flood drains to bare ground. Radioactive ground can take decades to recover.^
+87.repairsHeading ^Repairs^
+88.repairs ^A damaged zone is rebuilt as it grows. Other buildings are repaired in time, once the ground is clear.^
+89.connectionsHeading ^Connections^
+90.connections ^A road, rail, or power line that runs off the edge of the map connects the city to the neighbour there. Power is bought and sold over power lines.^
+91.regionHeading ^In a region^
+92.region ^A neighbour can be a real city with a mayor of its own, and you can send it money. Where the power lines of both meet at the border, either can offer the other a power contract.^
+93.chatKeysHeading ^Chat^
+94.editorOpeningHeading ^Opening and saving^
+95.editorOpening ^Scenarios on the main menu lists them. Edit opens the one picked, and New starts one on land you shape. The Escape menu saves it, city and all, as one file.^
+96.editorBuildingHeading ^Building^
+97.editorBuilding ^Building is free, paused or playing.^
+98.editorDetailsHeading ^Its details^
+99.editorDetails ^Click the city's name, then Edit Scenario, for its name, dates, money, briefing, goals, and disasters. Apply checks them, and Cancel drops them.^
+100.editorTestingHeading ^Testing^
+101.editorTesting ^Play to test it. The Escape menu's Reset the Test undoes the test, and Start Over opens it afresh.^
+102.noTips ^The mods in use leave the game's tips out.^
+103.tipTitle ^Tip^
+104.showTips ^Show a tip with the first city you open^
+105.previousTip ^Previous^
+106.nextTip ^Next^
+// What each tip in _21_headlines.cst is about, over it in the tip window.
+107.aboutMap ^The map^
+108.aboutTime ^Time^
+109.aboutQuery ^Query^
+110.aboutZones ^Zones^
+111.aboutPower ^Power^
+112.aboutBulldozer ^Bulldozing^
+113.aboutBudget ^Budget^
+114.aboutOrdinances ^Ordinances^
+115.aboutNews ^News^
+116.aboutMaps ^Maps of the city^
+117.aboutLand ^Land value^
+118.aboutStations ^Stations^
+119.aboutPorts ^Big cities^
+120.aboutWindows ^Windows^
+121.aboutHelp ^Help^

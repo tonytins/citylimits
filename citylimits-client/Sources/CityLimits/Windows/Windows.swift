@@ -260,32 +260,3 @@ final class DemandWindow {
         return "\(hundredths / 100).\(fraction < 10 ? "0" : "")\(fraction)"
     }
 }
-
-/// What each key and press does, and how a scenario is made, in a window that stays open beside
-/// the map and minimizes.
-@MainActor
-final class HelpWindow {
-    let frame: WindowFrame
-    private let view = Interface.view("help", fallbackSize: Vector2(x: 520, y: 520))
-
-    init() {
-        frame = Interface.frame(view, title: gameText.string(HelpText.title))
-        frame.showsMinimizeButton = true
-        #if os(macOS)
-        view.setText(gameText.string(HelpText.saveControlMac), named: "key6")
-        view.setText(gameText.string(HelpText.loadControlMac), named: "key7")
-        view.setText(gameText.string(HelpText.undoControlMac), named: "keyUndo")
-        #endif
-    }
-
-    /// Opens help, or closes it when it's already open.
-    func toggle(in windows: WindowManager) {
-        if windows.isOpen(frame), !windows.isMinimized(frame) {
-            windows.close(frame)
-            return
-        }
-        windows.open(frame) { [unowned self, unowned windows] event in
-            closeOrMinimize(event, frame, in: windows)
-        }
-    }
-}

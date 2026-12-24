@@ -1,119 +1,537 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Help, a window that stays open beside the map and can be minimized. Keys says what each key
-     and press does (a heading has no action); City says how the ground, the buildings, and the
-     neighbours work; Editing says how a scenario is made. -->
+<!-- Help, a window that stays open beside the map and can be minimized, with a topic in each row of its
+     sidebar. A topic is headings, each over a pale panel of words or of what keys and buttons do. The
+     game puts each panel, a list with nothing in it, behind its words, and fills in the tips and a
+     Mac's own keys. -->
 <UIScript version="1">
-  <Window width="520" height="520"/>
+  <Window width="460" height="400"/>
 
-  <ToolbarItem name="keysTab" title="Keys" tab="keys"/>
-  <ToolbarItem name="cityTab" title="City" tab="city"/>
-  <ToolbarItem name="editingTab" title="Editing" tab="editing"/>
+  <Sidebar name="topics" width="140"/>
 
-  <String name="keysHeading" table="9" index="1"/>
-  <String name="moveControl" table="9" index="2"/>
-  <String name="move" table="9" index="3"/>
-  <String name="pauseControl" table="9" index="4"/>
-  <String name="pause" table="9" index="5"/>
-  <String name="speedControl" table="9" index="6"/>
-  <String name="speed" table="9" index="7"/>
-  <String name="budgetControl" table="9" index="8"/>
-  <String name="budget" table="9" index="9"/>
-  <String name="photoControl" table="9" index="50"/>
-  <String name="photo" table="9" index="51"/>
-  <String name="saveControl" table="9" index="10"/>
-  <String name="save" table="9" index="11"/>
-  <String name="loadControl" table="9" index="12"/>
-  <String name="load" table="9" index="13"/>
-  <String name="undoControl" table="9" index="54"/>
-  <String name="undo" table="9" index="55"/>
-  <String name="helpControl" table="9" index="14"/>
-  <String name="help" table="9" index="15"/>
-  <String name="chatControl" table="9" index="42"/>
-  <String name="chat" table="9" index="43"/>
-  <String name="escapeControl" table="9" index="16"/>
-  <String name="escape" table="9" index="17"/>
-  <String name="mouseHeading" table="9" index="18"/>
+  <String name="startZonesHeading" table="9" index="57"/>
+  <String name="startZones" table="9" index="58"/>
+  <String name="startPowerHeading" table="9" index="59"/>
+  <String name="startPower" table="9" index="60"/>
+  <String name="startDemandHeading" table="9" index="61"/>
+  <String name="startDemand" table="9" index="62"/>
+  <String name="startMoneyHeading" table="9" index="63"/>
+  <String name="startMoney" table="9" index="64"/>
+  <String name="toolsHeading" table="9" index="65"/>
   <String name="groupControl" table="9" index="44"/>
   <String name="group" table="9" index="45"/>
   <String name="toolControl" table="9" index="19"/>
   <String name="tool" table="9" index="20"/>
   <String name="buildControl" table="9" index="21"/>
   <String name="build" table="9" index="22"/>
+  <String name="cancelControl" table="9" index="66"/>
+  <String name="cancel" table="9" index="67"/>
   <String name="queryControl" table="9" index="23"/>
   <String name="query" table="9" index="24"/>
+  <String name="changesHeading" table="9" index="68"/>
+  <String name="undoControl" table="9" index="54"/>
+  <String name="undo" table="9" index="55"/>
+  <String name="bulldozerControl" table="9" index="69"/>
+  <String name="bulldozer" table="9" index="70"/>
+  <String name="mapHeading" table="9" index="71"/>
+  <String name="moveControl" table="9" index="2"/>
+  <String name="move" table="9" index="3"/>
   <String name="zoomControl" table="9" index="25"/>
   <String name="zoom" table="9" index="26"/>
   <String name="miniMapControl" table="9" index="27"/>
   <String name="miniMap" table="9" index="28"/>
-  <String name="dataControl" table="9" index="46"/>
-  <String name="data" table="9" index="47"/>
+  <String name="photoControl" table="9" index="50"/>
+  <String name="photo" table="9" index="51"/>
+  <String name="timeHeading" table="9" index="72"/>
+  <String name="pauseControl" table="9" index="4"/>
+  <String name="pause" table="9" index="5"/>
+  <String name="speedControl" table="9" index="6"/>
+  <String name="speed" table="9" index="7"/>
+  <String name="savingHeading" table="9" index="73"/>
+  <String name="saveControl" table="9" index="10"/>
+  <String name="save" table="9" index="11"/>
+  <String name="loadControl" table="9" index="12"/>
+  <String name="load" table="9" index="13"/>
+  <String name="onBarHeading" table="9" index="74"/>
   <String name="cityPanelControl" table="9" index="29"/>
   <String name="cityPanel" table="9" index="30"/>
-  <String name="newsControl" table="9" index="31"/>
-  <String name="news" table="9" index="32"/>
   <String name="demandControl" table="9" index="33"/>
   <String name="demand" table="9" index="34"/>
+  <String name="budgetControl" table="9" index="8"/>
+  <String name="budget" table="9" index="9"/>
+  <String name="newsControl" table="9" index="31"/>
+  <String name="news" table="9" index="32"/>
+  <String name="besideToolsHeading" table="9" index="75"/>
   <String name="neighboursControl" table="9" index="48"/>
   <String name="neighbours" table="9" index="49"/>
+  <String name="dataControl" table="9" index="46"/>
+  <String name="data" table="9" index="47"/>
+  <String name="windowKeysHeading" table="9" index="76"/>
   <String name="windowsControl" table="9" index="37"/>
   <String name="windows" table="9" index="38"/>
-  <String name="editingGuide" table="9" index="39"/>
-  <String name="cityGuide" table="9" index="41"/>
+  <String name="escapeControl" table="9" index="16"/>
+  <String name="escape" table="9" index="17"/>
+  <String name="helpControl" table="9" index="14"/>
+  <String name="help" table="9" index="15"/>
+  <String name="groundHeading" table="9" index="77"/>
+  <String name="ground" table="9" index="78"/>
+  <String name="parksHeading" table="9" index="79"/>
+  <String name="parks" table="9" index="80"/>
+  <String name="hospitalsHeading" table="9" index="81"/>
+  <String name="hospitals" table="9" index="82"/>
+  <String name="fireHeading" table="9" index="83"/>
+  <String name="fire" table="9" index="84"/>
+  <String name="floodHeading" table="9" index="85"/>
+  <String name="flood" table="9" index="86"/>
+  <String name="repairsHeading" table="9" index="87"/>
+  <String name="repairs" table="9" index="88"/>
+  <String name="connectionsHeading" table="9" index="89"/>
+  <String name="connections" table="9" index="90"/>
+  <String name="regionHeading" table="9" index="91"/>
+  <String name="region" table="9" index="92"/>
+  <String name="chatKeysHeading" table="9" index="93"/>
+  <String name="chatControl" table="9" index="42"/>
+  <String name="chat" table="9" index="43"/>
+  <String name="editorOpeningHeading" table="9" index="94"/>
+  <String name="editorOpening" table="9" index="95"/>
+  <String name="editorBuildingHeading" table="9" index="96"/>
+  <String name="editorBuilding" table="9" index="97"/>
+  <String name="editorDetailsHeading" table="9" index="98"/>
+  <String name="editorDetails" table="9" index="99"/>
+  <String name="editorTestingHeading" table="9" index="100"/>
+  <String name="editorTesting" table="9" index="101"/>
 
-  <Tab name="keys">
-    <Text name="row0" x="12" y="12" width="496" height="14" style="heading" string="keysHeading"/>
-    <Text name="key1" x="12" y="32" width="130" height="14" style="figure" string="moveControl"/>
-    <Text name="action1" x="142" y="32" width="366" height="14" style="dim" string="move"/>
-    <Text name="key2" x="12" y="52" width="130" height="14" style="figure" string="pauseControl"/>
-    <Text name="action2" x="142" y="52" width="366" height="14" style="dim" string="pause"/>
-    <Text name="key3" x="12" y="72" width="130" height="14" style="figure" string="speedControl"/>
-    <Text name="action3" x="142" y="72" width="366" height="14" style="dim" string="speed"/>
-    <Text name="key4" x="12" y="92" width="130" height="14" style="figure" string="budgetControl"/>
-    <Text name="action4" x="142" y="92" width="366" height="14" style="dim" string="budget"/>
-    <Text name="key5" x="12" y="112" width="130" height="14" style="figure" string="photoControl"/>
-    <Text name="action5" x="142" y="112" width="366" height="14" style="dim" string="photo"/>
-    <Text name="key6" x="12" y="132" width="130" height="14" style="figure" string="saveControl"/>
-    <Text name="action6" x="142" y="132" width="366" height="14" style="dim" string="save"/>
-    <Text name="key7" x="12" y="152" width="130" height="14" style="figure" string="loadControl"/>
-    <Text name="action7" x="142" y="152" width="366" height="14" style="dim" string="load"/>
-    <Text name="keyUndo" x="12" y="172" width="130" height="14" style="figure" string="undoControl"/>
-    <Text name="actionUndo" x="142" y="172" width="366" height="14" style="dim" string="undo"/>
-    <Text name="key8" x="12" y="192" width="130" height="14" style="figure" string="helpControl"/>
-    <Text name="action8" x="142" y="192" width="366" height="14" style="dim" string="help"/>
-    <Text name="key9" x="12" y="212" width="130" height="14" style="figure" string="chatControl"/>
-    <Text name="action9" x="142" y="212" width="366" height="14" style="dim" string="chat"/>
-    <Text name="key10" x="12" y="232" width="130" height="14" style="figure" string="escapeControl"/>
-    <Text name="action10" x="142" y="232" width="366" height="14" style="dim" string="escape"/>
-    <Text name="row11" x="12" y="252" width="496" height="14" style="heading" string="mouseHeading"/>
-    <Text name="key12" x="12" y="272" width="130" height="14" style="figure" string="groupControl"/>
-    <Text name="action12" x="142" y="272" width="366" height="14" style="dim" string="group"/>
-    <Text name="key13" x="12" y="292" width="130" height="14" style="figure" string="toolControl"/>
-    <Text name="action13" x="142" y="292" width="366" height="14" style="dim" string="tool"/>
-    <Text name="key14" x="12" y="312" width="130" height="14" style="figure" string="buildControl"/>
-    <Text name="action14" x="142" y="312" width="366" height="14" style="dim" string="build"/>
-    <Text name="key15" x="12" y="332" width="130" height="14" style="figure" string="queryControl"/>
-    <Text name="action15" x="142" y="332" width="366" height="14" style="dim" string="query"/>
-    <Text name="key16" x="12" y="352" width="130" height="14" style="figure" string="zoomControl"/>
-    <Text name="action16" x="142" y="352" width="366" height="14" style="dim" string="zoom"/>
-    <Text name="key17" x="12" y="372" width="130" height="14" style="figure" string="miniMapControl"/>
-    <Text name="action17" x="142" y="372" width="366" height="14" style="dim" string="miniMap"/>
-    <Text name="key18" x="12" y="392" width="130" height="14" style="figure" string="dataControl"/>
-    <Text name="action18" x="142" y="392" width="366" height="14" style="dim" string="data"/>
-    <Text name="key19" x="12" y="412" width="130" height="14" style="figure" string="cityPanelControl"/>
-    <Text name="action19" x="142" y="412" width="366" height="14" style="dim" string="cityPanel"/>
-    <Text name="key20" x="12" y="432" width="130" height="14" style="figure" string="newsControl"/>
-    <Text name="action20" x="142" y="432" width="366" height="14" style="dim" string="news"/>
-    <Text name="key21" x="12" y="452" width="130" height="14" style="figure" string="demandControl"/>
-    <Text name="action21" x="142" y="452" width="366" height="14" style="dim" string="demand"/>
-    <Text name="key22" x="12" y="472" width="130" height="14" style="figure" string="neighboursControl"/>
-    <Text name="action22" x="142" y="472" width="366" height="14" style="dim" string="neighbours"/>
-    <Text name="key23" x="12" y="492" width="130" height="14" style="figure" string="windowsControl"/>
-    <Text name="action23" x="142" y="492" width="366" height="14" style="dim" string="windows"/>
-  </Tab>
-  <Tab name="city">
-    <TextArea name="cityGuide" x="12" y="12" width="496" height="496" readOnly="true" string="cityGuide"/>
-  </Tab>
-  <Tab name="editing">
-    <TextArea name="editingGuide" x="12" y="12" width="496" height="496" readOnly="true" string="editingGuide"/>
-  </Tab>
+  <Pane name="gettingStarted" title="Getting Started">
+    <List name="startZonesPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="startPowerPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="startDemandPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="startMoneyPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <VStack name="gettingStartedPage" x="14" y="12" width="432" spacing="8">
+      <Text name="startZonesHeading" style="heading" string="startZonesHeading"/>
+      <HStack name="startZonesBox" spacing="0">
+        <VStack name="startZonesLeft" width="10"/>
+        <VStack name="startZonesSaid" spacing="8">
+          <VStack name="startZonesTop"/>
+          <Text name="startZones" style="figure" overflow="wrap" string="startZones"/>
+          <VStack name="startZonesBottom"/>
+        </VStack>
+        <VStack name="startZonesRight" width="10"/>
+      </HStack>
+      <VStack name="startZonesGap"/>
+      <Text name="startPowerHeading" style="heading" string="startPowerHeading"/>
+      <HStack name="startPowerBox" spacing="0">
+        <VStack name="startPowerLeft" width="10"/>
+        <VStack name="startPowerSaid" spacing="8">
+          <VStack name="startPowerTop"/>
+          <Text name="startPower" style="figure" overflow="wrap" string="startPower"/>
+          <VStack name="startPowerBottom"/>
+        </VStack>
+        <VStack name="startPowerRight" width="10"/>
+      </HStack>
+      <VStack name="startPowerGap"/>
+      <Text name="startDemandHeading" style="heading" string="startDemandHeading"/>
+      <HStack name="startDemandBox" spacing="0">
+        <VStack name="startDemandLeft" width="10"/>
+        <VStack name="startDemandSaid" spacing="8">
+          <VStack name="startDemandTop"/>
+          <Text name="startDemand" style="figure" overflow="wrap" string="startDemand"/>
+          <VStack name="startDemandBottom"/>
+        </VStack>
+        <VStack name="startDemandRight" width="10"/>
+      </HStack>
+      <VStack name="startDemandGap"/>
+      <Text name="startMoneyHeading" style="heading" string="startMoneyHeading"/>
+      <HStack name="startMoneyBox" spacing="0">
+        <VStack name="startMoneyLeft" width="10"/>
+        <VStack name="startMoneySaid" spacing="8">
+          <VStack name="startMoneyTop"/>
+          <Text name="startMoney" style="figure" overflow="wrap" string="startMoney"/>
+          <VStack name="startMoneyBottom"/>
+        </VStack>
+        <VStack name="startMoneyRight" width="10"/>
+      </HStack>
+      <VStack name="startMoneyGap"/>
+    </VStack>
+  </Pane>
+
+  <Pane name="building" title="Building">
+    <List name="toolsPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="changesPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <VStack name="buildingPage" x="14" y="12" width="432" spacing="8">
+      <Text name="toolsHeading" style="heading" string="toolsHeading"/>
+      <HStack name="toolsBox" spacing="0">
+        <VStack name="toolsLeft" width="10"/>
+        <VStack name="toolsSaid" spacing="8">
+          <VStack name="toolsTop"/>
+          <HStack name="groupRow" spacing="10">
+            <Text name="groupControl" width="128" style="value" string="groupControl"/>
+            <Text name="group" style="dim" overflow="wrap" string="group"/>
+          </HStack>
+          <HStack name="toolRow" spacing="10">
+            <Text name="toolControl" width="128" style="value" string="toolControl"/>
+            <Text name="tool" style="dim" overflow="wrap" string="tool"/>
+          </HStack>
+          <HStack name="buildRow" spacing="10">
+            <Text name="buildControl" width="128" style="value" string="buildControl"/>
+            <Text name="build" style="dim" overflow="wrap" string="build"/>
+          </HStack>
+          <HStack name="cancelRow" spacing="10">
+            <Text name="cancelControl" width="128" style="value" string="cancelControl"/>
+            <Text name="cancel" style="dim" overflow="wrap" string="cancel"/>
+          </HStack>
+          <HStack name="queryRow" spacing="10">
+            <Text name="queryControl" width="128" style="value" string="queryControl"/>
+            <Text name="query" style="dim" overflow="wrap" string="query"/>
+          </HStack>
+          <VStack name="toolsBottom"/>
+        </VStack>
+        <VStack name="toolsRight" width="10"/>
+      </HStack>
+      <VStack name="toolsGap"/>
+      <Text name="changesHeading" style="heading" string="changesHeading"/>
+      <HStack name="changesBox" spacing="0">
+        <VStack name="changesLeft" width="10"/>
+        <VStack name="changesSaid" spacing="8">
+          <VStack name="changesTop"/>
+          <HStack name="undoRow" spacing="10">
+            <Text name="undoControl" width="128" style="value" string="undoControl"/>
+            <Text name="undo" style="dim" overflow="wrap" string="undo"/>
+          </HStack>
+          <HStack name="bulldozerRow" spacing="10">
+            <Text name="bulldozerControl" width="128" style="value" string="bulldozerControl"/>
+            <Text name="bulldozer" style="dim" overflow="wrap" string="bulldozer"/>
+          </HStack>
+          <VStack name="changesBottom"/>
+        </VStack>
+        <VStack name="changesRight" width="10"/>
+      </HStack>
+      <VStack name="changesGap"/>
+    </VStack>
+  </Pane>
+
+  <Pane name="mapAndTime" title="Map and Time">
+    <List name="mapPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="timePanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="savingPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <VStack name="mapAndTimePage" x="14" y="12" width="432" spacing="8">
+      <Text name="mapHeading" style="heading" string="mapHeading"/>
+      <HStack name="mapBox" spacing="0">
+        <VStack name="mapLeft" width="10"/>
+        <VStack name="mapSaid" spacing="8">
+          <VStack name="mapTop"/>
+          <HStack name="moveRow" spacing="10">
+            <Text name="moveControl" width="128" style="value" string="moveControl"/>
+            <Text name="move" style="dim" overflow="wrap" string="move"/>
+          </HStack>
+          <HStack name="zoomRow" spacing="10">
+            <Text name="zoomControl" width="128" style="value" string="zoomControl"/>
+            <Text name="zoom" style="dim" overflow="wrap" string="zoom"/>
+          </HStack>
+          <HStack name="miniMapRow" spacing="10">
+            <Text name="miniMapControl" width="128" style="value" string="miniMapControl"/>
+            <Text name="miniMap" style="dim" overflow="wrap" string="miniMap"/>
+          </HStack>
+          <HStack name="photoRow" spacing="10">
+            <Text name="photoControl" width="128" style="value" string="photoControl"/>
+            <Text name="photo" style="dim" overflow="wrap" string="photo"/>
+          </HStack>
+          <VStack name="mapBottom"/>
+        </VStack>
+        <VStack name="mapRight" width="10"/>
+      </HStack>
+      <VStack name="mapGap"/>
+      <Text name="timeHeading" style="heading" string="timeHeading"/>
+      <HStack name="timeBox" spacing="0">
+        <VStack name="timeLeft" width="10"/>
+        <VStack name="timeSaid" spacing="8">
+          <VStack name="timeTop"/>
+          <HStack name="pauseRow" spacing="10">
+            <Text name="pauseControl" width="128" style="value" string="pauseControl"/>
+            <Text name="pause" style="dim" overflow="wrap" string="pause"/>
+          </HStack>
+          <HStack name="speedRow" spacing="10">
+            <Text name="speedControl" width="128" style="value" string="speedControl"/>
+            <Text name="speed" style="dim" overflow="wrap" string="speed"/>
+          </HStack>
+          <VStack name="timeBottom"/>
+        </VStack>
+        <VStack name="timeRight" width="10"/>
+      </HStack>
+      <VStack name="timeGap"/>
+      <Text name="savingHeading" style="heading" string="savingHeading"/>
+      <HStack name="savingBox" spacing="0">
+        <VStack name="savingLeft" width="10"/>
+        <VStack name="savingSaid" spacing="8">
+          <VStack name="savingTop"/>
+          <HStack name="saveRow" spacing="10">
+            <Text name="saveControl" width="128" style="value" string="saveControl"/>
+            <Text name="save" style="dim" overflow="wrap" string="save"/>
+          </HStack>
+          <HStack name="loadRow" spacing="10">
+            <Text name="loadControl" width="128" style="value" string="loadControl"/>
+            <Text name="load" style="dim" overflow="wrap" string="load"/>
+          </HStack>
+          <VStack name="savingBottom"/>
+        </VStack>
+        <VStack name="savingRight" width="10"/>
+      </HStack>
+      <VStack name="savingGap"/>
+    </VStack>
+  </Pane>
+
+  <Pane name="bar" title="The Bar">
+    <List name="onBarPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="besideToolsPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="windowKeysPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <VStack name="barPage" x="14" y="12" width="432" spacing="8">
+      <Text name="onBarHeading" style="heading" string="onBarHeading"/>
+      <HStack name="onBarBox" spacing="0">
+        <VStack name="onBarLeft" width="10"/>
+        <VStack name="onBarSaid" spacing="8">
+          <VStack name="onBarTop"/>
+          <HStack name="cityPanelRow" spacing="10">
+            <Text name="cityPanelControl" width="128" style="value" string="cityPanelControl"/>
+            <Text name="cityPanel" style="dim" overflow="wrap" string="cityPanel"/>
+          </HStack>
+          <HStack name="demandRow" spacing="10">
+            <Text name="demandControl" width="128" style="value" string="demandControl"/>
+            <Text name="demand" style="dim" overflow="wrap" string="demand"/>
+          </HStack>
+          <HStack name="budgetRow" spacing="10">
+            <Text name="budgetControl" width="128" style="value" string="budgetControl"/>
+            <Text name="budget" style="dim" overflow="wrap" string="budget"/>
+          </HStack>
+          <HStack name="newsRow" spacing="10">
+            <Text name="newsControl" width="128" style="value" string="newsControl"/>
+            <Text name="news" style="dim" overflow="wrap" string="news"/>
+          </HStack>
+          <VStack name="onBarBottom"/>
+        </VStack>
+        <VStack name="onBarRight" width="10"/>
+      </HStack>
+      <VStack name="onBarGap"/>
+      <Text name="besideToolsHeading" style="heading" string="besideToolsHeading"/>
+      <HStack name="besideToolsBox" spacing="0">
+        <VStack name="besideToolsLeft" width="10"/>
+        <VStack name="besideToolsSaid" spacing="8">
+          <VStack name="besideToolsTop"/>
+          <HStack name="neighboursRow" spacing="10">
+            <Text name="neighboursControl" width="128" style="value" string="neighboursControl"/>
+            <Text name="neighbours" style="dim" overflow="wrap" string="neighbours"/>
+          </HStack>
+          <HStack name="dataRow" spacing="10">
+            <Text name="dataControl" width="128" style="value" string="dataControl"/>
+            <Text name="data" style="dim" overflow="wrap" string="data"/>
+          </HStack>
+          <VStack name="besideToolsBottom"/>
+        </VStack>
+        <VStack name="besideToolsRight" width="10"/>
+      </HStack>
+      <VStack name="besideToolsGap"/>
+      <Text name="windowKeysHeading" style="heading" string="windowKeysHeading"/>
+      <HStack name="windowKeysBox" spacing="0">
+        <VStack name="windowKeysLeft" width="10"/>
+        <VStack name="windowKeysSaid" spacing="8">
+          <VStack name="windowKeysTop"/>
+          <HStack name="windowsRow" spacing="10">
+            <Text name="windowsControl" width="128" style="value" string="windowsControl"/>
+            <Text name="windows" style="dim" overflow="wrap" string="windows"/>
+          </HStack>
+          <HStack name="escapeRow" spacing="10">
+            <Text name="escapeControl" width="128" style="value" string="escapeControl"/>
+            <Text name="escape" style="dim" overflow="wrap" string="escape"/>
+          </HStack>
+          <HStack name="helpRow" spacing="10">
+            <Text name="helpControl" width="128" style="value" string="helpControl"/>
+            <Text name="help" style="dim" overflow="wrap" string="help"/>
+          </HStack>
+          <VStack name="windowKeysBottom"/>
+        </VStack>
+        <VStack name="windowKeysRight" width="10"/>
+      </HStack>
+      <VStack name="windowKeysGap"/>
+    </VStack>
+  </Pane>
+
+  <Pane name="city" title="The City">
+    <List name="groundPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="parksPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="hospitalsPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <VStack name="cityPage" x="14" y="12" width="432" spacing="8">
+      <Text name="groundHeading" style="heading" string="groundHeading"/>
+      <HStack name="groundBox" spacing="0">
+        <VStack name="groundLeft" width="10"/>
+        <VStack name="groundSaid" spacing="8">
+          <VStack name="groundTop"/>
+          <Text name="ground" style="figure" overflow="wrap" string="ground"/>
+          <VStack name="groundBottom"/>
+        </VStack>
+        <VStack name="groundRight" width="10"/>
+      </HStack>
+      <VStack name="groundGap"/>
+      <Text name="parksHeading" style="heading" string="parksHeading"/>
+      <HStack name="parksBox" spacing="0">
+        <VStack name="parksLeft" width="10"/>
+        <VStack name="parksSaid" spacing="8">
+          <VStack name="parksTop"/>
+          <Text name="parks" style="figure" overflow="wrap" string="parks"/>
+          <VStack name="parksBottom"/>
+        </VStack>
+        <VStack name="parksRight" width="10"/>
+      </HStack>
+      <VStack name="parksGap"/>
+      <Text name="hospitalsHeading" style="heading" string="hospitalsHeading"/>
+      <HStack name="hospitalsBox" spacing="0">
+        <VStack name="hospitalsLeft" width="10"/>
+        <VStack name="hospitalsSaid" spacing="8">
+          <VStack name="hospitalsTop"/>
+          <Text name="hospitals" style="figure" overflow="wrap" string="hospitals"/>
+          <VStack name="hospitalsBottom"/>
+        </VStack>
+        <VStack name="hospitalsRight" width="10"/>
+      </HStack>
+      <VStack name="hospitalsGap"/>
+    </VStack>
+  </Pane>
+
+  <Pane name="disasters" title="Disasters">
+    <List name="firePanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="floodPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="repairsPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <VStack name="disastersPage" x="14" y="12" width="432" spacing="8">
+      <Text name="fireHeading" style="heading" string="fireHeading"/>
+      <HStack name="fireBox" spacing="0">
+        <VStack name="fireLeft" width="10"/>
+        <VStack name="fireSaid" spacing="8">
+          <VStack name="fireTop"/>
+          <Text name="fire" style="figure" overflow="wrap" string="fire"/>
+          <VStack name="fireBottom"/>
+        </VStack>
+        <VStack name="fireRight" width="10"/>
+      </HStack>
+      <VStack name="fireGap"/>
+      <Text name="floodHeading" style="heading" string="floodHeading"/>
+      <HStack name="floodBox" spacing="0">
+        <VStack name="floodLeft" width="10"/>
+        <VStack name="floodSaid" spacing="8">
+          <VStack name="floodTop"/>
+          <Text name="flood" style="figure" overflow="wrap" string="flood"/>
+          <VStack name="floodBottom"/>
+        </VStack>
+        <VStack name="floodRight" width="10"/>
+      </HStack>
+      <VStack name="floodGap"/>
+      <Text name="repairsHeading" style="heading" string="repairsHeading"/>
+      <HStack name="repairsBox" spacing="0">
+        <VStack name="repairsLeft" width="10"/>
+        <VStack name="repairsSaid" spacing="8">
+          <VStack name="repairsTop"/>
+          <Text name="repairs" style="figure" overflow="wrap" string="repairs"/>
+          <VStack name="repairsBottom"/>
+        </VStack>
+        <VStack name="repairsRight" width="10"/>
+      </HStack>
+      <VStack name="repairsGap"/>
+    </VStack>
+  </Pane>
+
+  <Pane name="neighbourCities" title="Neighbours">
+    <List name="connectionsPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="regionPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="chatKeysPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <VStack name="neighbourCitiesPage" x="14" y="12" width="432" spacing="8">
+      <Text name="connectionsHeading" style="heading" string="connectionsHeading"/>
+      <HStack name="connectionsBox" spacing="0">
+        <VStack name="connectionsLeft" width="10"/>
+        <VStack name="connectionsSaid" spacing="8">
+          <VStack name="connectionsTop"/>
+          <Text name="connections" style="figure" overflow="wrap" string="connections"/>
+          <VStack name="connectionsBottom"/>
+        </VStack>
+        <VStack name="connectionsRight" width="10"/>
+      </HStack>
+      <VStack name="connectionsGap"/>
+      <Text name="regionHeading" style="heading" string="regionHeading"/>
+      <HStack name="regionBox" spacing="0">
+        <VStack name="regionLeft" width="10"/>
+        <VStack name="regionSaid" spacing="8">
+          <VStack name="regionTop"/>
+          <Text name="region" style="figure" overflow="wrap" string="region"/>
+          <VStack name="regionBottom"/>
+        </VStack>
+        <VStack name="regionRight" width="10"/>
+      </HStack>
+      <VStack name="regionGap"/>
+      <Text name="chatKeysHeading" style="heading" string="chatKeysHeading"/>
+      <HStack name="chatKeysBox" spacing="0">
+        <VStack name="chatKeysLeft" width="10"/>
+        <VStack name="chatKeysSaid" spacing="8">
+          <VStack name="chatKeysTop"/>
+          <HStack name="chatRow" spacing="10">
+            <Text name="chatControl" width="128" style="value" string="chatControl"/>
+            <Text name="chat" style="dim" overflow="wrap" string="chat"/>
+          </HStack>
+          <VStack name="chatKeysBottom"/>
+        </VStack>
+        <VStack name="chatKeysRight" width="10"/>
+      </HStack>
+      <VStack name="chatKeysGap"/>
+    </VStack>
+  </Pane>
+
+  <Pane name="editor" title="Scenario Editor">
+    <List name="editorOpeningPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="editorBuildingPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="editorDetailsPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <List name="editorTestingPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <VStack name="editorPage" x="14" y="12" width="432" spacing="8">
+      <Text name="editorOpeningHeading" style="heading" string="editorOpeningHeading"/>
+      <HStack name="editorOpeningBox" spacing="0">
+        <VStack name="editorOpeningLeft" width="10"/>
+        <VStack name="editorOpeningSaid" spacing="8">
+          <VStack name="editorOpeningTop"/>
+          <Text name="editorOpening" style="figure" overflow="wrap" string="editorOpening"/>
+          <VStack name="editorOpeningBottom"/>
+        </VStack>
+        <VStack name="editorOpeningRight" width="10"/>
+      </HStack>
+      <VStack name="editorOpeningGap"/>
+      <Text name="editorBuildingHeading" style="heading" string="editorBuildingHeading"/>
+      <HStack name="editorBuildingBox" spacing="0">
+        <VStack name="editorBuildingLeft" width="10"/>
+        <VStack name="editorBuildingSaid" spacing="8">
+          <VStack name="editorBuildingTop"/>
+          <Text name="editorBuilding" style="figure" overflow="wrap" string="editorBuilding"/>
+          <VStack name="editorBuildingBottom"/>
+        </VStack>
+        <VStack name="editorBuildingRight" width="10"/>
+      </HStack>
+      <VStack name="editorBuildingGap"/>
+      <Text name="editorDetailsHeading" style="heading" string="editorDetailsHeading"/>
+      <HStack name="editorDetailsBox" spacing="0">
+        <VStack name="editorDetailsLeft" width="10"/>
+        <VStack name="editorDetailsSaid" spacing="8">
+          <VStack name="editorDetailsTop"/>
+          <Text name="editorDetails" style="figure" overflow="wrap" string="editorDetails"/>
+          <VStack name="editorDetailsBottom"/>
+        </VStack>
+        <VStack name="editorDetailsRight" width="10"/>
+      </HStack>
+      <VStack name="editorDetailsGap"/>
+      <Text name="editorTestingHeading" style="heading" string="editorTestingHeading"/>
+      <HStack name="editorTestingBox" spacing="0">
+        <VStack name="editorTestingLeft" width="10"/>
+        <VStack name="editorTestingSaid" spacing="8">
+          <VStack name="editorTestingTop"/>
+          <Text name="editorTesting" style="figure" overflow="wrap" string="editorTesting"/>
+          <VStack name="editorTestingBottom"/>
+        </VStack>
+        <VStack name="editorTestingRight" width="10"/>
+      </HStack>
+      <VStack name="editorTestingGap"/>
+    </VStack>
+  </Pane>
+
+  <Pane name="tips" title="Tips">
+    <TextArea name="everyTip" x="14" y="12" width="432" height="376" readOnly="true"/>
+  </Pane>
 </UIScript>

@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.104
+
+- **Help is sorted by topic**, picked in a sidebar: getting started, building, the map and time, the bar, the city, disasters, neighbours, the scenario editor, and every tip. Getting Started is new, for a first city.
+- **A tip with the first city you open**, once each time the game starts, and a way to read the others. The city waits while you read. A challenge or a region opens without one.
+- **Turn tips off** in the settings, on the Game page: the tip window, the tips on the ticker, or both.
+
 ## 1.0.102
 
 - **Ctrl+Z undoes what you built or bulldozed**, and gives the money back, one stroke at a time. Ctrl+Y or Ctrl+Shift+Z does it again. On a Mac it's Cmd. It works until time moves, so pause to plan. A stroke that takes or ends a deal can't be undone, and nothing can in a region.

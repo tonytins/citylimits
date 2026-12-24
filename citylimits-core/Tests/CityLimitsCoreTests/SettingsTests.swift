@@ -71,6 +71,18 @@ struct SettingsTests {
         #expect(GameSettings.read(settings.text()).settings == settings)
     }
 
+    @Test func tipsShowUntilTheyreTurnedOffAndTheNextOneIsKept() {
+        var settings = GameSettings.read("{}").settings
+        #expect(settings.tipWindow && settings.tickerTips && settings.nextTip == 0)
+        (settings.tipWindow, settings.tickerTips, settings.nextTip) = (false, false, 7)
+        #expect(GameSettings.read(settings.text()).settings == settings)
+        // Restoring the defaults brings tips back, from where they were.
+        let restored = settings.withDefaults
+        #expect(restored.tipWindow && restored.tickerTips && restored.nextTip == 7)
+        let (bad, warning) = GameSettings.read(#"{"NextTip": -1}"#)
+        #expect(bad.nextTip == 0 && warning?.contains("NextTip") == true)
+    }
+
     @Test func aDisasterSlowsTheCityUntilThatsTurnedOff() {
         var settings = GameSettings.read("{}").settings
         #expect(settings.slowForDisasters)

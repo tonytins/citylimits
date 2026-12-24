@@ -4,7 +4,7 @@ The words the game shows are kept in tables, apart from the code, where they can
 
 The tables are in [`citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir`](../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
 
-A few words stay in the `.uix` documents: the tabs on a window's title bar and the hint in the city's name, which UIScript only takes as they are, and the `+`, `-`, and `x` on small buttons.
+A few words stay in the `.uix` documents: the tabs on a window's title bar, the rows of its sidebar, and the hint in the city's name, which UIScript only takes as they are, and the `+`, `-`, and `x` on small buttons.
 
 ## Editing a table
 
@@ -25,6 +25,8 @@ Buttons, menu items, tabs, and window titles are in title case, as Apple and Gno
 The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from, but for `tow`, the one that brings the main menu in. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, `{mayor}`, which is `Mayor Ann` or `Mayor` alone, and, in the population's milestone, `{count}`.
 
 The tips among the headlines are the `tip` set in the same file. One comes every few headlines, and oftener before anyone lives in the city. A tip is a plain sentence, as a tool would say it, rather than a headline: `Press Space to pause or resume.` It says how the base game works, so check that it does.
+
+The same tips are in the tip window, which opens with the first city played after the game starts, and on Help's Tips page. The window says what each is about and draws it, which goes by the tips' order: a tip put in, moved, or taken out needs the same done to `TipTopic.ofTips`, in `TipWindow.swift`, and a test fails until their numbers agree. A mod's tips have no topic. A player can turn off the window, the tips on the ticker, or both.
 
 A line's colour on the ticker says who's talking:
 

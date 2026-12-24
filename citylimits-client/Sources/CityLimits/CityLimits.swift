@@ -156,6 +156,8 @@ struct CityLimits {
             let mods = installed()
             return (loaded.city, file, words(from: mods), note(of: mods.problems) + loaded.notes)
         }
+        // A tip is for the first city played, once each time the game starts.
+        var hasShownTip = false
         var isQuitting = false
         // The land for something new, or nil when the player goes back for what they were asked
         // before it, which the menu shows again, or quits.
@@ -197,7 +199,7 @@ struct CityLimits {
                 let mods = installed()
                 let session = HostSession(
                     region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
-                    photosFolder: folders.photosFolder, words: words(from: mods), splash: splashWindows())
+                    photosFolder: folders.photosFolder, words: words(from: mods), showsTips: settings.settings.tickerTips, splash: splashWindows())
                 while session.leaving == nil {
                     if WindowShouldClose() { session.askToQuit() }
                     session.update()
@@ -249,7 +251,7 @@ struct CityLimits {
                 let leave = playInRegion { identity in
                     let session = RegionSession(
                         request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder,
-                        photosFolder: folders.photosFolder, words: words(from: installed()), splash: splashWindows())
+                        photosFolder: folders.photosFolder, words: words(from: installed()), showsTips: settings.settings.tickerTips, splash: splashWindows())
                     while session.leaving == nil {
                         if WindowShouldClose() { session.askToQuit() }
                         session.update()
@@ -278,6 +280,7 @@ struct CityLimits {
                     definitions: definitions, words: playing.words)
                 session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }
+                if !hasShownTip { hasShownTip = session.showTip() }
                 while session.leaving == nil {
                     if WindowShouldClose() { session.askToQuit() }
                     session.update()

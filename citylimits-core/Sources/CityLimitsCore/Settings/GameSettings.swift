@@ -7,6 +7,8 @@ public struct GameSettings: Equatable, Sendable {
     public static let windowHeights = 480...2160
     public static let speeds = GameSpeed.paused.rawValue...GameSpeed.superFast.rawValue
     public static let autosaveSlotCounts = 0...2
+    /// More tips than the game and its mods have, as the window goes round.
+    public static let tipNumbers = 0...9999
     /// The biggest settings file read; anything bigger isn't settings.
     public static let maxFileBytes = 64 * 1024
 
@@ -26,6 +28,12 @@ public struct GameSettings: Equatable, Sendable {
     public var monsters = true
     /// Whether a disaster brings a city back to normal speed.
     public var slowForDisasters = true
+    /// Whether a tip is shown with the first city opened after the game starts.
+    public var tipWindow = true
+    /// Whether tips run among the ticker's headlines.
+    public var tickerTips = true
+    /// The tip the tip window opens on next, counted from 0.
+    public var nextTip = 0
     /// Whether the city behind the main menu scrolls by.
     public var movingSkyline = true
     /// Whether the main menu comes up as soon as the game has loaded.
@@ -41,7 +49,7 @@ public struct GameSettings: Equatable, Sendable {
 
     public static func == (lhs: GameSettings, rhs: GameSettings) -> Bool {
         lhs.switches == rhs.switches && lhs.windowWidth == rhs.windowWidth && lhs.windowHeight == rhs.windowHeight
-            && lhs.speed == rhs.speed && lhs.autosaveSlots == rhs.autosaveSlots && lhs.modsOff == rhs.modsOff && JSON.object(lhs.kept) == JSON.object(rhs.kept)
+            && lhs.speed == rhs.speed && lhs.autosaveSlots == rhs.autosaveSlots && lhs.nextTip == rhs.nextTip && lhs.modsOff == rhs.modsOff && JSON.object(lhs.kept) == JSON.object(rhs.kept)
     }
 
     // The on-or-off settings, by their names in the file.
@@ -51,6 +59,7 @@ public struct GameSettings: Equatable, Sendable {
             ("Earthquakes", \.earthquakes), ("Meltdowns", \.meltdowns), ("AirCrashes", \.airCrashes),
             ("Shipwrecks", \.shipwrecks), ("Tornadoes", \.tornadoes), ("Monsters", \.monsters),
             ("MovingSkyline", \.movingSkyline), ("SkipIntro", \.skipIntro), ("SlowForDisasters", \.slowForDisasters),
+            ("TipWindow", \.tipWindow), ("TickerTips", \.tickerTips),
         ]
     }
 
@@ -69,12 +78,12 @@ public struct GameSettings: Equatable, Sendable {
     }
 
     /// These settings with everything the player chooses in the settings window back to its default.
-    /// The mods switched off stay off, and the window's size, the speed a city opens at, and what
-    /// this build doesn't know stay too.
+    /// The mods switched off stay off, and the window's size, the speed a city opens at, the next
+    /// tip, and what this build doesn't know stay too.
     public var withDefaults: GameSettings {
         var settings = GameSettings()
         (settings.windowWidth, settings.windowHeight) = (windowWidth, windowHeight)
-        (settings.speed, settings.modsOff, settings.kept) = (speed, modsOff, kept)
+        (settings.speed, settings.nextTip, settings.modsOff, settings.kept) = (speed, nextTip, modsOff, kept)
         return settings
     }
 
@@ -93,6 +102,7 @@ public struct GameSettings: Equatable, Sendable {
             ("WindowHeight", windowHeights, { $0.windowHeight = $1 }),
             ("Speed", speeds, { $0.speed = GameSpeed(rawValue: $1) ?? .normal }),
             ("AutosaveSlots", autosaveSlotCounts, { $0.autosaveSlots = $1 }),
+            ("NextTip", tipNumbers, { $0.nextTip = $1 }),
         ]
         for (key, value) in fields {
             if let (_, range, set) = numbers.first(where: { $0.0 == key }) {
@@ -133,7 +143,7 @@ public struct GameSettings: Equatable, Sendable {
     public func text() -> String {
         var fields: [(key: String, value: JSON)] = [
             ("WindowWidth", .int(windowWidth)), ("WindowHeight", .int(windowHeight)), ("Speed", .int(speed.rawValue)),
-            ("AutosaveSlots", .int(autosaveSlots)),
+            ("AutosaveSlots", .int(autosaveSlots)), ("NextTip", .int(nextTip)),
         ]
         fields += Self.switchNames.map { ($0.name, .bool(self[keyPath: $0.path])) }
         fields.append((Self.modsOffName, .array(modsOff.sorted().map(JSON.string))))

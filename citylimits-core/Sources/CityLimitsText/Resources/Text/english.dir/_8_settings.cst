@@ -47,3 +47,8 @@
 46.speedHeading ^Speed^
 47.slowForDisastersLabel ^Slow for disasters^
 48.slowForDisastersAbout ^A disaster brings back normal speed.^
+49.tipsHeading ^Tips^
+50.tipWindowLabel ^Tip window^
+51.tipWindowAbout ^Shows a tip with the first city you open.^
+52.tickerTipsLabel ^Tips on the ticker^
+53.tickerTipsAbout ^Tips run among the headlines.^

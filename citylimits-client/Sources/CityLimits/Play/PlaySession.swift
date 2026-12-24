@@ -22,6 +22,7 @@ final class PlaySession {
     private let gameMenu = GameMenuWindow()
     private let leaveWindow = LeaveWindow()
     private let settingsWindow = SettingsWindow()
+    private let tipWindow: TipWindow
     private let load: LoadWindow
     private let settings: SettingsKeeper
     private let citiesFolder: URL
@@ -49,6 +50,7 @@ final class PlaySession {
     ) {
         screen = CityScreen(city: city, assets: assets, speed: settings.settings.speed, words: words)
         screen.photosFolder = photosFolder
+        tipWindow = TipWindow(assets: assets)
         load = LoadWindow(folders: [citiesFolder, CityFiles.builtInFolder], definitions: definitions)
         self.settings = settings
         self.citiesFolder = citiesFolder
@@ -58,6 +60,7 @@ final class PlaySession {
         screen.add(gameMenu.frame, dims: true)
         screen.add(leaveWindow.frame, dims: true)
         settingsWindow.add(to: screen)
+        screen.add(tipWindow.frame, dims: true)
         screen.add(load.frame, dims: true) { [unowned load] bounds in load.draw(in: bounds) }
         screen.cableNews = { [unowned self] in cableDesk.next(aroundAlone: self.city, random: &newsRandom) }
         screen.onEscape = { [unowned self] in gameMenu.open(in: screen.windows) }
@@ -68,6 +71,13 @@ final class PlaySession {
         }
         gameMenu.onChoice = { [unowned self] choice in choose(choice) }
         screen.slowsForDisasters = { [unowned settings] in settings.settings.slowForDisasters }
+        screen.showsTips = { [unowned settings] in settings.settings.tickerTips }
+        // The next start goes on from the last one read.
+        tipWindow.onShow = { [unowned settings] number in settings.settings.nextTip = min(number + 1, GameSettings.tipNumbers.upperBound) }
+        tipWindow.onChoice = { [unowned settings] shows in
+            settings.settings.tipWindow = shows
+            settings.save()
+        }
         load.onOpen = { [unowned self] loaded, file in leaveOrAsk(.open(loaded, file: file)) }
         settingsWindow.onChange = { [unowned settings, unowned city] chosen in
             settings.settings = chosen
@@ -86,6 +96,15 @@ final class PlaySession {
         if let challenge = city.challenge, challenge.won == nil {
             screen.advise(gameText.string(AlertText.meetGoals, challenge.name, challenge.ends))
         }
+    }
+
+    /// Shows a tip over the city, and says whether it did: not when the player has turned them off,
+    /// the mods in use leave none, or the city is a challenge, which has a briefing of its own.
+    func showTip() -> Bool {
+        let tips = screen.tips
+        guard settings.settings.tipWindow, city.challenge == nil, !tips.isEmpty else { return false }
+        tipWindow.open(tips, at: settings.settings.nextTip, in: screen.windows)
+        return true
     }
 
     /// Puts a line from the game on the ticker, in yellow.

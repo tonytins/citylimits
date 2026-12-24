@@ -56,6 +56,7 @@ final class EditorSession {
         screen.add(details.frame, dims: true)
         screen.onEscape = { [unowned self] in menu.open(testing: edit.isTesting, in: screen.windows) }
         screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }
+        screen.showsTips = { [unowned settings] in settings.settings.tickerTips }
         screen.isTyping = { [unowned self] in details.isTyping }
         screen.cityPanel.onEditScenario = { [unowned self] in
             guard !edit.isTesting else { return }
