@@ -207,7 +207,7 @@ enum StrokeText {
         guard result.changed else { return empty(result) }
         let price = free ? gameText.string(ToolText.forFree) : gameText.string(ToolText.forPrice, result.cost)
         let zoned = result.tilesChanged / ZoneLayout.parts
-        let tiles = result.tilesChanged == 1 ? gameText.string(ToolText.oneTile) : gameText.string(ToolText.tiles, result.tilesChanged)
+        let tiles = tiles(result.tilesChanged)
         switch action {
         case .bulldoze: return gameText.string(ToolText.cleared, tiles, price)
         case .road: return gameText.string(ToolText.builtRoad, tiles, price)
@@ -226,6 +226,26 @@ enum StrokeText {
             let zones = zoned == 1 ? gameText.string(ToolText.oneZone) : gameText.string(ToolText.zones, zoned)
             return gameText.string(ToolText.zoned, zones, price)
         }
+    }
+
+    /// What came of undoing or redoing a stroke.
+    static func result(of command: CityCommand, _ result: CommandResult) -> String {
+        switch result {
+        case .built(let result):
+            let tiles = tiles(result.tilesChanged)
+            if command == .redo {
+                return gameText.string(ToolText.redone, tiles, result.cost == 0 ? gameText.string(ToolText.forFree) : gameText.string(ToolText.forPrice, result.cost))
+            }
+            return result.cost == 0 ? gameText.string(ToolText.undone, tiles) : gameText.string(ToolText.undoneForMoney, tiles, result.cost)
+        case .refused(.nothingToUndo): return gameText.string(ToolText.nothingToUndo)
+        case .refused(.nothingToRedo): return gameText.string(ToolText.nothingToRedo)
+        case .refused(let reason): return reason.words
+        case .done: return ""
+        }
+    }
+
+    private static func tiles(_ count: Int) -> String {
+        count == 1 ? gameText.string(ToolText.oneTile) : gameText.string(ToolText.tiles, count)
     }
 
     // Why a stroke changes nothing, in the same words before it's let go as after.

@@ -120,14 +120,18 @@ extension CitySimulation {
 
     /// Uses a tool, and sees to the deals it began or ended: placing a deal's building takes the
     /// deal, and bulldozing the last of them backs out, for its fee, after which it isn't offered again until as
-    /// long has gone by as after a refusal.
+    /// long has gone by as after a refusal. A stroke can be undone until time moves, but not one that
+    /// a deal hangs on, nor what came before it: residents have had their say.
     func build(_ stroke: BuildStroke) -> BuildResult {
         let before = buildingTally.kinds
-        let result = builder.apply(stroke)
+        var change: StrokeChange?
+        let result = builder.apply(stroke) { change = self.change(planned: $0) }
+        if let change { strokes.add(change, at: tickCount) }
         // The scenario editor makes no deals.
         guard result.changed, !builder.buildsForFree else { return result }
         let after = buildingTally.kinds
         for building in definitions.buildings where building.deal != nil && before.contains(building.id) != after.contains(building.id) {
+            strokes.clear()
             let isAgreed = after.contains(building.id)
             if isAgreed {
                 rating.hold(-(building.deal?.rating ?? 0), on: .deals)

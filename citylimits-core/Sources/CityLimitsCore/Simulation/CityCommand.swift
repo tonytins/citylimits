@@ -4,6 +4,9 @@
 /// the same whenever it arrives.
 public enum CityCommand: Hashable, Sendable {
     case build(BuildStroke)
+    /// Takes back the last stroke since time last moved, or does the last one taken back again.
+    case undo
+    case redo
     case setTaxRate(Int)
     case setFunding(roads: Int, fire: Int, police: Int)
     case setOrdinance(String, enacted: Bool)
@@ -35,9 +38,13 @@ public enum CityCommand: Hashable, Sendable {
     /// Something about a power contract with the real city on a side.
     case power(Side, PowerCommand)
 
-    /// Whether it's only for a city outside a region, which knows its mayors by its players.
+    /// Whether it's only for a city outside a region, which knows its mayors by its players, and
+    /// whose clock doesn't wait for one of them to change their mind.
     public var isOfflineOnly: Bool {
-        if case .setMayor = self { true } else { false }
+        switch self {
+        case .setMayor, .undo, .redo: true
+        default: false
+        }
     }
 
     /// Whether it's for whoever runs the city, such as a region's host, and not for its player.
@@ -92,6 +99,9 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case disasterUnderWay
     /// Nothing is owed to that lender.
     case noLoan
+    /// Nothing was built since time last moved, or it's all been undone.
+    case nothingToUndo
+    case nothingToRedo
 }
 
 /// What came of a command. One that wasn't taken changed nothing.
@@ -125,6 +135,10 @@ extension CitySimulation {
             // Far enough off the map, a stroke's arithmetic could overflow.
             guard stroke.isWithinReach else { return .built(BuildResult(status: .refused, reason: .offTheMap)) }
             return .built(build(stroke))
+        case .undo:
+            return undoStroke()
+        case .redo:
+            return redoStroke()
         case .setTaxRate(let rate):
             return budget.setTaxRate(rate) ? .done : .refused(.taxRateOutOfRange)
         case .setFunding(let roads, let fire, let police):
@@ -197,6 +211,10 @@ extension CityCommand {
         case .build(let stroke):
             let type = stroke.type.map { " \($0)" } ?? ""
             return "build \(stroke.action.fileName) \(stroke.startX) \(stroke.startY) \(stroke.endX) \(stroke.endY)\(type)"
+        case .undo:
+            return "undo"
+        case .redo:
+            return "redo"
         case .setTaxRate(let rate):
             return "tax \(rate)"
         case .setFunding(let roads, let fire, let police):
@@ -274,6 +292,12 @@ extension CityCommand {
             var stroke = BuildStroke(action, try number(1), try number(2), type: type)
             stroke.drag(to: try number(3), try number(4))
             self = .build(stroke)
+        case "undo":
+            try expect(0...0, "undo")
+            self = .undo
+        case "redo":
+            try expect(0...0, "redo")
+            self = .redo
         case "tax":
             try expect(1...1, "tax <percent>")
             self = .setTaxRate(try number(0))

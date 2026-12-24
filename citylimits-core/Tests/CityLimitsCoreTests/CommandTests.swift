@@ -13,6 +13,7 @@ struct CityCommandTests {
         (.borrow("acorn"), "borrow acorn"), (.payOff("acorn"), "payoff acorn"),
         (.build(stroke(.road, 2, 10, 61, 10)), "build Road 2 10 61 10"),
         (.build(stroke(.zoneResidential, -1, 4, 9, 4, type: "row-houses")), "build ZoneResidential -1 4 9 4 row-houses"),
+        (.undo, "undo"), (.redo, "redo"),
         (.setTaxRate(9), "tax 9"), (.cutTax(to: 8), "taxcut 8"),
         (.setFunding(roads: 100, fire: 0, police: 50), "funding 100 0 50"),
         (.setOrdinance("smoke-detectors", enacted: true), "ordinance smoke-detectors on"),
@@ -50,7 +51,7 @@ struct CityCommandTests {
     }
 
     @Test(arguments: [
-        "", " ", "tax", "tax ", "tax 7 8", "tax  7", "tax seven", "tax 99999999999999999999", "TAX 7", "build", "build Road 1 2 3",
+        "", " ", "tax", "tax ", "tax 7 8", "tax  7", "tax seven", "undo 2", "redo all", "tax 99999999999999999999", "TAX 7", "build", "build Road 1 2 3",
         "build Castle 1 2 3 4", "build Road 1 2 3 x", "build Road 1 2 3 4 row-houses", "build ZoneResidential 1 2 3 4 a b",
         "funding 1 2", "ordinance a", "ordinance a yes", "petition", "petition a", "petition a maybe", "petition a decline now", "taxcut", "taxcut low", "offer", "offer take", "breakdeal up", "rename", "rename ",
         "rename abcdefghijklmnopqrstuvwxyz0123456789", "rename a\tb", "mayor ", "mayor a\tb", "mayor abcdefghijklmnopqrstuvwxyz0123456789", "disasters", "disasters none Fire", "disasters Locusts", "quit",
@@ -83,6 +84,7 @@ struct CityCommandTests {
 
     @Test(arguments: [
         (CityCommand.setTaxRate(-1), CommandRefusal.taxRateOutOfRange), (.setTaxRate(.max), .taxRateOutOfRange), (.cutTax(to: 5), .noPetition),
+        (.undo, .nothingToUndo), (.redo, .nothingToRedo),
         (.borrow("shark"), .noLender), (.payOff("acorn"), .noLoan),
         (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),
         (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.declinePetition("free-cake"), .noPetition), (.allowPetition("smokeDetectors"), .noPetition), (.acceptOffer, .noOffer), (.declineOffer, .noOffer), (.withdrawOffer, .noOffer),

@@ -231,6 +231,7 @@ public enum HelpText: String, TextKey {
     case title
     case saveControlMac
     case loadControlMac
+    case undoControlMac
 }
 
 /// The budget.
@@ -598,6 +599,11 @@ public enum ToolText: String, TextKey {
     case offTheMap
     case refused
     case zoneTypeMissing
+    case undone
+    case undoneForMoney
+    case redone
+    case nothingToUndo
+    case nothingToRedo
     case tooManyZoneTypes
     case buildingMissing
     case notForSale
@@ -606,8 +612,8 @@ public enum ToolText: String, TextKey {
     public var variables: Int {
         switch self {
         case .price, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
-            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding: 1
-        case .tile, .nameAndPrice, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned: 2
+            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding, .undone: 1
+        case .tile, .nameAndPrice, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned, .undoneForMoney, .redone: 2
         default: 0
         }
     }
@@ -879,6 +885,7 @@ public enum RegionText: String, TextKey {
     case hostSetsSpeed
     case hostKeepsCity
     case hostOpensCities
+    case noUndo
     case tooFast
     case notDone
     case mayor

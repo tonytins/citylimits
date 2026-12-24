@@ -16,6 +16,9 @@
 // In their place on a Mac, where Ctrl works too.
 52.saveControlMac ^Cmd+S^
 53.loadControlMac ^Cmd+O^
+54.undoControl ^Ctrl+Z, Ctrl+Y^
+55.undo ^Undo and redo building while paused, outside a region^
+56.undoControlMac ^Cmd+Z, Shift+Cmd+Z^
 14.helpControl ^F1^
 15.help ^Open or close this help^
 16.escapeControl ^Escape^

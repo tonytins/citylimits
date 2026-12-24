@@ -137,6 +137,8 @@ public final class CitySimulation {
     public let menaces = Menaces()
     /// What residents make of the mayor.
     public internal(set) var rating = MayorRating()
+    // What the player can undo, until time moves.
+    var strokes = StrokeHistory()
     private let growth: ZoneGrowth
     // What came of the vehicles' last move, kept so a step doesn't make a list.
     private var vehicleEvents: [VehicleEvent] = []

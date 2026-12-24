@@ -424,6 +424,22 @@ final class CityScreen {
         }
     }
 
+    /// Undoes or redoes a stroke when its keys are pressed, and says beside the pointer what came of
+    /// it. A stroke still being dragged is dropped instead. For the sessions whose city waits.
+    func undoByKeys() {
+        guard let command = ShortcutKeys.undoOrRedo else { return }
+        if view.stroke != nil {
+            if command == .undo { view.cancelStroke() }
+            return
+        }
+        orders.give(command) { [unowned self] result in
+            guard let result else { return }
+            hint = StrokeText.result(of: command, result)
+            hintLeft = Self.hintSeconds
+            builtAt = nil
+        }
+    }
+
     // MARK: Each frame
 
     /// The bottom of the space the map has, above the tools and the bar.

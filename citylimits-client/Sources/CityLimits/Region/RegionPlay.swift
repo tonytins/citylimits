@@ -285,6 +285,7 @@ final class RegionPlay {
             let isShortcut = ShortcutKeys.areHeld
             if isShortcut, IsKeyPressed(.s) { screen.advise(gameText.string(RegionText.hostKeepsCity)) }
             if isShortcut, IsKeyPressed(.o) { screen.advise(gameText.string(RegionText.hostOpensCities)) }
+            if ShortcutKeys.undoOrRedo != nil { screen.advise(gameText.string(RegionText.noUndo)) }
             if !isShortcut, IsKeyPressed(.t) { openChat() }
         }
         screen.run(elapsed)

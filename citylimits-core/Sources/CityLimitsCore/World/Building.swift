@@ -327,9 +327,10 @@ public final class CityBuilder {
         if !treasury.canAfford(plan.cost) { plan.refuse(.notEnoughFunds) }
     }
 
-    /// Does a stroke's work and pays for it, or says why not.
+    /// Does a stroke's work and pays for it, or says why not. `willChange` hears of the plan once
+    /// it's paid for, before a tile has changed.
     @discardableResult
-    func apply(_ stroke: BuildStroke) -> BuildResult {
+    func apply(_ stroke: BuildStroke, willChange: (BuildPlan) -> Void = { _ in }) -> BuildResult {
         plan(stroke, into: applying)
         let plan = applying
         if let result = plan.emptyResult { return result }
@@ -337,6 +338,7 @@ public final class CityBuilder {
             return BuildResult(status: .refused, reason: .notEnoughFunds, cost: plan.cost)
         }
 
+        willChange(plan)
         // The plan, just made, used the number the map names the type with now.
         if let id = stroke.type { _ = map.typeNumber(for: id) }
         var roadsChanged = false

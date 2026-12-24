@@ -39,6 +39,7 @@
 38.hostSetsSpeed ^The host sets the speed^
 39.hostKeepsCity ^The host keeps the city, and saves it^
 40.hostOpensCities ^No other city can be opened in a region^
+210.noUndo ^Building can't be undone in a region^
 41.tooFast ^Too many changes at once. The last wasn't made^
 42.notDone ^The host refused that: %s^
 43.mayor ^Mayor %s^

@@ -33,6 +33,7 @@ Only the game uses raylib, for the window and drawing, and [Hudini](https://gith
 - **The map is the state.** `TileMap` is a grid of tiles, 120 by 100, and the only record of what is where. There's no second list of buildings: the simulation and the drawing both read the tiles.
 - **`perform` is the way in.** Whatever a player does is a `CityCommand`, such as a stroke of road or a new tax rate. `perform` checks it, since it may have come over a network, and does it or says why not.
 - **`tick` is the way on.** Each call runs one step.
+- **Undo holds values, not cities.** `StrokeHistory` keeps each tile a stroke changed, as it was and as it became, with its cost. `undo` and `redo` are commands that put the one or the other back, so they replay from a log. The history ends when time moves.
 - **`onEvent` is the way out.** Messages, disasters, and offers are told as they happen, for the ticker or a log to put into words.
 
 ### A step

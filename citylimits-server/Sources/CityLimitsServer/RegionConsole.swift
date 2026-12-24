@@ -52,7 +52,7 @@ public struct RegionConsole {
             let id = try fields.requiredString("city")
             let command = try CityCommand(line: fields.requiredString("command"))
             guard !command.isRegionOnly else { throw FormatError("command: only the region itself tells a city of the others.") }
-            guard !command.isOfflineOnly else { throw FormatError("command: a region's mayors are its players.") }
+            guard !command.isOfflineOnly else { throw FormatError("command: '\(command.line)' is only for a city outside a region.") }
             try fields.finish(noun: noun)
             let result = if let host { try host.perform(command, in: id) } else { try region.perform(command, in: id) }
             switch result {

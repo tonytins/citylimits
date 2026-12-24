@@ -266,7 +266,7 @@ final class DemandWindow {
 @MainActor
 final class HelpWindow {
     let frame: WindowFrame
-    private let view = Interface.view("help", fallbackSize: Vector2(x: 520, y: 500))
+    private let view = Interface.view("help", fallbackSize: Vector2(x: 520, y: 520))
 
     init() {
         frame = Interface.frame(view, title: gameText.string(HelpText.title))
@@ -274,6 +274,7 @@ final class HelpWindow {
         #if os(macOS)
         view.setText(gameText.string(HelpText.saveControlMac), named: "key6")
         view.setText(gameText.string(HelpText.loadControlMac), named: "key7")
+        view.setText(gameText.string(HelpText.undoControlMac), named: "keyUndo")
         #endif
     }
 

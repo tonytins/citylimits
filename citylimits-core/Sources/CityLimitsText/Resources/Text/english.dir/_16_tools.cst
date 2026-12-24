@@ -77,3 +77,10 @@
 78.buildingMissing ^Building not installed^
 79.notForSale ^Not for sale^
 80.builtBuilding ^Built it %s^
+
+// Undoing and redoing: how many tiles, then what it gives back or costs.
+81.undone ^Undone: %s^
+82.undoneForMoney ^Undone: %s, $%s back^
+83.redone ^Redone: %s %s^
+84.nothingToUndo ^Nothing built since time last moved^
+85.nothingToRedo ^Nothing to redo^

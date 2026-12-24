@@ -126,6 +126,8 @@ The commands are:
 | `rename <name>` | |
 | `disasters none`, or the ones that may strike | Such as `disasters Fire Flood` |
 
+`undo`, `redo`, and `mayor <name>` are for a city outside a region, and refused here.
+
 ### Power contracts
 
 Two cities side by side can sell power from one to the other, when their power lines meet at the border. Offers wait until they're answered or withdrawn.

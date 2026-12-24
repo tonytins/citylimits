@@ -110,6 +110,7 @@ final class PlaySession {
             let isShortcut = ShortcutKeys.areHeld
             if isShortcut, IsKeyPressed(.s) { save(confirmed: false) }
             if isShortcut, IsKeyPressed(.o) { load.open(in: screen.windows) }
+            screen.undoByKeys()
         }
         screen.run(elapsed)
         keepSaving(elapsed)

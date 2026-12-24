@@ -154,6 +154,19 @@ struct BuildingKindTests {
         #expect(city.perform(.declinePetition(Self.deal)) == .refused(.noPetition))
     }
 
+    /// Residents have had their say about it, so neither taking a deal nor ending one is undone, nor
+    /// what came before.
+    @Test func aDealEndsWhatCanBeUndone() {
+        let city = Self.short()
+        #expect(city.perform(.build(BuildStroke(.park, 20, 20))).wasTaken)
+        #expect(Self.place(Self.warehouse, 10, 10, in: city).changed)
+        #expect(city.perform(.undo) == .refused(.nothingToUndo))
+        #expect(city.perform(.build(BuildStroke(.park, 22, 20))).wasTaken)
+        #expect(city.perform(.build(BuildStroke(.bulldoze, 10, 10))).wasTaken)
+        #expect(city.perform(.undo) == .refused(.nothingToUndo))
+        #expect(city.perform(.build(BuildStroke(.park, 24, 20))).wasTaken && city.perform(.undo).wasTaken)
+    }
+
     @Test func aDealWaitsForAPlaceButNotForAVillageOrARefusal() {
         let city = Self.short()
         // The trouble is over, and the mayor is still looking for a place.
