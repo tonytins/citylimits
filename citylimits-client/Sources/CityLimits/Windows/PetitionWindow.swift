@@ -162,7 +162,7 @@ final class PetitionWindow {
         view.setText(gameText.string(now.agree), named: "agree")
         for name in ["agree", "turnDown"] { view.setDisabled(!now.isStanding, named: name) }
         view.setImage(portraits.portrait(of: city.definitions.petitioner(for: petition)), named: "petitioner")
-        view.fitHeight()
+        view.fitHeightOverAnswers()
     }
 
     private func refreshOpinion() {
@@ -177,7 +177,7 @@ final class PetitionWindow {
         opinionView.setText(advisor.name, named: "name")
         opinionView.setText(now.words, named: "words")
         opinionView.setImage(portraits.portrait(of: advisor), named: "advisor")
-        opinionView.fitHeight()
+        opinionView.fitHeightOverAnswers()
     }
 
     /// Draws the petition's window, with an edge around the portrait.

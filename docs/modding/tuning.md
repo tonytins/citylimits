@@ -436,7 +436,7 @@ Clicking something in the city with the Query tool opens a window about it. A mo
 
 `<description>` is a line about it, 1 to 120 characters, at the bottom of the window.
 
-`<readings>` adds up to four rows under the game's own. Each `<reading>` has a `label` and one of the rest:
+`<readings>` adds up to four rows under what the building is and does, and over what's around it. Each `<reading>` has a `label` and one of the rest:
 
 | Attribute | What it shows | Limits |
 |---|---|---|
@@ -508,7 +508,7 @@ An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an
 | `id` | Who to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `name` | What they're called | 1 to 80 characters |
 | `role` | What they do, under their name. A new one's is `Advisor` | 1 to 80 characters |
-| `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 50 by 50 in the Meet window, and at 100 by 100 in their own and beside their opinion |
+| `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 54 by 68 in the Meet window, where about a tenth is cut from each side, and at 100 by 100 in their own and beside their opinion |
 | `<introduction>` | What they say when they have no advice open, with `{name}`, `{mayor}`, and `{city}` | 1 to 400 characters |
 | `<opinions>` | [What they think of ordinances](#what-they-think-of-a-petition), an `<opinion>` each | 1 to 400 characters each, 65 in all |
 

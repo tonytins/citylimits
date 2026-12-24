@@ -542,7 +542,7 @@ final class CityScreen {
         if neighbours.isShown(in: windows) { neighbours.refresh(in: windows) }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(query.frame) { query.refresh(in: windows) }
-        if meet.isShown(in: windows) { meet.refresh() }
+        if meet.isShown(in: windows) { meet.refresh(in: windows) }
         if windows.isOpen(advisor.frame) { advisor.refresh() }
         if windows.isOpen(petition.frame) { petition.refresh(in: windows) }
         if windows.isOpen(offer.frame) { offer.refresh() }

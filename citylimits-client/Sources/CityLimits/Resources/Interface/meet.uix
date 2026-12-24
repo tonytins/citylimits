@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Who the mayor can meet: the advisors, by their portraits, over the petitions, which scroll. An
      advisor opens in a window of their own (advisor.uix), and so does a petition (petition.uix).
-     There's a button for each of up to 16 advisors, and the game hides the ones nobody has, and makes
-     the window as high as what's shown. -->
+     There's a button for each of up to 16 advisors, seven to a row, and the game hides the ones
+     nobody has. The window keeps its size: the game gives the petitions the room under the last row. -->
 <UIScript version="1">
-  <Window width="452" height="240"/>
+  <Window width="452" height="400"/>
 
+  <String name="advisors" table="26" index="170"/>
   <String name="petitions" table="26" index="24"/>
+  <String name="nobodyAsks" table="26" index="171"/>
 
-  <VStack name="page" x="12" y="12" width="428" spacing="12">
-    <Grid name="advisors" cellWidth="50" cellHeight="50" spacing="4">
-      <Button name="advisor1"/>
-      <Button name="advisor2"/>
-      <Button name="advisor3"/>
-      <Button name="advisor4"/>
-      <Button name="advisor5"/>
-      <Button name="advisor6"/>
-      <Button name="advisor7"/>
-      <Button name="advisor8"/>
-      <Button name="advisor9"/>
-      <Button name="advisor10"/>
-      <Button name="advisor11"/>
-      <Button name="advisor12"/>
-      <Button name="advisor13"/>
-      <Button name="advisor14"/>
-      <Button name="advisor15"/>
-      <Button name="advisor16"/>
-    </Grid>
-    <VStack name="asking" spacing="4">
-      <Text name="petitionsLabel" style="dim" string="petitions"/>
-      <List name="petitions" height="60" style="list" selectable="true"/>
-    </VStack>
-  </VStack>
+  <Text name="advisorsLabel" x="12" y="12" width="428" height="14" style="heading" string="advisors"/>
+  <Grid name="advisors" x="12" y="32" width="428" height="220" cellWidth="54" cellHeight="68" spacing="8">
+    <Button name="advisor1"/>
+    <Button name="advisor2"/>
+    <Button name="advisor3"/>
+    <Button name="advisor4"/>
+    <Button name="advisor5"/>
+    <Button name="advisor6"/>
+    <Button name="advisor7"/>
+    <Button name="advisor8"/>
+    <Button name="advisor9"/>
+    <Button name="advisor10"/>
+    <Button name="advisor11"/>
+    <Button name="advisor12"/>
+    <Button name="advisor13"/>
+    <Button name="advisor14"/>
+    <Button name="advisor15"/>
+    <Button name="advisor16"/>
+  </Grid>
+  <Text name="petitionsLabel" x="12" y="112" width="428" height="14" style="heading" string="petitions"/>
+  <List name="petitions" x="12" y="132" width="428" height="256" style="list" selectable="true"/>
+  <Text name="nobodyAsks" x="18" y="138" width="408" height="14" style="dim" string="nobodyAsks"/>
 </UIScript>

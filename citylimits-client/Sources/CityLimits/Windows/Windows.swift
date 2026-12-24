@@ -55,8 +55,12 @@ func closeOrMinimize(_ event: WindowFrame.Event, _ frame: WindowFrame, in window
 }
 
 extension UIView {
-    /// Makes the window as high as what it shows, over the margin every window has.
+    /// Makes the window as high as what it shows, over the margin every window has, and never lower
+    /// than its document's least height.
     func fitHeight() { setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: 12))) }
+
+    /// The same for a window whose answers keep to its bottom, 24 high in a margin of their own.
+    func fitHeightOverAnswers() { setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: 48))) }
 
     /// Fills a place the document leaves for it with a colour, in a window drawn at `window`.
     func fill(_ place: String, with color: Color, in window: Rectangle) {

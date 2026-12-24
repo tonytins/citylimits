@@ -25,6 +25,7 @@
 14.zackRole ^Transportation Advisor^
 15.zackIntroduction ^Hey, {mayor}. {name}, transportation. I look after the roads, the rails, and everyone stuck between them. For the record, no train has ever circled the block looking for parking.^
 
+170.advisors ^Advisors^
 24.petitions ^Petitions^
 25.enact ^Enact^
 26.turnDown ^Turn Down^
@@ -232,6 +233,7 @@ We want {ordinance}. We'd hate to leave {city}. We'd be loud about it, too.^
 128.nextAdvisor ^Next Advisor^
 
 // In Meet, when nobody asks for anything.
+171.nobodyAsks ^Nobody is waiting^
 
 // A year that looks too short for a payment on a loan. {payment} is what's due, and {short} what's missing of it.
 159.loanHeadline ^Loan Payment Coming Up; {city} Turns Out Its Pockets^

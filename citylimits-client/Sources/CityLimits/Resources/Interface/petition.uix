@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A petition, whose title says what's asked for: who's asking, who for, and their plea, what it would do, an
-     answer each way, and the way to what the advisors think of it (opinion.uix). The game fills in
-     the portrait and every word, and makes the window as high as they need. -->
+<!-- A petition, whose title says what's asked for: who's asking, who for, and their plea, what it
+     would do, an answer each way, and the way to what the advisors think of it (opinion.uix). The
+     game fills in the portrait and every word. The window's least height holds the game's own, and
+     it only grows for a mod's. -->
 <UIScript version="1">
-  <Window width="440" height="240"/>
+  <Window width="440" height="302" minWidth="440" minHeight="302"/>
 
   <String name="ask" table="26" index="29"/>
   <String name="turnDown" table="26" index="26"/>
@@ -18,11 +19,12 @@
       </VStack>
     </HStack>
     <Text name="effects" style="dim" overflow="wrap"/>
-    <HStack name="answers" spacing="8">
-      <Button name="agree" width="124" height="24" style="primary"/>
-      <Button name="turnDown" width="104" height="24" string="turnDown" style="button"/>
-      <HStack name="gap"/>
-      <Button name="ask" width="136" height="24" string="ask" style="button"/>
-    </HStack>
   </VStack>
+
+  <HStack name="answers" x="12" y="266" edgeOffsetBottom="12" width="416" spacing="8">
+    <Button name="agree" width="124" height="24" style="primary"/>
+    <Button name="turnDown" width="104" height="24" string="turnDown" style="button"/>
+    <HStack name="gap"/>
+    <Button name="ask" width="136" height="24" string="ask" style="button"/>
+  </HStack>
 </UIScript>

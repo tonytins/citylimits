@@ -76,7 +76,7 @@ final class AdvisorWindow {
         view.setHidden(now.headline == nil, named: "headline")
         view.setText(now.headline ?? "", named: "headline")
         view.setText(now.words, named: "words")
-        view.fitHeight()
+        view.fitHeightOverAnswers()
     }
 
     /// Draws the window, with an edge around the portrait.

@@ -10,14 +10,15 @@ final class QueryWindow {
     // Out of the middle, where what was clicked usually is.
     private static let start = Vector2(x: 16, y: 16)
     private static let mostRows = 13
-    // The document's rows are 18 pixels apart from the first, and the window ends below the last,
-    // or below what's under the picture.
-    private static let firstRow: Float = 34
+    // The readings are 18 pixels apart, with a line between the building's own and what's around it.
     private static let rowHeight: Float = 18
-    private static let margin: Float = 10
+    private static let ruleHeight: Float = 9
+    private static let panelPadding: Float = 8
+    private static let gap: Float = 10
+    private static let margin: Float = 12
 
     let frame: WindowFrame
-    private let view = Interface.view("query", fallbackSize: Vector2(x: 340, y: 320))
+    private let view = Interface.view("query", fallbackSize: Vector2(x: 340, y: 254))
     private let city: CitySimulation
     private var query: CityQuery?
     /// Told when the player asks for the budget.
@@ -58,45 +59,69 @@ final class QueryWindow {
     private func show(_ query: CityQuery) {
         self.query = query
         let words = gameText.words(for: query, in: city)
-        set(words.name, on: "name")
+        view.setText(fitted(words.name, to: "name", size: Interface.theme.textSizes.largeTitle, theme: Interface.boldTheme), named: "name")
         view.setText(words.condition ?? "", named: "condition")
-        for index in 0..<Self.mostRows {
-            let row = words.rows.indices.contains(index) ? words.rows[index] : nil
-            // A mod's words can be wider than the game's.
-            set(row?.label ?? "", on: "label\(index + 1)")
-            set(row?.value ?? "", on: "value\(index + 1)")
-        }
         view.setHidden(!words.isInBudget, named: "budget")
         let hasDeal = if case .building(_, .some) = query.details { true } else { false }
         // The editor makes no deals.
         let canBackOut = hasDeal && onBackOut != nil && !city.builder.buildsForFree
         view.setHidden(!canBackOut, named: "backOut")
         let underPicture = (view.bounds(named: canBackOut ? "backOut" : words.isInBudget ? "budget" : "condition", at: .zero)).map { $0.y + $0.height } ?? 0
-        let underRows = Self.firstRow + Float(words.rows.count) * Self.rowHeight
-        var bottom = max(underPicture, underRows)
-        if var place = view.bounds(named: "description", at: .zero) {
-            let lines = words.description.map {
-                Interface.theme.wrappedLines(for: $0, size: Interface.theme.textSizes.body, maximumWidth: Int(place.width))
-            } ?? []
-            place.y = bottom + Self.margin
-            place.height = Float(lines.count) * Self.rowHeight
-            view.setBounds(place, named: "description")
-            view.setText(lines.joined(separator: "\n"), named: "description")
-            if !lines.isEmpty { bottom = place.y + place.height }
+        let lines = words.description.map {
+            Interface.theme.wrappedLines(for: $0, size: Interface.theme.textSizes.body, maximumWidth: Int(view.windowSize.x - Self.margin * 2))
+        } ?? []
+        layOut(underReadings: place(words.rows, over: words.surroundings), underPicture: underPicture, description: lines)
+    }
+
+    // Fills the readings from the top down, and returns where the last of them ends.
+    private func place(_ own: [GameText.QueryWords.Row], over surroundings: [GameText.QueryWords.Row]) -> Float {
+        var y = (view.bounds(named: "panel", at: .zero)?.y ?? 0) + Self.panelPadding
+        for index in 0..<Self.mostRows {
+            let isOwn = own.indices.contains(index)
+            let row = isOwn ? own[index] : surroundings.indices.contains(index - own.count) ? surroundings[index - own.count] : nil
+            if index == own.count, var rule = view.bounds(named: "rule", at: .zero) {
+                rule.y = y + 1
+                view.setBounds(rule, named: "rule")
+                view.setHidden(own.isEmpty, named: "rule")
+                if !own.isEmpty { y += Self.ruleHeight }
+            }
+            let (label, value) = ("label\(index + 1)", "value\(index + 1)")
+            for name in [label, value, value + "Warning"] {
+                guard var place = view.bounds(named: name, at: .zero) else { continue }
+                place.y = y
+                view.setBounds(place, named: name)
+            }
+            // A mod's words can be wider than the game's.
+            view.setText(fitted(row?.label ?? "", to: label, theme: Interface.theme), named: label)
+            view.show(fitted(row?.value ?? "", to: value, theme: Interface.boldTheme), named: value, warning: row?.isProblem ?? false)
+            if row != nil { y += Self.rowHeight }
         }
-        view.setWindowSize(Vector2(x: view.windowSize.x, y: bottom + Self.margin))
+        return y - Self.rowHeight + Float(Interface.theme.textSizes.body)
+    }
+
+    // The panel reaches down to the window's margin, or to the description when there's one.
+    private func layOut(underReadings: Float, underPicture: Float, description lines: [String]) {
+        guard var panel = view.bounds(named: "panel", at: .zero), var words = view.bounds(named: "description", at: .zero) else { return }
+        words.height = Float(lines.count) * Self.rowHeight
+        let described = lines.isEmpty ? 0 : words.height + Self.gap
+        let bottom = max(underReadings + Self.panelPadding, underPicture)
+        view.setWindowSize(Vector2(x: view.windowSize.x, y: bottom + described + Self.margin))
+        panel.height = view.windowSize.y - Self.margin - described - panel.y
+        words.y = panel.y + panel.height + Self.gap
+        view.setBounds(panel, named: "panel")
+        view.setBounds(words, named: "description")
+        view.setText(lines.joined(separator: "\n"), named: "description")
     }
 
     // Shortened to its place, as a mod's words can be too long for it.
-    private func set(_ text: String, on name: String) {
-        let room = view.bounds(named: name, at: .zero)?.width ?? 0
-        let theme = name.hasPrefix("label") ? Interface.theme : Interface.boldTheme
-        view.setText(Interface.shortened(text, size: theme.textSizes.body, to: room, theme: theme), named: name)
+    private func fitted(_ text: String, to name: String, size: Int = Interface.theme.textSizes.body, theme: InterfaceTheme) -> String {
+        Interface.shortened(text, size: size, to: view.bounds(named: name, at: .zero)?.width ?? 0, theme: theme)
     }
 
     /// Draws the window, with the place as `map` draws it.
     func draw(in window: Rectangle, map: MapRenderer, fireFrame: Int) {
         frame.draw(in: window)
+        if !view.isHidden(named: "rule") { view.fill("rule", with: Interface.theme.border, in: window) }
         let content = WindowFrame.content(in: window)
         guard let query, let picture = view.bounds(named: "picture", at: Vector2(x: content.x, y: content.y)) else { return }
         map.drawBuilding(query, in: picture, fireFrame: fireFrame)

@@ -44,8 +44,8 @@ sprites/obj6-0.png   the tornado; obj6-1 and obj6-2 the rest of its spin
 ## The advisors
 
 `advisors/` holds a portrait of each of the game's advisors, 100 by 100 pixels, named by their id:
-`kit.png`, `ciara.png`, and `zack.png`. They're pixel art at twice its size, so the Meet window draws
-them at 50 by 50 with nothing lost. An advisor with no portrait has a plain silhouette.
+`kit.png`, `ciara.png`, and `zack.png`. They're pixel art at twice its size. The Meet window draws
+them at 54 by 68, smoothed, with about a tenth cut from each side. An advisor with no portrait has a plain silhouette.
 
 ## The buildings
 

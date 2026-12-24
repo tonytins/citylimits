@@ -8,11 +8,15 @@ import Raylib
 final class AdvisorPortraits {
     /// Half the size the largest portraits are drawn at, and all of it.
     private static let sizes = [50, 100]
+    /// A thumbnail's width over its height, inside its button's edge in `meet.uix`.
+    private static let shape: Float = 52 / 66
 
     private let assets: GameAssets
     // The mods', by their files.
     private var brought: [String: Texture2D] = [:]
     private let silhouette = drawnSilhouette()
+    // The middles of the advisors' portraits, by their ids, for the Meet window.
+    private var thumbnails: [String: Texture2D] = [:]
 
     /// What couldn't be loaded: a line for the news ticker, and the file, for the log.
     private(set) var problems: [(text: String, file: String?)] = []
@@ -33,6 +37,25 @@ final class AdvisorPortraits {
             SetTextureFilter(texture, .bilinear)
             brought[file] = texture
         }
+        for advisor in definitions.advisors { thumbnails[advisor.id] = Self.middle(of: portrait(of: advisor)) }
+    }
+
+    /// An advisor's portrait with its sides cut, to the shape Meet shows them in.
+    func thumbnail(of advisor: AdvisorSpec) -> Texture2D { thumbnails[advisor.id] ?? portrait(of: advisor) }
+
+    // Nil when the picture can't be read back.
+    private static func middle(of portrait: Texture2D) -> Texture2D? {
+        var image = LoadImageFromTexture(portrait)
+        defer { UnloadImage(image) }
+        guard IsImageValid(image) else { return nil }
+        let (size, width) = (Float(image.height), (Float(image.height) * shape).rounded())
+        ImageCrop(&image, Rectangle(x: ((Float(image.width) - width) / 2).rounded(), y: 0, width: width, height: size))
+        // Drawn smaller than it is, where thin lines drop out without these.
+        ImageMipmaps(&image)
+        let texture = LoadTextureFromImage(image)
+        guard IsTextureValid(texture) else { return nil }
+        SetTextureFilter(texture, .trilinear)
+        return texture
     }
 
     /// An advisor's portrait.
@@ -57,10 +80,12 @@ final class AdvisorPortraits {
         return texture
     }
 
-    /// Releases the mods' portraits and the silhouette. Call before `CloseWindow`.
+    /// Releases the mods' portraits, the thumbnails, and the silhouette. Call before `CloseWindow`.
     func unload() {
         for texture in brought.values { UnloadTexture(texture) }
         brought.removeAll()
+        for texture in thumbnails.values { UnloadTexture(texture) }
+        thumbnails.removeAll()
         UnloadTexture(silhouette)
     }
 }

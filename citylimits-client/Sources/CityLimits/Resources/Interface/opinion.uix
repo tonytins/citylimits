@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- What one advisor thinks of a petition, over its window, laid out as their own window is
-     (advisor.uix). The title is their role. The game fills in the portrait and the words, and makes
-     the window as high as they need. -->
+     (advisor.uix). The title is their role. The game fills in the portrait and the words. The
+     window's least height holds the game's own, and it only grows for a mod's. -->
 <UIScript version="1">
-  <Window width="400" height="180"/>
+  <Window width="400" height="180" minWidth="400" minHeight="180"/>
 
   <String name="next" table="26" index="128"/>
   <String name="ok" table="1" index="1"/>
@@ -18,10 +18,11 @@
         <Text name="name" style="dim" alignment="center" overflow="wrap"/>
       </VStack>
     </HStack>
-    <HStack name="answers" spacing="8">
-      <Button name="next" width="120" height="24" string="next" style="button"/>
-      <HStack name="gap"/>
-      <Button name="ok" width="100" height="24" string="ok" style="primary"/>
-    </HStack>
   </VStack>
+
+  <HStack name="answers" x="12" y="144" edgeOffsetBottom="12" width="376" spacing="8">
+    <Button name="next" width="120" height="24" string="next" style="button"/>
+    <HStack name="gap"/>
+    <Button name="ok" width="100" height="24" string="ok" style="primary"/>
+  </HStack>
 </UIScript>

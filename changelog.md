@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 0.9.924
+
+- **Meet has room for more advisors.** It's one size however many petitions there are, with larger portraits, seven to a row. Point at one to see who they are.
+- **Query puts a building's own facts first**, over how things are around it. No power or no road is in red.
+- **Advisors, petitions, and replies stay the same size** from one to the next, with their buttons in the same place.
+- **For modders**: an advisor's portrait is cut a little at the sides in Meet, and a mod's readings are over a building's surroundings in the Query window.
+
 ## 0.9.923
 
 - **The city panel is redrawn, and stays one size.** Overview has the city's people and demand by zone, and its money, with gains in green and losses in red.

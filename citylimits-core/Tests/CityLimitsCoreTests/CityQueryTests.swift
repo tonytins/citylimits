@@ -136,11 +136,15 @@ struct CityQueryTests {
         build(.fireStation, 20, 20, in: city)
         func words(_ x: Int, _ y: Int) throws -> GameText.QueryWords { GameText.english.words(for: try #require(CityQuery(city, x, y)), in: city) }
         #expect(try words(2, 2).name == "Road")
-        #expect(try words(2, 2).rows.map(\.label) == ["Traffic", "Funding", "Land value", "Crime", "Pollution"])
+        #expect(try words(2, 2).rows.map(\.label) == ["Traffic", "Funding"])
+        #expect(try words(2, 2).surroundings.map(\.label) == ["Land value", "Crime", "Pollution"])
         #expect(try words(2, 2).isInBudget && !words(10, 10).isInBudget)
         #expect(try words(10, 10).name == "Residential zone" && words(10, 10).condition == nil)
-        #expect(try words(10, 10).rows.prefix(3).map { [$0.label, $0.value] } == [["Growth", "Undeveloped"], ["Power", "No"], ["Road or rail", "No"]])
-        #expect(try words(20, 20).rows.map(\.label) == ["Upkeep", "Funding", "Cover", "Power", "Road or rail", "Land value", "Crime", "Pollution", "Architect"])
+        #expect(try words(10, 10).rows.first.map { [$0.label, $0.value] } == ["Growth", "Undeveloped"])
+        #expect(try words(10, 10).surroundings.prefix(2).map { [$0.label, $0.value] } == [["Power", "No"], ["Road or rail", "No"]])
+        // Only what holds a building back is a problem.
+        #expect(try words(10, 10).surroundings.map(\.isProblem) == [true, true, false, false, false])
+        #expect(try words(20, 20).rows.map(\.label) == ["Upkeep", "Funding", "Cover", "Architect"])
         #expect(try words(20, 20).rows.prefix(3).map(\.value) == ["$100 a year", "100%", "25%"])
         let architect = try #require(words(20, 20).rows.last).value
         #expect(GameText.english.lines(QueryText.architectName).contains(architect))

@@ -1,46 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- What the Query tool was clicked on, in a window that stays open beside the map: its picture,
-     which the game draws into its region, what's wrong there and the way to the
-     budget under it, and out of the deal a building stands by, its name, and its readings, filled from the top down. The game makes the window
-     as high as they need. -->
+     which the game draws into its region, with what's wrong there, the way to the budget, and out of
+     the deal a building stands by under it, and beside it its name over a panel of readings. The
+     game fills those from the top down: the building's own, a line, and what's around it. The window
+     is only higher than this for a mod's readings and description. -->
 <UIScript version="1">
-  <Window width="340" height="320"/>
+  <Window width="340" height="254" minWidth="340" minHeight="254"/>
 
   <String name="budget" table="25" index="65"/>
 
   <Region name="picture" x="12" y="12" width="96" height="96"/>
-  <Text name="name" x="120" y="12" width="208" height="14" style="heading"/>
+  <Text name="name" x="120" y="12" width="208" height="20" style="largeFigure"/>
   <Text name="condition" x="12" y="112" width="96" height="14" style="warning"/>
 
   <Button name="budget" x="12" y="130" width="96" height="20" style="button" string="budget"/>
   <Button name="backOut" x="12" y="154" width="96" height="20" style="button"/>
 
-  <Text name="label1" x="120" y="34" width="88" height="14" style="dim"/>
-  <Text name="value1" x="212" y="34" width="116" height="14" style="value"/>
-  <Text name="label2" x="120" y="52" width="88" height="14" style="dim"/>
-  <Text name="value2" x="212" y="52" width="116" height="14" style="value"/>
-  <Text name="label3" x="120" y="70" width="88" height="14" style="dim"/>
-  <Text name="value3" x="212" y="70" width="116" height="14" style="value"/>
-  <Text name="label4" x="120" y="88" width="88" height="14" style="dim"/>
-  <Text name="value4" x="212" y="88" width="116" height="14" style="value"/>
-  <Text name="label5" x="120" y="106" width="88" height="14" style="dim"/>
-  <Text name="value5" x="212" y="106" width="116" height="14" style="value"/>
-  <Text name="label6" x="120" y="124" width="88" height="14" style="dim"/>
-  <Text name="value6" x="212" y="124" width="116" height="14" style="value"/>
-  <Text name="label7" x="120" y="142" width="88" height="14" style="dim"/>
-  <Text name="value7" x="212" y="142" width="116" height="14" style="value"/>
-  <Text name="label8" x="120" y="160" width="88" height="14" style="dim"/>
-  <Text name="value8" x="212" y="160" width="116" height="14" style="value"/>
-  <Text name="label9" x="120" y="178" width="88" height="14" style="dim"/>
-  <Text name="value9" x="212" y="178" width="116" height="14" style="value"/>
-  <Text name="label10" x="120" y="196" width="88" height="14" style="dim"/>
-  <Text name="value10" x="212" y="196" width="116" height="14" style="value"/>
-  <Text name="label11" x="120" y="214" width="88" height="14" style="dim"/>
-  <Text name="value11" x="212" y="214" width="116" height="14" style="value"/>
-  <Text name="label12" x="120" y="232" width="88" height="14" style="dim"/>
-  <Text name="value12" x="212" y="232" width="116" height="14" style="value"/>
-  <Text name="label13" x="120" y="250" width="88" height="14" style="dim"/>
-  <Text name="value13" x="212" y="250" width="116" height="14" style="value"/>
+  <List name="panel" x="120" y="40" width="208" height="202" style="list"/>
+  <Visual name="rule" x="128" y="48" width="192" height="1"/>
+  <Text name="label1" x="128" y="48" width="72" height="14" style="dim"/>
+  <Text name="value1" x="204" y="48" width="116" height="14" style="value"/>
+  <Text name="value1Warning" x="204" y="48" width="116" height="14" style="warning"/>
+  <Text name="label2" x="128" y="66" width="72" height="14" style="dim"/>
+  <Text name="value2" x="204" y="66" width="116" height="14" style="value"/>
+  <Text name="value2Warning" x="204" y="66" width="116" height="14" style="warning"/>
+  <Text name="label3" x="128" y="84" width="72" height="14" style="dim"/>
+  <Text name="value3" x="204" y="84" width="116" height="14" style="value"/>
+  <Text name="value3Warning" x="204" y="84" width="116" height="14" style="warning"/>
+  <Text name="label4" x="128" y="102" width="72" height="14" style="dim"/>
+  <Text name="value4" x="204" y="102" width="116" height="14" style="value"/>
+  <Text name="value4Warning" x="204" y="102" width="116" height="14" style="warning"/>
+  <Text name="label5" x="128" y="120" width="72" height="14" style="dim"/>
+  <Text name="value5" x="204" y="120" width="116" height="14" style="value"/>
+  <Text name="value5Warning" x="204" y="120" width="116" height="14" style="warning"/>
+  <Text name="label6" x="128" y="138" width="72" height="14" style="dim"/>
+  <Text name="value6" x="204" y="138" width="116" height="14" style="value"/>
+  <Text name="value6Warning" x="204" y="138" width="116" height="14" style="warning"/>
+  <Text name="label7" x="128" y="156" width="72" height="14" style="dim"/>
+  <Text name="value7" x="204" y="156" width="116" height="14" style="value"/>
+  <Text name="value7Warning" x="204" y="156" width="116" height="14" style="warning"/>
+  <Text name="label8" x="128" y="174" width="72" height="14" style="dim"/>
+  <Text name="value8" x="204" y="174" width="116" height="14" style="value"/>
+  <Text name="value8Warning" x="204" y="174" width="116" height="14" style="warning"/>
+  <Text name="label9" x="128" y="192" width="72" height="14" style="dim"/>
+  <Text name="value9" x="204" y="192" width="116" height="14" style="value"/>
+  <Text name="value9Warning" x="204" y="192" width="116" height="14" style="warning"/>
+  <Text name="label10" x="128" y="210" width="72" height="14" style="dim"/>
+  <Text name="value10" x="204" y="210" width="116" height="14" style="value"/>
+  <Text name="value10Warning" x="204" y="210" width="116" height="14" style="warning"/>
+  <Text name="label11" x="128" y="228" width="72" height="14" style="dim"/>
+  <Text name="value11" x="204" y="228" width="116" height="14" style="value"/>
+  <Text name="value11Warning" x="204" y="228" width="116" height="14" style="warning"/>
+  <Text name="label12" x="128" y="246" width="72" height="14" style="dim"/>
+  <Text name="value12" x="204" y="246" width="116" height="14" style="value"/>
+  <Text name="value12Warning" x="204" y="246" width="116" height="14" style="warning"/>
+  <Text name="label13" x="128" y="264" width="72" height="14" style="dim"/>
+  <Text name="value13" x="204" y="264" width="116" height="14" style="value"/>
+  <Text name="value13Warning" x="204" y="264" width="116" height="14" style="warning"/>
 
   <!-- What a mod says of it, which the game puts under all the rest. -->
   <Text name="description" x="12" y="280" width="316" height="54" style="dim"/>

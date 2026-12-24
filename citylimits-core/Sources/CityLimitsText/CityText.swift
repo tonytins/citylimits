@@ -214,11 +214,16 @@ extension GameText {
         public struct Row: Hashable, Sendable {
             public let label: String
             public let value: String
+            /// Whether it holds the building back.
+            public var isProblem = false
         }
 
         public let name: String
         public let condition: String?
+        /// What it is and does, with what mods say of it last.
         public let rows: [Row]
+        /// How it is around it.
+        public let surroundings: [Row]
         /// Whether the budget pays for it, so the window has a way there.
         public let isInBudget: Bool
         /// What a mod says of it.
@@ -262,11 +267,6 @@ extension GameText {
             if let fee { add(.backingOut, "$" + NewsDesk.grouped(fee)) }
         case .nothingMore: break
         }
-        if let isPowered = query.isPowered { add(.power, string(isPowered ? QueryText.yes : .no)) }
-        if let isReached = query.isReached { add(.road, string(isReached ? QueryText.yes : .no)) }
-        add(.landValue, string(Self.word(for: query.landValue)))
-        add(.crime, string(Self.word(for: query.crime)))
-        add(.pollution, string(Self.word(for: query.pollution)))
         let architects = lines(QueryText.architectName)
         if let number = query.architect, !architects.isEmpty { add(.architect, architects[Int(number % UInt64(architects.count))]) }
 
@@ -280,6 +280,15 @@ extension GameText {
             rows.append(QueryWords.Row(label: extra.label, value: value))
         }
 
+        var surroundings: [QueryWords.Row] = []
+        for (label, isThere) in [(QueryText.power, query.isPowered), (.road, query.isReached)] {
+            guard let isThere else { continue }
+            surroundings.append(QueryWords.Row(label: string(label), value: string(isThere ? QueryText.yes : .no), isProblem: !isThere))
+        }
+        for (label, grade) in [(QueryText.landValue, query.landValue), (.crime, query.crime), (.pollution, query.pollution)] {
+            surroundings.append(QueryWords.Row(label: string(label), value: string(Self.word(for: grade))))
+        }
+
         let condition: QueryText? = switch query.condition {
         case .burning: .burning
         case .flooded: .flooded
@@ -291,7 +300,7 @@ extension GameText {
         let name = query.state.isZoned
             ? city.definitions.zone(of: query.state, on: city.map).name
             : readout(query.x, query.y, on: city.map, definitions: city.definitions)
-        return QueryWords(name: name, condition: condition.map { string($0) }, rows: rows, isInBudget: isInBudget, description: query.description)
+        return QueryWords(name: name, condition: condition.map { string($0) }, rows: rows, surroundings: surroundings, isInBudget: isInBudget, description: query.description)
     }
 
     private static func word(for grade: CityQuery.Grade) -> QueryText {

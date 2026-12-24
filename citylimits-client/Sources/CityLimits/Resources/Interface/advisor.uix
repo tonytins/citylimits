@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- One advisor, whose role is the title: the headline over their advice, or how they introduce
      themselves when they have none, beside their portrait and name. The game fills in the portrait
-     and every word, and makes the window as high as they need. -->
+     and every word. The window holds nearly all the game's advice at its least height, so it stays
+     the same from one topic to the next, and only grows for more. -->
 <UIScript version="1">
-  <Window width="440" height="240"/>
+  <Window width="440" height="260" minWidth="440" minHeight="260"/>
 
   <String name="ok" table="1" index="1"/>
 
@@ -18,9 +19,10 @@
         <Text name="name" style="dim" alignment="center" overflow="wrap"/>
       </VStack>
     </HStack>
-    <HStack name="answers" spacing="8">
-      <HStack name="gap"/>
-      <Button name="ok" width="100" height="24" string="ok" style="primary"/>
-    </HStack>
   </VStack>
+
+  <HStack name="answers" x="12" y="224" edgeOffsetBottom="12" width="416" spacing="8">
+    <HStack name="gap"/>
+    <Button name="ok" width="100" height="24" string="ok" style="primary"/>
+  </HStack>
 </UIScript>
