@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 12, tabs for hosting, Online, and a scenario's details) · **Stage:** beta
+> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** minor (0.9.9xx: Polish, phase 13, the look of the windows people speak in, and a mayor's rating planned) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -152,7 +152,7 @@ Settled with Tony Bark on 2026-12-23, during 0.9.7xx's phase 4:
 The last band before 1.0, settled with Tony Bark on 2026-12-23.
 
 - [x] Phase 1: the C# build's rows, gone through one by one on the Swift build. The cities come out the same, and what differs is [in the scorecard](./scorecard.md#the-c-builds-rows).
-- [ ] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing. Bridges open for ships, which find their way to the port and out again, an advisor's window has only the advice and OK, Meet keeps its empty list, an autosave is offered after a crash, and a tool shows where it fits before a click, says why it does nothing, and is put down by Escape. The path finding, `PathField`, knows nothing of ships, for whatever needs it next. A city score waits for a wider discussion, since later games made it the mayor's.
+- [ ] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing. Bridges open for ships, which find their way to the port and out again, an advisor's window has only the advice and OK, Meet keeps its empty list, an autosave is offered after a crash, and a tool shows where it fits before a click, says why it does nothing, and is put down by Escape. The path finding, `PathField`, knows nothing of ships, for whatever needs it next. The city score became the mayor's rating, phases 14 to 16.
 - [x] Phase 3: About CityLimits, from the main menu, after [PhotoCraft](https://github.com/storytold/photocraft)'s: the version and the licence; credits for the people and the AI models that worked on it, taken from Git as the game is built; and thanks to the work it's built on, with the licences. Electronic Arts' notice for Micropolis, which asks to go with every copy, comes with the game now.
 - [x] Phase 4: text and docs: the game's voice, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta. The docs are done: [how CityLimits is put together](./architecture.md), and a README whose build was tried from a fresh clone on Ubuntu 24.04. The voice, settled with Tony Bark on 2026-12-23, is in four parts:
   - [x] Quitting and saving: quitting always asks, and offers to save when there's something to; a save that fails opens a window. An autosave is offered only after the game stopped without being asked to.
@@ -184,6 +184,13 @@ Settled with Tony Bark on 2026-12-23, from a mock-up beside the windows as they 
 - [x] Phase 10: the city's window and the budget. The city's has tabs for an overview, its ordinances, with checkboxes, and a challenge's goals, all one size. The budget's pages are tinted for income and expenses, over one line of totals. Demand stays a window of its own.
 - [x] Phase 11: windows that keep their size. Meet is the size of SimCity 3000's, with portraits the shape of its, seven to a row, so there's room for more advisors. Query has a building's own facts over what's around it. The advisors' windows, petitions, opinions, and replies have a least height.
 - [x] Phase 12: tabs for the windows that hold the most: hosting has its players and its rules; Online has the regions and an invite; a scenario has its details, its goals, and its disasters. Each is one size on all its tabs. Help's and About's tabs are switched by Hudini. The windows were then looked at in 800 by 600.
+- [x] Phase 13: the windows people speak in, a petition's, an advisor's, an opinion's, a reply's, and the loan's, get the look the others got: their words on a pale panel, and what a choice comes to as figures.
+
+Settled with Tony Bark on 2026-12-24. The classic games gave the city a score, and SimCity 4 made it the mayor's. CityLimits rates the mayor, from -100 to 100, by how life is in the city and by what the mayor did. The window says what's behind it, and a city's size and growth don't count, so a small, steady town can love its mayor. It never ends the game.
+
+- [ ] Phase 14: the rating. It moves a little each month towards what residents make of crime, pollution, traffic, taxes, jobs, power, and services, and of petitions turned down, deals broken, and loan payments missed, which they forgive in time.
+- [ ] Phase 15: the rating in the city's window, with what residents like and dislike the most, and in a petition's what turning it down costs.
+- [ ] Phase 16: what goes by it: the news, petitions, and advice, a challenge's goals, and what mods can ask of a city.
 
 #### After 0.9
 
@@ -191,6 +198,7 @@ As feature bands of their own, in this order:
 
 - [ ] **1.0.1xx: Mods the mayor can tune** while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
 - [ ] **1.0.2xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
+- [ ] **1.0.3xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
 
 Left for after that: a warning seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
@@ -457,6 +465,8 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | minor | 0.9.9xx, phase 13: petitions, advisors, opinions, replies, and the word before a loan have what's said on a pale panel, and what a petition or a loan comes to is in figures. |
+| 2026-12-24 | minor | 0.9.9xx, phases 13 to 16 planned with Tony Bark: the look for the windows people speak in, and a mayor's rating in place of a city score, which petitions turned down count against. What it unlocks is for 1.0. |
 | 2026-12-23 | minor | 0.9.9xx, phase 12: hosting, Online, and a scenario's details have tabs, each one size, and the windows were looked at in 800 by 600. That's the last of the phases on what windows look like. |
 | 2026-12-23 | minor | 0.9.9xx, phase 11: Meet is SimCity 3000's size with room for more advisors, Query has a building's own facts over its surroundings, and the windows people speak in have a least height. |
 | 2026-12-23 | minor | 0.9.9xx, phase 10: the city panel has tabs for an overview, its ordinances, and a challenge's goals, all one size, and the budget's pages are tinted over one line of totals. |

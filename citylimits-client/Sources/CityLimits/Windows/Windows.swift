@@ -59,8 +59,24 @@ extension UIView {
     /// than its document's least height.
     func fitHeight() { setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: 12))) }
 
-    /// The same for a window whose answers keep to its bottom, 24 high in a margin of their own.
-    func fitHeightOverAnswers() { setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: 48))) }
+    /// Makes a window someone speaks in as high as what it shows, over its answers, which keep to its
+    /// bottom, 24 high in a margin of their own. `panel`, the pale one behind what's `said`, takes the
+    /// room that's left, and `figuresPanel` goes behind the `figures` between it and the answers.
+    func fitSpeech(showsFigures: Bool = false) {
+        let (margin, padding, answers): (Float, Float, Float) = (12, 10, 48)
+        for panel in ["panel", "figuresPanel"] { setBounds(Rectangle(x: 0, y: 0, width: 0, height: 0), named: panel) }
+        setHidden(!showsFigures, named: "figures")
+        let figures = showsFigures ? (bounds(named: "figures", at: .zero)?.height ?? 0) + padding * 2 + margin : 0
+        setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: figures + answers)))
+        if let said = bounds(named: "said", at: .zero) {
+            let behind = Rectangle(x: said.x - padding, y: said.y, width: said.width + padding * 2, height: windowSize.y - answers - figures - said.y)
+            setBounds(behind, named: "panel")
+        }
+        if showsFigures, let place = bounds(named: "figures", at: .zero) {
+            let behind = Rectangle(x: place.x - padding, y: place.y - padding, width: place.width + padding * 2, height: place.height + padding * 2)
+            setBounds(behind, named: "figuresPanel")
+        }
+    }
 
     /// Fills a place the document leaves for it with a colour, in a window drawn at `window`.
     func fill(_ place: String, with color: Color, in window: Rectangle) {

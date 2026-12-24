@@ -987,20 +987,19 @@ public enum AdvisorText: String, TextKey {
     case petitions
     case enact
     case turnDown
-    case earns
-    case costs
     case ask
+    /// What a yes earns or costs, and what a loan's payments are and for how long.
+    case aYear
+    case payments
     /// A petition for lower taxes: its name, the way to agree, and what it changes.
     case taxCut
     case agree
-    case taxes
+    case taxRates
     /// The way to take a deal, which goes on to a place for its building, and what it comes with.
     case choosePlace
-    case nearby
     case landValueNearby
     case crimeNearby
     case pollutionNearby
-    case backingOut
     /// Who asks when no petitioner has the issue.
     case residents
     /// What a petitioner with no words of their own says. The game's have theirs, by their id.
@@ -1132,6 +1131,8 @@ public enum AdvisorText: String, TextKey {
     case opinion
     /// The way from one advisor's opinion to the next one's.
     case nextAdvisor
+
+    public var variables: Int { self == .payments ? 2 : 0 }
 }
 
 /// Photos of the city.

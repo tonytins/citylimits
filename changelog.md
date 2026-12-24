@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.927
+
+- **What people say to you is easier to read.** Petitions, advisors, replies, and the word before a loan have it on a pale panel.
+- **A petition says what a yes comes to in figures**: what it does, what it earns in green, and what it costs in red. A loan shows what you'd pay back and for how long.
+
 ## 0.9.926
 
 - **For modders**: the game's advisors go by their jobs, `finance`, `planning`, and `transport`, rather than `kit`, `ciara`, and `zack`. Mods with the old ids still work.

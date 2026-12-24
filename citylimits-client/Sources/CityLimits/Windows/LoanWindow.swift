@@ -33,7 +33,9 @@ final class LoanWindow {
         view.setText(told.advice, named: "words")
         view.setText(gameText.string(backsUp ? AdvisorText.backsUp : .noBackup), named: "backup")
         view.setHidden(!city.budget.loans.isEmpty, named: "backup")
-        view.fitHeight()
+        view.setText(Figures.money(lender.payBack), named: "payBack")
+        view.setText(gameText.string(AdvisorText.payments, Figures.money(lender.payment), BudgetWindow.years(lender.years)), named: "yearly")
+        view.fitSpeech(showsFigures: true)
         windows.open(frame, over: parent) { [unowned self, unowned windows] event in
             switch event {
             case .closeRequested, .view(.pressed(control: "cancel")): windows.close(frame)

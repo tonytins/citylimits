@@ -1,30 +1,74 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A petition, whose title says what's asked for: who's asking, who for, and their plea, what it
-     would do, an answer each way, and the way to what the advisors think of it (opinion.uix). The
-     game fills in the portrait and every word. The window's least height holds the game's own, and
-     it only grows for a mod's. -->
+<!-- A petition, whose title says what's asked for: who's asking, who for, and their plea on a pale
+     panel, what a yes comes to in figures on another, an answer each way, and the way to what the
+     advisors think of it (opinion.uix). The game fills in the portrait and every word, and hides
+     the figures a petition doesn't have. The window's least height holds the game's own, and it
+     only grows for a mod's. -->
 <UIScript version="1">
-  <Window width="440" height="302" minWidth="440" minHeight="302"/>
+  <Window width="440" height="374" minWidth="440" minHeight="374"/>
 
   <String name="ask" table="26" index="29"/>
   <String name="turnDown" table="26" index="26"/>
+  <String name="doesLabel" table="26" index="172"/>
+  <String name="taxesLabel" table="26" index="173"/>
+  <String name="nearbyLabel" table="26" index="174"/>
+  <String name="earnsLabel" table="26" index="175"/>
+  <String name="costsLabel" table="26" index="176"/>
+  <String name="feeLabel" table="26" index="177"/>
 
-  <VStack name="page" x="12" y="12" width="416" spacing="12">
-    <HStack name="petition" spacing="12">
+  <!-- Behind the plea and the figures, and as high as the game makes them. -->
+  <List name="panel" x="124" y="12" width="304" height="0" style="list"/>
+  <List name="figuresPanel" x="12" y="12" width="416" height="0" style="list"/>
+
+  <VStack name="page" x="12" y="12" width="416" spacing="10">
+    <VStack name="who" spacing="6">
+      <Text name="name" style="heading" overflow="shorten"/>
+      <Text name="group" style="dim" overflow="shorten"/>
+    </VStack>
+    <HStack name="petition" spacing="0">
       <Visual name="petitioner" width="100" height="100"/>
-      <VStack name="said" spacing="6">
-        <Text name="name" style="heading" overflow="shorten"/>
-        <Text name="group" style="dim" overflow="shorten"/>
+      <VStack name="gap" width="22"/>
+      <VStack name="said" spacing="10">
+        <VStack name="top"/>
         <Text name="plea" style="figure" overflow="wrap"/>
+        <VStack name="bottom"/>
       </VStack>
+      <VStack name="edge" width="10"/>
     </HStack>
-    <Text name="effects" style="dim" overflow="wrap"/>
   </VStack>
 
-  <HStack name="answers" x="12" y="266" edgeOffsetBottom="12" width="416" spacing="8">
+  <VStack name="figures" x="22" y="306" edgeOffsetBottom="58" width="396" spacing="6">
+    <Text name="about" style="dim" overflow="wrap"/>
+    <HStack name="doesRow" spacing="12">
+      <Text name="doesLabel" width="88" style="dim" string="doesLabel"/>
+      <Text name="does" style="value" overflow="wrap"/>
+    </HStack>
+    <HStack name="taxesRow" spacing="12">
+      <Text name="taxesLabel" width="88" style="dim" string="taxesLabel"/>
+      <Text name="taxes" style="value" overflow="wrap"/>
+    </HStack>
+    <HStack name="nearbyRow" spacing="12">
+      <Text name="nearbyLabel" width="88" style="dim" string="nearbyLabel"/>
+      <Text name="nearby" style="value" overflow="wrap"/>
+    </HStack>
+    <HStack name="earnsRow" spacing="12">
+      <Text name="earnsLabel" width="88" style="dim" string="earnsLabel"/>
+      <Text name="earns" style="good" overflow="wrap"/>
+    </HStack>
+    <HStack name="costsRow" spacing="12">
+      <Text name="costsLabel" width="88" style="dim" string="costsLabel"/>
+      <Text name="costs" style="warning" overflow="wrap"/>
+    </HStack>
+    <HStack name="feeRow" spacing="12">
+      <Text name="feeLabel" width="88" style="dim" string="feeLabel"/>
+      <Text name="fee" style="value" overflow="wrap"/>
+    </HStack>
+  </VStack>
+
+  <HStack name="answers" x="12" y="338" edgeOffsetBottom="12" width="416" spacing="8">
     <Button name="agree" width="124" height="24" style="primary"/>
     <Button name="turnDown" width="104" height="24" string="turnDown" style="button"/>
-    <HStack name="gap"/>
+    <HStack name="space"/>
     <Button name="ask" width="136" height="24" string="ask" style="button"/>
   </HStack>
 </UIScript>

@@ -153,14 +153,13 @@ extension GameText {
         ]
     }
 
-    /// What a deal's building does to the land around it, and what backing out costs, a line each.
-    public func terms(of building: BuildingSpec, _ deal: DealSpec) -> [String] {
+    /// What a building does to the land around it, in a line, or nil for nothing.
+    public func nearby(_ building: BuildingSpec) -> String? {
         let around = building.influences.filter { $0.strength != 0 }.map { influence in
             let name = string(influence.effect == .landValue ? AdvisorText.landValueNearby : influence.effect == .crime ? .crimeNearby : .pollutionNearby)
             return "\(name) \(influence.strength > 0 ? "+" : "")\(influence.strength)"
         }
-        return (around.isEmpty ? [] : [Self.filling(string(AdvisorText.nearby), ["{effects}": around.joined(separator: ", ")])])
-            + [Self.filling(string(AdvisorText.backingOut), ["{fee}": "$" + NewsDesk.grouped(deal.fee)])]
+        return around.isEmpty ? nil : around.joined(separator: ", ")
     }
 
     // What an advisor can go by when they've no words on an ordinance: each of the game's has words
@@ -176,16 +175,16 @@ extension GameText {
         ]
     }
 
-    /// What a tax cut changes, such as "Taxes go from 12% to 10%".
+    /// What a tax cut changes, such as "12% to 10%".
     public func taxes(of cut: TaxCut) -> String {
-        Self.filling(string(AdvisorText.taxes), ["{from}": "\(cut.from)%", "{to}": "\(cut.to)%"])
+        Self.filling(string(AdvisorText.taxRates), ["{from}": "\(cut.from)%", "{to}": "\(cut.to)%"])
     }
 
-    /// What a petition would earn or cost a city in a year, or nil for one that's free.
+    /// What a petition would earn or cost a city, such as "$24 a year", or nil for one that's free.
     public func yearlyMoney(of petition: Petition, in city: CitySimulation) -> String? {
         let money = city.yearlyMoney(of: petition)
         guard money != 0 else { return nil }
-        return Self.filling(string(money > 0 ? AdvisorText.earns : .costs), ["{money}": "$" + NewsDesk.grouped(abs(money))])
+        return Self.filling(string(AdvisorText.aYear), ["{money}": "$" + NewsDesk.grouped(abs(money))])
     }
 
     /// "Smoke detectors" as "Smoke Detectors", leaving the rest of each word as a mod wrote it.

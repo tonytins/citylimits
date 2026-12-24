@@ -185,7 +185,7 @@ final class BudgetWindow {
         view.setText(isWarning ? note : "", named: "loansWarning")
     }
 
-    private static func years(_ count: Int) -> String {
+    static func years(_ count: Int) -> String {
         count == 1 ? gameText.string(BudgetText.oneYear) : gameText.string(BudgetText.years, count)
     }
 

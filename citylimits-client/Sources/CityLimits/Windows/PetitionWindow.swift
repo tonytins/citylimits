@@ -14,9 +14,16 @@ final class PetitionWindow {
         var petitioner: String
         var group: String?
         var plea: String
-        var effects: [String]
+        var figures: Outcome
         var agree: AdvisorText
         var isStanding: Bool
+    }
+    // What a yes comes to, by the names the document has for it, and what a mod says of it.
+    private struct Outcome: Hashable {
+        static let names = ["does", "taxes", "nearby", "earns", "costs", "fee"]
+
+        var about: String?
+        var values: [String: String] = [:]
     }
     private struct Opinion: Hashable {
         var advisor: Int
@@ -131,9 +138,8 @@ final class PetitionWindow {
         let petition = standing ?? last
         self.petition = petition
         let told = gameText.words(for: petition, in: city, mayor: mayorTitle())
-        let (effects, agree) = terms(of: petition)
         let now = Shown(
-            wanted: told.wanted, petitioner: told.petitioner, group: told.group, plea: told.plea, effects: effects, agree: agree, isStanding: standing != nil)
+            wanted: told.wanted, petitioner: told.petitioner, group: told.group, plea: told.plea, figures: figures(of: petition), agree: Self.agree(to: petition), isStanding: standing != nil)
         if now != shown {
             shown = now
             show(now, of: petition)
@@ -141,14 +147,29 @@ final class PetitionWindow {
         if windows.isOpen(opinionFrame) { refreshOpinion() }
     }
 
-    // What it would do and cost, and the way to agree to it.
-    private func terms(of petition: Petition) -> (effects: [String], agree: AdvisorText) {
-        let money = [gameText.yearlyMoney(of: petition, in: city)].compactMap { $0 }
+    private func figures(of petition: Petition) -> Outcome {
+        var figures = Outcome()
         switch petition {
         case .ordinance(let ordinance):
-            return ([ordinance.description, CityPanelWindow.effects(of: ordinance)].compactMap { $0 } + money, .enact)
-        case .taxCut(let cut): return ([CityPanelWindow.list(cut.effects, of: gameText.taxes(of: cut))] + money, .agree)
-        case .deal(let building, let deal): return (gameText.terms(of: building, deal) + money, .choosePlace)
+            figures.about = ordinance.description
+            figures.values["does"] = CityPanelWindow.list(ordinance.effects)
+        case .taxCut(let cut):
+            figures.values["does"] = CityPanelWindow.list(cut.effects)
+            figures.values["taxes"] = gameText.taxes(of: cut)
+        case .deal(let building, let deal):
+            figures.values["nearby"] = gameText.nearby(building)
+            figures.values["fee"] = Figures.money(deal.fee)
+        }
+        for name in ["does", "nearby"] { figures.values[name] = figures.values[name].map { $0.prefix(1).uppercased() + $0.dropFirst() } }
+        figures.values[city.yearlyMoney(of: petition) > 0 ? "earns" : "costs"] = gameText.yearlyMoney(of: petition, in: city)
+        return figures
+    }
+
+    private static func agree(to petition: Petition) -> AdvisorText {
+        switch petition {
+        case .ordinance: .enact
+        case .taxCut: .agree
+        case .deal: .choosePlace
         }
     }
 
@@ -158,11 +179,16 @@ final class PetitionWindow {
         view.setHidden(now.group == nil, named: "group")
         view.setText(now.group ?? "", named: "group")
         view.setText(now.plea, named: "plea")
-        view.setText(now.effects.joined(separator: "\n"), named: "effects")
+        view.setText(now.figures.about ?? "", named: "about")
+        view.setHidden(now.figures.about == nil, named: "about")
+        for name in Outcome.names {
+            view.setText(now.figures.values[name] ?? "", named: name)
+            view.setHidden(now.figures.values[name] == nil, named: name + "Row")
+        }
         view.setText(gameText.string(now.agree), named: "agree")
         for name in ["agree", "turnDown"] { view.setDisabled(!now.isStanding, named: name) }
         view.setImage(portraits.portrait(of: city.definitions.petitioner(for: petition)), named: "petitioner")
-        view.fitHeightOverAnswers()
+        view.fitSpeech(showsFigures: now.figures != Outcome())
     }
 
     private func refreshOpinion() {
@@ -177,7 +203,7 @@ final class PetitionWindow {
         opinionView.setText(advisor.name, named: "name")
         opinionView.setText(now.words, named: "words")
         opinionView.setImage(portraits.portrait(of: advisor), named: "advisor")
-        opinionView.fitHeightOverAnswers()
+        opinionView.fitSpeech()
     }
 
     /// Draws the petition's window, with an edge around the portrait.

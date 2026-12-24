@@ -1,24 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- What a petitioner says to the mayor's answer. The title is what they asked for. The game fills
-     in the portrait and the words. The window is as high as an opinion's, and only grows for a mod's. -->
+<!-- What a petitioner says to the mayor's answer, laid out as their petition is (petition.uix). The
+     title is what they asked for. The game fills in the portrait and the words. The window is as
+     high as an opinion's, and only grows for a mod's. -->
 <UIScript version="1">
-  <Window width="400" height="180" minWidth="400" minHeight="180"/>
+  <Window width="400" height="208" minWidth="400" minHeight="208"/>
 
   <String name="ok" table="1" index="1"/>
 
-  <VStack name="page" x="12" y="12" width="376" spacing="12">
-    <HStack name="reply" spacing="12">
+  <!-- Behind the words, and as high as the game makes it. -->
+  <List name="panel" x="124" y="12" width="264" height="0" style="list"/>
+
+  <VStack name="page" x="12" y="12" width="376" spacing="10">
+    <VStack name="who" spacing="6">
+      <Text name="name" style="heading" overflow="shorten"/>
+      <Text name="group" style="dim" overflow="shorten"/>
+    </VStack>
+    <HStack name="reply" spacing="0">
       <Visual name="petitioner" width="100" height="100"/>
-      <VStack name="said" spacing="6">
-        <Text name="name" style="heading" overflow="shorten"/>
-        <Text name="group" style="dim" overflow="shorten"/>
+      <VStack name="gap" width="22"/>
+      <VStack name="said" spacing="10">
+        <VStack name="top"/>
         <Text name="words" style="figure" overflow="wrap"/>
+        <VStack name="bottom"/>
       </VStack>
+      <VStack name="edge" width="10"/>
     </HStack>
   </VStack>
 
-  <HStack name="answers" x="12" y="144" edgeOffsetBottom="12" width="376" spacing="8">
-    <HStack name="gap"/>
+  <HStack name="answers" x="12" y="172" edgeOffsetBottom="12" width="376" spacing="8">
+    <HStack name="space"/>
     <Button name="ok" width="88" height="24" string="ok" style="primary"/>
   </HStack>
 </UIScript>

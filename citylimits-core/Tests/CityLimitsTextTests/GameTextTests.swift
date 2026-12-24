@@ -108,7 +108,7 @@ struct GameTextTests {
         #expect(residents.petitioner == "The Residents" && residents.group == nil && residents.wanted == "Naps" && residents.plea.contains("We'd like Naps."))
         city.census.cityPopulation = 4000
         let tax = try #require(city.definitions.ordinance("salesTax"))
-        #expect(GameText.english.yearlyMoney(of: .ordinance(tax), in: city) == "Earns $24 a year")
+        #expect(GameText.english.yearlyMoney(of: .ordinance(tax), in: city) == "$24 a year")
     }
 
     @Test func everyPetitionerAnswersTheMayorInTheirOwnWords() throws {
@@ -223,7 +223,7 @@ struct GameTextTests {
         moss.opinions = [.init(ordinance: "taxCut", words: "From {taxRate}%.")]
         #expect(GameText.english.opinion(of: moss, on: fair.petition, in: fair.city, mayor: "") == "From 12%.")
         guard case .taxCut(let cut) = fair.petition else { Issue.record("not a tax cut"); return }
-        #expect(GameText.english.taxes(of: cut) == "Taxes go from 12% to 10%")
+        #expect(GameText.english.taxes(of: cut) == "12% to 10%")
     }
 
     @Test func aDealIsOfferedAndJudgedInWords() throws {
@@ -234,8 +234,8 @@ struct GameTextTests {
         let told = GameText.english.words(for: offered(), in: city, mayor: "Mayor Ann")
         #expect(told.petitioner == "Draxon Tigerpaw" && told.group == "Chairman, TPaw" && told.wanted == "TPaw Warehouse")
         #expect(told.plea.contains("Mayor Ann") && told.plea.contains("$250 a year") && !told.plea.contains("{") && told.plea.count <= 400)
-        #expect(GameText.english.yearlyMoney(of: offered(), in: city) == "Earns $250 a year")
-        #expect(GameText.english.terms(of: warehouse, deal) == ["Nearby: crime +40, pollution +40", "Backing out costs $500"])
+        #expect(GameText.english.yearlyMoney(of: offered(), in: city) == "$250 a year")
+        #expect(GameText.english.nearby(warehouse) == "crime +40, pollution +40")
         func opinions() -> [String] { CityDefinitions.base.advisors.map { GameText.english.opinion(of: $0, on: offered(), in: city, mayor: "Mayor Ann") } }
         let said = opinions()
         #expect(said.allSatisfy { !$0.contains("{") && !$0.contains("no strong view") && $0.count <= 400 } && Set(said).count == 3)

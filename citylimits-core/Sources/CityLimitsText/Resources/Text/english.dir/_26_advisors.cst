@@ -29,20 +29,27 @@
 24.petitions ^Petitions^
 25.enact ^Enact^
 26.turnDown ^Turn Down^
-27.earns ^Earns {money} a year^
-28.costs ^Costs {money} a year^
 29.ask ^Ask an Advisor^
 // What residents ask for when it's lower taxes. It's said in a sentence too.
 61.taxCut ^A Tax Cut To {rate}^
 62.agree ^Cut Taxes^
-63.taxes ^Taxes go from {from} to {to}^
 // What a deal over a building comes with.
 64.choosePlace ^Choose a Place^
-65.nearby ^Nearby: {effects}^
 66.landValueNearby ^land value^
 67.crimeNearby ^crime^
 68.pollutionNearby ^pollution^
-69.backingOut ^Backing out costs {fee}^
+
+// What a yes comes to, with a figure beside each.
+172.doesLabel ^Does^
+173.taxesLabel ^Taxes^
+174.nearbyLabel ^Nearby^
+175.earnsLabel ^Earns^
+176.costsLabel ^Costs^
+177.feeLabel ^Backing out^
+178.aYear ^{money} a year^
+179.taxRates ^{from} to {to}^
+// What a loan's payments are, such as $120, for 10 years.
+180.payments ^%s, for %s^
 
 30.budgetHeadline ^City Spends More Than It Makes; Calculator Sent For Repairs^
 31.budgetAdvice ^Last year {city} took in {income} and spent {spent}. We can cover the difference for as long as the treasury lasts, {mayor}, and no longer.

@@ -25,7 +25,7 @@ final class ReplyWindow {
         view.setText(asked.group ?? "", named: "group")
         view.setText(gameText.reply(to: petition, agreed: agreed, in: city, mayor: mayor), named: "words")
         view.setImage(portraits.portrait(of: city.definitions.petitioner(for: petition)), named: "petitioner")
-        view.fitHeightOverAnswers()
+        view.fitSpeech()
         windows.open(frame) { [unowned self, unowned windows] event in
             switch event {
             case .closeRequested, .view(.pressed(control: "ok")): windows.close(frame)

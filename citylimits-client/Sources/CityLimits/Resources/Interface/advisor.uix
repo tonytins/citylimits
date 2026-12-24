@@ -1,19 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- One advisor, whose role is the title: the headline over their advice, or how they introduce
-     themselves when they have none, beside their portrait and name. The game fills in the portrait
-     and every word. The window holds nearly all the game's advice at its least height, so it stays
-     the same from one topic to the next, and only grows for more. -->
+     themselves when they have none, on a pale panel beside their portrait and name. The game fills
+     in the portrait and every word. The window's least height holds nearly all the game's advice, so
+     it stays the same from one topic to the next, and only grows for more. -->
 <UIScript version="1">
-  <Window width="440" height="260" minWidth="440" minHeight="260"/>
+  <Window width="440" height="308" minWidth="440" minHeight="308"/>
 
   <String name="ok" table="1" index="1"/>
 
-  <VStack name="page" x="12" y="12" width="416" spacing="12">
-    <HStack name="advice" spacing="16">
+  <!-- Behind the words, and as high as the game makes it. -->
+  <List name="panel" x="12" y="12" width="294" height="0" style="list"/>
+
+  <VStack name="page" x="12" y="12" width="416" spacing="10">
+    <Text name="headline" style="heading" overflow="wrap"/>
+    <HStack name="advice" spacing="0">
+      <VStack name="edge" width="10"/>
       <VStack name="said" spacing="10">
-        <Text name="headline" style="heading" overflow="wrap"/>
+        <VStack name="top"/>
         <Text name="words" style="figure" overflow="wrap"/>
+        <VStack name="bottom"/>
       </VStack>
+      <VStack name="gap" width="22"/>
       <VStack name="who" width="100" spacing="6">
         <Visual name="portrait" width="100" height="100"/>
         <Text name="name" style="dim" alignment="center" overflow="wrap"/>
@@ -21,8 +28,8 @@
     </HStack>
   </VStack>
 
-  <HStack name="answers" x="12" y="224" edgeOffsetBottom="12" width="416" spacing="8">
-    <HStack name="gap"/>
+  <HStack name="answers" x="12" y="272" edgeOffsetBottom="12" width="416" spacing="8">
+    <HStack name="space"/>
     <Button name="ok" width="100" height="24" string="ok" style="primary"/>
   </HStack>
 </UIScript>
