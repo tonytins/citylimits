@@ -105,13 +105,13 @@ check_resources() {
 
 # Checks a staged game runs with no window: its version, its built-in scenarios, and Aftershock,
 # which reads a scenario and a saved city from its resources. The window, and the art and
-# interface documents it loads, aren't checked.
+# interface documents it loads, aren't checked. Takes the game, or a command that runs it.
 smoke_test() {
-    local exe="$1" listed
-    "$exe" --version >/dev/null || fail "the packaged game didn't start."
-    listed="$("$exe" scenario list)" || fail "the packaged game couldn't list its scenarios."
+    local listed
+    "$@" --version >/dev/null || fail "the packaged game didn't start."
+    listed="$("$@" scenario list)" || fail "the packaged game couldn't list its scenarios."
     [[ "$listed" == *aftershock* ]] || fail "the packaged game didn't list its scenarios:"$'\n'"$listed"
-    "$exe" scenario aftershock --headless >/dev/null || fail "the packaged game couldn't run Aftershock."
+    "$@" scenario aftershock --headless >/dev/null || fail "the packaged game couldn't run Aftershock."
 }
 
 # Prints a file's SHA-256.

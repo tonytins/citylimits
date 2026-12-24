@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, FNN in every city) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** patch (0.9.9xx: Polish, phase 5, the Mac app) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -16,7 +16,7 @@ What's known to be open, in no order:
 - [ ] **Online play between two computers**, at home and over the internet, the last step of [Yokohama](#yokohama-online-play). It's Tony Bark's to try. Online play is a beta, so 1.0 doesn't wait for it.
 - [ ] **An AI model watching a region** through `citylimits-agent`. MCP's own clients have, and no model yet.
 - [ ] **What the C# build did and this one doesn't**, or neither does: [the scorecard's rows](./scorecard.md#the-c-builds-rows) that aren't done, for Tony Bark to decide on in [0.9.9xx](#09-the-advisors-and-the-petitioners).
-- [ ] **Packaging**, 0.9.9xx's phase 5, to be discussed first: a Linux package only runs where glibc is as new as on the machine that built it, and what the Windows and macOS scripts can do isn't written down. `citylimits-converter` stays out of the downloads, as Tony Bark chose.
+- [ ] **Packaging**, 0.9.9xx's phase 5: a Linux package only runs where glibc is as new as on the machine that built it, and the Mac app hasn't been tried on macOS 15. Windows is left out for now. `citylimits-converter` stays out of the downloads, as Tony Bark chose.
 
 ## Next: the city finds its voice
 
@@ -163,7 +163,9 @@ The last band before 1.0, settled with Tony Bark on 2026-12-23.
   - [x] The main menu's skyline behind a region's windows, until there's a city on the screen.
   - [x] FNN's helicopter on the main menu, flying in front of the tower and away into the sky (`Shell/NewsHelicopter.swift`).
   - [x] FNN in a city played alone, where it covers the neighbours, and each one the city passes (`RegionDesk`). Disasters stay the game's own alerts, never FNN's.
-- [ ] Phase 5: packaging, to be discussed first.
+- [ ] Phase 5: packaging. Windows is left out for now, as Tony Bark chose, and so is signing with a paid Apple developer account.
+  - [x] The Mac app is signed and zipped, and carries what macOS 15 lacks. The script stopped at signing before, so it never made a package.
+  - [ ] A Linux package that runs on systems older than the one that built it.
 
 #### After 0.9
 
@@ -437,6 +439,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | patch | 0.9.9xx, phase 5 begun: the Mac app is signed, zipped, and carries the library macOS 15 lacks. Windows is left out for now. |
 | 2026-12-23 | minor | 0.9.9xx: FNN covers a city played alone and its neighbours, as it does a region, and Tony Bark's drawing of its helicopter is kept in `docs/design`. Phase 5, packaging, is to be discussed next. |
 | 2026-12-23 | patch | 0.9.9xx: FNN's helicopter flies past the main menu's tower. FNN in a city played alone, settled with Tony Bark, comes before phase 5. |
 | 2026-12-23 | patch | 0.9.9xx: the main menu's skyline is behind a region's windows too, until there's a city on the screen. FNN's helicopter comes next, then phase 5, packaging. |

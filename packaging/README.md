@@ -12,7 +12,7 @@ Scripts that build CityLimits into the packages players download, one folder for
 packaging/linux/package.sh
 ```
 
-Swift builds for the machine it runs on, so each script runs on its own platform. Only the Linux script has been run so far. CityLimits builds only on Linux for now, so the Windows and macOS scripts are untested, and raylib-swift and Hudini may need changes before they work.
+Swift builds for the machine it runs on, so each script runs on its own platform. The Linux and macOS scripts work. Windows is left out for now: its script has never been run, and raylib-swift hasn't been built there.
 
 ## What they share
 
@@ -61,8 +61,15 @@ Built on Windows with the Swift toolchain, with the Swift runtime inside the gam
 
 ## macOS
 
-`CityLimits.app` holds the game in `Contents/MacOS`, its docs and icon (`icon.icns`) in `Contents/Resources`, and `Info.plist`, made from `Info.plist.in`. It's one app for Apple silicon and Intel.
+`CityLimits.app` is one app for Apple silicon and Intel, and runs on macOS 15 or later. An older Mac says so rather than opening it. Inside `Contents` are:
 
-On a Mac, SwiftPM ends the resource folders' names in `.bundle`, and `Bundle.module` looks for them in the app's own folder, beside `Contents`, so that's where the script puts them. `codesign` may refuse the app for having them there; if it does, the game needs to look in `Contents/Resources` instead, which is a change to the game, not the script.
+- `MacOS`, the game;
+- `Resources`, the folders of resources, whose names SwiftPM ends in `.bundle` on a Mac, with the docs and the icon (`icon.icns`). `codesign` refuses an app with anything beside `Contents`, so nothing goes there;
+- `Frameworks`, what Swift needs that newer systems have and macOS 15 may not: `libswiftCompatibilitySpan.dylib`, from Xcode. Without it, the game doesn't open where the system has none. A system with its own uses that;
+- `Info.plist`, made from `Info.plist.in`. The oldest macOS in it is the one the game was built for.
 
-The app is signed ad hoc, not with a Developer ID, so Gatekeeper asks before a downloaded copy first opens: Control-click the app and choose Open. Signing with a Developer ID and notarizing need an Apple developer account.
+The script stops if the game would look for a library anywhere on the machine that built it. It then unzips the finished package and runs that, kept from reading the repository. It hasn't been tried on macOS 15 itself.
+
+### Opening a downloaded copy
+
+The app is signed ad hoc, not with a Developer ID, which needs a paid Apple developer account. macOS checks only what was downloaded or sent, so a copy opens without a word on the Mac that built it, and is stopped on anyone else's the first time. To open it, try once, then go to System Settings, Privacy & Security, and choose Open Anyway.

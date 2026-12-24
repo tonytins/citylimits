@@ -22,6 +22,8 @@
 	<string>6.0</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>@MINIMUM@</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.simulation-games</string>
 	<key>NSHighResolutionCapable</key>
