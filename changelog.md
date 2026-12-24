@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.108
+
+- **A developer console**, for trying things out: Ctrl+Shift+C, or Cmd+Shift+C on a Mac, in a city you play or host. Type `help` for its commands and `status` for how the city is. After `testingcheats true`, you can set the funds and the mayor rating, start a disaster, or run the city on for months at once. [Its page](docs/console.md) has them all.
+- **Everyone in a region reads in the chat when the host cheats.** Only the host can.
+
 ## 1.0.107
 
 - **The bar is redrawn.** Its figures spread out with the window, the tools stand on its edge with the map showing between them, and Help is at its right end.

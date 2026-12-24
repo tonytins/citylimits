@@ -123,6 +123,7 @@ The host says:
 | `said <role> <length> <name> <text>` | A player said that, this one included. The length is the name's, in bytes, as a name may have spaces. |
 | `announced <text>` | The host said that |
 | `elected <length> <name> <city's name>` | The host gave that city to that player. If it's this one, a `welcome` with the city follows. |
+| `cheated <city> <command>` | The host used [a cheat](./console.md#cheats) in that city, such as `cheated northwest funds 50000` |
 | `no <reason>` | Ends the connection |
 
 A command's `at` comes before its `took`. A player runs the city up to the last `run`, and does each `at` and `check` once the copy is at its step, in the order they came. A joining player does the same with the log, which is written as [the server keeps it](./server.md#the-regions-folder). If a checksum differs, the player opens the city again. If a fresh copy can't follow its own log, the two computers don't play alike, and the player leaves.

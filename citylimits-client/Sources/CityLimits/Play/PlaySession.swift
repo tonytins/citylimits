@@ -70,6 +70,7 @@ final class PlaySession {
             LoanBackup.find(in: self.citiesFolder, for: self.city).map { file in { [unowned self] in open(backup: file) } }
         }
         gameMenu.onChoice = { [unowned self] choice in choose(choice) }
+        screen.offerConsole(isAlone: true) { [unowned self] command, answer in answer(self.city.perform(command)) }
         screen.slowsForDisasters = { [unowned settings] in settings.settings.slowForDisasters }
         screen.showsTips = { [unowned settings] in settings.settings.tickerTips }
         // The next start goes on from the last one read.

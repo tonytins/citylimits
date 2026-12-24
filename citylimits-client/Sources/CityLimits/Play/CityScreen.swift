@@ -43,6 +43,8 @@ final class CityScreen {
     private let offer: PowerOfferWindow
     private let help = HelpWindow()
     private let mayorWindow: MayorWindow
+    // Only where the session offers it.
+    private var console: ConsoleWindow?
 
     // Where the last of each kind of disaster struck, and the last of any, for its line to go to.
     private var struck: [CityMessage: (x: Int, y: Int)] = [:]
@@ -225,6 +227,13 @@ final class CityScreen {
         (tools.onHosting, tools.showsHosting) = (toggle, isShown)
     }
 
+    /// Lets the player open the developer console, unless they're only looking at the city. Alone, they
+    /// have the clock too. What's typed for the city goes to `carryOut`.
+    func offerConsole(isAlone: Bool, carryOut: @escaping (CityCommand, @escaping CityOrders.Answer) -> Void) {
+        guard orders.canBeGiven else { return }
+        console = ConsoleWindow(CityConsole(city: city, isAlone: isAlone, carryOut: carryOut))
+    }
+
     /// Leaves out the advisors, the petitioners, and the lenders, for a city that's only being edited.
     func leaveOutAdvisors() { (tools.onMeet, advisors, budget.lends) = (nil, nil, false) }
 
@@ -290,7 +299,9 @@ final class CityScreen {
     private var shownSpeed: GameSpeed { pace.waitsForWindows && windows.hasModal ? .paused : speed }
 
     /// Whether the session's keys may act: no window holds the city, and nothing is typed.
-    var takesKeys: Bool { !windows.hasModal && !isTyping() }
+    var takesKeys: Bool { !windows.hasModal && !isTyping() && !isTypingInConsole }
+
+    private var isTypingInConsole: Bool { console?.isTyping(in: windows) == true }
 
     // MARK: What the city says
 
@@ -327,11 +338,11 @@ final class CityScreen {
             if news == .comesFirst { tellOfLenders() }
         case .yearSettled(let year):
             // A year that went worse than the last opens the budget by itself, unless a question is
-            // open. One that's no worse is only news.
+            // open or the console is running on. One that's no worse is only news.
             let isWorse = year.isWorse(than: budgetTrouble)
             budgetTrouble = year.trouble
             guard orders.canBeGiven, let reason = BudgetWindow.reason(for: year) else { return }
-            if isWorse, !windows.hasModal {
+            if isWorse, !windows.hasModal, !isRunningAhead {
                 view.cancelStroke()
                 budget.open(reason: reason, in: windows)
             } else if let item = CityNews.budget(year, city: city.name) {
@@ -522,7 +533,7 @@ final class CityScreen {
         // The letters are the sessions' shortcuts while Control or Command is held.
         let isShortcut = ShortcutKeys.areHeld
         // Nor do letters typed in a window that leaves the city be.
-        let isTyping = isTyping()
+        let isTyping = isTyping() || isTypingInConsole
         if !isTyping {
             view.panWithKeys(elapsed: elapsed)
             view.zoomWithKeys(at: Vector2(x: Float(GetScreenWidth()) / 2, y: mapBottom / 2))
@@ -549,6 +560,10 @@ final class CityScreen {
             }
         }
         if IsKeyPressed(.f1) { help.toggle(in: windows) }
+        if ShortcutKeys.opensConsole, !self.isTyping() {
+            view.cancelStroke()
+            console?.toggle(in: windows)
+        }
 
         // The HUD takes the pointer only between strokes and off the windows, so a drag across it
         // doesn't click it.
@@ -579,7 +594,11 @@ final class CityScreen {
 
     /// Runs the city for the frame's time, and moves the animations on.
     func run(_ elapsed: Float) {
-        if !pace.waitsForWindows || !windows.hasModal { pace.run(city, elapsed) }
+        console?.refresh(in: windows)
+        // A window that holds the city holds a run too.
+        if !pace.waitsForWindows || !windows.hasModal {
+            if isRunningAhead { console?.console.runOn() } else { pace.run(city, elapsed) }
+        }
         keepPlayerTime(elapsed)
         hearOfPhoto()
         album?.refresh(in: windows)
@@ -599,6 +618,8 @@ final class CityScreen {
         view.aim = aim()
         view.update(covered: Float(GetScreenHeight()) - mapBottom)
     }
+
+    private var isRunningAhead: Bool { console?.console.isRunning == true }
 
     // What a click would build with the tool held. There's none on the tile that was just built on,
     // where it would say at once that nothing more can be.

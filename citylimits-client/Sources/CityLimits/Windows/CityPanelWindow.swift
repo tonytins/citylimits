@@ -200,7 +200,7 @@ final class CityPanelWindow {
         for (row, (topic, _)) in zip(Self.topicRows, opinion.topics) { view.setText(gameText.string(Self.name(of: topic)), named: row) }
     }
 
-    private static func name(of topic: RatingTopic) -> CityPanelText {
+    static func name(of topic: RatingTopic) -> CityPanelText {
         switch topic {
         case .crime: .crimeTopic
         case .pollution: .pollutionTopic

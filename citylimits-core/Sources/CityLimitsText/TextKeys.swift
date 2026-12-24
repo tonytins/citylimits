@@ -1000,6 +1000,7 @@ public enum RegionText: String, TextKey {
     case host
     case join
     case mayorsAndInvites
+    case hostCheated
 
     public var variables: Int {
         switch self {
@@ -1007,7 +1008,7 @@ public enum RegionText: String, TextKey {
             .yourKey, .hostSaid, .unsayable, .regionExists, .opening, .rowWaiting, .key, .arrivedNews, .leftNews, .closeCost, .closeCostMany, .removeTitle, .removeCost, .electTitle, .rowVacant, .electCost,
             .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .togetherTitle, .modsTitle, .loseMods, .spectatorNews, .agentNews, .spectatorWaiting, .agentWaiting: 1
         case .region, .unreachable, .version, .took, .back,
-            .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway, .togetherAbout, .modBy, .spectatorSaid, .agentSaid: 2
+            .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway, .togetherAbout, .modBy, .spectatorSaid, .agentSaid, .hostCheated: 2
         default: 0
         }
     }
@@ -1301,6 +1302,45 @@ public enum AboutText: String, TextKey {
         switch self {
         case .commits: 2
         case .version, .oneCommit: 1
+        default: 0
+        }
+    }
+}
+
+/// The developer console.
+public enum ConsoleText: String, TextKey {
+    public static let table = 31
+
+    case title
+    case welcome
+    case echo
+    /// A set, a line for each.
+    case help
+    case done
+    case built
+    case refused
+    case notTaken
+    case needsCheats
+    case cheatsOn
+    case cheatsOff
+    case frameRateOn
+    case frameRateOff
+    case notHere
+    case regionsAlone
+    case running
+    case ran
+    case stopped
+    case notRunning
+    case statusTime
+    case statusMoney
+    case statusRating
+    case statusTopic
+
+    public var variables: Int {
+        switch self {
+        case .statusTime, .statusMoney: 3
+        case .statusRating, .statusTopic: 2
+        case .echo, .built, .refused, .running, .ran, .stopped: 1
         default: 0
         }
     }

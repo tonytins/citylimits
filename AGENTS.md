@@ -13,6 +13,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Save, scenario, definition, or format work | [docs/saving.md](docs/saving.md), [docs/city-file.md](docs/city-file.md), [docs/scenarios.md](docs/scenarios.md), and [REVIEW.md](REVIEW.md) |
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
 | The server, a region's folder, the network, or the agent | [docs/server.md](docs/server.md), [docs/network.md](docs/network.md), [docs/agent.md](docs/agent.md) |
+| Trying something out in a running city, or adding a command | [docs/console.md](docs/console.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
 CityLimits is seven Swift packages side by side, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone. Only its tests use the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
@@ -110,6 +111,8 @@ A scenario is the way to check a mechanic without a window: a seed or a saved ci
 The command line lives in `CityLimitsCommands`, so tests run it as a script does; the game only opens the window when that's what was asked for. It keeps its exit codes whatever the parser would choose, and its run log, the lines a headless run or a scenario writes, is its own output, not swift-log's.
 
 Debug switches are environment variables, read through swift-configuration, for people working on the game, never for players, whose choices live in `settings.json`. `CITYLIMITS_LOG_LEVEL` sets how much swift-log's log says, on stderr: `trace`, `debug`, `info` (the default), `notice`, `warning`, `error`, or `critical`. `CITYLIMITS_UI_SNAPSHOT` names a file the game writes what its screen shows to, described in [Checking the interface](#checking-the-interface).
+
+The game has a [developer console](docs/console.md), opened with Ctrl+Shift+C in a city: `status` says how the city is, and after `testingcheats true`, `funds`, `rating`, `disaster`, and `run` set up what would take years to play to. A check types in it with `xdotool` and reads the replies in the snapshot below.
 
 ### Checking the interface
 
@@ -296,7 +299,7 @@ Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. See [Versions and feature bands](#versions-and-feature-bands). `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
 - `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed or take it off the open list, with evidence, and add a revision-history line. Both cover 0.6 on, with no percentages or estimates. 0.9 is for the advisors, the petitioners, and polish. Leave scope decisions to Tony Bark.
-- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, and the schemas when a format changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats, roadmap, scorecard, and changelog from before 0.6, and stays as it is.
+- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, `docs/console.md`, and the schemas when a format or a command changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats, roadmap, scorecard, and changelog from before 0.6, and stays as it is.
 - `docs/architecture.md` when a package, a session, or the way a city or a region runs changes.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 

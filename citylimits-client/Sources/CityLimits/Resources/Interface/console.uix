@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The developer console, for trying things out. The city goes on behind it. -->
+<UIScript version="1">
+  <Window width="480" height="300"/>
+
+  <String name="placeholder" table="31" index="3"/>
+
+  <List name="lines" x="12" y="12" width="456" height="236" style="list"/>
+  <TextField name="text" x="12" y="256" width="456" height="28" maximumLength="200" placeholderString="placeholder"/>
+</UIScript>

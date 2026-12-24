@@ -113,6 +113,8 @@ public enum HostLine: Equatable, Sendable {
     case announced(String)
     /// The host gave a city to another player. Both are names to show.
     case elected(String, city: String)
+    /// The host cheated in a city.
+    case cheated(RegionLand.Quarter, CityCommand)
 
     /// The most bytes a `data`, `picture`, or `tiles` line carries, in whole base64.
     public static let dataBytes = 6138
@@ -149,6 +151,7 @@ public enum HostLine: Equatable, Sendable {
         case .watching(let name, let role): "watching \(role.rawValue) \(name)"
         case .announced(let text): "announced \(text)"
         case .elected(let name, let city): "elected \(name.utf8.count) \(name) \(city)"
+        case .cheated(let quarter, let command): "cheated \(quarter.rawValue) \(command.line)"
         }
     }
 
@@ -215,6 +218,10 @@ public enum HostLine: Equatable, Sendable {
             let name = try words.name()
             guard CitySimulation.isValidName(words.rest) else { throw Words.problem }
             self = .elected(name, city: words.rest)
+        case "cheated":
+            let (quarter, command) = (try words.quarter(), try CityCommand(line: words.rest))
+            guard command.isCheat else { throw Words.problem }
+            self = .cheated(quarter, command)
         default: throw Words.problem
         }
     }

@@ -37,6 +37,10 @@ public enum CityCommand: Hashable, Sendable {
     case receiveMoney(Side, total: Int)
     /// Something about a power contract with the real city on a side.
     case power(Side, PowerCommand)
+    /// Cheats, for trying things out: the city's money, the mayor's rating, and a disaster now.
+    case setFunds(Int)
+    case setRating(Int)
+    case strike(Disaster)
 
     /// Whether it's only for a city outside a region, which knows its mayors by its players, and
     /// whose clock doesn't wait for one of them to change their mind.
@@ -51,7 +55,15 @@ public enum CityCommand: Hashable, Sendable {
     public var isHostOnly: Bool {
         switch self {
         case .setDisasters, .withdrawOffer, .allowPetition: true
-        default: isRegionOnly
+        default: isRegionOnly || isCheat
+        }
+    }
+
+    /// Whether it gives a city what no play could, so a region tells everyone of it.
+    public var isCheat: Bool {
+        switch self {
+        case .setFunds, .setRating, .strike: true
+        default: false
         }
     }
 
@@ -102,6 +114,10 @@ public enum CommandRefusal: CaseIterable, Sendable {
     /// Nothing was built since time last moved, or it's all been undone.
     case nothingToUndo
     case nothingToRedo
+    case fundsOutOfRange
+    case ratingOutOfRange
+    /// The city has nothing that disaster could strike.
+    case nothingToStrike
 }
 
 /// What came of a command. One that wasn't taken changed nothing.
@@ -185,6 +201,24 @@ extension CitySimulation {
             return receiveMoney(from: side, total: total).map(CommandResult.refused) ?? .done
         case .power(let side, let command):
             return carryOut(command, on: side).map(CommandResult.refused) ?? .done
+        case .setFunds(let funds):
+            guard Treasury.range.contains(funds) else { return .refused(.fundsOutOfRange) }
+            treasury.restore(funds)
+            return .done
+        case .setRating(let value):
+            guard MayorRating.range.contains(value) else { return .refused(.ratingOutOfRange) }
+            rating.value = value
+            return .done
+        case .strike(let disaster):
+            let before = random
+            guard strike(disaster) else {
+                // Looking for somewhere used some up, and a command that's refused changes nothing.
+                random = before
+                return .refused(.nothingToStrike)
+            }
+            // What was built may be gone, so it can't be taken back.
+            strokes.clear()
+            return .done
         }
     }
 
@@ -257,6 +291,12 @@ extension CityCommand {
             return "receive \(side.name) \(total)"
         case .power(let side, let command):
             return "power \(side.name) \(command.words)"
+        case .setFunds(let funds):
+            return "funds \(funds)"
+        case .setRating(let value):
+            return "rating \(value)"
+        case .strike(let disaster):
+            return "disaster \(disaster.fileName)"
         }
     }
 
@@ -374,6 +414,15 @@ extension CityCommand {
         case "power":
             try expect(2...7, "power <side> offer|accept buy|sell <tiles> <money a year> <years>, or power <side> withdraw|decline")
             self = .power(try side(0), try PowerCommand(words: values.dropFirst()))
+        case "funds":
+            try expect(1...1, "funds <money>")
+            self = .setFunds(try number(0))
+        case "rating":
+            try expect(1...1, "rating <\(MayorRating.range.lowerBound) to \(MayorRating.range.upperBound)>")
+            self = .setRating(try number(0))
+        case "disaster":
+            try expect(1...1, "disaster \(Disaster.allCases.map(\.fileName).joined(separator: "|"))")
+            self = .strike(try Disaster.named(values[0], at: "disaster"))
         default:
             throw FormatError("'\(words[0])' is not a command.")
         }

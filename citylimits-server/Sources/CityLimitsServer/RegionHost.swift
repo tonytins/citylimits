@@ -251,12 +251,17 @@ public final class RegionHost {
         for connection in Array(connections.values) where connection.visitor?.role == .agent { end(connection, .agents) }
     }
 
-    /// Has a city do something, and tells whoever has it open.
+    /// Has a city do something, and tells whoever has it open. Everyone hears of a cheat.
     public func perform(_ command: CityCommand, in id: String) throws(FormatError) -> CommandResult {
         let step = try region.city(id).city.tickCount
         let result = try region.perform(command, in: id) { tell(.at(step, command), ofCity: id) }
         if result.wasTaken {
             if case .rename = command { tellSettled(try region.city(id)) }
+            // The other mayors share the region, so none of them is cheated on unawares.
+            if command.isCheat {
+                let quarter = try region.city(id).quarter
+                for connection in connections.values where connection.isHere { say(.cheated(quarter, command), to: connection) }
+            }
         }
         return result
     }

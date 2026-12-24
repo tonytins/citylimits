@@ -125,6 +125,7 @@ The commands are:
 | `power <side> decline` | |
 | `rename <name>` | |
 | `disasters none`, or the ones that may strike | Such as `disasters Fire Flood` |
+| `funds <money>`, `rating <-100 to 100>`, and `disaster <name>` | [Cheats](./console.md#cheats), for the host alone. Everyone in the region hears of each |
 
 `undo`, `redo`, and `mayor <name>` are for a city outside a region, and refused here.
 

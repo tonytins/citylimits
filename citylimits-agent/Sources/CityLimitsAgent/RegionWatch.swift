@@ -163,6 +163,8 @@ final class RegionWatch {
         case .said(let name, let role, let text): onNews?(.object([("news", .string("said")), ("role", .string(role.rawValue)), Report.fromPlayers([("name", name), ("text", text)])]))
         case .announced(let text): onNews?(.object([("news", .string("announced")), Report.fromPlayers([("text", text)])]))
         case .elected(let name, let city): onNews?(.object([("news", .string("elected")), Report.fromPlayers([("name", name), ("cityName", city)])]))
+        // Neither is text anyone wrote.
+        case .cheated(let quarter, let command): onNews?(.object([("news", .string("cheated")), ("city", .string(quarter.rawValue)), ("command", .string(command.line))]))
         case .watching(let name, let role): onNews?(.object([("news", .string("watching")), ("role", .string(role.rawValue)), Report.fromPlayers([("name", name)])]))
         }
     }

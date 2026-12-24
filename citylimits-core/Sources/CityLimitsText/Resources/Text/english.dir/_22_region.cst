@@ -189,3 +189,6 @@
 207.needsInvite ^Paste an invite^
 208.letInAbout ^Once the host lets you in, the region is under Regions^
 209.noRegions ^No regions yet^
+
+// Everyone hears of what the host's console did, such as funds 50000.
+211.hostCheated ^The host used a cheat in %s: %s^

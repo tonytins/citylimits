@@ -1,0 +1,39 @@
+// The developer console, for trying things out. Commands stay as they're typed, in small letters.
+
+1.title ^Console^
+2.welcome ^Type help for the commands^
+3.placeholder ^A command^
+4.echo ^> %s^
+
+// What help lists, in this order.
+10.help ^status: how the city is, and what the rating comes from^
+11.help ^testingcheats true or false: allows the commands marked as cheats^
+12.help ^funds 50000: cheat, the city's money^
+13.help ^rating 60: cheat, the mayor rating, from -100 to 100^
+14.help ^disaster fire: cheat, strikes now; disaster alone lists them^
+15.help ^run 12: cheat, that many months at once; stop ends it^
+16.help ^fps: shows or hides the frame rate^
+17.help ^clear: empties the console^
+18.help ^The city's own: tax, funding, build, ordinance, taxcut, petition, offer, breakdeal, borrow, payoff, rename, mayor, disasters, undo, redo^
+
+20.done ^Done^
+21.built ^Done, for %s^
+22.refused ^Refused: %s^
+23.notTaken ^The region didn't take it^
+24.needsCheats ^That's a cheat, and testingcheats is false^
+25.cheatsOn ^testingcheats is true^
+26.cheatsOff ^testingcheats is false^
+27.frameRateOn ^The frame rate is shown^
+28.frameRateOff ^The frame rate is hidden^
+29.notHere ^Not in a region^
+30.regionsAlone ^Only a region gives that^
+
+// A run, and how the city is.
+40.running ^Running %s months^
+41.ran ^Ran to %s^
+42.stopped ^Stopped at %s^
+43.notRunning ^Nothing is running^
+50.statusTime ^%s, %s, tick %s^
+51.statusMoney ^%s people, %s, tax at %s%%^
+52.statusRating ^Rating %s, going towards %s^
+53.statusTopic ^%s %s^

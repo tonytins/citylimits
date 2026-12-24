@@ -525,6 +525,24 @@ struct RegionHostTests {
         #expect(table.notices.isEmpty && table.host.players.isEmpty)
     }
 
+    @Test func onlyTheHostCheatsAndEveryoneHearsOfIt() throws {
+        let table = try table()
+        let first = try table.settled(ann)
+        let guest = try table.settled(bob, name: "Bob", city: "Hill Town", in: .southeast)
+        let tried = try ["funds 5", "rating 100", "disaster Fire"].map { guest.client.request(try command($0)) }
+        table.settle()
+        for number in tried { #expect(guest.answers[number] == "hostOnly") }
+        #expect(!first.news.contains { if case .cheated = $0 { true } else { false } })
+
+        #expect(try table.host.perform(.setFunds(5), in: "northwest") == .done)
+        // A refused one is nobody's news.
+        #expect(try table.host.perform(.setRating(101), in: "northwest") == .refused(.ratingOutOfRange))
+        try table.wait(1)
+        #expect(first.client.city?.treasury.funds == 5)
+        for player in [first, guest] { #expect(player.news.filter { if case .cheated = $0 { true } else { false } } == [.cheated(.northwest, .setFunds(5))]) }
+        #expect(try table.isAlike(first))
+    }
+
     @Test func aPlayerChangesOnlyTheirOwnCity() throws {
         let table = try table()
         _ = try table.settled(ann)

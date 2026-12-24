@@ -109,13 +109,16 @@ public struct MayorOpinion: Sendable {
     static let steadyWithin = 4
 
     public let topics: [(topic: RatingTopic, points: Int)]
+    /// What the rating is moving to, if nothing else changes.
+    public let goal: Int
     public let trend: Trend
 
     init(points: [RatingTopic: Int], rating: Int, isLivedIn: Bool) {
         let all = RatingTopic.allCases.map { (topic: $0, points: points[$0, default: 0]) }
         // Sorted is stable, so topics worth the same stay in the order they're always in.
         topics = all.sorted { $0.points > $1.points }
-        let gap = MayorRating.clamped(all.reduce(0) { $0 + $1.points }) - rating
+        goal = MayorRating.clamped(all.reduce(0) { $0 + $1.points })
+        let gap = goal - rating
         trend = !isLivedIn || abs(gap) <= Self.steadyWithin ? .steady : gap > 0 ? .rising : .falling
     }
 }

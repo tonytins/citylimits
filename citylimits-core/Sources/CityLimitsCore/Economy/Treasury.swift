@@ -1,6 +1,9 @@
 /// The city's money. Building spends it up front, and the budget settles the year's taxes and
 /// upkeep into it, which can leave it below zero.
 public final class Treasury {
+    /// What the money can be set to, either way of nothing.
+    static let range = -MoneyCrossed.mostFunds...MoneyCrossed.mostFunds
+
     public private(set) var funds: Int
 
     public init(funds: Int) {
@@ -27,6 +30,6 @@ public final class Treasury {
         funds += amount
     }
 
-    /// A saved city's money, which may be below zero.
+    /// Has the money be so much, as a saved city's was, or a cheat's. It may be below zero.
     func restore(_ funds: Int) { self.funds = funds }
 }

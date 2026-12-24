@@ -236,6 +236,7 @@ final class RegionPlay {
             case .watching(let name, let role): advise(role.line(role == .agent ? .agentNews : .spectatorNews, name))
             case .announced(let text): hearSaid(gameText.string(RegionText.hostSaid, RegionRole.withoutIcons(text)))
             case .elected(let name, let city): advise(RegionRole.mayor.line(.elected, name, city))
+            case .cheated(let quarter, let command): hearSaid(gameText.string(RegionText.hostCheated, link.settled[quarter] ?? quarter.rawValue, command.line))
             }
         }
     }

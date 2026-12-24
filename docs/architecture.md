@@ -102,6 +102,7 @@ Only commands are sent, not the city as it changes. The two are compared as they
 | A price, or something else a mod can set | `Definitions/` beside it, the schema in `docs/schemas/`, and [Tuning mods](./modding/tuning.md) |
 | What a player can do | `CityCommand`, then a window or a tool that gives it |
 | What's saved | `Saving/`, [the city file](./city-file.md), and its schema |
+| What the developer console does | `ConsoleLine` in the core and `CityConsole` in the client, and [its page](./console.md) |
 | What the game says | [The text tables](./text.md) |
 | How a window looks | Its `.uix` in `citylimits-client/Sources/CityLimits/Resources/Interface/` |
 | How the map is drawn | `citylimits-client/Sources/CityLimits/Rendering/` |

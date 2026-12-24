@@ -51,6 +51,8 @@ public final class RegionClient {
         /// From the host.
         case announced(String)
         case elected(String, city: String)
+        /// The host cheated in a city.
+        case cheated(RegionLand.Quarter, CityCommand)
     }
 
     private enum Pending {
@@ -361,6 +363,7 @@ public final class RegionClient {
         case .watching(let name, let role): onNews?(.watching(name, role))
         case .announced(let text): onNews?(.announced(text))
         case .elected(let name, let city): onNews?(.elected(name, city: city))
+        case .cheated(let quarter, let command): onNews?(.cheated(quarter, command))
         }
     }
 

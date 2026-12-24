@@ -225,10 +225,18 @@ final class HostSession {
             screen.isTyping = { [unowned self] in isTyping() || desk.isTyping }
             screen.offerHosting(isShown: { [unowned self] in desk.isShown(in: windows) }) { [unowned self] in toggleDesk() }
             if showsDesk { openDesk() }
+            screen.offerConsole(isAlone: false) { [unowned self] command, answer in cheat(command, then: answer) }
         }
         play = own
         // It's there from the start, to invite others from.
         showsDesk = true
+    }
+
+    // What the host types in the console is done to their own city, by the region, which tells the
+    // others of a cheat.
+    private func cheat(_ command: CityCommand, then answer: @escaping CityOrders.Answer) {
+        guard let id = hosted.standing?.players.first(where: { $0.fingerprint == me })?.city else { return answer(nil) }
+        hosted.ask { host throws(FormatError) in try host.perform(command, in: id) } then: { result in answer(try? result.get()) }
     }
 
     private func openDesk() { desk.open(isAlone: false, in: windows) }
