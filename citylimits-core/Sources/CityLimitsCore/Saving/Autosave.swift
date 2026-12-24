@@ -1,6 +1,6 @@
 import Foundation
 
-/// When a city autosaves and where to: every 15 minutes of play, into one of up to two files
+/// When a city autosaves and where to: every 15 minutes it's open, into one of up to two files
 /// beside the city's own, the oldest taking the next save.
 public struct Autosave: Sendable {
     public static let intervalSeconds = 15.0 * 60
@@ -8,19 +8,19 @@ public struct Autosave: Sendable {
     static let mostNamed = 50
     private static let marker = " (autosave"
 
-    /// Seconds played since the last autosave was due.
-    public private(set) var playedSeconds = 0.0
+    /// Seconds the city has been open since the last autosave was due.
+    public private(set) var openSeconds = 0.0
 
     public init() {}
 
-    /// Counts a frame's time while the city runs, and says when an autosave is due. Time paused,
-    /// or with a window holding the city, doesn't count; a time that isn't a number of seconds is
-    /// ignored.
-    public mutating func advance(_ seconds: Double, running: Bool) -> Bool {
-        guard running, seconds.isFinite, seconds >= 0 else { return false }
-        playedSeconds += seconds
-        guard playedSeconds >= Self.intervalSeconds else { return false }
-        playedSeconds = 0
+    /// Counts a frame's time, and says when an autosave is due. Paused time counts, since a paused
+    /// city can be built on, but not time with a window holding it; a time that isn't a number of
+    /// seconds is ignored.
+    public mutating func advance(_ seconds: Double, held: Bool) -> Bool {
+        guard !held, seconds.isFinite, seconds >= 0 else { return false }
+        openSeconds += seconds
+        guard openSeconds >= Self.intervalSeconds else { return false }
+        openSeconds = 0
         return true
     }
 

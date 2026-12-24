@@ -50,3 +50,7 @@
 45.carryOn ^Carry On^
 46.backupNotOpenedTitle ^The Backup Can't Be Opened^
 47.leaveForEarlier ^Leave %s for an earlier save of it?^
+
+// Settings the file had that couldn't be read when the game started.
+48.settingsResetTitle ^Settings Reset^
+49.settingsReset ^Some settings couldn't be read, and are back to their defaults.^

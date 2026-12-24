@@ -26,7 +26,7 @@
 24.shipwrecksAbout ^Ships run aground near the seaport.^
 25.tornadoesAbout ^Tornadoes cross the city.^
 26.monstersAbout ^A monster comes out of the water, drawn to pollution.^
-27.autosaveAbout ^Saves a separate copy every 15 minutes of play.^
+27.autosaveAbout ^Saves a separate copy every 15 minutes, paused or not.^
 29.movingSkylineLabel ^Moving skyline^
 30.movingSkylineAbout ^The skyline scrolls, and a helicopter flies past the main menu.^
 31.skipIntroLabel ^Skip intro^

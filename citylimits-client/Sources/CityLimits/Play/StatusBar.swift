@@ -61,7 +61,7 @@ final class StatusBar {
 
         if let tickerBounds = bounds("ticker") {
             ticker.update(
-                speed == .paused ? 0 : elapsed, width: tickerBounds.width, startShare: 1.0 / 3,
+                elapsed, width: tickerBounds.width, startShare: 1.0 / 3, isPaused: speed == .paused,
                 disasters: city.disastersUnderWay.map { NewsItem(words.string($0), kind: .disaster) })
         }
         guard takesInput else { return nil }

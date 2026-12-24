@@ -36,6 +36,8 @@ A line's colour on the ticker says who's talking:
 | Red | A disaster |
 | Blue, underlined | Anything that opens when it's clicked, whoever says it |
 
+The strip runs on while the city is paused, and one line in three is `Simulation Paused`, from `_14_data.cst`, in amber. It goes as soon as the city does.
+
 FNN's news, of a region or of a city's neighbours, in `_24_fnn.cst`, works the same way, with `{city}`, `{other}`, and `{count}`. Its file says what each set is for.
 
 The sets ending in `Signs` hint at a disaster before it strikes, without saying so.

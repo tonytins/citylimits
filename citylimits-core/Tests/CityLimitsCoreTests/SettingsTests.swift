@@ -110,17 +110,17 @@ struct SettingsTests {
 }
 
 struct AutosaveTests {
-    @Test func anAutosaveIsDueAfterFifteenMinutesOfPlay() {
+    @Test func anAutosaveIsDueAfterFifteenMinutes() {
         var autosave = Autosave()
-        let early = autosave.advance(14 * 60, running: true)
-        // Paused time, or a broken frame time, doesn't count.
-        let paused = autosave.advance(10 * 60, running: false)
-        let broken = autosave.advance(.nan, running: true)
-        let negative = autosave.advance(-5, running: true)
-        #expect(!early && !paused && !broken && !negative)
-        let due = autosave.advance(60, running: true)
+        let early = autosave.advance(14 * 60, held: false)
+        // Time behind a window, or a broken frame time, doesn't count.
+        let held = autosave.advance(10 * 60, held: true)
+        let broken = autosave.advance(.nan, held: false)
+        let negative = autosave.advance(-5, held: false)
+        #expect(!early && !held && !broken && !negative)
+        let due = autosave.advance(60, held: false)
         #expect(due)
-        #expect(autosave.playedSeconds == 0)
+        #expect(autosave.openSeconds == 0)
     }
 
     @Test func autosavesSitBesideTheCitysOwnFile() {

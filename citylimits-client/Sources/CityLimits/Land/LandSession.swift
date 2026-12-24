@@ -66,7 +66,11 @@ final class LandSession {
     }
 
     /// Asks before the game quits, as when the window's close button is pressed.
-    func askToQuit() { leaveWindow.askToQuit(in: windows) { [unowned self] in leaving = .quit } }
+    func askToQuit() {
+        let quit = { [unowned self] in leaving = .quit }
+        guard draft.isPainted else { return leaveWindow.askToQuit(in: windows, then: quit) }
+        leaveWindow.ask(gameText.string(AlertText.quitTitle), gameText.string(LandText.leaveQuestion), to: .quit, in: windows, save: nil, then: quit)
+    }
 
     private func goBack() {
         askIfPainted(.leaveTitle, .leaveQuestion, yes: gameText.string(ButtonText.back)) { [unowned self] in leaving = .back }

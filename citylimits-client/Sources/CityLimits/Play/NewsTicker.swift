@@ -9,6 +9,8 @@ import Raylib
 ///
 /// A disaster takes the strip over: its lines go round in red until it's over, with only the
 /// game's notices between them, and then the news goes on from where it was.
+///
+/// The strip runs on while the city is paused, and says so among its lines until it isn't.
 @MainActor
 final class NewsTicker {
     static let gameFontSize = 14
@@ -19,6 +21,8 @@ final class NewsTicker {
     private static let spacing: Float = 40
     // More lines than can ever fit across a screen at once, so the list never grows.
     private static let mostShowing = 64
+    // While the city is paused, one line in this many says so, which keeps one on most screens.
+    private static let pausedLineEvery = 3
 
     private var queue = NewsQueue()
     /// Gives a line whenever nothing is waiting. Without one, the strip waits for news.
@@ -27,6 +31,8 @@ final class NewsTicker {
     // The lines a disaster took the strip from, where they were, while it lasts.
     private var heldBack: [(item: NewsItem, x: Float, width: Float)]?
     private var disasterLine = 0
+    private var isPaused = false
+    private var untilPausedLine = 0
     private let fontSize: Int
     // How wide the strip was at the last move, past which lines wait their turn.
     private var stripWidth: Float = 0
@@ -61,17 +67,18 @@ final class NewsTicker {
     /// next line once the last is clear of the right edge. An empty ticker starts its first line
     /// at `startShare` of the width, so the strip isn't bare. `disasters` are the lines of the
     /// disasters under way.
-    func update(_ elapsed: Float, width: Float, startShare: Float = 1, disasters: [NewsItem] = []) {
+    func update(_ elapsed: Float, width: Float, startShare: Float = 1, isPaused: Bool = false, disasters: [NewsItem] = []) {
         // A long frame moves the lines on at most a screen, so a stall doesn't skip the news.
-        move(by: min(Self.speed * max(0, elapsed.isNaN ? 0 : elapsed), width), width: width, startShare: startShare, disasters: disasters)
+        move(by: min(Self.speed * max(0, elapsed.isNaN ? 0 : elapsed), width), width: width, startShare: startShare, isPaused: isPaused, disasters: disasters)
     }
 
     /// Moves the lines `pixels` to the left, as `update` does by the time.
-    func move(by pixels: Float, width: Float, startShare: Float = 1, disasters: [NewsItem] = []) {
+    func move(by pixels: Float, width: Float, startShare: Float = 1, isPaused: Bool = false, disasters: [NewsItem] = []) {
         stripWidth = width
         for index in showing.indices { showing[index].x -= pixels }
         showing.removeAll { $0.x + $0.width < 0 }
         giveWay(to: disasters, width: width)
+        tellOfPause(isPaused)
 
         while showing.count < Self.mostShowing {
             let x: Float
@@ -101,7 +108,28 @@ final class NewsTicker {
         }
     }
 
+    // The next line on says the city is paused. Once it goes on, that isn't so, and the lines that
+    // say it go, wherever they are.
+    private func tellOfPause(_ isPaused: Bool) {
+        guard isPaused != self.isPaused else { return }
+        self.isPaused = isPaused
+        untilPausedLine = 0
+        guard !isPaused else { return }
+        let pausedLine = Self.pausedLine
+        showing.removeAll { $0.item == pausedLine }
+        heldBack?.removeAll { $0.item == pausedLine }
+    }
+
+    private static var pausedLine: NewsItem { NewsItem(gameText.string(StatusText.simulationPaused), kind: .notice) }
+
     private func nextLine(_ disasters: [NewsItem]) -> NewsItem? {
+        if isPaused {
+            if untilPausedLine == 0 {
+                untilPausedLine = Self.pausedLineEvery - 1
+                return Self.pausedLine
+            }
+            untilPausedLine -= 1
+        }
         guard !disasters.isEmpty else { return queue.next() ?? filler?() }
         if let urgent = queue.nextDuringDisaster() { return urgent }
         defer { disasterLine += 1 }

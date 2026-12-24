@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 1.0.100
+
+- **The news ticker says "Simulation Paused" while the city is paused.** It used to stop. Now the news runs on, so you can still open what's on it, and see notices such as `Autosaved Joffburg` as they come.
+- **Autosave counts paused time.** What you build while the city is paused is saved every 15 minutes too.
+- **Quitting while you shape land says what you'd lose**, once you've painted on it.
+- **The main menu says when settings couldn't be read** and are back to their defaults.
+
 ## 0.9.931
 
 - **The news follows your mayor rating.** The ticker has a headline as it climbs to 25, 50, or 75, or falls to the same below zero, and stories of a mayor who's liked, or isn't.

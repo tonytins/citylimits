@@ -1,14 +1,14 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** minor (0.9.9xx, Polish, is done, and packaging is left for later) · **Stage:** beta
+> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** major (1.0 begun, with 1.0.1xx) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
 Keep it current: when work lands, tick it or take it off the list, and add a line to the revision history.
 
-## Now: the rest of 0.9
+## Now: 1.0
 
-0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x. The advisors, the petitioners, a photo album, Meet redrawn, new cities, and a map of the neighbours are in, and so is its last band, [polish](#09-the-advisors-and-the-petitioners), which gave the city a new budget, loans, and a mayor's rating. 1.0 starts a new cycle, when Tony Bark says so.
+0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x. The advisors, the petitioners, a photo album, Meet redrawn, new cities, and a map of the neighbours are in, and so is its last band, [polish](#09-the-advisors-and-the-petitioners), which gave the city a new budget, loans, and a mayor's rating. 1.0 is a new cycle, begun on 2026-12-24 with [1.0.1xx](#10-a-new-cycle).
 
 What's known to be open, in no order:
 
@@ -163,7 +163,7 @@ The last band before 1.0, settled with Tony Bark on 2026-12-23.
   - [x] The main menu's skyline behind a region's windows, until there's a city on the screen.
   - [x] FNN's helicopter on the main menu, flying in front of the tower and away into the sky (`Shell/NewsHelicopter.swift`).
   - [x] FNN in a city played alone, where it covers the neighbours, and each one the city passes (`RegionDesk`). Disasters stay the game's own alerts, never FNN's.
-- [x] Phase 5: packaging, as far as the Mac app. The rest is [left for later](#now-the-rest-of-09). Windows is left out for now, as Tony Bark chose, and so is signing with a paid Apple developer account.
+- [x] Phase 5: packaging, as far as the Mac app. The rest is [left for later](#now-10). Windows is left out for now, as Tony Bark chose, and so is signing with a paid Apple developer account.
   - [x] The Mac app is signed and zipped, and carries what macOS 15 lacks. The script stopped at signing before, so it never made a package.
 
 Settled with Tony Bark on 2026-12-23, after measuring what a city left alone earns. Once a city was steady, nothing it had built but its roads, rail, and stations ever cost it anything again. Power plants don't wear out, as SimCity 3000's do, since a nuclear one could melt down.
@@ -195,13 +195,15 @@ Settled with Tony Bark on 2026-12-24. The classic games gave the city a score, a
 
 The band is done.
 
-#### After 0.9
+### 1.0: a new cycle
 
 As feature bands of their own, in this order:
 
-- [ ] **1.0.1xx: Mods the mayor can tune** while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
-- [ ] **1.0.2xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
-- [ ] **1.0.3xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
+- [ ] **1.0.1xx: Final touches**, for how the game is to use, and the groundwork the bands after it build on. Its phases aren't planned yet.
+  - [x] Fixes from going through the game for lost work and friction: autosave counts paused time, quitting from painted land says it's lost, the main menu tells of settings that couldn't be read, and the ticker says when the city is paused.
+- [ ] **1.0.2xx: Mods the mayor can tune** while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
+- [ ] **1.0.3xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
+- [ ] **1.0.4xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
 
 Left for after that: a warning seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
@@ -213,8 +215,8 @@ Left for after that: a warning seconds before a disaster that strikes by chance.
 | 0.6 | [the port to Swift](#the-port-to-swift-06), [Kobe](#kobe-zone-types-and-xml), [Hakone](#hakone-city-and-scenario-formats) | The game in Swift, zone types as data, definitions and scenarios in XML, and the city and scenario formats at version 1 |
 | 0.7 | [Yokohama](#yokohama-online-play) | Online play: a region of up to four cities, hosted from the game or a server |
 | 0.8 | [files and polish](#08-files-and-polish) | The city file finished, a program to move older files, a new icon, loading screen, and main menu, and then polish |
-| **0.9** | [the advisors and the petitioners](#09-the-advisors-and-the-petitioners) | Current. The last of 0.x: the advisors and the petitioners, and polish |
-| 1.0 | | The start of a new cycle |
+| 0.9 | [the advisors and the petitioners](#09-the-advisors-and-the-petitioners) | The last of 0.x: the advisors and the petitioners, and polish |
+| **1.0** | [a new cycle](#10-a-new-cycle) | Current. Final touches, then mods the mayor can tune, services from mods, and unlocks |
 
 0.x is a prerelease, and none of its lines from 0.6 on is kept for the long term, as Tony Bark chose on 2026-12-17.
 
@@ -468,6 +470,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | major | 1.0 begun, with 1.0.1xx, which Tony Bark chose for final touches and groundwork. Mods the mayor can tune, services from mods, and unlocks each move back a band. First, fixes from going through the game for lost work and friction: autosave counts paused time, quitting from painted land says it's lost, the main menu tells of settings that couldn't be read, and the ticker says when the city is paused. |
 | 2026-12-24 | patch | 0.9.9xx is done, and with it the bands planned for 0.9. The rest of phase 5, packaging, is left for later. |
 | 2026-12-24 | minor | 0.9.9xx, phase 16 done: the news tells of the mayor's rating, and the Planning Advisor of what's behind it. |
 | 2026-12-24 | minor | 0.9.9xx, phase 16 begun: a challenge can ask for a mayor rating, and mods can go by it. As Tony Bark chose, it never changes how a city grows. |

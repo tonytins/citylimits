@@ -63,6 +63,8 @@ public enum AlertText: String, TextKey {
     case carryOn
     case backupNotOpenedTitle
     case leaveForEarlier
+    case settingsResetTitle
+    case settingsReset
 
     public var variables: Int {
         switch self {
@@ -467,9 +469,11 @@ public enum StatusText: String, TextKey {
 
     case population
     case frameRate
+    case simulationPaused
 
     public var variables: Int {
         switch self {
+        case .simulationPaused: 0
         case .population, .frameRate: 1
         }
     }

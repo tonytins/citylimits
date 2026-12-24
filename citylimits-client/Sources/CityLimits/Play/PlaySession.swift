@@ -231,7 +231,7 @@ final class PlaySession {
     private func keepSaving(_ elapsed: Float) {
         let slots = settings.settings.autosaveSlots
         guard slots > 0 else { return }
-        if autosave.advance(Double(elapsed), running: screen.speed != .paused && !screen.windows.hasModal) { autosaveDue = true }
+        if autosave.advance(Double(elapsed), held: screen.windows.hasModal) { autosaveDue = true }
         guard autosaveDue, !city.holdsSaving else { return }
         autosaveDue = false
         autosaveNow(slots: slots)

@@ -107,6 +107,8 @@ final class MainMenu {
     private var tow: Tow?
     private var phrases: LoadingPhrases?
     private var helicopter = NewsHelicopter()
+    // Told once the menu is in, before anything is asked.
+    private var tellsOfReset: Bool
     // Asked about once the menu is in.
     private var unsaved: (note: UnsavedNote, autosave: SavedCitySummary)?
 
@@ -122,6 +124,7 @@ final class MainMenu {
         self.version = version
         self.installed = installed
         self.settings = settings
+        tellsOfReset = settings.wasReset
         self.load = load
         album = AlbumWindow(folder: photosFolder)
         about = AboutWindow(version: version, assets: assets)
@@ -200,6 +203,13 @@ final class MainMenu {
         forget(note)
     }
 
+    // Settings that couldn't be read are written over the next time they're saved, so the player hears first.
+    private func tellOfReset() {
+        guard tellsOfReset else { return }
+        tellsOfReset = false
+        tell(gameText.string(AlertText.settingsResetTitle), gameText.string(AlertText.settingsReset))
+    }
+
     // The note stays until the player answers, and until they save or leave the city if they open it.
     private func askAboutUnsaved() {
         guard let (note, autosave) = unsaved else { return }
@@ -269,7 +279,8 @@ final class MainMenu {
         // The click that ends the tow isn't also one on the menu.
         guard !updateTow() else { return }
         if settings.settings.movingSkyline { helicopter.update(GetFrameTime()) }
-        askAboutUnsaved()
+        tellOfReset()
+        if !windows.hasModal { askAboutUnsaved() }
         if let phrases {
             phrases.update(GetFrameTime())
             if phrases.isEmpty { self.phrases = nil }
@@ -403,6 +414,8 @@ final class SettingsKeeper {
     var settings: GameSettings
     let file: URL
     let mods: ModsFolder
+    /// Whether any setting in the file couldn't be read, and is back to its default.
+    let wasReset: Bool
     /// Told what went wrong when the settings couldn't be saved.
     var onProblem: ((String) -> Void)?
 
@@ -410,6 +423,7 @@ final class SettingsKeeper {
         (self.file, self.mods) = (file, mods)
         let (loaded, warning) = GameSettings.load(file)
         settings = loaded
+        wasReset = warning != nil
         if let warning { warn(warning) }
     }
 
