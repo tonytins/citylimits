@@ -191,7 +191,7 @@ final class OnlineWindow {
     func refresh(in windows: WindowManager) {
         if windows.isOpen(newRegion.frame) { newRegion.refresh() }
         let isInFront = windows.frontWindow === frame
-        if isInFront, [KeyboardKey.leftControl, .rightControl, .leftSuper, .rightSuper].contains(where: { IsKeyDown($0) }), IsKeyPressed(.v) { pasteByKey() }
+        if isInFront, ShortcutKeys.areHeld, IsKeyPressed(.v) { pasteByKey() }
         var isOwn = false
         if case .own = picked { isOwn = true }
         var problem = "", isReady = true

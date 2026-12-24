@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.101
+
+- **Cmd+S and Cmd+O work on a Mac**, to save the city and open another. Cmd+S used to move the map instead. Ctrl still works, and Help shows the Mac's keys on a Mac.
+
 ## 1.0.100
 
 - **The news ticker says "Simulation Paused" while the city is paused.** It used to stop. Now the news runs on, so you can still open what's on it, and see notices such as `Autosaved Joffburg` as they come.

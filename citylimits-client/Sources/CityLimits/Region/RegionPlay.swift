@@ -282,10 +282,10 @@ final class RegionPlay {
         lookForNews(elapsed)
         screen.handleInput(elapsed)
         if screen.takesKeys {
-            let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
-            if control, IsKeyPressed(.s) { screen.advise(gameText.string(RegionText.hostKeepsCity)) }
-            if control, IsKeyPressed(.o) { screen.advise(gameText.string(RegionText.hostOpensCities)) }
-            if !control, IsKeyPressed(.t) { openChat() }
+            let isShortcut = ShortcutKeys.areHeld
+            if isShortcut, IsKeyPressed(.s) { screen.advise(gameText.string(RegionText.hostKeepsCity)) }
+            if isShortcut, IsKeyPressed(.o) { screen.advise(gameText.string(RegionText.hostOpensCities)) }
+            if !isShortcut, IsKeyPressed(.t) { openChat() }
         }
         screen.run(elapsed)
     }

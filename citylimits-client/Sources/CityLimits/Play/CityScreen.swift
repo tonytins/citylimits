@@ -475,18 +475,18 @@ final class CityScreen {
         let wheel = GetMouseWheelMove()
         if wheel != 0, !isOverInterface(pointer) { view.camera.zoom(at: pointer, by: wheel) }
 
-        // Held Control keeps the letters from panning the map, for the sessions' Ctrl keys.
-        let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
+        // The letters are the sessions' shortcuts while Control or Command is held.
+        let isShortcut = ShortcutKeys.areHeld
         // Nor do letters typed in a window that leaves the city be.
         let isTyping = isTyping()
-        if !control, !isTyping { view.panWithKeys(elapsed: elapsed) }
+        if !isTyping { view.panWithKeys(elapsed: elapsed) }
 
         if !isTyping {
             if IsKeyPressed(.space) { pace.choose(speed == .paused ? pace.resumeSpeed : .paused) }
             if IsKeyPressed(.comma) { pace.choose(GameSpeed(rawValue: max(speed.rawValue - 1, 0)) ?? .paused) }
             if IsKeyPressed(.period) { pace.choose(GameSpeed(rawValue: min(speed.rawValue + 1, GameSpeed.superFast.rawValue)) ?? .superFast) }
-            if !control, IsKeyPressed(.b) { openBudget() }
-            if !control, IsKeyPressed(.p), photosFolder != nil { isPhotoDue = true }
+            if !isShortcut, IsKeyPressed(.b) { openBudget() }
+            if !isShortcut, IsKeyPressed(.p), photosFolder != nil { isPhotoDue = true }
         }
         if IsKeyPressed(.escape) {
             if view.stroke != nil {

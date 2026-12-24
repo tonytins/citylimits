@@ -13,6 +13,9 @@
 11.save ^Save the city^
 12.loadControl ^Ctrl+O^
 13.load ^Open a saved city^
+// In their place on a Mac, where Ctrl works too.
+52.saveControlMac ^Cmd+S^
+53.loadControlMac ^Cmd+O^
 14.helpControl ^F1^
 15.help ^Open or close this help^
 16.escapeControl ^Escape^

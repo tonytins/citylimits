@@ -85,9 +85,9 @@ final class EditorSession {
         screen.handleInput(elapsed)
         if screen.windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: screen.windows) }
         if screen.takesKeys {
-            let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
-            if control, IsKeyPressed(.s) { save(confirmed: false) }
-            if control, IsKeyPressed(.o) { screen.advise(gameText.string(EditorText.noOtherCity)) }
+            let isShortcut = ShortcutKeys.areHeld
+            if isShortcut, IsKeyPressed(.s) { save(confirmed: false) }
+            if isShortcut, IsKeyPressed(.o) { screen.advise(gameText.string(EditorText.noOtherCity)) }
         }
         // Playing tests the scenario, from the city as it stands.
         if screen.speed != .paused, !edit.isTesting, !screen.windows.hasModal { beginTest() }

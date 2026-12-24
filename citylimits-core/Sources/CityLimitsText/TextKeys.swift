@@ -229,6 +229,8 @@ public enum HelpText: String, TextKey {
     public static let table = 9
 
     case title
+    case saveControlMac
+    case loadControlMac
 }
 
 /// The budget.

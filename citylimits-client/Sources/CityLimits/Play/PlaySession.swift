@@ -106,10 +106,10 @@ final class PlaySession {
         screen.handleInput(elapsed)
         if screen.windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: screen.windows) }
         if screen.takesKeys {
-            // Ctrl+S saves, and Ctrl+O opens another city.
-            let control = IsKeyDown(.leftControl) || IsKeyDown(.rightControl)
-            if control, IsKeyPressed(.s) { save(confirmed: false) }
-            if control, IsKeyPressed(.o) { load.open(in: screen.windows) }
+            // Ctrl+S saves, and Ctrl+O opens another city, with Command too.
+            let isShortcut = ShortcutKeys.areHeld
+            if isShortcut, IsKeyPressed(.s) { save(confirmed: false) }
+            if isShortcut, IsKeyPressed(.o) { load.open(in: screen.windows) }
         }
         screen.run(elapsed)
         keepSaving(elapsed)

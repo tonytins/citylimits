@@ -271,6 +271,10 @@ final class HelpWindow {
     init() {
         frame = Interface.frame(view, title: gameText.string(HelpText.title))
         frame.showsMinimizeButton = true
+        #if os(macOS)
+        view.setText(gameText.string(HelpText.saveControlMac), named: "key6")
+        view.setText(gameText.string(HelpText.loadControlMac), named: "key7")
+        #endif
     }
 
     /// Opens help, or closes it when it's already open.

@@ -113,6 +113,8 @@ final class CityView {
 
     /// Pans while the arrow keys or WASD are held.
     func panWithKeys(elapsed: Float) {
+        // A shortcut's letter, as in Ctrl+S, isn't for the map.
+        guard !ShortcutKeys.areHeld else { return }
         var pan = Vector2.zero
         if IsKeyDown(.a) || IsKeyDown(.left) { pan.x -= 1 }
         if IsKeyDown(.d) || IsKeyDown(.right) { pan.x += 1 }
