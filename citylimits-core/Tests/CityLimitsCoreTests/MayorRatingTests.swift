@@ -68,6 +68,32 @@ struct MayorRatingTests {
         #expect(bad.census.cityPopulation == 0 && bad.rating.value == left && left < 0)
     }
 
+    @Test func peopleLeavingCountsAgainstTheMayor() {
+        let census = CityCensus()
+        func left(_ now: Int, of before: Int) -> Int {
+            census.residentialHistory[0] = now
+            census.residentialHistory[12] = before
+            return census.percentWhoLeft
+        }
+        // A new city, a growing one, and one off, which rounding can make.
+        #expect(left(0, of: 0) == 0 && left(9, of: 5) == 0 && left(2, of: 3) == 0 && left(99, of: 100) == 0)
+        #expect(left(74, of: 100) == 25 && left(0, of: 2) == 50)
+        #expect([0, 5, 15, 25, 90].map(RatingScale.leaving.points) == [0, 0, -20, -40, -40])
+    }
+
+    // Fewer people make less crime, traffic, and pollution, which once won back all that the taxes lost.
+    @Test func aCityTaxedEmptyDoesntComeToLikeItsMayor() throws {
+        let city = try CityFiles.read(CityFiles.builtInFolder.appendingPathComponent("Bridgeport.ctyx")).city
+        city.perform(.setDisasters([]))
+        let before = city.census.cityPopulation
+        city.perform(.setTaxRate(20))
+        for _ in 0..<5 {
+            city.run(steps: Self.year)
+            #expect(city.rating.value < 0)
+        }
+        #expect(city.census.cityPopulation < before / 3)
+    }
+
     @Test func aTownWithoutPowerMinds() {
         let city = Self.town()
         city.run(steps: Self.year)

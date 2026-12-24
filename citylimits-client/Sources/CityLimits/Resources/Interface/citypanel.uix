@@ -69,24 +69,26 @@
     <Text name="ratingTrend" x="354" y="64" width="224" height="12" style="small"/>
     <Text name="topic0" x="354" y="82" width="106" height="12" style="smallFigure"/>
     <Visual name="topic0Bar" x="464" y="84" width="114" height="8"/>
-    <Text name="topic1" x="354" y="96" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic1Bar" x="464" y="98" width="114" height="8"/>
-    <Text name="topic2" x="354" y="110" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic2Bar" x="464" y="112" width="114" height="8"/>
-    <Text name="topic3" x="354" y="124" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic3Bar" x="464" y="126" width="114" height="8"/>
-    <Text name="topic4" x="354" y="138" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic4Bar" x="464" y="140" width="114" height="8"/>
-    <Text name="topic5" x="354" y="152" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic5Bar" x="464" y="154" width="114" height="8"/>
-    <Text name="topic6" x="354" y="166" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic6Bar" x="464" y="168" width="114" height="8"/>
-    <Text name="topic7" x="354" y="180" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic7Bar" x="464" y="182" width="114" height="8"/>
-    <Text name="topic8" x="354" y="194" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic8Bar" x="464" y="196" width="114" height="8"/>
-    <Text name="topic9" x="354" y="208" width="106" height="12" style="smallFigure"/>
-    <Visual name="topic9Bar" x="464" y="210" width="114" height="8"/>
+    <Text name="topic1" x="354" y="95" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic1Bar" x="464" y="97" width="114" height="8"/>
+    <Text name="topic2" x="354" y="108" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic2Bar" x="464" y="110" width="114" height="8"/>
+    <Text name="topic3" x="354" y="121" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic3Bar" x="464" y="123" width="114" height="8"/>
+    <Text name="topic4" x="354" y="134" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic4Bar" x="464" y="136" width="114" height="8"/>
+    <Text name="topic5" x="354" y="147" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic5Bar" x="464" y="149" width="114" height="8"/>
+    <Text name="topic6" x="354" y="160" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic6Bar" x="464" y="162" width="114" height="8"/>
+    <Text name="topic7" x="354" y="173" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic7Bar" x="464" y="175" width="114" height="8"/>
+    <Text name="topic8" x="354" y="186" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic8Bar" x="464" y="188" width="114" height="8"/>
+    <Text name="topic9" x="354" y="199" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic9Bar" x="464" y="201" width="114" height="8"/>
+    <Text name="topic10" x="354" y="212" width="106" height="12" style="smallFigure"/>
+    <Visual name="topic10Bar" x="464" y="214" width="114" height="8"/>
     <Text name="renameNote" x="12" y="242" width="576" height="12" style="small"/>
     <Text name="renamed" x="12" y="242" width="576" height="12" style="note" string="renamed"/>
     <!-- In a region, whose city it is. Offline, the mayor's name opens the window that changes it. -->

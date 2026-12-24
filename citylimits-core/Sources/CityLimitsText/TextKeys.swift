@@ -367,6 +367,7 @@ public enum CityPanelText: String, TextKey {
     case jobsTopic
     case powerTopic
     case servicesTopic
+    case leavingTopic
     case petitionsTopic
     case dealsTopic
     case loansTopic
@@ -1156,6 +1157,8 @@ public enum AdvisorText: String, TextKey {
     case powerRemedy
     case servicesGrievance
     case servicesRemedy
+    case leavingGrievance
+    case leavingRemedy
     case petitionsGrievance
     case petitionsRemedy
     case dealsGrievance

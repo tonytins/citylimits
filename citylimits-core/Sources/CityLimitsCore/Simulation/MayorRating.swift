@@ -7,6 +7,9 @@ public enum RatingTopic: String, CaseIterable, Sendable {
     case jobs
     case power
     case services
+    /// People moving away. Without it an emptied city would be a pleasant one, with less crime,
+    /// pollution, and traffic.
+    case leaving
     /// Petitions turned down, deals broken with neighbours or taken that residents mind, and loan
     /// payments missed.
     case petitions
@@ -99,6 +102,8 @@ struct RatingScale {
     static let power = RatingScale(best: 0, fine: 3, worst: 30, likes: 10, dislikes: 40)
     /// How well roads, fire, and police are kept up, in percent.
     static let services = RatingScale(best: 100, fine: 70, worst: 20, likes: 15, dislikes: 30)
+    /// The residents lost in a year, in percent. Nobody thanks a mayor for people staying.
+    static let leaving = RatingScale(best: 0, fine: 5, worst: 25, likes: 0, dislikes: 40)
 }
 
 /// What residents think of the mayor at one moment: every topic's points, the best first, and which way
@@ -144,6 +149,7 @@ extension CitySimulation {
         case .jobs: RatingScale.jobs.points(for: Int(min(demand.jobsPerResident, 2) * 100))
         case .power: RatingScale.power.points(for: percentWithoutPower)
         case .services: RatingScale.services.points(for: serviceStanding)
+        case .leaving: RatingScale.leaving.points(for: census.percentWhoLeft)
         case .petitions, .deals, .loans: rating.points(on: topic)
         }
     }

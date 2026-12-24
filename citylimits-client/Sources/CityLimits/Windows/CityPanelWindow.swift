@@ -209,6 +209,7 @@ final class CityPanelWindow {
         case .jobs: .jobsTopic
         case .power: .powerTopic
         case .services: .servicesTopic
+        case .leaving: .leavingTopic
         case .petitions: .petitionsTopic
         case .deals: .dealsTopic
         case .loans: .loansTopic

@@ -46,6 +46,13 @@ public final class CityCensus {
         countPeople()
     }
 
+    /// How many of the residents of a year ago are gone, in percent, or 0 when there are as many or more.
+    var percentWhoLeft: Int {
+        let (now, before) = (residentialHistory[0], residentialHistory[12])
+        // The history is rounded down, so one off may be nobody at all.
+        return before > 0 ? max(0, before - now - 1) * 100 / before : 0
+    }
+
     /// How many people a zone's population stands for, which is in the scan's units.
     public static func people(_ population: Int, in use: TileUse) -> Int {
         population * (use == .residential ? 20 : 8 * 20)

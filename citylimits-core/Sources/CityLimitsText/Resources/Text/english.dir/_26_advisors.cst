@@ -142,6 +142,8 @@ It won't keep by itself. Whoever moves in next will expect the same, so bring ro
 199.powerRemedy ^See that a line or a road reaches every one of them. If they're all connected and still dark, we need another plant.^
 200.servicesGrievance ^the state of the roads, the fire department, and the police^
 201.servicesRemedy ^Give all three their full funding, and see that we have a fire station and a police station with power.^
+218.leavingGrievance ^how many people have moved away^
+219.leavingRemedy ^People go when taxes are high, when crime or pollution spoils the place they live, and when there's no work. Put the worst of those right and they'll stop packing.^
 202.petitionsGrievance ^the petitions we've turned down^
 203.petitionsRemedy ^They forgive a little every month. Until then, look at the next petition twice before turning it down. Some cost very little.^
 204.dealsGrievance ^the deals we've broken, or should have left alone^

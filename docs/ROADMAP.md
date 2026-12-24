@@ -208,7 +208,7 @@ As feature bands of their own, in this order:
   - [x] Data views that can be read without telling their hues apart.
   - [x] The bar redrawn, with a bigger demand meter, the year's balance, and residents' face.
   - [x] A [developer console](./console.md), alone or for a region's host, whose cheats wait for `testingcheats true`.
-  - [ ] People leaving count against the mayor's rating. A city that taxes most of its people away still rates well, as the emptier city has less crime, traffic, and pollution.
+  - [x] People leaving count against the mayor's rating, so taxing a city empty no longer ends in a good one.
 - [ ] **1.0.2xx: Mods the mayor can tune** while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
 - [ ] **1.0.3xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
 - [ ] **1.0.4xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
@@ -481,7 +481,8 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-24 | minor | A developer console, with cheats that wait for `testingcheats true`, as Tony Bark asked for. People leaving are to count against the rating, and scripting over the same commands is planned for later. |
+| 2026-12-24 | minor | People leaving count against the mayor's rating, by up to 40 points, as Tony Bark chose. |
+| 2026-12-24 | minor | A developer console, with cheats that wait for `testingcheats true`, as Tony Bark asked for. Scripting over the same commands is planned for later. |
 | 2026-12-24 | minor | The bar redrawn after a mock-up Tony Bark chose, with a lettered demand meter, the year's balance, and a face for the mayor rating. |
 | 2026-12-24 | patch | Data views run from dark to bright, as Tony Bark chose from a mock-up. |
 | 2026-12-24 | minor | A disaster's headline goes to it, the budget opens by itself only when things get worse, and `+` and `-` zoom, with smaller fixes for friction. |

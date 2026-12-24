@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.109
+
+- **People leaving count against your mayor rating**, once more than 5% of residents have gone in a year. Taxing most of a city away used to end in a good rating, as those who stayed had less crime, traffic, and pollution. A challenge that asks for a rating is harder in a shrinking city.
+
 ## 1.0.108
 
 - **A developer console**, for trying things out: Ctrl+Shift+C, or Cmd+Shift+C on a Mac, in a city you play or host. Type `help` for its commands and `status` for how the city is. After `testingcheats true`, you can set the funds and the mayor rating, start a disaster, or run the city on for months at once. [Its page](docs/console.md) has them all.
