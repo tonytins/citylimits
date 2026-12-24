@@ -536,6 +536,7 @@ public final class CitySimulation {
         case .fireStations: countBuildings([.fireStation])
         case .policeStations: countBuildings([.policeStation])
         case .unpowered: countUnpowered()
+        case .mayorRating: rating.value
         }
     }
 

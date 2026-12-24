@@ -172,6 +172,7 @@ final class ScenarioDetailsWindow {
         case .pollution: gameText.string(ScenarioDetailsText.pollutionMeasure)
         case .crime: gameText.string(ScenarioDetailsText.crimeMeasure)
         case .traffic: gameText.string(ScenarioDetailsText.trafficMeasure)
+        case .mayorRating: gameText.string(ScenarioDetailsText.mayorRatingMeasure)
         }
     }
 

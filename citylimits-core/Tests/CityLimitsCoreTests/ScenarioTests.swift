@@ -86,6 +86,7 @@ struct ScenarioTests {
         (#"<checks><tile at="1900-01" use="Road"><where x="500" y="1"/></tile></checks>"#, "line 2, <tile>: (500, 1) is outside the 120 by 100 map."),
         (#"<checks><count at="1900-01" of="Road" equal="5"/></checks>"#, "line 2, <count>: needs at least one of equals, atLeast, or atMost."),
         (#"<checks><funds at="1900-01" week="5" equals="5"/></checks>"#, "line 2, <funds> week: needs a number from 1 to 4, not 5."),
+        (#"<goals><goal measure="MayorRating" atLeast="101"/></goals>"#, "line 2, <goal> atLeast: needs a number from -100 to 100, not 101."),
         (#"<goals><goal measure="Population" atLeast="10" atMost="5"/></goals>"#, "line 2, <goal>: atLeast 10 is more than atMost 5, so it can never be met."),
         (#"<events><disaster at="1900-06" kind="Fire"><repeat weeks="10" times="10"/></disaster></events>"#,
          "line 2, <repeat>: striking 10 times, 10 weeks apart, runs past the scenario's end, 1901-01."),
@@ -216,6 +217,7 @@ struct ScenarioTests {
     @Test func goalsAreWordedFromTheirMeasure() {
         #expect(ScenarioGoal.text(.population, atLeast: 2000, atMost: nil) == "Have a population of at least 2,000")
         #expect(ScenarioGoal.text(.crime, atLeast: nil, atMost: 60) == "Keep average crime at most 60")
+        #expect(ScenarioGoal.text(.mayorRating, atLeast: -30, atMost: nil) == "Have a mayor rating of at least -30")
         #expect(ScenarioGoal.text(.funds, atLeast: -500, atMost: 1000) == "Have funds from -$500 to $1,000")
     }
 

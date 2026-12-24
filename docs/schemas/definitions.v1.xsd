@@ -281,6 +281,7 @@
       <xs:enumeration value="roadFunding"/><xs:enumeration value="fireFunding"/><xs:enumeration value="policeFunding"/>
       <xs:enumeration value="funds"/><xs:enumeration value="month"/><xs:enumeration value="powerPlants"/><xs:enumeration value="nuclearPlants"/>
       <xs:enumeration value="fireStations"/><xs:enumeration value="policeStations"/><xs:enumeration value="unpowered"/>
+      <xs:enumeration value="mayorRating"/>
     </xs:restriction>
   </xs:simpleType>
 

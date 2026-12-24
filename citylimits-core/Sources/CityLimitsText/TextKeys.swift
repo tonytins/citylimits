@@ -188,6 +188,7 @@ public enum ScenarioDetailsText: String, TextKey {
     case pollutionMeasure
     case crimeMeasure
     case trafficMeasure
+    case mayorRatingMeasure
     case goalWord
     case disasterWord
     case emptyGoal

@@ -226,6 +226,7 @@ public struct ScenarioRunner {
         case .pollution: city.maps.pollutionAverage
         case .crime: city.maps.crimeAverage
         case .traffic: city.traffic.average
+        case .mayorRating: city.rating.value
         }
     }
 

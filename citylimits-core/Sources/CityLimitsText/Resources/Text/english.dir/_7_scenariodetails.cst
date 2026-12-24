@@ -33,6 +33,7 @@
 33.pollutionMeasure ^Pollution^
 34.crimeMeasure ^Crime^
 35.trafficMeasure ^Traffic^
+41.mayorRatingMeasure ^Mayor rating^
 38.goalWord ^Goal^
 39.disasterWord ^Disaster^
 40.emptyGoal ^Goal %s: needs at least, at most, or both.^

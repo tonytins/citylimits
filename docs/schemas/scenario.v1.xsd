@@ -107,7 +107,7 @@
         <xs:attribute name="measure" use="required">
           <xs:simpleType><xs:restriction base="xs:string">
          <xs:enumeration value="Population"/><xs:enumeration value="Funds"/><xs:enumeration value="Pollution"/>
-         <xs:enumeration value="Crime"/><xs:enumeration value="Traffic"/>
+         <xs:enumeration value="Crime"/><xs:enumeration value="Traffic"/><xs:enumeration value="MayorRating"/>
       </xs:restriction></xs:simpleType>
         </xs:attribute>
         <xs:attribute name="atLeast" type="xs:integer"/>

@@ -267,6 +267,8 @@ public enum CityCondition: String, CaseIterable, Sendable {
     case policeStations
     /// The buildings with no power.
     case unpowered
+    /// What residents think of the mayor, below zero when they'd rather have another.
+    case mayorRating
 
     /// The numbers it can be held to, or nil when it's only so or not.
     var range: ClosedRange<Int>? {
@@ -283,6 +285,7 @@ public enum CityCondition: String, CaseIterable, Sendable {
         case .funds: -SpecFormat.maxConditionFunds...SpecFormat.maxConditionFunds
         case .month: 1...12
         case .powerPlants, .nuclearPlants, .fireStations, .policeStations, .unpowered: 0...SpecFormat.maxConditionBuildings
+        case .mayorRating: MayorRating.range
         }
     }
 }

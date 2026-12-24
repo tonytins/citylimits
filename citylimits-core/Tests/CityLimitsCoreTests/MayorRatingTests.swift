@@ -185,4 +185,43 @@ struct MayorRatingTests {
         }
         #expect(costs == [6, 6, 6, 6, 6, 6, 4, 0])
     }
+
+    // MARK: What goes by it
+
+    @Test func modsAndGoalsCanAskForIt() throws {
+        let file = SpecFile("likes.xml", #"""
+            <definitions version="1">
+              <ordinance id="parade" name="Parade" category="other" money="-1"><petition when="mayorRating" above="20" priority="100"/></ordinance>
+              <topic id="disliked" advisor="planning" when="mayorRating" below="-20"><headline>Rated {mayorRating}</headline><advice>Hm.</advice></topic>
+            </definitions>
+            """#)
+        let definitions = try CityDefinitions.base.applying([file])
+        let city = Self.town(definitions: definitions)
+        city.run(steps: Self.year)
+        // Enough people to petition.
+        city.census.cityPopulation = 2000
+        func wants(_ rating: Int) -> Bool {
+            city.rating.value = rating
+            #expect(city.standing(on: .mayorRating) == rating && ScenarioRunner.measure(.mayorRating, in: city) == rating)
+            return city.mostWanted?.id == "parade"
+        }
+        #expect(!wants(-21) && !wants(0) && !wants(20) && wants(21))
+        #expect(try CityDefinitions.base.applying(definitions.specFiles()) == definitions)
+        #expect(throws: FormatError.self) {
+            try CityDefinitions.base.applying([SpecFile("likes.xml", #"<definitions version="1"><topic id="crime" when="mayorRating" below="-101"/></definitions>"#)])
+        }
+    }
+
+    @Test func aGoalIsMetOnceItsReachedAndKeptWithTheCity() throws {
+        let city = Self.town()
+        city.run(steps: Self.year)
+        let goal = ScenarioGoal(index: 0, measure: .mayorRating, atLeast: 10, atMost: nil, text: "Be liked")
+        for (rating, isMet) in [(9, false), (10, true), (-10, false)] {
+            city.rating.value = rating
+            #expect(ScenarioRunner.judge(goal, in: city).met == isMet)
+        }
+        city.challenge = Challenge(name: "Liked", description: nil, goals: [goal], endStep: city.tickCount + Self.year, actions: [], events: [], won: nil)
+        let opened = try CitySnapshot(of: city).city().city
+        #expect(opened.challenge?.goals == [goal])
+    }
 }

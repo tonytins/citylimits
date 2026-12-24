@@ -517,7 +517,7 @@
             "properties": {
               "measure": {
                 "type": "string",
-                "enum": ["Population", "Funds", "Pollution", "Crime", "Traffic"]
+                "enum": ["Population", "Funds", "Pollution", "Crime", "Traffic", "MayorRating"]
               },
               "atLeast": {
                 "type": ["integer", "null"],

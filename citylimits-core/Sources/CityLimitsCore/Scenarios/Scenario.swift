@@ -70,7 +70,7 @@ public struct ScenarioDate: Hashable, Sendable, CustomStringConvertible {
 
 /// What a goal measures.
 public enum GoalMeasure: String, CaseIterable, Sendable, FileNamed {
-    case population, funds, pollution, crime, traffic
+    case population, funds, pollution, crime, traffic, mayorRating
 }
 
 /// What a count check counts.
@@ -97,6 +97,7 @@ public struct ScenarioGoal: Hashable, Sendable {
         case .pollution: ("average pollution", number)
         case .crime: ("average crime", number)
         case .traffic: ("a traffic average", number)
+        case .mayorRating: ("a mayor rating", number)
         }
         switch (atLeast, atMost) {
         case let (low?, high?): return "Have \(what) from \(show(low)) to \(show(high))"
@@ -549,6 +550,7 @@ public enum ScenarioLoader {
         case .crime: 0...CityMaps.mostCrime
         case .traffic: 0...mostTrafficAverage
         case .population: 0...Int(Int32.max)
+        case .mayorRating: MayorRating.range
         }
         let atLeast = try entry.int("atLeast", in: range)
         let atMost = try entry.int("atMost", in: range)

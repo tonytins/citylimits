@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 0.9.930
+
+- **A challenge can ask for a mayor rating.** It's one of the measures in a scenario's goals. Older versions can't open a challenge that has it.
+- **For modders**: petitions, advisors' topics, and the news can wait for a [`mayorRating`](docs/modding/tuning.md#when-residents-ask-for-one).
+
 ## 0.9.929
 
 - **Your residents rate you, from -100 to 100.** The city panel's Overview has the mayor rating, which way it's going, and what's behind it: jobs, services, power, taxes, traffic, crime, and pollution, and the petitions you've refused, deals with neighbours you've broken, and loan payments you've missed. It moves a little each month, and residents forgive in time. Every city starts at 0, and a low rating doesn't end the game.

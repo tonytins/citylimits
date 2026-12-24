@@ -384,6 +384,7 @@ Once a quarter, residents of a city of 2,000 people or more ask for an ordinance
 | `powerPlants`, `nuclearPlants` | How many power plants the city has, and how many of them are nuclear | 0 to 10 000 |
 | `fireStations`, `policeStations` | How many of them the city has | 0 to 10 000 |
 | `unpowered` | Buildings with no power | 0 to 10 000 |
+| `mayorRating` | What residents think of the mayor, 0 in a new city. Added in 0.9.930; older versions refuse a file that has it | -100 to 100 |
 
 The game's own, the most pressing first:
 
