@@ -1,0 +1,159 @@
+import CityLimitsFiles
+import Foundation
+import Testing
+
+@testable import CityLimitsCore
+
+struct MayorRatingTests {
+    private static let year = CityCalendar.stepsPerYear
+
+    // A town with power and roads, and nothing to strike it.
+    private static func town(definitions: CityDefinitions = .base) -> CitySimulation {
+        let city = SimulationParityTests.scriptedTown(definitions: definitions)
+        city.perform(.setDisasters([]))
+        return city
+    }
+
+    @Test func aScaleRunsFromItsBestThroughFineToItsWorst() {
+        let crime = RatingScale(best: 20, fine: 70, worst: 150, likes: 15, dislikes: 30)
+        #expect([0, 20, 45, 70, 110, 150, 250].map(crime.points) == [15, 15, 7, 0, -15, -30, -30])
+        let services = RatingScale(best: 100, fine: 70, worst: 20, likes: 15, dislikes: 30)
+        #expect([100, 85, 70, 45, 20, 0].map(services.points) == [15, 7, 0, -15, -30, -30])
+        // Everything at its best is all of the rating.
+        let all: [RatingScale] = [.crime, .pollution, .traffic, .taxes, .jobs, .power, .services]
+        #expect(all.reduce(0) { $0 + $1.likes } == MayorRating.range.upperBound)
+    }
+
+    @Test func itMovesALittleEachMonthAndGetsThere() {
+        for goal in [100, 37, 1, -1, -100, 400, -400] {
+            var rating = MayorRating()
+            var steps: [Int] = []
+            for _ in 0..<48 {
+                let before = rating.value
+                rating.move(towards: goal)
+                steps.append(abs(rating.value - before))
+            }
+            #expect(rating.value == min(max(goal, -100), 100))
+            #expect(steps.max() ?? 0 <= 9 && steps == steps.sorted(by: >))
+        }
+    }
+
+    @Test func whatTheMayorDidIsForgivenInTime() {
+        var rating = MayorRating()
+        rating.hold(MayorRating.petitionPoints, on: .petitions)
+        #expect(rating.points(on: .petitions) == -6 && rating.points(on: .deals) == 0)
+        for _ in 0..<12 { rating.move(towards: 0) }
+        #expect((-5...(-1)).contains(rating.points(on: .petitions)))
+        for _ in 0..<36 { rating.move(towards: 0) }
+        #expect(rating == MayorRating())
+        // However often, there's a most.
+        for _ in 0..<50 { rating.hold(MayorRating.loanPoints, on: .loans) }
+        #expect(rating.points(on: .loans) == -MayorRating.mostPoints)
+    }
+
+    @Test func aGoodTownIsLikedAndABadOneIsNot() {
+        let (good, bad) = (Self.town(), Self.town())
+        bad.perform(.setTaxRate(20))
+        bad.perform(.setFunding(roads: 0, fire: 0, police: 0))
+        #expect(good.rating.value == 0)
+        good.run(steps: 3 * Self.year)
+        #expect(good.census.cityPopulation > 0 && good.rating.value > 20)
+        bad.run(steps: Self.year / 2)
+        #expect(bad.ratingPoints(on: .taxes) == -40 && bad.ratingPoints(on: .services) < 0 && bad.rating.value < 0)
+        // Once it has driven everyone out, they don't think any better of the mayor.
+        bad.run(steps: 3 * Self.year)
+        let left = bad.rating.value
+        bad.run(steps: Self.year)
+        #expect(bad.census.cityPopulation == 0 && bad.rating.value == left && left < 0)
+    }
+
+    @Test func aTownWithoutPowerMinds() {
+        let city = Self.town()
+        city.run(steps: Self.year)
+        // Eight of its 58 buildings are off the grid.
+        #expect(city.countUnpowered() == 8 && city.ratingPoints(on: .power) == -14)
+        city.perform(.build(BuildStroke(.bulldoze, 3, 7)))
+        city.run(steps: CityCalendar.stepsPerCount * 2)
+        #expect(city.census.cityPopulation > 0 && city.ratingPoints(on: .power) == -40)
+    }
+
+    // The city's own counts start over every sixteen steps, and the rating can be asked for at any.
+    @Test func thePointsHoldAllThroughACount() {
+        let city = Self.town()
+        city.run(steps: Self.year)
+        var seen = Set<[Int]>()
+        for _ in 0..<CityCalendar.stepsPerCount {
+            city.tick()
+            seen.insert([city.ratingPoints(on: .power), city.ratingPoints(on: .services)])
+        }
+        #expect(seen.count == 1)
+    }
+
+    @Test func nobodyRatesTheMayorOfAnEmptyCity() {
+        let city = CitySimulation(map: TileMap(width: 64, height: 64, terrain: Array(repeating: .grass, count: 64 * 64)), seed: 1)
+        city.run(steps: Self.year)
+        #expect(city.rating == MayorRating() && RatingTopic.allCases.allSatisfy { city.ratingPoints(on: $0) == 0 })
+        #expect(!city.parts().contains { $0.box.type == "RATE" })
+    }
+
+    @Test func turningAPetitionDownCountsAndAnswersThatWerentTakenDont() {
+        let city = Self.town()
+        #expect(city.perform(.declinePetition("salesTax")) == .done && city.ratingPoints(on: .petitions) == -6)
+        #expect(city.perform(.declinePetition("salesTax")) == .refused(.noPetition))
+        #expect(city.perform(.declinePetition("nothing")) == .refused(.noPetition))
+        #expect(city.ratingPoints(on: .petitions) == -6)
+        #expect(city.perform(.declinePetition(Petition.taxCutID)) == .done && city.ratingPoints(on: .petitions) == -12)
+        // Agreeing to something costs nothing, and neither does asking again.
+        #expect(city.perform(.setOrdinance("parkingFines", enacted: true)) == .done && city.perform(.allowPetition("salesTax")) == .done)
+        #expect(city.ratingPoints(on: .petitions) == -12)
+    }
+
+    @Test func breakingADealAndMissingAPaymentCount() {
+        let city = Self.town()
+        city.neighbours.deals = [Deal(side: .east, kind: .cityBuys, power: 100, money: 50, endStep: city.tickCount + 5 * Self.year)]
+        #expect(city.perform(.breakDeal(.north)).wasTaken == false && city.ratingPoints(on: .deals) == 0)
+        #expect(city.perform(.breakDeal(.east)) == .done && city.ratingPoints(on: .deals) == -10)
+
+        let broke = Self.town()
+        #expect(broke.perform(.borrow("acorn")) == .done)
+        broke.perform(.setTaxRate(0))
+        broke.run(steps: Self.year)
+        #expect(broke.ratingPoints(on: .loans) == 0)
+        broke.treasury.settle(-broke.treasury.funds)
+        broke.run(steps: Self.year)
+        #expect((broke.budget.lastYear?.loanMissed ?? 0) > 0 && broke.ratingPoints(on: .loans) < 0)
+    }
+
+    // MARK: In a city's file
+
+    @Test func itIsKeptWithTheCityAndRunsOnTheSame() throws {
+        let city = Self.town()
+        city.perform(.declinePetition("salesTax"))
+        city.run(steps: Self.year + 5)
+        let opened = try CitySnapshot(of: city).city().city
+        #expect(opened.rating == city.rating && opened.rating.value != 0 && opened.rating.points(on: .petitions) < 0)
+        for each in [city, opened] { each.run(steps: Self.year) }
+        #expect(opened.rating == city.rating)
+    }
+
+    @Test func aCityFromBeforeItStartsAtNothingAndStaysInStep() throws {
+        let city = Self.town()
+        city.perform(.declinePetition("salesTax"))
+        city.run(steps: Self.year)
+        let parts = CitySnapshot(of: city).parts.filter { $0.key != "rating" }
+        let older = try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: .base).city
+        #expect(older.rating == MayorRating())
+        // A region compares its cities with those older versions run, which know of no rating.
+        #expect(older.checksum() == city.checksum())
+    }
+
+    @Test(arguments: [
+        ("value", 101, "rating.value"), ("value", -101, "rating.value"), ("petitions", -1, "rating.petitions"), ("deals", 401, "rating.deals"),
+        ("loans", 9999, "rating.loans"),
+    ])
+    func oneThatCantBeSoIsRefused(field: String, value: Int, at place: String) {
+        let part = JSON.object([("value", .int(5)), ("petitions", .int(0)), ("deals", .int(0)), ("loans", .int(0))]).with(field, .int(value))
+        let error = #expect(throws: FormatError.self) { try Fixtures.open(Self.town(), with: "rating", as: part) }
+        #expect(error?.message.contains(place) == true)
+    }
+}

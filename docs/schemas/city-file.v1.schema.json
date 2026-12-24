@@ -54,6 +54,7 @@
           { "$ref": "#/$defs/boxCHAL" },
           { "$ref": "#/$defs/boxZTYP" },
           { "$ref": "#/$defs/boxBLDG" },
+          { "$ref": "#/$defs/boxRATE" },
           { "$ref": "#/$defs/boxRSME" },
           { "$ref": "#/$defs/unknownBox" }
         ]
@@ -154,6 +155,16 @@
         "buildings": { "$ref": "#/$defs/buildings" }
       },
       "required": ["type", "flags", "buildings"],
+      "additionalProperties": false
+    },
+    "boxRATE": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "RATE" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "rating": { "$ref": "#/$defs/rating" }
+      },
+      "required": ["type", "flags", "rating"],
       "additionalProperties": false
     },
     "boxRSME": {
@@ -623,6 +634,18 @@
         }
       },
       "required": ["kinds", "turnedDown"],
+      "additionalProperties": false
+    },
+    "rating": {
+      "description": "What residents make of the mayor, and what they still hold against them, in tenths of a point. Added in 0.9.928.",
+      "type": "object",
+      "properties": {
+        "value": { "type": "integer", "minimum": -100, "maximum": 100 },
+        "petitions": { "type": "integer", "minimum": 0, "maximum": 400 },
+        "deals": { "type": "integer", "minimum": 0, "maximum": 400 },
+        "loans": { "type": "integer", "minimum": 0, "maximum": 400 }
+      },
+      "required": ["value", "petitions", "deals", "loans"],
       "additionalProperties": false
     },
     "resume": {

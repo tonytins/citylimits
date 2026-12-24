@@ -61,6 +61,7 @@ extension CitySimulation {
             notes.append("Its ordinances \(city.ordinances.missing.joined(separator: ", ")) come from mods that aren't installed, so they're off until the mods are back.")
         }
         if var neighbours = try fields("neighbours") { try neighbours.restoreNeighbours(city) }
+        if var rating = try fields("rating") { city.rating = try rating.readRating() }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
         if resume == nil { city.tracePowerNow() }
         try resume?.restoreRunning(city)
@@ -249,6 +250,17 @@ private extension JSONFields {
         }
         loans.yearsBehind = try int("yearsBehind", in: 0...most) ?? 0
         return loans
+    }
+
+    // Missing in a city from before 0.9.928, whose mayor starts at 0, and in one that's just begun.
+    mutating func readRating() throws(FormatError) -> MayorRating {
+        var rating = MayorRating()
+        rating.value = try requiredInt("value", in: MayorRating.range)
+        for topic in [RatingTopic.petitions, .deals, .loans] {
+            let held = try requiredInt(topic.rawValue, in: 0...(MayorRating.mostPoints * MayorRating.tenths))
+            if held > 0 { rating.held[topic] = held }
+        }
+        return rating
     }
 
     private mutating func ordinanceIds(_ field: String) throws(FormatError) -> [String] {

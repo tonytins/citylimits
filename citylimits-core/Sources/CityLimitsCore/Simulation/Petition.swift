@@ -122,7 +122,10 @@ extension CitySimulation {
         let after = buildingTally.kinds
         for building in definitions.buildings where building.deal != nil && before.contains(building.id) != after.contains(building.id) {
             let isAgreed = after.contains(building.id)
-            if !isAgreed { _ = ordinances.quiet(Petition.dealID(of: building.id)) }
+            if !isAgreed {
+                _ = ordinances.quiet(Petition.dealID(of: building.id))
+                rating.hold(MayorRating.dealPoints, on: .deals)
+            }
             onEvent?(.deal(DealNews(building: building, kind: isAgreed ? .agreed : .backedOut)))
         }
         return result

@@ -1,0 +1,127 @@
+/// What residents judge a mayor by: how life is in the city, then what the mayor did.
+public enum RatingTopic: String, CaseIterable, Sendable {
+    case crime
+    case pollution
+    case traffic
+    case taxes
+    case jobs
+    case power
+    case services
+    /// Petitions turned down, deals broken or backed out of, and loan payments missed.
+    case petitions
+    case deals
+    case loans
+}
+
+/// What residents make of their mayor, from -100 to 100. It moves a little each month towards what
+/// everything they judge by comes to, and how many of them there are doesn't count. Nothing in the
+/// city goes by it, so a region's older versions, which know of none, stay in step.
+public struct MayorRating: Hashable, Sendable {
+    public static let range = -100...100
+    /// What each thing a mayor does is held against them by, and the most any one topic can be.
+    public static let petitionPoints = 6
+    public static let dealPoints = 10
+    public static let loanPoints = 15
+    static let mostPoints = 40
+    // What's remembered is in tenths of a point, so it fades evenly: by a twentieth of it a month.
+    static let tenths = 10
+    private static let fadeMonths = 20
+    // How many months it would take to get all the way at the first month's pace.
+    private static let paceMonths = 12
+
+    public internal(set) var value = 0
+    /// What's still held against the mayor for each thing they did, in tenths of a point, and nothing
+    /// for what's forgiven.
+    var held: [RatingTopic: Int] = [:]
+
+    public init() {}
+
+    /// Holds something the mayor did against them.
+    mutating func hold(_ points: Int, on topic: RatingTopic) {
+        held[topic] = min(held[topic, default: 0] + points * Self.tenths, Self.mostPoints * Self.tenths)
+    }
+
+    /// What's still held against the mayor for something they did, below zero, or 0 for how life is.
+    func points(on topic: RatingTopic) -> Int { -((held[topic, default: 0] + Self.tenths - 1) / Self.tenths) }
+
+    /// Moves it a month towards what residents think now, and has them forgive a little.
+    mutating func move(towards opinion: Int) {
+        let gap = min(max(opinion, Self.range.lowerBound), Self.range.upperBound) - value
+        // Rounded away from zero, so it gets there.
+        value += (gap + gap.signum() * (Self.paceMonths - 1)) / Self.paceMonths
+        forgive()
+    }
+
+    /// Has them forgive a month's worth of what they hold.
+    mutating func forgive() {
+        held = held.mapValues { $0 - ($0 + Self.fadeMonths - 1) / Self.fadeMonths }.filter { $0.value > 0 }
+    }
+}
+
+/// How a figure of the city's turns into points: none where it's fine, up to `likes` where it's at
+/// its best, and down to `-dislikes` where it's at its worst.
+struct RatingScale {
+    var best: Int
+    var fine: Int
+    var worst: Int
+    var likes: Int
+    var dislikes: Int
+
+    func points(for figure: Int) -> Int {
+        let isGood = (figure < fine) == (best < fine)
+        let (end, points) = isGood ? (best, likes) : (worst, -dislikes)
+        return points * min(abs(figure - fine), abs(end - fine)) / abs(end - fine)
+    }
+
+    // The best of all of them come to 100. Crime, pollution, and traffic are liked and disliked
+    // around where the advisors praise them and complain.
+    static let crime = RatingScale(best: 20, fine: 70, worst: 150, likes: 15, dislikes: 30)
+    static let pollution = RatingScale(best: 20, fine: 55, worst: 120, likes: 15, dislikes: 30)
+    static let traffic = RatingScale(best: 5, fine: 40, worst: 100, likes: 15, dislikes: 25)
+    static let taxes = RatingScale(best: 0, fine: 8, worst: 16, likes: 15, dislikes: 40)
+    /// Jobs for every hundred who want one.
+    static let jobs = RatingScale(best: 105, fine: 85, worst: 40, likes: 15, dislikes: 25)
+    /// The buildings without power, in percent.
+    static let power = RatingScale(best: 0, fine: 3, worst: 30, likes: 10, dislikes: 40)
+    /// How well roads, fire, and police are kept up, in percent.
+    static let services = RatingScale(best: 100, fine: 70, worst: 20, likes: 15, dislikes: 30)
+}
+
+extension CitySimulation {
+    /// How many points a topic is worth to the mayor now, above zero for what residents like. Some
+    /// are counted on the map, so ask once in a while and not each frame.
+    public func ratingPoints(on topic: RatingTopic) -> Int {
+        // With nobody living there, nobody minds how life is.
+        guard census.cityPopulation > 0 else { return rating.points(on: topic) }
+        return switch topic {
+        case .crime: RatingScale.crime.points(for: maps.crimeAverage)
+        case .pollution: RatingScale.pollution.points(for: maps.pollutionAverage)
+        case .traffic: RatingScale.traffic.points(for: traffic.average)
+        case .taxes: RatingScale.taxes.points(for: budget.taxRate)
+        case .jobs: RatingScale.jobs.points(for: Int(min(demand.jobsPerResident, 2) * 100))
+        case .power: RatingScale.power.points(for: percentWithoutPower)
+        case .services: RatingScale.services.points(for: serviceStanding)
+        case .petitions, .deals, .loans: rating.points(on: topic)
+        }
+    }
+
+    /// Moves the rating a month on. When everyone has left, it stays as they left it.
+    func rateMayor() {
+        guard census.cityPopulation > 0 else { return rating.forgive() }
+        rating.move(towards: RatingTopic.allCases.reduce(0) { $0 + ratingPoints(on: $1) })
+    }
+
+    private var percentWithoutPower: Int {
+        let buildings = countBuildings()
+        return buildings > 0 ? countUnpowered() * 100 / buildings : 0
+    }
+
+    // A station the city is big enough to need, and hasn't, is as bad as one with no money. A
+    // village that does without isn't judged for it.
+    private var serviceStanding: Int {
+        func station(_ stations: CityCondition, _ funding: CityCondition) -> Int {
+            standing(on: stations) > 0 ? standing(on: funding) : needsStations ? 0 : RatingScale.services.fine
+        }
+        return (standing(on: .roadFunding) + station(.fireStations, .fireFunding) + station(.policeStations, .policeFunding)) / 3
+    }
+}

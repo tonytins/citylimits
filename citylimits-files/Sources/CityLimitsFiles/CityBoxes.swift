@@ -20,11 +20,13 @@ public enum CityBoxes {
     public static let buildings = BoxShape("BLDG", "buildings", fields: [
         ("kinds", .list(.group(BoxFields.building, sameBy: ["id", "core"]))), ("turnedDown", .added(.list(.string), default: .array([]))),
     ])
+    /// What residents make of the mayor, and what they still hold against them, in tenths of a point.
+    public static let rating = BoxShape("RATE", "rating", fields: [("value", .int32), ("petitions", .int32), ("deals", .int32), ("loans", .int32)])
     /// Where the simulation had got to, so the city runs on step for step. Without it, what it
     /// holds is worked out again.
     public static let resume = BoxShape("RSME", "resume", fields: BoxFields.resume)
 
-    public static let all = [city, budget, neighbours, challenge, zoneTypes, buildings, resume]
+    public static let all = [city, budget, neighbours, challenge, zoneTypes, buildings, rating, resume]
 
     /// The challenge a `.scn` is, as the XML a test script is written in. The rest of the file is
     /// the city it starts from, so the XML doesn't say. Critical: without it, it's only a city.

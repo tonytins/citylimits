@@ -128,9 +128,10 @@ extension CitySimulation {
         standing(on: condition == .brownout ? .unpowered : condition)
     }
 
-    /// How many buildings there are of any of these uses, or without power. They're counted on the
+    /// How many buildings there are of any of these uses, or in all, or without power. They're counted on the
     /// map, as the city's own counts start over all the time and are too low halfway through one.
     func countBuildings(_ uses: Set<TileUse>) -> Int { countTiles { x, y in map[x, y].isBuildingCenter && uses.contains(map[x, y].use) } }
+    func countBuildings() -> Int { countTiles { x, y in map[x, y].isBuildingCenter } }
     func countUnpowered() -> Int { countTiles(where: isDark) }
 
     private func countTiles(where matches: (Int, Int) -> Bool) -> Int {

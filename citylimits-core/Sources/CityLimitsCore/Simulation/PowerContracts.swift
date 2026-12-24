@@ -247,6 +247,7 @@ extension CitySimulation {
         (dealings.contract, dealings.broken) = (nil, contract.number)
         neighbours.power[side] = dealings
         if contract.terms.money > 0 { neighbours.money[side, default: MoneyCrossed()].sent += contract.terms.money }
+        rating.hold(MayorRating.dealPoints, on: .deals)
         tell(.broken(byOther: false), side, contract.terms)
         return nil
     }

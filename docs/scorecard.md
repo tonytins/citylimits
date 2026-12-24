@@ -14,7 +14,7 @@ The C# build's rows, for the map, the simulation, the economy, traffic, and disa
 | [Files and the new look, 0.8](#files-and-the-new-look-08) | 21 | 0 | 0 |
 | [Online play, 0.7](#online-play-07) | 13 | 1 | 0 |
 | [The Swift port, 0.6](#the-swift-port-06) | 13 | 1 | 0 |
-| [The C# build's rows](#the-c-builds-rows) | 55 | 3 | 1 |
+| [The C# build's rows](#the-c-builds-rows) | 55 | 4 | 0 |
 
 ## The game
 
@@ -156,7 +156,7 @@ Most rest on one comparison. Both builds, side by side, grew the land of 300 see
 | ENV-1 to ENV-5 | Land value, pollution, fires, floods, earthquakes, and recovery | done | The comparison, with every disaster but a plane crash struck in each town that could have it. A shipwreck needs a ship, which six of the twelve had |
 | UI-2 | A HUD with population, funds, date, speed, and the demand bars | done | Seen on a virtual display, with the keys and settings of the C# build, and help |
 | UI-3 | Panels for the budget, power, and the city score | partial | The budget and power are in, and there's no city score |
-| UI-4 | A city score that rates the city the way the classic games do | missing | Neither build has one |
+| UI-4 | A city score that rates the city the way the classic games do | partial | Since 0.9.928 residents rate the mayor instead, from -100 to 100. `MayorRatingTests`: it moves a little each month and gets there, a good town likes its mayor and a badly run one doesn't, refusals, broken deals, and missed payments count and are forgiven, and it's saved. Nothing in the game shows it yet |
 | The archive's UI-6 | A start screen and a new city's name, seed, and map | done | The main menu, New City, and [the land screen](#the-game). UI-6 is another row now |
 | PLAT-1 to PLAT-4, PLAT-7 to PLAT-10 | It builds and runs on Linux, with no display too; the command line refuses what it can't use; mods; versioned files with schemas | done | CI, `CommandLineTests`, `DefinitionTests`, and `CitySchemaTests`. Of ten command lines run on both builds, seven of them wrong, nine gave the same exit code, and the demo town's JSON report was the same; `--headless` given twice is refused now, where the C# build let it by. raylib comes with raylib-swift, at the version in `Package.resolved` |
 | REL-1 | Nothing ends the player's session: the frame loop catches, reports, and keeps drawing | partial | The C# build caught any failure in a frame, said so, and went on. Swift can't catch a mistake in the code, such as a tile off the map, so one ends the game, and the main menu offers the last autosave (UI-26), up to 15 minutes of play old, unless they're off. Files, input, and commands are checked before they get that far (REL-3) |

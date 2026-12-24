@@ -135,6 +135,8 @@ public final class CitySimulation {
     public let neighbours: CityNeighbours
     public let vehicles = Vehicles()
     public let menaces = Menaces()
+    /// What residents make of the mayor.
+    public internal(set) var rating = MayorRating()
     private let growth: ZoneGrowth
     // What came of the vehicles' last move, kept so a step doesn't make a list.
     private var vehicleEvents: [VehicleEvent] = []
@@ -270,6 +272,7 @@ public final class CitySimulation {
                 community.updateNeeds(residents: census.residential)
                 petitionMayor()
                 dealWithNeighbours()
+                rateMayor()
             }
             collectTaxes()
         case Self.messagePhase:
@@ -441,7 +444,10 @@ public final class CitySimulation {
 
     private func tell(of loans: LoanYear) {
         for lender in loans.paidUp { onEvent?(.loan(.paidUp(lender: lender))) }
-        if loans.missed > 0 { onEvent?(.loan(.missed(loans.missed, fee: loans.fee))) }
+        if loans.missed > 0 {
+            rating.hold(MayorRating.loanPoints, on: .loans)
+            onEvent?(.loan(.missed(loans.missed, fee: loans.fee)))
+        }
         if loans.startsComingFirst { onEvent?(.loan(.comesFirst)) }
         if loans.caughtUp { onEvent?(.loan(.caughtUp)) }
     }
@@ -539,6 +545,9 @@ public final class CitySimulation {
         send(check.message)
     }
 
+    /// Whether the city is big enough to need a fire and a police station.
+    var needsStations: Bool { demand.taxablePopulation > Self.peopleBeforeStationsAreNeeded }
+
     // Whether the city should hear a message on the count it's checked.
     private func isDue(_ message: CityMessage) -> Bool {
         let people = demand.taxablePopulation
@@ -565,9 +574,9 @@ public final class CitySimulation {
         case .roadsNeedFunding:
             return budget.roadEffect < Self.roadEffectNeedingFunding && roadTiles > Self.roadsBeforeFundingMatters
         case .needFireStation:
-            return people > Self.peopleBeforeStationsAreNeeded && services.fireStations == 0
+            return needsStations && services.fireStations == 0
         case .needPoliceStation:
-            return people > Self.peopleBeforeStationsAreNeeded && services.policeStations == 0
+            return needsStations && services.policeStations == 0
         case .fireNeedsFunding:
             return budget.fireEffect < Self.serviceEffectNeedingFunding && people > Self.peopleBeforeStationFundingMatters
         case .policeNeedsFunding:
@@ -928,6 +937,7 @@ public final class CitySimulation {
     func breakDeal(with side: Side) -> Bool {
         guard let deal = neighbours.breakDeal(with: side, at: tickCount) else { return false }
         treasury.settle(-deal.money)
+        rating.hold(MayorRating.dealPoints, on: .deals)
         tell(.broken, deal.side, deal.kind, deal.power, deal.money)
         return true
     }

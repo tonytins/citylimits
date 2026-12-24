@@ -134,9 +134,9 @@ extension CitySimulation {
         case .cutTax(let rate):
             return cutTax(to: rate) ? .done : .refused(.noPetition)
         case .declinePetition(Petition.taxCutID):
-            return definitions.economy.taxCut != nil && ordinances.quiet(Petition.taxCutID) ? .done : .refused(.noPetition)
+            return turnDown(definitions.economy.taxCut != nil && ordinances.quiet(Petition.taxCutID))
         case .declinePetition(let id):
-            return ordinances.decline(id) || declineDeal(id) ? .done : .refused(.noPetition)
+            return turnDown(ordinances.decline(id) || declineDeal(id))
         case .allowPetition(let id):
             return ordinances.allow(id) ? .done : .refused(.noPetition)
         case .acceptOffer:
@@ -169,6 +169,13 @@ extension CitySimulation {
         case .power(let side, let command):
             return carryOut(command, on: side).map(CommandResult.refused) ?? .done
         }
+    }
+
+    // Those who asked hold it against the mayor.
+    private func turnDown(_ wasAsked: Bool) -> CommandResult {
+        guard wasAsked else { return .refused(.noPetition) }
+        rating.hold(MayorRating.petitionPoints, on: .petitions)
+        return .done
     }
 }
 

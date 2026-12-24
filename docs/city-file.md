@@ -142,9 +142,10 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | [`CHAL`](#chal) | The challenge a city is being played as | Not a challenge |
 | [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
 | [`BLDG`](#bldg) | The buildings the game or a mod adds | Every one is a hospital |
+| [`RATE`](#rate) | What residents make of the mayor | They've no opinion yet, and hold nothing against them |
 | [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
 
-`CHAL`, `ZTYP`, and `BLDG` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
+`CHAL`, `ZTYP`, `BLDG`, and `RATE` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
 
 ### Names that are taken
 
@@ -222,7 +223,7 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `loans` | list of groups | What the city owes, one loan to a lender at most, in the order they were taken: `lender`, text, the [lender's](./modding/tuning.md#lenders) id; `owed`, `payment`, and `overdue`, numbers: all that's left to pay, what's paid each year, and what of it was missed, with its fees; and `waits`, yes or no: whether the year it was taken in isn't over, which has no payment. May be missing. Added in 0.9.921 |
 | `yearsBehind` | number | The years in a row that ended with something overdue. From 2, up to half the year's income goes to the loans before the roads. May be missing. Added in 0.9.921 |
 
-`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans` while it's empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, and `yearsBehind` while they're 0.
+`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans` while it's empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, and `yearsBehind` while they're 0. [`RATE`](#rate) is never in it, nor is the mayor's name.
 
 ### NBRS
 
@@ -298,6 +299,17 @@ Added in 0.9.205.
 An entry counts only while a hospital still stands there. A version that doesn't know the box shows a hospital and counts it as one of the city's own, so it may turn it back into a zone when there are too many. A building no installed mod has stands idle as a hospital, and stays in the file.
 
 A deal in force isn't said anywhere: it's in force while its building stands.
+
+### RATE
+
+Added in 0.9.928.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `value` | number | What residents make of the mayor, -100 to 100 |
+| `petitions`, `deals`, `loans` | numbers | What they still hold against the mayor, 0 to 400, in tenths of a point: petitions turned down; deals and contracts broken, and deals over a building backed out of; and loan payments missed. A twentieth of each is forgiven every month |
+
+Nothing in the city goes by it, so a version that doesn't know it plays the city as well, and writes it back as it was.
 
 ### RSME
 
@@ -388,7 +400,7 @@ citylimits-converter Joffburg.ctyf Joffburg.ctyx
 
 - `format` is `"ctyx"` or `"scn"`.
 - The histories, the settings, and the map hold the words as they are, 0 to 65,535. The map is 100 rows of 120, turned from the file's columns.
-- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `budget`, `neighbours`, `challenge`, `zoneTypes`, `buildings`, and `resume`. What may be missing is `null`.
+- A box has its fields under its name, which is in the table of types in lower case or spelt out: `scenario`, `city`, `budget`, `neighbours`, `challenge`, `zoneTypes`, `buildings`, `rating`, and `resume`. What may be missing is `null`.
 - A box that isn't known, or wouldn't come back the same from its fields, as one with newer fields wouldn't, has its bytes as base64 in `data`.
 - JSON of an early file isn't read. Make it again from the file.
 

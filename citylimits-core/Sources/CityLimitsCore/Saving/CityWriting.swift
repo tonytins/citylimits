@@ -11,6 +11,7 @@ extension CitySimulation {
         if let challenge { parts.append((CityBoxes.challenge, challenge.capture())) }
         if let zoneTypes = typesPart("types", places: "zones", of: \.isZone) { parts.append((CityBoxes.zoneTypes, zoneTypes)) }
         if let buildings = buildingsPart() { parts.append((CityBoxes.buildings, buildings)) }
+        if rating != MayorRating() { parts.append((CityBoxes.rating, ratingPart())) }
         parts.append((CityBoxes.resume, resumePart()))
         return parts
     }
@@ -159,6 +160,11 @@ extension CitySimulation {
         let refused = ordinances.turnedDown.compactMap(Petition.buildingID(ofDeal:))
         guard kinds != nil || !refused.isEmpty else { return nil }
         return .object([("kinds", kinds ?? .array([])), ("turnedDown", .array(refused.map(JSON.string)))])
+    }
+
+    private func ratingPart() -> JSON {
+        func held(_ topic: RatingTopic) -> JSON { .int(rating.held[topic, default: 0]) }
+        return .object([("value", .int(rating.value)), ("petitions", held(.petitions)), ("deals", held(.deals)), ("loans", held(.loans))])
     }
 
     // MARK: Where the simulation had got to
