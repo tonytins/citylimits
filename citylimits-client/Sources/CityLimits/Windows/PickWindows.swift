@@ -66,6 +66,7 @@ final class LoadWindow {
         case _ where city.isBuiltIn: gameText.string(LoadText.builtIn)
         case MicropolisImport.fileExtension: gameText.string(LoadText.micropolis)
         case _ where Autosave.isAutosave(city.file): gameText.string(LoadText.autosave)
+        case _ where LoanBackup.isBackup(city.file): gameText.string(LoadText.backup)
         default: nil
         }
         let line = gameText.string(LoadText.city, city.name, Figures.month(city.date), Figures.count(city.population))

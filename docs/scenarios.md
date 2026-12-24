@@ -254,7 +254,7 @@ A `<goal>` is what a player has to meet by the end. Every goal is judged on the 
 
 | In `<goal>` | Required | Meaning |
 |---|---|---|
-| `measure` | yes | What it measures: `Population`, as the bar shows it; `Funds`; `Pollution`, the city's average over the blocks that have any, 0 to 255; `Crime`, its average, 0 to 250; or `Traffic`, the year's traffic average, 0 to 576 |
+| `measure` | yes | What it measures: `Population`, as the bar shows it; `Funds`, less all that's owed on loans; `Pollution`, the city's average over the blocks that have any, 0 to 255; `Crime`, its average, 0 to 250; or `Traffic`, the year's traffic average, 0 to 576 |
 | `atLeast`, `atMost` | one or both | The least and the most the measure may be. Funds may be below zero |
 | its text | no | How the goal reads to a player, up to 120 characters. Default: worded from the measure, such as "Have a population of at least 2,000" or "Keep average crime at most 60" |
 

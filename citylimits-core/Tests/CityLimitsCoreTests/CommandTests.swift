@@ -10,6 +10,7 @@ private func stroke(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2
 
 struct CityCommandTests {
     static let commands: [(CityCommand, String)] = [
+        (.borrow("acorn"), "borrow acorn"), (.payOff("acorn"), "payoff acorn"),
         (.build(stroke(.road, 2, 10, 61, 10)), "build Road 2 10 61 10"),
         (.build(stroke(.zoneResidential, -1, 4, 9, 4, type: "row-houses")), "build ZoneResidential -1 4 9 4 row-houses"),
         (.setTaxRate(9), "tax 9"), (.cutTax(to: 8), "taxcut 8"),
@@ -82,6 +83,7 @@ struct CityCommandTests {
 
     @Test(arguments: [
         (CityCommand.setTaxRate(-1), CommandRefusal.taxRateOutOfRange), (.setTaxRate(.max), .taxRateOutOfRange), (.cutTax(to: 5), .noPetition),
+        (.borrow("shark"), .noLender), (.payOff("acorn"), .noLoan),
         (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),
         (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.declinePetition("free-cake"), .noPetition), (.allowPetition("smokeDetectors"), .noPetition), (.acceptOffer, .noOffer), (.declineOffer, .noOffer), (.withdrawOffer, .noOffer),
         (.breakDeal(.north), .noDeal), (.rename("a\nb"), .badName), (.setMayor("a\nb"), .badName), (.setMayor(" "), .badName),

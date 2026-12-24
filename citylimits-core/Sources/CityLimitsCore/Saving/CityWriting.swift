@@ -37,6 +37,7 @@ extension CitySimulation {
                 ("ordinanceIncome", .int(year.ordinanceIncome)), ("ordinanceCost", .int(year.ordinanceCost)),
                 ("dealIncome", .int(year.dealIncome)), ("dealCost", .int(year.dealCost)),
                 ("powerCost", .int(year.powerCost)), ("venueCost", .int(year.venueCost)),
+                ("loanCost", .int(year.loanCost)), ("loanMissed", .int(year.loanMissed)),
             ])
         }
         return .object([
@@ -50,6 +51,13 @@ extension CitySimulation {
             // A deal's is with the buildings, as versions before them take only an ordinance's id here.
             ("turnedDown", .array(ordinances.turnedDown.filter { Petition.buildingID(ofDeal: $0) == nil }.map(JSON.string))),
             ("powerFund", .int(budget.powerFund)), ("venueFund", .int(budget.venueFund)),
+            ("loans", .array(budget.loans.standing.map { loan in
+                .object([
+                    ("lender", .string(loan.lender)), ("owed", .int(loan.owed)), ("payment", .int(loan.payment)),
+                    ("overdue", .int(loan.overdue)), ("waits", .bool(loan.waits)),
+                ])
+            })),
+            ("yearsBehind", .int(budget.loans.yearsBehind)),
         ])
     }
 

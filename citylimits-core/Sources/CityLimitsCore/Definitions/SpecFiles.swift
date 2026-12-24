@@ -20,6 +20,9 @@ public enum SpecFormat {
     public static let maxStrength = 1000
     public static let maxReach = 8
     public static let maxPrice = 1_000_000
+    /// The most a loan costs, in percent of it, and the longest it runs.
+    public static let maxInterest = 1000
+    public static let maxLoanYears = 100
     public static let maxPopulation = 100_000
     public static let maxCapacity = 1_000_000
     public static let maxInfluence = 255
@@ -476,6 +479,16 @@ extension CityDefinitions {
         if let funds = try fields.int("startingFunds", in: 0...SpecFormat.maxPrice) { economy.startingFunds = funds }
         if let rate = try fields.int("taxRate", in: 0...CityBudget.maxTaxRate) { economy.taxRate = rate }
         if let taxCut = try Self.petition(&fields, "taxCut") { economy.taxCut = taxCut }
+        try Self.each(fields.elements("lender"), ids: { (entry: inout XMLFields) throws(FormatError) in try entry.requiredString("id") }) {
+            (entry: inout XMLFields, id: String) throws(FormatError) in
+            guard let index = economy.lenders.firstIndex(where: { $0.id == id }) else {
+                throw FormatError("\(entry.at("id")): '\(id)' is not one of \(economy.lenders.map(\.id).joined(separator: ", ")).")
+            }
+            if let name = try Self.name(&entry) { economy.lenders[index].name = name }
+            if let amount = try entry.int("amount", in: 1...SpecFormat.maxPrice) { economy.lenders[index].amount = amount }
+            if let interest = try entry.int("interest", in: 0...SpecFormat.maxInterest) { economy.lenders[index].interest = interest }
+            if let years = try entry.int("years", in: 1...SpecFormat.maxLoanYears) { economy.lenders[index].years = years }
+        }
     }
 
     // An ordinance the definitions have is changed by what an entry gives. One they don't is added,
@@ -807,7 +820,9 @@ extension CityDefinitions {
                         words.map { XMLTag(name, text: $0) }
                     })
             }),
-            ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")], children: [Self.petitionTag(economy.taxCut, "taxCut")])]),
+            ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")], children: [Self.petitionTag(economy.taxCut, "taxCut")] + economy.lenders.map { lender in
+                XMLTag("lender", [("id", lender.id), ("name", lender.name), ("amount", "\(lender.amount)"), ("interest", "\(lender.interest)"), ("years", "\(lender.years)")])
+            })]),
         ]
     }
 

@@ -18,12 +18,15 @@ public struct BudgetYear: Hashable, Sendable {
     /// What the deals with neighbours, and the definitions' buildings, earned and cost.
     public var dealIncome = 0
     public var dealCost = 0
+    /// What was paid on the loans, and what was due on them and wasn't, from this year or before.
+    public var loanCost = 0
+    public var loanMissed = 0
 
-    public var expenses: Int { roadFunded + fireFunded + policeFunded + powerCost + venueCost + ordinanceCost + dealCost }
+    public var expenses: Int { roadFunded + fireFunded + policeFunded + powerCost + venueCost + ordinanceCost + dealCost + loanCost }
     public var income: Int { taxIncome + ordinanceIncome + dealIncome }
     public var cashFlow: Int { income - expenses }
     public var isDeficit: Bool { expenses > income }
-    public var needsAttention: Bool { isDeficit || cut }
+    public var needsAttention: Bool { isDeficit || cut || loanMissed > 0 }
 }
 
 /// What a mayor sets in the budget: the tax rate, and the funding of roads, fire, and police, all in percent.
@@ -48,7 +51,8 @@ public struct BudgetOutlook: Hashable, Sendable {
 
 /// The city's taxes and upkeep, as Micropolis keeps them at Easy: a 48th of a full-year estimate
 /// is set aside each count, and the year settles into the treasury once a year. The upkeep of power
-/// plants and venues is CityLimits' own, and so are the ordinances and deals.
+/// plants and venues is CityLimits' own, and so are the ordinances, the deals, and the loans, which are
+/// paid from what's left as the year is settled.
 public final class CityBudget {
     public static let defaultTaxRate = 7
     public static let maxTaxRate = 20
@@ -80,6 +84,7 @@ public final class CityBudget {
     var dealIncomeFund = 0
     var dealCostFund = 0
     var cutThisYear = false
+    public internal(set) var loans = CityLoans()
 
     public internal(set) var taxRate = CityBudget.defaultTaxRate
     public internal(set) var roadFunding = CityBudget.fullFunding
@@ -143,6 +148,11 @@ public final class CityBudget {
         // two earn with the taxes. A plant or a venue that goes unpaid runs on as it was.
         var available = max(0, funds + taxIncome + ordinanceIncome + dealIncome)
         var cut = false
+        // The loans are paid from what's left. Once the city has been behind for years, they have a
+        // share of its income first of all.
+        let loansDue = loans.due()
+        let paidFirst = min(loansDue, available, loans.paidFirst(ofIncome: taxIncome + ordinanceIncome + dealIncome))
+        available -= paidFirst
         func pay(_ wanted: Int) -> Int {
             if cut { return 0 }
             if wanted <= available {
@@ -160,11 +170,13 @@ public final class CityBudget {
         let venuesPaid = pay(venueUpkeep)
         let ordinancesPaid = pay(ordinanceCost)
         let dealsPaid = pay(dealCost)
+        let loanCost = paidFirst + min(loansDue - paidFirst, available)
 
         return BudgetYear(
             taxRate: levels.taxRate, taxIncome: taxIncome, roadRequest: roadRequest, roadFunded: roadFunded,
             fireRequest: fireRequest, fireFunded: fireFunded, policeRequest: policeRequest, policeFunded: policeFunded,
-            cut: cut, powerCost: powerPaid, venueCost: venuesPaid, ordinanceIncome: ordinanceIncome, ordinanceCost: ordinancesPaid, dealIncome: dealIncome, dealCost: dealsPaid)
+            cut: cut, powerCost: powerPaid, venueCost: venuesPaid, ordinanceIncome: ordinanceIncome, ordinanceCost: ordinancesPaid, dealIncome: dealIncome, dealCost: dealsPaid,
+            loanCost: loanCost, loanMissed: loansDue - loanCost)
     }
 
     /// Sets a count's share of an estimate aside, and puts its funding into effect.
@@ -189,7 +201,7 @@ public final class CityBudget {
     }
 
     /// The year so far, or what it comes to after `counts` more at an estimate, which is what
-    /// settling it then would give.
+    /// settling it then would give, but for the loans.
     func year(after counts: Int = 0, at estimate: BudgetYear? = nil) -> BudgetYear {
         func share(_ fund: Int, _ line: KeyPath<BudgetYear, Int>) -> Int {
             (fund + (estimate?[keyPath: line] ?? 0) * counts) / Self.countsPerYear
@@ -202,15 +214,27 @@ public final class CityBudget {
             dealIncome: share(dealIncomeFund, \.dealIncome), dealCost: share(dealCostFund, \.dealCost))
     }
 
-    /// Settles the year into the treasury and starts the next.
+    /// A year as it's settled with this much in the treasury, its loan payments made or missed.
+    /// `countingNew` has the loans taken this year pay too.
+    func withLoans(_ year: BudgetYear, funds: Int, countingNew: Bool = false) -> BudgetYear {
+        var year = year
+        let due = loans.due(countingNew: countingNew)
+        let paidFirst = min(loans.paidFirst(ofIncome: year.income), funds + year.income)
+        year.loanCost = max(0, min(due, max(paidFirst, funds + year.cashFlow)))
+        year.loanMissed = due - year.loanCost
+        return year
+    }
+
+    /// Settles the year into the treasury and starts the next. Gives what came of the loans too.
     @discardableResult
-    public func settle(into treasury: Treasury) -> BudgetYear {
-        let year = year()
+    public func settle(into treasury: Treasury) -> (year: BudgetYear, loans: LoanYear) {
+        let year = withLoans(year(), funds: treasury.funds)
+        let settled = loans.settle(paid: year.loanCost)
         treasury.settle(year.cashFlow)
         (taxFund, roadFund, fireFund, policeFund, cutThisYear) = (0, 0, 0, 0, false)
         (powerFund, venueFund, ordinanceIncomeFund, ordinanceCostFund, dealIncomeFund, dealCostFund) = (0, 0, 0, 0, 0, 0)
         lastYear = year
-        return year
+        return (year, settled)
     }
 
     private static func effect(_ funded: Int, _ request: Int, _ full: Int) -> Int {

@@ -259,9 +259,11 @@
             "dealIncome": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "dealCost": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "powerCost": { "description": "What the power plants cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
-            "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
+            "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "loanCost": { "description": "What was paid on the loans. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "loanMissed": { "description": "What was due on the loans and wasn't paid. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed"],
           "additionalProperties": false
         },
         "estimated": {
@@ -282,9 +284,11 @@
             "dealIncome": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "dealCost": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "powerCost": { "description": "What the power plants cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
-            "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
+            "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "loanCost": { "description": "What was paid on the loans. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "loanMissed": { "description": "What was due on the loans and wasn't paid. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed"],
           "additionalProperties": false
         },
         "ordinances": {
@@ -298,9 +302,26 @@
           "items": { "type": "string" }
         },
         "powerFund": { "description": "What the power plants have cost this year, at 48 times its worth. Added in 0.9.919.", "type": "integer", "minimum": 0 },
-        "venueFund": { "description": "The same for the parks, stadiums, seaports, and airports. Added in 0.9.919.", "type": "integer", "minimum": 0 }
+        "venueFund": { "description": "The same for the parks, stadiums, seaports, and airports. Added in 0.9.919.", "type": "integer", "minimum": 0 },
+        "loans": {
+          "description": "What the city owes, one loan to a lender at most, in the order they were taken. Added in 0.9.921.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lender": { "description": "The lender's id.", "type": "string" },
+              "owed": { "description": "All that's left to pay, with the interest, the fees, and what's overdue.", "type": "integer", "minimum": 1, "maximum": 2147483647 },
+              "payment": { "description": "What's paid each year.", "type": "integer", "minimum": 1, "maximum": 2147483647 },
+              "overdue": { "description": "What was missed and hasn't been made up, with its fees. No more than is owed.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+              "waits": { "description": "Whether the year it was taken in isn't over, which has no payment.", "type": "boolean" }
+            },
+            "required": ["lender", "owed", "payment", "overdue", "waits"],
+            "additionalProperties": false
+          }
+        },
+        "yearsBehind": { "description": "The years in a row that ended with something overdue. From 2, up to half the year's income goes to the loans before the roads. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
       },
-      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund"],
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind"],
       "additionalProperties": false
     },
     "neighbours": {

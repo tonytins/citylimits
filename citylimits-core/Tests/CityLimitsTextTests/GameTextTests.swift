@@ -145,6 +145,46 @@ struct GameTextTests {
         #expect(all[0].contains("$24 a year"))
     }
 
+    /// Before a loan, the advice goes by the city's figures and every one of them is filled in.
+    @Test func aLoanIsWarnedAgainstInTheCitysFigures() throws {
+        let lender = try #require(CityDefinitions.base.lender("acorn"))
+        func said(funds: Int, change: (CitySimulation) -> Void = { _ in }) -> (headline: String, advice: String) {
+            let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1, funds: funds)
+            change(city)
+            return GameText.english.words(onBorrowingFrom: lender, in: city, mayor: "Mayor Ann")
+        }
+        let rich = said(funds: 25_000)
+        #expect(rich.headline == "Borrow $1,000 From Acorn Savings" && rich.advice.contains("$25,000") && rich.advice.contains("a bill for $200"))
+        #expect(rich.advice.contains("wants $1,200 back, $120 a year, starting at the end of 1900"))
+        let waits = said(funds: 0) { city in
+            city.demand.taxablePopulation = 100
+            city.maps.landValueAverage = 120
+        }
+        #expect(waits.advice.contains("clears $980 a year") && waits.advice.contains("by 1902"))
+        let raises = said(funds: 0) { city in
+            city.demand.taxablePopulation = 10
+            city.maps.landValueAverage = 120
+        }
+        #expect(raises.advice.contains("brings in $14 a year"))
+        let cuts = said(funds: 0) { city in
+            city.census.cityPopulation = 4000
+            city.perform(.setOrdinance("neighbourhoodWatch", enacted: true))
+        }
+        #expect(cuts.advice.contains("cost $20 a year"))
+        let needs = said(funds: 0)
+        #expect(needs.advice.contains("easier way"))
+        for words in [rich, waits, raises, cuts, needs] { #expect(!(words.headline + words.advice).contains { "{}".contains($0) }) }
+    }
+
+    @Test func aShortYearsAdviceSaysWhatIsMissing() throws {
+        let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1, funds: 1000)
+        city.perform(.borrow("hoard"))
+        city.treasury.settle(-5900)
+        let topic = try #require(city.definitions.advisorTopics.first { $0.id == "loan" })
+        let said = try #require(GameText.english.advice(on: topic, in: city, mayor: "Mayor Ann"))
+        #expect(said.advice.contains("We owe $600 on our loans") && said.advice.contains("$500 short"))
+    }
+
     /// An advisor's words on one of the game's could be wrong of it once a mod changes what it does.
     @Test func anOrdinanceIsJudgedByWhatItDoes() throws {
         let base = CityDefinitions.base

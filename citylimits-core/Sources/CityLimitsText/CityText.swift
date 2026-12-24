@@ -27,14 +27,42 @@ extension GameText {
             "{mayor}": mayor, "{city}": city.name, "{figure}": NewsDesk.grouped(city.figure(for: topic.condition)),
             "{income}": "$" + NewsDesk.grouped(year?.income ?? 0), "{spent}": "$" + NewsDesk.grouped(year?.expenses ?? 0),
         ]
-        // Any of the city's numbers can be told too, by its condition's name. A budget in trouble
-        // is only so or not.
-        for condition in CityCondition.allCases where condition != .budgetTrouble {
+        // What's due on the loans this year, and what's missing of it.
+        if ["{payment}", "{short}"].contains(where: { words.headline.contains($0) || words.advice.contains($0) }) {
+            let ending = city.budgetOutlook().yearEnd
+            values["{payment}"] = "$" + NewsDesk.grouped(ending.loanCost + ending.loanMissed)
+            values["{short}"] = "$" + NewsDesk.grouped(ending.loanMissed)
+        }
+        // Any of the city's numbers can be told too, by its condition's name. A budget in trouble, or
+        // a loan, is only so or not.
+        for condition in CityCondition.allCases where ![.budgetTrouble, .loanTrouble].contains(condition) {
             let placeholder = "{\(condition.rawValue)}"
             guard words.headline.contains(placeholder) || words.advice.contains(placeholder) else { continue }
             values[placeholder] = NewsDesk.grouped(city.figure(for: condition))
         }
         return (Self.filling(words.headline, values), Self.filling(words.advice, values))
+    }
+
+    /// What an advisor says before a loan is taken: what it is, and then how it looks and what to expect.
+    public func words(onBorrowingFrom lender: LenderSpec, in city: CitySimulation, mayor: String) -> (headline: String, advice: String) {
+        func money(_ amount: Int) -> String { "$" + NewsDesk.grouped(amount) }
+        var values = [
+            "{mayor}": mayor, "{city}": city.name, "{lender}": lender.name, "{amount}": money(lender.amount), "{payBack}": money(lender.payBack),
+            "{interest}": money(lender.payBack - lender.amount), "{payment}": money(lender.payment), "{firstYear}": "\(city.firstLoanPaymentYear)",
+            "{funds}": money(city.treasury.funds),
+        ]
+        let view: AdvisorText
+        switch city.loanAdvice(on: lender) {
+        case .hasTheMoney: view = .hasTheMoney
+        case .waits(let years):
+            view = .waits
+            values["{cash}"] = money(city.estimateBudget().cashFlow)
+            values["{year}"] = "\(city.date.year + years)"
+        case .raisesTaxes(let gain): (view, values["{gain}"]) = (.raisesTaxes, money(gain))
+        case .cutsOrdinances(let cost): (view, values["{gain}"]) = (.cutsOrdinances, money(cost))
+        case .needsIt: view = .needsIt
+        }
+        return (Self.filling(string(AdvisorText.borrowing), values), Self.filling(string(view) + "\n\n" + string(AdvisorText.loanWarning), values))
     }
 
     private func words(of topic: String) -> AdvisorTopic.Words? {

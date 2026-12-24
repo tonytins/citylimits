@@ -36,6 +36,7 @@ final class CityScreen {
     private let petition: PetitionWindow
     private let advisor: AdvisorWindow
     private let budget: BudgetWindow
+    private let loan: LoanWindow
     private let demand: DemandWindow
     private let deal: DealWindow
     private let sendMoney: SendMoneyWindow
@@ -82,6 +83,10 @@ final class CityScreen {
             tools.onAlbum = { [unowned self] in album?.open(of: city.id, in: windows) }
         }
     }
+    /// Backs the city up and then goes on, or nil where there's no backup, as in a region.
+    var backUp: ((_ goOn: @escaping () -> Void) -> Void)?
+    /// Gives the way back to the backup, or nil when there's none.
+    var findBackup: (() -> (() -> Void)?)?
     // Whether the next frame takes a photo, which can't be drawn while input is handled.
     private var isPhotoDue = false
     private var album: AlbumWindow?
@@ -124,6 +129,7 @@ final class CityScreen {
         petition = PetitionWindow(orders: orders, portraits: portraits)
         advisor = AdvisorWindow(orders: orders, portraits: portraits)
         budget = BudgetWindow(orders: orders)
+        loan = LoanWindow(city: city, portraits: portraits)
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
         deal = DealWindow(orders: orders)
@@ -141,6 +147,13 @@ final class CityScreen {
         drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
         drawers[ObjectIdentifier(neighbours.frame)] = { [unowned self] bounds in neighbours.draw(in: bounds) }
         drawers[ObjectIdentifier(query.frame)] = { [unowned self] bounds in query.draw(in: bounds, map: view.renderer, fireFrame: view.fireFrame) }
+        drawers[ObjectIdentifier(budget.frame)] = { [unowned self] bounds in budget.draw(in: bounds) }
+        drawers[ObjectIdentifier(loan.frame)] = { [unowned self] bounds in loan.draw(in: bounds) }
+        loan.mayorTitle = { [unowned self] in mayorTitle }
+        budget.onProblem = { [unowned self] problem in advise(problem) }
+        budget.onBorrow = { [unowned self] lender in
+            loan.open(on: lender, backsUp: backUp != nil, over: budget.frame, in: windows) { [unowned self] in borrow(from: lender) }
+        }
         query.onBudget = { [unowned self] in openBudget() }
         if orders.canBeGiven { query.onBackOut = { [unowned self] x, y in askToBackOut(BuildStroke(.bulldoze, x, y)) } }
         tools.onBudget = { [unowned self] in openBudget() }
@@ -199,8 +212,8 @@ final class CityScreen {
         (tools.onHosting, tools.showsHosting) = (toggle, isShown)
     }
 
-    /// Leaves out the advisors and the petitioners, for a city with nobody to advise.
-    func leaveOutAdvisors() { (tools.onMeet, advisors) = (nil, nil) }
+    /// Leaves out the advisors, the petitioners, and the lenders, for a city that's only being edited.
+    func leaveOutAdvisors() { (tools.onMeet, advisors, budget.lends) = (nil, nil, false) }
 
     /// Lets the player name the city's mayor from its panel, and tells `named` of the names taken.
     func namesMayor(_ named: @escaping (String) -> Void) {
@@ -287,6 +300,9 @@ final class CityScreen {
             if let item = CityNews.contract(news, city: city.name, mayor: mayorTitle, otherMayor: otherMayor(to: news.side)) { ticker.post(item) }
         case .money(let news):
             ticker.post(CityNews.money(news, city: city.name, mayor: mayorTitle, otherMayor: otherMayor(to: news.side)))
+        case .loan(let news):
+            ticker.post(CityNews.loan(news, in: city, mayor: mayorTitle))
+            if news == .comesFirst { tellOfLenders() }
         case .yearSettled(let year):
             // A year that needs attention opens the budget by itself, unless a question is open.
             if orders.canBeGiven, let reason = BudgetWindow.reason(for: year), !windows.hasModal {
@@ -311,6 +327,34 @@ final class CityScreen {
         status.ticker.advise(title)
         view.cancelStroke()
         notice.show(title, message, in: windows)
+    }
+
+    // The city is backed up before its first loan, while it has yet to borrow anything.
+    private func borrow(from lender: LenderSpec) {
+        let order = { [unowned self] in
+            orders.give(.borrow(lender.id)) { [weak self] result in
+                if case .refused(let reason)? = result { self?.advise(reason.words) }
+            }
+        }
+        if city.budget.loans.isEmpty, city.refusal(toBorrowFrom: lender.id) == nil, let backUp { backUp(order) } else { order() }
+    }
+
+    // The city has been behind for so long that the lenders are paid first. Only a player who runs
+    // it can do anything about that.
+    private func tellOfLenders() {
+        guard orders.canBeGiven else { return }
+        view.cancelStroke()
+        let title = gameText.string(AlertText.lendersFirstTitle)
+        guard let open = findBackup?() else {
+            notice.show(title, gameText.string(AlertText.lendersFirst, city.name), in: windows)
+            return
+        }
+        confirm.ask(
+            title, gameText.string(AlertText.lendersFirstWithBackup, city.name),
+            yes: gameText.string(AlertText.openBackup), no: gameText.string(AlertText.carryOn), in: windows
+        ) { isYes in
+            if isYes { open() }
+        }
     }
 
     private func askToBreakDeal(_ side: Side) {
@@ -572,7 +616,9 @@ final class CityScreen {
             neighbours.open(on: side, above: mapBottom, in: windows)
             return
         }
-        if item.link == Petition.taxCutID || item.link.flatMap(Petition.buildingID(ofDeal:)) != nil {
+        if item.link == CityNews.loansLink {
+            openBudget(on: .loans)
+        } else if item.link == Petition.taxCutID || item.link.flatMap(Petition.buildingID(ofDeal:)) != nil {
             openBudget()
         } else {
             openCityPanel(.ordinances)
@@ -591,9 +637,9 @@ final class CityScreen {
         return true
     }
 
-    private func openBudget() {
+    private func openBudget(on tab: BudgetWindow.Tab? = nil) {
         view.cancelStroke()
-        budget.open(in: windows)
+        budget.open(on: tab, in: windows)
     }
 
     private func handleStroke(_ pointer: Vector2) {

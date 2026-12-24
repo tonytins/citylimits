@@ -144,6 +144,10 @@ public struct CityDefinitions: Hashable, Sendable {
         return map.typeID(center.type).flatMap(building)
     }
 
+    public func lender(_ id: String) -> LenderSpec? {
+        economy.lenders.first { $0.id == id }
+    }
+
     public func ordinance(_ id: String) -> OrdinanceSpec? {
         ordinances.first { $0.id == id }
     }
@@ -221,7 +225,13 @@ extension CityDefinitions {
         economy: EconomySpec(
             startingFunds: 25000, taxRate: 7,
             // Behind the petitions of a city short of money, which are at 47 to 50.
-            taxCut: PetitionSpec(condition: .taxRate, limit: .above(8), priority: 45)),
+            taxCut: PetitionSpec(condition: .taxRate, limit: .above(8), priority: 45),
+            // The same terms from each, as Tony Bark chose; only the amount differs.
+            lenders: [
+                LenderSpec(id: "acorn", name: "Acorn Savings", amount: 1000, interest: 20, years: 10),
+                LenderSpec(id: "burrow", name: "Burrow & Sons", amount: 2500, interest: 20, years: 10),
+                LenderSpec(id: "hoard", name: "Hoard Capital", amount: 5000, interest: 20, years: 10),
+            ]),
         // Four that earn money at some cost, and six that cost money for some good. Money is per
         // 1,000 people a year, against a city of 10,000 collecting about $500 in taxes at 7%;
         // demand is in the units the tax rate pushes it by, a percent of tax being 20 to 30.
@@ -265,6 +275,7 @@ extension CityDefinitions {
             AdvisorSpec(id: "kit", name: "Kit Welsh"), AdvisorSpec(id: "ciara", name: "Ciara Diamond"), AdvisorSpec(id: "zack", name: "Zack Casey"),
         ],
         advisorTopics: [
+            AdvisorTopic(id: "loan", advisor: "kit", condition: .loanTrouble),
             AdvisorTopic(id: "budget", advisor: "kit", condition: .budgetTrouble),
             AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(12)),
             AdvisorTopic(id: "fireFunding", advisor: "kit", condition: .fireFunding, limit: .below(70)),

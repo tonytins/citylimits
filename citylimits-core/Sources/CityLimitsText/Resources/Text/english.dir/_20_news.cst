@@ -19,3 +19,11 @@
 18.dealAgreed ^%s Opens In %s^
 19.dealBackedOut ^%s Backs Out Of Deal; %s Comes Down^
 20.dealLost ^%s Destroyed; Deal With %s Ends^
+
+// Loans: taken, paid off early by the mayor, paid up by the city, missed, and what comes of that.
+21.loanTaken ^%s Borrows %s From %s^
+22.loanPaidOff ^%s Pays Off %s Early^
+23.loanPaidUp ^%s Makes Its Last Payment To %s^
+24.loanMissed ^%s Misses %s In Loan Payments; Late Fee Comes To %s^
+25.lendersFirst ^Lenders Now First In Line For Money In %s; Roads Asked To Wait^
+26.loansCaughtUp ^%s Catches Up On Its Loan Payments^

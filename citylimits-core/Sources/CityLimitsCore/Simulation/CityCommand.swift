@@ -18,6 +18,9 @@ public enum CityCommand: Hashable, Sendable {
     /// The player has had their time to answer the offer. Whoever keeps that time gives it.
     case withdrawOffer
     case breakDeal(Side)
+    /// Borrows from a lender, by its id, and pays off all that's owed to one.
+    case borrow(String)
+    case payOff(String)
     case rename(String)
     /// What the mayor is called, or nil for no name.
     case setMayor(String?)
@@ -81,6 +84,14 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case dealStanding
     /// No power line meets one across the border.
     case linesDontMeet
+    case noLender
+    /// The city has a loan from that lender already.
+    case loanStanding
+    /// Nobody lends while a payment is overdue, or during a disaster.
+    case loanOverdue
+    case disasterUnderWay
+    /// Nothing is owed to that lender.
+    case noLoan
 }
 
 /// What came of a command. One that wasn't taken changed nothing.
@@ -136,6 +147,10 @@ extension CitySimulation {
             return withdrawOffer() ? .done : .refused(.noOffer)
         case .breakDeal(let side):
             return breakDeal(with: side) ? .done : breakContract(with: side).map(CommandResult.refused) ?? .done
+        case .borrow(let lender):
+            return borrow(from: lender).map(CommandResult.refused) ?? .done
+        case .payOff(let lender):
+            return payOff(lender).map(CommandResult.refused) ?? .done
         case .rename(let name):
             return rename(name) ? .done : .refused(.badName)
         case .setMayor(let name):
@@ -192,6 +207,10 @@ extension CityCommand {
             return "offer withdraw"
         case .breakDeal(let side):
             return "breakdeal \(side.name)"
+        case .borrow(let lender):
+            return "borrow \(lender)"
+        case .payOff(let lender):
+            return "payoff \(lender)"
         case .rename(let name):
             // A name the city took has nothing but whitespace around it that could break the line.
             return "rename \(name.trimmingWhitespace)"
@@ -276,6 +295,12 @@ extension CityCommand {
         case "breakdeal":
             try expect(1...1, "breakdeal <side>")
             self = .breakDeal(try side(0))
+        case "borrow":
+            try expect(1...1, "borrow <lender>")
+            self = .borrow(values[0])
+        case "payoff":
+            try expect(1...1, "payoff <lender>")
+            self = .payOff(values[0])
         case "rename":
             let name = values.joined(separator: " ")
             guard CitySimulation.isValidName(name) else {

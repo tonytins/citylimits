@@ -430,12 +430,20 @@ public final class CitySimulation {
             (roadTiles, railTiles, services.fireStations, services.policeStations)
         budget.accrue(estimateBudget())
         if cityTime % CityBudget.countsPerYear == 0 {
-            let year = budget.settle(into: treasury)
+            let (year, loans) = budget.settle(into: treasury)
             // Micropolis works the traffic average out after the taxes, and only for a city with
             // people in it; an empty one keeps the last.
             if demand.taxablePopulation != 0 { traffic.updateAverage(maps) }
+            tell(of: loans)
             onEvent?(.yearSettled(year))
         }
+    }
+
+    private func tell(of loans: LoanYear) {
+        for lender in loans.paidUp { onEvent?(.loan(.paidUp(lender: lender))) }
+        if loans.missed > 0 { onEvent?(.loan(.missed(loans.missed, fee: loans.fee))) }
+        if loans.startsComingFirst { onEvent?(.loan(.comesFirst)) }
+        if loans.caughtUp { onEvent?(.loan(.caughtUp)) }
     }
 
     /// What a full year would bring in and cost at today's numbers, at the levels set or at others.
@@ -454,19 +462,26 @@ public final class CitySimulation {
     /// How this year is going, and how it ends at the levels set or at others.
     public func budgetOutlook(at levels: BudgetLevels? = nil) -> BudgetOutlook {
         let left = taxCountsLeft
-        let yearEnd = budget.year(after: left, at: estimateBudget(at: levels))
         let contracts = neighbours.contractMoney()
-        return BudgetOutlook(
-            soFar: budget.year(), yearEnd: yearEnd,
-            fundsAtYearEnd: treasury.funds + yearEnd.cashFlow + (contracts.income - contracts.cost) * left / CityBudget.countsPerYear)
+        let funds = treasury.funds + (contracts.income - contracts.cost) * left / CityBudget.countsPerYear
+        let yearEnd = budget.withLoans(budget.year(after: left, at: estimateBudget(at: levels)), funds: funds, countingNew: isInFirstCount)
+        return BudgetOutlook(soFar: budget.year(), yearEnd: yearEnd, fundsAtYearEnd: funds + yearEnd.cashFlow)
     }
 
     // How many more counts are set aside before the year is settled. A new city's first year is one
     // count long, settled at once, so the one after it is meant.
     private var taxCountsLeft: Int {
-        let next = tickCount % CityCalendar.stepsPerCount < Self.censusPhase ? cityTime : cityTime + 1
-        guard next > 0 else { return CityBudget.countsPerYear }
-        return (next + CityBudget.countsPerYear - 1) / CityBudget.countsPerYear * CityBudget.countsPerYear - next + 1
+        isInFirstCount ? CityBudget.countsPerYear : nextSettlement - nextTaxCount + 1
+    }
+
+    // The next count to set money aside.
+    private var nextTaxCount: Int { tickCount % CityCalendar.stepsPerCount < Self.censusPhase ? cityTime : cityTime + 1 }
+    // Whether a new city has yet to settle its first year, which is one count long.
+    private var isInFirstCount: Bool { nextTaxCount == (foundedYear - CityCalendar.startYear) * CityCalendar.countsPerYear }
+
+    /// The count the year is settled at.
+    var nextSettlement: Int {
+        (nextTaxCount + CityBudget.countsPerYear - 1) / CityBudget.countsPerYear * CityBudget.countsPerYear
     }
 
     /// Enacts or repeals an ordinance, and says whether anything changed.
@@ -498,6 +513,7 @@ public final class CitySimulation {
         case .pollution: maps.pollutionAverage
         case .fires: hazards.fires.count
         case .budgetTrouble: budget.lastYear?.needsAttention == true ? 1 : 0
+        case .loanTrouble: !budget.loans.isEmpty && budgetOutlook().yearEnd.loanMissed > 0 ? 1 : 0
         case .residentialDemand: demand.residential
         case .commercialDemand: demand.commercial
         case .industrialDemand: demand.industrial

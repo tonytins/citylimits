@@ -271,7 +271,7 @@
   <xs:simpleType name="condition">
     <xs:restriction base="xs:string">
       <xs:enumeration value="brownout"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
-      <xs:enumeration value="fires"/><xs:enumeration value="budgetTrouble"/>
+      <xs:enumeration value="fires"/><xs:enumeration value="budgetTrouble"/><xs:enumeration value="loanTrouble"/>
       <xs:enumeration value="residentialDemand"/><xs:enumeration value="commercialDemand"/><xs:enumeration value="industrialDemand"/>
       <xs:enumeration value="taxRate"/><xs:enumeration value="population"/><xs:enumeration value="traffic"/>
       <xs:enumeration value="roadFunding"/><xs:enumeration value="fireFunding"/><xs:enumeration value="policeFunding"/>
@@ -342,7 +342,7 @@
   </xs:complexType>
 
   <!-- Ordinances and money -->
-  <!-- brownout, budgetTrouble, and never take no limit; the rest need one of above, below, and is. Its text
+  <!-- brownout, budgetTrouble, loanTrouble, and never take no limit; the rest need one of above, below, and is. Its text
        is what the news says, with {city} for the city's name and {mayor} for its mayor. -->
   <xs:complexType name="petition">
     <xs:simpleContent>
@@ -406,13 +406,33 @@
     </xs:attribute>
   </xs:complexType>
   <xs:complexType name="economy">
-    <xs:all>
-      <!-- When residents ask for a tax cut, which they never do at 7% or below. -->
-      <xs:element name="taxCut" type="petition" minOccurs="0"/>
-    </xs:all>
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <!-- When residents ask for a tax cut, which they never do at 7% or below. Give it once. -->
+      <xs:element name="taxCut" type="petition"/>
+      <xs:element name="lender" type="lender"/>
+    </xs:choice>
     <xs:attribute name="startingFunds" type="money"/>
     <xs:attribute name="taxRate">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="20"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <!-- One of the three who lend the city money, to change them. There can't be a fourth. -->
+  <xs:complexType name="lender">
+    <xs:attribute name="id" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string"><xs:enumeration value="acorn"/><xs:enumeration value="burrow"/><xs:enumeration value="hoard"/></xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="name" type="words"/>
+    <xs:attribute name="amount">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="1000000"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <!-- What's paid back over the amount, in percent of it, however long it takes. -->
+    <xs:attribute name="interest">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="years">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType>
     </xs:attribute>
   </xs:complexType>
   <!-- Its lines can be in tables of their own, in english.dir. -->

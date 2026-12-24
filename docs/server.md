@@ -116,6 +116,8 @@ The commands are:
 | `offer accept` or `decline` | A neighbour's offer |
 | `offer withdraw` | Lets a neighbour's offer lapse. A host does it by itself, two minutes after the mayor is told of it, not counting while the region is paused or the mayor is away or visiting. With `run`, an offer stands until something answers it |
 | `breakdeal <side>` | `north`, `east`, `south`, or `west`. Breaks a power contract with the region's city there too |
+| `borrow <lender>` | Borrows from `acorn`, `burrow`, or `hoard`, on [the terms](./modding/tuning.md#lenders) the region's rules give. Refused with a loan from that lender already, with a payment overdue, or during a disaster |
+| `payoff <lender>` | Pays off all that's owed to a lender, when the city has the money |
 | `send <side> <total>` | Sends money to the region's city there, until that much in all has gone to it |
 | `power <side> offer buy` or `sell <tiles> <money a year> <years>` | Offers the region's city there [a power contract](#power-contracts), such as `power west offer buy 300 180 10`. A new offer replaces the last |
 | `power <side> withdraw` | Takes the offer back |

@@ -214,8 +214,17 @@ final class PowerOfferWindow {
 }
 
 extension CommandRefusal {
-    /// What the player is told when an order about a neighbour is refused.
-    var words: String { dealWords ?? gameText.string(DealText.couldntBeDone) }
+    /// What the player is told when an order is refused.
+    var words: String { dealWords ?? loanWords ?? gameText.string(DealText.couldntBeDone) }
+
+    private var loanWords: String? {
+        switch self {
+        case .loanOverdue: gameText.string(BudgetText.noLoansOverdue)
+        case .disasterUnderWay: gameText.string(BudgetText.noLoansDuringDisaster)
+        case .noLender, .loanStanding, .noLoan: gameText.string(BudgetText.couldntBorrow)
+        default: nil
+        }
+    }
 
     /// The reason, if it's one a deal with a neighbour can be refused for.
     var dealWords: String? {
@@ -227,7 +236,8 @@ extension CommandRefusal {
         case .notEnoughMoney: .notEnoughMoney
         case .noDeal: .dealOver
         case .noCityThere: .noCityThere
-        case .badName, .taxRateOutOfRange, .fundingOutOfRange, .ordinanceUnchanged, .noPetition, .badNeighbour, .badAmount, .treasuryFull, .badTerms: nil
+        case .badName, .taxRateOutOfRange, .fundingOutOfRange, .ordinanceUnchanged, .noPetition, .badNeighbour, .badAmount, .treasuryFull, .badTerms,
+            .noLender, .loanStanding, .loanOverdue, .disasterUnderWay, .noLoan: nil
         }
         return text.map { gameText.string($0) }
     }

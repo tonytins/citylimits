@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An advisor's word before the city borrows, over the budget: the loan over what they make of it,
+     beside their portrait and name, whether the city is backed up first, and the answers. The game
+     fills in the portrait and the words, and makes the window as high as they need. -->
+<UIScript version="1">
+  <Window width="440" height="260"/>
+
+  <String name="cancel" table="1" index="3"/>
+  <String name="borrow" table="10" index="48"/>
+
+  <VStack name="page" x="12" y="12" width="416" spacing="12">
+    <HStack name="advice" spacing="16">
+      <VStack name="said" spacing="10">
+        <Text name="headline" style="accent" overflow="wrap"/>
+        <Text name="words" style="figure" overflow="wrap"/>
+        <Text name="backup" style="dim" overflow="wrap"/>
+      </VStack>
+      <VStack name="who" width="100" spacing="6">
+        <Visual name="portrait" width="100" height="100"/>
+        <Text name="name" style="dim" alignment="center" overflow="wrap"/>
+      </VStack>
+    </HStack>
+    <HStack name="answers" spacing="8">
+      <HStack name="gap"/>
+      <Button name="cancel" width="100" height="24" string="cancel" style="option"/>
+      <Button name="borrow" width="100" height="24" string="borrow" style="primary"/>
+    </HStack>
+  </VStack>
+</UIScript>

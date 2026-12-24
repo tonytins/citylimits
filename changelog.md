@@ -1,5 +1,15 @@
 # CityLimits Changelog
 
+## 0.9.921
+
+- **Your city can borrow money.** The budget has a Loans tab with three lenders, for $1,000, $2,500, or $5,000, each paid back with a fifth more over ten years. You can have one from each at a time, and pay one off early for all that's owed.
+- **Payments come last in the budget, once a year**, starting at the end of the next full year. A year without the money for one misses it: what's missed is carried over with a late fee, and nobody lends to you until you've caught up. **Miss two years running, and the lenders get up to half your income before the roads** and everything else, until you have.
+- **Kit Welsh has a word with you first**, and lets you know when a payment looks out of reach.
+- **Your city is backed up before its first loan**, whether or not autosaves are on. Load Game has the backup, marked `before its first loan`. There's none in a region.
+- **A challenge's funds goal counts what you owe against you**, so borrowing doesn't win one.
+- **The budget's pages are tabs in its title bar** now.
+- **For modders**: `<lender>` in `<economy>` changes a lender, `loanTrouble` is something new to wait for, and an advisor's words can say `{payment}` and `{short}`. See [Lenders](docs/modding/tuning.md#lenders).
+
 ## 0.9.920
 
 - **The budget is redrawn, with a page for income and one for expenses.** Each line has what it's come to so far this year and what it comes to by the year's end, and the totals say what you'll have in the bank by then.

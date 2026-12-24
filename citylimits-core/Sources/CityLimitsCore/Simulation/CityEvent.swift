@@ -59,6 +59,7 @@ public enum CityEvent: Sendable {
     case neighbour(NeighbourNews)
     case money(MoneyNews)
     case contract(ContractNews)
+    case loan(LoanNews)
     /// A challenge reached its end date, and its goals were judged.
     case challengeFinished(won: Bool, goals: [GoalReport])
 }

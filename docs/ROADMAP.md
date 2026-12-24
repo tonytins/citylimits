@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 7, the budget window) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 8, loans) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -171,11 +171,12 @@ Settled with Tony Bark on 2026-12-23, after measuring what a city left alone ear
 
 - [x] Phase 6: upkeep for power plants, parks, stadiums, seaports, and airports, as data a mod can change, and $25,000 to start with on Easy to make up for it.
 - [x] Phase 7: the budget window, after SimCity 3000's: a page for income and one for expenses, each line with the year so far and what it comes to by the year's end, and sliders for taxes and funding. Its button takes the gear's place on the tool strip, as Tony Bark chose, and the settings are in the Escape menu alone.
-- [ ] Phase 8: loans, which a city in trouble may regret.
-  - Three sizes, $1,000, $2,500, and $5,000, paid back at 120% over ten years, and three at most. None during a disaster.
-  - A payment comes after everything else, so a short year misses it. What's missed is carried over with a flat late fee, and nobody lends more. After two years running the bank is paid first, before the roads, until the city catches up. It's never game over.
-  - Kit Welsh warns against one and says what happens when it isn't met. He only backs one when nothing easier is left, and doesn't like it.
-  - Before the first loan's money arrives, the city is backed up to a file of its own, whatever the autosave settings, and the ticker says `Backed up Joffburg`. The backup is another way out. A region has none, as its host keeps the saves.
+- [x] Phase 8: loans, which a city in trouble may regret, settled with Tony Bark.
+  - Three lenders, with one loan from each at a time: $1,000, $2,500, and $5,000, each paid back at 120% over ten years. They're a tab of the budget window, a card each, and a mod can change them. None during a disaster. The names are placeholders until Tony Bark's lore.
+  - The first payment is at the end of the next full year, after everything else is paid, so a short year misses it. What's missed is carried over with a fee of a tenth of it, charged once, and nobody lends more until it's made up. A loan can be paid off at any time, for all that's owed. After two years behind in a row the lenders get up to half the year's income before the roads, until the city catches up, and a window says so once. It's never game over.
+  - Kit Welsh warns against one before it's taken, from the city's own figures, and only backs it when nothing easier is left. He speaks up on the ticker when a year looks too short for a payment.
+  - Before the first loan's money arrives, the city is backed up to a file of its own, whatever the autosave settings, and the ticker says `Backed up Joffburg`. The window that says the lenders come first offers to open it. A region has none, as its host keeps the saves.
+  - A challenge's goal for funds counts what's owed against them.
 
 #### After 0.9
 
@@ -449,6 +450,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.9xx, phase 8: loans from three lenders, one from each at a time, with a tab of the budget window, a word from Kit Welsh first, and a backup before the first. Tony Bark kept all three at 120%. |
 | 2026-12-23 | minor | 0.9.9xx, phase 7: the budget window has pages, year-end figures, and sliders, and a button on the tool strip in place of the settings'. |
 | 2026-12-23 | minor | 0.9.9xx, phase 6: power plants, parks, stadiums, and ports have upkeep, and a city starts with $25,000 on Easy. Tony Bark added phases 6 to 8, upkeep, a new budget window, and loans, before phase 5 is finished. |
 | 2026-12-23 | patch | 0.9.9xx, phase 5 begun: the Mac app is signed, zipped, and carries the library macOS 15 lacks. Windows is left out for now. |

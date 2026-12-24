@@ -27,6 +27,7 @@ final class PlaySession {
     private let citiesFolder: URL
     private let exportsFolder: URL
     private let unsaved: UnsavedNote
+    private let definitions: () -> CityDefinitions
     // FNN covers the city and its neighbours, for show, so its random numbers aren't the city's.
     private var cableDesk: RegionDesk
     private var newsRandom = SystemRandomNumberGenerator()
@@ -52,7 +53,7 @@ final class PlaySession {
         self.settings = settings
         self.citiesFolder = citiesFolder
         self.exportsFolder = exportsFolder
-        self.unsaved = unsaved
+        (self.unsaved, self.definitions) = (unsaved, definitions)
         cableDesk = RegionDesk(headlines: words.regionHeadlines)
         screen.add(gameMenu.frame, dims: true)
         screen.add(leaveWindow.frame, dims: true)
@@ -61,6 +62,10 @@ final class PlaySession {
         screen.cableNews = { [unowned self] in cableDesk.next(aroundAlone: self.city, random: &newsRandom) }
         screen.onEscape = { [unowned self] in gameMenu.open(in: screen.windows) }
         screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }
+        screen.backUp = { [unowned self] goOn in backUp(then: goOn) }
+        screen.findBackup = { [unowned self] in
+            LoanBackup.find(in: self.citiesFolder, for: self.city).map { file in { [unowned self] in open(backup: file) } }
+        }
         gameMenu.onChoice = { [unowned self] choice in choose(choice) }
         screen.slowsForDisasters = { [unowned settings] in settings.settings.slowForDisasters }
         load.onOpen = { [unowned self] loaded, file in leaveOrAsk(.open(loaded, file: file)) }
@@ -256,6 +261,36 @@ final class PlaySession {
         }
     }
 
+    // Keeps the city as it is before its first loan, whatever the autosave settings, and then goes
+    // on. When it can't be kept, the player decides whether to go on without. It doesn't count as
+    // the player saving, so leaving still asks.
+    private func backUp(then goOn: @escaping () -> Void) {
+        do throws(FormatError) {
+            let file = try LoanBackup.file(in: citiesFolder, for: city)
+            if let kept = try CityFiles.write(city, to: file) { gameLog.info("\(file.lastPathComponent) couldn't be read before it was replaced, and is kept as \(kept.path)") }
+        } catch {
+            warn("Backup failed: \(error.message)")
+            screen.confirm.ask(
+                gameText.string(AlertText.notBackedUpTitle), gameText.string(AlertText.notBackedUp, error.message),
+                yes: gameText.string(AlertText.borrowAnyway), no: gameText.string(ButtonText.cancel), in: screen.windows
+            ) { isYes in
+                if isYes { goOn() }
+            }
+            return
+        }
+        screen.advise(gameText.string(AlertText.backedUp, city.name))
+        goOn()
+    }
+
+    private func open(backup file: URL) {
+        do throws(FormatError) {
+            leaveOrAsk(.open(try CityFiles.read(file, definitions: definitions()), file: file))
+        } catch {
+            warn(error.message)
+            tell(.backupNotOpenedTitle, error.message)
+        }
+    }
+
     private func forgetUnsaved() {
         do throws(FormatError) { try unsaved.remove() } catch { warn(error.message) }
     }
@@ -277,6 +312,7 @@ final class PlaySession {
         let (title, destination): (String, LeaveWindow.Destination) = switch leave {
         case .toMenu: (gameText.string(AlertText.leaveForMenu, city.name), .elsewhere)
         case .quit: (gameText.string(AlertText.quitTitle), .quit)
+        case .open(let loaded, _) where loaded.city.id == city.id: (gameText.string(AlertText.leaveForEarlier, city.name), .elsewhere)
         case .open(let loaded, _): (gameText.string(AlertText.leaveForCity, city.name, loaded.city.name), .elsewhere)
         }
         let isHeld = city.holdsSaving

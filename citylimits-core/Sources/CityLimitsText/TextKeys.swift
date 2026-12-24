@@ -50,10 +50,23 @@ public enum AlertText: String, TextKey {
     case leaveWithoutSaving
     case notExportedTitle
     case settingsNotSavedTitle
+    /// The backup made before a city's first loan, and what's asked when it can't be.
+    case backedUp
+    case notBackedUpTitle
+    case notBackedUp
+    case borrowAnyway
+    /// The lenders are paid first from here on, and the way back.
+    case lendersFirstTitle
+    case lendersFirst
+    case lendersFirstWithBackup
+    case openBackup
+    case carryOn
+    case backupNotOpenedTitle
+    case leaveForEarlier
 
     public var variables: Int {
         switch self {
-        case .badFileName, .replaceCity, .autosaved, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport: 1
+        case .badFileName, .replaceCity, .autosaved, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport, .backedUp, .notBackedUp, .leaveForEarlier, .lendersFirst, .lendersFirstWithBackup: 1
         case .challengeWon, .meetGoals, .saved, .leaveForCity, .exported, .openAutosave, .autosaveUnreadable: 2
         case .savedKeepingOld: 3
         case .challengeLost: 5
@@ -108,6 +121,7 @@ public enum LoadText: String, TextKey {
     case pick
     case micropolis
     case autosave
+    case backup
     case builtIn
     case unreadable
     case city
@@ -226,10 +240,28 @@ public enum BudgetText: String, TextKey {
     case contracts
     case percent
     case shortOfMoney
+    case loanMissed
+    case lends
+    case payBack
+    case yearly
+    case lasts
+    case owed
+    case left
+    case overdue
+    case oneYear
+    case years
+    case borrow
+    case payOff
+    case loanTerms
+    case noLoansOverdue
+    case noLoansDuringDisaster
+    case noLoansWhileEditing
+    case lendersFirst
+    case couldntBorrow
 
     public var variables: Int {
         switch self {
-        case .percent: 1
+        case .percent, .loanMissed, .years, .loanTerms: 1
         case .upkeepOverTaxes, .contracts: 2
         case .lastYear: 3
         default: 0
@@ -737,11 +769,18 @@ public enum NewsText: String, TextKey {
     case powerShort
     case powerWhole
     case powerUnpaid
+    case loanTaken
+    case loanPaidOff
+    case loanPaidUp
+    case loanMissed
+    case lendersFirst
+    case loansCaughtUp
 
     public var variables: Int {
         switch self {
-        case .petition, .taxCut, .dealOffered, .moneySent, .powerWhole: 3
-        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid: 2
+        case .lendersFirst, .loansCaughtUp: 1
+        case .petition, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed: 3
+        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }
@@ -933,6 +972,17 @@ public enum AdvisorText: String, TextKey {
     public static let table = 26
 
     case title
+    /// Before a loan: what it is, how it looks from the city's figures, what to expect of the
+    /// lender, and whether the city is backed up first.
+    case borrowing
+    case hasTheMoney
+    case waits
+    case raisesTaxes
+    case cutsOrdinances
+    case needsIt
+    case loanWarning
+    case backsUp
+    case noBackup
     /// What an advisor with no lines of their own is, and what's said of them.
     case role
     case introduction
@@ -1005,6 +1055,8 @@ public enum AdvisorText: String, TextKey {
     case dorisGroup
     case draxonGroup
     // What's said of each topic, by its id.
+    case loanHeadline
+    case loanAdvice
     case budgetHeadline
     case budgetAdvice
     case taxesHeadline

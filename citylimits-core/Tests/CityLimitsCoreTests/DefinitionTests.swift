@@ -78,7 +78,7 @@ struct DefinitionTests {
         #expect(changed.facility(.airport).influences == [InfluenceSpec(effect: .crime, strength: 10, reach: 1)])
         #expect(!changed.infrastructure.roadCarriesPower)
         #expect(changed.infrastructure.bridge == 70)
-        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 6, taxCut: CityDefinitions.base.economy.taxCut))
+        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 6, taxCut: CityDefinitions.base.economy.taxCut, lenders: CityDefinitions.base.economy.lenders))
         #expect(changed.ordinance("salesTax")?.effects.isEmpty == true)
     }
 
@@ -339,7 +339,7 @@ struct DefinitionTests {
         #expect(changed.facility(.stadium).influences.isEmpty)
         #expect(!changed.infrastructure.roadCarriesPower && changed.infrastructure.road == 10)
         #expect(changed.ordinance("salesTax")?.effects == [.crime: -5])
-        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 7, taxCut: CityDefinitions.base.economy.taxCut))
+        #expect(changed.economy == EconomySpec(startingFunds: 50000, taxRate: 7, taxCut: CityDefinitions.base.economy.taxCut, lenders: CityDefinitions.base.economy.lenders))
     }
 
     @Test func aModAddsOrdinancesUpToTheMost() throws {
@@ -530,10 +530,10 @@ struct DefinitionTests {
         (#"<topic id="traffic" people="-1"/>"#, "line 2, <topic> people: needs a number from 0 to 10000000, not -1."),
         (#"<topic id="grid" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs an advisor, a when, a headline, and advice."),
         (#"<topic id="traffic" above="9"/>"#, "line 2, <topic> when: is required with above, below, or is."),
-        (#"<topic id="traffic" when="never"/>"#, "line 2, <topic> when: 'never' is not one of brownout, crime, pollution, fires, budgetTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, traffic, roadFunding, fireFunding, policeFunding, funds, month, powerPlants, nuclearPlants, fireStations, policeStations, unpowered."),
+        (#"<topic id="traffic" when="never"/>"#, "line 2, <topic> when: 'never' is not one of brownout, crime, pollution, fires, budgetTrouble, loanTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, traffic, roadFunding, fireFunding, policeFunding, funds, month, powerPlants, nuclearPlants, fireStations, policeStations, unpowered."),
         (#"<topic id="traffic" when="roadFunding" below="101"/>"#, "line 2, <topic> below: needs a number from 0 to 100, not 101."),
         (#"<ordinance id="salesTax"><petition/></ordinance>"#, "line 2, <petition> when: is required."),
-        (#"<ordinance id="salesTax"><petition when="rain"/></ordinance>"#, "line 2, <petition> when: 'rain' is not one of brownout, crime, pollution, fires, budgetTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, traffic, roadFunding, fireFunding, policeFunding, funds, month, powerPlants, nuclearPlants, fireStations, policeStations, unpowered, never."),
+        (#"<ordinance id="salesTax"><petition when="rain"/></ordinance>"#, "line 2, <petition> when: 'rain' is not one of brownout, crime, pollution, fires, budgetTrouble, loanTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, traffic, roadFunding, fireFunding, policeFunding, funds, month, powerPlants, nuclearPlants, fireStations, policeStations, unpowered, never."),
         (#"<ordinance id="salesTax"><petition when="crime"/></ordinance>"#, "line 2, <petition>: crime needs one of above, below, or is."),
         (#"<ordinance id="salesTax"><petition when="crime" above="1" below="9"/></ordinance>"#, "line 2, <petition>: crime needs one of above, below, or is."),
         (#"<ordinance id="salesTax"><petition when="brownout" above="1"/></ordinance>"#, "line 2, <petition>: brownout takes no above, below, or is."),

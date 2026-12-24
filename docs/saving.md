@@ -42,6 +42,12 @@ A city saves itself every 15 minutes of play, counting only time it runs: paused
 - **It waits out a disaster.** One that falls due while saving is disabled is written once the disaster is over.
 - `Autosave` in `citylimits-core/Sources/CityLimitsCore/Saving/` decides when one is due and where it goes, and `AutosaveTests` covers it.
 
+### Before a loan
+
+A city played alone is backed up just before it borrows, when it owes nothing yet: to `Joffburg (before loan).ctyx`, beside its own file, whatever `AutosaveSlots` says. The backup stays as it is until the city has paid off all its loans and borrows again, which replaces it. Another city's of the same name is left alone, and this one is numbered. Load Game marks it, and saving a city opened from it asks before it replaces the city's own file. When it can't be written, the game says why and asks whether to borrow anyway. A region has none, since its host keeps the saves.
+
+`LoanBackup`, beside `Autosave`, names and finds it, and `LoanBackupTests` covers it.
+
 ## Photos
 
 Take a Photo, in the row the camera on the tool strip opens, or P, saves a picture of the part of the city on the screen, with no windows, tools, or bar. It's a PNG in `Documents/CityLimits/Photos`, or in a `Photos` folder beside a portable game, inside a folder for its city, such as `Bridgeport/Bridgeport 2197-07.png`. A second photo from the same month is numbered, and so is the folder of another city with the same name. A photo never replaces another. The scenario editor takes none.

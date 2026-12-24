@@ -192,6 +192,9 @@ private extension JSONFields {
             // Missing in a city from before 0.9.919, which paid none.
             result.powerCost = try fields.int("powerCost", in: 0...Int(Int32.max)) ?? 0
             result.venueCost = try fields.int("venueCost", in: 0...Int(Int32.max)) ?? 0
+            // And from before 0.9.921, which had no loans.
+            result.loanCost = try fields.int("loanCost", in: 0...Int(Int32.max)) ?? 0
+            result.loanMissed = try fields.int("loanMissed", in: 0...Int(Int32.max)) ?? 0
             return result
         }
         budget.taxEffect = try requiredInt("taxEffect", in: 0...CityBudget.maxTaxRate)
@@ -211,6 +214,7 @@ private extension JSONFields {
         budget.cutThisYear = try bool("cut") ?? false
         budget.lastYear = try year("lastYear")
         budget.estimated = try year("estimated")
+        budget.loans = try readLoans()
 
         let ordinances = city.ordinances
         for index in ordinances.enactedFlags.indices { ordinances.enactedFlags[index] = false }
@@ -227,6 +231,24 @@ private extension JSONFields {
             ordinances.turnedDown.append(id)
         }
         ordinances.sum()
+    }
+
+    // Missing in a city from before 0.9.921, which had none.
+    private mutating func readLoans() throws(FormatError) -> CityLoans {
+        var loans = CityLoans()
+        let most = Int(Int32.max)
+        for (index, item) in (try array("loans") ?? []).enumerated() {
+            let at = "budget.loans[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let lender = try fields.requiredString("lender")
+            guard SpecFormat.isValidOrdinanceId(lender), loans[lender] == nil else { throw FormatError("\(at).lender: '\(lender)' can't name a lender, or is there twice.") }
+            var loan = CityLoan(lender: lender, owed: try fields.requiredInt("owed", in: 1...most), payment: try fields.requiredInt("payment", in: 1...most))
+            loan.overdue = try fields.requiredInt("overdue", in: 0...loan.owed)
+            loan.waits = try fields.bool("waits") ?? false
+            loans.standing.append(loan)
+        }
+        loans.yearsBehind = try int("yearsBehind", in: 0...most) ?? 0
+        return loans
     }
 
     private mutating func ordinanceIds(_ field: String) throws(FormatError) -> [String] {

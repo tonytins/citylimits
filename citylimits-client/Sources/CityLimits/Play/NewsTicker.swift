@@ -171,6 +171,22 @@ enum CityNews {
         return NewsItem(text, kind: .ordinance, link: news.ordinance.id)
     }
 
+    /// What a line about a loan opens: the budget, on its loans.
+    static let loansLink = "loans"
+
+    static func loan(_ news: LoanNews, in city: CitySimulation, mayor: String) -> NewsItem {
+        func name(_ lender: String) -> String { city.definitions.lender(lender)?.name ?? lender }
+        let text = switch news {
+        case .taken(let lender): gameText.string(NewsText.loanTaken, mayor, Figures.money(lender.amount), lender.name)
+        case .paidOff(let lender, _): gameText.string(NewsText.loanPaidOff, mayor, name(lender))
+        case .paidUp(let lender): gameText.string(NewsText.loanPaidUp, city.name, name(lender))
+        case .missed(let amount, let fee): gameText.string(NewsText.loanMissed, city.name, Figures.money(amount), Figures.money(fee))
+        case .comesFirst: gameText.string(NewsText.lendersFirst, city.name)
+        case .caughtUp: gameText.string(NewsText.loansCaughtUp, city.name)
+        }
+        return NewsItem(text, kind: .ordinance, link: loansLink)
+    }
+
     /// A neighbour's news, or nil for what needs no saying: a deal the player has just signed, or
     /// an offer they let go.
     static func neighbour(_ news: NeighbourNews, city: String, mayor: String) -> NewsItem? {

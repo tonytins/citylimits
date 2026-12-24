@@ -35,3 +35,18 @@
 34.leaveWithoutSaving ^Leave Without Saving^
 35.notExportedTitle ^Not Exported^
 36.settingsNotSavedTitle ^Settings Not Saved^
+
+// The backup made before a city's first loan.
+37.backedUp ^Backed up %s^
+38.notBackedUpTitle ^Not Backed Up^
+39.notBackedUp ^%s The loan can go ahead without a backup.^
+40.borrowAnyway ^Borrow Anyway^
+
+// A city that's been behind on its loans for two years.
+41.lendersFirstTitle ^The Lenders Come First^
+42.lendersFirst ^%s has missed its loan payments two years running. The lenders now get up to half its income before the roads and everything else, until nothing is overdue.^
+43.lendersFirstWithBackup ^%s has missed its loan payments two years running. The lenders now get up to half its income before the roads and everything else, until nothing is overdue. There's a backup from before the first loan.^
+44.openBackup ^Open Backup^
+45.carryOn ^Carry On^
+46.backupNotOpenedTitle ^The Backup Can't Be Opened^
+47.leaveForEarlier ^Leave %s for an earlier save of it?^

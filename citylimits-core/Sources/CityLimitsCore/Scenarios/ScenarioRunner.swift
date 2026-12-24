@@ -221,7 +221,8 @@ public struct ScenarioRunner {
     public static func measure(_ measure: GoalMeasure, in city: CitySimulation) -> Int {
         switch measure {
         case .population: city.census.cityPopulation
-        case .funds: city.treasury.funds
+        // Borrowed money isn't the city's own, so a loan doesn't meet a goal.
+        case .funds: city.treasury.funds - city.budget.loans.owed
         case .pollution: city.maps.pollutionAverage
         case .crime: city.maps.crimeAverage
         case .traffic: city.traffic.average

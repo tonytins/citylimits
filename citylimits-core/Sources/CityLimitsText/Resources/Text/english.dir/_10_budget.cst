@@ -7,7 +7,7 @@
 16.lastYear ^Collected %s, paid %s, cash flow %s^
 17.noYearYet ^No full year yet^
 18.moneyRanOut ^The money ran out, and funding was cut^
-19.upkeepOverTaxes ^Upkeep came to %s, more than the %s in taxes^
+19.upkeepOverTaxes ^The city spent %s, more than the %s it took in^
 20.contracts ^Power contracts earn %s, cost %s a year, paid monthly^
 
 // Its pages, and their columns.
@@ -30,3 +30,27 @@
 // The totals under them.
 35.cashFlow ^Cash flow^
 36.shortOfMoney ^There isn't the money to pay for all of this^
+
+// Loans: the line under the expenses, the reason a year opens the budget, and a card for each
+// lender, before a loan and while there's one.
+37.loans ^Loans^
+38.loanMissed ^%s owed on loans went unpaid^
+39.lends ^Lends^
+40.payBack ^Pay back^
+41.yearly ^A year^
+42.lasts ^For^
+43.owed ^Owed^
+44.left ^Left^
+45.overdue ^Overdue^
+46.oneYear ^1 year^
+47.years ^%s years^
+48.borrow ^Borrow^
+49.payOff ^Pay Off^
+
+// The line under the cards.
+50.loanTerms ^One loan from each lender at a time. A new one's first payment is at the end of %s.^
+51.noLoansOverdue ^Nobody lends to a city with a payment overdue^
+52.noLoansDuringDisaster ^Nobody lends during a disaster^
+53.noLoansWhileEditing ^No loans while editing a scenario^
+54.lendersFirst ^The lenders get up to half the income first, until nothing is overdue^
+55.couldntBorrow ^The loan didn't go through^

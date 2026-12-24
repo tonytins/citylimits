@@ -232,3 +232,20 @@ We want {ordinance}. We'd hate to leave {city}. We'd be loud about it, too.^
 128.nextAdvisor ^Next Advisor^
 
 // In Meet, when nobody asks for anything.
+
+// A year that looks too short for a payment on a loan. {payment} is what's due, and {short} what's missing of it.
+159.loanHeadline ^Loan Payment Coming Up; {city} Turns Out Its Pockets^
+160.loanAdvice ^We owe {payment} on our loans at the end of the year, {mayor}, and as things stand we'll be {short} short. The loans are paid last, so that's where it will show.
+
+There's still time. A point on taxes or a smaller department would close some of the gap, and it can go back once we've paid. Missing it costs us a tenth more, and nobody will lend to us while we're behind.^
+
+// Before a loan: the one of these that fits the city, then the warning, whichever it was.
+161.borrowing ^Borrow {amount} From {lender}^
+162.hasTheMoney ^There's {funds} in the treasury, {mayor}. We have {amount} already, and ours doesn't come with a bill for {interest}. I'd spend that first.^
+163.waits ^{city} clears {cash} a year. Leave it be, and we'd have {amount} of our own by {year}, with nobody to pay back. I'd wait, {mayor}.^
+164.raisesTaxes ^One more point on taxes brings in {gain} a year, and nobody asks for it back. The residents will grumble, {mayor}, but I'd rather hear it from them than from {lender}.^
+165.cutsOrdinances ^Our ordinances cost {gain} a year. We can repeal one this afternoon, {mayor}, and we can't repeal a loan. I'd start there.^
+166.needsIt ^I've looked for an easier way, {mayor}, and there isn't one. I don't like it. If the choice is this or going without, then sign, and don't make me watch.^
+167.loanWarning ^{lender} lends {amount} and wants {payBack} back, {payment} a year, starting at the end of {firstYear}. We pay it after everything else, so a short year is the one that misses it. They're very polite the first time. I've met them the third.^
+168.backsUp ^The city is backed up first^
+169.noBackup ^A region keeps no backup^

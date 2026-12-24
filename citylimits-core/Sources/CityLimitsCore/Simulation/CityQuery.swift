@@ -118,7 +118,7 @@ public struct CityQuery: Hashable, Sendable {
         case .city(let condition):
             let standing = city.standing(on: condition)
             value = switch condition {
-            case .brownout, .budgetTrouble: .yesOrNo(standing != 0)
+            case .brownout, .budgetTrouble, .loanTrouble: .yesOrNo(standing != 0)
             case .taxRate, .roadFunding, .fireFunding, .policeFunding: .percent(standing)
             default: .number(standing)
             }

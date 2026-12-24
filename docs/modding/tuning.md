@@ -370,6 +370,7 @@ Once a quarter, residents of a city of 2,000 people or more ask for an ordinance
 |---|---|---|
 | `brownout` | The power plants can't power everything | No number |
 | `budgetTrouble` | Last year the city spent more than it made, or had to cut its services | No number |
+| `loanTrouble` | This year looks too short for the payments on the city's [loans](#lenders) | No number |
 | `crime`, `pollution` | The city's average | 0 to 250 for crime, 0 to 255 for pollution |
 | `fires` | Tiles on fire | 0 to 1 000 |
 | `residentialDemand`, `commercialDemand`, `industrialDemand` | That demand, in the units the effects use | -2 000 to 2 000 |
@@ -454,11 +455,12 @@ A crossing says what its rail does, or its road when there's no rail.
 <definitions version="1">
   <economy startingFunds="50000" taxRate="6">
     <taxCut when="taxRate" above="10" priority="60"/>
+    <lender id="acorn" name="Honest Weasel" amount="1500" interest="35" years="5"/>
   </economy>
 </definitions>
 ```
 
-What a new city starts with, and when residents want lower taxes. A city that already exists keeps its money and its tax rate.
+What a new city starts with, when residents want lower taxes, and who lends the city money. A city that already exists keeps its money and its tax rate.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
@@ -467,6 +469,20 @@ What a new city starts with, and when residents want lower taxes. A city that al
 | `<taxCut>` | When residents ask for a tax cut, as [an ordinance's `<petition>`](#when-residents-ask-for-one) says it, `never` and a headline of its own included. The base game's is a `taxRate` above 8, with a `priority` of 45, behind the petitions of a city short of money | As a petition's |
 
 They ask for two points less, but never at 7% or below, whatever a mod says, as a tax that low holds nothing back. Whoever has the petition's `when` for an [issue](#petitioners) asks, so it's Doris Goose's. A cut they get keeps them quiet as long as a refusal does.
+
+### Lenders
+
+There are three, `acorn`, `burrow`, and `hoard`, each with a card in the budget window. A `<lender>` changes one of them. It can't add a fourth.
+
+| Attribute | What it changes | Limits |
+|---|---|---|
+| `id` | Which lender to change | `acorn`, `burrow`, or `hoard` |
+| `name` | What it's called | 1 to 80 characters; the card has room for about 20 |
+| `amount` | What it lends. The base game's are $1,000, $2,500, and $5,000 | 1 to 1 000 000 |
+| `interest` | What's paid back over the amount, in percent of it, however long it takes. The base game's is 20 for each | 0 to 1 000 |
+| `years` | How many yearly payments it's paid back in. The base game's is 10 for each | 1 to 100 |
+
+A city has one loan from each at a time, and keeps the terms it borrowed on, whatever a mod changes later. The first payment is at the end of the next full year, after everything else is paid. What's missed is carried over with a fee of a tenth of it, once, and nobody lends to the city until it has caught up. After two years behind in a row, the lenders get up to half the year's income before the roads, until nothing is overdue. Those rules aren't a mod's to change.
 
 ## Advisors
 
@@ -517,8 +533,9 @@ The headline and the advice can tell the city's own figures, as they stand:
 |---|---|
 | `{mayor}`, `{city}` | What the city calls its mayor, such as `Mayor Ann`, and its name |
 | `{figure}` | The number the topic goes by, or, for `brownout`, how many buildings have no power |
-| `{crime}`, `{population}`, `{taxRate}`, and so on | Any other number a `when` can wait for, by its name, but `budgetTrouble`, which is only so or not |
+| `{crime}`, `{population}`, `{taxRate}`, and so on | Any other number a `when` can wait for, by its name, but `budgetTrouble` and `loanTrouble`, which are only so or not |
 | `{income}`, `{spent}` | What the city made last year, and what it spent, as `$1,200` |
+| `{payment}`, `{short}` | What's due on the city's loans at the end of this year, overdue money included, and how much of it there won't be the money for |
 
 Anything else in braces is left as it is.
 
@@ -526,7 +543,7 @@ The game's own:
 
 | Advisor | Topics |
 |---|---|
-| `kit`, Kit Welsh | `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime`, `safeStreets` |
+| `kit`, Kit Welsh | `loan`, `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime`, `safeStreets` |
 | `ciara`, Ciara Diamond | `power`, `pollution`, `housing`, `shops`, `jobs`, `cleanAir` |
 | `zack`, Zack Casey | `traffic`, `roads`, `clearRoads` |
 

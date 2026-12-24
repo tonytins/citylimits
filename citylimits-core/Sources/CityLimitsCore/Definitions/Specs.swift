@@ -182,13 +182,16 @@ public struct InfrastructureSpec: Hashable, Sendable {
     public var notes: [String: PlaceNotes] = [:]
 }
 
-/// What a new city starts with: its money and tax rate. A scenario sets its own money.
+/// What a new city starts with, its money and tax rate, and who lends it more. A scenario sets its
+/// own money.
 public struct EconomySpec: Hashable, Sendable {
     public var startingFunds: Int
     /// In percent.
     public var taxRate: Int
     /// When residents ask for a tax cut, or nil when they never do. They don't while taxes are low.
     public var taxCut: PetitionSpec?
+    /// Who lends the city money, three of them, in the order they're shown.
+    public var lenders: [LenderSpec] = []
 }
 
 /// What an ordinance can change, each in its own units.
@@ -238,6 +241,8 @@ public enum CityCondition: String, CaseIterable, Sendable {
     case fires
     /// The city spent more than it made last year, or couldn't pay for its services.
     case budgetTrouble
+    /// This year looks too short to meet the payments on the city's loans.
+    case loanTrouble
     case residentialDemand
     case commercialDemand
     case industrialDemand
@@ -263,7 +268,7 @@ public enum CityCondition: String, CaseIterable, Sendable {
     /// The numbers it can be held to, or nil when it's only so or not.
     var range: ClosedRange<Int>? {
         switch self {
-        case .brownout, .budgetTrouble: nil
+        case .brownout, .budgetTrouble, .loanTrouble: nil
         case .crime: 0...CityMaps.mostCrime
         case .pollution: 0...CityMaps.mostPollution
         case .fires: 0...SpecFormat.maxPetitionFires

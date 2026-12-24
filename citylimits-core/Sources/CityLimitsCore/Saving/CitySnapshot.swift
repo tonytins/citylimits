@@ -48,8 +48,9 @@ public struct CitySnapshot: Equatable, Sendable {
             guard var part = parts[box.name]?.without("mayor") else { continue }
             // Left out while there are none, as versions before 0.9.200 know of none.
             if part.field("turnedDown") == .array([]) { part = part.without("turnedDown") }
-            // And the same for the upkeep of power plants and venues, before 0.9.919.
-            for name in ["powerCost", "venueCost", "powerFund", "venueFund"] { part = part.withoutZero(name) }
+            // And the same for the upkeep of power plants and venues, before 0.9.919, and for loans, before 0.9.921.
+            if part.field("loans") == .array([]) { part = part.without("loans") }
+            for name in ["powerCost", "venueCost", "powerFund", "venueFund", "loanCost", "loanMissed", "yearsBehind"] { part = part.withoutZero(name) }
             for byte in "\(box.type)\(part.line())".utf8 { hash.add(byte) }
         }
         add([funds, floodCyclesLeft])
