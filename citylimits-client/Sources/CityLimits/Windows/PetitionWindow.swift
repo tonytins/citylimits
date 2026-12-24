@@ -18,9 +18,9 @@ final class PetitionWindow {
         var agree: AdvisorText
         var isStanding: Bool
     }
-    // What a yes comes to, by the names the document has for it, and what a mod says of it.
+    // What an answer comes to, by the names the document has for it, and what a mod says of it.
     private struct Outcome: Hashable {
-        static let names = ["does", "taxes", "nearby", "earns", "costs", "fee"]
+        static let names = ["does", "taxes", "nearby", "earns", "costs", "fee", "rating"]
 
         var about: String?
         var values: [String: String] = [:]
@@ -162,6 +162,9 @@ final class PetitionWindow {
         }
         for name in ["does", "nearby"] { figures.values[name] = figures.values[name].map { $0.prefix(1).uppercased() + $0.dropFirst() } }
         figures.values[city.yearlyMoney(of: petition) > 0 ? "earns" : "costs"] = gameText.yearlyMoney(of: petition, in: city)
+        figures.values["rating"] = city.ratingCost(of: petition).map {
+            gameText.string($0.isForAccepting ? AdvisorText.ratingIfAccepted : .ratingIfRefused, DemandWindow.signed(-$0.points))
+        }
         return figures
     }
 

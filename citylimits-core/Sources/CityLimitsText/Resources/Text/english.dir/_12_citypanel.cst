@@ -49,3 +49,19 @@
 // Under the ordinances.
 73.perThousand ^A year, for every 1,000 people^
 74.enacted ^Enacted: %s a year^
+
+// What residents think of the mayor: which way the rating is going, and what they judge by.
+76.ratingLabel ^Mayor rating^
+77.ratingRising ^Rising^
+78.ratingSteady ^Steady^
+79.ratingFalling ^Falling^
+80.crimeTopic ^Crime^
+81.pollutionTopic ^Pollution^
+82.trafficTopic ^Traffic^
+83.taxesTopic ^Taxes^
+84.jobsTopic ^Jobs^
+85.powerTopic ^Power^
+86.servicesTopic ^Services^
+87.petitionsTopic ^Petitions refused^
+88.dealsTopic ^Deals^
+89.loansTopic ^Payments missed^

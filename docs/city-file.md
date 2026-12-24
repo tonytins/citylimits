@@ -307,7 +307,7 @@ Added in 0.9.928.
 | Field | Kind | Meaning |
 |---|---|---|
 | `value` | number | What residents make of the mayor, -100 to 100 |
-| `petitions`, `deals`, `loans` | numbers | What they still hold against the mayor, 0 to 400, in tenths of a point: petitions turned down; deals and contracts broken, and deals over a building backed out of; and loan payments missed. A twentieth of each is forgiven every month |
+| `petitions`, `deals`, `loans` | numbers | What they still hold against the mayor, 0 to 400, in tenths of a point: petitions turned down; deals and contracts broken, and [deals over a building](./modding/tuning.md#deals) taken that residents mind; and loan payments missed. A twentieth of each is forgiven every month |
 
 Nothing in the city goes by it, so a version that doesn't know it plays the city as well, and writes it back as it was.
 

@@ -156,6 +156,9 @@ public struct DealSpec: Hashable, Sendable {
     public var petitioner: String?
     /// What bulldozing the building costs beyond the bulldozer, for backing out.
     public var fee: Int
+    /// What taking it does to the mayor's rating, at most 0, as residents mind some buildings. Turning
+    /// it down and backing out do nothing to it: those are between the mayor and whoever offered it.
+    public var rating = 0
     /// When it's offered.
     public var petition: PetitionSpec
 }

@@ -39,6 +39,13 @@ public enum Petition: Hashable, Sendable {
     }
 }
 
+/// What an answer to a petition takes off the mayor's rating, and which answer does.
+public struct RatingCost: Hashable, Sendable {
+    public let points: Int
+    /// Whether it's for saying yes, or else for turning it down.
+    public let isForAccepting: Bool
+}
+
 /// What came of a deal over a building.
 public struct DealNews: Hashable, Sendable {
     public enum Kind: Sendable {
@@ -112,7 +119,7 @@ extension CitySimulation {
     func declineDeal(_ id: String) -> Bool { openDeals.contains { $0.id == id } && ordinances.quiet(id) }
 
     /// Uses a tool, and sees to the deals it began or ended: placing a deal's building takes the
-    /// deal, and bulldozing the last of them backs out, after which it isn't offered again until as
+    /// deal, and bulldozing the last of them backs out, for its fee, after which it isn't offered again until as
     /// long has gone by as after a refusal.
     func build(_ stroke: BuildStroke) -> BuildResult {
         let before = buildingTally.kinds
@@ -122,13 +129,22 @@ extension CitySimulation {
         let after = buildingTally.kinds
         for building in definitions.buildings where building.deal != nil && before.contains(building.id) != after.contains(building.id) {
             let isAgreed = after.contains(building.id)
-            if !isAgreed {
+            if isAgreed {
+                rating.hold(-(building.deal?.rating ?? 0), on: .deals)
+            } else {
                 _ = ordinances.quiet(Petition.dealID(of: building.id))
-                rating.hold(MayorRating.dealPoints, on: .deals)
             }
             onEvent?(.deal(DealNews(building: building, kind: isAgreed ? .agreed : .backedOut)))
         }
         return result
+    }
+
+    /// What an answer to a petition would take off the mayor's rating, or nil when neither would:
+    /// residents mind their own being turned down, and some deals being taken.
+    public func ratingCost(of petition: Petition) -> RatingCost? {
+        let (points, topic): (Int, RatingTopic) = if case .deal(_, let deal) = petition { (-deal.rating, .deals) } else { (MayorRating.petitionPoints, .petitions) }
+        let cost = rating.cost(of: points, on: topic)
+        return cost > 0 ? RatingCost(points: cost, isForAccepting: topic == .deals) : nil
     }
 
     /// What a petition would earn the city in a year, or cost it below zero, at its size today.

@@ -39,6 +39,9 @@ enum Palette {
     static let helpButton = rgb(46, 125, 50)
 
     /// The demand meter's and chart's colours, darker than the zones' to show on a pale ground.
+    static let liked = rgb(46, 125, 50)
+    static let disliked = rgb(179, 48, 58)
+    static let meterUnlit = rgb(203, 214, 228)
     static let residentialDemand = rgb(46, 125, 50)
     static let commercialDemand = rgb(31, 95, 191)
     static let industrialDemand = rgb(138, 90, 0)

@@ -30,13 +30,26 @@ final class CityPanelWindow {
         ("residentialMark", Palette.residentialDemand), ("commercialMark", Palette.commercialDemand), ("industrialMark", Palette.industrialDemand),
     ]
 
+    // A row in `citypanel.uix` for each topic residents judge the mayor by.
+    private static let topicRows = (0..<RatingTopic.allCases.count).map { "topic\($0)" }
+    // The blocks each side of the rating's middle, ten points to a block.
+    private static let meterBlocks = 10
+
+    // What the rating was worked out from, so it's only done again when the month or the rating has moved.
+    private struct RatedAt: Equatable {
+        var date: GameDate
+        var rating: MayorRating
+    }
+
     let frame: WindowFrame
-    private let view = Interface.view("citypanel", fallbackSize: Vector2(x: 420, y: 300))
+    private let view = Interface.view("citypanel", fallbackSize: Vector2(x: 600, y: 300))
     private let orders: CityOrders
     private var city: CitySimulation { orders.city }
     private var tab: Tab { Tab.allCases.first { view.isSelected(named: $0.rawValue) } ?? .city }
     private var renamedAt = -Double.infinity
     private var copiedAt = -Double.infinity
+    private var opinion: MayorOpinion?
+    private var ratedAt: RatedAt?
 
     /// The scenario being edited, as a challenge not yet begun, which the Goals tab shows while
     /// the city plays none; nil outside the editor, or while a test plays the real one.
@@ -71,6 +84,7 @@ final class CityPanelWindow {
         view.setText(city.name, named: "cityName")
         renamedAt = -.infinity
         copiedAt = -.infinity
+        ratedAt = nil
         view.clearFocus()
         view.setDisabled(challenge == nil, named: Tab.goals.rawValue)
         view.setHidden(!isDraft || onEditScenario == nil, named: "editScenario")
@@ -163,8 +177,42 @@ final class CityPanelWindow {
         view.showChange(city.budgetOutlook().yearEnd.cashFlow, named: "thisYear")
         view.showChange(city.budget.lastYear?.cashFlow, named: "lastYear", otherwise: gameText.string(CityPanelText.noYearYet))
 
+        showRating()
+
         view.setText(gameText.string(CityPanelText.seed, city.seed), named: "seed")
         view.setText(gameText.string(now - copiedAt < Self.noteSeconds ? CityPanelText.copied : .copySeed), named: "copySeed")
+    }
+
+    // What residents think of the mayor, topic by topic.
+    private func showRating() {
+        let now = RatedAt(date: city.date, rating: city.rating)
+        guard now != ratedAt else { return }
+        ratedAt = now
+        let opinion = city.mayorOpinion()
+        self.opinion = opinion
+        view.showChange(city.rating.value, named: "rating", as: DemandWindow.signed)
+        let trend: CityPanelText = switch opinion.trend {
+        case .rising: .ratingRising
+        case .steady: .ratingSteady
+        case .falling: .ratingFalling
+        }
+        view.setText(gameText.string(trend), named: "ratingTrend")
+        for (row, (topic, _)) in zip(Self.topicRows, opinion.topics) { view.setText(gameText.string(Self.name(of: topic)), named: row) }
+    }
+
+    private static func name(of topic: RatingTopic) -> CityPanelText {
+        switch topic {
+        case .crime: .crimeTopic
+        case .pollution: .pollutionTopic
+        case .traffic: .trafficTopic
+        case .taxes: .taxesTopic
+        case .jobs: .jobsTopic
+        case .power: .powerTopic
+        case .services: .servicesTopic
+        case .petitions: .petitionsTopic
+        case .deals: .dealsTopic
+        case .loans: .loansTopic
+        }
     }
 
     // The challenge the city is played as: its name, how it stands, its goals, each with what
@@ -308,9 +356,40 @@ final class CityPanelWindow {
         frameBounds = bounds
         frame.draw(in: bounds)
         switch tab {
-        case .city: for (mark, color) in Self.zoneMarks { view.fill(mark, with: color, in: bounds) }
+        case .city:
+            for (mark, color) in Self.zoneMarks { view.fill(mark, with: color, in: bounds) }
+            drawRating()
         case .ordinances: drawScrollBar()
         case .goals: break
+        }
+    }
+
+    // The rating as blocks lit from the middle, and each topic's points as a bar from where nothing is,
+    // to the right for what residents like and the left for what they don't, all to one scale.
+    private func drawRating() {
+        guard let opinion, let meter = place(of: "ratingMeter") else { return }
+        let rating = city.rating.value
+        // To the nearest block, and one at least for a rating that isn't nothing.
+        let lit = max(min(abs(rating), 1), (abs(rating) + Self.meterBlocks / 2) / Self.meterBlocks)
+        let middle = meter.x + meter.width / 2
+        let (gap, edge): (Float, Float) = (2, 4)
+        let block = (meter.width / 2 - edge + gap) / Float(Self.meterBlocks) - gap
+        for index in 0..<Self.meterBlocks {
+            let offset = edge + Float(index) * (block + gap)
+            let isLit = index < lit
+            DrawRectangleRec(Rectangle(x: middle + offset, y: meter.y, width: block, height: meter.height), isLit && rating > 0 ? Palette.liked : Palette.meterUnlit)
+            DrawRectangleRec(Rectangle(x: middle - offset - block, y: meter.y, width: block, height: meter.height), isLit && rating < 0 ? Palette.disliked : Palette.meterUnlit)
+        }
+        DrawRectangleRec(Rectangle(x: middle - 1, y: meter.y - 3, width: 2, height: meter.height + 6), Interface.theme.secondaryText)
+
+        for (row, (_, points)) in zip(Self.topicRows, opinion.topics) {
+            guard let place = place(of: row + "Bar") else { continue }
+            let point = place.width / Float(MayorRating.mostLiked + MayorRating.mostDisliked)
+            let nothing = place.x + Float(MayorRating.mostDisliked) * point
+            let length = Float(abs(points)) * point
+            let bar = Rectangle(x: points < 0 ? nothing - length : nothing, y: place.y, width: length, height: place.height)
+            DrawRectangleRec(bar, points < 0 ? Palette.disliked : Palette.liked)
+            DrawRectangleRec(Rectangle(x: nothing, y: place.y - 3, width: 1, height: place.height + 6), Interface.theme.border)
         }
     }
 

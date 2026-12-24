@@ -216,6 +216,10 @@
           <xs:all><xs:element name="petition" type="petition"/></xs:all>
           <xs:attribute name="petitioner" type="lettersAndDigits"/>
           <xs:attribute name="fee" type="money" use="required"/>
+          <!-- What taking it does to the mayor's rating. -->
+          <xs:attribute name="rating" default="0">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-40"/><xs:maxInclusive value="0"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
         </xs:complexType>
       </xs:element>
       <xs:element name="description" type="line" minOccurs="0"/>

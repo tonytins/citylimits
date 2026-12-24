@@ -22,6 +22,7 @@ struct MayorRatingTests {
         // Everything at its best is all of the rating.
         let all: [RatingScale] = [.crime, .pollution, .traffic, .taxes, .jobs, .power, .services]
         #expect(all.reduce(0) { $0 + $1.likes } == MayorRating.range.upperBound)
+        #expect(all.map(\.likes).max() == MayorRating.mostLiked && all.map(\.dislikes).max() == MayorRating.mostDisliked)
     }
 
     @Test func itMovesALittleEachMonthAndGetsThere() {
@@ -98,6 +99,7 @@ struct MayorRatingTests {
 
     @Test func turningAPetitionDownCountsAndAnswersThatWerentTakenDont() {
         let city = Self.town()
+        #expect(city.definitions.ordinances.first.map { city.ratingCost(of: .ordinance($0)) } == RatingCost(points: 6, isForAccepting: false))
         #expect(city.perform(.declinePetition("salesTax")) == .done && city.ratingPoints(on: .petitions) == -6)
         #expect(city.perform(.declinePetition("salesTax")) == .refused(.noPetition))
         #expect(city.perform(.declinePetition("nothing")) == .refused(.noPetition))
@@ -155,5 +157,32 @@ struct MayorRatingTests {
         let part = JSON.object([("value", .int(5)), ("petitions", .int(0)), ("deals", .int(0)), ("loans", .int(0))]).with(field, .int(value))
         let error = #expect(throws: FormatError.self) { try Fixtures.open(Self.town(), with: "rating", as: part) }
         #expect(error?.message.contains(place) == true)
+    }
+
+    @Test func anOpinionHasEveryTopicBestFirstAndSaysWhichWayItsGoing() {
+        func trend(_ points: Int, _ rating: Int, isLivedIn: Bool = true) -> MayorOpinion.Trend {
+            MayorOpinion(points: [.jobs: points], rating: rating, isLivedIn: isLivedIn).trend
+        }
+        #expect(trend(30, 20) == .rising && trend(20, 30) == .falling)
+        #expect(trend(24, 20) == .steady && trend(20, 24) == .steady && trend(25, 20) == .rising)
+        // It can't go past the end, and with everyone gone it goes nowhere.
+        #expect(trend(-300, -100) == .steady && trend(0, 50, isLivedIn: false) == .steady)
+
+        let city = Self.town()
+        city.run(steps: Self.year)
+        let opinion = city.mayorOpinion()
+        #expect(Set(opinion.topics.map(\.topic)) == Set(RatingTopic.allCases) && opinion.topics.count == RatingTopic.allCases.count)
+        #expect(opinion.topics.map(\.points) == opinion.topics.map(\.points).sorted(by: >))
+        #expect(opinion.topics.allSatisfy { $0.points == city.ratingPoints(on: $0.topic) })
+    }
+
+    @Test func anAnswerCostsLessOnceTheyHoldNearlyAllTheyCan() {
+        var rating = MayorRating()
+        var costs: [Int] = []
+        for _ in 0..<8 {
+            costs.append(rating.cost(of: MayorRating.petitionPoints, on: .petitions))
+            rating.hold(MayorRating.petitionPoints, on: .petitions)
+        }
+        #expect(costs == [6, 6, 6, 6, 6, 6, 4, 0])
     }
 }

@@ -333,6 +333,19 @@ public enum CityPanelText: String, TextKey {
     case people
     case perThousand
     case enacted
+    case ratingRising
+    case ratingSteady
+    case ratingFalling
+    case crimeTopic
+    case pollutionTopic
+    case trafficTopic
+    case taxesTopic
+    case jobsTopic
+    case powerTopic
+    case servicesTopic
+    case petitionsTopic
+    case dealsTopic
+    case loansTopic
 
     public var variables: Int {
         switch self {
@@ -995,6 +1008,9 @@ public enum AdvisorText: String, TextKey {
     case taxCut
     case agree
     case taxRates
+    /// What either answer to a petition takes off the mayor's rating.
+    case ratingIfRefused
+    case ratingIfAccepted
     /// The way to take a deal, which goes on to a place for its building, and what it comes with.
     case choosePlace
     case landValueNearby
@@ -1132,7 +1148,13 @@ public enum AdvisorText: String, TextKey {
     /// The way from one advisor's opinion to the next one's.
     case nextAdvisor
 
-    public var variables: Int { self == .payments ? 2 : 0 }
+    public var variables: Int {
+        switch self {
+        case .payments: 2
+        case .ratingIfRefused, .ratingIfAccepted: 1
+        default: 0
+        }
+    }
 }
 
 /// Photos of the city.

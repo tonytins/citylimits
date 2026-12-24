@@ -48,6 +48,10 @@
 177.feeLabel ^Backing out^
 178.aYear ^{money} a year^
 179.taxRates ^{from} to {to}^
+// The mayor rating, and which answer costs it, such as -6.
+181.ratingLabel ^Rating^
+182.ratingIfRefused ^%s if turned down^
+183.ratingIfAccepted ^%s if accepted^
 // What a loan's payments are, such as $120, for 10 years.
 180.payments ^%s, for %s^
 

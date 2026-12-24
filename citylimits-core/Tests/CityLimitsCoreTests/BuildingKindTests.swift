@@ -185,6 +185,20 @@ struct BuildingKindTests {
         #expect(city.perform(.allowPetition(Self.deal)) == .done && city.mostWanted?.id == Self.deal)
     }
 
+    @Test func residentsMindTheDealBeingTakenAndNothingElse() throws {
+        let city = Self.short()
+        let deal = try #require(city.mostWanted)
+        #expect(city.ratingCost(of: deal) == RatingCost(points: 6, isForAccepting: true))
+        #expect(city.perform(.declinePetition(Self.deal)) == .done && city.rating == MayorRating())
+        #expect(city.perform(.allowPetition(Self.deal)) == .done && Self.place(Self.warehouse, 10, 10, in: city).changed)
+        #expect(city.rating.points(on: .deals) == -6 && city.rating.points(on: .petitions) == 0)
+        #expect(city.perform(.build(BuildStroke(.bulldoze, 10, 10))).wasTaken && city.rating.points(on: .deals) == -6)
+
+        // One a mod says nothing of, nobody minds.
+        let vault = DealSpec(petitioner: nil, fee: 300, petition: PetitionSpec(condition: .population, priority: 60))
+        #expect(city.ratingCost(of: .deal(try #require(city.definitions.building(Self.warehouse)), vault)) == nil)
+    }
+
     @Test(arguments: [true, false])
     func aDisasterEndsADealAtNoCost(isFire: Bool) {
         let city = Self.short()
@@ -225,14 +239,14 @@ struct BuildingKindTests {
         let definitions = try Self.applying(#"""
             <building id="tpaw-warehouse" on="hospital"><deal fee="0"><petition when="never"/></deal></building>
             <building id="seed-vault" on="hospital" name="Seed vault" money="120">
-              <deal petitioner="moss" fee="300"><petition when="population" above="1" priority="60">Vault For {city}</petition></deal>
+              <deal petitioner="moss" fee="300" rating="-3"><petition when="population" above="1" priority="60">Vault For {city}</petition></deal>
             </building>
             <petitioner id="moss" name="Moss"/>
             <advisor id="finance"><opinions><opinion on="deal-seed-vault">Seeds.</opinion></opinions></advisor>
             """#)
         #expect(definitions.building(Self.warehouse)?.deal == nil)
         let vault = try #require(definitions.building("seed-vault"))
-        let deal = DealSpec(petitioner: "moss", fee: 300, petition: PetitionSpec(condition: .population, limit: .above(1), priority: 60, headline: "Vault For {city}"))
+        let deal = DealSpec(petitioner: "moss", fee: 300, rating: -3, petition: PetitionSpec(condition: .population, limit: .above(1), priority: 60, headline: "Vault For {city}"))
         #expect(vault.deal == deal && definitions.petitioner(for: .deal(vault, deal))?.name == "Moss")
         #expect(try CityDefinitions.base.applying(definitions.specFiles()) == definitions)
         #expect(Self.short(definitions).mostWanted?.id == "deal-seed-vault")
@@ -318,6 +332,7 @@ struct BuildingKindTests {
         (#"<building id="castle" on="hospital" name="Castle" price="-1"/>"#, "price"),
         (#"<building id="castle" on="hospital" name="Castle" money="100001"/>"#, "money"),
         (#"<building id="castle" on="hospital" name="Castle"><deal fee="1"/></building>"#, "needs a petition"),
+        (#"<building id="castle" on="hospital" name="Castle"><deal fee="1" rating="6"><petition when="crime"/></deal></building>"#, "rating"),
         (#"<building id="castle" on="hospital" name="Castle"><deal><petition when="crime" above="1"/></deal></building>"#, "fee: is required"),
         (#"<building id="castle" on="hospital" name="Castle"/><building id="castle" on="hospital"/>"#, "defined twice"),
         (#"<building id="castle" on="hospital" name="Castle"><influences><influence effect="joy" strength="1" reach="1"/></influences></building>"#, "'joy' is not one of"),

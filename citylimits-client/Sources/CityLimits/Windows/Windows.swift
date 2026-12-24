@@ -19,9 +19,10 @@ extension UIView {
     }
 
     /// Shows money gained in the control called `name` + "Good", which is green, and money lost in
-    /// `name` + "Warning", which is red. Neither, or `otherwise` for no amount, goes in `name`.
-    func showChange(_ amount: Int?, named name: String, otherwise: String = "") {
-        let text = amount.map(Figures.change) ?? otherwise
+    /// `name` + "Warning", which is red. Neither, or `otherwise` for no amount, goes in `name`. An
+    /// amount of something else is put in other `words`.
+    func showChange(_ amount: Int?, named name: String, otherwise: String = "", as words: (Int) -> String = Figures.change) {
+        let text = amount.map(words) ?? otherwise
         let change = amount ?? 0
         for (twin, isShown) in [(name, change == 0), (name + "Good", change > 0), (name + "Warning", change < 0)] {
             setText(text, named: twin)

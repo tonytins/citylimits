@@ -420,9 +420,10 @@ extension CityDefinitions {
         guard var fields = try entry.object("deal") else { return nil }
         let petitioner = try fields.string("petitioner").map { (id: String) throws(FormatError) in try validId(id, at: fields.at("petitioner")) }
         let fee = try fields.requiredInt("fee", in: 0...SpecFormat.maxPrice)
+        let rating = try fields.int("rating", in: -MayorRating.mostDisliked...0) ?? 0
         guard let petition = try Self.petition(&fields) else { throw FormatError("\(fields.path): needs a petition, for when it's offered.") }
         fields.finish()
-        return .some(petition.map { DealSpec(petitioner: petitioner, fee: fee, petition: $0) })
+        return .some(petition.map { DealSpec(petitioner: petitioner, fee: fee, rating: rating, petition: $0) })
     }
 
     private mutating func applyInfrastructure(_ entries: [XMLFields]) throws(FormatError) {
@@ -860,7 +861,7 @@ extension CityDefinitions {
     }
 
     private static func dealTag(_ deal: DealSpec?) -> XMLTag {
-        XMLTag("deal", [("petitioner", deal?.petitioner), ("fee", "\(deal?.fee ?? 0)")], children: [petitionTag(deal?.petition)])
+        XMLTag("deal", [("petitioner", deal?.petitioner), ("fee", "\(deal?.fee ?? 0)"), ("rating", (deal?.rating ?? 0) == 0 ? nil : deal.map { "\($0.rating)" })], children: [petitionTag(deal?.petition)])
     }
 
     static func attribute(of limit: ConditionLimit) -> (String, String?) {

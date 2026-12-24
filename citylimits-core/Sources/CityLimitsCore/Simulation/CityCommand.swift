@@ -135,8 +135,11 @@ extension CitySimulation {
             return cutTax(to: rate) ? .done : .refused(.noPetition)
         case .declinePetition(Petition.taxCutID):
             return turnDown(definitions.economy.taxCut != nil && ordinances.quiet(Petition.taxCutID))
+        case .declinePetition(let id) where declineDeal(id):
+            // Whoever offered it isn't one of the residents, who don't mind.
+            return .done
         case .declinePetition(let id):
-            return turnDown(ordinances.decline(id) || declineDeal(id))
+            return turnDown(ordinances.decline(id))
         case .allowPetition(let id):
             return ordinances.allow(id) ? .done : .refused(.noPetition)
         case .acceptOffer:
@@ -171,7 +174,7 @@ extension CitySimulation {
         }
     }
 
-    // Those who asked hold it against the mayor.
+    // The residents who asked hold it against the mayor.
     private func turnDown(_ wasAsked: Bool) -> CommandResult {
         guard wasAsked else { return .refused(.noPetition) }
         rating.hold(MayorRating.petitionPoints, on: .petitions)

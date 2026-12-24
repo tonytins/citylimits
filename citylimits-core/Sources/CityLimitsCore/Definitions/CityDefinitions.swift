@@ -214,7 +214,7 @@ extension CityDefinitions {
             BuildingSpec(
                 id: "tpaw-warehouse", name: "TPaw warehouse", money: 250,
                 influences: [InfluenceSpec(effect: .crime, strength: 40, reach: 2), InfluenceSpec(effect: .pollution, strength: 40, reach: 2)],
-                deal: DealSpec(petitioner: "draxon", fee: 500, petition: PetitionSpec(condition: .budgetTrouble, priority: 51))),
+                deal: DealSpec(petitioner: "draxon", fee: 500, rating: -6, petition: PetitionSpec(condition: .budgetTrouble, priority: 51))),
         ],
         infrastructure: InfrastructureSpec(
             road: 10, bridge: 50, rail: 20, tunnel: 100, powerLine: 5, underwaterPowerLine: 25, park: 10, parkUpkeep: 5,

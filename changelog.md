@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.929
+
+- **Your residents rate you, from -100 to 100.** The city panel's Overview has the mayor rating, which way it's going, and what's behind it: jobs, services, power, taxes, traffic, crime, and pollution, and the petitions you've refused, deals with neighbours you've broken, and loan payments you've missed. It moves a little each month, and residents forgive in time. Every city starts at 0, and a low rating doesn't end the game.
+- **A petition says what an answer costs your rating.** Residents mind when you turn theirs down. With Draxon Tigerpaw's deal, they mind when you take it.
+- **For modders**: a `<deal>` can say what taking it does to the [mayor's rating](docs/modding/tuning.md#deals).
+
 ## 0.9.927
 
 - **What people say to you is easier to read.** Petitions, advisors, replies, and the word before a loan have it on a pale panel.

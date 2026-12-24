@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** minor (0.9.9xx: Polish, phase 14, what residents make of the mayor, kept with the city and not shown yet) · **Stage:** beta
+> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** minor (0.9.9xx: Polish, phase 15, the rating in the city panel and what refusing a petition costs it) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -189,7 +189,7 @@ Settled with Tony Bark on 2026-12-23, from a mock-up beside the windows as they 
 Settled with Tony Bark on 2026-12-24. The classic games gave the city a score, and SimCity 4 made it the mayor's. CityLimits rates the mayor, from -100 to 100, by how life is in the city and by what the mayor did. The window says what's behind it, and a city's size and growth don't count, so a small, steady town can love its mayor. It never ends the game.
 
 - [x] Phase 14: the rating, `MayorRating`. It moves a little each month towards what residents make of crime, pollution, traffic, taxes, jobs, power, and services, and of petitions turned down, deals broken, and loan payments missed, which they forgive in time. It's kept in the city's file and nothing shows it yet. A mayor whose city empties keeps the rating they had.
-- [ ] Phase 15: the rating in the city's window, with what residents like and dislike the most, and in a petition's what turning it down costs.
+- [x] Phase 15: the rating in the city's window, which is two columns now, the city and its mayor. Under the rating is which way it's going, and a bar for each thing residents judge by, the best first, rather than only the ones they like and dislike the most: a bar shows how much. A petition's figures have its rating: residents mind theirs being turned down, but a deal such as Draxon Tigerpaw's being taken.
 - [ ] Phase 16: what goes by it: the news, petitions, and advice, a challenge's goals, and what mods can ask of a city.
 
 #### After 0.9
@@ -465,6 +465,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | minor | 0.9.9xx, phase 15: the city panel's overview is in two columns, with the mayor's rating and a bar for each topic, from a mock-up Tony Bark chose. A petition says which answer costs rating. Refusing Draxon Tigerpaw or backing out is free of that, and taking the deal is not, as Tony Bark chose. |
 | 2026-12-24 | minor | 0.9.9xx, phase 14: a mayor's rating from -100 to 100, worked out each month and kept with the city, in a box of its own. Nothing shows it or goes by it yet. |
 | 2026-12-24 | minor | 0.9.9xx, phase 13: petitions, advisors, opinions, replies, and the word before a loan have what's said on a pale panel, and what a petition or a loan comes to is in figures. |
 | 2026-12-24 | minor | 0.9.9xx, phases 13 to 16 planned with Tony Bark: the look for the windows people speak in, and a mayor's rating in place of a city score, which petitions turned down count against. What it unlocks is for 1.0. |

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- A petition, whose title says what's asked for: who's asking, who for, and their plea on a pale
-     panel, what a yes comes to in figures on another, an answer each way, and the way to what the
+     panel, what an answer comes to in figures on another, an answer each way, and the way to what the
      advisors think of it (opinion.uix). The game fills in the portrait and every word, and hides
      the figures a petition doesn't have. The window's least height holds the game's own, and it
      only grows for a mod's. -->
 <UIScript version="1">
-  <Window width="440" height="374" minWidth="440" minHeight="374"/>
+  <Window width="440" height="394" minWidth="440" minHeight="394"/>
 
   <String name="ask" table="26" index="29"/>
   <String name="turnDown" table="26" index="26"/>
@@ -15,6 +15,7 @@
   <String name="earnsLabel" table="26" index="175"/>
   <String name="costsLabel" table="26" index="176"/>
   <String name="feeLabel" table="26" index="177"/>
+  <String name="ratingLabel" table="26" index="181"/>
 
   <!-- Behind the plea and the figures, and as high as the game makes them. -->
   <List name="panel" x="124" y="12" width="304" height="0" style="list"/>
@@ -37,7 +38,7 @@
     </HStack>
   </VStack>
 
-  <VStack name="figures" x="22" y="306" edgeOffsetBottom="58" width="396" spacing="6">
+  <VStack name="figures" x="22" y="326" edgeOffsetBottom="58" width="396" spacing="6">
     <Text name="about" style="dim" overflow="wrap"/>
     <HStack name="doesRow" spacing="12">
       <Text name="doesLabel" width="88" style="dim" string="doesLabel"/>
@@ -63,9 +64,13 @@
       <Text name="feeLabel" width="88" style="dim" string="feeLabel"/>
       <Text name="fee" style="value" overflow="wrap"/>
     </HStack>
+    <HStack name="ratingRow" spacing="12">
+      <Text name="ratingLabel" width="88" style="dim" string="ratingLabel"/>
+      <Text name="rating" style="warning" overflow="wrap"/>
+    </HStack>
   </VStack>
 
-  <HStack name="answers" x="12" y="338" edgeOffsetBottom="12" width="416" spacing="8">
+  <HStack name="answers" x="12" y="358" edgeOffsetBottom="12" width="416" spacing="8">
     <Button name="agree" width="124" height="24" style="primary"/>
     <Button name="turnDown" width="104" height="24" string="turnDown" style="button"/>
     <HStack name="space"/>

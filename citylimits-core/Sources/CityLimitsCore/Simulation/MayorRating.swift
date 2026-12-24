@@ -7,7 +7,8 @@ public enum RatingTopic: String, CaseIterable, Sendable {
     case jobs
     case power
     case services
-    /// Petitions turned down, deals broken or backed out of, and loan payments missed.
+    /// Petitions turned down, deals broken with neighbours or taken that residents mind, and loan
+    /// payments missed.
     case petitions
     case deals
     case loans
@@ -23,6 +24,9 @@ public struct MayorRating: Hashable, Sendable {
     public static let dealPoints = 10
     public static let loanPoints = 15
     static let mostPoints = 40
+    /// The most any one topic can be liked or disliked by, for drawing them to one scale.
+    public static let mostLiked = 15
+    public static let mostDisliked = mostPoints
     // What's remembered is in tenths of a point, so it fades evenly: by a twentieth of it a month.
     static let tenths = 10
     private static let fadeMonths = 20
@@ -38,19 +42,29 @@ public struct MayorRating: Hashable, Sendable {
 
     /// Holds something the mayor did against them.
     mutating func hold(_ points: Int, on topic: RatingTopic) {
+        guard points > 0 else { return }
         held[topic] = min(held[topic, default: 0] + points * Self.tenths, Self.mostPoints * Self.tenths)
     }
 
     /// What's still held against the mayor for something they did, below zero, or 0 for how life is.
     func points(on topic: RatingTopic) -> Int { -((held[topic, default: 0] + Self.tenths - 1) / Self.tenths) }
 
+    /// What holding so many more points would take off: fewer once they hold nearly all they can.
+    func cost(of points: Int, on topic: RatingTopic) -> Int {
+        var after = self
+        after.hold(points, on: topic)
+        return self.points(on: topic) - after.points(on: topic)
+    }
+
     /// Moves it a month towards what residents think now, and has them forgive a little.
     mutating func move(towards opinion: Int) {
-        let gap = min(max(opinion, Self.range.lowerBound), Self.range.upperBound) - value
+        let gap = Self.clamped(opinion) - value
         // Rounded away from zero, so it gets there.
         value += (gap + gap.signum() * (Self.paceMonths - 1)) / Self.paceMonths
         forgive()
     }
+
+    static func clamped(_ points: Int) -> Int { min(max(points, range.lowerBound), range.upperBound) }
 
     /// Has them forgive a month's worth of what they hold.
     mutating func forgive() {
@@ -87,7 +101,33 @@ struct RatingScale {
     static let services = RatingScale(best: 100, fine: 70, worst: 20, likes: 15, dislikes: 30)
 }
 
+/// What residents think of the mayor at one moment: every topic's points, the best first, and which way
+/// the rating is going.
+public struct MayorOpinion: Sendable {
+    public enum Trend: Sendable { case rising, steady, falling }
+    // How far off the rating has to be to be going anywhere, as a city's figures always waver a little.
+    static let steadyWithin = 4
+
+    public let topics: [(topic: RatingTopic, points: Int)]
+    public let trend: Trend
+
+    init(points: [RatingTopic: Int], rating: Int, isLivedIn: Bool) {
+        let all = RatingTopic.allCases.map { (topic: $0, points: points[$0, default: 0]) }
+        // Sorted is stable, so topics worth the same stay in the order they're always in.
+        topics = all.sorted { $0.points > $1.points }
+        let gap = MayorRating.clamped(all.reduce(0) { $0 + $1.points }) - rating
+        trend = !isLivedIn || abs(gap) <= Self.steadyWithin ? .steady : gap > 0 ? .rising : .falling
+    }
+}
+
 extension CitySimulation {
+    /// What residents think of the mayor now. Some of it is counted on the map, so ask once in a
+    /// while and not each frame.
+    public func mayorOpinion() -> MayorOpinion {
+        let points = Dictionary(uniqueKeysWithValues: RatingTopic.allCases.map { ($0, ratingPoints(on: $0)) })
+        return MayorOpinion(points: points, rating: rating.value, isLivedIn: census.cityPopulation > 0)
+    }
+
     /// How many points a topic is worth to the mayor now, above zero for what residents like. Some
     /// are counted on the map, so ask once in a while and not each frame.
     public func ratingPoints(on topic: RatingTopic) -> Int {

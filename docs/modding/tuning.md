@@ -241,7 +241,7 @@ The base game has one:
   <influences>
     <influence effect="landValue" strength="-15" reach="2"/>
   </influences>
-  <deal petitioner="fern" fee="300">
+  <deal petitioner="fern" fee="300" rating="-3">
     <petition when="budgetTrouble" priority="40">Hedgehog Offers {city} A Vault, Won't Say Why</petition>
   </deal>
 </building>
@@ -253,11 +253,12 @@ A `<deal>` is somebody's offer to put a building in the city at no cost. It come
 |---|---|---|
 | `petitioner` | The id of the [petitioner](#petitioners) who offers it. Without one, or when nobody has the id, it's whoever has the petition's issue | 1 to 64 letters and digits, starting with a letter |
 | `fee` | What backing out costs, and required | 0 to 1 000 000 |
+| `rating` | What taking it does to the mayor's rating, as residents mind some buildings. 0 without one. Turning a deal down and backing out do nothing to it. Added in 0.9.929; older versions go without | -40 to 0 |
 | `<petition>` | When it's offered and its headline, as [an ordinance's](#when-residents-ask-for-one), and required. `never` takes the deal away | One |
 
 A city is offered a building only while it has none of that kind, and needs 2,000 people, as for any petition. One with a `price` besides can be bought as well, and bulldozing it costs the fee either way. A `<deal>` replaces the whole of the one there.
 
-The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTrouble`, with a `priority` of 51, ahead of the other petitions of a city short of money, and a fee of $500.
+The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTrouble`, with a `priority` of 51, ahead of the other petitions of a city short of money, a fee of $500, and a `rating` of -6.
 
 ## Infrastructure
 
