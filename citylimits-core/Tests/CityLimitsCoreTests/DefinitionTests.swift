@@ -370,7 +370,7 @@ struct DefinitionTests {
         #expect(try levels(after: #"><levels base="Some"><level id="more" name="More"/></levels></ordinance>"#)
             == OrdinanceLevels(base: "Some", others: [OrdinanceLevel(id: "more", name: "More", money: nil, effects: nil)]))
         #expect(try levels(after: "><levels/></ordinance>") == nil)
-        #expect(CityDefinitions.base.ordinances.allSatisfy { $0.levels == nil })
+        #expect(CityDefinitions.base.ordinances.filter { $0.levels != nil }.map(\.id) == ["neighbourhoodWatch", "pollutionControls"])
     }
 
     @Test func aModAddsOrdinancesUpToTheMost() throws {

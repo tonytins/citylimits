@@ -509,8 +509,12 @@ public final class CitySimulation {
 
     /// Picks an ordinance's level, and says whether anything changed.
     func setOrdinanceLevel(_ id: String, to level: String) -> Bool {
-        guard ordinances.setLevel(of: id, to: level) else { return false }
+        guard ordinances.setLevel(of: id, to: level), let spec = definitions.ordinance(id) else { return false }
         applyOrdinances()
+        // One that's off does nothing at any level.
+        if ordinances.isEnacted(id), let picked = ordinances.choices(for: id).first(where: \.isPicked) {
+            onEvent?(.ordinance(OrdinanceNews(ordinance: spec, kind: .moved(to: picked.name))))
+        }
         return true
     }
 

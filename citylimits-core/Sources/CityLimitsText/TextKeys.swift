@@ -342,6 +342,7 @@ public enum CityPanelText: String, TextKey {
     case goalNotYet
     case goalMissed
     case noEffects
+    case moneyOnly
     case effects
     case residentialEffect
     case commercialEffect
@@ -798,6 +799,7 @@ public enum NewsText: String, TextKey {
     case dealLost
     case enacted
     case repealed
+    case ordinanceMoved
     case offerToSell
     case offerToBuy
     case dealDeclined
@@ -820,7 +822,7 @@ public enum NewsText: String, TextKey {
     public var variables: Int {
         switch self {
         case .lendersFirst, .loansCaughtUp, .stillCut: 1
-        case .petition, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed: 3
+        case .petition, .ordinanceMoved, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed: 3
         case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }

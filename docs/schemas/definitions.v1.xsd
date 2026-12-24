@@ -408,7 +408,7 @@
   <xs:complexType name="ordinance">
     <xs:all>
       <xs:element name="effects" type="ordinanceEffects" minOccurs="0"/>
-      <!-- The levels it can be taken at. Only a command picks one for now: the city's window doesn't show them. -->
+      <!-- The levels the mayor can take it at. -->
       <xs:element name="levels" type="ordinanceLevels" minOccurs="0"/>
       <!-- When residents ask for it. -->
       <xs:element name="petition" type="petition" minOccurs="0"/>

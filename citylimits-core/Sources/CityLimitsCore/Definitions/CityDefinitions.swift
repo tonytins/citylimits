@@ -252,13 +252,21 @@ extension CityDefinitions {
                 petition: PetitionSpec(condition: .budgetTrouble, priority: 48)),
             OrdinanceSpec(
                 id: "neighbourhoodWatch", name: "Neighbourhood watch", money: -5, effects: [.crime: -15], category: .safety,
-                petition: PetitionSpec(condition: .crime, limit: .above(100), priority: 80)),
+                petition: PetitionSpec(condition: .crime, limit: .above(100), priority: 80),
+                levels: OrdinanceLevels(base: "Volunteers", others: [
+                    OrdinanceLevel(id: "patrols", name: "Night patrols", money: -9, effects: [.crime: -25]),
+                    OrdinanceLevel(id: "roundTheClock", name: "Round the clock", money: -14, effects: [.crime: -35]),
+                ])),
             OrdinanceSpec(
                 id: "smokeDetectors", name: "Smoke detectors", money: -3, effects: [.fires: -50], category: .safety,
                 petition: PetitionSpec(condition: .fires, limit: .above(0), priority: 60)),
             OrdinanceSpec(
                 id: "pollutionControls", name: "Pollution controls", money: -6, effects: [.industrialPollution: -30, .industrialDemand: -40], category: .environment,
-                petition: PetitionSpec(condition: .pollution, limit: .above(60), priority: 70)),
+                petition: PetitionSpec(condition: .pollution, limit: .above(60), priority: 70),
+                levels: OrdinanceLevels(base: "Filters", others: [
+                    OrdinanceLevel(id: "inspections", name: "Inspections", money: -10, effects: [.industrialPollution: -45, .industrialDemand: -80]),
+                    OrdinanceLevel(id: "strictLimits", name: "Strict limits", money: -15, effects: [.industrialPollution: -60, .industrialDemand: -140]),
+                ])),
             OrdinanceSpec(
                 id: "energyConservation", name: "Energy conservation", money: -4, effects: [.powerCapacity: 15], category: .environment,
                 petition: PetitionSpec(condition: .brownout, priority: 90)),

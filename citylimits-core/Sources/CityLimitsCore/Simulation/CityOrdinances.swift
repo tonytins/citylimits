@@ -1,12 +1,24 @@
 /// What the city's ordinances news is about.
-public enum OrdinanceNewsKind: Sendable {
+public enum OrdinanceNewsKind: Hashable, Sendable {
     case enacted
     case repealed
+    /// Its level changed while it's in force, to the one of this name.
+    case moved(to: String)
 }
 
 public struct OrdinanceNews: Hashable, Sendable {
     public var ordinance: OrdinanceSpec
     public var kind: OrdinanceNewsKind
+}
+
+/// A level the mayor can pick for an ordinance, with the money and effects it would have.
+public struct OrdinanceChoice: Hashable, Sendable {
+    public var id: String
+    public var name: String
+    public var money: Int
+    public var effects: [OrdinanceEffect: Int]
+    /// Whether the ordinance is at it.
+    public var isPicked: Bool
 }
 
 /// Which ordinances are in force, and what they add up to.
@@ -42,6 +54,17 @@ public final class CityOrdinances {
     public func level(of id: String) -> OrdinanceLevel? {
         guard let index = index(of: id), let picked = pickedLevels[id] else { return nil }
         return all[index].levels?.others.first { $0.id == picked }
+    }
+
+    /// The levels to pick from for an ordinance, its first at the start, or none for one that's only
+    /// on or off.
+    public func choices(for id: String) -> [OrdinanceChoice] {
+        guard let index = index(of: id), let levels = defined[index].levels else { return [] }
+        let picked = level(of: id)?.id ?? SpecFormat.baseLevelID
+        return ([(SpecFormat.baseLevelID, levels.base)] + levels.others.map { ($0.id, $0.name) }).map { id, name in
+            let spec = defined[index].at(level: id)
+            return OrdinanceChoice(id: id, name: name, money: spec.money, effects: spec.effects, isPicked: id == picked)
+        }
     }
 
     /// The ids of the ordinances here whose picked levels aren't.

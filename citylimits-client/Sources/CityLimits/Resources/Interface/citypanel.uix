@@ -103,33 +103,43 @@
   <Tab name="ordinances">
     <List name="ordinanceList" x="12" y="16" width="576" height="228" style="list"/>
     <Checkbox name="ordinance0" x="22" y="20" width="456" height="22" style="figure"/>
+    <Button name="ordinance0Level" x="318" y="21" width="156" height="20" style="pick"/>
     <Text name="ordinance0Money" x="482" y="24" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance0MoneyWarning" x="482" y="24" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance1" x="22" y="42" width="456" height="22" style="figure"/>
+    <Button name="ordinance1Level" x="318" y="43" width="156" height="20" style="pick"/>
     <Text name="ordinance1Money" x="482" y="46" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance1MoneyWarning" x="482" y="46" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance2" x="22" y="64" width="456" height="22" style="figure"/>
+    <Button name="ordinance2Level" x="318" y="65" width="156" height="20" style="pick"/>
     <Text name="ordinance2Money" x="482" y="68" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance2MoneyWarning" x="482" y="68" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance3" x="22" y="86" width="456" height="22" style="figure"/>
+    <Button name="ordinance3Level" x="318" y="87" width="156" height="20" style="pick"/>
     <Text name="ordinance3Money" x="482" y="90" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance3MoneyWarning" x="482" y="90" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance4" x="22" y="108" width="456" height="22" style="figure"/>
+    <Button name="ordinance4Level" x="318" y="109" width="156" height="20" style="pick"/>
     <Text name="ordinance4Money" x="482" y="112" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance4MoneyWarning" x="482" y="112" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance5" x="22" y="130" width="456" height="22" style="figure"/>
+    <Button name="ordinance5Level" x="318" y="131" width="156" height="20" style="pick"/>
     <Text name="ordinance5Money" x="482" y="134" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance5MoneyWarning" x="482" y="134" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance6" x="22" y="152" width="456" height="22" style="figure"/>
+    <Button name="ordinance6Level" x="318" y="153" width="156" height="20" style="pick"/>
     <Text name="ordinance6Money" x="482" y="156" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance6MoneyWarning" x="482" y="156" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance7" x="22" y="174" width="456" height="22" style="figure"/>
+    <Button name="ordinance7Level" x="318" y="175" width="156" height="20" style="pick"/>
     <Text name="ordinance7Money" x="482" y="178" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance7MoneyWarning" x="482" y="178" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance8" x="22" y="196" width="456" height="22" style="figure"/>
+    <Button name="ordinance8Level" x="318" y="197" width="156" height="20" style="pick"/>
     <Text name="ordinance8Money" x="482" y="200" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance8MoneyWarning" x="482" y="200" width="90" height="14" style="warning" alignment="right"/>
     <Checkbox name="ordinance9" x="22" y="218" width="456" height="22" style="figure"/>
+    <Button name="ordinance9Level" x="318" y="219" width="156" height="20" style="pick"/>
     <Text name="ordinance9Money" x="482" y="222" width="90" height="14" style="good" alignment="right"/>
     <Text name="ordinance9MoneyWarning" x="482" y="222" width="90" height="14" style="warning" alignment="right"/>
     <Text name="perThousand" x="12" y="252" width="196" height="12" style="small" string="perThousand"/>
@@ -139,6 +149,36 @@
     <Text name="ordinanceNote" x="12" y="252" width="576" height="12" style="small"/>
     <Text name="ordinanceAbout0" x="12" y="266" width="576" height="12" style="small"/>
     <Text name="ordinanceAbout1" x="12" y="280" width="576" height="12" style="small"/>
+
+    <!-- The levels of one ordinance, which open over its row. A click beside them, on the shade,
+         closes them. The game draws the buttons, and puts all of it in place. -->
+    <Button name="levelShade" x="0" y="0" width="600" height="300" style="plain"/>
+    <List name="levelList" x="190" y="0" width="384" height="198" style="list"/>
+    <Button name="level0" x="194" y="0" width="376" height="38" style="plain"/>
+    <Text name="level0Name" x="218" y="0" width="270" height="14" style="value" overflow="shorten"/>
+    <Text name="level0Effects" x="218" y="0" width="346" height="12" style="small" overflow="shorten"/>
+    <Text name="level0Money" x="494" y="0" width="70" height="14" style="good" alignment="right"/>
+    <Text name="level0MoneyWarning" x="494" y="0" width="70" height="14" style="warning" alignment="right"/>
+    <Button name="level1" x="194" y="0" width="376" height="38" style="plain"/>
+    <Text name="level1Name" x="218" y="0" width="270" height="14" style="value" overflow="shorten"/>
+    <Text name="level1Effects" x="218" y="0" width="346" height="12" style="small" overflow="shorten"/>
+    <Text name="level1Money" x="494" y="0" width="70" height="14" style="good" alignment="right"/>
+    <Text name="level1MoneyWarning" x="494" y="0" width="70" height="14" style="warning" alignment="right"/>
+    <Button name="level2" x="194" y="0" width="376" height="38" style="plain"/>
+    <Text name="level2Name" x="218" y="0" width="270" height="14" style="value" overflow="shorten"/>
+    <Text name="level2Effects" x="218" y="0" width="346" height="12" style="small" overflow="shorten"/>
+    <Text name="level2Money" x="494" y="0" width="70" height="14" style="good" alignment="right"/>
+    <Text name="level2MoneyWarning" x="494" y="0" width="70" height="14" style="warning" alignment="right"/>
+    <Button name="level3" x="194" y="0" width="376" height="38" style="plain"/>
+    <Text name="level3Name" x="218" y="0" width="270" height="14" style="value" overflow="shorten"/>
+    <Text name="level3Effects" x="218" y="0" width="346" height="12" style="small" overflow="shorten"/>
+    <Text name="level3Money" x="494" y="0" width="70" height="14" style="good" alignment="right"/>
+    <Text name="level3MoneyWarning" x="494" y="0" width="70" height="14" style="warning" alignment="right"/>
+    <Button name="level4" x="194" y="0" width="376" height="38" style="plain"/>
+    <Text name="level4Name" x="218" y="0" width="270" height="14" style="value" overflow="shorten"/>
+    <Text name="level4Effects" x="218" y="0" width="346" height="12" style="small" overflow="shorten"/>
+    <Text name="level4Money" x="494" y="0" width="70" height="14" style="good" alignment="right"/>
+    <Text name="level4MoneyWarning" x="494" y="0" width="70" height="14" style="warning" alignment="right"/>
   </Tab>
 
   <Tab name="goals">

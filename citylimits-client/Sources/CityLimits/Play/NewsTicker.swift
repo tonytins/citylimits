@@ -196,6 +196,7 @@ enum CityNews {
         let text = switch news.kind {
         case .enacted: gameText.string(NewsText.enacted, mayor, name)
         case .repealed: gameText.string(NewsText.repealed, mayor, name)
+        case .moved(let level): gameText.string(NewsText.ordinanceMoved, mayor, name, GameText.headlineCase(level))
         }
         return NewsItem(text, kind: .ordinance, link: news.ordinance.id)
     }

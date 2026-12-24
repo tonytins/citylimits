@@ -520,6 +520,7 @@ final class CityScreen {
             if front === budget.frame, IsKeyPressed(.escape) || IsKeyPressed(.enter) || IsKeyPressed(.b) {
                 windows.close(budget.frame)
             } else if let front, !staying.contains(where: { $0 === front }), !wasTyping, !isTyping(), !cityPanel.isTyping, IsKeyPressed(.escape) {
+                if front === cityPanel.frame, cityPanel.closeLevels() { return }
                 windows.close(front)
                 onClosedByEscape?(front)
             }

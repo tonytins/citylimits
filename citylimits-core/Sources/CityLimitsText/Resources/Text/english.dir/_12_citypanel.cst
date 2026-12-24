@@ -21,6 +21,7 @@
 26.goalNotYet ^%s, not yet^
 27.goalMissed ^%s, missed^
 30.noEffects ^%s: money only^
+91.moneyOnly ^Money only^
 31.effects ^%s: %s^
 32.residentialEffect ^residential demand %s^
 33.commercialEffect ^commercial demand %s^

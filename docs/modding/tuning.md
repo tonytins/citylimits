@@ -348,6 +348,19 @@ The game's ordinances, CityLimits' own:
 | `tourismPromotion` | Tourism promotion | `business` | -$5 | Commercial demand +50 |
 | `industrialPromotion` | Industrial promotion | `business` | -$5 | Industrial demand +50 |
 
+Two of them have levels the mayor can pick from. The first is the ordinance's own numbers, above:
+
+| `id` | Level | Money a year per 1,000 people | Effects |
+|---|---|---|---|
+| `neighbourhoodWatch` | Volunteers | -$5 | Crime -15 |
+| | Night patrols | -$9 | Crime -25 |
+| | Round the clock | -$14 | Crime -35 |
+| `pollutionControls` | Filters | -$6 | Industrial pollution -30%, industrial demand -40 |
+| | Inspections | -$10 | Industrial pollution -45%, industrial demand -80 |
+| | Strict limits | -$15 | Industrial pollution -60%, industrial demand -140 |
+
+A mod that changes the money or effects of one of these changes its first level. The others keep the game's numbers.
+
 ### When residents ask for one
 
 ```xml

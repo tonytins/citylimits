@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 1.0.201
+
+- **Some ordinances have levels to pick from**, in the city panel's Ordinances tab. Each has its own cost and effects, and can be picked before the ordinance is enacted.
+  - Neighbourhood Watch goes from `Volunteers` to `Night patrols` to `Round the clock`, for less crime at a higher cost.
+  - Pollution Controls go from `Filters` to `Inspections` to `Strict limits`, for less pollution, but also less demand for industry.
+  - Cities that have them on start at the first level, which is what they had before.
+- **Changing the level of an ordinance that's on makes the news.**
+
 ## 1.0.109
 
 - **People leaving count against your mayor rating**, once more than 5% of residents have gone in a year. Taxing most of a city away used to end in a good rating, as those who stayed had less crime, traffic, and pollution. A challenge that asks for a rating is harder in a shrinking city.

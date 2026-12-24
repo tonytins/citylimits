@@ -3,6 +3,7 @@
 1.petition ^Residents Of %s Petition %s: %s^
 2.enacted ^%s Enacts %s^
 3.repealed ^%s Repeals %s^
+29.ordinanceMoved ^%s Moves %s To %s^
 4.offerToSell ^%s Offers %s %s Tiles Of Power For %s A Year^
 5.offerToBuy ^%s Offers To Buy %s Tiles Of %s's Spare Power For %s A Year^
 7.dealDeclined ^%s Turns Down %s's Offer^

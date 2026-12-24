@@ -53,6 +53,43 @@ struct OrdinanceLevelTests {
         #expect(city.traffic.tripPercent == 80 && cost() == 50)
     }
 
+    @Test func theChoicesShowEachLevelsNumbersWhicheverIsPicked() {
+        let city = city()
+        city.perform(.setOrdinanceLevel("bikeLanes", "protected"))
+        #expect(city.ordinances.choices(for: "bikeLanes") == [
+            OrdinanceChoice(id: "base", name: "Painted", money: -2, effects: [.traffic: -10], isPicked: false),
+            OrdinanceChoice(id: "protected", name: "Protected", money: -5, effects: [.traffic: -20, .industrialPollution: -5], isPicked: true),
+            OrdinanceChoice(id: "signed", name: "Signs only", money: 0, effects: [.traffic: -10], isPicked: false),
+        ])
+        #expect(city.ordinances.choices(for: "salesTax").isEmpty && city.ordinances.choices(for: "free-cake").isEmpty)
+    }
+
+    @Test func aLevelIsNewsOnlyWhileItsOrdinanceIsOn() {
+        let city = city()
+        var news: [OrdinanceNewsKind] = []
+        city.onEvent = { if case .ordinance(let item) = $0 { news.append(item.kind) } }
+        city.perform(.setOrdinanceLevel("bikeLanes", "protected"))
+        #expect(news.isEmpty)
+        city.perform(.setOrdinance("bikeLanes", enacted: true))
+        city.perform(.setOrdinanceLevel("bikeLanes", "protected"))
+        city.perform(.setOrdinanceLevel("bikeLanes", "base"))
+        #expect(news == [.enacted, .moved(to: "Painted")])
+    }
+
+    /// Each of the game's levels costs more than the last and does more of what it's for, and a city
+    /// that has never picked one plays as it did before there were any.
+    @Test func theGamesLevelsGoUp() throws {
+        let city = city(.base)
+        for (id, effect) in [("neighbourhoodWatch", OrdinanceEffect.crime), ("pollutionControls", .industrialPollution)] {
+            let choices = city.ordinances.choices(for: id)
+            #expect(choices.count == 3 && choices[0].isPicked)
+            for (lower, higher) in zip(choices, choices.dropFirst()) {
+                #expect(higher.money < lower.money && higher.effects[effect, default: 0] < lower.effects[effect, default: 0])
+            }
+        }
+        #expect(city.ordinances.choices(for: "neighbourhoodWatch")[0].money == -5 && city.ordinances.choices(for: "pollutionControls")[0].money == -6)
+    }
+
     @Test func aPetitionIsForTheLevelItWouldBeEnactedAt() throws {
         let city = city()
         city.perform(.setOrdinanceLevel("bikeLanes", "protected"))
