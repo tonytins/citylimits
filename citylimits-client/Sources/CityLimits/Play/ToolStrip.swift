@@ -27,8 +27,8 @@ final class ToolStrip {
         case hosting
         /// Opens the data views.
         case data
-        /// Opens the settings, at the strip's right end.
-        case settings
+        /// Opens the budget, at the strip's right end.
+        case budget
 
         var name: String {
             switch self {
@@ -41,7 +41,7 @@ final class ToolStrip {
             case .neighbours: "neighbours"
             case .hosting: "hosting"
             case .data: "data"
-            case .settings: "settings"
+            case .budget: "budget"
             }
         }
 
@@ -64,7 +64,7 @@ final class ToolStrip {
             case .neighbours: gameText.string(NeighbourText.title)
             case .hosting: gameText.string(RegionText.mayorsAndInvites)
             case .data: gameText.string(DataText.title)
-            case .settings: gameText.string(MenuText.settings)
+            case .budget: gameText.string(BudgetText.title)
             }
         }
     }
@@ -91,7 +91,7 @@ final class ToolStrip {
     private let buttons: [Button]
     // The buttons at the strip's right end, which aren't tools: from the edge of the screen inwards.
     private var endButtons: [Button] {
-        (onSettings == nil ? [] : [.settings]) + [.data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
+        [.budget, .data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
     }
     // Those at its left end, which are for what's beyond the city: from the edge of the screen inwards.
     private var startButtons: [Button] { [.neighbours] + (onHosting == nil ? [] : [.hosting]) }
@@ -118,9 +118,8 @@ final class ToolStrip {
     var onCamera: (() -> Void)?
     /// Told when the player asks for the photo album.
     var onAlbum: (() -> Void)?
-    /// Told when the player asks for the settings. The button is there only when this is set, as
-    /// they don't open in every session.
-    var onSettings: (() -> Void)?
+    /// Told when the player asks for the budget.
+    var onBudget: (() -> Void)?
     /// Whether the Meet window is on the screen, which lights its button.
     var showsMeet: () -> Bool = { false }
     /// Whether the Neighbours map is on the screen, which lights its button.
@@ -313,7 +312,7 @@ final class ToolStrip {
         case .neighbours: onNeighbours?()
         case .hosting: onHosting?()
         case .data: onData?()
-        case .settings: onSettings?()
+        case .budget: onBudget?()
         case nil: break
         }
     }
@@ -352,7 +351,7 @@ final class ToolStrip {
             case .group(let group): open == group
             case .meet: showsMeet()
             case .camera: isPhotoRowOpen
-            case .takePhoto, .photoAlbum, .settings: false
+            case .takePhoto, .photoAlbum, .budget: false
             case .neighbours: showsNeighbours()
             case .hosting: showsHosting()
             case .data: showsData()
@@ -413,7 +412,7 @@ final class ToolStrip {
         case .group(let group): (open == group, selected?.tool.group == group)
         case .meet: (showsMeet(), false)
         case .camera: (isPhotoRowOpen, false)
-        case .takePhoto, .photoAlbum, .settings: (false, false)
+        case .takePhoto, .photoAlbum, .budget: (false, false)
         case .neighbours: (showsNeighbours(), false)
         case .hosting: (showsHosting(), false)
         case .data: (showsData(), false)

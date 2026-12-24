@@ -438,17 +438,35 @@ public final class CitySimulation {
         }
     }
 
-    /// What a full year would bring in and cost at today's numbers.
-    public func estimateBudget() -> BudgetYear {
+    /// What a full year would bring in and cost at today's numbers, at the levels set or at others.
+    public func estimateBudget(at levels: BudgetLevels? = nil) -> BudgetYear {
         let ordinanceMoney = ordinances.yearlyMoney(population: census.cityPopulation)
         let dealMoney = neighbours.yearlyMoney(), buildingMoney = buildingTally.yearly, upkeep = upkeepTally.yearly
         return budget.estimate(
-            population: demand.taxablePopulation, landValueAverage: maps.landValueAverage,
+            at: levels, population: demand.taxablePopulation, landValueAverage: maps.landValueAverage,
             roadTiles: budgetedRoadTiles + budgetedRailTiles * Self.roadTilesPerRail,
             fireStations: budgetedFireStations, policeStations: budgetedPoliceStations, funds: treasury.funds,
             powerUpkeep: upkeep.power, venueUpkeep: upkeep.venues,
             ordinanceIncome: ordinanceMoney.income, ordinanceCost: ordinanceMoney.cost,
             dealIncome: dealMoney.income + buildingMoney.income, dealCost: dealMoney.cost + buildingMoney.cost)
+    }
+
+    /// How this year is going, and how it ends at the levels set or at others.
+    public func budgetOutlook(at levels: BudgetLevels? = nil) -> BudgetOutlook {
+        let left = taxCountsLeft
+        let yearEnd = budget.year(after: left, at: estimateBudget(at: levels))
+        let contracts = neighbours.contractMoney()
+        return BudgetOutlook(
+            soFar: budget.year(), yearEnd: yearEnd,
+            fundsAtYearEnd: treasury.funds + yearEnd.cashFlow + (contracts.income - contracts.cost) * left / CityBudget.countsPerYear)
+    }
+
+    // How many more counts are set aside before the year is settled. A new city's first year is one
+    // count long, settled at once, so the one after it is meant.
+    private var taxCountsLeft: Int {
+        let next = tickCount % CityCalendar.stepsPerCount < Self.censusPhase ? cityTime : cityTime + 1
+        guard next > 0 else { return CityBudget.countsPerYear }
+        return (next + CityBudget.countsPerYear - 1) / CityBudget.countsPerYear * CityBudget.countsPerYear - next + 1
     }
 
     /// Enacts or repeals an ordinance, and says whether anything changed.

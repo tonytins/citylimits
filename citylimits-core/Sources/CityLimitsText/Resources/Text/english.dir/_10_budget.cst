@@ -1,23 +1,32 @@
 // The budget.
 
 1.fundsLabel ^Funds^
-2.thisYear ^This year, as it stands^
 3.lastYearLabel ^Last year^
 4.continue ^Continue^
 5.title ^Budget^
-6.tax ^Taxes at %s%%^
-7.taxDetail ^collects %s^
-8.roads ^Roads at %s%%^
-9.fundingDetail ^asks %s, pays %s^
-10.fire ^Fire at %s%%^
-11.police ^Police at %s%%^
-12.ordinances ^Ordinances earn %s, cost %s^
-13.deals ^Deals and buildings earn %s, cost %s^
-14.cashFlowCut ^Cash flow %s: the money runs out^
-15.cashFlow ^Cash flow %s^
 16.lastYear ^Collected %s, paid %s, cash flow %s^
 17.noYearYet ^No full year yet^
 18.moneyRanOut ^The money ran out, and funding was cut^
 19.upkeepOverTaxes ^Upkeep came to %s, more than the %s in taxes^
 20.contracts ^Power contracts earn %s, cost %s a year, paid monthly^
-21.places ^Power costs %s, parks and venues %s^
+
+// Its pages, and their columns.
+22.income ^Income^
+23.expenses ^Expenses^
+24.soFar ^So far^
+25.yearEnd ^By year's end^
+
+// What comes in and what goes out, a line each.
+26.taxes ^Taxes^
+27.ordinances ^Ordinances^
+28.deals ^Deals and buildings^
+29.roads ^Roads and rail^
+30.fire ^Fire^
+31.police ^Police^
+32.power ^Power plants^
+33.venues ^Parks, stadiums, and ports^
+34.percent ^%s%%^
+
+// The totals under them.
+35.cashFlow ^Cash flow^
+36.shortOfMoney ^There isn't the money to pay for all of this^

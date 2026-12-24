@@ -38,7 +38,7 @@ The game has the tools on a strip over the bar, as in the mock-up. Query and the
 
 Pointing at a button says what it is, in the black on yellow Query uses for a tile (`Play/HoverText.swift`). The tool held is named beside the groups with its price, or by its name alone when the window is too narrow for both, and pointing at that gives the price.
 
-At the right end are the four that aren't tools: the camera, Meet, for the advisors, the data views, and the gear, for the settings. The camera opens a row of its own, to take a photo or open the album. Meet isn't there in a city that's only visited or edited, the camera isn't in the scenario editor, and the gear isn't in a region that's hosted or joined, where the settings don't open.
+At the right end are the four that aren't tools: the camera, Meet, for the advisors, the data views, and the budget. The camera opens a row of its own, to take a photo or open the album. Meet isn't there in a city that's only visited or edited, and the camera isn't in the scenario editor. The settings are in the menu Escape opens.
 
 At the left end is what's beyond the city: the Neighbours map's button, in every kind of game, and beside it the one for the host's window, while hosting a region. It opens the window and puts it away.
 
@@ -91,7 +91,7 @@ Left to right:
 - three speed buttons that double as a meter: one lit is Normal, two Fast, three Super fast
 - the city's name, which opens the city panel
 - a residential, commercial, and industrial demand meter, in the zones' own colours, whose bars rise above or fall below a middle line; it opens the demand chart
-- the funds, which open the budget
+- the funds, which open the budget, as its button on the strip does
 - the population
 - a green question mark, which opens Help
 

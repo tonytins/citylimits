@@ -94,11 +94,6 @@ final class CityScreen {
     var onEscape: (() -> Void)?
     /// Told when Escape closes a window, so a session can act on it, as settings are saved.
     var onClosedByEscape: ((WindowFrame) -> Void)?
-    /// Told when the player asks for the settings from the tool strip, which has a button for them only
-    /// when this is set.
-    var onSettings: (() -> Void)? {
-        didSet { tools.onSettings = onSettings }
-    }
     /// Told when a line the session put on the ticker is clicked, with the link it gave.
     var onLink: ((String) -> Void)?
     /// Whether a disaster brings the city back to normal speed. Never where the speed is shared.
@@ -148,6 +143,7 @@ final class CityScreen {
         drawers[ObjectIdentifier(query.frame)] = { [unowned self] bounds in query.draw(in: bounds, map: view.renderer, fireFrame: view.fireFrame) }
         query.onBudget = { [unowned self] in openBudget() }
         if orders.canBeGiven { query.onBackOut = { [unowned self] x, y in askToBackOut(BuildStroke(.bulldoze, x, y)) } }
+        tools.onBudget = { [unowned self] in openBudget() }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
         tools.onNeighbours = { [unowned self] in neighbours.toggle(above: mapBottom, in: windows) }
         tools.showsNeighbours = { [unowned self] in neighbours.isShown(in: windows) }

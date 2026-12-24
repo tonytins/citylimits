@@ -56,7 +56,7 @@ Ctrl+S, or the Escape menu's Save, saves it to Documents/CityLimits/Scenarios, c
 44.groupControl ^A group's button^
 45.group ^Open its tools; click again to close^
 46.dataControl ^Right-hand buttons^
-47.data ^Photos, advisors, maps of power, crime, and more, and settings^
+47.data ^Photos, advisors, maps of power, crime, and more, and the budget^
 50.photoControl ^P^
 51.photo ^Take a photo of the city^
 48.neighboursControl ^Left-hand button^

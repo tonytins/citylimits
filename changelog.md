@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.920
+
+- **The budget is redrawn, with a page for income and one for expenses.** Each line has what it's come to so far this year and what it comes to by the year's end, and the totals say what you'll have in the bank by then.
+- **Taxes and funding are sliders**, and the figures follow as you drag. Funding moves by 5% at a time, where it moved by 10%.
+- **A button at the right end of the tool strip opens the budget**, in place of the one for the settings, which are in the Escape menu. B and the funds still open it too.
+
 ## 0.9.919
 
 - **What you build costs money to keep.** Each year a coal plant costs $60, a nuclear plant $100, a stadium or a seaport $50, an airport $150, and parks $5 for every ten tiles. The budget has a line for them, and the Query window says what each costs, parks aside. **Your cities pay it from now on, so one that was just getting by may lose money** until you raise taxes or cut something.

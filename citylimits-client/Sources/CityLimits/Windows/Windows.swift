@@ -117,81 +117,122 @@ final class NoticeWindow {
     }
 }
 
-/// The budget: taxes and funding, in a modal window that pauses the city. It opens by itself
-/// when a year needs attention, saying why.
+/// The budget, in a modal window that pauses the city: a page for income and one for expenses,
+/// with the totals under both. It opens by itself when a year needs attention, saying why.
 @MainActor
 final class BudgetWindow {
-    static let fundingStep = 10
+    private enum Page: String, CaseIterable {
+        case income
+        case expenses
+
+        var lines: [(name: String, money: KeyPath<BudgetYear, Int>)] {
+            switch self {
+            case .income: [("taxes", \.taxIncome), ("ordinancesEarn", \.ordinanceIncome), ("dealsEarn", \.dealIncome)]
+            case .expenses:
+                [
+                    ("roads", \.roadFunded), ("fire", \.fireFunded), ("police", \.policeFunded), ("power", \.powerCost), ("venues", \.venueCost),
+                    ("ordinancesCost", \.ordinanceCost), ("dealsCost", \.dealCost),
+                ]
+            }
+        }
+
+        var sliders: [(name: String, level: WritableKeyPath<BudgetLevels, Int>)] {
+            switch self {
+            case .income: [("taxes", \.taxRate)]
+            case .expenses: [("roads", \.roads), ("fire", \.fire), ("police", \.police)]
+            }
+        }
+    }
 
     let frame: WindowFrame
-    private let view = Interface.view("budget", fallbackSize: Vector2(x: 460, y: 416))
+    private let view = Interface.view("budget", fallbackSize: Vector2(x: 540, y: 452))
     private let orders: CityOrders
     private var city: CitySimulation { orders.city }
+    private var page = Page.income
+    private var reason = ""
+    // What the sliders show while one is dragged, and until the city has what it was let go at.
+    private var levels: BudgetLevels?
 
     init(orders: CityOrders) {
         self.orders = orders
         frame = WindowFrame(view: view, title: gameText.string(BudgetText.title))
-        for name in ["tax", "roads", "fire", "police"].flatMap({ ["\($0)Down", "\($0)Up"] }) { view.setHidden(!orders.canBeGiven, named: name) }
     }
 
     /// Opens the budget, with the reason it opened by itself, if it did.
     func open(reason: String? = nil, in windows: WindowManager) {
-        view.setText(reason ?? "", named: "reason")
+        self.reason = reason ?? ""
+        levels = nil
+        view.clearFocus()
         show()
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
             case .view(.pressed(control: "continue")), .closeRequested: windows.close(frame)
-            case .view(.pressed(control: let name)): change(name)
+            case .view(.pressed(control: let name)):
+                guard let page = Page(rawValue: name) else { return }
+                self.page = page
+                show()
+            case .view(.changed(control: let name, value: let value)): move(name, to: value)
+            case .view(.committed(control: let name, value: let value)): set(name, to: value)
             default: break
             }
         }
     }
 
-    // The tax rate moves a percent a press; funding moves a tenth. Each stops at its ends.
-    private func change(_ button: String) {
-        let budget = city.budget
-        func step(_ level: Int, _ direction: Int) -> Int {
-            min(max(level + direction * Self.fundingStep, 0), CityBudget.fullFunding)
+    // The figures follow a slider as it moves, and the city is only told once it's let go.
+    private func move(_ slider: String, to value: Float) {
+        guard let level = Page.allCases.flatMap(\.sliders).first(where: { $0.name == slider })?.level else { return }
+        var moved = levels ?? city.budget.levels
+        moved[keyPath: level] = Int(value)
+        levels = moved
+        show()
+    }
+
+    private func set(_ slider: String, to value: Float) {
+        move(slider, to: value)
+        guard let chosen = levels, chosen != city.budget.levels else {
+            levels = nil
+            return
         }
-        let (roads, fire, police) = (budget.roadFunding, budget.fireFunding, budget.policeFunding)
-        switch button {
-        case "taxDown": orders.give(.setTaxRate(max(budget.taxRate - 1, 0)))
-        case "taxUp": orders.give(.setTaxRate(min(budget.taxRate + 1, CityBudget.maxTaxRate)))
-        case "roadsDown": orders.give(.setFunding(roads: step(roads, -1), fire: fire, police: police))
-        case "roadsUp": orders.give(.setFunding(roads: step(roads, 1), fire: fire, police: police))
-        case "fireDown": orders.give(.setFunding(roads: roads, fire: step(fire, -1), police: police))
-        case "fireUp": orders.give(.setFunding(roads: roads, fire: step(fire, 1), police: police))
-        case "policeDown": orders.give(.setFunding(roads: roads, fire: fire, police: step(police, -1)))
-        case "policeUp": orders.give(.setFunding(roads: roads, fire: fire, police: step(police, 1)))
-        default: return
+        let command: CityCommand = slider == "taxes"
+            ? .setTaxRate(chosen.taxRate) : .setFunding(roads: chosen.roads, fire: chosen.fire, police: chosen.police)
+        orders.give(command) { [weak self] _ in
+            // Another may have been moved since.
+            if self?.levels == chosen { self?.levels = nil }
         }
         show()
     }
 
     /// Shows the figures as they stand. Call while it's open, as the funds can change under it.
     func show() {
-        let budget = city.budget
-        let funds = city.treasury.funds
-        view.show(Figures.money(funds), named: "funds", warning: funds < 0)
-        let estimate = city.estimateBudget()
-        view.setText(gameText.string(BudgetText.tax, budget.taxRate), named: "tax")
-        view.setText(gameText.string(BudgetText.taxDetail, Figures.money(estimate.taxIncome)), named: "taxDetail")
-        view.setText(gameText.string(BudgetText.roads, budget.roadFunding), named: "roads")
-        view.setText(Self.funding(asks: estimate.roadRequest, pays: estimate.roadFunded), named: "roadsDetail")
-        view.setText(gameText.string(BudgetText.fire, budget.fireFunding), named: "fire")
-        view.setText(Self.funding(asks: estimate.fireRequest, pays: estimate.fireFunded), named: "fireDetail")
-        view.setText(gameText.string(BudgetText.police, budget.policeFunding), named: "police")
-        view.setText(Self.funding(asks: estimate.policeRequest, pays: estimate.policeFunded), named: "policeDetail")
-        view.setText(gameText.string(BudgetText.places, Figures.money(estimate.powerCost), Figures.money(estimate.venueCost)), named: "places")
-        view.setText(
-            gameText.string(BudgetText.ordinances, Figures.money(estimate.ordinanceIncome), Figures.money(estimate.ordinanceCost)), named: "ordinances")
-        view.setText(gameText.string(BudgetText.deals, Figures.money(estimate.dealIncome), Figures.money(estimate.dealCost)), named: "deals")
+        let levels = levels ?? city.budget.levels
+        let outlook = city.budgetOutlook(at: levels)
+        let isShort = reason.isEmpty && outlook.yearEnd.cut
+        view.setText(isShort ? gameText.string(BudgetText.shortOfMoney) : reason, named: "reason")
+
+        for each in Page.allCases {
+            let isHidden = each != page
+            view.setSelected(!isHidden, named: each.rawValue)
+            for (name, money) in each.lines {
+                show(name, outlook.soFar[keyPath: money], outlook.yearEnd[keyPath: money])
+                for part in ["Label", "SoFar", "YearEnd"] { view.setHidden(isHidden, named: name + part) }
+            }
+            for (name, level) in each.sliders {
+                view.setValue(Float(levels[keyPath: level]), named: name)
+                view.setText(gameText.string(BudgetText.percent, levels[keyPath: level]), named: name + "Percent")
+                view.setHidden(isHidden || !orders.canBeGiven, named: name)
+                view.setHidden(isHidden, named: name + "Percent")
+            }
+        }
+
         let contracts = city.neighbours.contractMoney()
         view.setText(gameText.string(BudgetText.contracts, Figures.money(contracts.income), Figures.money(contracts.cost)), named: "contracts")
         view.setHidden(contracts == (0, 0), named: "contracts")
-        let cashFlow: BudgetText = estimate.cut ? .cashFlowCut : .cashFlow
-        view.show(gameText.string(cashFlow, Figures.money(estimate.cashFlow)), named: "cashFlow", warning: estimate.needsAttention)
-        if let last = budget.lastYear {
+
+        show("income", outlook.soFar.income, outlook.yearEnd.income)
+        show("expenses", outlook.soFar.expenses, outlook.yearEnd.expenses)
+        showSigned("cashFlow", outlook.soFar.cashFlow, outlook.yearEnd.cashFlow)
+        showSigned("funds", city.treasury.funds, outlook.fundsAtYearEnd)
+        if let last = city.budget.lastYear {
             view.show(
                 gameText.string(BudgetText.lastYear, Figures.money(last.income), Figures.money(last.expenses), Figures.money(last.cashFlow)),
                 named: "lastYear", warning: last.needsAttention)
@@ -200,8 +241,14 @@ final class BudgetWindow {
         }
     }
 
-    private static func funding(asks request: Int, pays funded: Int) -> String {
-        gameText.string(BudgetText.fundingDetail, Figures.money(request), Figures.money(funded))
+    private func show(_ line: String, _ soFar: Int, _ yearEnd: Int) {
+        view.setText(Figures.money(soFar), named: line + "SoFar")
+        view.setText(Figures.money(yearEnd), named: line + "YearEnd")
+    }
+
+    private func showSigned(_ line: String, _ soFar: Int, _ yearEnd: Int) {
+        view.show(Figures.money(soFar), named: line + "SoFar", warning: soFar < 0)
+        view.show(Figures.money(yearEnd), named: line + "YearEnd", warning: yearEnd < 0)
     }
 
     /// Why a settled year opens the budget by itself, or nil when it doesn't need to: upkeep came

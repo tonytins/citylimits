@@ -26,6 +26,26 @@ public struct BudgetYear: Hashable, Sendable {
     public var needsAttention: Bool { isDeficit || cut }
 }
 
+/// What a mayor sets in the budget: the tax rate, and the funding of roads, fire, and police, all in percent.
+public struct BudgetLevels: Hashable, Sendable {
+    public var taxRate: Int
+    public var roads: Int
+    public var fire: Int
+    public var police: Int
+
+    public init(taxRate: Int, roads: Int, fire: Int, police: Int) {
+        (self.taxRate, self.roads, self.fire, self.police) = (taxRate, roads, fire, police)
+    }
+}
+
+/// How the year is going: what has been set aside of it, and what it comes to if the city stays as it is.
+public struct BudgetOutlook: Hashable, Sendable {
+    public var soFar: BudgetYear
+    public var yearEnd: BudgetYear
+    /// The treasury once the year is settled, with what power contracts pay until then.
+    public var fundsAtYearEnd: Int
+}
+
 /// The city's taxes and upkeep, as Micropolis keeps them at Easy: a 48th of a full-year estimate
 /// is set aside each count, and the year settles into the treasury once a year. The upkeep of power
 /// plants and venues is CityLimits' own, and so are the ordinances and deals.
@@ -70,6 +90,8 @@ public final class CityBudget {
     public internal(set) var roadEffect = CityBudget.fullRoadEffect
     public internal(set) var fireEffect = CityBudget.fullServiceEffect
     public internal(set) var policeEffect = CityBudget.fullServiceEffect
+    /// What the mayor has set.
+    public var levels: BudgetLevels { BudgetLevels(taxRate: taxRate, roads: roadFunding, fire: fireFunding, police: policeFunding) }
     public internal(set) var lastYear: BudgetYear?
     public internal(set) var estimated: BudgetYear?
 
@@ -103,13 +125,15 @@ public final class CityBudget {
         round(Double(population * landValueAverage / landValueDivisor * rate) * easyTaxFactor)
     }
 
-    /// What a full year would bring in and cost at today's numbers.
+    /// What a full year would bring in and cost at today's numbers, at the levels set or at others.
     public func estimate(
+        at others: BudgetLevels? = nil,
         population: Int, landValueAverage: Int, roadTiles: Int, fireStations: Int, policeStations: Int, funds: Int,
         powerUpkeep: Int = 0, venueUpkeep: Int = 0,
         ordinanceIncome: Int = 0, ordinanceCost: Int = 0, dealIncome: Int = 0, dealCost: Int = 0
     ) -> BudgetYear {
-        let taxIncome = Self.taxIncome(population: population, landValueAverage: landValueAverage, rate: taxRate)
+        let levels = others ?? self.levels
+        let taxIncome = Self.taxIncome(population: population, landValueAverage: landValueAverage, rate: levels.taxRate)
         let roadRequest = Self.round(Double(roadTiles) * Self.easyRoadFactor)
         let fireRequest = fireStationUpkeep * fireStations
         let policeRequest = policeStationUpkeep * policeStations
@@ -129,16 +153,16 @@ public final class CityBudget {
             cut = true
             return available
         }
-        let roadFunded = pay(Self.round(Double(roadRequest * roadFunding) / 100))
-        let fireFunded = pay(Self.round(Double(fireRequest * fireFunding) / 100))
-        let policeFunded = pay(Self.round(Double(policeRequest * policeFunding) / 100))
+        let roadFunded = pay(Self.round(Double(roadRequest * levels.roads) / 100))
+        let fireFunded = pay(Self.round(Double(fireRequest * levels.fire) / 100))
+        let policeFunded = pay(Self.round(Double(policeRequest * levels.police) / 100))
         let powerPaid = pay(powerUpkeep)
         let venuesPaid = pay(venueUpkeep)
         let ordinancesPaid = pay(ordinanceCost)
         let dealsPaid = pay(dealCost)
 
         return BudgetYear(
-            taxRate: taxRate, taxIncome: taxIncome, roadRequest: roadRequest, roadFunded: roadFunded,
+            taxRate: levels.taxRate, taxIncome: taxIncome, roadRequest: roadRequest, roadFunded: roadFunded,
             fireRequest: fireRequest, fireFunded: fireFunded, policeRequest: policeRequest, policeFunded: policeFunded,
             cut: cut, powerCost: powerPaid, venueCost: venuesPaid, ordinanceIncome: ordinanceIncome, ordinanceCost: ordinancesPaid, dealIncome: dealIncome, dealCost: dealsPaid)
     }
@@ -164,16 +188,24 @@ public final class CityBudget {
         policeEffect = Self.effect(estimate.policeFunded, estimate.policeRequest, Self.fullServiceEffect)
     }
 
+    /// The year so far, or what it comes to after `counts` more at an estimate, which is what
+    /// settling it then would give.
+    func year(after counts: Int = 0, at estimate: BudgetYear? = nil) -> BudgetYear {
+        func share(_ fund: Int, _ line: KeyPath<BudgetYear, Int>) -> Int {
+            (fund + (estimate?[keyPath: line] ?? 0) * counts) / Self.countsPerYear
+        }
+        return BudgetYear(
+            taxRate: estimate?.taxRate ?? taxEffect, taxIncome: share(taxFund, \.taxIncome), roadRequest: 0, roadFunded: share(roadFund, \.roadFunded),
+            fireRequest: 0, fireFunded: share(fireFund, \.fireFunded), policeRequest: 0, policeFunded: share(policeFund, \.policeFunded),
+            cut: cutThisYear || estimate?.cut == true, powerCost: share(powerFund, \.powerCost), venueCost: share(venueFund, \.venueCost),
+            ordinanceIncome: share(ordinanceIncomeFund, \.ordinanceIncome), ordinanceCost: share(ordinanceCostFund, \.ordinanceCost),
+            dealIncome: share(dealIncomeFund, \.dealIncome), dealCost: share(dealCostFund, \.dealCost))
+    }
+
     /// Settles the year into the treasury and starts the next.
     @discardableResult
     public func settle(into treasury: Treasury) -> BudgetYear {
-        let counts = Self.countsPerYear
-        let year = BudgetYear(
-            taxRate: taxEffect, taxIncome: taxFund / counts, roadRequest: 0, roadFunded: roadFund / counts,
-            fireRequest: 0, fireFunded: fireFund / counts, policeRequest: 0, policeFunded: policeFund / counts,
-            cut: cutThisYear, powerCost: powerFund / counts, venueCost: venueFund / counts,
-            ordinanceIncome: ordinanceIncomeFund / counts, ordinanceCost: ordinanceCostFund / counts,
-            dealIncome: dealIncomeFund / counts, dealCost: dealCostFund / counts)
+        let year = year()
         treasury.settle(year.cashFlow)
         (taxFund, roadFund, fireFund, policeFund, cutThisYear) = (0, 0, 0, 0, false)
         (powerFund, venueFund, ordinanceIncomeFund, ordinanceCostFund, dealIncomeFund, dealCostFund) = (0, 0, 0, 0, 0, 0)

@@ -219,27 +219,18 @@ public enum BudgetText: String, TextKey {
     public static let table = 10
 
     case title
-    case tax
-    case taxDetail
-    case roads
-    case fundingDetail
-    case fire
-    case police
-    case places
-    case ordinances
-    case deals
-    case cashFlowCut
-    case cashFlow
     case lastYear
     case noYearYet
     case moneyRanOut
     case upkeepOverTaxes
     case contracts
+    case percent
+    case shortOfMoney
 
     public var variables: Int {
         switch self {
-        case .tax, .taxDetail, .roads, .fire, .police, .cashFlowCut, .cashFlow: 1
-        case .fundingDetail, .places, .ordinances, .deals, .upkeepOverTaxes, .contracts: 2
+        case .percent: 1
+        case .upkeepOverTaxes, .contracts: 2
         case .lastYear: 3
         default: 0
         }

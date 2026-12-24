@@ -60,7 +60,6 @@ final class PlaySession {
         screen.add(load.frame, dims: true) { [unowned load] bounds in load.draw(in: bounds) }
         screen.cableNews = { [unowned self] in cableDesk.next(aroundAlone: self.city, random: &newsRandom) }
         screen.onEscape = { [unowned self] in gameMenu.open(in: screen.windows) }
-        screen.onSettings = { [unowned self] in settingsWindow.open(settings, in: screen.windows) }
         screen.onClosedByEscape = { [unowned self] frame in if frame === settingsWindow.frame { settings.save() } }
         gameMenu.onChoice = { [unowned self] choice in choose(choice) }
         screen.slowsForDisasters = { [unowned settings] in settings.settings.slowForDisasters }

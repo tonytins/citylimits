@@ -25,7 +25,7 @@ tools/icseap.png     seaport
 tools/icairp.png     airport
 groups/              the round buttons' icons, white, which the game tints: query, bulldozer, data
                      (the data views), neighbours (their map), hosting (the host's window),
-                     meet (the advisors), camera (photos), album (their album), settings, and
+                     meet (the advisors), camera (photos), album (their album), budget, and
                      the groups, roads, zones, power, safety, leisure, and ports
 tower.png            the main menu's tower
 fnn-helicopter.png   FNN's helicopter on the main menu, without its rotors' blades, which the game draws
