@@ -10,11 +10,11 @@ The C# build's rows, for the map, the simulation, the economy, traffic, and disa
 
 | Area | Done | Partial | Missing |
 |---|---:|---:|---:|
-| [The game](#the-game) | 38 | 2 | 2 |
+| [The game](#the-game) | 39 | 1 | 2 |
 | [Files and the new look, 0.8](#files-and-the-new-look-08) | 21 | 0 | 0 |
 | [Online play, 0.7](#online-play-07) | 13 | 1 | 0 |
 | [The Swift port, 0.6](#the-swift-port-06) | 13 | 1 | 0 |
-| [The C# build's rows](#the-c-builds-rows) | 56 | 3 | 0 |
+| [The C# build's rows](#the-c-builds-rows) | 57 | 2 | 0 |
 
 ## The game
 
@@ -63,7 +63,7 @@ Rows that began on the C# build and have changed since. What the Swift build doe
 | PLAT-6 | A release build can be handed to someone else | partial | `packaging/linux/package.sh` builds an AppImage and a `.tar.gz`, which run where glibc is as new as on the machine that built them. It hasn't been run since the new icon. On 2026-12-23 the macOS script made a signed app for Apple silicon and Intel on macOS 27; unzipped, it ran with no window and without reading the repository. It hasn't been tried on macOS 15, or downloaded by anyone else. Windows is left out for now, and `citylimits-converter` stays out of the packages, as Tony Bark chose. See [packaging](../packaging/README.md) |
 | REL-6 | CI builds and tests on every push | done | `.github/workflows/swift.yml` tests every package on x86 Linux, then runs a headless year and the demo town; the run for 0.9.803 on 2026-12-23 passed |
 | DOC-4 | An architecture overview in `docs/` | missing | The nearest is [Project structure](../AGENTS.md#project-structure) in `AGENTS.md` |
-| DOC-5 | A README for a person who has not seen the project | partial | [README.md](../README.md) says what the game is and shows it, but not how to build or play it, or where the docs are. [The documentation's front page](./README.md) has the rest |
+| DOC-5 | A README for a person who has not seen the project | done | [README.md](../README.md) says what the game is and shows it, how to build it, how to play, and where the docs are. Its build was tried from a fresh clone on Ubuntu 24.04 on 2026-12-23 |
 
 ## Files and the new look, 0.8
 
@@ -155,7 +155,7 @@ Most rest on one comparison. Both builds, side by side, grew the land of 300 see
 | TRAF-2 to TRAF-5 | Traffic from trips, on the roads and in its view, and rail | done | The comparison, whose hashes include the traffic map |
 | ENV-1 to ENV-5 | Land value, pollution, fires, floods, earthquakes, and recovery | done | The comparison, with every disaster but a plane crash struck in each town that could have it. A shipwreck needs a ship, which six of the twelve had |
 | UI-2 | A HUD with population, funds, date, speed, and the demand bars | done | Seen on a virtual display, with the keys and settings of the C# build, and help |
-| UI-3 | Panels for the budget, power, and the city score | partial | The budget and power are in, and there's no city score |
+| UI-3 | Panels for the budget, power, and the city score | done | The budget and power are in, and since 0.9.929 the mayor's rating, in place of a score, is in the city panel |
 | UI-4 | A city score that rates the city the way the classic games do | done | Since 0.9.928 residents rate the mayor instead, from -100 to 100. `MayorRatingTests`: it moves a little each month and gets there, a good town likes its mayor and a badly run one doesn't, refusals, broken deals, and missed payments count and are forgiven, and it's saved. Since 0.9.929 the city panel shows it, with a bar for each topic, and a petition says which answer costs it. Since 0.9.930 a challenge's goals and mods can go by it, and since 0.9.931 the news tells when it passes a mark, once each way, and the Planning Advisor says what's behind it. On a virtual display, in Bridgeport over four years and after a petition was refused, at 800×600 |
 | The archive's UI-6 | A start screen and a new city's name, seed, and map | done | The main menu, New City, and [the land screen](#the-game). UI-6 is another row now |
 | PLAT-1 to PLAT-4, PLAT-7 to PLAT-10 | It builds and runs on Linux, with no display too; the command line refuses what it can't use; mods; versioned files with schemas | done | CI, `CommandLineTests`, `DefinitionTests`, and `CitySchemaTests`. Of ten command lines run on both builds, seven of them wrong, nine gave the same exit code, and the demo town's JSON report was the same; `--headless` given twice is refused now, where the C# build let it by. raylib comes with raylib-swift, at the version in `Package.resolved` |

@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** minor (0.9.9xx: Polish, phase 16, with challenges, mods, the news, and an advisor that go by the rating) · **Stage:** beta
+> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** minor (0.9.9xx, Polish, is done, and packaging is left for later) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -8,15 +8,15 @@ Keep it current: when work lands, tick it or take it off the list, and add a lin
 
 ## Now: the rest of 0.9
 
-0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x. The advisors, the petitioners, a photo album, Meet redrawn, new cities, and a map of the neighbours are in, and its last band is [polish](#09-the-advisors-and-the-petitioners). 1.0 starts a new cycle after that.
+0.8 is done: files, a new look, and polish, ending with [the Query window](#next-the-city-finds-its-voice). [0.9](#09-the-advisors-and-the-petitioners) caps 0.x. The advisors, the petitioners, a photo album, Meet redrawn, new cities, and a map of the neighbours are in, and so is its last band, [polish](#09-the-advisors-and-the-petitioners), which gave the city a new budget, loans, and a mayor's rating. 1.0 starts a new cycle, when Tony Bark says so.
 
 What's known to be open, in no order:
 
 - [ ] **The game's voice.** The rules are in [AGENTS.md](../AGENTS.md#game), and the text has had a first pass, for Tony Bark to judge.
 - [ ] **Online play between two computers**, at home and over the internet, the last step of [Yokohama](#yokohama-online-play). It's Tony Bark's to try. Online play is a beta, so 1.0 doesn't wait for it.
 - [ ] **An AI model watching a region** through `citylimits-agent`. MCP's own clients have, and no model yet.
-- [ ] **What the C# build did and this one doesn't**, or neither does: [the scorecard's rows](./scorecard.md#the-c-builds-rows) that aren't done, for Tony Bark to decide on in [0.9.9xx](#09-the-advisors-and-the-petitioners).
-- [ ] **Packaging**, 0.9.9xx's phase 5: a Linux package only runs where glibc is as new as on the machine that built it, and the Mac app hasn't been tried on macOS 15. Windows is left out for now. `citylimits-converter` stays out of the downloads, as Tony Bark chose.
+- [ ] **What the C# build did and this one doesn't**, or neither does: [the scorecard's rows](./scorecard.md#the-c-builds-rows) that aren't done, for Tony Bark to decide on.
+- [ ] **Packaging**, left over from 0.9.9xx's phase 5 and in no band yet: a Linux package only runs where glibc is as new as on the machine that built it, and the Mac app hasn't been tried on macOS 15. The Linux packages carry libxml2 without its licence. A GitHub job to build and try the packages is written, and put aside. Windows is left out for now. `citylimits-converter` stays out of the downloads, as Tony Bark chose.
 
 ## Next: the city finds its voice
 
@@ -152,7 +152,7 @@ Settled with Tony Bark on 2026-12-23, during 0.9.7xx's phase 4:
 The last band before 1.0, settled with Tony Bark on 2026-12-23.
 
 - [x] Phase 1: the C# build's rows, gone through one by one on the Swift build. The cities come out the same, and what differs is [in the scorecard](./scorecard.md#the-c-builds-rows).
-- [ ] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing. Bridges open for ships, which find their way to the port and out again, an advisor's window has only the advice and OK, Meet keeps its empty list, an autosave is offered after a crash, and a tool shows where it fits before a click, says why it does nothing, and is put down by Escape. The path finding, `PathField`, knows nothing of ships, for whatever needs it next. The city score became the mayor's rating, phases 14 to 16.
+- [x] Phase 2: fixes, for what Tony Bark picks from that list, and for bugs found by playing. Bridges open for ships, which find their way to the port and out again, an advisor's window has only the advice and OK, Meet keeps its empty list, an autosave is offered after a crash, and a tool shows where it fits before a click, says why it does nothing, and is put down by Escape. The path finding, `PathField`, knows nothing of ships, for whatever needs it next. The city score became the mayor's rating, phases 14 to 16.
 - [x] Phase 3: About CityLimits, from the main menu, after [PhotoCraft](https://github.com/storytold/photocraft)'s: the version and the licence; credits for the people and the AI models that worked on it, taken from Git as the game is built; and thanks to the work it's built on, with the licences. Electronic Arts' notice for Micropolis, which asks to go with every copy, comes with the game now.
 - [x] Phase 4: text and docs: the game's voice, an overview of the architecture for contributors, a README that says how to build and play, and online play marked as a beta. The docs are done: [how CityLimits is put together](./architecture.md), and a README whose build was tried from a fresh clone on Ubuntu 24.04. The voice, settled with Tony Bark on 2026-12-23, is in four parts:
   - [x] Quitting and saving: quitting always asks, and offers to save when there's something to; a save that fails opens a window. An autosave is offered only after the game stopped without being asked to.
@@ -163,9 +163,8 @@ The last band before 1.0, settled with Tony Bark on 2026-12-23.
   - [x] The main menu's skyline behind a region's windows, until there's a city on the screen.
   - [x] FNN's helicopter on the main menu, flying in front of the tower and away into the sky (`Shell/NewsHelicopter.swift`).
   - [x] FNN in a city played alone, where it covers the neighbours, and each one the city passes (`RegionDesk`). Disasters stay the game's own alerts, never FNN's.
-- [ ] Phase 5: packaging. Windows is left out for now, as Tony Bark chose, and so is signing with a paid Apple developer account.
+- [x] Phase 5: packaging, as far as the Mac app. The rest is [left for later](#now-the-rest-of-09). Windows is left out for now, as Tony Bark chose, and so is signing with a paid Apple developer account.
   - [x] The Mac app is signed and zipped, and carries what macOS 15 lacks. The script stopped at signing before, so it never made a package.
-  - [ ] A Linux package that runs on systems older than the one that built it.
 
 Settled with Tony Bark on 2026-12-23, after measuring what a city left alone earns. Once a city was steady, nothing it had built but its roads, rail, and stations ever cost it anything again. Power plants don't wear out, as SimCity 3000's do, since a nuclear one could melt down.
 
@@ -193,6 +192,8 @@ Settled with Tony Bark on 2026-12-24. The classic games gave the city a score, a
 - [x] Phase 16: what goes by it. Nothing in how a city grows does: what makes a mayor unpopular already costs the city.
   - [x] A challenge's goals, and what mods can wait for in a petition, an advisor's topic, or the news.
   - [x] The news as the rating climbs to 25, 50, and 75, or falls to -25, -50, and -75, with stories of a mayor who's liked or isn't, and the Planning Advisor's advice: what residents mind the most and what to do about it, or what they like.
+
+The band is done.
 
 #### After 0.9
 
@@ -467,6 +468,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | patch | 0.9.9xx is done, and with it the bands planned for 0.9. The rest of phase 5, packaging, is left for later. |
 | 2026-12-24 | minor | 0.9.9xx, phase 16 done: the news tells of the mayor's rating, and the Planning Advisor of what's behind it. |
 | 2026-12-24 | minor | 0.9.9xx, phase 16 begun: a challenge can ask for a mayor rating, and mods can go by it. As Tony Bark chose, it never changes how a city grows. |
 | 2026-12-24 | minor | 0.9.9xx, phase 15: the city panel's overview is in two columns, with the mayor's rating and a bar for each topic, from a mock-up Tony Bark chose. A petition says which answer costs rating. Refusing Draxon Tigerpaw or backing out is free of that, and taking the deal is not, as Tony Bark chose. |
