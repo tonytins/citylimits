@@ -134,12 +134,6 @@ enum Interface {
             y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size, color: Palette.onAccent)
     }
 
-    /// Draws the ground of the strip over the bar, across the screen.
-    static func drawStrip(top: Float, height: Float) {
-        DrawRectangleRec(Rectangle(x: 0, y: top, width: Float(GetScreenWidth()), height: height), theme.panel)
-        DrawRectangleRec(Rectangle(x: 0, y: top, width: Float(GetScreenWidth()), height: 1), theme.border)
-    }
-
     /// Text cut short to fit `width`, with an ellipsis when it was.
     static func shortened(_ text: String, size: Int, to width: Float, theme: InterfaceTheme = theme) -> String {
         func fits(_ text: String) -> Bool { Float(theme.textWidth(of: text, size: size)) <= width }

@@ -491,11 +491,13 @@ public enum StatusText: String, TextKey {
     case population
     case frameRate
     case simulationPaused
+    case yearly
+    case mayorRating
 
     public var variables: Int {
         switch self {
         case .simulationPaused: 0
-        case .population, .frameRate: 1
+        case .population, .frameRate, .yearly, .mayorRating: 1
         }
     }
 }

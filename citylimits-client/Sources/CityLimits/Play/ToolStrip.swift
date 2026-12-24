@@ -3,7 +3,7 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// The tools, in a strip on top of the bar (`Interface/tools.uix`): Query and Bulldoze, and a
+/// The tools, in a row across the bar's top edge (`Interface/tools.uix`), with the map between them: Query and Bulldoze, and a
 /// button for each group of the rest, which opens its tools in a row above it. The row stays open
 /// until its button is pressed again or Escape closes it. A city that can't be built in has
 /// Query alone.
@@ -99,7 +99,9 @@ final class ToolStrip {
     private static let endSize: Float = 30
     private static let endStep: Float = 38
     private static let endMargin: Float = 10
-    private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 38))
+    // How far the buttons stand above the bar's edge.
+    private static let rise: Float = 14
+    private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 30))
 
     private typealias Contents = (tools: [PaletteTool], titleWidth: Float)
     private var contents: [ToolGroup: Contents] = [:]
@@ -150,24 +152,24 @@ final class ToolStrip {
 
     // MARK: Where things are
 
-    // On top of the bar, whose top is at `bottom`, across the whole screen.
+    // Across the whole screen, over the edge of the bar, whose top is at `bottom`.
     private func bounds(bottom: Float) -> Rectangle {
-        Rectangle(x: 0, y: bottom - view.windowSize.y, width: Float(GetScreenWidth()), height: view.windowSize.y)
+        Rectangle(x: 0, y: top(bottom: bottom), width: Float(GetScreenWidth()), height: view.windowSize.y)
     }
 
     // The tools are in the middle.
     private func origin(bottom: Float) -> Vector2 {
-        Vector2(x: ((Float(GetScreenWidth()) - view.windowSize.x) / 2).rounded(), y: bottom - view.windowSize.y)
+        Vector2(x: ((Float(GetScreenWidth()) - view.windowSize.x) / 2).rounded(), y: top(bottom: bottom))
     }
 
     // Where the buttons at the end start, by their place from the edge of the screen inwards.
     private func endX(_ index: Int) -> Float { Float(GetScreenWidth()) - Self.endSize - Self.endMargin - Float(index) * Self.endStep }
 
-    /// The top of the strip, where the map ends.
-    func top(bottom: Float) -> Float { bounds(bottom: bottom).y }
+    /// The top of the buttons. The map shows between them, down to the bar.
+    func top(bottom: Float) -> Float { bottom - Self.rise }
 
     func contains(_ point: Vector2, bottom: Float) -> Bool {
-        CheckCollisionPointRec(point, bounds(bottom: bottom)) || row(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
+        button(at: point, bottom: bottom) != nil || row(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
             || photoRow(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
     }
 
@@ -372,14 +374,10 @@ final class ToolStrip {
 
     /// Draws it, with the pointer where it is, or nil while something is over it.
     func draw(pointer: Vector2?, bottom: Float) {
-        let theme = Interface.theme
         let strip = bounds(bottom: bottom)
-        Interface.drawStrip(top: strip.y, height: strip.height)
         let hovered = pointer.flatMap { button(at: $0, bottom: bottom) }
         view.draw(at: origin(bottom: bottom)) { [self] name, bounds in
-            if name == "divider" {
-                if canBuild { DrawRectangleRec(bounds, theme.border) }
-            } else if let button = buttons.first(where: { $0.name == name }) {
+            if let button = buttons.first(where: { $0.name == name }) {
                 draw(button, in: bounds, isHovered: button == hovered)
             }
         }

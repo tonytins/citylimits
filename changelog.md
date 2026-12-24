@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 1.0.107
+
+- **The bar is redrawn.** Its figures spread out with the window, the tools stand on its edge with the map showing between them, and Help is at its right end.
+- **The demand meter is bigger, with an R, C, and I under its bars.**
+- **What the year comes to is beside the funds**, such as `+$222 a year`, in red when the city is losing money.
+- **A face beside the city's name shows how residents feel about you.** Point at it for your mayor rating, or click it for what's behind it.
+
 ## 1.0.106
 
 - **Data views run from dark to bright**, blue for low to pale yellow for high, so they can be read without telling red from green. The power map's colours differ in lightness too.

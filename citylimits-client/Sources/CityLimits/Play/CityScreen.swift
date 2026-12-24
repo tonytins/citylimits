@@ -469,7 +469,8 @@ final class CityScreen {
 
     // MARK: Each frame
 
-    /// The bottom of the space the map has, above the tools and the bar.
+    /// The bottom of the space the map has to itself, above the tools and the bar. It shows between
+    /// the tools' buttons too, a little further down.
     private var mapBottom: Float { tools.top(bottom: status.origin.y) }
 
     private func isOverInterface(_ point: Vector2) -> Bool {
@@ -571,6 +572,7 @@ final class CityScreen {
         case .demand: demand.open(in: windows)
         case .help: help.toggle(in: windows)
         case .cityName: openCityPanel()
+        case .rating: openCityPanel(.city)
         case .link(let item): openLink(item)
         }
     }
@@ -806,6 +808,7 @@ final class CityScreen {
         status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
         drawMinimizedIcons(pointer)
         tools.draw(pointer: windows.hasModal || windows.contains(pointer) ? nil : pointer, bottom: status.origin.y)
+        status.drawHover(windows.hasModal || windows.contains(pointer) || tools.contains(pointer, bottom: status.origin.y) ? nil : pointer, city: city, top: mapBottom)
         drawWindows()
 
         // Beside the pointer: what the stroke being dragged would cost, what the last one came

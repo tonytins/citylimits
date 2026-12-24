@@ -19,7 +19,7 @@ It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearanc
 
 - **Loading:** a strip of text scrolling along the bottom, as the news ticker does. Clicking moves on.
 - **Start Menu**, now the main menu: New Game, Load Game, and the rest, and the version in the bottom right.
-- **Game:** the city, with the bar along the bottom and a news strip under it. The bar has its controls and figures together in the middle, as [The bar](#the-bar) lists them. The tool strip is over the bar, with the mini map above its right end. The frame rate is in red at the top right, over everything, as an aid for debugging.
+- **Game:** the city, with the bar along the bottom and a news strip under it. The bar has its controls and figures as [The bar](#the-bar) lists them. The tools stand on its edge, with the mini map above the right end. The frame rate is in red at the top right, over everything, as an aid for debugging.
 
 ### The main menu
 
@@ -35,7 +35,7 @@ The rows are laid out for a window 800 pixels high and scale with it. `Shell/Sky
 
 ### The tools
 
-The game has the tools on a strip over the bar, as in the mock-up. Query and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
+The tools stand across the bar's top edge, and the map shows, and can be clicked, between them. Query and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
 
 Pointing at a button says what it is, in the black on yellow Query uses for a tile (`Play/HoverText.swift`). The tool held is named beside the groups with its price, or by its name alone when the window is too narrow for both, and pointing at that gives the price.
 
@@ -85,14 +85,15 @@ The city beyond each edge has its name there while that edge is in sight. An arr
 
 ### The bar
 
-Left to right:
+It's laid out for the smallest window, 800 wide, and its figures widen with the window. Demand stays beside the tools, and is as tall as the bar and a little more. Left to right:
 
 - a pause and play button
 - the date, as a month and a year (`MM/YYYY`), since the calendar counts quarters of a month and not days
 - three speed buttons that double as a meter: one lit is Normal, two Fast, three Super fast
+- a face for the [mayor rating](../ROADMAP.md#09-the-advisors-and-the-petitioners), whose mouth changes as well as its colour. Pointing at it gives the rating, and a click opens the city panel
 - the city's name, which opens the city panel: an overview, the ordinances, and a challenge's goals, on tabs in one size of window
-- a residential, commercial, and industrial demand meter, in the zones' own colours, whose bars rise above or fall below a middle line; it opens the demand chart
-- the funds, which open the budget, as its button on the strip does
+- the funds, and what the year comes to if nothing changes, green for a gain and red for a loss; they open the budget, as its button at the right end does
+- a residential, commercial, and industrial demand meter, with a letter under each bar, in the zones' own colours, whose bars rise above or fall below a middle line; it opens the demand chart
 - the population
 - a green question mark, which opens Help
 
@@ -102,7 +103,7 @@ Its first mock-up, as a strip along the top, is in [the archive](../archive/desi
 
 The whole city is on a small map at the bottom right, at a pixel a tile, with what's on the screen outlined. The simulation's maps, such as crime and land value, are in a window of their own, opened by a round button at the right end of the strip. Between them they take the place of the mock-up's overview, so nothing is over the top of the city.
 
-The data views' colours run from low to high with no figures, since the simulation's scores have no unit. Power is blue where there is some and red where there's none.
+The data views' colours run from low to high with no figures, since the simulation's scores have no unit. They go from dark to bright, so they can be read without telling the hues apart. Power is pale blue where there is some and red where there's none.
 
 ### The Neighbours map
 

@@ -10,6 +10,10 @@
 8.pollutionMap ^Pollution^
 9.crimeMap ^Crime^
 10.population ^%s Pop^
+// Beside the funds: what the year comes to, such as +$1,240.
+18.yearly ^%s a year^
+// Over the face beside the city's name, such as +12.
+19.mayorRating ^Mayor rating: %s^
 11.frameRate ^%s FPS^
 12.high ^High^
 13.low ^Low^
