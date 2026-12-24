@@ -110,6 +110,7 @@ The commands are:
 | `tax <percent>` | |
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
 | `ordinance <id> on` or `off` | |
+| `level <ordinance> <level>` | Picks the level of an ordinance that has them, by its id, or `base` for its first. The ordinance can be on or off, and keeps its level either way |
 | `taxcut <percent>` | Cuts taxes to the rate the residents ask for: two points less, and never below 7%. Any other rate is refused, and `tax` sets one. They don't ask again for as long as after a refusal |
 | `petition <id> decline` | Turns down the residents who ask for that ordinance, with `taxCut`, for lower taxes, or, with `deal-` and a building's id, such as `deal-tpaw-warehouse`, whoever offers it. They don't ask again until the refusal is over, or once it's enacted. Bulldozing a deal's building does the same, and costs its fee |
 | `petition <id> allow` | Ends the refusal. A host does it by itself, after 192 seconds of the mayor's time, a year at normal speed, counted as an offer's is. With `run`, a refusal stands until something ends it |

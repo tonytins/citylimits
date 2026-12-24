@@ -31,7 +31,7 @@ public enum SpecFormat {
     public static let maxOrdinances = 64
     /// The most levels an ordinance has, its first among them, and what that one goes by, so no other can.
     public static let maxOrdinanceLevels = 5
-    static let baseLevelID = "base"
+    public static let baseLevelID = "base"
     /// The most buildings a city's definitions can hold, and the most one can earn or cost in a year.
     public static let maxBuildings = 64
     public static let maxBuildingMoney = 100_000

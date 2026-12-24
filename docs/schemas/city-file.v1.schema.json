@@ -330,9 +330,22 @@
             "additionalProperties": false
           }
         },
-        "yearsBehind": { "description": "The years in a row that ended with something overdue. From 2, up to half the year's income goes to the loans before the roads. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
+        "yearsBehind": { "description": "The years in a row that ended with something overdue. From 2, up to half the year's income goes to the loans before the roads. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+        "ordinanceLevels": {
+          "description": "The level each ordinance is at, in force or not, for those not at their first. Added in 1.0.200.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ordinance": { "description": "The ordinance's id.", "type": "string" },
+              "level": { "description": "The level's id.", "type": "string" }
+            },
+            "required": ["ordinance", "level"],
+            "additionalProperties": false
+          }
+        }
       },
-      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind"],
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels"],
       "additionalProperties": false
     },
     "neighbours": {

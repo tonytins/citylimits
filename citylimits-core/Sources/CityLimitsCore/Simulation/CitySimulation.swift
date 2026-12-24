@@ -507,6 +507,13 @@ public final class CitySimulation {
         return true
     }
 
+    /// Picks an ordinance's level, and says whether anything changed.
+    func setOrdinanceLevel(_ id: String, to level: String) -> Bool {
+        guard ordinances.setLevel(of: id, to: level) else { return false }
+        applyOrdinances()
+        return true
+    }
+
     // The settings other parts of the city read from the ordinances, set again when they change.
     func applyOrdinances() {
         traffic.tripPercent = ordinances.scaled(.traffic, 100)

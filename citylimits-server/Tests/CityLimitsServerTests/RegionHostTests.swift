@@ -795,6 +795,27 @@ struct RegionHostTests {
         #expect(try table.isAlike(guest))
     }
 
+    /// A mayor's own game has the levels from the region's rules, and picks one by a command as any other.
+    @Test func aMayorPicksAnOrdinancesLevelInARegion() throws {
+        let file = SpecFile("lanes.xml", #"""
+            <definitions version="1"><ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
+              <levels base="Painted"><level id="protected" name="Protected" money="-5"><effects><effect on="traffic" amount="-20"/></effects></level></levels>
+            </ordinance></definitions>
+            """#)
+        let table = try Table(temporary.url.appendingPathComponent("region"), definitions: CityDefinitions.base.applying([file]))
+        let guest = try table.settled(ann)
+        let picked = guest.client.request(.setOrdinanceLevel("bikeLanes", "protected"))
+        let unknown = guest.client.request(.setOrdinanceLevel("bikeLanes", "gold"))
+        let enacted = guest.client.request(.setOrdinance("bikeLanes", enacted: true))
+        table.settle()
+        #expect(guest.answers[picked] == "taken" && guest.answers[unknown] == "ordinanceUnchanged" && guest.answers[enacted] == "taken")
+        try table.wait(20)
+        for city in [try table.region.city("northwest").city, try #require(guest.client.city)] {
+            #expect(city.ordinances.level(of: "bikeLanes")?.id == "protected" && city.traffic.tripPercent == 80)
+        }
+        #expect(try table.isAlike(guest))
+    }
+
     /// The host keeps the mayor's time: two minutes to answer however fast the city runs, and none
     /// of it gone while the region is paused or the mayor is away.
     @Test func anOfferWaitsOnItsMayorAndNotOnTheCitysCalendar() throws {

@@ -59,6 +59,9 @@ extension CitySimulation {
                 ])
             })),
             ("yearsBehind", .int(budget.loans.yearsBehind)),
+            ("ordinanceLevels", .array(ordinances.pickedLevels.sorted { $0.key < $1.key }.map { id, level in
+                .object([("ordinance", .string(id)), ("level", .string(level))])
+            })),
         ])
     }
 

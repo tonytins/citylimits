@@ -60,6 +60,10 @@ extension CitySimulation {
         if !city.ordinances.missing.isEmpty {
             notes.append("Its ordinances \(city.ordinances.missing.joined(separator: ", ")) come from mods that aren't installed, so they're off until the mods are back.")
         }
+        let leveled = city.ordinances.withoutTheirLevels
+        if !leveled.isEmpty {
+            notes.append("Its ordinances \(leveled.joined(separator: ", ")) were at levels the installed mods don't have, so they're at their first until the mods are back.")
+        }
         if var neighbours = try fields("neighbours") { try neighbours.restoreNeighbours(city) }
         if var rating = try fields("rating") { city.rating = try rating.readRating() }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
@@ -231,7 +235,30 @@ private extension JSONFields {
         for id in try ordinanceIds("turnedDown") where !ordinances.turnedDown.contains(id) && !ordinances.isEnacted(id) {
             ordinances.turnedDown.append(id)
         }
+        ordinances.pickedLevels = try readOrdinanceLevels()
         ordinances.sum()
+    }
+
+    // Missing in a city from before 1.0.200, whose ordinances are at their first levels.
+    private mutating func readOrdinanceLevels() throws(FormatError) -> [String: String] {
+        let items = try array("ordinanceLevels") ?? []
+        guard items.count <= Self.mostSavedOrdinances else {
+            throw FormatError("\(at("ordinanceLevels")): lists \(items.count) ordinances; the most is \(Self.mostSavedOrdinances).")
+        }
+        var levels: [String: String] = [:]
+        for (index, item) in items.enumerated() {
+            let at = "budget.ordinanceLevels[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let (id, level) = (try fields.requiredString("ordinance"), try fields.requiredString("level"))
+            guard SpecFormat.isValidOrdinanceId(id), levels[id] == nil else {
+                throw FormatError("\(at).ordinance: '\(id)' can't name an ordinance, or is there twice.")
+            }
+            guard SpecFormat.isValidOrdinanceId(level), level != SpecFormat.baseLevelID else {
+                throw FormatError("\(at).level: '\(level)' can't name a level after the first.")
+            }
+            levels[id] = level
+        }
+        return levels
     }
 
     // Missing in a city from before 0.9.921, which had none.

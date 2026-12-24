@@ -14,13 +14,17 @@ public final class CityOrdinances {
     /// A city asks for ordinances once it has this many people.
     public static let petitionPopulation = 2000
 
-    /// The ordinances, in the order the player is shown them.
-    public let all: [OrdinanceSpec]
+    /// The ordinances, in the order the player is shown them, each with the money and effects of the
+    /// level it's at.
+    public private(set) var all: [OrdinanceSpec]
+    // The same as the definitions have them, at their first levels.
+    private let defined: [OrdinanceSpec]
     var enactedFlags: [Bool]
     private var effects: [OrdinanceEffect: Int] = [:]
 
     public init(definitions: CityDefinitions) {
-        all = definitions.ordinances
+        defined = definitions.ordinances
+        all = defined
         enactedFlags = Array(repeating: false, count: all.count)
     }
 
@@ -28,6 +32,20 @@ public final class CityOrdinances {
     /// mod that added one isn't installed. They do nothing, and are saved again, so they're back in
     /// force when the mod is.
     public internal(set) var missing: [String] = []
+
+    /// The level the mayor picked for an ordinance, by both ids, for those not at their first. It's
+    /// kept while the ordinance is off. One the definitions don't have, as when its mod isn't
+    /// installed, is saved again, and the ordinance is at its first level meanwhile.
+    var pickedLevels: [String: String] = [:]
+
+    /// The level an ordinance is at, or nil for its first.
+    public func level(of id: String) -> OrdinanceLevel? {
+        guard let index = index(of: id), let picked = pickedLevels[id] else { return nil }
+        return all[index].levels?.others.first { $0.id == picked }
+    }
+
+    /// The ids of the ordinances here whose picked levels aren't.
+    var withoutTheirLevels: [String] { all.map(\.id).filter { pickedLevels[$0] != nil && level(of: $0) == nil } }
 
     /// The ids of the petitions the mayor turned down, which aren't brought again until the refusal
     /// is over. A tax cut the mayor agreed to rests here as long. One from a mod that isn't installed stays, for when it's back.
@@ -69,6 +87,17 @@ public final class CityOrdinances {
         return true
     }
 
+    /// Picks an ordinance's level, in force or not, with `SpecFormat.baseLevelID` for its first.
+    /// Returns false when it was already picked, or isn't one.
+    func setLevel(of id: String, to level: String) -> Bool {
+        guard let index = index(of: id) else { return false }
+        let picked = level == SpecFormat.baseLevelID ? nil : level
+        guard picked != pickedLevels[id], picked == nil || all[index].levels?.others.contains(where: { $0.id == picked }) == true else { return false }
+        pickedLevels[id] = picked
+        sum()
+        return true
+    }
+
     /// Turns a petition down, and says whether there was one to turn down.
     func decline(_ id: String) -> Bool {
         guard let index = index(of: id), all[index].petition != nil, !enactedFlags[index] else { return false }
@@ -105,7 +134,9 @@ public final class CityOrdinances {
 
     private func index(of id: String) -> Int? { all.firstIndex { $0.id == id } }
 
+    // Call it after changing what's in force or a level.
     func sum() {
+        all = defined.map { $0.at(level: pickedLevels[$0.id]) }
         effects.removeAll()
         for index in all.indices where enactedFlags[index] {
             for (effect, amount) in all[index].effects { effects[effect, default: 0] += amount }

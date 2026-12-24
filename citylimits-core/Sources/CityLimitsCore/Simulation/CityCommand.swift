@@ -10,6 +10,8 @@ public enum CityCommand: Hashable, Sendable {
     case setTaxRate(Int)
     case setFunding(roads: Int, fire: Int, police: Int)
     case setOrdinance(String, enacted: Bool)
+    /// Picks an ordinance's level, by both ids, whether or not it's in force. `base` is its first.
+    case setOrdinanceLevel(String, String)
     /// Cuts taxes to the rate the residents ask for. Refused when that isn't what they ask.
     case cutTax(to: Int)
     /// Turns down a petition, an ordinance's, a tax cut's, or a deal's. It isn't brought again until the refusal is over.
@@ -82,7 +84,7 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case badName
     case taxRateOutOfRange
     case fundingOutOfRange
-    /// No such ordinance, or it's already as the command wants it.
+    /// No such ordinance or level, or it's already as the command wants it.
     case ordinanceUnchanged
     /// Nobody asks for it, or they've been turned down already, or, to allow it, they haven't.
     case noPetition
@@ -161,6 +163,8 @@ extension CitySimulation {
             return budget.setFunding(roads: roads, fire: fire, police: police) ? .done : .refused(.fundingOutOfRange)
         case .setOrdinance(let id, let enacted):
             return setOrdinance(id, enacted: enacted) ? .done : .refused(.ordinanceUnchanged)
+        case .setOrdinanceLevel(let id, let level):
+            return setOrdinanceLevel(id, to: level) ? .done : .refused(.ordinanceUnchanged)
         case .cutTax(let rate):
             return cutTax(to: rate) ? .done : .refused(.noPetition)
         case .declinePetition(Petition.taxCutID):
@@ -255,6 +259,8 @@ extension CityCommand {
             return "funding \(roads) \(fire) \(police)"
         case .setOrdinance(let id, let enacted):
             return "ordinance \(id) \(enacted ? "on" : "off")"
+        case .setOrdinanceLevel(let id, let level):
+            return "level \(id) \(level)"
         case .cutTax(let rate):
             return "taxcut \(rate)"
         case .declinePetition(let id):
@@ -351,6 +357,9 @@ extension CityCommand {
             try expect(2...2, "ordinance <id> on|off")
             guard ["on", "off"].contains(values[1]) else { throw FormatError("ordinance: '\(values[1])' is neither on nor off.") }
             self = .setOrdinance(values[0], enacted: values[1] == "on")
+        case "level":
+            try expect(2...2, "level <ordinance> <level>")
+            self = .setOrdinanceLevel(values[0], values[1])
         case "petition":
             try expect(2...2, "petition <id> decline|allow")
             switch values[1] {

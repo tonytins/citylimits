@@ -14,6 +14,7 @@ enum BoxFields {
         ("loanCost", .added(.int32, default: .int(0))), ("loanMissed", .added(.int32, default: .int(0))),
     ]
     static let loan: [(String, Shape)] = [("lender", .string), ("owed", .int32), ("payment", .int32), ("overdue", .int32), ("waits", .bool)]
+    static let ordinanceLevel: [(String, Shape)] = [("ordinance", .string), ("level", .string)]
     static let budget: [(String, Shape)] = [
         ("taxEffect", .int32), ("roadEffect", .int32), ("fireEffect", .int32), ("policeEffect", .int32),
         ("taxFund", .int64), ("roadFund", .int64), ("fireFund", .int64), ("policeFund", .int64),
@@ -22,6 +23,7 @@ enum BoxFields {
         ("turnedDown", .added(.list(.string), default: .array([]))),
         ("powerFund", .added(.int64, default: .int(0))), ("venueFund", .added(.int64, default: .int(0))),
         ("loans", .added(.list(.group(loan, sameBy: ["lender"])), default: .array([]))), ("yearsBehind", .added(.int32, default: .int(0))),
+        ("ordinanceLevels", .added(.list(.group(ordinanceLevel, sameBy: ["ordinance"])), default: .array([]))),
     ]
     static let census: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32),

@@ -222,8 +222,9 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `powerFund`, `venueFund` | 64-bit numbers | What the power plants have cost this year, and then the parks, stadiums, seaports, and airports, counted as the other money is. May be missing. Added in 0.9.919 |
 | `loans` | list of groups | What the city owes, one loan to a lender at most, in the order they were taken: `lender`, text, the [lender's](./modding/tuning.md#lenders) id; `owed`, `payment`, and `overdue`, numbers: all that's left to pay, what's paid each year, and what of it was missed, with its fees; and `waits`, yes or no: whether the year it was taken in isn't over, which has no payment. May be missing. Added in 0.9.921 |
 | `yearsBehind` | number | The years in a row that ended with something overdue. From 2, up to half the year's income goes to the loans before the roads. May be missing. Added in 0.9.921 |
+| `ordinanceLevels` | list of groups | The [level](./schemas/definitions.v1.xsd) each ordinance is at, in force or not, for those not at their first: `ordinance` and `level`, text, their ids. One that no installed definitions have is kept and written back, and the ordinance is at its first level until they do. May be missing. Added in 1.0.200 |
 
-`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans` while it's empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, and `yearsBehind` while they're 0. [`RATE`](#rate) is never in it, nor is the mayor's name.
+`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans` and `ordinanceLevels` while they're empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, and `yearsBehind` while they're 0. [`RATE`](#rate) is never in it, nor is the mayor's name.
 
 ### NBRS
 

@@ -329,7 +329,7 @@ public struct PetitionSpec: Hashable, Sendable {
 }
 
 /// The levels a mayor can take an ordinance at. Its own numbers are the first, and the only ones
-/// it has in a version that doesn't know levels. Nothing in a city picks one yet.
+/// it has in a version that doesn't know levels.
 public struct OrdinanceLevels: Hashable, Sendable {
     /// What the first level is called.
     public var base: String
@@ -363,6 +363,15 @@ public struct OrdinanceSpec: Hashable, Sendable {
     public var petition: PetitionSpec?
     /// The levels it can be taken at, or nil when it's only on or off.
     public var levels: OrdinanceLevels?
+
+    /// This with the money and effects of one of its levels, or as it is for a level it doesn't have.
+    func at(level id: String?) -> OrdinanceSpec {
+        guard let level = levels?.others.first(where: { $0.id == id }) else { return self }
+        var spec = self
+        if let money = level.money { spec.money = money }
+        if let effects = level.effects { spec.effects = effects }
+        return spec
+    }
 
     public func amount(of effect: OrdinanceEffect) -> Int { effects[effect] ?? 0 }
 
