@@ -289,6 +289,7 @@ A band is one part of a release, such as its advisors, that's worth having witho
 - **Plan in bands, then in phases.** A large piece of work is split into bands, each listed in [the roadmap](docs/ROADMAP.md) with what it's for. A band is split into three to five phases, numbered from 1 in each band, and each phase leaves the game working. Work that fits in one or two commits needs no band of its own, and goes in the one that's open.
 - **Bands go in order**: `1xx`, then `2xx`, and so on, with one open at a time. Set `GitVersion.txt` to the next hundred, such as `0.8.200`, in the commit that starts a band. The last band ends there, however few numbers it used, and later fixes to it go in the open one.
 - **A band ends whole.** Its phases are done, or moved to another band, the packages' tests pass, and the game has been run. What's left over is written on the roadmap.
+- **End a band on the next one's scaffold.** Once Tony Bark has agreed the next band's plan, the last phase of the open band lays its groundwork: types, formats, and checks that change nothing a player would notice. The next band then opens on its first working piece, as its phase 1. Skip it when there's nothing to lay, and take it out if the plan changes.
 - **Split a band that outgrows its theme** rather than stretch it. It has 100 numbers at most.
 - **Name the band and the phase** at the end of a commit's subject, such as `(0.8.2xx, phase 1)`.
 - **Tony Bark decides** what the bands are and when a new release, such as `0.9.100`, begins.

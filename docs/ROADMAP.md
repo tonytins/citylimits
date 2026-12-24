@@ -209,7 +209,10 @@ As feature bands of their own, in this order:
   - [x] The bar redrawn, with a bigger demand meter, the year's balance, and residents' face.
   - [x] A [developer console](./console.md), alone or for a region's host, whose cheats wait for `testingcheats true`.
   - [x] People leaving count against the mayor's rating, so taxing a city empty no longer ends in a good one.
-- [ ] **1.0.2xx: Mods the mayor can tune** while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
+- [ ] **1.0.2xx: Mods the mayor can tune** while playing, as SimCity 4's can be: an ordinance can have up to five levels, each with a name, money, and effects of its own, and the mayor picks one, with the ordinance on or off. It starts at 1.0.200.
+  - [ ] Phase 1: the city. Picking a level is a command, so that replays and regions stay in step; the level's money and effects count; and it's kept in the save.
+  - [ ] Phase 2: levels in the Ordinances tab, from a mock-up first, and for the game's own Neighbourhood Watch and Pollution Controls, with numbers for Tony Bark to approve.
+  - [ ] Phase 3: levels in the bylaws example and the modding guides, and a run in a hosted region.
 - [ ] **1.0.3xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
 - [ ] **1.0.4xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
 
