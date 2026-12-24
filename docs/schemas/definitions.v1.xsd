@@ -281,7 +281,7 @@
   </xs:simpleType>
 
   <!-- Advisors -->
-  <!-- One of the game's, such as kit, to change them, or a new one, who needs a name. -->
+  <!-- One of the game's, such as finance, to change them, or a new one, who needs a name. -->
   <xs:complexType name="advisor">
     <xs:all>
       <xs:element name="introduction" type="speech" minOccurs="0"/>

@@ -87,7 +87,7 @@ struct GameTextTests {
         let taxes = try #require(CityDefinitions.base.advisorTopics.first { $0.id == "taxes" })
         #expect(GameText.english.advice(on: taxes, in: city, mayor: "")?.advice.contains("15%") == true)
         // One with no words of its own isn't given an advisor's.
-        #expect(GameText.english.advice(on: AdvisorTopic(id: "kit", advisor: "kit", condition: .crime), in: city, mayor: "") == nil)
+        #expect(GameText.english.advice(on: AdvisorTopic(id: "finance", advisor: "finance", condition: .crime), in: city, mayor: "") == nil)
     }
 
     @Test func everyPetitionerHasAPleaOfTheirOwn() throws {
@@ -188,20 +188,20 @@ struct GameTextTests {
     /// An advisor's words on one of the game's could be wrong of it once a mod changes what it does.
     @Test func anOrdinanceIsJudgedByWhatItDoes() throws {
         let base = CityDefinitions.base
-        let (kit, ciara, zack) = (base.advisors[0], base.advisors[1], base.advisors[2])
+        let (finance, planning, transport) = (base.advisors[0], base.advisors[1], base.advisors[2])
         var tax = try #require(base.ordinance("salesTax"))
         tax.name = "Shop tax"
-        #expect(Self.opinion(kit, tax).contains("Small change adds up"))
+        #expect(Self.opinion(finance, tax).contains("Small change adds up"))
         tax.money = -6
-        #expect(Self.opinion(kit, tax).contains("costs $24 a year, every year"))
+        #expect(Self.opinion(finance, tax).contains("costs $24 a year, every year"))
         func naps(_ money: Int, _ effects: [OrdinanceEffect: Int]) -> OrdinanceSpec { OrdinanceSpec(id: "naps", name: "Naps", money: money, effects: effects) }
-        #expect(Self.opinion(kit, naps(3, [:])).contains("brings in $12 a year") && Self.opinion(kit, naps(0, [:])).contains("costs nothing"))
-        #expect(Self.opinion(ciara, naps(0, [.crime: -5, .powerCapacity: 5])).contains("all of it helps"))
-        #expect(Self.opinion(ciara, naps(0, [.crime: 5, .powerCapacity: -5])).contains("I can't support that"))
-        #expect(Self.opinion(ciara, naps(0, [.crime: 5, .powerCapacity: 5])).contains("yours to decide"))
-        #expect(Self.opinion(ciara, naps(0, [.crime: 0])).contains("I've no view"))
-        #expect(Self.opinion(zack, naps(0, [.traffic: -5])).contains("I'm for it") && Self.opinion(zack, naps(0, [.traffic: 5])).contains("I'd turn it down"))
-        #expect(Self.opinion(zack, naps(0, [.fires: -5])).contains("sit this one out"))
+        #expect(Self.opinion(finance, naps(3, [:])).contains("brings in $12 a year") && Self.opinion(finance, naps(0, [:])).contains("costs nothing"))
+        #expect(Self.opinion(planning, naps(0, [.crime: -5, .powerCapacity: 5])).contains("all of it helps"))
+        #expect(Self.opinion(planning, naps(0, [.crime: 5, .powerCapacity: -5])).contains("I can't support that"))
+        #expect(Self.opinion(planning, naps(0, [.crime: 5, .powerCapacity: 5])).contains("yours to decide"))
+        #expect(Self.opinion(planning, naps(0, [.crime: 0])).contains("I've no view"))
+        #expect(Self.opinion(transport, naps(0, [.traffic: -5])).contains("I'm for it") && Self.opinion(transport, naps(0, [.traffic: 5])).contains("I'd turn it down"))
+        #expect(Self.opinion(transport, naps(0, [.fires: -5])).contains("sit this one out"))
     }
 
     @Test func aTaxCutIsAskedForAndJudgedInWords() throws {
@@ -253,10 +253,10 @@ struct GameTextTests {
     @Test func aModsOpinionsComeBeforeTheGames() throws {
         let tax = try #require(CityDefinitions.base.ordinance("salesTax")), watch = try #require(CityDefinitions.base.ordinance("neighbourhoodWatch"))
         let naps = OrdinanceSpec(id: "naps", name: "Naps", money: 0, effects: [:])
-        var kit = AdvisorSpec(id: "kit", name: "Kit")
-        kit.opinions = [.init(ordinance: nil, words: "Any {ordinance}."), .init(ordinance: "salesTax", words: "{name}, {mayor}: {money} {nonsense}")]
-        #expect(Self.opinion(kit, tax) == "Kit, Mayor Ann: $24 {nonsense}")
-        #expect(Self.opinion(kit, watch).contains("covers one district") && Self.opinion(kit, naps) == "Any Naps.")
+        var finance = AdvisorSpec(id: "finance", name: "Kit")
+        finance.opinions = [.init(ordinance: nil, words: "Any {ordinance}."), .init(ordinance: "salesTax", words: "{name}, {mayor}: {money} {nonsense}")]
+        #expect(Self.opinion(finance, tax) == "Kit, Mayor Ann: $24 {nonsense}")
+        #expect(Self.opinion(finance, watch).contains("covers one district") && Self.opinion(finance, naps) == "Any Naps.")
         #expect(Self.opinion(AdvisorSpec(id: "moss", name: "Moss"), tax) == "I've no strong view on Sales Tax, Mayor Ann.")
     }
 
@@ -265,10 +265,10 @@ struct GameTextTests {
         let city = CitySimulation(map: map, seed: 1)
         city.perform(.setTaxRate(15))
         let words = AdvisorTopic.Words(headline: "{city} At {figure}%", advice: "{taxRate}% of {population}, {mayor}. {budgetTrouble} {nonsense}")
-        let topic = AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, words: words)
+        let topic = AdvisorTopic(id: "taxes", advisor: "finance", condition: .taxRate, words: words)
         let said = try #require(GameText.english.advice(on: topic, in: city, mayor: "Mayor Ann"))
         #expect(said.headline == "\(city.name) At 15%" && said.advice == "15% of 0, Mayor Ann. {budgetTrouble} {nonsense}")
-        let moss = AdvisorSpec(id: "kit", name: "Moss", role: "Gardener", introduction: "{name} of {city}")
+        let moss = AdvisorSpec(id: "finance", name: "Moss", role: "Gardener", introduction: "{name} of {city}")
         #expect(GameText.english.words(for: moss, mayor: "", city: "Senri") == ("Gardener", "Moss of Senri"))
     }
 
@@ -277,8 +277,8 @@ struct GameTextTests {
         #expect(moss.role == "Advisor" && moss.introduction == "Moss advises the mayor of Senri.")
         // An id that would make the name of a line that isn't an advisor's own.
         #expect(GameText.english.words(for: AdvisorSpec(id: "title", name: "A"), mayor: "", city: "").role == "Advisor")
-        let kit = GameText.english.words(for: AdvisorSpec(id: "kit", name: "Someone Else"), mayor: "Mayor", city: "Senri")
-        #expect(kit.role == "Financial Advisor" && kit.introduction.contains("Someone Else"))
+        let finance = GameText.english.words(for: AdvisorSpec(id: "finance", name: "Someone Else"), mayor: "Mayor", city: "Senri")
+        #expect(finance.role == "Financial Advisor" && finance.introduction.contains("Someone Else"))
     }
 
     @Test func aNameThatLooksLikeAPlaceholderIsOnlyAName() {

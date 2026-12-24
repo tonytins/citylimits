@@ -15,7 +15,7 @@ struct AdvisorDeskTests {
         (start..<(start + seconds)).compactMap { second in desk.lookOver(city, at: Double(second)).map { "\(second) \($0.id)" } }
     }
 
-    private static let taxes = AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(12))
+    private static let taxes = AdvisorTopic(id: "taxes", advisor: "finance", condition: .taxRate, limit: .above(12))
 
     @Test func aTopicIsRaisedOnceItHasLasted() throws {
         let city = try bridgeport([])
@@ -45,7 +45,7 @@ struct AdvisorDeskTests {
     }
 
     @Test func advisorsTakeTurns() throws {
-        let more = AdvisorTopic(id: "more", advisor: "zack", condition: .taxRate, limit: .above(9))
+        let more = AdvisorTopic(id: "more", advisor: "transport", condition: .taxRate, limit: .above(9))
         let city = try bridgeport([])
         var desk = AdvisorDesk(topics: [Self.taxes, more])
         #expect(city.perform(.setTaxRate(15)) == .done)

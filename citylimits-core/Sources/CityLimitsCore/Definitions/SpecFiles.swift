@@ -543,7 +543,8 @@ extension CityDefinitions {
             if let portrait = try Self.artFile(&entry, "portrait", folder) { advisor.portrait = portrait }
             try Self.addOpinions(to: &advisor, &entry)
         }
-        try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
+        func id(_ entry: inout XMLFields) throws(FormatError) -> String { AdvisorSpec.currentID(try Self.id(&entry)) }
+        try Self.each(entries, ids: id) { (entry: inout XMLFields, id: String) throws(FormatError) in
             let name = try Self.name(&entry)
             if let index = advisors.firstIndex(where: { $0.id == id }) {
                 if let name { advisors[index].name = name }
@@ -587,7 +588,7 @@ extension CityDefinitions {
         var topics = advisorTopics
         let advisors = self.advisors
         try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
-            let advisor = entry.string("advisor")
+            let advisor = entry.string("advisor").map(AdvisorSpec.currentID)
             if let advisor, !advisors.contains(where: { $0.id == advisor }) {
                 throw FormatError("\(entry.at("advisor")): '\(advisor)' isn't an advisor.")
             }

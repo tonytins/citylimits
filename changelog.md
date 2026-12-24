@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 0.9.926
+
+- **For modders**: the game's advisors go by their jobs, `finance`, `planning`, and `transport`, rather than `kit`, `ciara`, and `zack`. Mods with the old ids still work.
+
 ## 0.9.925
 
 - **Hosting a region has two tabs**, Players and Rules, in a window that covers less of your city.

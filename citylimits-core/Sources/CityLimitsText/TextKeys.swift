@@ -977,12 +977,12 @@ public enum AdvisorText: String, TextKey {
     /// What an advisor with no lines of their own is, and what's said of them.
     case role
     case introduction
-    case kitRole
-    case kitIntroduction
-    case ciaraRole
-    case ciaraIntroduction
-    case zackRole
-    case zackIntroduction
+    case financeRole
+    case financeIntroduction
+    case planningRole
+    case planningIntroduction
+    case transportRole
+    case transportIntroduction
     /// Above the open petitions, and the answers to one.
     case petitions
     case enact
@@ -1079,55 +1079,55 @@ public enum AdvisorText: String, TextKey {
     case clearRoadsHeadline
     case clearRoadsAdvice
     // What's thought of each of the game's ordinances, by both ids.
-    case kitOnSalesTax
-    case kitOnIncomeTax
-    case kitOnLegalizedGambling
-    case kitOnParkingFines
-    case kitOnNeighbourhoodWatch
-    case kitOnSmokeDetectors
-    case kitOnPollutionControls
-    case kitOnEnergyConservation
-    case kitOnTourismPromotion
-    case kitOnIndustrialPromotion
-    case ciaraOnSalesTax
-    case ciaraOnIncomeTax
-    case ciaraOnLegalizedGambling
-    case ciaraOnParkingFines
-    case ciaraOnNeighbourhoodWatch
-    case ciaraOnSmokeDetectors
-    case ciaraOnPollutionControls
-    case ciaraOnEnergyConservation
-    case ciaraOnTourismPromotion
-    case ciaraOnIndustrialPromotion
-    case zackOnSalesTax
-    case zackOnIncomeTax
-    case zackOnLegalizedGambling
-    case zackOnParkingFines
-    case zackOnNeighbourhoodWatch
-    case zackOnSmokeDetectors
-    case zackOnPollutionControls
-    case zackOnEnergyConservation
-    case zackOnTourismPromotion
-    case zackOnIndustrialPromotion
+    case financeOnSalesTax
+    case financeOnIncomeTax
+    case financeOnLegalizedGambling
+    case financeOnParkingFines
+    case financeOnNeighbourhoodWatch
+    case financeOnSmokeDetectors
+    case financeOnPollutionControls
+    case financeOnEnergyConservation
+    case financeOnTourismPromotion
+    case financeOnIndustrialPromotion
+    case planningOnSalesTax
+    case planningOnIncomeTax
+    case planningOnLegalizedGambling
+    case planningOnParkingFines
+    case planningOnNeighbourhoodWatch
+    case planningOnSmokeDetectors
+    case planningOnPollutionControls
+    case planningOnEnergyConservation
+    case planningOnTourismPromotion
+    case planningOnIndustrialPromotion
+    case transportOnSalesTax
+    case transportOnIncomeTax
+    case transportOnLegalizedGambling
+    case transportOnParkingFines
+    case transportOnNeighbourhoodWatch
+    case transportOnSmokeDetectors
+    case transportOnPollutionControls
+    case transportOnEnergyConservation
+    case transportOnTourismPromotion
+    case transportOnIndustrialPromotion
     // And of any other, by what it does.
-    case kitOnEarner
-    case kitOnCost
-    case kitOnFree
-    case ciaraOnHelp
-    case ciaraOnHarm
-    case ciaraOnMixed
-    case ciaraOnNoEffect
-    case zackOnLessTraffic
-    case zackOnMoreTraffic
-    case zackOnSameTraffic
-    case kitOnTaxCut
-    case kitOnHighTaxCut
-    case ciaraOnTaxCut
-    case zackOnTaxCut
+    case financeOnEarner
+    case financeOnCost
+    case financeOnFree
+    case planningOnHelp
+    case planningOnHarm
+    case planningOnMixed
+    case planningOnNoEffect
+    case transportOnLessTraffic
+    case transportOnMoreTraffic
+    case transportOnSameTraffic
+    case financeOnTaxCut
+    case financeOnHighTaxCut
+    case planningOnTaxCut
+    case transportOnTaxCut
     // And of the game's one deal.
-    case kitOnTpawWarehouse
-    case ciaraOnTpawWarehouse
-    case zackOnTpawWarehouse
+    case financeOnTpawWarehouse
+    case planningOnTpawWarehouse
+    case transportOnTpawWarehouse
     /// What an advisor with no words on it says.
     case opinion
     /// The way from one advisor's opinion to the next one's.

@@ -228,7 +228,7 @@ struct BuildingKindTests {
               <deal petitioner="moss" fee="300"><petition when="population" above="1" priority="60">Vault For {city}</petition></deal>
             </building>
             <petitioner id="moss" name="Moss"/>
-            <advisor id="kit"><opinions><opinion on="deal-seed-vault">Seeds.</opinion></opinions></advisor>
+            <advisor id="finance"><opinions><opinion on="deal-seed-vault">Seeds.</opinion></opinions></advisor>
             """#)
         #expect(definitions.building(Self.warehouse)?.deal == nil)
         let vault = try #require(definitions.building("seed-vault"))

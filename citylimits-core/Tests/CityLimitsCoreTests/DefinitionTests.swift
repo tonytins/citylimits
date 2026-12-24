@@ -255,7 +255,7 @@ struct DefinitionTests {
                 2.moss.introduction ^No hurry, {mayor}.^
                 3.moss.opinion ^Later.^
                 4.moss.opinion.salesTax ^Never.^
-                5.kit.opinion.deal-vault ^Is it locked?^
+                5.finance.opinion.deal-vault ^Is it locked?^
                 """)
             try mod("a-good", "_5_topics", "1.greenery.advice ^Lay a park^\n2.traffic.headline ^Cars!^\n3.traffic.advice ^Fewer.^")
             try mod("a-good", "_6_petitioners", "1.fern.plea ^Please, {mayor}.^\n2.fern.name ^Fern H.^\n3.fern.group ^Leaves^\n4.fern.thanks ^Ta.^\n5.fern.grumble ^Hm.^")
@@ -282,7 +282,7 @@ struct DefinitionTests {
             let moss = try #require(definitions.advisors.first { $0.id == "moss" })
             #expect(moss.name == "Moss" && moss.role == "Parks" && moss.introduction == "No hurry, {mayor}.")
             #expect(moss.opinions == [.init(ordinance: nil, words: "Later."), .init(ordinance: "salesTax", words: "Never.")])
-            #expect(definitions.advisors.first { $0.id == "kit" }?.opinions == [.init(ordinance: "deal-vault", words: "Is it locked?")])
+            #expect(definitions.advisors.first { $0.id == "finance" }?.opinions == [.init(ordinance: "deal-vault", words: "Is it locked?")])
             func topic(_ id: String) -> AdvisorTopic.Words? { definitions.advisorTopics.first { $0.id == id }?.words }
             #expect(topic("greenery") == .init(headline: "Trees Wanted", advice: "Lay a park") && topic("traffic") == .init(headline: "Cars!", advice: "Fewer."))
             let fern = try #require(definitions.petitioners.first { $0.id == "fern" })
@@ -365,6 +365,23 @@ struct DefinitionTests {
         }
     }
 
+    @Test func theAdvisorsFormerIDsStillFindThem() throws {
+        let base = CityDefinitions.base
+        let changed = try base.applying([Self.xml("""
+            <advisor id="kit" role="Banker"/><advisor id="ciara" name="Ciara Diamond"/><advisor id="zack" name="Casey"/>
+            <topic id="crime" advisor="zack"/>
+            """)])
+        #expect(changed.advisors.map(\.id) == ["finance", "planning", "transport"])
+        #expect(changed.advisors.map(\.name) == ["Kit Welsh", "Ciara Diamond", "Casey"] && changed.advisors[0].role == "Banker")
+        #expect(changed.advisorTopics.first { $0.id == "crime" }?.advisor == "transport")
+        // A region's rules name every advisor and whose each topic is.
+        var rules = base.rules { $0 }
+        for (now, then) in [("finance", "kit"), ("planning", "ciara"), ("transport", "zack")] { rules = rules.replacingOccurrences(of: "\"\(now)\"", with: "\"\(then)\"") }
+        #expect(rules.contains("\"kit\""))
+        #expect(try CityDefinitions(rules: rules, art: URL(fileURLWithPath: "/none")) == base)
+        // The same advisor by both ids is one written twice.
+        #expect(throws: FormatError.self) { try base.applying([Self.xml("<advisor id=\"kit\"/><advisor id=\"finance\"/>")]) }
+    }
     @Test func aModAddsAnAdvisorWhoTakesATopicOver() throws {
         let base = CityDefinitions.base
         let changed = try base.applying([Self.xml("""
@@ -372,8 +389,8 @@ struct DefinitionTests {
             <topic id="grid" advisor="moss" when="fireFunding" below="50" people="300"><headline>Trucks  Idle</headline><advice>At {figure}%.</advice></topic>
             <topic id="taxes" when="taxRate" above="9"/>
             <advisor id="moss" name="Moss"/>
-            <advisor id="kit" name="Kit"/>
-            <advisor id="zack" role="Conductor"><introduction>
+            <advisor id="finance" name="Kit"/>
+            <advisor id="transport" role="Conductor"><introduction>
                 All
                 aboard.
                 
@@ -384,17 +401,17 @@ struct DefinitionTests {
         #expect(changed.advisors.map(\.name) == ["Kit", "Ciara Diamond", "Zack Casey", "Moss"])
         let traffic = try #require(changed.advisorTopics.first { $0.id == "traffic" })
         #expect(traffic == AdvisorTopic(id: "traffic", advisor: "moss", condition: .traffic, limit: .above(60)))
-        #expect(changed.advisorTopics.first { $0.id == "taxes" } == AdvisorTopic(id: "taxes", advisor: "kit", condition: .taxRate, limit: .above(9)))
+        #expect(changed.advisorTopics.first { $0.id == "taxes" } == AdvisorTopic(id: "taxes", advisor: "finance", condition: .taxRate, limit: .above(9)))
         #expect(changed.advisorTopics.last == AdvisorTopic(id: "grid", advisor: "moss", condition: .fireFunding, limit: .below(50), people: 300, words: .init(headline: "Trucks Idle", advice: "At {figure}%.")))
         // Changed by what the entry gives, and no more.
-        #expect(changed.advisors[2] == AdvisorSpec(id: "zack", name: "Zack Casey", role: "Conductor", introduction: "All aboard.\n\nMind the gap."))
+        #expect(changed.advisors[2] == AdvisorSpec(id: "transport", name: "Zack Casey", role: "Conductor", introduction: "All aboard.\n\nMind the gap."))
         #expect(changed.advisorTopics.count == base.advisorTopics.count + 1)
         #expect(try base.applying(changed.specFiles()) == changed)
         // They change nothing in a city, so a region's log replays without them.
         #expect(changed.checksum() == base.checksum())
     }
 
-    @Test(arguments: [("advisor", #"name="A">"#, SpecFormat.maxAdvisors), ("petitioner", #"name="A" issue="crime">"#, SpecFormat.maxPetitioners), ("topic", #"advisor="kit" when="brownout"><headline>A</headline><advice>B</advice>"#, SpecFormat.maxAdvisorTopics)])
+    @Test(arguments: [("advisor", #"name="A">"#, SpecFormat.maxAdvisors), ("petitioner", #"name="A" issue="crime">"#, SpecFormat.maxPetitioners), ("topic", #"advisor="finance" when="brownout"><headline>A</headline><advice>B</advice>"#, SpecFormat.maxAdvisorTopics)])
     func advisorsPetitionersAndTopicsHaveAMost(kind: String, rest: String, most: Int) {
         let base = CityDefinitions.base
         let room = most - (["advisor": base.advisors.count, "petitioner": base.petitioners.count][kind] ?? base.advisorTopics.count)
@@ -407,9 +424,9 @@ struct DefinitionTests {
     @Test func modsGiveAnAdvisorOpinionsOfTheirOwn() throws {
         let base = CityDefinitions.base
         let one = try base.applying([Self.xml("""
-            <advisor id="kit"><opinions><opinion on="naps">Sleep is  free.</opinion><opinion>Hm.</opinion></opinions></advisor>
+            <advisor id="finance"><opinions><opinion on="naps">Sleep is  free.</opinion><opinion>Hm.</opinion></opinions></advisor>
             """)])
-        let both = try one.applying([Self.xml(#"<advisor id="kit"><opinions><opinion on="kites">Up.</opinion><opinion>No.</opinion></opinions></advisor>"#)])
+        let both = try one.applying([Self.xml(#"<advisor id="finance"><opinions><opinion on="kites">Up.</opinion><opinion>No.</opinion></opinions></advisor>"#)])
         typealias Opinion = AdvisorSpec.Opinion
         #expect(both.advisors[0].opinions == [Opinion(ordinance: "naps", words: "Sleep is free."), Opinion(ordinance: nil, words: "No."), Opinion(ordinance: "kites", words: "Up.")])
         #expect(try base.applying(both.specFiles()) == both)
@@ -419,10 +436,10 @@ struct DefinitionTests {
     @Test(arguments: [
         (#"<opinion on="naps">A</opinion><opinion on="naps">B</opinion>"#, "'naps' is given twice."), ("<opinion>A</opinion><opinion>B</opinion>", "'any other' is given twice."),
         ("<opinion/>", "needs 1 to 400 characters, not 0."), (#"<opinion on="a nap">A</opinion>"#, "'a nap' needs 1 to 64 letters and digits, starting with a letter."),
-        ((0...SpecFormat.maxOpinions).map { #"<opinion on="a\#($0)">A</opinion>"# }.joined(), "'kit' has 65 opinions, the most there can be."),
+        ((0...SpecFormat.maxOpinions).map { #"<opinion on="a\#($0)">A</opinion>"# }.joined(), "'finance' has 65 opinions, the most there can be."),
     ])
     func anOpinionThatCantBeKeptIsRefused(opinions: String, problem: String) {
-        #expect { try CityDefinitions.base.applying([Self.xml("<advisor id=\"kit\"><opinions>\(opinions)</opinions></advisor>")]) } throws: { error in
+        #expect { try CityDefinitions.base.applying([Self.xml("<advisor id=\"finance\"><opinions>\(opinions)</opinions></advisor>")]) } throws: { error in
             (error as? FormatError)?.message.hasSuffix(problem) == true
         }
     }
@@ -521,10 +538,10 @@ struct DefinitionTests {
         (#"<ordinance id="late-night" name="Curfew" category="safety"/>"#, "line 2, <ordinance> id: 'late-night' needs 1 to 64 letters and digits, starting with a letter."),
         (#"<ordinance id="curfew" name="Curfew" category="bedtime"/>"#, "line 2, <ordinance> category: 'bedtime' is not one of money, safety, environment, business, other."),
         (#"<advisor id="moss"/>"#, "line 2, <advisor> id: 'moss' isn't an advisor yet. A new one needs a name."),
-        (#"<advisor id="kit" portrait="kit.png"/>"#, "line 2, <advisor> portrait: only definitions read from a file can name art."),
-        (#"<advisor id="kit"><introduction> </introduction></advisor>"#, "line 2, <introduction>: needs 1 to 400 characters, not 0."),
+        (#"<advisor id="finance" portrait="finance.png"/>"#, "line 2, <advisor> portrait: only definitions read from a file can name art."),
+        (#"<advisor id="finance"><introduction> </introduction></advisor>"#, "line 2, <introduction>: needs 1 to 400 characters, not 0."),
         (#"<topic id="traffic"><headline>Jam</headline></topic>"#, "line 2, <topic>: needs its headline and its advice together."),
-        (#"<topic id="grid" advisor="kit" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs an advisor, a when, a headline, and advice."),
+        (#"<topic id="grid" advisor="finance" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs an advisor, a when, a headline, and advice."),
         (#"<advisor id="Mr Moss" name="Moss"/>"#, "line 2, <advisor> id: 'Mr Moss' needs 1 to 64 letters and digits, starting with a letter."),
         (#"<topic id="traffic" advisor="moss"/>"#, "line 2, <topic> advisor: 'moss' isn't an advisor."),
         (#"<topic id="traffic" people="-1"/>"#, "line 2, <topic> people: needs a number from 0 to 10000000, not -1."),

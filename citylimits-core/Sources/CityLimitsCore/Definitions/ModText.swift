@@ -198,7 +198,7 @@ extension CityDefinitions {
 
     // `opinion` is what they think of any ordinance, and `opinion.` and an id, what they think of one.
     private mutating func wordAdvisor(_ words: ModWords) throws(FormatError) -> Wording {
-        guard let index = advisors.firstIndex(where: { $0.id == words.id }) else { throw words.isNot("an advisor") }
+        guard let index = advisors.firstIndex(where: { $0.id == AdvisorSpec.currentID(words.id) }) else { throw words.isNot("an advisor") }
         switch words.part {
         case "name": advisors[index].name = try words.name()
         case "role": advisors[index].role = try words.name()

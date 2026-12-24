@@ -29,7 +29,7 @@ struct RulesFileTests {
                 <readings><reading label="Rooms" levels="1 2 3 4 5"/></readings>
               </zoneType>
               <advisor id="moss" name="Moss &amp; Co" role="Gardener" portrait="d.png"><introduction>I'm {name}</introduction></advisor>
-              <advisor id="kit" portrait="e.png"/>
+              <advisor id="finance" portrait="e.png"/>
               <topic id="weeds" advisor="moss" when="crime" above="29" people="30"><headline>Weeds &lt;Up&gt;</headline><advice>{figure} of them</advice></topic>
               <zoneType id="cabin" on="residential" name="Cabins" houses="3"/>
             </definitions>
@@ -73,7 +73,7 @@ struct RulesFileTests {
         (#"<rules version="1"><mod id="x"/><definitions/></rules>"#, "name: is required"),
         (#"<rules version="1"><definitions><zone id="commercial" price="-1"/></definitions></rules>"#, "price"),
         (#"<rules version="1"><definitions><zoneType id="h" on="commercial" name="H"><art drawings="hotel.png"/></zoneType></definitions></rules>"#, "by its hash"),
-        (#"<rules version="1"><definitions><advisor id="kit" portrait="kit.png"/></definitions></rules>"#, "by its hash"),
+        (#"<rules version="1"><definitions><advisor id="finance" portrait="finance.png"/></definitions></rules>"#, "by its hash"),
         (#"<rules version="1"><definitions><zoneType id="h" on="commercial" name="H"><art drawings="more/\#(art)"/></zoneType></definitions></rules>"#, "by its hash"),
         ("<rules version=\"1\">" + String(repeating: "<mod id=\"x\" name=\"X\"/>", count: 65) + "<definitions/></rules>", "65 mods"),
         (String(repeating: " ", count: SpecFormat.maxFileBytes + 1), "bytes"),

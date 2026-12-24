@@ -1,5 +1,6 @@
 /// Someone who advises the mayor. Mods can change the game's and add their own.
 public struct AdvisorSpec: Hashable, Sendable {
+    /// Their job rather than their name for the game's own, so one can be renamed or replaced.
     public var id: String
     public var name: String
     /// What they do and how they introduce themselves, in a mod's words, or nil for the game's own.
@@ -9,6 +10,13 @@ public struct AdvisorSpec: Hashable, Sendable {
     public var portrait: String?
     /// What they think of ordinances, in a mod's words, one to an ordinance.
     public var opinions: [Opinion] = []
+
+    /// The game's advisors went by their first names before 0.9.926, and regions and mods from then
+    /// still say so.
+    private static let formerIDs = ["kit": "finance", "ciara": "planning", "zack": "transport"]
+
+    /// The id an advisor goes by now, for one that may be from before.
+    static func currentID(_ id: String) -> String { formerIDs[id] ?? id }
 
     public struct Opinion: Hashable, Sendable {
         /// The ordinance's id, or nil for any they have no other words on.

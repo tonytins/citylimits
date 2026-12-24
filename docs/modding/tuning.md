@@ -64,7 +64,7 @@ Words can go in the XML, beside the numbers, or in tables of their own, as [the 
 - Each line has a number of its own, then the id, then what it says. The limits are the same as in the XML.
 - The table's words win over the XML's, and what it leaves out stays as the XML has it.
 - A table only words what's there. A new ordinance, advisor, or anything else still needs its `name` in the XML, and a new topic its headline and advice. That way the mod also works in a version that doesn't know the table.
-- It can word the game's own, such as `kit` or `coal`, and another mod's, if that mod's id comes first. A topic of the game's needs both its headline and its advice.
+- It can word the game's own, such as `finance` or `coal`, and another mod's, if that mod's id comes first. A topic of the game's needs both its headline and its advice.
 - The tax cut's headline is `taxCut.petition`, in `_1_ordinances.cst`. A headline for something nobody asks for is ignored.
 - [Readings](#what-the-query-window-says) stay in the XML.
 - A percent sign is written `%%`, and a text can't hold a caret.
@@ -501,7 +501,7 @@ A city has one loan from each at a time, and keeps the terms it borrowed on, wha
 
 Advisors speak up about what's going on in the city, each about their own topics. The Meet window shows them all, and each opens in a window of their own. Each has a headline on the news ticker, without their name, that opens into advice. A [run with no window](../../AGENTS.md#build-and-test) logs what each would raise, such as `advisor Moss would raise greenery`. The [parks advisor example](./examples/parks-advisor/README.md) is a whole mod that adds one, to copy and change.
 
-An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an advisor there already changes what it gives, such as Kit's portrait. There can be 16 in all.
+An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an advisor there already changes what it gives, such as their name or portrait. The game's go by their jobs: `finance`, `planning`, and `transport`. Before 0.9.926 those were `kit`, `ciara`, and `zack`, which still work. There can be 16 in all.
 
 | In `<advisor>` | What it changes | Limits |
 |---|---|---|
@@ -543,9 +543,9 @@ The game's own:
 
 | Advisor | Topics |
 |---|---|
-| `kit`, Kit Welsh | `loan`, `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime`, `safeStreets` |
-| `ciara`, Ciara Diamond | `power`, `pollution`, `housing`, `shops`, `jobs`, `cleanAir` |
-| `zack`, Zack Casey | `traffic`, `roads`, `clearRoads` |
+| `finance`, Kit Welsh | `loan`, `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime`, `safeStreets` |
+| `planning`, Ciara Diamond | `power`, `pollution`, `housing`, `shops`, `jobs`, `cleanAir` |
+| `transport`, Zack Casey | `traffic`, `roads`, `clearRoads` |
 
 `safeStreets`, `cleanAir`, and `clearRoads` are good news, for a city of 5000 people or more.
 
@@ -556,7 +556,7 @@ An advisor's window has one piece of advice at a time: what the headline was abo
 With a petition open, the mayor can ask the advisors about it, one after another, starting with whoever looks after its issue.
 
 ```xml
-<advisor id="kit">
+<advisor id="finance">
   <opinions>
     <opinion on="bikeLanes">I've nothing against bicycles, {mayor}. This is {money} a year for paint, and I'd save it.</opinion>
     <opinion>I'd have to see the receipts for {ordinance}.</opinion>
