@@ -4,7 +4,7 @@ import Hudini
 import Raylib
 
 /// The budget (`Interface/budget.uix`), in a modal window that pauses the city: a tab for income,
-/// one for expenses, and one for loans, with the totals under all three. It opens by itself when a
+/// one for expenses, and one for loans, with a line of totals under all three. It opens by itself when a
 /// year needs attention, saying why.
 @MainActor
 final class BudgetWindow {
@@ -36,7 +36,7 @@ final class BudgetWindow {
 
     // The lenders' cards, left to right, and a card's rows, top to bottom.
     private static let cards = ["first", "second", "third"]
-    private static let rows = ["One", "Two", "Three", "Four"]
+    private static let rows = ["One", "Two", "Three"]
 
     let frame: WindowFrame
     private let view = Interface.view("budget", fallbackSize: Vector2(x: 540, y: 412))
@@ -76,7 +76,9 @@ final class BudgetWindow {
 
     // A card's button borrows from its lender, or pays off the loan there is.
     private func press(_ name: String) {
-        guard let card = Self.cards.firstIndex(where: { name == $0 + "Act" }), city.definitions.economy.lenders.indices.contains(card) else { return }
+        guard let card = Self.cards.firstIndex(where: { name == $0 + "Act" || name == $0 + "PayOff" }),
+            city.definitions.economy.lenders.indices.contains(card)
+        else { return }
         let lender = city.definitions.economy.lenders[card]
         guard city.budget.loans[lender.id] != nil else {
             onBorrow?(lender)
@@ -134,17 +136,15 @@ final class BudgetWindow {
             view.setHidden(contracts == (0, 0), named: name)
         }
 
-        show("income", outlook.soFar.income, outlook.yearEnd.income)
-        show("expenses", outlook.soFar.expenses, outlook.yearEnd.expenses)
-        showSigned("cashFlow", outlook.soFar.cashFlow, outlook.yearEnd.cashFlow)
-        showSigned("funds", city.treasury.funds, outlook.fundsAtYearEnd)
-        if let last = city.budget.lastYear {
-            view.show(
-                gameText.string(BudgetText.lastYear, Figures.money(last.income), Figures.money(last.expenses), Figures.money(last.cashFlow)),
-                named: "lastYear", warning: last.needsAttention)
-        } else {
-            view.show(gameText.string(BudgetText.noYearYet), named: "lastYear", warning: false)
+        for (name, soFar, yearEnd) in [
+            ("income", outlook.soFar.income, outlook.yearEnd.income), ("expenses", outlook.soFar.expenses, outlook.yearEnd.expenses),
+        ] {
+            view.setText(Figures.money(soFar), named: name + "SoFar")
+            view.setText(Figures.money(yearEnd), named: name + "YearEnd")
         }
+        view.show(Figures.money(city.treasury.funds), named: "funds", warning: city.treasury.funds < 0)
+        view.showChange(outlook.yearEnd.cashFlow, named: "thisYear")
+        view.showChange(city.budget.lastYear?.cashFlow, named: "lastYear", otherwise: gameText.string(BudgetText.noYearYet))
     }
 
     private func showLoans() {
@@ -152,16 +152,11 @@ final class BudgetWindow {
         for (index, card) in Self.cards.enumerated() where lenders.indices.contains(index) {
             let (lender, loan) = (lenders[index], city.budget.loans[lenders[index].id])
             view.setText(lender.name, named: card + "Lender")
+            view.setText(loan.map { gameText.string(BudgetText.owed, Figures.money($0.owed)) } ?? Figures.money(lender.amount), named: card + "Amount")
             let rows: [(label: BudgetText, value: String)] = if let loan {
-                [
-                    (.owed, Figures.money(loan.owed)), (.yearly, Figures.money(loan.payment)), (.left, Self.years(loan.yearsLeft)),
-                    (.overdue, Figures.money(loan.overdue)),
-                ]
+                [(.yearly, Figures.money(loan.payment)), (.left, Self.years(loan.yearsLeft)), (.overdue, Figures.money(loan.overdue))]
             } else {
-                [
-                    (.lends, Figures.money(lender.amount)), (.payBack, Figures.money(lender.payBack)), (.yearly, Figures.money(lender.payment)),
-                    (.lasts, Self.years(lender.years)),
-                ]
+                [(.payBack, Figures.money(lender.payBack)), (.yearly, Figures.money(lender.payment)), (.lasts, Self.years(lender.years))]
             }
             let isOverdue = (loan?.overdue ?? 0) > 0
             for (row, shown) in zip(Self.rows, rows) {
@@ -170,11 +165,14 @@ final class BudgetWindow {
                 view.setText(isHidden ? "" : gameText.string(shown.label), named: card + row + "Label")
                 view.setText(isHidden || shown.label == .overdue ? "" : shown.value, named: card + row)
             }
-            view.setText(isOverdue ? rows[3].value : "", named: card + "FourWarning")
-            view.setText(gameText.string(loan == nil ? BudgetText.borrow : .payOff), named: card + "Act")
+            view.setText(isOverdue ? rows[2].value : "", named: card + "ThreeWarning")
+            // Borrowing is a card's way on, and paying off isn't, so each has a button of its own look.
             let canAct = loan.map { city.treasury.canAfford($0.owed) } ?? (city.refusal(toBorrowFrom: lender.id) == nil)
-            view.setDisabled(!canAct, named: card + "Act")
-            view.setHidden(!orders.canBeGiven || !lends, named: card + "Act")
+            for (button, label, isShown) in [("Act", BudgetText.borrow, loan == nil), ("PayOff", .payOff, loan != nil)] {
+                view.setText(gameText.string(label), named: card + button)
+                view.setDisabled(!canAct, named: card + button)
+                view.setHidden(!isShown || !orders.canBeGiven || !lends, named: card + button)
+            }
         }
         let loans = city.budget.loans
         let (note, isWarning): (String, Bool) =
@@ -191,21 +189,21 @@ final class BudgetWindow {
         count == 1 ? gameText.string(BudgetText.oneYear) : gameText.string(BudgetText.years, count)
     }
 
+    // A line that comes to nothing by the year's end isn't in bold.
     private func show(_ line: String, _ soFar: Int, _ yearEnd: Int) {
         view.setText(Figures.money(soFar), named: line + "SoFar")
-        view.setText(Figures.money(yearEnd), named: line + "YearEnd")
+        for (name, isShown) in [("YearEnd", yearEnd != 0), ("YearEndNone", yearEnd == 0)] {
+            view.setText(Figures.money(yearEnd), named: line + name)
+            view.setHidden(!isShown, named: line + name)
+        }
     }
 
-    private func showSigned(_ line: String, _ soFar: Int, _ yearEnd: Int) {
-        view.show(Figures.money(soFar), named: line + "SoFar", warning: soFar < 0)
-        view.show(Figures.money(yearEnd), named: line + "YearEnd", warning: yearEnd < 0)
-    }
-
-    /// Draws the window, with an edge around each lender's card.
+    /// Draws the window, with a line over the page's total.
     func draw(in window: Rectangle) {
         frame.draw(in: window)
-        guard view.isSelected(named: "loansTab") else { return }
-        for card in Self.cards { view.outline(card + "Card", in: window) }
+        for tab in [Tab.income, .expenses] where view.isSelected(named: tab.rawValue + "Tab") {
+            view.fill(tab.rawValue + "Rule", with: Interface.theme.border, in: window)
+        }
     }
 
     /// Why a settled year opens the budget by itself, or nil when it doesn't need to: the money ran

@@ -90,7 +90,7 @@ Left to right:
 - a pause and play button
 - the date, as a month and a year (`MM/YYYY`), since the calendar counts quarters of a month and not days
 - three speed buttons that double as a meter: one lit is Normal, two Fast, three Super fast
-- the city's name, which opens the city panel
+- the city's name, which opens the city panel: an overview, the ordinances, and a challenge's goals, on tabs in one size of window
 - a residential, commercial, and industrial demand meter, in the zones' own colours, whose bars rise above or fall below a middle line; it opens the demand chart
 - the funds, which open the budget, as its button on the strip does
 - the population

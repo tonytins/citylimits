@@ -18,6 +18,17 @@ extension UIView {
         setHidden(!warning, named: name + "Warning")
     }
 
+    /// Shows money gained in the control called `name` + "Good", which is green, and money lost in
+    /// `name` + "Warning", which is red. Neither, or `otherwise` for no amount, goes in `name`.
+    func showChange(_ amount: Int?, named name: String, otherwise: String = "") {
+        let text = amount.map(Figures.change) ?? otherwise
+        let change = amount ?? 0
+        for (twin, isShown) in [(name, change == 0), (name + "Good", change > 0), (name + "Warning", change < 0)] {
+            setText(text, named: twin)
+            setHidden(!isShown, named: twin)
+        }
+    }
+
     /// What's in a field, without the spaces around it.
     func trimmed(_ name: String) -> String { (text(named: name) ?? "").trimmingCharacters(in: .whitespaces) }
 
@@ -46,6 +57,13 @@ func closeOrMinimize(_ event: WindowFrame.Event, _ frame: WindowFrame, in window
 extension UIView {
     /// Makes the window as high as what it shows, over the margin every window has.
     func fitHeight() { setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: 12))) }
+
+    /// Fills a place the document leaves for it with a colour, in a window drawn at `window`.
+    func fill(_ place: String, with color: Color, in window: Rectangle) {
+        let content = WindowFrame.content(in: window)
+        guard let bounds = bounds(named: place, at: Vector2(x: content.x, y: content.y)) else { return }
+        DrawRectangleRec(bounds, color)
+    }
 
     /// Draws an edge around a picture, in a window drawn at `window`.
     func outline(_ picture: String, in window: Rectangle) {

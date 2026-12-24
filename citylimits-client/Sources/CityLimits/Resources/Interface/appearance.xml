@@ -20,6 +20,7 @@
        about. Headings and values are bold, and what's beside them isn't. The accent is only for
        what can be clicked or is chosen, and red for a problem or money going out. -->
   <Style name="largeFigure" textColor="text" font="bold" fontSize="largeTitle"/>
+  <Style name="largeGood" textColor="#14501A" font="bold" fontSize="largeTitle"/>
   <Style name="largeWarning" textColor="#96101A" font="bold" fontSize="largeTitle"/>
   <Style name="heading" textColor="text" font="bold" fontSize="body"/>
   <Style name="value" textColor="text" font="bold" fontSize="body"/>
@@ -31,12 +32,16 @@
   <Style name="smallFigure" textColor="text" fontSize="caption"/>
   <Style name="small" textColor="secondaryText" fontSize="caption"/>
   <Style name="note" textColor="text" font="bold" fontSize="caption"/>
+  <Style name="smallGood" textColor="#14501A" fontSize="caption"/>
   <Style name="smallWarning" textColor="#96101A" fontSize="caption"/>
 
   <Style name="onPhoto" textColor="#EBF0F6" fontSize="body"/>
 
   <!-- A list, or an empty one put behind a window's text as a pale panel, as Hudini has no panels. -->
   <Style name="list" backgroundColor="inputBackground"/>
+  <!-- The same, for money coming in and going out. -->
+  <Style name="incomePanel" backgroundColor="#E4EFE7"/>
+  <Style name="expensesPanel" backgroundColor="#F5E8E9"/>
 
   <!-- The zones' names, in their colours. -->
   <Style name="residential" textColor="#14501A" font="bold" fontSize="body"/>

@@ -175,6 +175,9 @@ enum Figures {
         amount < 0 ? "-$\(NewsDesk.grouped(-amount))" : "$\(NewsDesk.grouped(amount))"
     }
 
+    /// An amount of money gained or lost, such as +$244 or -$774.
+    static func change(_ amount: Int) -> String { amount > 0 ? "+" + money(amount) : money(amount) }
+
     static func count(_ value: Int) -> String { NewsDesk.grouped(value) }
 
     /// A whole number the player typed, with the dollar sign and commas the game writes or without.

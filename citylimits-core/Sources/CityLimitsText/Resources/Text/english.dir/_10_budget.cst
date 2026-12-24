@@ -4,7 +4,6 @@
 3.lastYearLabel ^Last year^
 4.continue ^Continue^
 5.title ^Budget^
-16.lastYear ^Collected %s, paid %s, cash flow %s^
 17.noYearYet ^No full year yet^
 18.moneyRanOut ^The money ran out, and funding was cut^
 19.upkeepOverTaxes ^The city spent %s, more than the %s it took in^
@@ -28,18 +27,17 @@
 34.percent ^%s%%^
 
 // The totals under them.
-35.cashFlow ^Cash flow^
+56.thisYear ^This year^
 36.shortOfMoney ^There isn't the money to pay for all of this^
 
 // Loans: the line under the expenses, the reason a year opens the budget, and a card for each
 // lender, before a loan and while there's one.
 37.loans ^Loans^
 38.loanMissed ^%s owed on loans went unpaid^
-39.lends ^Lends^
 40.payBack ^Pay back^
 41.yearly ^A year^
 42.lasts ^For^
-43.owed ^Owed^
+57.owed ^%s owed^
 44.left ^Left^
 45.overdue ^Overdue^
 46.oneYear ^1 year^

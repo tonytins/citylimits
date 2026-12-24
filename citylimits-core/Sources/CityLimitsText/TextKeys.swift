@@ -233,7 +233,6 @@ public enum BudgetText: String, TextKey {
     public static let table = 10
 
     case title
-    case lastYear
     case noYearYet
     case moneyRanOut
     case upkeepOverTaxes
@@ -241,7 +240,6 @@ public enum BudgetText: String, TextKey {
     case percent
     case shortOfMoney
     case loanMissed
-    case lends
     case payBack
     case yearly
     case lasts
@@ -261,9 +259,8 @@ public enum BudgetText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .percent, .loanMissed, .years, .loanTerms: 1
+        case .percent, .loanMissed, .years, .loanTerms, .owed: 1
         case .upkeepOverTaxes, .contracts: 2
-        case .lastYear: 3
         default: 0
         }
     }
@@ -298,22 +295,17 @@ public enum DemandText: String, TextKey {
     }
 }
 
-/// The city panel: the city, its challenge, and its ordinances.
+/// The city panel: an overview of the city, its ordinances, and the goals of its challenge.
 public enum CityPanelText: String, TextKey {
     public static let table = 12
 
     case copySeed
-    case challengeLabel
     case event
     case renameKeys
     case renameHint
-    case thisYear
-    case lastYear
     case noYearYet
     case seed
     case copied
-    case scenarioLabel
-    case ends
     case beingEdited
     case underWay
     case lost
@@ -321,11 +313,10 @@ public enum CityPanelText: String, TextKey {
     case moreEvents
     case noEvents
     case goalsLabel
+    case goal
     case goalMet
     case goalNotYet
     case goalMissed
-    case ordinanceHint
-    case ordinanceMoney
     case noEffects
     case effects
     case residentialEffect
@@ -336,18 +327,19 @@ public enum CityPanelText: String, TextKey {
     case firesEffect
     case powerEffect
     case trafficEffect
-    case moneyPerThousand
     case ordinancesNone
     case mayor
     case mayorLength
+    case people
+    case perThousand
+    case enacted
 
     public var variables: Int {
         switch self {
-        case .thisYear, .lastYear, .seed, .mayorLength, .ends, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
+        case .seed, .mayorLength, .people, .enacted, .moreEvents, .goalsLabel, .goalMet, .goalNotYet, .goalMissed,
             .noEffects, .residentialEffect, .commercialEffect, .industrialEffect, .crimeEffect, .pollutionEffect,
-            .firesEffect, .powerEffect, .trafficEffect, .moneyPerThousand: 1
-        case .event, .effects: 2
-        case .ordinanceMoney: 3
+            .firesEffect, .powerEffect, .trafficEffect: 1
+        case .event, .goal, .effects: 2
         default: 0
         }
     }

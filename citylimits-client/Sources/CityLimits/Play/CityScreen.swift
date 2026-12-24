@@ -456,7 +456,7 @@ final class CityScreen {
         let wasTyping = isTyping() || cityPanel.isTyping
         // Windows sit above everything else, so they take the pointer first; their handlers act.
         wholeWindows.update()
-        cityPanel.handleOrdinances(isFront: windows.frontWindow === cityPanel.frame)
+        cityPanel.scrollOrdinances(isFront: windows.frontWindow === cityPanel.frame)
         if windows.hasModal {
             view.cancelStroke()
             // Escape closes the window in front, and the budget closes with Enter or B too; a
@@ -524,7 +524,7 @@ final class CityScreen {
         case .funds: openBudget()
         case .demand: demand.open(in: windows)
         case .help: help.toggle(in: windows)
-        case .cityName: openCityPanel(.city)
+        case .cityName: openCityPanel()
         case .link(let item): openLink(item)
         }
     }
@@ -580,7 +580,7 @@ final class CityScreen {
         }
     }
 
-    func openCityPanel(_ tab: CityPanelWindow.Tab) {
+    func openCityPanel(_ tab: CityPanelWindow.Tab? = nil) {
         view.cancelStroke()
         cityPanel.open(tab, in: windows)
     }

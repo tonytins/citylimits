@@ -1,60 +1,123 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The city panel, a modal window that pauses the city. Its title is the city's name, edited in
-     place, and its toolbar items are tabs: the city and its ordinances. A city played as a
-     challenge widens the City tab with the challenge and its goals. The game draws the ordinances,
-     whose number mods can change, into their region. -->
+     place, and it's one size on all its tabs: an overview, the ordinances, and the goals of the
+     challenge the city is played as, which is dimmed without one. An empty list is a pale panel
+     behind what's on it. -->
 <UIScript version="1">
-  <Window width="420" height="226"/>
+  <!-- Every tab begins at 16, under where a name that can't be used is reported. -->
+  <Window width="420" height="300"/>
 
   <TitleField name="cityName" placeholder="Name your city"/>
-  <ToolbarItem name="cityTab" title="City"/>
-  <ToolbarItem name="ordinancesTab" title="Ordinances"/>
+  <ToolbarItem name="cityTab" title="Overview" tab="city"/>
+  <ToolbarItem name="ordinancesTab" title="Ordinances" tab="ordinances"/>
+  <ToolbarItem name="goalsTab" title="Goals" tab="goals"/>
 
   <String name="renamed" table="12" index="1"/>
-  <String name="demandLabel" table="12" index="2"/>
   <String name="copySeed" table="12" index="3"/>
-  <String name="challengeLabel" table="12" index="4"/>
   <String name="eventsLabel" table="12" index="5"/>
   <String name="editScenario" table="12" index="6"/>
+  <String name="peopleColumn" table="12" index="64"/>
+  <String name="demandColumn" table="12" index="65"/>
+  <String name="residents" table="12" index="66"/>
+  <String name="commerce" table="12" index="67"/>
+  <String name="industry" table="12" index="68"/>
+  <String name="funds" table="12" index="69"/>
+  <String name="thisYear" table="12" index="70"/>
+  <String name="lastYear" table="12" index="71"/>
+  <String name="perThousand" table="12" index="73"/>
 
-  <!-- City -->
-  <Text name="renameNote" x="12" y="7" width="396" height="12" style="small"/>
-  <Text name="renamed" x="12" y="7" width="396" height="12" style="note" string="renamed"/>
-  <Text name="date" x="12" y="28" width="196" height="14" style="figure"/>
-  <Text name="mayor" x="212" y="29" width="196" height="12" style="small"/>
-  <!-- Offline, the mayor's name, which opens the window that changes it. -->
-  <Button name="nameMayor" x="212" y="24" width="196" height="22" style="link"/>
-  <Text name="population" x="12" y="50" width="396" height="14" style="value"/>
-  <Text name="breakdown" x="12" y="69" width="396" height="12" style="small"/>
-  <Text name="demandLabel" x="12" y="90" width="64" height="14" style="figure" string="demandLabel"/>
-  <Text name="residential" x="80" y="90" width="84" height="14" style="residential"/>
-  <Text name="commercial" x="168" y="90" width="84" height="14" style="commercial"/>
-  <Text name="industrial" x="256" y="90" width="92" height="14" style="industrial"/>
-  <Text name="funds" x="12" y="114" width="396" height="14" style="value"/>
-  <Text name="fundsWarning" x="12" y="114" width="396" height="14" style="warning"/>
-  <Text name="thisYear" x="12" y="136" width="396" height="14" style="figure"/>
-  <Text name="thisYearWarning" x="12" y="136" width="396" height="14" style="warning"/>
-  <Text name="lastYear" x="12" y="158" width="396" height="14" style="figure"/>
-  <Text name="lastYearWarning" x="12" y="158" width="396" height="14" style="warning"/>
-  <Text name="seed" x="12" y="194" width="150" height="14" style="figure"/>
-  <Button name="copySeed" x="160" y="190" width="100" height="22" style="link" string="copySeed"/>
+  <Tab name="city">
+    <Text name="population" x="12" y="16" width="230" height="20" style="largeFigure"/>
+    <Text name="date" x="236" y="22" width="172" height="12" style="small" alignment="right"/>
+    <List name="zonesPanel" x="12" y="42" width="396" height="92" style="list"/>
+    <Text name="peopleColumn" x="150" y="50" width="120" height="12" style="small" string="peopleColumn" alignment="right"/>
+    <Text name="demandColumn" x="278" y="50" width="120" height="12" style="small" string="demandColumn" alignment="right"/>
+    <Visual name="residentialMark" x="22" y="70" width="10" height="10"/>
+    <Text name="residentialLabel" x="40" y="68" width="110" height="14" style="figure" string="residents"/>
+    <Text name="residentialPeople" x="150" y="68" width="120" height="14" style="value" alignment="right"/>
+    <Text name="residentialDemand" x="278" y="68" width="120" height="14" style="figure" alignment="right"/>
+    <Visual name="commercialMark" x="22" y="91" width="10" height="10"/>
+    <Text name="commercialLabel" x="40" y="89" width="110" height="14" style="figure" string="commerce"/>
+    <Text name="commercialPeople" x="150" y="89" width="120" height="14" style="value" alignment="right"/>
+    <Text name="commercialDemand" x="278" y="89" width="120" height="14" style="figure" alignment="right"/>
+    <Visual name="industrialMark" x="22" y="112" width="10" height="10"/>
+    <Text name="industrialLabel" x="40" y="110" width="110" height="14" style="figure" string="industry"/>
+    <Text name="industrialPeople" x="150" y="110" width="120" height="14" style="value" alignment="right"/>
+    <Text name="industrialDemand" x="278" y="110" width="120" height="14" style="figure" alignment="right"/>
+    <List name="moneyPanel" x="12" y="144" width="396" height="86" style="list"/>
+    <Text name="fundsLabel" x="22" y="157" width="120" height="14" style="heading" string="funds"/>
+    <Text name="funds" x="150" y="154" width="248" height="20" style="largeFigure" alignment="right"/>
+    <Text name="fundsWarning" x="150" y="154" width="248" height="20" style="largeWarning" alignment="right"/>
+    <Text name="thisYearLabel" x="22" y="182" width="120" height="14" style="dim" string="thisYear"/>
+    <Text name="thisYear" x="150" y="182" width="248" height="14" style="figure" alignment="right"/>
+    <Text name="thisYearGood" x="150" y="182" width="248" height="14" style="good" alignment="right"/>
+    <Text name="thisYearWarning" x="150" y="182" width="248" height="14" style="warning" alignment="right"/>
+    <Text name="lastYearLabel" x="22" y="204" width="120" height="14" style="dim" string="lastYear"/>
+    <Text name="lastYear" x="150" y="204" width="248" height="14" style="figure" alignment="right"/>
+    <Text name="lastYearGood" x="150" y="204" width="248" height="14" style="good" alignment="right"/>
+    <Text name="lastYearWarning" x="150" y="204" width="248" height="14" style="warning" alignment="right"/>
+    <Text name="renameNote" x="12" y="242" width="396" height="12" style="small"/>
+    <Text name="renamed" x="12" y="242" width="396" height="12" style="note" string="renamed"/>
+    <!-- In a region, whose city it is. Offline, the mayor's name opens the window that changes it. -->
+    <Text name="mayor" x="12" y="271" width="196" height="12" style="small"/>
+    <Button name="nameMayor" x="12" y="266" width="196" height="22" style="link"/>
+    <Text name="seed" x="212" y="271" width="136" height="12" style="small" alignment="right"/>
+    <Button name="copySeed" x="352" y="266" width="56" height="22" style="link" string="copySeed"/>
+  </Tab>
 
-  <Text name="challengeLabel" x="440" y="27" width="268" height="12" style="small" string="challengeLabel"/>
-  <Text name="challengeName" x="440" y="44" width="268" height="14" style="heading"/>
-  <Text name="ends" x="440" y="66" width="268" height="14" style="figure"/>
-  <Text name="state" x="440" y="88" width="268" height="14" style="dim"/>
-  <Text name="stateWarning" x="440" y="88" width="268" height="14" style="warning"/>
-  <Text name="stateWon" x="440" y="88" width="268" height="14" style="good"/>
-  <Text name="eventsLabel" x="440" y="113" width="268" height="12" style="small" string="eventsLabel"/>
-  <Text name="events" x="440" y="130" width="268" height="84" style="figure"/>
-  <Text name="goalsLabel" x="12" y="228" width="696" height="14" style="heading"/>
-  <Text name="goals" x="20" y="250" width="420" height="120" style="small"/>
-  <Text name="goalStates" x="500" y="250" width="208" height="120" style="small" alignment="right"/>
-  <Button name="editScenario" x="12" y="380" width="140" height="26" string="editScenario" style="button"/>
+  <!-- A row for each ordinance in view, which scroll when mods add more. What they earn and cost is
+       under them, or what the one under the pointer does, with a mod's description of it. -->
+  <Tab name="ordinances">
+    <List name="ordinanceList" x="12" y="16" width="396" height="228" style="list"/>
+    <Checkbox name="ordinance0" x="22" y="20" width="276" height="22" style="figure"/>
+    <Text name="ordinance0Money" x="302" y="24" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance0MoneyWarning" x="302" y="24" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance1" x="22" y="42" width="276" height="22" style="figure"/>
+    <Text name="ordinance1Money" x="302" y="46" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance1MoneyWarning" x="302" y="46" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance2" x="22" y="64" width="276" height="22" style="figure"/>
+    <Text name="ordinance2Money" x="302" y="68" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance2MoneyWarning" x="302" y="68" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance3" x="22" y="86" width="276" height="22" style="figure"/>
+    <Text name="ordinance3Money" x="302" y="90" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance3MoneyWarning" x="302" y="90" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance4" x="22" y="108" width="276" height="22" style="figure"/>
+    <Text name="ordinance4Money" x="302" y="112" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance4MoneyWarning" x="302" y="112" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance5" x="22" y="130" width="276" height="22" style="figure"/>
+    <Text name="ordinance5Money" x="302" y="134" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance5MoneyWarning" x="302" y="134" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance6" x="22" y="152" width="276" height="22" style="figure"/>
+    <Text name="ordinance6Money" x="302" y="156" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance6MoneyWarning" x="302" y="156" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance7" x="22" y="174" width="276" height="22" style="figure"/>
+    <Text name="ordinance7Money" x="302" y="178" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance7MoneyWarning" x="302" y="178" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance8" x="22" y="196" width="276" height="22" style="figure"/>
+    <Text name="ordinance8Money" x="302" y="200" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance8MoneyWarning" x="302" y="200" width="90" height="14" style="warning" alignment="right"/>
+    <Checkbox name="ordinance9" x="22" y="218" width="276" height="22" style="figure"/>
+    <Text name="ordinance9Money" x="302" y="222" width="90" height="14" style="good" alignment="right"/>
+    <Text name="ordinance9MoneyWarning" x="302" y="222" width="90" height="14" style="warning" alignment="right"/>
+    <Text name="perThousand" x="12" y="252" width="196" height="12" style="small" string="perThousand"/>
+    <Text name="enacted" x="208" y="252" width="200" height="12" style="smallGood" alignment="right"/>
+    <Text name="enactedWarning" x="208" y="252" width="200" height="12" style="smallWarning" alignment="right"/>
+    <Text name="enactedNone" x="208" y="252" width="200" height="12" style="small" alignment="right"/>
+    <Text name="ordinanceNote" x="12" y="252" width="396" height="12" style="small"/>
+    <Text name="ordinanceAbout0" x="12" y="266" width="396" height="12" style="small"/>
+    <Text name="ordinanceAbout1" x="12" y="280" width="396" height="12" style="small"/>
+  </Tab>
 
-  <!-- Ordinances -->
-  <Region name="ordinances" x="12" y="8" width="396" height="10"/>
-  <Text name="ordinanceNote" x="12" y="19" width="396" height="12" style="small"/>
-  <Text name="ordinanceAbout0" x="12" y="33" width="396" height="12" style="small"/>
-  <Text name="ordinanceAbout1" x="12" y="47" width="396" height="12" style="small"/>
+  <Tab name="goals">
+    <Text name="challengeName" x="12" y="16" width="280" height="20" style="largeFigure"/>
+    <Text name="state" x="296" y="20" width="112" height="14" style="dim" alignment="right"/>
+    <Text name="stateWarning" x="296" y="20" width="112" height="14" style="warning" alignment="right"/>
+    <Text name="stateWon" x="296" y="20" width="112" height="14" style="good" alignment="right"/>
+    <Text name="goalsLabel" x="12" y="44" width="396" height="14" style="heading"/>
+    <List name="goalList" x="12" y="64" width="396" height="112" style="list" selectable="true"/>
+    <Text name="eventsLabel" x="12" y="188" width="396" height="14" style="heading" string="eventsLabel"/>
+    <List name="events" x="12" y="208" width="396" height="80" style="list" selectable="true"/>
+    <!-- In the scenario editor, under a shorter list of disasters. -->
+    <Button name="editScenario" x="12" y="260" width="140" height="28" string="editScenario" style="button"/>
+  </Tab>
 </UIScript>

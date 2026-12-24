@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The budget, a modal window that pauses the city while it's open. It opens by itself when a
-     year needs attention, with the reason over the columns. It has a tab for income and one for
+     year needs attention, with the reason over the totals. It has a tab for income and one for
      expenses, a line for each thing, with the year so far and what it comes to by the year's end,
-     and one for loans, with a card for each lender. The same totals are under all three. A slider
-     sets the taxes a percent at a time, and funding by five. The totals that can go below zero have
-     a warning twin in red, and the game shows one or the other. -->
+     and one for loans, with a card for each lender. One line of totals is under all three. A slider
+     sets the taxes a percent at a time, and funding by five. What can be a problem has a red twin,
+     and what can be good news a green one, and the game shows one of them. An empty list is a panel
+     behind what's on it. -->
 <UIScript version="1">
   <Window width="540" height="412"/>
 
@@ -27,132 +28,141 @@
   <String name="police" table="10" index="31"/>
   <String name="power" table="10" index="32"/>
   <String name="venues" table="10" index="33"/>
-  <String name="cashFlow" table="10" index="35"/>
   <String name="loans" table="10" index="37"/>
-
-  <Text name="reason" x="16" y="12" width="508" height="14" style="warning"/>
+  <String name="thisYearLabel" table="10" index="56"/>
 
   <Tab name="income">
-    <Text name="incomeSoFarLabel" x="336" y="34" width="90" height="14" style="dim" string="soFar" alignment="right"/>
-    <Text name="incomeYearEndLabel" x="434" y="34" width="90" height="14" style="dim" string="yearEnd" alignment="right"/>
-    <Text name="taxesLabel" x="16" y="56" width="134" height="14" style="figure" string="taxes"/>
-    <Slider name="taxes" x="154" y="56" width="130" height="14" maxValue="20" step="1"/>
-    <Text name="taxesPercent" x="290" y="56" width="40" height="14" style="figure" alignment="right"/>
-    <Text name="taxesSoFar" x="336" y="56" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="taxesYearEnd" x="434" y="56" width="90" height="14" style="value" alignment="right"/>
-    <Text name="ordinancesEarnLabel" x="16" y="78" width="300" height="14" style="figure" string="ordinances"/>
-    <Text name="ordinancesEarnSoFar" x="336" y="78" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="ordinancesEarnYearEnd" x="434" y="78" width="90" height="14" style="value" alignment="right"/>
-    <Text name="dealsEarnLabel" x="16" y="100" width="300" height="14" style="figure" string="deals"/>
-    <Text name="dealsEarnSoFar" x="336" y="100" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="dealsEarnYearEnd" x="434" y="100" width="90" height="14" style="value" alignment="right"/>
-    <!-- Shown while there are any, here and under the expenses. Their money comes and goes each
-         month, outside the cash flow. -->
-    <Text name="incomeContracts" x="16" y="236" width="508" height="14" style="dim"/>
+    <List name="incomePanel" x="12" y="12" width="516" height="300" style="incomePanel"/>
+    <Text name="incomeSoFarLabel" x="326" y="22" width="90" height="12" style="small" string="soFar" alignment="right"/>
+    <Text name="incomeYearEndLabel" x="428" y="22" width="90" height="12" style="small" string="yearEnd" alignment="right"/>
+    <Text name="taxesLabel" x="22" y="42" width="122" height="14" style="figure" string="taxes"/>
+    <Slider name="taxes" x="148" y="42" width="130" height="14" maxValue="20" step="1"/>
+    <Text name="taxesPercent" x="282" y="42" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="taxesSoFar" x="326" y="42" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="taxesYearEnd" x="428" y="42" width="90" height="14" style="value" alignment="right"/>
+    <Text name="taxesYearEndNone" x="428" y="42" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="ordinancesEarnLabel" x="22" y="65" width="300" height="14" style="figure" string="ordinances"/>
+    <Text name="ordinancesEarnSoFar" x="326" y="65" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="ordinancesEarnYearEnd" x="428" y="65" width="90" height="14" style="value" alignment="right"/>
+    <Text name="ordinancesEarnYearEndNone" x="428" y="65" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="dealsEarnLabel" x="22" y="88" width="300" height="14" style="figure" string="deals"/>
+    <Text name="dealsEarnSoFar" x="326" y="88" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="dealsEarnYearEnd" x="428" y="88" width="90" height="14" style="value" alignment="right"/>
+    <Text name="dealsEarnYearEndNone" x="428" y="88" width="90" height="14" style="dim" alignment="right"/>
+    <Visual name="incomeRule" x="22" y="111" width="496" height="1"/>
+    <Text name="incomeLabel" x="22" y="120" width="300" height="14" style="heading" string="income"/>
+    <Text name="incomeSoFar" x="326" y="120" width="90" height="14" style="value" alignment="right"/>
+    <Text name="incomeYearEnd" x="428" y="120" width="90" height="14" style="value" alignment="right"/>
+    <!-- Shown while there are any. Their money comes and goes each month, outside the year's. -->
+    <Text name="incomeContracts" x="22" y="286" width="496" height="14" style="dim"/>
   </Tab>
 
   <Tab name="expenses">
-    <Text name="expensesSoFarLabel" x="336" y="34" width="90" height="14" style="dim" string="soFar" alignment="right"/>
-    <Text name="expensesYearEndLabel" x="434" y="34" width="90" height="14" style="dim" string="yearEnd" alignment="right"/>
-    <Text name="roadsLabel" x="16" y="56" width="134" height="14" style="figure" string="roads"/>
-    <Slider name="roads" x="154" y="56" width="130" height="14" maxValue="100" step="5"/>
-    <Text name="roadsPercent" x="290" y="56" width="40" height="14" style="figure" alignment="right"/>
-    <Text name="roadsSoFar" x="336" y="56" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="roadsYearEnd" x="434" y="56" width="90" height="14" style="value" alignment="right"/>
-    <Text name="fireLabel" x="16" y="78" width="134" height="14" style="figure" string="fire"/>
-    <Slider name="fire" x="154" y="78" width="130" height="14" maxValue="100" step="5"/>
-    <Text name="firePercent" x="290" y="78" width="40" height="14" style="figure" alignment="right"/>
-    <Text name="fireSoFar" x="336" y="78" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="fireYearEnd" x="434" y="78" width="90" height="14" style="value" alignment="right"/>
-    <Text name="policeLabel" x="16" y="100" width="134" height="14" style="figure" string="police"/>
-    <Slider name="police" x="154" y="100" width="130" height="14" maxValue="100" step="5"/>
-    <Text name="policePercent" x="290" y="100" width="40" height="14" style="figure" alignment="right"/>
-    <Text name="policeSoFar" x="336" y="100" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="policeYearEnd" x="434" y="100" width="90" height="14" style="value" alignment="right"/>
-    <Text name="powerLabel" x="16" y="122" width="300" height="14" style="figure" string="power"/>
-    <Text name="powerSoFar" x="336" y="122" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="powerYearEnd" x="434" y="122" width="90" height="14" style="value" alignment="right"/>
-    <Text name="venuesLabel" x="16" y="144" width="300" height="14" style="figure" string="venues"/>
-    <Text name="venuesSoFar" x="336" y="144" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="venuesYearEnd" x="434" y="144" width="90" height="14" style="value" alignment="right"/>
-    <Text name="ordinancesCostLabel" x="16" y="166" width="300" height="14" style="figure" string="ordinances"/>
-    <Text name="ordinancesCostSoFar" x="336" y="166" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="ordinancesCostYearEnd" x="434" y="166" width="90" height="14" style="value" alignment="right"/>
-    <Text name="dealsCostLabel" x="16" y="188" width="300" height="14" style="figure" string="deals"/>
-    <Text name="dealsCostSoFar" x="336" y="188" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="dealsCostYearEnd" x="434" y="188" width="90" height="14" style="value" alignment="right"/>
-    <Text name="loansLabel" x="16" y="210" width="300" height="14" style="figure" string="loans"/>
-    <Text name="loansSoFar" x="336" y="210" width="90" height="14" style="figure" alignment="right"/>
-    <Text name="loansYearEnd" x="434" y="210" width="90" height="14" style="value" alignment="right"/>
-    <Text name="expensesContracts" x="16" y="236" width="508" height="14" style="dim"/>
+    <List name="expensesPanel" x="12" y="12" width="516" height="300" style="expensesPanel"/>
+    <Text name="expensesSoFarLabel" x="326" y="22" width="90" height="12" style="small" string="soFar" alignment="right"/>
+    <Text name="expensesYearEndLabel" x="428" y="22" width="90" height="12" style="small" string="yearEnd" alignment="right"/>
+    <Text name="roadsLabel" x="22" y="42" width="122" height="14" style="figure" string="roads"/>
+    <Slider name="roads" x="148" y="42" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="roadsPercent" x="282" y="42" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="roadsSoFar" x="326" y="42" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="roadsYearEnd" x="428" y="42" width="90" height="14" style="value" alignment="right"/>
+    <Text name="roadsYearEndNone" x="428" y="42" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="fireLabel" x="22" y="65" width="122" height="14" style="figure" string="fire"/>
+    <Slider name="fire" x="148" y="65" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="firePercent" x="282" y="65" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="fireSoFar" x="326" y="65" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="fireYearEnd" x="428" y="65" width="90" height="14" style="value" alignment="right"/>
+    <Text name="fireYearEndNone" x="428" y="65" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="policeLabel" x="22" y="88" width="122" height="14" style="figure" string="police"/>
+    <Slider name="police" x="148" y="88" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="policePercent" x="282" y="88" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="policeSoFar" x="326" y="88" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="policeYearEnd" x="428" y="88" width="90" height="14" style="value" alignment="right"/>
+    <Text name="policeYearEndNone" x="428" y="88" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="powerLabel" x="22" y="111" width="300" height="14" style="figure" string="power"/>
+    <Text name="powerSoFar" x="326" y="111" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="powerYearEnd" x="428" y="111" width="90" height="14" style="value" alignment="right"/>
+    <Text name="powerYearEndNone" x="428" y="111" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="venuesLabel" x="22" y="134" width="300" height="14" style="figure" string="venues"/>
+    <Text name="venuesSoFar" x="326" y="134" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="venuesYearEnd" x="428" y="134" width="90" height="14" style="value" alignment="right"/>
+    <Text name="venuesYearEndNone" x="428" y="134" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="ordinancesCostLabel" x="22" y="157" width="300" height="14" style="figure" string="ordinances"/>
+    <Text name="ordinancesCostSoFar" x="326" y="157" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="ordinancesCostYearEnd" x="428" y="157" width="90" height="14" style="value" alignment="right"/>
+    <Text name="ordinancesCostYearEndNone" x="428" y="157" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="dealsCostLabel" x="22" y="180" width="300" height="14" style="figure" string="deals"/>
+    <Text name="dealsCostSoFar" x="326" y="180" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="dealsCostYearEnd" x="428" y="180" width="90" height="14" style="value" alignment="right"/>
+    <Text name="dealsCostYearEndNone" x="428" y="180" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="loansLabel" x="22" y="203" width="300" height="14" style="figure" string="loans"/>
+    <Text name="loansSoFar" x="326" y="203" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="loansYearEnd" x="428" y="203" width="90" height="14" style="value" alignment="right"/>
+    <Text name="loansYearEndNone" x="428" y="203" width="90" height="14" style="dim" alignment="right"/>
+    <Visual name="expensesRule" x="22" y="226" width="496" height="1"/>
+    <Text name="expensesLabel" x="22" y="235" width="300" height="14" style="heading" string="expenses"/>
+    <Text name="expensesSoFar" x="326" y="235" width="90" height="14" style="value" alignment="right"/>
+    <Text name="expensesYearEnd" x="428" y="235" width="90" height="14" style="value" alignment="right"/>
+    <!-- Shown while there are any. Their money comes and goes each month, outside the year's. -->
+    <Text name="expensesContracts" x="22" y="286" width="496" height="14" style="dim"/>
   </Tab>
 
-  <!-- A card for each lender. Its rows are the terms before a loan, and how it stands while there's
-       one, when the last is what's overdue. The game fills in the labels and the line under them. -->
+  <!-- A card for each lender: its terms before a loan, and how it stands while there's one, when
+       the last row is what's overdue. The game fills them in, and the line under them. -->
   <Tab name="loans">
-    <Visual name="firstCard" x="16" y="34" width="164" height="166"/>
-    <Text name="firstLender" x="26" y="44" width="144" height="14" style="heading"/>
-    <Text name="firstOneLabel" x="26" y="70" width="64" height="14" style="dim"/>
-    <Text name="firstOne" x="92" y="70" width="78" height="14" style="value" alignment="right"/>
-    <Text name="firstTwoLabel" x="26" y="90" width="64" height="14" style="dim"/>
-    <Text name="firstTwo" x="92" y="90" width="78" height="14" style="value" alignment="right"/>
-    <Text name="firstThreeLabel" x="26" y="110" width="64" height="14" style="dim"/>
-    <Text name="firstThree" x="92" y="110" width="78" height="14" style="value" alignment="right"/>
-    <Text name="firstFourLabel" x="26" y="130" width="64" height="14" style="dim"/>
-    <Text name="firstFour" x="92" y="130" width="78" height="14" style="value" alignment="right"/>
-    <Text name="firstFourWarning" x="92" y="130" width="78" height="14" style="warning" alignment="right"/>
-    <Button name="firstAct" x="26" y="160" width="144" height="28" style="option"/>
-    <Visual name="secondCard" x="188" y="34" width="164" height="166"/>
-    <Text name="secondLender" x="198" y="44" width="144" height="14" style="heading"/>
-    <Text name="secondOneLabel" x="198" y="70" width="64" height="14" style="dim"/>
-    <Text name="secondOne" x="264" y="70" width="78" height="14" style="value" alignment="right"/>
-    <Text name="secondTwoLabel" x="198" y="90" width="64" height="14" style="dim"/>
-    <Text name="secondTwo" x="264" y="90" width="78" height="14" style="value" alignment="right"/>
-    <Text name="secondThreeLabel" x="198" y="110" width="64" height="14" style="dim"/>
-    <Text name="secondThree" x="264" y="110" width="78" height="14" style="value" alignment="right"/>
-    <Text name="secondFourLabel" x="198" y="130" width="64" height="14" style="dim"/>
-    <Text name="secondFour" x="264" y="130" width="78" height="14" style="value" alignment="right"/>
-    <Text name="secondFourWarning" x="264" y="130" width="78" height="14" style="warning" alignment="right"/>
-    <Button name="secondAct" x="198" y="160" width="144" height="28" style="option"/>
-    <Visual name="thirdCard" x="360" y="34" width="164" height="166"/>
-    <Text name="thirdLender" x="370" y="44" width="144" height="14" style="heading"/>
-    <Text name="thirdOneLabel" x="370" y="70" width="64" height="14" style="dim"/>
-    <Text name="thirdOne" x="436" y="70" width="78" height="14" style="value" alignment="right"/>
-    <Text name="thirdTwoLabel" x="370" y="90" width="64" height="14" style="dim"/>
-    <Text name="thirdTwo" x="436" y="90" width="78" height="14" style="value" alignment="right"/>
-    <Text name="thirdThreeLabel" x="370" y="110" width="64" height="14" style="dim"/>
-    <Text name="thirdThree" x="436" y="110" width="78" height="14" style="value" alignment="right"/>
-    <Text name="thirdFourLabel" x="370" y="130" width="64" height="14" style="dim"/>
-    <Text name="thirdFour" x="436" y="130" width="78" height="14" style="value" alignment="right"/>
-    <Text name="thirdFourWarning" x="436" y="130" width="78" height="14" style="warning" alignment="right"/>
-    <Button name="thirdAct" x="370" y="160" width="144" height="28" style="option"/>
-    <Text name="loansNote" x="16" y="210" width="508" height="14" style="dim"/>
-    <Text name="loansWarning" x="16" y="210" width="508" height="14" style="warning"/>
-    <Text name="loansTotalsSoFarLabel" x="336" y="240" width="90" height="14" style="dim" string="soFar" alignment="right"/>
-    <Text name="loansTotalsYearEndLabel" x="434" y="240" width="90" height="14" style="dim" string="yearEnd" alignment="right"/>
+    <List name="firstCard" x="12" y="12" width="164" height="190" style="list"/>
+    <Text name="firstLender" x="22" y="22" width="144" height="14" style="heading"/>
+    <Text name="firstAmount" x="22" y="44" width="144" height="20" style="largeFigure"/>
+    <Text name="firstOneLabel" x="22" y="78" width="66" height="14" style="dim"/>
+    <Text name="firstOne" x="88" y="78" width="78" height="14" style="value" alignment="right"/>
+    <Text name="firstTwoLabel" x="22" y="100" width="66" height="14" style="dim"/>
+    <Text name="firstTwo" x="88" y="100" width="78" height="14" style="value" alignment="right"/>
+    <Text name="firstThreeLabel" x="22" y="122" width="66" height="14" style="dim"/>
+    <Text name="firstThree" x="88" y="122" width="78" height="14" style="value" alignment="right"/>
+    <Text name="firstThreeWarning" x="88" y="122" width="78" height="14" style="warning" alignment="right"/>
+    <Button name="firstAct" x="22" y="162" width="144" height="28" style="primary"/>
+    <Button name="firstPayOff" x="22" y="162" width="144" height="28" style="option"/>
+    <List name="secondCard" x="188" y="12" width="164" height="190" style="list"/>
+    <Text name="secondLender" x="198" y="22" width="144" height="14" style="heading"/>
+    <Text name="secondAmount" x="198" y="44" width="144" height="20" style="largeFigure"/>
+    <Text name="secondOneLabel" x="198" y="78" width="66" height="14" style="dim"/>
+    <Text name="secondOne" x="264" y="78" width="78" height="14" style="value" alignment="right"/>
+    <Text name="secondTwoLabel" x="198" y="100" width="66" height="14" style="dim"/>
+    <Text name="secondTwo" x="264" y="100" width="78" height="14" style="value" alignment="right"/>
+    <Text name="secondThreeLabel" x="198" y="122" width="66" height="14" style="dim"/>
+    <Text name="secondThree" x="264" y="122" width="78" height="14" style="value" alignment="right"/>
+    <Text name="secondThreeWarning" x="264" y="122" width="78" height="14" style="warning" alignment="right"/>
+    <Button name="secondAct" x="198" y="162" width="144" height="28" style="primary"/>
+    <Button name="secondPayOff" x="198" y="162" width="144" height="28" style="option"/>
+    <List name="thirdCard" x="364" y="12" width="164" height="190" style="list"/>
+    <Text name="thirdLender" x="374" y="22" width="144" height="14" style="heading"/>
+    <Text name="thirdAmount" x="374" y="44" width="144" height="20" style="largeFigure"/>
+    <Text name="thirdOneLabel" x="374" y="78" width="66" height="14" style="dim"/>
+    <Text name="thirdOne" x="440" y="78" width="78" height="14" style="value" alignment="right"/>
+    <Text name="thirdTwoLabel" x="374" y="100" width="66" height="14" style="dim"/>
+    <Text name="thirdTwo" x="440" y="100" width="78" height="14" style="value" alignment="right"/>
+    <Text name="thirdThreeLabel" x="374" y="122" width="66" height="14" style="dim"/>
+    <Text name="thirdThree" x="440" y="122" width="78" height="14" style="value" alignment="right"/>
+    <Text name="thirdThreeWarning" x="440" y="122" width="78" height="14" style="warning" alignment="right"/>
+    <Button name="thirdAct" x="374" y="162" width="144" height="28" style="primary"/>
+    <Button name="thirdPayOff" x="374" y="162" width="144" height="28" style="option"/>
+    <Text name="loansNote" x="12" y="214" width="516" height="14" style="dim"/>
+    <Text name="loansWarning" x="12" y="214" width="516" height="14" style="warning"/>
   </Tab>
+
+  <Text name="reason" x="12" y="322" width="516" height="14" style="warning"/>
 
   <!-- The totals -->
-  <Text name="incomeLabel" x="16" y="262" width="300" height="14" style="figure" string="income"/>
-  <Text name="incomeSoFar" x="336" y="262" width="90" height="14" style="figure" alignment="right"/>
-  <Text name="incomeYearEnd" x="434" y="262" width="90" height="14" style="value" alignment="right"/>
-  <Text name="expensesLabel" x="16" y="282" width="300" height="14" style="figure" string="expenses"/>
-  <Text name="expensesSoFar" x="336" y="282" width="90" height="14" style="figure" alignment="right"/>
-  <Text name="expensesYearEnd" x="434" y="282" width="90" height="14" style="value" alignment="right"/>
-  <Text name="cashFlowLabel" x="16" y="302" width="300" height="14" style="figure" string="cashFlow"/>
-  <Text name="cashFlowSoFar" x="336" y="302" width="90" height="14" style="figure" alignment="right"/>
-  <Text name="cashFlowYearEnd" x="434" y="302" width="90" height="14" style="value" alignment="right"/>
-  <Text name="cashFlowSoFarWarning" x="336" y="302" width="90" height="14" style="warning" alignment="right"/>
-  <Text name="cashFlowYearEndWarning" x="434" y="302" width="90" height="14" style="warning" alignment="right"/>
-  <Text name="fundsLabel" x="16" y="322" width="300" height="14" style="figure" string="fundsLabel"/>
-  <Text name="fundsSoFar" x="336" y="322" width="90" height="14" style="figure" alignment="right"/>
-  <Text name="fundsYearEnd" x="434" y="322" width="90" height="14" style="value" alignment="right"/>
-  <Text name="fundsSoFarWarning" x="336" y="322" width="90" height="14" style="warning" alignment="right"/>
-  <Text name="fundsYearEndWarning" x="434" y="322" width="90" height="14" style="warning" alignment="right"/>
-
-  <Text name="lastYearLabel" x="16" y="348" width="80" height="14" style="dim" string="lastYearLabel"/>
-  <Text name="lastYear" x="100" y="348" width="424" height="14" style="figure" alignment="right"/>
-  <Text name="lastYearWarning" x="100" y="348" width="424" height="14" style="warning" alignment="right"/>
-
-  <Button name="continue" x="414" y="372" width="110" height="28" style="primary" string="continue"/>
+  <Text name="fundsLabel" x="12" y="352" width="140" height="14" style="dim" string="fundsLabel"/>
+  <Text name="funds" x="12" y="372" width="140" height="20" style="largeFigure"/>
+  <Text name="fundsWarning" x="12" y="372" width="140" height="20" style="largeWarning"/>
+  <Text name="thisYearLabel" x="160" y="352" width="120" height="14" style="dim" string="thisYearLabel"/>
+  <Text name="thisYear" x="160" y="372" width="120" height="20" style="largeFigure"/>
+  <Text name="thisYearGood" x="160" y="372" width="120" height="20" style="largeGood"/>
+  <Text name="thisYearWarning" x="160" y="372" width="120" height="20" style="largeWarning"/>
+  <Text name="lastYearLabel" x="288" y="352" width="120" height="14" style="dim" string="lastYearLabel"/>
+  <Text name="lastYear" x="288" y="376" width="122" height="14" style="figure"/>
+  <Text name="lastYearGood" x="288" y="376" width="122" height="14" style="good"/>
+  <Text name="lastYearWarning" x="288" y="376" width="122" height="14" style="warning"/>
+  <Button name="continue" x="418" y="372" width="110" height="28" style="primary" string="continue"/>
 </UIScript>

@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 0.9.923
+
+- **The city panel is redrawn, and stays one size.** Overview has the city's people and demand by zone, and its money, with gains in green and losses in red.
+- **Ordinances are checkboxes.** Under them is what the ones you've enacted come to a year, or what the one you're pointing at does.
+- **A challenge's goals have a tab of their own**, with its disasters to come. In the scenario editor the city panel opens there.
+- **The budget's pages are tinted, green for income and red for expenses**, each with its own total. Your funds, this year, and last year are in one line under every page.
+- **This year's figure is the same in the city panel as in the budget**: what the year comes to by its end.
+
 ## 0.9.922
 
 - **Windows are easier to read at a glance.** Headings and values are in bold, and labels aren't.

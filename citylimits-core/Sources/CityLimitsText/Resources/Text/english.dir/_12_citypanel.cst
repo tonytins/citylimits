@@ -1,21 +1,14 @@
-// The city panel: the city, its challenge, and its ordinances.
+// The city panel: an overview of the city, its ordinances, and the goals of its challenge.
 
 1.renamed ^Renamed^
-2.demandLabel ^Demand^
 3.copySeed ^Copy^
-4.challengeLabel ^Challenge^
 5.eventsLabel ^Disasters to come^
 6.editScenario ^Edit Scenario^
 8.event ^%s, %s^
 9.renameKeys ^Enter to rename, Escape to cancel^
 10.renameHint ^Click the name to rename the city^
-11.thisYear ^This year, as it stands: %s^
-12.lastYear ^Last year: %s^
-13.noYearYet ^Last year: none yet^
 14.seed ^Seed %s^
 15.copied ^Copied^
-16.scenarioLabel ^Scenario^
-17.ends ^Ends %s^
 18.beingEdited ^Being edited^
 19.underWay ^Under way^
 20.lost ^Lost^
@@ -23,11 +16,10 @@
 22.moreEvents ^and %s more^
 23.noEvents ^None^
 24.goalsLabel ^Goals by %s^
+75.goal ^%s: %s^
 25.goalMet ^%s, met^
 26.goalNotYet ^%s, not yet^
 27.goalMissed ^%s, missed^
-28.ordinanceHint ^Per year, for every 1,000 people. Click to enact or repeal^
-29.ordinanceMoney ^Those enacted earn %s and cost %s a year at %s people^
 30.noEffects ^%s: money only^
 31.effects ^%s: %s^
 32.residentialEffect ^residential demand %s^
@@ -38,7 +30,22 @@
 37.firesEffect ^fires breaking out %s%%^
 38.powerEffect ^power plants' capacity %s%%^
 39.trafficEffect ^traffic %s%%^
-40.moneyPerThousand ^%s per 1,000^
 50.ordinancesNone ^None enacted^
 61.mayor ^Mayor^
 62.mayorLength ^A mayor's name has up to %s characters^
+
+// The overview's columns, rows, and money.
+63.people ^%s people^
+64.peopleColumn ^People^
+65.demandColumn ^Demand^
+66.residents ^Residents^
+67.commerce ^Commerce^
+68.industry ^Industry^
+69.funds ^Funds^
+70.thisYear ^This year^
+71.lastYear ^Last year^
+72.noYearYet ^No full year yet^
+
+// Under the ordinances.
+73.perThousand ^A year, for every 1,000 people^
+74.enacted ^Enacted: %s a year^
