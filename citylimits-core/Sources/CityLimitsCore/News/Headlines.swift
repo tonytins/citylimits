@@ -4,8 +4,14 @@
 public struct Headlines: Sendable {
     public static let populationMilestones = [500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 250_000, 500_000]
 
+    /// The mayor ratings that are news to reach, on the way up above zero and on the way down below it,
+    /// and the set of lines for each.
+    public static let ratingSets = [
+        25: "ratingUp25", 50: "ratingUp50", 75: "ratingUp75", -25: "ratingDown25", -50: "ratingDown50", -75: "ratingDown75",
+    ]
+
     /// What the sets of lines are called in the game's table, and so in a mod's.
-    static let setNames = Set(["flavour", "populationMilestone", "newYear", "tip"] + HeadlineOccasion.allCases.map(\.rawValue))
+    static let setNames = Set(["flavour", "populationMilestone", "newYear", "tip"] + ratingSets.values + HeadlineOccasion.allCases.map(\.rawValue))
 
     /// The sets that warn of a disaster, which are always told, whatever a mod silences.
     public static let hintNames = Set(Disaster.allCases.map { HeadlineOccasion.signs(of: $0).rawValue })
@@ -13,6 +19,8 @@ public struct Headlines: Sendable {
     public var flavour: [String]
     public var populationMilestone: [String]
     public var newYear: [String]
+    /// The lines for each of the ratings in `ratingSets`.
+    public var rating: [Int: [String]]
     /// The lines for each occasion the game's code finds. One with no lines is never news.
     public var reactive: [HeadlineOccasion: [String]]
     /// The lines for everything that goes by a trigger, the game's and mods'.
@@ -24,12 +32,13 @@ public struct Headlines: Sendable {
     public var tips: [String]
 
     public init(
-        flavour: [String], populationMilestone: [String], newYear: [String], reactive: [HeadlineOccasion: [String]], news: [CityNewsLines] = [],
+        flavour: [String], populationMilestone: [String], newYear: [String], rating: [Int: [String]] = [:], reactive: [HeadlineOccasion: [String]], news: [CityNewsLines] = [],
         stories: [[String]] = [], tips: [String] = [], pace: TickerPace = TickerPace()
     ) {
         self.flavour = flavour
         self.populationMilestone = populationMilestone
         self.newYear = newYear
+        self.rating = rating
         self.reactive = reactive
         self.news = news
         self.stories = stories.filter { !$0.isEmpty }
@@ -82,6 +91,8 @@ extension NewsTrigger {
         NewsTrigger(.fireStation, when(.fireStations, .above(0))),
         NewsTrigger(.policeStation, when(.policeStations, .above(0))),
         NewsTrigger(.emptyCity, when(.population, .below(1))),
+        NewsTrigger(.likedMayor, when(.mayorRating, .above(25)), withPeople),
+        NewsTrigger(.dislikedMayor, when(.mayorRating, .below(-25)), withPeople),
         NewsTrigger(.winter, when(.month, .among([12, 1, 2]))),
         NewsTrigger(.summer, when(.month, .among([6, 7, 8]))),
     ]
@@ -139,6 +150,8 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
     case monsterSigns
     case policeStation
     case emptyCity
+    case likedMayor
+    case dislikedMayor
     case winter
     case summer
 

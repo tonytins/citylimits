@@ -283,6 +283,7 @@ extension CityDefinitions {
             AdvisorTopic(id: "crime", advisor: "finance", condition: .crime, limit: .above(100)),
             AdvisorTopic(id: "power", advisor: "planning", condition: .brownout),
             AdvisorTopic(id: "pollution", advisor: "planning", condition: .pollution, limit: .above(60)),
+            AdvisorTopic(id: "unpopular", advisor: "planning", condition: .mayorRating, limit: .below(-25)),
             AdvisorTopic(id: "housing", advisor: "planning", condition: .residentialDemand, limit: .above(CityDemand.residentialLimit / 2)),
             AdvisorTopic(id: "shops", advisor: "planning", condition: .commercialDemand, limit: .above(CityDemand.businessLimit / 2)),
             AdvisorTopic(id: "jobs", advisor: "planning", condition: .industrialDemand, limit: .above(CityDemand.businessLimit / 2)),
@@ -291,6 +292,7 @@ extension CityDefinitions {
             // Good news, which of Micropolis' cities only the better run would earn.
             AdvisorTopic(id: "safeStreets", advisor: "finance", condition: .crime, limit: .below(45), people: goodNewsFrom),
             AdvisorTopic(id: "cleanAir", advisor: "planning", condition: .pollution, limit: .below(50), people: goodNewsFrom),
+            AdvisorTopic(id: "popular", advisor: "planning", condition: .mayorRating, limit: .above(50), people: goodNewsFrom),
             AdvisorTopic(id: "clearRoads", advisor: "transport", condition: .traffic, limit: .below(20), people: goodNewsFrom),
         ],
         petitioners: [

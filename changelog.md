@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.931
+
+- **The news follows your mayor rating.** The ticker has a headline as it climbs to 25, 50, or 75, or falls to the same below zero, and stories of a mayor who's liked, or isn't.
+- **The Planning Advisor speaks for your residents.** When your rating is below -25, Ciara Diamond tells you what they mind the most and what to do about it, and when it's above 50, what they like.
+- **For modders**: advisors' topics `unpopular` and `popular`, with [placeholders](docs/modding/tuning.md#advisors) for what's behind the rating, and [headline sets](docs/modding/tuning.md#the-news-ticker) for it.
+
 ## 0.9.930
 
 - **A challenge can ask for a mayor rating.** It's one of the measures in a scenario's goals. Older versions can't open a challenge that has it.

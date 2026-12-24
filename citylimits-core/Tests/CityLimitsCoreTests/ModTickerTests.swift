@@ -190,6 +190,8 @@ struct ModTickerTests {
             .fireStation: { $0.services.fireStations > 0 },
             .policeStation: { $0.services.policeStations > 0 },
             .emptyCity: { $0.census.cityPopulation == 0 },
+            .likedMayor: { $0.rating.value > 25 && $0.census.cityPopulation > 0 },
+            .dislikedMayor: { $0.rating.value < -25 && $0.census.cityPopulation > 0 },
             .winter: { [12, 1, 2].contains($0.date.month) },
             .summer: { [6, 7, 8].contains($0.date.month) },
         ]
@@ -224,7 +226,11 @@ struct ModTickerTests {
             city.treasury.restore(funds)
             (city.demand.residential, city.demand.commercial, city.demand.industrial) = (demand, demand, demand)
             city.traffic.average = traffic
-            compare(city)
+            // In turn on each side of where the mayor is liked and disliked.
+            for rating in [0, 25, 26, -25, -26] {
+                city.rating.value = rating
+                compare(city)
+            }
         }
         for (occasion, answers) in seen { #expect(answers.count == 2, "\(occasion)") }
     }

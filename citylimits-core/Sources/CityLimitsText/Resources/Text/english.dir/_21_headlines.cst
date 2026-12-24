@@ -200,6 +200,21 @@
 222.flavour ^From The Desk Of A Raccoon: You Threw Out A Perfectly Good Lamp. I Am Writing This By It^
 223.flavour ^From The Desk Of A Raccoon: Everybody Is Somebody's Night Shift^
 
+// The mayor's rating, which runs from -100 to 100, as it reaches each of these.
+224.ratingUp25 ^Residents Cautiously Admit {mayor} Is Fine^
+225.ratingUp50 ^Local Badger Runs Out Of Things To Blame On {mayor}^
+226.ratingUp75 ^Report: {mayor} Could Probably Get Away With Something At This Point^
+227.ratingDown25 ^Residents Stop Waving At {mayor}, Switch To Nodding^
+228.ratingDown50 ^Poll: Most Residents Would Rather Be Governed By The Statue^
+229.ratingDown75 ^{mayor} Down To One Supporter, Who Has Asked For Time To Think^
+// While it's above 25, and below -25.
+230.likedMayor ^Otter Still Telling People About Time {mayor} Held Door^
+231.likedMayor ^Moose With No Complaints Unsure What To Do With Evening^
+232.likedMayor ^Residents Agree Pothole Was Probably Their Own Fault^
+233.dislikedMayor ^Hedgehog Family Agrees Not To Discuss {mayor} At Dinner, Eats In Silence^
+234.dislikedMayor ^Mole Who Voted For {mayor} Says They Were Looking For The Washroom^
+235.dislikedMayor ^Gift Shop Marks {mayor} Mugs Down To Free, Still Has All Of Them^
+
 // Tips: how the game works, now and then among the headlines, and oftener before anyone lives here.
 // Each is a plain sentence, not a headline, and has to be so in the base game. They don't mention mods.
 200.tip ^Turn the mouse wheel to zoom.^

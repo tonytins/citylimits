@@ -539,6 +539,14 @@ The headline and the advice can tell the city's own figures, as they stand:
 | `{income}`, `{spent}` | What the city made last year, and what it spent, as `$1,200` |
 | `{payment}`, `{short}` | What's due on the city's loans at the end of this year, overdue money included, and how much of it there won't be the money for |
 
+Three more go in the advice, about the mayor's rating:
+
+| Placeholder | What's there |
+|---|---|
+| `{grievance}` | What residents mind the most, such as `traffic`, or `how things used to be` when they mind nothing now |
+| `{remedy}` | What to do about it, a sentence or more |
+| `{praise}` | What residents like the most, such as `the clean air`, or `how things are going` |
+
 Anything else in braces is left as it is.
 
 The game's own:
@@ -546,10 +554,10 @@ The game's own:
 | Advisor | Topics |
 |---|---|
 | `finance`, Kit Welsh | `loan`, `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime`, `safeStreets` |
-| `planning`, Ciara Diamond | `power`, `pollution`, `housing`, `shops`, `jobs`, `cleanAir` |
+| `planning`, Ciara Diamond | `power`, `pollution`, `unpopular`, `housing`, `shops`, `jobs`, `cleanAir`, `popular` |
 | `transport`, Zack Casey | `traffic`, `roads`, `clearRoads` |
 
-`safeStreets`, `cleanAir`, and `clearRoads` are good news, for a city of 5000 people or more.
+`safeStreets`, `cleanAir`, `clearRoads`, and `popular` are good news, for a city of 5000 people or more.
 
 An advisor's window has one piece of advice at a time: what the headline was about, or, opened from Meet, the first of their topics that holds, in the order they're written, the game's before a mod's. With none, they introduce themselves.
 
@@ -634,7 +642,7 @@ A mod can give the news ticker lines of its own, in tables named as [the game's]
 ```
 
 - Each line has a number of its own, then the name of its set. Lines with the same name are one set, and join the game's. Each is 1 to 120 characters.
-- **Headlines** go in one of the sets in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_21_headlines.cst). `flavour` is for any time, `tip` for how the game works, told in amber as a plain sentence rather than a headline, `populationMilestone` and `newYear` for those, and each of the rest for when the city is as its name says, such as `heavyTraffic`, `winter`, or `floodSigns`. They can use `{city}`, `{mayor}`, `{year}`, and, in `populationMilestone`, `{count}`.
+- **Headlines** go in one of the sets in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_21_headlines.cst). `flavour` is for any time, `tip` for how the game works, told in amber as a plain sentence rather than a headline, `populationMilestone` and `newYear` for those, `ratingUp25`, `ratingUp50`, `ratingUp75`, `ratingDown25`, `ratingDown50`, and `ratingDown75` for when the mayor's rating reaches 25, or -25, and so on, and each of the rest for when the city is as its name says, such as `heavyTraffic`, `winter`, or `floodSigns`. They can use `{city}`, `{mayor}`, `{year}`, and, in `populationMilestone`, `{count}`.
 - **Stories** are the lines of one name, told from first to last, a line every few headlines. A new name is a new story, and one of the game's, `ishard`, `toiletPaper`, `tigerpaw`, or `accordions`, goes on where the game's leaves off.
 - **FNN's** sets are `founded`, `renamed`, `milestone`, `largest`, `passed`, `flavour`, `rivals`, and `mayorAway`. A city played alone has `milestone`, `passed`, `flavour`, and `rivals`, and a region all but `passed`. [The game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_24_fnn.cst) says what each can use.
 - **Messages** are each given once, by the name in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_19_messages.cst). They tell the player what's wrong, so they can be reworded but not taken away. When two mods word one, the later wins.
@@ -677,7 +685,7 @@ The game's own news goes by the same conditions, written out in `ticker.xml` amo
 
 All of its conditions are replaced, and its rest is 12 unless you give one. Its lines stay, with any you add.
 
-Some sets are only for the game to tell when to use, and a `<news>` with one's id skips the mod: `flavour`, `tip`, `populationMilestone`, `newYear`, the hints of disasters, whose names end in `Signs`, and `firesOutOfReach`, `fireFundingCut`, and `homesByWoods`, which take a look over the map. You can still add lines to them.
+Some sets are only for the game to tell when to use, and a `<news>` with one's id skips the mod: `flavour`, `tip`, `populationMilestone`, `newYear`, those of the mayor's rating, whose names start with `rating`, the hints of disasters, whose names end in `Signs`, and `firesOutOfReach`, `fireFundingCut`, and `homesByWoods`, which take a look over the map. You can still add lines to them.
 
 ### How often
 

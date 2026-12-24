@@ -36,6 +36,7 @@ public struct TickerText: Sendable {
         headlines = Headlines(
             flavour: headline(HeadlineText.flavour), populationMilestone: headline(HeadlineText.populationMilestone),
             newYear: headline(HeadlineText.newYear),
+            rating: Headlines.ratingSets.compactMapValues { HeadlineText(rawValue: $0) }.mapValues { headline($0) },
             reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.found.map { ($0, headline($0)) }),
             news: mods.triggers.map(news),
             stories: StoryText.allCases.map { set($0, mods.silentStories, mods.stories) } + theirs, tips: headline(HeadlineText.tip), pace: mods.pace)

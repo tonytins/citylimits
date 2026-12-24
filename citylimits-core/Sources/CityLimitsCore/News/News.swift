@@ -91,8 +91,35 @@ private struct LineBag {
     }
 }
 
-/// Writes the ticker's headlines from what the city is up to: a population milestone, the new
-/// year, a hint of a disaster to come, the next line of a running story, a line the city's state has
+/// The last of the ratings that are news to reach, and not yet left behind.
+struct RatingMark {
+    private static let step = 25
+    private static let most = 75
+    // How far back past a mark the rating goes before reaching it is news again, as it wavers.
+    private static let slack = 10
+
+    // The mark, or 0 between the first ones.
+    private var mark: Int
+
+    init(at rating: Int) { mark = Self.mark(at: rating) }
+
+    private static func mark(at rating: Int) -> Int { min(max(rating / step, -most / step), most / step) * step }
+
+    /// The mark the rating has just reached, further from zero or on its other side, or nil when it
+    /// hasn't reached one. Coming back towards zero isn't news.
+    mutating func move(to rating: Int) -> Int? {
+        let now = Self.mark(at: rating)
+        if now != 0 && (abs(now) > abs(mark) || now.signum() != mark.signum()) {
+            mark = now
+            return now
+        }
+        if rating * mark.signum() < abs(mark) - Self.slack { mark = now }
+        return nil
+    }
+}
+
+/// Writes the ticker's headlines from what the city is up to: a population milestone, the mayor's
+/// rating passing one, the new year, a hint of a disaster to come, the next line of a running story, a line the city's state has
 /// earned, a tip, or flavour. It uses the game's own random numbers, never the city's, since headlines are
 /// for show.
 public struct NewsDesk {
@@ -114,6 +141,7 @@ public struct NewsDesk {
     private var untilStory: Int
     private var milestonesPassed: Int
     private var newYearShown: Int
+    private var ratingMark: RatingMark
 
     public init(city: CitySimulation, headlines: Headlines) {
         self.headlines = headlines
@@ -122,6 +150,7 @@ public struct NewsDesk {
         tips = LineBag(headlines.tips)
         milestonesPassed = Self.milestonesPassed(city.census.cityPopulation)
         newYearShown = city.date.year
+        ratingMark = RatingMark(at: city.rating.value)
     }
 
     /// The next headline, or nil when there are no lines to write one from. `mayor` is what the city
@@ -147,6 +176,8 @@ public struct NewsDesk {
             let count = Self.grouped(Headlines.populationMilestones[passed - 1])
             if let line = headlines.populationMilestone.randomElement(using: &random) { return line.replacing("{count}", with: count) }
         }
+
+        if let reached = ratingMark.move(to: city.rating.value), let line = headlines.rating[reached]?.randomElement(using: &random) { return line }
 
         let date = city.date
         if date.month == 1 && date.year > newYearShown {

@@ -19,8 +19,11 @@ extension GameText {
     }
 
     /// What an advisor says of a topic: its headline, and the advice it opens into, in a
-    /// mod's words or the game's. Nil for a topic with neither.
-    public func advice(on topic: AdvisorTopic, in city: CitySimulation, mayor: String) -> (headline: String, advice: String)? {
+    /// mod's words or the game's. Nil for a topic with neither. `opinion` is what residents think of the
+    /// mayor, asked for only when the words tell of it; whoever asks each frame gives one it kept.
+    public func advice(
+        on topic: AdvisorTopic, in city: CitySimulation, mayor: String, opinion: (() -> MayorOpinion)? = nil
+    ) -> (headline: String, advice: String)? {
         guard let words = topic.words ?? words(of: topic.id) else { return nil }
         let year = city.budget.lastYear
         var values = [
@@ -32,6 +35,18 @@ extension GameText {
             let ending = city.budgetOutlook().yearEnd
             values["{payment}"] = "$" + NewsDesk.grouped(ending.loanCost + ending.loanMissed)
             values["{short}"] = "$" + NewsDesk.grouped(ending.loanMissed)
+        }
+        // What's behind the mayor's rating.
+        if ["{grievance}", "{remedy}", "{praise}"].contains(where: { words.advice.contains($0) }) {
+            let topics = (opinion?() ?? city.mayorOpinion()).topics
+            let worst = topics.last.flatMap { $0.points < 0 ? $0.topic.rawValue : nil }
+            let best = topics.first.flatMap { $0.points > 0 ? $0.topic.rawValue : nil }
+            func said(_ topic: String?, _ part: String, _ settled: AdvisorText) -> String {
+                string(topic.flatMap { AdvisorText(rawValue: $0 + part) } ?? settled)
+            }
+            values["{grievance}"] = said(worst, "Grievance", .settledGrievance)
+            values["{remedy}"] = said(worst, "Remedy", .settledRemedy)
+            values["{praise}"] = said(best, "Praise", .settledPraise)
         }
         // Any of the city's numbers can be told too, by its condition's name. A budget in trouble, or
         // a loan, is only so or not.

@@ -224,4 +224,31 @@ struct MayorRatingTests {
         let opened = try CitySnapshot(of: city).city().city
         #expect(opened.challenge?.goals == [goal])
     }
+
+    @Test func reachingARatingIsNewsOnceEachWay() {
+        var mark = RatingMark(at: 10)
+        func told(_ ratings: Int...) -> [Int?] { ratings.map { mark.move(to: $0) } }
+        #expect(told(24, 25, 26, 24, 25, 15, 25) == [nil, 25, nil, nil, nil, nil, nil])
+        // Once it has gone well back, it's news again.
+        #expect(told(14, 24, 25) == [nil, nil, 25])
+        // Past two at once, it's the further one, and coming back towards zero isn't news.
+        #expect(told(80, 100, 60, 30, 0) == [75, nil, nil, nil, nil])
+        #expect(told(-25, -60, -75, -100, -30, 26) == [-25, -50, -75, nil, nil, 25])
+        // A city opened with a rating already there isn't news.
+        var opened = RatingMark(at: -52)
+        #expect(opened.move(to: -52) == nil && opened.move(to: -55) == nil)
+    }
+
+    @Test func theDeskTellsOfItAndReadsTheCityOnly() {
+        let city = Self.town()
+        city.census.cityPopulation = 100
+        let headlines = Headlines(flavour: ["flavour"], populationMilestone: [], newYear: [], rating: [25: ["liked"], -50: ["disliked"]], reactive: [:])
+        var desk = NewsDesk(city: city, headlines: headlines)
+        var random = SeededGenerator(seed: 5)
+        func next(_ rating: Int) -> String? {
+            city.rating.value = rating
+            return desk.next(for: city, mayor: "Mayor", random: &random)?.text
+        }
+        #expect([0, 25, 25, -25, -50, -50].map(next) == ["flavour", "liked", "flavour", "flavour", "disliked", "flavour"])
+    }
 }

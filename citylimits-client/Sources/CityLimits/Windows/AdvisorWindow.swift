@@ -17,6 +17,11 @@ final class AdvisorWindow {
         var words: String
     }
 
+    private struct OpinionMoment: Equatable {
+        var date: GameDate
+        var rating: MayorRating
+    }
+
     let frame: WindowFrame
     private let view = Interface.view("advisor", fallbackSize: Vector2(x: 440, y: 240))
     private let orders: CityOrders
@@ -25,6 +30,8 @@ final class AdvisorWindow {
     // What they're advising on, by its topic's id, for as long as it holds.
     private var openTopic: String?
     private var shown: Shown?
+    // What residents thought of the mayor, and when, as asking takes some counting on the map.
+    private var opinion: (at: OpinionMoment, MayorOpinion)?
     /// What the city calls its mayor, whom they speak to.
     var mayorTitle: () -> String = { "" }
     /// What all the advisors have to say of the city now.
@@ -49,7 +56,7 @@ final class AdvisorWindow {
     }
 
     private func open(_ advisor: AdvisorSpec, topic: String?, in windows: WindowManager) {
-        (self.advisor, openTopic) = (advisor, topic)
+        (self.advisor, openTopic, opinion) = (advisor, topic, nil)
         refresh()
         windows.open(frame) { [unowned self, unowned windows] event in
             if case .view(.pressed(control: "ok")) = event { windows.close(frame) } else { closeOrMinimize(event, frame, in: windows) }
@@ -66,7 +73,7 @@ final class AdvisorWindow {
         openTopic = topic?.id
         let words = gameText.words(for: advisor, mayor: mayor, city: city.name)
         // Every topic has words: the game's, or its mod's.
-        let advice = topic.flatMap { gameText.advice(on: $0, in: city, mayor: mayor) }
+        let advice = topic.flatMap { gameText.advice(on: $0, in: city, mayor: mayor, opinion: currentOpinion) }
         let now = Shown(advisor: advisor.id, role: words.role, headline: advice?.headline, words: advice?.advice ?? words.introduction)
         guard now != shown else { return }
         shown = now
@@ -77,6 +84,14 @@ final class AdvisorWindow {
         view.setText(now.headline ?? "", named: "headline")
         view.setText(now.words, named: "words")
         view.fitSpeech()
+    }
+
+    private func currentOpinion() -> MayorOpinion {
+        let now = OpinionMoment(date: city.date, rating: city.rating)
+        if let opinion, opinion.at == now { return opinion.1 }
+        let asked = city.mayorOpinion()
+        opinion = (now, asked)
+        return asked
     }
 
     /// Draws the window, with an edge around the portrait.

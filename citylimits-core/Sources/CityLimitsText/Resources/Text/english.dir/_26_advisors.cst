@@ -118,6 +118,47 @@ It won't stay this way by itself. As we grow, {mayor}, keep industry together an
 
 This is the best time to plan for more of them. Once {city} fills in, there won't be room for rail. Lay it now, {mayor}, while the land is empty and nobody's honking.^
 
+// What the mayor's rating comes to. {grievance} is what residents mind the most, {remedy} what to do
+// about it, and {praise} what they like the most: the lines below, by what it's about.
+184.unpopularHeadline ^Residents Asked To Rate {mayor}; Several Request Smaller Numbers^
+185.unpopularAdvice ^Our rating is {figure}, {mayor}. I'm out in the neighbourhoods most days, and people tell me why before I've asked. What they mind most is {grievance}.
+
+{remedy} A rating moves slowly, so give it a year or two.^
+186.popularHeadline ^Stranger Thanks {mayor}; Officials Find No Motive^
+187.popularAdvice ^Our rating is {figure}, {mayor}, and I hear it in every neighbourhood I visit. What people like most is {praise}.
+
+It won't keep by itself. Whoever moves in next will expect the same, so bring roads, power, and stations along as {city} grows. We've earned some patience. I'd rather not spend it.^
+188.crimeGrievance ^crime^
+189.crimeRemedy ^A police station where crime is worst will help the most, as long as it has power and full funding. Parks raise the value of the land, and that keeps crime down too.^
+190.pollutionGrievance ^pollution^
+191.pollutionRemedy ^Most of it comes from industry and coal plants. Heavy traffic adds to it. Go easy on all three for now, and think about Pollution Controls. They cost money every year and turn some factories away, and the rest give off less.^
+192.trafficGrievance ^traffic^
+193.trafficRemedy ^Rail does the most, since a trip by train puts nobody on the road. Where there's no room for a line, another road will spread the cars out for a while.^
+194.taxesGrievance ^taxes^
+195.taxesRemedy ^They start to mind above 8%, and they mind every point past it. Take off a point or two, if the budget can carry it.^
+196.jobsGrievance ^how hard it is to find work^
+197.jobsRemedy ^Zone more land for shops and industry, with power and a road that leads there from the homes.^
+198.powerGrievance ^the buildings with no power^
+199.powerRemedy ^See that a line or a road reaches every one of them. If they're all connected and still dark, we need another plant.^
+200.servicesGrievance ^the state of the roads, the fire department, and the police^
+201.servicesRemedy ^Give all three their full funding, and see that we have a fire station and a police station with power.^
+202.petitionsGrievance ^the petitions we've turned down^
+203.petitionsRemedy ^They forgive a little every month. Until then, look at the next petition twice before turning it down. Some cost very little.^
+204.dealsGrievance ^the deals we've broken, or should have left alone^
+205.dealsRemedy ^They forgive a little every month. Keep the deals we have with our neighbours, and ask who has to live beside the next one we're offered.^
+206.loansGrievance ^the loan payments we've missed^
+207.loansRemedy ^What's overdue is due again at the end of the year, so have the money there when it is. They forgive a little every month, but every payment we miss adds to it.^
+208.settledGrievance ^how things used to be^
+209.settledRemedy ^What bothered them has been put right. Now they need time to notice, so keep things steady.^
+210.crimePraise ^how safe the streets are^
+211.pollutionPraise ^the clean air^
+212.trafficPraise ^how easy it is to get around^
+213.taxesPraise ^the low taxes^
+214.jobsPraise ^how easy it is to find work^
+215.powerPraise ^lights that stay on^
+216.servicesPraise ^services they can count on^
+217.settledPraise ^how things are going^
+
 // Petitions.
 70.residents ^The Residents^
 71.plea ^We've talked it over, {mayor}, on porches, in lineups, and once across four lanes of traffic, and for the first time anyone can remember, {city} agrees on something.

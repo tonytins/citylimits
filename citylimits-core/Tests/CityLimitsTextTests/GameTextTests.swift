@@ -75,6 +75,22 @@ struct GameTextTests {
         }
     }
 
+    @Test func theAdviceOnTheMayorsRatingIsAboutWhatsBehindIt() throws {
+        for topic in RatingTopic.allCases {
+            for part in ["Grievance", "Remedy"] { #expect(AdvisorText(rawValue: topic.rawValue + part) != nil, "\(topic)") }
+        }
+        let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1)
+        func advice(_ id: String) throws -> String {
+            let topic = try #require(CityDefinitions.base.advisorTopics.first { $0.id == id })
+            return try #require(GameText.english.advice(on: topic, in: city, mayor: "Mayor Ann")).advice
+        }
+        // With nothing held against the mayor, and nobody there to like or mind anything.
+        #expect(try advice("unpopular").contains("how things used to be") && advice("popular").contains("how things are going"))
+        // The oldest of the ordinances residents ask for, turned down.
+        #expect(city.perform(.declinePetition("salesTax")) == .done)
+        #expect(try advice("unpopular").contains("the petitions we've turned down"))
+    }
+
     @Test func everyTopicOfTheGamesHasAHeadlineAndAdvice() throws {
         let map = TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144))
         let city = CitySimulation(map: map, seed: 1)

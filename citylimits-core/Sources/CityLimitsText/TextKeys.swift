@@ -799,6 +799,12 @@ public enum HeadlineText: String, TextKey {
     case flavour
     case populationMilestone
     case newYear
+    case ratingUp25
+    case ratingUp50
+    case ratingUp75
+    case ratingDown25
+    case ratingDown50
+    case ratingDown75
     case tip
     case loading
     case tow
@@ -1094,6 +1100,42 @@ public enum AdvisorText: String, TextKey {
     case cleanAirAdvice
     case clearRoadsHeadline
     case clearRoadsAdvice
+    case unpopularHeadline
+    case unpopularAdvice
+    case popularHeadline
+    case popularAdvice
+    // What residents mind the most and what to do about it, and what they like the most, by the
+    // topic of the mayor's rating, or `settled` when there's nothing in particular.
+    case crimeGrievance
+    case crimeRemedy
+    case pollutionGrievance
+    case pollutionRemedy
+    case trafficGrievance
+    case trafficRemedy
+    case taxesGrievance
+    case taxesRemedy
+    case jobsGrievance
+    case jobsRemedy
+    case powerGrievance
+    case powerRemedy
+    case servicesGrievance
+    case servicesRemedy
+    case petitionsGrievance
+    case petitionsRemedy
+    case dealsGrievance
+    case dealsRemedy
+    case loansGrievance
+    case loansRemedy
+    case settledGrievance
+    case settledRemedy
+    case crimePraise
+    case pollutionPraise
+    case trafficPraise
+    case taxesPraise
+    case jobsPraise
+    case powerPraise
+    case servicesPraise
+    case settledPraise
     // What's thought of each of the game's ordinances, by both ids.
     case financeOnSalesTax
     case financeOnIncomeTax
