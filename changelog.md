@@ -1,5 +1,14 @@
 # CityLimits Changelog
 
+## 0.9.919
+
+- **What you build costs money to keep.** Each year a coal plant costs $60, a nuclear plant $100, a stadium or a seaport $50, an airport $150, and parks $5 for every ten tiles. The budget has a line for them, and the Query window says what each costs, parks aside. **Your cities pay it from now on, so one that was just getting by may lose money** until you raise taxes or cut something.
+- **New cities start with more**: $25,000, $12,500, or $6,250.
+- **When the money runs out, roads, fire, and police are paid first.** A power plant or a park the city can't pay for carries on.
+- **Regions already begun keep their own prices**, with no upkeep for these, until you give them your rules with Use My Mods.
+- **Bridgeport's taxes are 9%**, up from 8%, to cover its upkeep.
+- **For modders**: `upkeep` on `<plant>`, `<facility>`, and the park's `<infrastructure>`. See [Power plants](docs/modding/tuning.md#power-plants).
+
 ## 0.9.917
 
 - **FNN is on in every city**, where it was only in a region. It covers your neighbours as they grow, and each one your city passes, and fills the rest of the day as best it can. Mods' lines for FNN are told there too.

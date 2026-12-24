@@ -10,13 +10,16 @@ public struct BudgetYear: Hashable, Sendable {
     public var policeFunded: Int
     /// Whether the city couldn't pay all it funded, so something went unpaid.
     public var cut: Bool
+    /// What the power plants cost, and the venues: the parks, stadiums, seaports, and airports.
+    public var powerCost = 0
+    public var venueCost = 0
     public var ordinanceIncome = 0
     public var ordinanceCost = 0
     /// What the deals with neighbours, and the definitions' buildings, earned and cost.
     public var dealIncome = 0
     public var dealCost = 0
 
-    public var expenses: Int { roadFunded + fireFunded + policeFunded + ordinanceCost + dealCost }
+    public var expenses: Int { roadFunded + fireFunded + policeFunded + powerCost + venueCost + ordinanceCost + dealCost }
     public var income: Int { taxIncome + ordinanceIncome + dealIncome }
     public var cashFlow: Int { income - expenses }
     public var isDeficit: Bool { expenses > income }
@@ -24,7 +27,8 @@ public struct BudgetYear: Hashable, Sendable {
 }
 
 /// The city's taxes and upkeep, as Micropolis keeps them at Easy: a 48th of a full-year estimate
-/// is set aside each count, and the year settles into the treasury once a year.
+/// is set aside each count, and the year settles into the treasury once a year. The upkeep of power
+/// plants and venues is CityLimits' own, and so are the ordinances and deals.
 public final class CityBudget {
     public static let defaultTaxRate = 7
     public static let maxTaxRate = 20
@@ -49,6 +53,8 @@ public final class CityBudget {
     var roadFund = 0
     var fireFund = 0
     var policeFund = 0
+    var powerFund = 0
+    var venueFund = 0
     var ordinanceIncomeFund = 0
     var ordinanceCostFund = 0
     var dealIncomeFund = 0
@@ -100,6 +106,7 @@ public final class CityBudget {
     /// What a full year would bring in and cost at today's numbers.
     public func estimate(
         population: Int, landValueAverage: Int, roadTiles: Int, fireStations: Int, policeStations: Int, funds: Int,
+        powerUpkeep: Int = 0, venueUpkeep: Int = 0,
         ordinanceIncome: Int = 0, ordinanceCost: Int = 0, dealIncome: Int = 0, dealCost: Int = 0
     ) -> BudgetYear {
         let taxIncome = Self.taxIncome(population: population, landValueAverage: landValueAverage, rate: taxRate)
@@ -108,7 +115,8 @@ public final class CityBudget {
         let policeRequest = policeStationUpkeep * policeStations
 
         // The money there is pays roads first, then fire, then police; the rest goes unpaid.
-        // The ordinances and the deals, CityLimits' own, earn with the taxes and are paid last.
+        // CityLimits' own come after them: power plants, venues, ordinances, and deals. The last
+        // two earn with the taxes. A plant or a venue that goes unpaid runs on as it was.
         var available = max(0, funds + taxIncome + ordinanceIncome + dealIncome)
         var cut = false
         func pay(_ wanted: Int) -> Int {
@@ -124,13 +132,15 @@ public final class CityBudget {
         let roadFunded = pay(Self.round(Double(roadRequest * roadFunding) / 100))
         let fireFunded = pay(Self.round(Double(fireRequest * fireFunding) / 100))
         let policeFunded = pay(Self.round(Double(policeRequest * policeFunding) / 100))
+        let powerPaid = pay(powerUpkeep)
+        let venuesPaid = pay(venueUpkeep)
         let ordinancesPaid = pay(ordinanceCost)
         let dealsPaid = pay(dealCost)
 
         return BudgetYear(
             taxRate: taxRate, taxIncome: taxIncome, roadRequest: roadRequest, roadFunded: roadFunded,
             fireRequest: fireRequest, fireFunded: fireFunded, policeRequest: policeRequest, policeFunded: policeFunded,
-            cut: cut, ordinanceIncome: ordinanceIncome, ordinanceCost: ordinancesPaid, dealIncome: dealIncome, dealCost: dealsPaid)
+            cut: cut, powerCost: powerPaid, venueCost: venuesPaid, ordinanceIncome: ordinanceIncome, ordinanceCost: ordinancesPaid, dealIncome: dealIncome, dealCost: dealsPaid)
     }
 
     /// Sets a count's share of an estimate aside, and puts its funding into effect.
@@ -139,6 +149,8 @@ public final class CityBudget {
         roadFund += estimate.roadFunded
         fireFund += estimate.fireFunded
         policeFund += estimate.policeFunded
+        powerFund += estimate.powerCost
+        venueFund += estimate.venueCost
         ordinanceIncomeFund += estimate.ordinanceIncome
         ordinanceCostFund += estimate.ordinanceCost
         dealIncomeFund += estimate.dealIncome
@@ -159,11 +171,12 @@ public final class CityBudget {
         let year = BudgetYear(
             taxRate: taxEffect, taxIncome: taxFund / counts, roadRequest: 0, roadFunded: roadFund / counts,
             fireRequest: 0, fireFunded: fireFund / counts, policeRequest: 0, policeFunded: policeFund / counts,
-            cut: cutThisYear, ordinanceIncome: ordinanceIncomeFund / counts, ordinanceCost: ordinanceCostFund / counts,
+            cut: cutThisYear, powerCost: powerFund / counts, venueCost: venueFund / counts,
+            ordinanceIncome: ordinanceIncomeFund / counts, ordinanceCost: ordinanceCostFund / counts,
             dealIncome: dealIncomeFund / counts, dealCost: dealCostFund / counts)
         treasury.settle(year.cashFlow)
         (taxFund, roadFund, fireFund, policeFund, cutThisYear) = (0, 0, 0, 0, false)
-        (ordinanceIncomeFund, ordinanceCostFund, dealIncomeFund, dealCostFund) = (0, 0, 0, 0)
+        (powerFund, venueFund, ordinanceIncomeFund, ordinanceCostFund, dealIncomeFund, dealCostFund) = (0, 0, 0, 0, 0, 0)
         lastYear = year
         return year
     }

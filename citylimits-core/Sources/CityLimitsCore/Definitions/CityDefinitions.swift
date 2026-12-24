@@ -184,8 +184,8 @@ extension CityDefinitions {
                 populations: [1, 2, 3, 4], valueClasses: 2, houses: 0, tripsTo: [.residential]),
         ],
         plants: [
-            PlantSpec(id: "coal", use: .coalPowerPlant, name: "Coal power plant", price: 3000, capacity: 700),
-            PlantSpec(id: "nuclear", use: .nuclearPowerPlant, name: "Nuclear power plant", price: 5000, capacity: 2000),
+            PlantSpec(id: "coal", use: .coalPowerPlant, name: "Coal power plant", price: 3000, upkeep: 60, capacity: 700),
+            PlantSpec(id: "nuclear", use: .nuclearPowerPlant, name: "Nuclear power plant", price: 5000, upkeep: 100, capacity: 2000),
         ],
         services: [
             ServiceSpec(id: "fire", use: .fireStation, name: "Fire station", price: 500, upkeep: 100),
@@ -195,13 +195,13 @@ extension CityDefinitions {
             // Seaports and airports pollute as a coal plant does, as in Micropolis. A stadium lifts
             // the land around it, and a seaport's and an airport's noise lowers it.
             FacilitySpec(
-                id: "stadium", use: .stadium, name: "Stadium", price: 5000, demandCap: 500, pollution: 0,
+                id: "stadium", use: .stadium, name: "Stadium", price: 5000, upkeep: 50, demandCap: 500, pollution: 0,
                 influences: [InfluenceSpec(effect: .landValue, strength: 20, reach: 2)]),
             FacilitySpec(
-                id: "seaport", use: .seaport, name: "Seaport", price: 3000, demandCap: 70, pollution: 100,
+                id: "seaport", use: .seaport, name: "Seaport", price: 3000, upkeep: 50, demandCap: 70, pollution: 100,
                 influences: [InfluenceSpec(effect: .landValue, strength: -20, reach: 2)]),
             FacilitySpec(
-                id: "airport", use: .airport, name: "Airport", price: 10000, demandCap: 100, pollution: 100,
+                id: "airport", use: .airport, name: "Airport", price: 10000, upkeep: 150, demandCap: 100, pollution: 100,
                 influences: [InfluenceSpec(effect: .landValue, strength: -30, reach: 3)]),
         ],
         buildings: [
@@ -213,13 +213,13 @@ extension CityDefinitions {
                 deal: DealSpec(petitioner: "draxon", fee: 500, petition: PetitionSpec(condition: .budgetTrouble, priority: 51))),
         ],
         infrastructure: InfrastructureSpec(
-            road: 10, bridge: 50, rail: 20, tunnel: 100, powerLine: 5, underwaterPowerLine: 25, park: 10,
+            road: 10, bridge: 50, rail: 20, tunnel: 100, powerLine: 5, underwaterPowerLine: 25, park: 10, parkUpkeep: 5,
             bulldozer: 1, clearing: 1,
             // Power reaches the buildings along a road without a line beside every street;
             // Micropolis needs lines.
             roadCarriesPower: true, railCarriesPower: false),
         economy: EconomySpec(
-            startingFunds: 20000, taxRate: 7,
+            startingFunds: 25000, taxRate: 7,
             // Behind the petitions of a city short of money, which are at 47 to 50.
             taxCut: PetitionSpec(condition: .taxRate, limit: .above(8), priority: 45)),
         // Four that earn money at some cost, and six that cost money for some good. Money is per

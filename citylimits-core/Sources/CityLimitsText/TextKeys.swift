@@ -225,6 +225,7 @@ public enum BudgetText: String, TextKey {
     case fundingDetail
     case fire
     case police
+    case places
     case ordinances
     case deals
     case cashFlowCut
@@ -238,7 +239,7 @@ public enum BudgetText: String, TextKey {
     public var variables: Int {
         switch self {
         case .tax, .taxDetail, .roads, .fire, .police, .cashFlowCut, .cashFlow: 1
-        case .fundingDetail, .ordinances, .deals, .upkeepOverTaxes, .contracts: 2
+        case .fundingDetail, .places, .ordinances, .deals, .upkeepOverTaxes, .contracts: 2
         case .lastYear: 3
         default: 0
         }

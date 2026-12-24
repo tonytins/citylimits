@@ -25,8 +25,8 @@ public struct CityQuery: Hashable, Sendable {
         /// How far a zone has grown, the houses on one with no building yet, and its people, as the
         /// city counts them.
         case zone(level: Int, levels: Int, houses: Int, people: Int)
-        /// How many tiles a plant can power, and what the whole city uses and has.
-        case plant(supplies: Int, used: Int, capacity: Int)
+        /// What a plant costs a year, how many tiles it can power, and what the whole city uses and has.
+        case plant(upkeep: Int, supplies: Int, used: Int, capacity: Int)
         /// What a station costs a year at full funding, the share of that it was paid, and how
         /// much of its cover it gives: less when it's underfunded, unpowered, or off the road.
         /// Both shares are in percent.
@@ -34,8 +34,8 @@ public struct CityQuery: Hashable, Sendable {
         /// What one of the definitions' buildings is making a year now, or below zero what it costs,
         /// or nil for one with no money in it, and what backing out of the deal it stands by costs, if any.
         case building(money: Int?, fee: Int?)
-        /// The kind of zone a stadium, seaport, or airport lets go on growing.
-        case facility(serves: TileUse)
+        /// What a stadium, seaport, or airport costs a year, and the kind of zone it lets go on growing.
+        case facility(upkeep: Int, serves: TileUse)
         /// A road's traffic, or nil for rail alone, and the share of its upkeep it was paid, in percent.
         case way(traffic: TrafficLevel?, funding: Int)
         case nothingMore
@@ -144,6 +144,7 @@ public struct CityQuery: Hashable, Sendable {
         }
         if state.use.isPowerPlant {
             return .plant(
+                upkeep: definitions.plant(state.use).upkeep,
                 supplies: max(0, city.ordinances.scaled(.powerCapacity, definitions.plant(state.use).capacity)),
                 used: city.power.poweredTileCount, capacity: city.power.capacity)
         }
@@ -159,9 +160,9 @@ public struct CityQuery: Hashable, Sendable {
             return .building(money: building.money == 0 ? nil : building.money < 0 || state.powered ? building.money : 0, fee: building.deal?.fee)
         }
         switch state.use {
-        case .stadium: return .facility(serves: .residential)
-        case .seaport: return .facility(serves: .industrial)
-        case .airport: return .facility(serves: .commercial)
+        case .stadium: return .facility(upkeep: definitions.facility(.stadium).upkeep, serves: .residential)
+        case .seaport: return .facility(upkeep: definitions.facility(.seaport).upkeep, serves: .industrial)
+        case .airport: return .facility(upkeep: definitions.facility(.airport).upkeep, serves: .commercial)
         default: break
         }
         guard state.hasRoad || state.isRail else { return .nothingMore }

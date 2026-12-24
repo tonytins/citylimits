@@ -16,17 +16,25 @@ struct ScenarioTests {
         ])
     }
 
-    // Each built-in scenario, run here, reports exactly what the C# build's run reported
-    // (Fixtures/scenario-reports-0.5, from legacy/csharp on the same files).
+    @Test(arguments: ["demo-town", "aftershock", "bridges", "first-town", "hard-times", "rail", "small-town", "smokestack", "zones-and-bulldozer"])
+    func aBuiltInScenarioPassesItsChecks(id: String) throws {
+        #expect(try ScenarioRunner().run(Self.catalog.load(id), source: id).passed)
+    }
+
+    // Each built-in scenario, with no upkeep for power plants and venues, ends as the C# build's run
+    // reported (Fixtures/scenario-reports-0.5, from legacy/csharp on the same files). Its checks are
+    // left out, as their money has upkeep in it.
     @Test(arguments: ["demo-town", "aftershock", "bridges", "first-town", "hard-times", "rail", "small-town", "smokestack", "zones-and-bulldozer"])
     func aBuiltInScenarioRunsAsItDidInTheCSharpBuild(id: String) throws {
-        let report = try ScenarioRunner().run(Self.catalog.load(id), source: id)
+        var scenario = try Self.catalog.load(id)
+        scenario.definitions = scenario.definitions.withoutUpkeep
+        let report = try ScenarioRunner().run(scenario, source: id).json().without("checks").without("passed")
         let expected = try JSON.parse(String(contentsOf: Fixtures.url("scenario-reports-0.5/\(id).json"), encoding: .utf8))
-        #expect(report.passed)
-        #expect(report.json() == expected)
-        if report.json() != expected {
+            .without("checks").without("passed")
+        #expect(report == expected)
+        if report != expected {
             // The difference is easier to read as text.
-            #expect(report.json().text() == expected.text())
+            #expect(report.text() == expected.text())
         }
     }
 

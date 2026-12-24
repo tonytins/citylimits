@@ -135,7 +135,7 @@ This is a whole test script, the demo town:
     <count at="1902-01" of="Developed" equals="1"/>
     <tile at="1902-01" served="true" powered="true"><where x="38" y="50"/></tile>
     <tile at="1902-01" kind="Rubble" use="None"><where x="42" y="52"/></tile>
-    <funds at="1902-01" equals="16572"/>
+    <funds at="1902-01" equals="16511"/>
     <count at="1902-01" of="Industrial" equals="0"/>
   </checks>
 </scenario>
@@ -166,7 +166,7 @@ Single values are attributes; a description and a goal's words are text inside t
 | `requires` | no | Extensions to the format the scenario can't do without, separated by spaces. There are none yet, so a file that names one is refused |
 | `name` | yes | A display name, 1 to 80 characters |
 | `seed` | yes, without `city` | The seed the map and the simulation are built from: any 32-bit integer |
-| `funds` | no | The starting treasury, from 0 to 1 000 000. Default: the definitions' starting funds, $20,000 |
+| `funds` | no | The starting treasury, from 0 to 1 000 000. Default: the definitions' starting funds, $25,000 |
 | `start` | no | The year the city's calendar starts in, January of it, from 1900 to 9999. Default: 1900 |
 | `city` | no | A saved city to start from instead of a seed: see [Starting from a saved city](#starting-from-a-saved-city) |
 | `ends` | yes | The month the scenario ends at, its first step, when the goals are judged; no earlier than the start, and at most 100 000 ticks, about 130 years, after it. It may be the start itself, for a scenario that only looks at its first moment |
@@ -234,7 +234,7 @@ A stroke covers what `BuildStroke.Bounds` says it covers, as in the game:
 
 Every action goes through `CityBuilder.Apply`, so it is priced, refused, and skipped exactly as the tools are: $10 a road tile, $50 a bridge tile, $20 a rail tile, $100 a tunnel, $5 a power line tile, $25 under water, $10 a park tile, $100 a zone, $500 a fire or police station, $3,000 a coal power plant, $5,000 a nuclear power plant, $1 more for each tile of trees or rubble cleared, $1 for each tile bulldozed or zone or plant knocked down, and nothing refunded. A stroke the city can't pay for, or that runs off the map, changes nothing; within a stroke, a tile or zone that can't be built on is skipped and the rest is built. Actions on the same date run in file order.
 
-The money also changes once a year, as in Micropolis: the city collects its taxes and pays its upkeep at phase 9 of each count that comes round to a whole year, the first time nine ticks into the scenario and then each January, at the default 7% tax and full funding. A `<funds equals>` check after a year's turn includes it.
+The money also changes once a year, as in Micropolis: the city collects its taxes and pays its upkeep at phase 9 of each count that comes round to a whole year, the first time nine ticks into the scenario and then each January, at the default 7% tax and full funding. Power plants, parks, stadiums, seaports, and airports have upkeep too, which [a mod can change](./modding/tuning.md#power-plants). A `<funds equals>` check after a year's turn includes it.
 
 A refusal is not an error, because a scenario may set out to show one. It is recorded in the report, and it fails the run only if `expect` says otherwise. `expect` describes the stroke's result as a whole, the same `BuildResult` the game turns into its message.
 
@@ -313,7 +313,7 @@ The report is a stable interface: agents, scripts, and later a server may read i
     "tick": 1536,
     "cityTime": 96,
     "date": "1902-01",
-    "funds": 16572,
+    "funds": 16511,
     "counts": { "road": 9, "bridge": 0, "residential": 1, "commercial": 1, "industrial": 0, "developed": 1, "coalPowerPlant": 1, "nuclearPowerPlant": 0, "powerLine": 7, "fireStation": 0, "policeStation": 0, "park": 0, "hospital": 0, "church": 0, "rail": 0 }
   },
   "actions": [

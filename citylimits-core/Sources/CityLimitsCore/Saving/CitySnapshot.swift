@@ -48,6 +48,8 @@ public struct CitySnapshot: Equatable, Sendable {
             guard var part = parts[box.name]?.without("mayor") else { continue }
             // Left out while there are none, as versions before 0.9.200 know of none.
             if part.field("turnedDown") == .array([]) { part = part.without("turnedDown") }
+            // And the same for the upkeep of power plants and venues, before 0.9.919.
+            for name in ["powerCost", "venueCost", "powerFund", "venueFund"] { part = part.withoutZero(name) }
             for byte in "\(box.type)\(part.line())".utf8 { hash.add(byte) }
         }
         add([funds, floodCyclesLeft])
@@ -57,5 +59,13 @@ public struct CitySnapshot: Equatable, Sendable {
             [1, $0.x, $0.y, $0.frame, $0.destinationX, $0.destinationY, $0.homeX, $0.homeY, $0.step, $0.headingHome ? 1 : 0]
         } ?? [0])
         return hash.value
+    }
+}
+
+extension JSON {
+    /// This without a field that's 0, here or in a group in it.
+    fileprivate func withoutZero(_ name: String) -> JSON {
+        guard case .object(let fields) = self else { return self }
+        return .object(fields.filter { $0.key != name || $0.value != .int(0) }.map { ($0.key, $0.value.withoutZero(name)) })
     }
 }

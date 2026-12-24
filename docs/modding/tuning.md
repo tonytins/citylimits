@@ -130,7 +130,7 @@ A zone type keeps the number of levels and land-value classes its core zone has.
 
 ```xml
 <definitions version="1">
-  <plant id="coal" name="Coal works" price="2000" capacity="900"/>
+  <plant id="coal" name="Coal works" price="2000" upkeep="40" capacity="900"/>
 </definitions>
 ```
 
@@ -141,6 +141,7 @@ Each `<plant>` names a plant by its id, `coal` or `nuclear`.
 | `id` | Which plant to change | `coal` or `nuclear` |
 | `name` | The plant's name, as the tile readout shows it | 1 to 80 characters |
 | `price` | What one plant costs to build. The base game's are $3,000 for coal and $5,000 for nuclear | 0 to 1 000 000 |
+| `upkeep` | What one plant costs the city each year, used or not. The base game's are $60 for coal and $100 for nuclear. There's no setting to pay less, and a plant the city can't pay for runs on | 0 to 1 000 000 |
 | `capacity` | How many tiles of the map one plant can power: lines, zones, and other buildings each count a tile at a time, and roads none. The base game's are 700 for coal and 2 000 for nuclear. As in Micropolis, every plant on the map adds its capacity, whether it is connected or not | 1 to 1 000 000 |
 
 ## Services
@@ -184,6 +185,7 @@ A big city wants a stadium, a seaport, and an airport. Until it has one, the dem
 | `id` | Which to change | `stadium`, `seaport`, or `airport` |
 | `name` | Its name, as the tile readout shows it | 1 to 80 characters |
 | `price` | What one costs to build. The base game's are $5,000 for a stadium, $3,000 for a seaport, and $10,000 for an airport | 0 to 1 000 000 |
+| `upkeep` | What one costs the city each year, powered or not. The base game's are $50 for a stadium, $50 for a seaport, and $150 for an airport | 0 to 1 000 000 |
 | `demandCap` | How big the city grows before it wants one, counted as the city's zones are, in the same units the census uses. The base game's, Micropolis', are 500 residential for a stadium, 70 industrial for a seaport, and 100 commercial for an airport | 0 to 100 000 |
 | `pollution` | How much one pollutes the land around it. The base game's are 0 for a stadium and 100, a coal plant's, for a seaport and an airport | 0 to 255 |
 | `<influences>` | What a powered one does to the land around it, an `<influence>` each; see below. The list replaces the base game's whole, and an empty `<influences/>` takes them all away | Each effect at most once |
@@ -266,7 +268,7 @@ The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTroub
 </definitions>
 ```
 
-What each tile of the city's networks costs to build, and what carries power. Each `<infrastructure>` names one by its id, and gives its `price`, from 0 to 1 000 000, its `carriesPower`, [what the Query window says of it](#what-the-query-window-says), or any of them together.
+What each tile of the city's networks costs to build, and what carries power. Each `<infrastructure>` names one by its id, and gives its `price`, from 0 to 1 000 000, its `carriesPower`, a park's `upkeep`, [what the Query window says of it](#what-the-query-window-says), or any of them together.
 
 | `id` | What it prices | The base game's |
 |---|---|---|
@@ -276,7 +278,7 @@ What each tile of the city's networks costs to build, and what carries power. Ea
 | `tunnel` | A tile of rail under water | $100 |
 | `powerLine` | A tile of power line | $5 |
 | `underwaterPowerLine` | A tile of power line under water | $25 |
-| `park` | A tile of park | $10 |
+| `park` | A tile of park. Its `upkeep`, from 0 to 1 000 000, is what every ten tiles of park cost the city each year, $5 in the base game | $10 |
 | `bulldozer` | Clearing a tile, or knocking down a zone or a building, with the bulldozer, for each tile | $1 |
 | `clearing` | Clearing trees or rubble from a tile a tool builds on | $1 |
 
@@ -460,7 +462,7 @@ What a new city starts with, and when residents want lower taxes. A city that al
 
 | Attribute | What it changes | Limits |
 |---|---|---|
-| `startingFunds` | The money a new city starts with on Easy. Medium starts with half of it, and Hard with a quarter. A region's cities start with all of it. The base game's is $20,000 | 0 to 1 000 000 |
+| `startingFunds` | The money a new city starts with on Easy. Medium starts with half of it, and Hard with a quarter. A region's cities start with all of it. The base game's is $25,000 | 0 to 1 000 000 |
 | `taxRate` | The tax rate a new city starts at, in percent. The base game's is 7 | 0 to 20 |
 | `<taxCut>` | When residents ask for a tax cut, as [an ordinance's `<petition>`](#when-residents-ask-for-one) says it, `never` and a headline of its own included. The base game's is a `taxRate` above 8, with a `priority` of 45, behind the petitions of a city short of money | As a petition's |
 

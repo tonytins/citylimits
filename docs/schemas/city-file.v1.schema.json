@@ -257,9 +257,11 @@
             "ordinanceIncome": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "ordinanceCost": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "dealIncome": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
-            "dealCost": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+            "dealCost": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "powerCost": { "description": "What the power plants cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost"],
           "additionalProperties": false
         },
         "estimated": {
@@ -278,9 +280,11 @@
             "ordinanceIncome": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "ordinanceCost": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "dealIncome": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
-            "dealCost": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+            "dealCost": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "powerCost": { "description": "What the power plants cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost"],
           "additionalProperties": false
         },
         "ordinances": {
@@ -292,9 +296,11 @@
           "description": "The ids of the petitions the mayor turned down, not brought until the refusal is over: an ordinance's, or taxCut, which is here after a cut the mayor agreed to as well. Added in 0.9.200.",
           "type": "array",
           "items": { "type": "string" }
-        }
+        },
+        "powerFund": { "description": "What the power plants have cost this year, at 48 times its worth. Added in 0.9.919.", "type": "integer", "minimum": 0 },
+        "venueFund": { "description": "The same for the parks, stadiums, seaports, and airports. Added in 0.9.919.", "type": "integer", "minimum": 0 }
       },
-      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown"],
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund"],
       "additionalProperties": false
     },
     "neighbours": {

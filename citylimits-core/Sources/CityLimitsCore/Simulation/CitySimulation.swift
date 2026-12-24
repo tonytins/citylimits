@@ -124,6 +124,7 @@ public final class CitySimulation {
     public let services: ServiceCoverage
     public let influences: FacilityInfluences
     let buildingTally: BuildingTally
+    let upkeepTally: UpkeepTally
     public let traffic: TrafficMap
     public let trips: TripPlanner
     public let power = PowerGrid()
@@ -183,6 +184,7 @@ public final class CitySimulation {
         services = ServiceCoverage(map: map, definitions: definitions)
         influences = FacilityInfluences(map: map, definitions: definitions)
         buildingTally = BuildingTally(map: map, definitions: definitions)
+        upkeepTally = UpkeepTally(map: map, definitions: definitions)
         traffic = TrafficMap(map: map)
         trips = TripPlanner(traffic: traffic)
         budget = CityBudget(fireStationUpkeep: definitions.service(.fireStation).upkeep, policeStationUpkeep: definitions.service(.policeStation).upkeep)
@@ -439,11 +441,12 @@ public final class CitySimulation {
     /// What a full year would bring in and cost at today's numbers.
     public func estimateBudget() -> BudgetYear {
         let ordinanceMoney = ordinances.yearlyMoney(population: census.cityPopulation)
-        let dealMoney = neighbours.yearlyMoney(), buildingMoney = buildingTally.yearly
+        let dealMoney = neighbours.yearlyMoney(), buildingMoney = buildingTally.yearly, upkeep = upkeepTally.yearly
         return budget.estimate(
             population: demand.taxablePopulation, landValueAverage: maps.landValueAverage,
             roadTiles: budgetedRoadTiles + budgetedRailTiles * Self.roadTilesPerRail,
             fireStations: budgetedFireStations, policeStations: budgetedPoliceStations, funds: treasury.funds,
+            powerUpkeep: upkeep.power, venueUpkeep: upkeep.venues,
             ordinanceIncome: ordinanceMoney.income, ordinanceCost: ordinanceMoney.cost,
             dealIncome: dealMoney.income + buildingMoney.income, dealCost: dealMoney.cost + buildingMoney.cost)
     }

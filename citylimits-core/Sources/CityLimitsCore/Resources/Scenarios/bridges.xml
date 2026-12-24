@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<scenario version="1" name="Bridges" seed="2000" ends="1900-01"
+<scenario version="1" name="Bridges" seed="2000" funds="20000" ends="1900-01"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/scenario.v1.xsd">
   <description>

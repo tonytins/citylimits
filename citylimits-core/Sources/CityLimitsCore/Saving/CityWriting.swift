@@ -36,6 +36,7 @@ extension CitySimulation {
                 ("policeRequest", .int(year.policeRequest)), ("policeFunded", .int(year.policeFunded)), ("cut", .bool(year.cut)),
                 ("ordinanceIncome", .int(year.ordinanceIncome)), ("ordinanceCost", .int(year.ordinanceCost)),
                 ("dealIncome", .int(year.dealIncome)), ("dealCost", .int(year.dealCost)),
+                ("powerCost", .int(year.powerCost)), ("venueCost", .int(year.venueCost)),
             ])
         }
         return .object([
@@ -48,6 +49,7 @@ extension CitySimulation {
             ("ordinances", .array(ordinances.saved.map(JSON.string))),
             // A deal's is with the buildings, as versions before them take only an ordinance's id here.
             ("turnedDown", .array(ordinances.turnedDown.filter { Petition.buildingID(ofDeal: $0) == nil }.map(JSON.string))),
+            ("powerFund", .int(budget.powerFund)), ("venueFund", .int(budget.venueFund)),
         ])
     }
 

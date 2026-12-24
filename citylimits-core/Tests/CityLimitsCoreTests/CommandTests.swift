@@ -152,6 +152,17 @@ struct CommandLogTests {
             Issue.record("the log ends with no checksum")
             return
         }
+        #expect(end.hex == "3b638bb9df2b99a3")
+    }
+
+    /// A region compares its logs with what older versions wrote, so a city that pays no upkeep for
+    /// power plants and venues has the checksum it had before there was any.
+    @Test func aCityWithoutUpkeepHasTheChecksumItAlwaysHad() {
+        let log = Self.play(SimulationParityTests.scriptedTown(definitions: .base.withoutUpkeep))
+        guard case .checksum(let end)? = log.entries.last?.entry else {
+            Issue.record("the log ends with no checksum")
+            return
+        }
         #expect(end.hex == "c8c92f4ec9f035db")
     }
 

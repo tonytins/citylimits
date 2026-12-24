@@ -208,6 +208,42 @@ final class BuildingTally {
     }
 }
 
+/// What the city's power plants cost to keep in a year, and its parks, stadiums, and ports, added up
+/// from the map when it has changed since.
+final class UpkeepTally {
+    private static let parkTilesPerUpkeep = 10
+
+    private let map: TileMap
+    private let definitions: CityDefinitions
+    private var isStale = true
+    private var total = (power: 0, venues: 0)
+
+    init(map: TileMap, definitions: CityDefinitions) {
+        (self.map, self.definitions) = (map, definitions)
+        map.watch { [weak self] _, _ in self?.isStale = true }
+    }
+
+    var yearly: (power: Int, venues: Int) {
+        if isStale { count() }
+        return total
+    }
+
+    private func count() {
+        (total, isStale) = ((0, 0), false)
+        var parkTiles = 0
+        for y in 0..<map.height {
+            for x in 0..<map.width {
+                let state = map[x, y]
+                if state.use == .park { parkTiles += 1 }
+                guard state.isBuildingCenter else { continue }
+                if state.use.isPowerPlant { total.power += definitions.plant(state.use).upkeep }
+                if state.use.isFacility { total.venues += definitions.facility(state.use).upkeep }
+            }
+        }
+        total.venues += parkTiles * definitions.infrastructure.parkUpkeep / Self.parkTilesPerUpkeep
+    }
+}
+
 /// How many stadiums, seaports, and airports the scan found this count, and which demands their
 /// absence holds back, as in Micropolis.
 public final class Facilities {

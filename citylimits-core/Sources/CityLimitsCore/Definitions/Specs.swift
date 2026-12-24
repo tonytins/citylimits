@@ -60,13 +60,15 @@ public struct ZoneSpec: Hashable, Sendable {
     }
 }
 
-/// What a kind of power plant is: its name, price, and how many tiles it powers. The city's
+/// What a kind of power plant is: its name, price, upkeep, and how many tiles it powers. The city's
 /// plants pool their capacity, as in Micropolis.
 public struct PlantSpec: Hashable, Sendable {
     public var id: String
     public var use: TileUse
     public var name: String
     public var price: Int
+    /// What one costs each year, with power to spare or not. Micropolis' cost nothing.
+    public var upkeep = 0
     public var capacity: Int
     public var notes = PlaceNotes()
 }
@@ -109,13 +111,15 @@ public struct InfluenceSpec: Hashable, Sendable {
     public var reach: Int
 }
 
-/// What a stadium, seaport, or airport is: its name, price, the demand it lets grow past a cap,
+/// What a stadium, seaport, or airport is: its name, price, upkeep, the demand it lets grow past a cap,
 /// and the pollution each of its tiles gives off.
 public struct FacilitySpec: Hashable, Sendable {
     public var id: String
     public var use: TileUse
     public var name: String
     public var price: Int
+    /// What one costs each year, powered or not. Micropolis' cost nothing.
+    public var upkeep = 0
     /// How big the demand it serves may grow before a city without one holds it at zero:
     /// residents for a stadium, industry for a seaport, and commerce for an airport.
     public var demandCap: Int
@@ -165,6 +169,8 @@ public struct InfrastructureSpec: Hashable, Sendable {
     public var powerLine: Int
     public var underwaterPowerLine: Int
     public var park: Int
+    /// What every ten tiles of park cost each year, since one costs less than a dollar.
+    public var parkUpkeep = 0
     /// What the bulldozer costs for each tile, or each zone or building it knocks down.
     public var bulldozer: Int
     /// What a tool pays to clear a tile of trees or rubble before building there.

@@ -2,7 +2,8 @@ import Testing
 
 @testable import CityLimitsCore
 
-/// The same scripted city, run in the C# build (legacy/csharp) and here, year by year. It has no
+/// The same scripted city, run in the C# build (legacy/csharp) and here, year by year, with no upkeep
+/// for power plants and venues, which came after it. It has no
 /// airport or seaport; `scriptedPort` adds both, so aircraft and ships fly and sail too.
 struct SimulationParityTests {
     /// A 64 by 64 town: a coal plant on a road, two more roads, rail, zones of each kind, two
@@ -65,7 +66,7 @@ struct SimulationParityTests {
     ]
 
     @Test func aTownGrowsAsItDoesInTheCSharpBuild() {
-        let city = Self.scriptedTown()
+        let city = Self.scriptedTown(definitions: .base.withoutUpkeep)
         for (year, funds, population, residential, commercial, industrial, hash) in Self.expected {
             if year > 0 { city.run(steps: CityCalendar.stepsPerYear) }
             #expect(city.treasury.funds == funds, "funds in year \(year)")
@@ -81,7 +82,7 @@ struct SimulationParityTests {
     // floods, and radiation), then a year on.
     @Test(arguments: [false, true])
     func disastersStrikeAsTheyDoInTheCSharpBuild(nuclear: Bool) {
-        let city = Self.scriptedTown(nuclear: nuclear)
+        let city = Self.scriptedTown(nuclear: nuclear, definitions: .base.withoutUpkeep)
         city.run(steps: 3 * CityCalendar.stepsPerYear)
         #expect(city.census.cityPopulation == (nuclear ? 6220 : 7320))
 
@@ -110,8 +111,8 @@ struct SimulationParityTests {
 
     /// The town with a road along the water, a seaport and an airport on it, a power line to the
     /// east edge, and a road off it, so aircraft, ships, and neighbours all take part.
-    static func scriptedPort(fullSize: Bool = false, seaport: Bool = true) -> CitySimulation {
-        let city = scriptedTown(fullSize: fullSize)
+    static func scriptedPort(definitions: CityDefinitions = .base, fullSize: Bool = false, seaport: Bool = true) -> CitySimulation {
+        let city = scriptedTown(definitions: definitions, fullSize: fullSize)
         func drag(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int) {
             var stroke = BuildStroke(action, x1, y1)
             stroke.drag(to: x2, y2)
@@ -156,7 +157,7 @@ struct SimulationParityTests {
             (7, 72975, 16600, 0x9A02_BD79_2B37_01B5, 0, false, false, true),
             (8, 73056, 16980, 0xA2BE_6EAE_CA0C_157A, 0, false, false, true),
         ]
-        let city = Self.scriptedPort(seaport: !flies)
+        let city = Self.scriptedPort(definitions: .base.withoutUpkeep, seaport: !flies)
         if !flies {
             var bridge = BuildStroke(.bulldoze, 30, 40)
             bridge.drag(to: 30, 43)

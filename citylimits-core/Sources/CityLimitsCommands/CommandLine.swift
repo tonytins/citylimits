@@ -136,7 +136,7 @@ public struct CommandLineRunner {
             case .message(let message) where messages.shouldPass(message, cityTime: city.cityTime):
                 log.warning("tick \(city.tickCount): \(ticker.string(message))")
             case .yearSettled(let year):
-                log.info("tick \(city.tickCount): the year's budget: taxes $\(year.taxIncome) at \(year.taxRate)%, roads $\(year.roadFunded), fire $\(year.fireFunded), police $\(year.policeFunded), cash flow $\(year.cashFlow)\(year.cut ? ", funding cut" : ""); traffic average \(city.traffic.average)")
+                log.info("tick \(city.tickCount): the year's budget: taxes $\(year.taxIncome) at \(year.taxRate)%, roads $\(year.roadFunded), fire $\(year.fireFunded), police $\(year.policeFunded), power $\(year.powerCost), parks and venues $\(year.venueCost), cash flow $\(year.cashFlow)\(year.cut ? ", funding cut" : ""); traffic average \(city.traffic.average)")
             default:
                 break
             }

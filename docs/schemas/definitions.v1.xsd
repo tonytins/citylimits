@@ -143,6 +143,7 @@
     </xs:attribute>
     <xs:attribute name="name" type="words"/>
     <xs:attribute name="price" type="money"/>
+    <xs:attribute name="upkeep" type="money"/>
     <xs:attribute name="capacity">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="1000000"/></xs:restriction></xs:simpleType>
     </xs:attribute>
@@ -197,6 +198,7 @@
     </xs:attribute>
     <xs:attribute name="name" type="words"/>
     <xs:attribute name="price" type="money"/>
+    <xs:attribute name="upkeep" type="money"/>
     <xs:attribute name="demandCap" type="people"/>
     <xs:attribute name="pollution">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="255"/></xs:restriction></xs:simpleType>
@@ -246,6 +248,8 @@
       </xs:simpleType>
     </xs:attribute>
     <xs:attribute name="price" type="money"/>
+    <!-- A park's alone, for every ten tiles. -->
+    <xs:attribute name="upkeep" type="money"/>
     <xs:attribute name="carriesPower" type="xs:boolean"/>
   </xs:complexType>
 

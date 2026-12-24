@@ -594,7 +594,7 @@ public enum DemoTown {
             <count at="1902-01" of="Developed" equals="1"/>
             <tile at="1902-01" served="true" powered="true"><where x="38" y="50"/></tile>
             <tile at="1902-01" kind="Rubble" use="None"><where x="42" y="52"/></tile>
-            <funds at="1902-01" equals="16572"/>
+            <funds at="1902-01" equals="16511"/>
             <count at="1902-01" of="Industrial" equals="0"/>
           </checks>
         </scenario>

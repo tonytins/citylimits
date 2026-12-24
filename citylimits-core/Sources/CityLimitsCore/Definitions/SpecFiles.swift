@@ -315,6 +315,7 @@ extension CityDefinitions {
             (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             if let name = try Self.name(&entry) { plants[use]!.name = name }
             if let price = try Self.price(&entry) { plants[use]!.price = price }
+            if let upkeep = try Self.price(&entry, "upkeep") { plants[use]!.upkeep = upkeep }
             if let capacity = try entry.int("capacity", in: 1...SpecFormat.maxCapacity) { plants[use]!.capacity = capacity }
             try plants[use]!.notes.change(&entry)
         }
@@ -341,6 +342,7 @@ extension CityDefinitions {
             (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             if let name = try Self.name(&entry) { facilities[use]!.name = name }
             if let price = try Self.price(&entry) { facilities[use]!.price = price }
+            if let upkeep = try Self.price(&entry, "upkeep") { facilities[use]!.upkeep = upkeep }
             if let cap = try entry.int("demandCap", in: 0...SpecFormat.maxPopulation) { facilities[use]!.demandCap = cap }
             if let pollution = try entry.int("pollution", in: 0...CityMaps.mostPollution) { facilities[use]!.pollution = pollution }
             if let influences = try Self.influences(&entry) { facilities[use]!.influences = influences }
@@ -430,6 +432,7 @@ extension CityDefinitions {
             return id
         }) { (entry: inout XMLFields, id: String) throws(FormatError) in
             let price = try Self.price(&entry)
+            let upkeep = try Self.price(&entry, "upkeep")
             let carries = try entry.bool("carriesPower")
             var notes = infrastructure.notes[id] ?? PlaceNotes()
             if try notes.change(&entry) {
@@ -437,8 +440,13 @@ extension CityDefinitions {
                     throw FormatError("\(entry.path): \(id) isn't a place in the city, so it takes no description or readings.")
                 }
                 infrastructure.notes[id] = notes == PlaceNotes() ? nil : notes
-            } else if price == nil && carries == nil {
-                throw FormatError("\(entry.path): needs a price\(id == "road" || id == "rail" ? ", carriesPower" : ""), a description, or readings.")
+            } else if price == nil && upkeep == nil && carries == nil {
+                let own = id == "road" || id == "rail" ? ", carriesPower" : id == "park" ? ", upkeep" : ""
+                throw FormatError("\(entry.path): needs a price\(own), a description, or readings.")
+            }
+            if let upkeep {
+                guard id == "park" else { throw FormatError("\(entry.at("upkeep")): only a park's can be set, not \(id)'s.") }
+                infrastructure.parkUpkeep = upkeep
             }
             if let price {
                 switch id {
@@ -738,7 +746,7 @@ extension CityDefinitions {
                 XMLTag("zone", [("id", zone.id)] + Self.numbers(of: zone), children: tags(zone.notes))
             }),
             ("power", plants.values.sorted { $0.use < $1.use }.map { plant in
-                XMLTag("plant", [("id", plant.id), ("name", plant.name), ("price", "\(plant.price)"), ("capacity", "\(plant.capacity)")], children: tags(plant.notes))
+                XMLTag("plant", [("id", plant.id), ("name", plant.name), ("price", "\(plant.price)"), ("upkeep", "\(plant.upkeep)"), ("capacity", "\(plant.capacity)")], children: tags(plant.notes))
             }),
             ("services", services.values.sorted { $0.use < $1.use }.map { service in
                 XMLTag("service", [
@@ -748,8 +756,8 @@ extension CityDefinitions {
             }),
             ("facilities", facilities.values.sorted { $0.use < $1.use }.map { facility in
                 XMLTag("facility", [
-                    ("id", facility.id), ("name", facility.name), ("price", "\(facility.price)"), ("demandCap", "\(facility.demandCap)"),
-                    ("pollution", "\(facility.pollution)"),
+                    ("id", facility.id), ("name", facility.name), ("price", "\(facility.price)"), ("upkeep", "\(facility.upkeep)"),
+                    ("demandCap", "\(facility.demandCap)"), ("pollution", "\(facility.pollution)"),
                 ], children: [Self.influencesTag(facility.influences)] + tags(facility.notes))
             }),
             ("buildings", buildings.map { building in
@@ -765,7 +773,7 @@ extension CityDefinitions {
                 infrastructureEntry("tunnel", infrastructure.tunnel),
                 infrastructureEntry("powerLine", infrastructure.powerLine),
                 infrastructureEntry("underwaterPowerLine", infrastructure.underwaterPowerLine),
-                infrastructureEntry("park", infrastructure.park),
+                infrastructureEntry("park", infrastructure.park, upkeep: infrastructure.parkUpkeep),
                 infrastructureEntry("bulldozer", infrastructure.bulldozer),
                 infrastructureEntry("clearing", infrastructure.clearing),
             ].map { entry in
@@ -848,8 +856,8 @@ extension CityDefinitions {
         }
     }
 
-    private func infrastructureEntry(_ id: String, _ price: Int, carries: Bool? = nil) -> XMLTag {
-        XMLTag("infrastructure", [("id", id), ("price", "\(price)"), ("carriesPower", carries.map { "\($0)" })])
+    private func infrastructureEntry(_ id: String, _ price: Int, upkeep: Int? = nil, carries: Bool? = nil) -> XMLTag {
+        XMLTag("infrastructure", [("id", id), ("price", "\(price)"), ("upkeep", upkeep.map { "\($0)" }), ("carriesPower", carries.map { "\($0)" })])
     }
 }
 

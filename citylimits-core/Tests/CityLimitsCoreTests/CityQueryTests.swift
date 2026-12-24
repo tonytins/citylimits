@@ -69,14 +69,14 @@ struct CityQueryTests {
         build(.park, 2, 20, in: city)
         build(.rail, 2, 22, in: city)
         build(.zoneResidential, 25, 25, in: city)
-        #expect(try details(5, 5) == .plant(supplies: 700, used: 0, capacity: 0))
+        #expect(try details(5, 5) == .plant(upkeep: 60, supplies: 700, used: 0, capacity: 0))
         #expect(CityQuery(city, 5, 5)?.isPowered == nil)
-        #expect(try details(14, 5) == .facility(serves: .commercial))
+        #expect(try details(14, 5) == .facility(upkeep: 150, serves: .commercial))
         #expect(try details(2, 20) == .nothingMore)
         #expect(try details(2, 22) == .way(traffic: nil, funding: 100))
         #expect(try details(25, 25) == .zone(level: 0, levels: CityDefinitions.base.zone(.residential).levels, houses: 0, people: 0))
         #expect(city.perform(.setOrdinance("energyConservation", enacted: true)) == .done)
-        #expect(try details(5, 5) == .plant(supplies: 805, used: 0, capacity: 0))
+        #expect(try details(5, 5) == .plant(upkeep: 60, supplies: 805, used: 0, capacity: 0))
     }
 
     @Test func aStationsCoverFallsWithItsFundingPowerAndRoad() throws {

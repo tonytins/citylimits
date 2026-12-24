@@ -124,7 +124,7 @@ final class BudgetWindow {
     static let fundingStep = 10
 
     let frame: WindowFrame
-    private let view = Interface.view("budget", fallbackSize: Vector2(x: 460, y: 396))
+    private let view = Interface.view("budget", fallbackSize: Vector2(x: 460, y: 416))
     private let orders: CityOrders
     private var city: CitySimulation { orders.city }
 
@@ -182,6 +182,7 @@ final class BudgetWindow {
         view.setText(Self.funding(asks: estimate.fireRequest, pays: estimate.fireFunded), named: "fireDetail")
         view.setText(gameText.string(BudgetText.police, budget.policeFunding), named: "police")
         view.setText(Self.funding(asks: estimate.policeRequest, pays: estimate.policeFunded), named: "policeDetail")
+        view.setText(gameText.string(BudgetText.places, Figures.money(estimate.powerCost), Figures.money(estimate.venueCost)), named: "places")
         view.setText(
             gameText.string(BudgetText.ordinances, Figures.money(estimate.ordinanceIncome), Figures.money(estimate.ordinanceCost)), named: "ordinances")
         view.setText(gameText.string(BudgetText.deals, Figures.money(estimate.dealIncome), Figures.money(estimate.dealCost)), named: "deals")

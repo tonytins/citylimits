@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<scenario version="1" name="Zones and the bulldozer" seed="2000" ends="1901-01"
+<scenario version="1" name="Zones and the bulldozer" seed="2000" funds="20000" ends="1901-01"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/scenario.v1.xsd">
   <description>
@@ -26,6 +26,6 @@
     <tile at="1900-12" week="4" powered="true"><where x="41" y="52"/></tile>
     <tile at="1901-01" kind="Rubble" use="None"><where x="38" y="52"/></tile>
     <count at="1901-01" of="Residential" equals="2"/>
-    <funds at="1901-01" equals="16444"/>
+    <funds at="1901-01" equals="16443"/>
   </checks>
 </scenario>

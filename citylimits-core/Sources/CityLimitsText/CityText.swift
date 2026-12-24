@@ -200,6 +200,7 @@ extension GameText {
     public func words(for query: CityQuery, in city: CitySimulation) -> QueryWords {
         var rows: [QueryWords.Row] = []
         func add(_ label: QueryText, _ value: String) { rows.append(QueryWords.Row(label: string(label), value: value)) }
+        func addUpkeep(_ money: Int) { add(.upkeep, string(QueryText.yearly, "$" + NewsDesk.grouped(money))) }
         var isInBudget = false
         switch query.details {
         case .zone(let level, let levels, let houses, let people):
@@ -207,15 +208,19 @@ extension GameText {
                 : houses > 1 ? string(QueryText.houses, houses) : string(houses == 1 ? QueryText.house : .undeveloped)
             add(.growth, growth)
             if people > 0 { add(.population, NewsDesk.grouped(people)) }
-        case .plant(let supplies, let used, let capacity):
+        case .plant(let upkeep, let supplies, let used, let capacity):
+            isInBudget = true
+            addUpkeep(upkeep)
             add(.supplies, string(QueryText.powerTiles, NewsDesk.grouped(supplies)))
             add(.cityPower, string(QueryText.powerUsed, NewsDesk.grouped(used), NewsDesk.grouped(capacity)))
         case .station(let upkeep, let funding, let cover):
             isInBudget = true
-            add(.upkeep, string(QueryText.yearly, "$" + NewsDesk.grouped(upkeep)))
+            addUpkeep(upkeep)
             add(.funding, string(QueryText.percent, funding))
             add(.cover, string(QueryText.percent, cover))
-        case .facility(let zone):
+        case .facility(let upkeep, let zone):
+            isInBudget = true
+            addUpkeep(upkeep)
             add(.serves, string(zone == .residential ? QueryText.homes : zone == .commercial ? .shops : .industry))
         case .way(let traffic, let funding):
             isInBudget = true

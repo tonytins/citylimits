@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** patch (0.9.9xx: Polish, phase 5, the Mac app) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 6, upkeep) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -166,6 +166,16 @@ The last band before 1.0, settled with Tony Bark on 2026-12-23.
 - [ ] Phase 5: packaging. Windows is left out for now, as Tony Bark chose, and so is signing with a paid Apple developer account.
   - [x] The Mac app is signed and zipped, and carries what macOS 15 lacks. The script stopped at signing before, so it never made a package.
   - [ ] A Linux package that runs on systems older than the one that built it.
+
+Settled with Tony Bark on 2026-12-23, after measuring what a city left alone earns. Once a city was steady, nothing it had built but its roads, rail, and stations ever cost it anything again. Power plants don't wear out, as SimCity 3000's do, since a nuclear one could melt down.
+
+- [x] Phase 6: upkeep for power plants, parks, stadiums, seaports, and airports, as data a mod can change, and $25,000 to start with on Easy to make up for it.
+- [ ] Phase 7: the budget window, after SimCity 3000's: a page for income and one for expenses, each line with the year so far and what it comes to by the year's end, and sliders for funding.
+- [ ] Phase 8: loans, which a city in trouble may regret.
+  - Three sizes, $1,000, $2,500, and $5,000, paid back at 120% over ten years, and three at most. None during a disaster.
+  - A payment comes after everything else, so a short year misses it. What's missed is carried over with a flat late fee, and nobody lends more. After two years running the bank is paid first, before the roads, until the city catches up. It's never game over.
+  - Kit Welsh warns against one and says what happens when it isn't met. He only backs one when nothing easier is left, and doesn't like it.
+  - Before the first loan's money arrives, the city is backed up to a file of its own, whatever the autosave settings, and the ticker says `Backed up Joffburg`. The backup is another way out. A region has none, as its host keeps the saves.
 
 #### After 0.9
 
@@ -439,6 +449,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.9xx, phase 6: power plants, parks, stadiums, and ports have upkeep, and a city starts with $25,000 on Easy. Tony Bark added phases 6 to 8, upkeep, a new budget window, and loans, before phase 5 is finished. |
 | 2026-12-23 | patch | 0.9.9xx, phase 5 begun: the Mac app is signed, zipped, and carries the library macOS 15 lacks. Windows is left out for now. |
 | 2026-12-23 | minor | 0.9.9xx: FNN covers a city played alone and its neighbours, as it does a region, and Tony Bark's drawing of its helicopter is kept in `docs/design`. Phase 5, packaging, is to be discussed next. |
 | 2026-12-23 | patch | 0.9.9xx: FNN's helicopter flies past the main menu's tower. FNN in a city played alone, settled with Tony Bark, comes before phase 5. |

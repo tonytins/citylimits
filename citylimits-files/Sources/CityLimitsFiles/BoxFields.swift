@@ -10,6 +10,7 @@ enum BoxFields {
         ("taxRate", .int32), ("taxIncome", .int32), ("roadRequest", .int32), ("roadFunded", .int32),
         ("fireRequest", .int32), ("fireFunded", .int32), ("policeRequest", .int32), ("policeFunded", .int32), ("cut", .bool),
         ("ordinanceIncome", .int32), ("ordinanceCost", .int32), ("dealIncome", .int32), ("dealCost", .int32),
+        ("powerCost", .added(.int32, default: .int(0))), ("venueCost", .added(.int32, default: .int(0))),
     ]
     static let budget: [(String, Shape)] = [
         ("taxEffect", .int32), ("roadEffect", .int32), ("fireEffect", .int32), ("policeEffect", .int32),
@@ -17,6 +18,7 @@ enum BoxFields {
         ("ordinanceIncomeFund", .int64), ("ordinanceCostFund", .int64), ("dealIncomeFund", .int64), ("dealCostFund", .int64), ("cut", .bool),
         ("lastYear", .fixed(budgetYear)), ("estimated", .fixed(budgetYear)), ("ordinances", .list(.string)),
         ("turnedDown", .added(.list(.string), default: .array([]))),
+        ("powerFund", .added(.int64, default: .int(0))), ("venueFund", .added(.int64, default: .int(0))),
     ]
     static let census: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32),

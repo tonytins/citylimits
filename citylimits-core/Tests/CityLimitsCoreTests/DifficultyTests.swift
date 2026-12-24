@@ -4,7 +4,7 @@ import Testing
 
 struct DifficultyTests {
     @Test func aHarderCityStartsWithLessMoney() {
-        #expect(Difficulty.allCases.map { $0.funds(from: CityDefinitions.base.economy.startingFunds) } == [20_000, 10_000, 5_000])
+        #expect(Difficulty.allCases.map { $0.funds(from: CityDefinitions.base.economy.startingFunds) } == [25_000, 12_500, 6_250])
     }
 
     @Test func itIsAShareOfWhatAModStartsACityWith() {

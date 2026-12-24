@@ -20,3 +20,4 @@
 18.moneyRanOut ^The money ran out, and funding was cut^
 19.upkeepOverTaxes ^Upkeep came to %s, more than the %s in taxes^
 20.contracts ^Power contracts earn %s, cost %s a year, paid monthly^
+21.places ^Power costs %s, parks and venues %s^

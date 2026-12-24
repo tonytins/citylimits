@@ -215,11 +215,12 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `taxFund`, `roadFund`, `fireFund`, `policeFund` | 64-bit numbers | The year's money so far. Each count adds a whole year's worth, so a year ends at 48 times the real amount |
 | `ordinanceIncomeFund`, `ordinanceCostFund`, `dealIncomeFund`, `dealCostFund` | 64-bit numbers | What the ordinances have earned and cost this year, and then the neighbours' deals and [the buildings](#bldg) together, counted the same way |
 | `cut` | yes or no | Whether something went unpaid this year |
-| `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers; `cut`, yes or no; then `ordinanceIncome`, `ordinanceCost`, `dealIncome`, and `dealCost`, numbers. Missing in a city too young to have one |
+| `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers; `cut`, yes or no; then `ordinanceIncome`, `ordinanceCost`, `dealIncome`, `dealCost`, `powerCost`, and `venueCost`, numbers. The last two were added in 0.9.919, and may be missing. The groups are missing in a city too young to have one |
 | `ordinances` | list of text | The ids of the ordinances in force. One that no installed definitions have, such as a missing mod's, is kept and written back, and is off until it's installed again |
 | `turnedDown` | list of text | The ids of the petitions the mayor turned down, which residents don't bring until the refusal is over: an ordinance's, or `taxCut`, which is here after a cut the mayor agreed to as well. How long it has left isn't saved, so it's a whole year of play again when the city is opened. May be missing. Added in 0.9.200 |
+| `powerFund`, `venueFund` | 64-bit numbers | What the power plants have cost this year, and then the parks, stadiums, seaports, and airports, counted as the other money is. May be missing. Added in 0.9.919 |
 
-`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'.
+`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `powerCost`, `venueCost`, `powerFund`, and `venueFund` while they're 0.
 
 ### NBRS
 

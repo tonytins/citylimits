@@ -189,6 +189,9 @@ private extension JSONFields {
             result.ordinanceCost = try fields.requiredCount("ordinanceCost")
             result.dealIncome = try fields.requiredCount("dealIncome")
             result.dealCost = try fields.requiredCount("dealCost")
+            // Missing in a city from before 0.9.919, which paid none.
+            result.powerCost = try fields.int("powerCost", in: 0...Int(Int32.max)) ?? 0
+            result.venueCost = try fields.int("venueCost", in: 0...Int(Int32.max)) ?? 0
             return result
         }
         budget.taxEffect = try requiredInt("taxEffect", in: 0...CityBudget.maxTaxRate)
@@ -203,6 +206,8 @@ private extension JSONFields {
         budget.ordinanceCostFund = try requiredInt("ordinanceCostFund", in: 0...Int.max)
         budget.dealIncomeFund = try requiredInt("dealIncomeFund", in: 0...Int.max)
         budget.dealCostFund = try requiredInt("dealCostFund", in: 0...Int.max)
+        budget.powerFund = try int("powerFund", in: 0...Int.max) ?? 0
+        budget.venueFund = try int("venueFund", in: 0...Int.max) ?? 0
         budget.cutThisYear = try bool("cut") ?? false
         budget.lastYear = try year("lastYear")
         budget.estimated = try year("estimated")

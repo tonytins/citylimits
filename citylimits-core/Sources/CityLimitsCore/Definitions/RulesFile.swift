@@ -41,7 +41,9 @@ extension CityDefinitions {
         var root = try XMLFields.root(XMLTag.parse(text), "rules", ignored: ignored)
         let applied = root.elements("mod")
         guard applied.count <= SpecFolders.maxMods else { throw FormatError("they name \(applied.count) mods; the most is \(SpecFolders.maxMods).") }
-        self = .base
+        // Every value is written out, so upkeep that isn't there is from before there was any, and
+        // the region goes on without it.
+        self = .base.withoutUpkeep
         for var mod in applied {
             let id = try mod.requiredString("id")
             guard SpecFormat.isValidId(id) else { throw FormatError("\(mod.at("id")): '\(id)' needs to be lowercase letters, digits, and single hyphens.") }
@@ -72,6 +74,15 @@ extension CityDefinitions {
 }
 
 extension CityDefinitions {
+    /// These, with power plants, stadiums, ports, and parks free to keep, as in Micropolis.
+    var withoutUpkeep: CityDefinitions {
+        var definitions = self
+        for use in plants.keys { definitions.plants[use]!.upkeep = 0 }
+        for use in facilities.keys { definitions.facilities[use]!.upkeep = 0 }
+        definitions.infrastructure.parkUpkeep = 0
+        return definitions
+    }
+
     /// A file of art the definitions name.
     public struct Art: Sendable {
         public var path: String

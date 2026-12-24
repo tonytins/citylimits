@@ -11,7 +11,7 @@ struct MicropolisImportTests {
     // Bridgeport, a city Tony Bark built, in Micropolis' format. The C# build imported it
     // too, and a year on it was at step 3888 with these funds, people, and map.
     @Test func bridgeportImportsAsItDidInTheCSharpBuild() throws {
-        let imported = try CityFiles.read(Fixtures.bridgeport)
+        let imported = try CityFiles.read(Fixtures.bridgeport, definitions: .base.withoutUpkeep)
         #expect(imported.notes.isEmpty)
         let city = imported.city
         city.run(steps: CityCalendar.stepsPerYear)
@@ -177,13 +177,14 @@ struct CommandLineTests {
         }
     }
 
-    // The same run as the C# build's `citylimits --headless --ticks 1536`, whose last lines these are.
+    // The same run as the C# build's `citylimits --headless --ticks 1536`, whose last line this is but
+    // for the money: a city starts with $5,000 more now, and paid $61 for its plant.
     @Test func aHeadlessRunGrowsTheDemoTownAsTheCSharpBuildDid() {
         Fixtures.withTemporaryFolder { folder in
             let (invocation, console) = run("--headless --ticks 1536", in: folder)
             #expect(invocation == .exit(ExitCode.success))
             #expect(console.output.contains("Built a coal plant, a power line, a road, and three zones at 70, 43"))
-            #expect(console.output.last == "Headless run finished: 1536 ticks, 1902-01, 9 road tiles, 3 zones, 2 developed, $16560")
+            #expect(console.output.last == "Headless run finished: 1536 ticks, 1902-01, 9 road tiles, 3 zones, 2 developed, $21499")
             // It wrote the base game's files for this build, and played with them.
             #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("common/zones.xml").path))
         }
