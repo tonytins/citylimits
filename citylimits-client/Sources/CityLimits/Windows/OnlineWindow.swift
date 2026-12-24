@@ -7,10 +7,15 @@ import Hudini
 import Raylib
 
 /// Everything the main menu has for playing online (`Interface/online.uix`): the player's own
-/// regions, which they host, those they've been let into, which they join, and an invite to
-/// another. A new region has a window of its own over it.
+/// regions, which they host, and those they've been let into, which they join, on one tab, and an
+/// invite to another on the other. A new region has a window of its own over it.
 @MainActor
 final class OnlineWindow {
+    private enum Tab: String {
+        case regions = "regionsTab"
+        case invite = "inviteTab"
+    }
+
     private enum Listed {
         case own(URL)
         case known(KnownRegion)
@@ -26,7 +31,7 @@ final class OnlineWindow {
 
     let frame: WindowFrame
     let mods: ChangeModsWindow
-    private let view = Interface.view("online", fallbackSize: Vector2(x: 460, y: 396))
+    private let view = Interface.view("online", fallbackSize: Vector2(x: 460, y: 352))
     private let regions: RegionsKeeper
     private let folder: URL
     private let newRegion: NewRegionWindow
@@ -52,7 +57,9 @@ final class OnlineWindow {
         view.setText(String(RegionPort.usual), named: "port")
         view.setText("", named: "invite")
         listed = Region.folders(in: folder).map(Listed.own) + regions.known.regions.map(Listed.known)
-        view.list(named: "regions")?.items = listed.map(\.row)
+        view.list(named: "regionList")?.items = listed.map(\.row)
+        view.setHidden(!listed.isEmpty, named: "noRegions")
+        view.setSelected(true, named: Tab.regions.rawValue)
         // With only one there's nothing to choose.
         pick(listed.count == 1 ? 0 : nil)
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
@@ -67,11 +74,9 @@ final class OnlineWindow {
                 newRegion.open(in: windows) { [unowned self, unowned windows] folder, size, port in
                     shape(folder, isMoving: false, size: size, port: port, in: windows)
                 }
-            case .view(.selected(control: "regions", let index, item: _)):
-                // An invite in the field would be the one meant, so picking a region clears it.
+            case .view(.selected(control: "regionList", let index, item: _)):
                 pick(listed.indices.contains(index) ? index : nil)
-                view.setText("", named: "invite")
-            case .view(.submittedForm(form: "onlineForm", texts: _)):
+            case .view(.pressed(control: "go")), .view(.submittedForm(form: _, texts: _)):
                 go(in: windows)
             default:
                 break
@@ -89,12 +94,23 @@ final class OnlineWindow {
 
     private func pick(_ index: Int?) {
         picked = index.map { listed[$0] }
-        view.list(named: "regions")?.selectedIndex = index
+        view.list(named: "regionList")?.selectedIndex = index
     }
+
+    private var isInviting: Bool { view.isSelected(named: Tab.invite.rawValue) }
 
     // An invite as it was copied, without clicking in the field first.
     private func paste() {
         view.setText((GetClipboardText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines), named: "invite")
+    }
+
+    // Ctrl+V on the regions goes to the invite when one was copied. Anything else is for the field.
+    private func pasteByKey() {
+        if !isInviting {
+            guard (try? Invite(text: (GetClipboardText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines))) != nil else { return }
+            view.setSelected(true, named: Tab.invite.rawValue)
+        }
+        paste()
     }
 
     // MARK: What was asked for
@@ -109,8 +125,9 @@ final class OnlineWindow {
 
     private func wanted() -> Wanted {
         guard CitySimulation.isValidName(name) else { return .notYet(gameText.string(RegionText.nameLength, CitySimulation.maxNameLength)) }
-        let text = view.trimmed("invite")
-        if !text.isEmpty {
+        if isInviting {
+            let text = view.trimmed("invite")
+            guard !text.isEmpty else { return .notYet(gameText.string(RegionText.needsInvite)) }
             do throws(FormatError) {
                 let invite = try Invite(text: text)
                 return .join(KnownRegion(invite), code: invite.code)
@@ -122,7 +139,7 @@ final class OnlineWindow {
         case .own(let folder):
             return RegionPort(view.trimmed("port")).map { .host(folder, port: $0.number) } ?? .notYet(gameText.string(RegionText.badPort))
         case .known(let region): return .join(region, code: nil)
-        case nil: return .notYet(gameText.string(RegionText.needsInvite))
+        case nil: return .notYet(listed.isEmpty ? "" : gameText.string(RegionText.needsPick))
         }
     }
 
@@ -174,16 +191,14 @@ final class OnlineWindow {
     func refresh(in windows: WindowManager) {
         if windows.isOpen(newRegion.frame) { newRegion.refresh() }
         let isInFront = windows.frontWindow === frame
-        if isInFront, [KeyboardKey.leftControl, .rightControl, .leftSuper, .rightSuper].contains(where: { IsKeyDown($0) }), IsKeyPressed(.v) { paste() }
-        // Typing an invite leaves the list.
-        if !view.trimmed("invite").isEmpty, picked != nil { pick(nil) }
+        if isInFront, [KeyboardKey.leftControl, .rightControl, .leftSuper, .rightSuper].contains(where: { IsKeyDown($0) }), IsKeyPressed(.v) { pasteByKey() }
         var isOwn = false
         if case .own = picked { isOwn = true }
-        var problem = ""
-        if case .notYet(let missing) = wanted() { problem = missing }
+        var problem = "", isReady = true
+        if case .notYet(let missing) = wanted() { (problem, isReady) = (missing, false) }
         view.setWrapped(problem, named: "problem", fontSize: Interface.theme.textSizes.tooltip)
-        view.setText(gameText.string(isOwn ? RegionText.host : .join), named: "go")
-        view.setDisabled(!problem.isEmpty, named: "go")
+        view.setText(gameText.string(isOwn && !isInviting ? RegionText.host : .join), named: "go")
+        view.setDisabled(!isReady, named: "go")
         view.setDisabled(!isOwn, named: "mods")
         view.setDisabled(!CitySimulation.isValidName(name), named: "newRegion")
         for control in ["portLabel", "port"] { view.setHidden(!isOwn, named: control) }

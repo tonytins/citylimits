@@ -6,13 +6,11 @@
 4.fundsLabel ^Funds to start with^
 5.fundsSet ^Set by its city^
 6.descriptionLabel ^Briefing^
-7.goalsHeading ^Goals^
 8.add ^+ Add^
 9.goalMeasureLabel ^measure^
 10.goalLeastLabel ^at least^
 11.goalMostLabel ^at most^
 12.goalTextLabel ^text (blank for automatic)^
-13.eventsHeading ^Disasters^
 14.eventAtLabel ^in the month^
 15.eventWeekLabel ^week^
 16.eventDisasterLabel ^disaster^
@@ -35,5 +33,6 @@
 33.pollutionMeasure ^Pollution^
 34.crimeMeasure ^Crime^
 35.trafficMeasure ^Traffic^
-36.goalNumber ^Goal %s^
-37.disasterNumber ^Disaster %s^
+38.goalWord ^Goal^
+39.disasterWord ^Disaster^
+40.emptyGoal ^Goal %s: needs at least, at most, or both.^

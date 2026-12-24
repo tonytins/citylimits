@@ -45,12 +45,6 @@ enum ThankedWork: String, CaseIterable {
 final class AboutWindow {
     let frame: WindowFrame
     private static let site = "github.com/tonytins/citylimits"
-    // What each tab shows.
-    private static let tabs = [
-        "aboutTab": ["tower", "gameName", "version", "summary", "licence", "copyright", "site"],
-        "creditsTab": ["peopleHeading", "people", "modelsHeading", "models"],
-        "thanksTab": ["works", "use", "terms"],
-    ]
     private let view = Interface.view("about", fallbackSize: Vector2(x: 700, y: 420))
     private let assets: GameAssets
 
@@ -75,13 +69,12 @@ final class AboutWindow {
 
     func open(in windows: WindowManager) {
         view.setImage(assets.tower, named: "tower")
-        show(tab: "aboutTab")
+        view.setSelected(true, named: "aboutTab")
         show(.cityLimits)
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
             case .closeRequested: windows.close(frame)
             case .view(.pressed(control: "site")): openSite()
-            case .view(.pressed(control: let tab)): show(tab: tab)
             case .view(.selected(control: "works", let index, item: _)) where ThankedWork.allCases.indices.contains(index):
                 show(ThankedWork.allCases[index])
             default: break
@@ -104,14 +97,6 @@ final class AboutWindow {
             Task { @MainActor in warn("the browser couldn't be opened: its launcher ended with \(status)") }
         }
         do { try launcher.run() } catch { warn("the browser couldn't be opened: \(error)") }
-    }
-
-    private func show(tab: String) {
-        guard Self.tabs[tab] != nil else { return }
-        for (name, controls) in Self.tabs {
-            view.setSelected(name == tab, named: name)
-            for control in controls { view.setHidden(name != tab, named: control) }
-        }
     }
 
     private func show(_ work: ThankedWork) {

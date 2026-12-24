@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 0.9.925
+
+- **Hosting a region has two tabs**, Players and Rules, in a window that covers less of your city.
+- **Online has two tabs**, Regions and Invite, and the one that's open is the one you join or host from. Ctrl+V on Regions opens Invite when what you copied is one.
+- **A scenario's details have tabs** for its details, goals, and disasters. A problem opens the tab it's on, and a goal with no numbers is named by its row.
+
 ## 0.9.924
 
 - **Meet has room for more advisors.** It's one size however many petitions there are, with larger portraits, seven to a row. Point at one to see who they are.

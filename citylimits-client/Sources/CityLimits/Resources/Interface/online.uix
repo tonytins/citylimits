@@ -1,34 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Playing online: the player's own regions, to host, and the ones they've been let into, to join,
-     in one list, or an invite to a new one. The game names the main button for what it does, and
-     shows the port only for a region that would be hosted. -->
+<!-- Playing online, one size on both its tabs: the player's own regions, to host, and the ones
+     they've been let into, to join, in one list; or an invite to another. The tab that's open says
+     which is meant. The game names the main button for what it does, and shows the port only for a
+     region that would be hosted. -->
 <UIScript version="1">
-  <Window width="460" height="396"/>
+  <Window width="460" height="352"/>
+
+  <ToolbarItem name="regionsTab" title="Regions" tab="regions"/>
+  <ToolbarItem name="inviteTab" title="Invite" tab="invited"/>
 
   <String name="mayorLabel" table="22" index="1"/>
-  <String name="regionsLabel" table="22" index="71"/>
   <String name="inviteLabel" table="22" index="2"/>
+  <String name="noRegions" table="22" index="209"/>
+  <String name="letInAbout" table="22" index="208"/>
   <String name="paste" table="22" index="3"/>
   <String name="portLabel" table="22" index="73"/>
   <String name="mods" table="22" index="170"/>
   <String name="newRegion" table="22" index="6"/>
   <String name="back" table="1" index="2"/>
 
-  <!-- The main button, Enter in a field, or a double-click on a region goes. -->
-  <Form name="onlineForm" submit="go">
-    <Text name="mayorLabel" x="14" y="11" width="432" height="12" style="small" string="mayorLabel"/>
+  <!-- Enter in a field, or a double-click on a region, does what the main button does. -->
+  <Form name="nameForm">
+    <Text name="mayorLabel" x="14" y="12" width="432" height="12" style="small" string="mayorLabel"/>
     <TextField name="name" x="14" y="26" width="432" height="28" maximumLength="32"/>
-    <Text name="regionsLabel" x="14" y="65" width="432" height="12" style="small" string="regionsLabel"/>
-    <List name="regions" x="14" y="80" width="432" height="150" style="list" selectable="true"/>
-    <Text name="inviteLabel" x="14" y="241" width="432" height="12" style="small" string="inviteLabel"/>
-    <TextField name="invite" x="14" y="256" width="340" height="28" maximumLength="512" placeholder="citylimits://"/>
-    <Button name="paste" x="362" y="256" width="84" height="28" string="paste" style="button"/>
-    <Text name="problem" x="14" y="297" width="340" height="42" style="smallWarning"/>
-    <Text name="portLabel" x="362" y="295" width="84" height="12" style="small" string="portLabel"/>
-    <TextField name="port" x="362" y="310" width="84" height="28" maximumLength="5"/>
-    <Button name="mods" x="14" y="354" width="84" height="28" string="mods" style="button"/>
-    <Button name="newRegion" x="106" y="354" width="120" height="28" string="newRegion" style="button"/>
-    <Button name="back" x="258" y="354" width="90" height="28" string="back" style="button"/>
-    <Button name="go" x="356" y="354" width="90" height="28" style="primary"/>
   </Form>
+
+  <Tab name="regions">
+    <Form name="regionsForm">
+      <List name="regionList" x="14" y="66" width="432" height="150" style="list" selectable="true"/>
+      <!-- Over the list, so it's only shown when there's no row to press. -->
+      <Text name="noRegions" x="24" y="76" width="412" height="14" style="dim" string="noRegions"/>
+      <Button name="newRegion" x="14" y="224" width="120" height="28" string="newRegion" style="button"/>
+      <Button name="mods" x="142" y="224" width="84" height="28" string="mods" style="button"/>
+      <Text name="portLabel" x="280" y="231" width="74" height="14" style="dim" string="portLabel" alignment="right"/>
+      <TextField name="port" x="362" y="224" width="84" height="28" maximumLength="5"/>
+    </Form>
+  </Tab>
+
+  <Tab name="invited">
+    <Form name="inviteForm">
+      <Text name="inviteLabel" x="14" y="66" width="432" height="12" style="small" string="inviteLabel"/>
+      <TextField name="invite" x="14" y="80" width="340" height="28" maximumLength="512" placeholder="citylimits://"/>
+      <Button name="paste" x="362" y="80" width="84" height="28" string="paste" style="button"/>
+      <Text name="letInAbout" x="14" y="118" width="432" height="12" style="small" string="letInAbout"/>
+    </Form>
+  </Tab>
+
+  <Text name="problem" x="14" y="264" width="432" height="34" style="smallWarning"/>
+  <Button name="back" x="258" y="310" width="90" height="28" string="back" style="button"/>
+  <Button name="go" x="356" y="310" width="90" height="28" style="primary"/>
 </UIScript>

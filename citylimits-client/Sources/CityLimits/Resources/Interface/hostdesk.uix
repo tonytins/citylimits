@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- What the host of a region decides: who's in it, and how it runs. -->
+<!-- What the host of a region decides, one size on both its tabs: who's in it, and how it runs.
+     What came of the last choice is said over the buttons, on either. -->
 <UIScript version="1">
-  <Window width="480" height="478"/>
+  <Window width="480" height="336"/>
+
+  <ToolbarItem name="playersTab" title="Players" tab="players"/>
+  <ToolbarItem name="rulesTab" title="Rules" tab="rules"/>
 
   <String name="addressLabel" table="22" index="82"/>
   <String name="portLabel" table="22" index="73"/>
+  <String name="inviteAbout" table="22" index="84"/>
   <String name="invite" table="22" index="83"/>
-  <String name="mayorsLabel" table="22" index="86"/>
   <String name="letIn" table="22" index="93"/>
   <String name="remove" table="22" index="94"/>
   <String name="elect" table="22" index="95"/>
@@ -33,47 +37,49 @@
   <String name="agentsWatch" table="22" index="200"/>
   <String name="agentsChat" table="22" index="201"/>
 
-  <!-- Invite, or Enter in the address or the port, makes an invite. -->
-  <Form name="inviteForm" submit="invite">
-    <Text name="addressLabel" x="14" y="11" width="240" height="12" style="small" string="addressLabel"/>
-    <TextField name="address" x="14" y="26" width="240" height="28" maximumLength="253"/>
-    <Text name="portLabel" x="262" y="11" width="68" height="12" style="small" string="portLabel"/>
-    <TextField name="port" x="262" y="26" width="68" height="28" maximumLength="5"/>
-    <Button name="invite" x="338" y="26" width="128" height="28" string="invite" style="primary"/>
-  </Form>
-  <Text name="inviteAs" x="14" y="66" width="160" height="14" style="figure" string="inviteAs"/>
-  <Button name="as-mayor" x="178" y="60" width="93" height="26" style="option" string="asMayor"/>
-  <Button name="as-spectator" x="275" y="60" width="94" height="26" style="option" string="asSpectator"/>
-  <Button name="as-agent" x="373" y="60" width="93" height="26" style="option" string="asAgent"/>
-  <Text name="note" x="14" y="96" width="452" height="12" style="note"/>
-  <Text name="problem" x="14" y="96" width="452" height="12" style="smallWarning"/>
+  <Tab name="players">
+    <Text name="inviteAs" x="14" y="19" width="160" height="14" style="heading" string="inviteAs"/>
+    <Button name="as-mayor" x="178" y="12" width="93" height="26" style="option" string="asMayor"/>
+    <Button name="as-spectator" x="275" y="12" width="94" height="26" style="option" string="asSpectator"/>
+    <Button name="as-agent" x="373" y="12" width="93" height="26" style="option" string="asAgent"/>
+    <!-- Invite, or Enter in the address or the port, makes an invite. -->
+    <Form name="inviteForm" submit="invite">
+      <TextField name="address" x="14" y="46" width="240" height="28" maximumLength="253" placeholderString="addressLabel"/>
+      <TextField name="port" x="262" y="46" width="68" height="28" maximumLength="5" placeholderString="portLabel"/>
+      <Button name="invite" x="338" y="46" width="128" height="28" string="invite" style="primary"/>
+    </Form>
+    <Text name="inviteAbout" x="14" y="82" width="452" height="12" style="small" string="inviteAbout"/>
+    <List name="mayors" x="14" y="104" width="452" height="118" style="list" selectable="true"/>
+    <Text name="key" x="14" y="237" width="196" height="12" style="small"/>
+    <Button name="letIn" x="214" y="230" width="64" height="26" string="letIn" style="button"/>
+    <Button name="remove" x="284" y="230" width="72" height="26" string="remove" style="button"/>
+    <Button name="elect" x="362" y="230" width="104" height="26" string="elect" style="button"/>
+  </Tab>
 
-  <Text name="mayorsLabel" x="14" y="119" width="452" height="12" style="small" string="mayorsLabel"/>
-  <List name="mayors" x="14" y="134" width="452" height="110" style="list" selectable="true"/>
-  <Text name="key" x="14" y="259" width="196" height="12" style="small"/>
-  <Button name="letIn" x="214" y="252" width="64" height="26" string="letIn" style="button"/>
-  <Button name="remove" x="284" y="252" width="72" height="26" string="remove" style="button"/>
-  <Button name="elect" x="362" y="252" width="104" height="26" string="elect" style="button"/>
+  <Tab name="rules">
+    <List name="rulesPanel" x="14" y="12" width="452" height="212" style="list"/>
+    <Text name="speedLabel" x="24" y="31" width="170" height="14" style="heading" string="speedLabel"/>
+    <Button name="speed0" x="200" y="25" width="61" height="26" style="option" string="paused"/>
+    <Button name="speed1" x="265" y="25" width="61" height="26" style="option" string="normal"/>
+    <Button name="speed2" x="330" y="25" width="61" height="26" style="option" string="fast"/>
+    <Button name="speed3" x="395" y="25" width="61" height="26" style="option" string="superFast"/>
+    <Text name="disastersLabel" x="24" y="83" width="170" height="14" style="heading" string="disastersLabel"/>
+    <Button name="disasters0" x="330" y="77" width="61" height="26" style="option" string="off"/>
+    <Button name="disasters1" x="395" y="77" width="61" height="26" style="option" string="on"/>
+    <Text name="agentsLabel" x="24" y="135" width="170" height="14" style="heading" string="agentsLabel"/>
+    <Button name="agents-off" x="177" y="129" width="90" height="26" style="option" string="agentsOff"/>
+    <Button name="agents-watch" x="271" y="129" width="90" height="26" style="option" string="agentsWatch"/>
+    <Button name="agents-chat" x="365" y="129" width="90" height="26" style="option" string="agentsChat"/>
+    <Text name="hybridLabel" x="24" y="179" width="300" height="14" style="heading" string="hybridLabel"/>
+    <Button name="hybrid0" x="330" y="181" width="61" height="26" style="option" string="off"/>
+    <Button name="hybrid1" x="395" y="181" width="61" height="26" style="option" string="on"/>
+    <Text name="hybridAbout" x="24" y="198" width="300" height="12" style="small" string="hybridAbout"/>
+  </Tab>
 
-  <Text name="speedLabel" x="14" y="302" width="160" height="14" style="figure" string="speedLabel"/>
-  <Button name="speed0" x="178" y="296" width="69" height="26" style="option" string="paused"/>
-  <Button name="speed1" x="251" y="296" width="69" height="26" style="option" string="normal"/>
-  <Button name="speed2" x="324" y="296" width="69" height="26" style="option" string="fast"/>
-  <Button name="speed3" x="397" y="296" width="69" height="26" style="option" string="superFast"/>
-  <Text name="disastersLabel" x="14" y="334" width="160" height="14" style="figure" string="disastersLabel"/>
-  <Button name="disasters0" x="178" y="328" width="69" height="26" style="option" string="off"/>
-  <Button name="disasters1" x="251" y="328" width="69" height="26" style="option" string="on"/>
-  <Text name="agentsLabel" x="14" y="366" width="160" height="14" style="figure" string="agentsLabel"/>
-  <Button name="agents-off" x="178" y="360" width="93" height="26" style="option" string="agentsOff"/>
-  <Button name="agents-watch" x="275" y="360" width="94" height="26" style="option" string="agentsWatch"/>
-  <Button name="agents-chat" x="373" y="360" width="93" height="26" style="option" string="agentsChat"/>
-  <Text name="hybridLabel" x="14" y="398" width="162" height="14" style="figure" string="hybridLabel"/>
-  <Button name="hybrid0" x="178" y="392" width="69" height="26" style="option" string="off"/>
-  <Button name="hybrid1" x="251" y="392" width="69" height="26" style="option" string="on"/>
-  <Text name="hybridAbout" x="328" y="393" width="138" height="28" style="small"/>
-
-  <Button name="play" x="14" y="438" width="128" height="28" string="play" style="primary"/>
-  <Button name="mods" x="166" y="438" width="72" height="28" string="mods" style="button"/>
-  <Button name="chat" x="246" y="438" width="72" height="28" string="chat" style="button"/>
-  <Button name="close" x="326" y="438" width="140" height="28" string="close" style="button"/>
+  <Text name="note" x="14" y="268" width="452" height="12" style="note"/>
+  <Text name="problem" x="14" y="268" width="452" height="12" style="smallWarning"/>
+  <Button name="play" x="14" y="294" width="128" height="28" string="play" style="primary"/>
+  <Button name="mods" x="166" y="294" width="72" height="28" string="mods" style="button"/>
+  <Button name="chat" x="246" y="294" width="72" height="28" string="chat" style="button"/>
+  <Button name="close" x="326" y="294" width="140" height="28" string="close" style="button"/>
 </UIScript>

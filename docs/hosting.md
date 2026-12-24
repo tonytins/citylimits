@@ -37,24 +37,24 @@ If you've played the region alone, as CityLimits before 0.9.703 could, its citie
 
 You go straight in, and the region is open while you play. If you have no city there, pick an empty quarter and found one, and friends can join whenever they like.
 
-The host's window opens beside your city. Its button is at the left end of the tool strip, beside the Neighbours map's, and puts it away and brings it back.
+The host's window opens beside your city. **Players** has who's in the region and the invites, and **Rules** how it runs. Its button is at the left end of the tool strip, beside the Neighbours map's, and puts it away and brings it back.
 
 To host without playing, choose **Leave the Region** where you'd pick a quarter. The host's window stays, your place among the mayors is free for somebody else, and **Play Here Too** takes you back in. When there's a mayor for every city already, you get that window from the start.
 
 ## Let a friend in
 
-1. In the host's window, check **Where players reach you**. It starts as your address on your own network, and [the next section](#how-friends-reach-you) says what to put there for a friend elsewhere.
+1. On **Players** in the host's window, check the address beside **Copy an Invite**, which is where players reach you. It starts as your address on your own network, and [the next section](#how-friends-reach-you) says what to put there for a friend elsewhere.
 2. Press **Copy an Invite** and send it to them, somewhere private. An invite is for one person, so make one each.
-3. They choose **Online** on the main menu, give a name, paste it, and press **Join**.
+3. They choose **Online** on the main menu, give a name, paste it on the **Invite** tab, and press **Join**.
 4. Their name shows up in your list. Pick it, and compare the key under the list with the one on their screen, over a call or a chat you trust. If they match, press **Let In**.
 
 Comparing keys is worth the few seconds: whoever reads an invite first can use it, and can call themselves anything. The key can't be faked.
 
-Your friend picks an empty quarter and founds a city. From then on they come back from the list in Online, with no invite.
+Your friend picks an empty quarter and founds a city. From then on they come back from **Regions** in Online, with no invite.
 
 ## Spectators and agents
 
-Someone can come to watch. Under the address, choose who the next invite is for:
+Someone can come to watch. Over the address, choose who the next invite is for:
 
 - **Mayor**: someone who plays.
 - **Spectator**: they look at every city and chat, and change nothing. There's room for 8, beside the mayors.
@@ -62,7 +62,7 @@ Someone can come to watch. Under the address, choose who the next invite is for:
 
 A spectator joins as anyone does, from Online. To play later they need a mayor's invite.
 
-Agents stay out until you say otherwise. **Agents may** has the choice for all of them: **Stay Out**, **Watch**, or **Watch, Chat**. What an agent sees and hears, it may pass on to whoever runs it, and from there to a company whose AI it is, so ask your players first. Choosing **Stay Out** again sends away any who are there.
+Agents stay out until you say otherwise. **Agents may**, on **Rules**, has the choice for all of them: **Stay Out**, **Watch**, or **Watch, Chat**. What an agent sees and hears, it may pass on to whoever runs it, and from there to a company whose AI it is, so ask your players first. Choosing **Stay Out** again sends away any who are there.
 
 Everyone can tell who's who. A bust goes before the name of anyone who plays or watches, and a robot before an agent's, in your list, the chat, and the news. The game leaves those icons out of names and messages, so nobody can write one themselves.
 
@@ -113,7 +113,7 @@ sudo firewall-cmd --permanent --add-port=4321/tcp && sudo firewall-cmd --reload 
 - **Disasters** only strike a city while its mayor is in it. Cities whose mayors are away or visiting go on without.
 - **A mayor who's gone for good**, or who lost their key, leaves a city behind. Pick someone without one and press **Elect Mayor...** to give it to them.
 - **Remove** stops trusting someone. Their city stays, and they need a new invite to come back.
-- **Stronger encryption only** turns away Macs older than macOS 26, whose connections have no protection against a future quantum computer.
+- **Stronger encryption only**, on **Rules**, turns away Macs older than macOS 26, whose connections have no protection against a future quantum computer.
 
 A mayor is known by a key kept on their computer, `identity.json` beside the game's settings (`~/.config/CityLimits` on Linux). On another computer they're someone else, and need an invite and an election.
 

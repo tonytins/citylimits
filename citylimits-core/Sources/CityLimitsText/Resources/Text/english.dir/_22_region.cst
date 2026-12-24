@@ -1,14 +1,14 @@
 // Joining a region over a network, and playing in one. On screen, a player is a mayor.
 
 1.mayorLabel ^Your name, Mayor^
-2.inviteLabel ^Or an invite, from a region's host^
+2.inviteLabel ^An invite, from a region's host^
 3.paste ^Paste^
 4.ownRegion ^%s, yours^
 5.join ^Join^
 6.newRegionTitle ^New Region^
 7.region ^%s, at %s^
 8.newRegion ^No city yet, at %s^
-9.needsInvite ^Pick a region, or paste an invite^
+9.needsPick ^Pick a region^
 10.foundTitle ^Found Your City^
 11.progressTitle ^Joining the Region^
 12.connecting ^Looking for %s^
@@ -64,7 +64,6 @@
 
 // Hosting a region.
 70.hostTitle ^Host a Region^
-71.regionsLabel ^Regions^
 72.newLabel ^Region name^
 73.portLabel ^Port^
 74.host ^Host^
@@ -79,7 +78,6 @@
 83.invite ^Copy an Invite^
 84.inviteAbout ^Each invite lets in one person, with your approval^
 85.inviteCopied ^Copied, for one person^
-86.mayorsLabel ^Mayors, spectators, and agents^
 87.rowWaiting ^%s wants to come in^
 88.rowHere ^%s, %s^
 89.rowAway ^%s, %s, away^
@@ -185,3 +183,8 @@
 204.sizeLabel ^Room for^
 205.fourCities ^4 Cities^
 206.nineCities ^9 Cities^
+
+// The Online window's tabs.
+207.needsInvite ^Paste an invite^
+208.letInAbout ^Once the host lets you in, the region is under Regions^
+209.noRegions ^No regions yet^

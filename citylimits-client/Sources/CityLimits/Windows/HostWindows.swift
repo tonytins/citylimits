@@ -23,7 +23,7 @@ final class HostDeskWindow {
     }
 
     let frame: WindowFrame
-    private let view = Interface.view("hostdesk", fallbackSize: Vector2(x: 480, y: 478))
+    private let view = Interface.view("hostdesk", fallbackSize: Vector2(x: 480, y: 336))
     private let me: String
     private var standing: HostedRegion.Standing?
     private var pickedKey: String?
@@ -39,8 +39,6 @@ final class HostDeskWindow {
         frame = Interface.frame(view, title: gameText.string(RegionText.deskTitle, name, port))
         view.setText(LocalAddresses.all().first ?? "", named: "address")
         view.setText(String(port), named: "port")
-        view.setWrapped(gameText.string(RegionText.hybridAbout), named: "hybridAbout", fontSize: Interface.theme.textSizes.tooltip)
-        say(gameText.string(RegionText.inviteAbout))
         chooseRole(.mayor)
     }
 

@@ -174,7 +174,6 @@ public enum ScenarioDetailsText: String, TextKey {
 
     case add
     case title
-    case hint
     case startSet
     case tooMany
     case badStart
@@ -189,12 +188,13 @@ public enum ScenarioDetailsText: String, TextKey {
     case pollutionMeasure
     case crimeMeasure
     case trafficMeasure
-    case goalNumber
-    case disasterNumber
+    case goalWord
+    case disasterWord
+    case emptyGoal
 
     public var variables: Int {
         switch self {
-        case .startSet, .tooMany, .badGoal, .badDisaster, .badRepeat, .mostRows, .goalNumber, .disasterNumber: 1
+        case .startSet, .tooMany, .badGoal, .badDisaster, .badRepeat, .mostRows, .emptyGoal: 1
         default: 0
         }
     }
@@ -822,6 +822,7 @@ public enum RegionText: String, TextKey {
     case newRegionTitle
     case region
     case newRegion
+    case needsPick
     case needsInvite
     case foundTitle
     case progressTitle
@@ -879,7 +880,6 @@ public enum RegionText: String, TextKey {
     case saving
     case notHostedTitle
     case deskTitle
-    case inviteAbout
     case inviteCopied
     case rowWaiting
     case rowHere
@@ -887,7 +887,6 @@ public enum RegionText: String, TextKey {
     case rowYou
     case noCity
     case key
-    case hybridAbout
     case arrivedNews
     case leftNews
     case foundedNews

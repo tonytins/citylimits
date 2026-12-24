@@ -250,21 +250,10 @@ final class DemandWindow {
 final class HelpWindow {
     let frame: WindowFrame
     private let view = Interface.view("help", fallbackSize: Vector2(x: 520, y: 500))
-    private let keyControls: [String]
 
     init() {
         frame = Interface.frame(view, title: gameText.string(HelpText.title))
         frame.showsMinimizeButton = true
-        let view = self.view
-        keyControls = (0..<64).flatMap { ["row\($0)", "key\($0)", "action\($0)"] }.filter { view.bounds(named: $0, at: .zero) != nil }
-        show("keysTab")
-    }
-
-    private func show(_ tab: String) {
-        for name in ["keysTab", "cityTab", "editingTab"] { view.setSelected(tab == name, named: name) }
-        for name in keyControls { view.setHidden(tab != "keysTab", named: name) }
-        view.setHidden(tab != "cityTab", named: "city")
-        view.setHidden(tab != "editingTab", named: "editing")
     }
 
     /// Opens help, or closes it when it's already open.
@@ -274,11 +263,7 @@ final class HelpWindow {
             return
         }
         windows.open(frame) { [unowned self, unowned windows] event in
-            if case .view(.pressed(control: let tab)) = event {
-                show(tab)
-            } else {
-                closeOrMinimize(event, frame, in: windows)
-            }
+            closeOrMinimize(event, frame, in: windows)
         }
     }
 }

@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 11, windows that keep their size) · **Stage:** beta
+> **Last reviewed:** 2026-12-23 · **Last updated:** 2026-12-23 · **Change:** minor (0.9.9xx: Polish, phase 12, tabs for hosting, Online, and a scenario's details) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -183,7 +183,7 @@ Settled with Tony Bark on 2026-12-23, from a mock-up beside the windows as they 
 - [x] Phase 9: one look for every window, in `appearance.xml`: two weights of Figtree, three sizes for what a window says, pale panels under its facts, the accent only on what can be clicked or is chosen, and red only for a problem or money going out.
 - [x] Phase 10: the city's window and the budget. The city's has tabs for an overview, its ordinances, with checkboxes, and a challenge's goals, all one size. The budget's pages are tinted for income and expenses, over one line of totals. Demand stays a window of its own.
 - [x] Phase 11: windows that keep their size. Meet is the size of SimCity 3000's, with portraits the shape of its, seven to a row, so there's room for more advisors. Query has a building's own facts over what's around it. The advisors' windows, petitions, opinions, and replies have a least height.
-- [ ] Phase 12: tabs for the windows that hold the most: hosting, going online, and a scenario's details, with Help's switched by Hudini. Then every window is looked at in 800 by 600.
+- [x] Phase 12: tabs for the windows that hold the most: hosting has its players and its rules; Online has the regions and an invite; a scenario has its details, its goals, and its disasters. Each is one size on all its tabs. Help's and About's tabs are switched by Hudini. The windows were then looked at in 800 by 600.
 
 #### After 0.9
 
@@ -457,6 +457,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | 0.9.9xx, phase 12: hosting, Online, and a scenario's details have tabs, each one size, and the windows were looked at in 800 by 600. That's the last of the phases on what windows look like. |
 | 2026-12-23 | minor | 0.9.9xx, phase 11: Meet is SimCity 3000's size with room for more advisors, Query has a building's own facts over its surroundings, and the windows people speak in have a least height. |
 | 2026-12-23 | minor | 0.9.9xx, phase 10: the city panel has tabs for an overview, its ordinances, and a challenge's goals, all one size, and the budget's pages are tinted over one line of totals. |
 | 2026-12-23 | minor | 0.9.9xx, phase 9: headings and values are bold, and the accent and red each have one meaning. Tony Bark added phases 9 to 12, on what windows look like, their tabs, and their sizes. |

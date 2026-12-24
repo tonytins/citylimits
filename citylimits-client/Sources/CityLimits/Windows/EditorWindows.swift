@@ -4,20 +4,25 @@ import Foundation
 import Hudini
 import Raylib
 
-/// A scenario's details: its name, start, end, money, briefing, goals, and disasters, in a modal
-/// window. Nothing changes until Apply, which hands the details to `onApply`; that returns the
-/// problem, if any, which the window shows and stays open for.
+/// A scenario's details, in a modal window with a tab for its name, dates, money, and briefing, one
+/// for its goals, and one for its disasters. Nothing changes until Apply, which hands the details to
+/// `onApply`; that returns the problem, if any, which the window shows and stays open for.
 @MainActor
 final class ScenarioDetailsWindow {
     static let mostRows = 5
-    private static let hint = gameText.string(ScenarioDetailsText.hint)
+
+    private enum Tab: String {
+        case details = "detailsTab"
+        case goals = "goalsTab"
+        case disasters = "disastersTab"
+    }
 
     let frame: WindowFrame
-    private let view = Interface.view("scenariodetails", fallbackSize: Vector2(x: 780, y: 470))
+    private let view = Interface.view("scenariodetails", fallbackSize: Vector2(x: 528, y: 330))
     private var goals: [GoalMeasure] = []
     private var events: [Disaster] = []
     private var canMoveStart = true
-    private var note = hint
+    private var note = ""
     var onApply: ((ScenarioDetails) -> String?)?
 
     init() {
@@ -63,8 +68,9 @@ final class ScenarioDetailsWindow {
         }
         note = details.goals.count > Self.mostRows || details.events.count > Self.mostRows
             ? gameText.string(ScenarioDetailsText.tooMany, Self.mostRows)
-            : Self.hint
+            : ""
         show(problem: nil)
+        view.setSelected(true, named: Tab.details.rawValue)
         showRows()
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             handle(event, in: windows)
@@ -171,6 +177,11 @@ final class ScenarioDetailsWindow {
 
     private static func disasterName(_ disaster: Disaster) -> String { disaster.title }
 
+    private func show(problem: String, on tab: Tab) {
+        view.setSelected(true, named: tab.rawValue)
+        show(problem: problem)
+    }
+
     private func show(problem: String?) {
         view.setText(note, named: "note")
         view.setText(problem ?? "", named: "problem")
@@ -190,7 +201,8 @@ final class ScenarioDetailsWindow {
     private func apply(in windows: WindowManager) {
         guard let details = readDetails() else { return }
         if let problem = onApply?(details) {
-            show(problem: Self.reworded(problem))
+            let (text, tab) = Self.placed(problem)
+            show(problem: text, on: tab)
             return
         }
         windows.close(frame)
@@ -199,21 +211,25 @@ final class ScenarioDetailsWindow {
     // The fields as details, or nil after showing what's wrong with them.
     private func readDetails() -> ScenarioDetails? {
         guard let start = Int(field("start")) else {
-            show(problem: gameText.string(ScenarioDetailsText.badStart))
+            show(problem: gameText.string(ScenarioDetailsText.badStart), on: .details)
             return nil
         }
         guard let ends = ScenarioDate.parse(field("ends")) else {
-            show(problem: gameText.string(ScenarioDetailsText.badEnds))
+            show(problem: gameText.string(ScenarioDetailsText.badEnds), on: .details)
             return nil
         }
         guard let funds = Int(field("funds")) else {
-            show(problem: gameText.string(ScenarioDetailsText.badFunds))
+            show(problem: gameText.string(ScenarioDetailsText.badFunds), on: .details)
             return nil
         }
         var goalDetails: [GoalDetails] = []
         for (row, measure) in goals.enumerated() {
             guard case .some(let atLeast) = number("goalLeast\(row)"), case .some(let atMost) = number("goalMost\(row)") else {
-                show(problem: gameText.string(ScenarioDetailsText.badGoal, row + 1))
+                show(problem: gameText.string(ScenarioDetailsText.badGoal, row + 1), on: .goals)
+                return nil
+            }
+            guard atLeast != nil || atMost != nil else {
+                show(problem: gameText.string(ScenarioDetailsText.emptyGoal, row + 1), on: .goals)
                 return nil
             }
             let text = field("goalText\(row)")
@@ -222,11 +238,11 @@ final class ScenarioDetailsWindow {
         var eventDetails: [EventDetails] = []
         for (row, disaster) in events.enumerated() {
             guard case .some(let week) = number("eventWeek\(row)"), let at = ScenarioDate.parse(field("eventAt\(row)"), week: week ?? 1) else {
-                show(problem: gameText.string(ScenarioDetailsText.badDisaster, row + 1))
+                show(problem: gameText.string(ScenarioDetailsText.badDisaster, row + 1), on: .disasters)
                 return nil
             }
             guard case .some(let every) = number("eventEvery\(row)"), case .some(let times) = number("eventTimes\(row)"), (every == nil) == (times == nil) else {
-                show(problem: gameText.string(ScenarioDetailsText.badRepeat, row + 1))
+                show(problem: gameText.string(ScenarioDetailsText.badRepeat, row + 1), on: .disasters)
                 return nil
             }
             eventDetails.append(EventDetails(at: at, disaster: disaster, repeatWeeks: every, repeatTimes: times))
@@ -237,23 +253,18 @@ final class ScenarioDetailsWindow {
             goals: goalDetails, events: eventDetails)
     }
 
-    // A file's place in a problem, as the window names it: "goals[1].text" is "Goal 2, text".
-    private static func reworded(_ problem: String) -> String {
-        var text = problem
-        for (list, word) in [("goals", ScenarioDetailsText.goalNumber), ("events", .disasterNumber)] {
-            while let open = text.range(of: "\(list)["), let close = text.range(of: "]", range: open.upperBound..<text.endIndex),
-                let index = Int(text[open.upperBound..<close.lowerBound])
-            {
-                var end = close.upperBound
-                var joiner = ""
-                if end < text.endIndex, text[end] == "." {
-                    end = text.index(after: end)
-                    joiner = ", "
-                }
-                text.replaceSubrange(open.lowerBound..<end, with: gameText.string(word, index + 1) + joiner)
-            }
+    // What a file would have had wrong, in the window's words, and the tab it's on: "<goal> atLeast"
+    // is "Goal, atLeast", on Goals.
+    private static func placed(_ problem: String) -> (text: String, tab: Tab) {
+        let places: [(tag: String, word: ScenarioDetailsText, tab: Tab)] = [
+            ("<goal>", .goalWord, .goals), ("<disaster>", .disasterWord, .disasters), ("<repeat>", .disasterWord, .disasters),
+        ]
+        for place in places where problem.hasPrefix(place.tag) {
+            let rest = problem.dropFirst(place.tag.count)
+            return (gameText.string(place.word) + (rest.hasPrefix(" ") ? "," : "") + rest, place.tab)
         }
-        return text
+        let scenario = "<scenario> "
+        return (problem.hasPrefix(scenario) ? String(problem.dropFirst(scenario.count)) : problem, .details)
     }
 }
 
