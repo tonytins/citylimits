@@ -267,6 +267,12 @@ final class CityScreen {
     /// `onLink` hears of.
     func advise(_ text: String, link: String? = nil) { status.ticker.post(NewsItem(text, kind: .notice, link: link)) }
 
+    /// Shows a line beside the pointer for a moment, for what the player's own keys did.
+    func note(_ text: String) {
+        hint = text
+        hintLeft = Self.hintSeconds
+    }
+
     // The city's speed as it runs now, which a window may hold still.
     private var shownSpeed: GameSpeed { pace.waitsForWindows && windows.hasModal ? .paused : speed }
 
@@ -434,8 +440,7 @@ final class CityScreen {
         }
         orders.give(command) { [unowned self] result in
             guard let result else { return }
-            hint = StrokeText.result(of: command, result)
-            hintLeft = Self.hintSeconds
+            note(StrokeText.result(of: command, result))
             builtAt = nil
         }
     }
