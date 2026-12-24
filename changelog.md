@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.106
+
+- **Data views run from dark to bright**, blue for low to pale yellow for high, so they can be read without telling red from green. The power map's colours differ in lightness too.
+
 ## 1.0.105
 
 - **Click a disaster's headline to go to it.** The map moves to the monster or the tornado wherever it is by then, to the nearest tile still burning or flooded, or to where the ground shook or something crashed.

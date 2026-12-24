@@ -61,11 +61,14 @@ enum Palette {
     static let newsDisaster = rgb(255, 80, 70)
     static let newsLink = rgb(92, 200, 245)
 
-    static let dataPowered = rgb(110, 120, 230)
-    static let dataUnpowered = rgb(240, 70, 50)
-    static let dataLine = rgb(190, 190, 190)
-    /// Low to high, for the data views' maps of land value, pollution, crime, and the rest.
-    static let dataBands = [rgb(80, 140, 200), rgb(90, 200, 110), rgb(240, 210, 60), rgb(235, 80, 50)]
+    /// Each as far from the others in lightness as in hue, over the city dimmed, so the maps can be
+    /// read without telling the hues apart.
+    static let dataPowered = rgb(170, 200, 245)
+    static let dataUnpowered = rgb(225, 70, 55)
+    static let dataLine = rgb(80, 80, 85)
+    /// Low to high, from dark to bright, for the data views' maps of land value, pollution, crime,
+    /// and the rest.
+    static let dataBands = [rgb(62, 84, 160), rgb(200, 70, 90), rgb(240, 150, 50), rgb(255, 235, 140)]
 
     static let flood = rgb(60, 110, 200)
     static let radiation = rgb(200, 230, 40)
