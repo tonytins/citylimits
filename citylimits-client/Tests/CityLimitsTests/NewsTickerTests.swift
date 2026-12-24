@@ -37,4 +37,28 @@ struct NewsTickerTests {
         let fire = [NewsItem("Fire", kind: .disaster)]
         #expect(lines(4, from: ticker, isPaused: true, disasters: fire) == [Self.paused, "Fire", "Fire", Self.paused])
     }
+
+    @Test func aDisasterWithAPlaceCanBeClickedAndStaysRed() {
+        let words = gameText.ticker()
+        let fire = CityNews.disaster(.fireReported, words, hasPlace: true)
+        #expect(fire.link.flatMap(CityMessage.init(rawValue:)) == .fireReported)
+        #expect(CityNews.disaster(.fireReported, words, hasPlace: false).link == nil)
+        let (red, blue) = (NewsTicker.color(of: fire), NewsTicker.color(of: NewsItem("Deal", kind: .neighbour, link: "deal")))
+        #expect(red.r == Palette.newsDisaster.r && red.b == Palette.newsDisaster.b)
+        #expect(blue.r == Palette.newsLink.r && blue.b == Palette.newsLink.b)
+    }
+
+    @Test func aBadYearAgainIsNewsThatOpensTheBudget() {
+        let city = CitySimulation(map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 5, funds: 100)
+        var year = city.budgetOutlook().yearEnd
+        #expect(CityNews.budget(year, city: "Joffburg") == nil)
+        (year.taxIncome, year.roadFunded) = (100, 400)
+        let overspent = CityNews.budget(year, city: "Joffburg")
+        #expect(overspent?.link == CityNews.budgetLink && overspent?.text.contains("$300") == true)
+        // A missed payment has news of its own.
+        year.loanMissed = 10
+        #expect(CityNews.budget(year, city: "Joffburg") == nil)
+        year.cut = true
+        #expect(CityNews.budget(year, city: "Joffburg")?.text.contains("Joffburg") == true)
+    }
 }

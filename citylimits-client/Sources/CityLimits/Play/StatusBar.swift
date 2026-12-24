@@ -60,9 +60,11 @@ final class StatusBar {
         view.setText(gameText.string(StatusText.population, Figures.count(city.census.cityPopulation)), named: "population")
 
         if let tickerBounds = bounds("ticker") {
+            // A line that can be clicked holds still under the pointer.
+            let isAimedAt = takesInput && ticker.link(at: GetMousePosition(), in: tickerBounds) != nil
             ticker.update(
-                elapsed, width: tickerBounds.width, startShare: 1.0 / 3, isPaused: speed == .paused,
-                disasters: city.disastersUnderWay.map { NewsItem(words.string($0), kind: .disaster) })
+                isAimedAt ? 0 : elapsed, width: tickerBounds.width, startShare: 1.0 / 3, isPaused: speed == .paused,
+                disasters: city.disastersUnderWay.map { CityNews.disaster($0, words, hasPlace: true) })
         }
         guard takesInput else { return nil }
 

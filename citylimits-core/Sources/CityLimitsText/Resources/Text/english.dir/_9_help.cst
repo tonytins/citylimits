@@ -29,14 +29,14 @@
 22.build ^Build with the selected tool^
 23.queryControl ^Query tool^
 24.query ^Point at a tile to read what it is, click for more^
-25.zoomControl ^Wheel^
+25.zoomControl ^Wheel, + and -^
 26.zoom ^Zoom in and out^
 27.miniMapControl ^Mini map^
 28.miniMap ^Click or drag to move the view there^
 29.cityPanelControl ^City name^
 30.cityPanel ^Open the city, its goals, and its ordinances^
-31.newsControl ^Blue news^
-32.news ^Click it to open what it's about^
+31.newsControl ^Underlined news^
+32.news ^Click it to open what it's about, or go to a disaster^
 33.demandControl ^Demand meter^
 34.demand ^Open the demand chart^
 37.windowsControl ^Title bars^

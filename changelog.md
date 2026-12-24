@@ -1,5 +1,14 @@
 # CityLimits Changelog
 
+## 1.0.105
+
+- **Click a disaster's headline to go to it.** The map moves to the monster or the tornado wherever it is by then, to the nearest tile still burning or flooded, or to where the ground shook or something crashed.
+- **The budget opens by itself only when things get worse**: the first year that goes badly, then only for a worse reason, from overspending to a missed loan payment to running out of money. Another year as bad is a line on the ticker, which opens the budget.
+- **`+` and `-` zoom**, in a city and while shaping land.
+- **News you can click holds still under the pointer.**
+- **Settings that couldn't be read are kept**, in a copy beside the new file, and the main menu says what it's called.
+- **Quitting painted land is `Quit`**, not `Quit Without Saving`, since land can't be saved.
+
 ## 1.0.104
 
 - **Help is sorted by topic**, picked in a sidebar: getting started, building, the map and time, the bar, the city, disasters, neighbours, the scenario editor, and every tip. Getting Started is new, for a first city.

@@ -204,6 +204,7 @@ As feature bands of their own, in this order:
   - [x] Cmd+S and Cmd+O on a Mac, beside Ctrl.
   - [x] Undo and redo for what's built, until time moves, outside a region (`StrokeHistory`).
   - [x] Help by topic, with one on getting started; a tip with the first city opened after each start; and settings to turn off that window and the tips on the ticker.
+  - [x] Less friction: a disaster's headline goes to it, the budget opens by itself only when things get worse, news holds still under the pointer, `+` and `-` zoom, and damaged settings are kept.
 - [ ] **1.0.2xx: Mods the mayor can tune** while playing, as SimCity 4's can be. Not settled yet. A change to a city would have to be a command, so that replays and regions stay in step.
 - [ ] **1.0.3xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
 - [ ] **1.0.4xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
@@ -473,6 +474,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | minor | A disaster's headline goes to it, the budget opens by itself only when things get worse, and `+` and `-` zoom, with smaller fixes for friction. |
 | 2026-12-24 | minor | Help sorted by topic, a tip window, and settings for tips. |
 | 2026-12-24 | minor | Undo and redo for what's built, until time moves, outside a region. |
 | 2026-12-24 | patch | Cmd does on a Mac what Ctrl does: save, open, and leave the map still. |

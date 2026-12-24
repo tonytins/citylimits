@@ -14,6 +14,8 @@ CityLimits saves a city to a file and loads it back exactly: a loaded city runs 
 
 Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder beside the game when the game is portable (see `GameFolders` in `citylimits-core/Sources/CityLimitsCore/Settings/`). A city is saved under its own name, such as `Joffburg.ctyx`; characters a file name can't hold become underscores (`CityFiles.fileName(for:)`). There is no file dialog: the game lists the folder's cities itself, newest first.
 
+Load Game lists the newest 200 (`CityFiles.maxListed`). When a folder has more, the log says so.
+
 CityLimits doesn't write over a file it can't open, such as one that's damaged, from a newer version, [from 0.6 or 0.7](#cities-from-06-and-07), or from [before version 1](#older-saves). The first time a city is saved to a name one has, that file is copied to an `Old saves` folder inside `Cities` first, and the news ticker says so. Load Game doesn't list the copies. If the copy can't be made, the city isn't saved and the old file stays. A `.cl` or a `.fcl` isn't replaced at all: the city is saved as a `.ctyx` beside it. The scenario editor does the same for a challenge.
 
 Each city has an id, a UUID, which stays the same through every save and autosave, whatever the city or its file is called. A city from before 0.7.133 gets one when it's opened and keeps it from its next save. In a copy that's a city of its own, as in a region kept from before it was hosted, the id is new. Copying a file by hand keeps the id. A city copied out of a region has made-up neighbours on every side once it's opened.

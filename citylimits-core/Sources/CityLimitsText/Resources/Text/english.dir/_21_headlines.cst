@@ -217,7 +217,7 @@
 
 // Tips: how the game works, now and then among the headlines, and oftener before anyone lives here.
 // Each is a plain sentence, not a headline, and has to be so in the base game. They don't mention mods.
-200.tip ^Turn the mouse wheel to zoom.^
+200.tip ^Turn the mouse wheel, or press + or -, to zoom.^
 201.tip ^Press Space to pause or resume.^
 202.tip ^Press the comma key to slow the city down, or the period key to speed it up.^
 203.tip ^Click anything the city has built with the Query tool to read about it.^
@@ -228,7 +228,7 @@
 208.tip ^The demand meter shows which zones are wanted.^
 209.tip ^Click the funds or press B to open the budget.^
 210.tip ^Click the city's name to open its ordinances.^
-211.tip ^Click blue news to open it.^
+211.tip ^Click underlined news to open it.^
 212.tip ^The map button shows power, crime, traffic, and more.^
 213.tip ^Homes near water and woods are worth more.^
 214.tip ^A station with no power covers half as much.^

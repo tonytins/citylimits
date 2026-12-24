@@ -123,6 +123,24 @@ final class CityView {
         if pan != .zero { self.pan(pan, elapsed: elapsed) }
     }
 
+    /// Zooms around a point on the screen as + and - are typed, wherever the keyboard has them.
+    func zoomWithKeys(at point: Vector2) {
+        while let typed = GetCharPressed() {
+            switch typed {
+            case "+", "=": camera.zoom(at: point, by: 1)
+            case "-", "_": camera.zoom(at: point, by: -1)
+            default: break
+            }
+        }
+    }
+
+    /// Puts a tile in the middle of what shows above `bottom`.
+    func look(at tile: (x: Int, y: Int), bottom: Float) {
+        let size = Float(MapRenderer.tileSize)
+        let below = (Float(GetScreenHeight()) - bottom) / 2 / camera.zoom
+        camera.center(on: Vector2(x: (Float(tile.x) + 0.5) * size, y: (Float(tile.y) + 0.5) * size + below))
+    }
+
     private func pan(_ direction: Vector2, elapsed: Float) {
         camera.pan(by: direction * (Self.panSpeed * elapsed / camera.zoom))
     }

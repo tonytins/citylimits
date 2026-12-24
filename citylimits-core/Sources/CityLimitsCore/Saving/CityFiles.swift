@@ -110,18 +110,22 @@ public enum CityFiles {
         let folder = file.deletingLastPathComponent().appendingPathComponent(oldSavesFolder)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let stem = file.deletingPathExtension().lastPathComponent
-            var copy = folder.appendingPathComponent(file.lastPathComponent)
-            var number = 2
-            while FileManager.default.fileExists(atPath: copy.path) {
-                copy = folder.appendingPathComponent("\(stem) \(number).\(file.pathExtension)")
-                number += 1
-            }
-            try FileManager.default.copyItem(at: file, to: copy)
-            return copy
+            return try copy(file, to: folder, as: file.deletingPathExtension().lastPathComponent)
         } catch {
             throw FormatError("\(file.lastPathComponent) wasn't saved, since the old file couldn't be copied to \(oldSavesFolder): \(error.localizedDescription)")
         }
+    }
+
+    /// Copies a file into a folder under a name, with a number after it when that's taken.
+    static func copy(_ file: URL, to folder: URL, as stem: String) throws -> URL {
+        var copy = folder.appendingPathComponent("\(stem).\(file.pathExtension)")
+        var number = 2
+        while FileManager.default.fileExists(atPath: copy.path) {
+            copy = folder.appendingPathComponent("\(stem) \(number).\(file.pathExtension)")
+            number += 1
+        }
+        try FileManager.default.copyItem(at: file, to: copy)
+        return copy
     }
 
     /// Writes a file whole or not at all, as `DiskFile` does.
@@ -152,9 +156,9 @@ public enum CityFiles {
             .filter { ([fileExtension, MicropolisImport.fileExtension] + CityContainer.olderExtensions).contains($0.pathExtension.lowercased()) }
             .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
             .sorted { $0.1 > $1.1 }
-            .prefix(maxListed)
+        if cities.count > maxListed { coreLog.warning("\(folder.path) has \(cities.count) cities, and only the newest \(maxListed) are listed") }
         let isBuiltIn = folder == builtInFolder
-        return cities.map { file, saved in
+        return cities.prefix(maxListed).map { file, saved in
             var city = summary(file, saved: saved)
             city.isBuiltIn = isBuiltIn
             return city

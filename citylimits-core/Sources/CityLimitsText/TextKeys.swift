@@ -65,10 +65,11 @@ public enum AlertText: String, TextKey {
     case leaveForEarlier
     case settingsResetTitle
     case settingsReset
+    case settingsResetKept
 
     public var variables: Int {
         switch self {
-        case .badFileName, .replaceCity, .autosaved, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport, .backedUp, .notBackedUp, .leaveForEarlier, .lendersFirst, .lendersFirstWithBackup: 1
+        case .badFileName, .replaceCity, .autosaved, .settingsResetKept, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport, .backedUp, .notBackedUp, .leaveForEarlier, .lendersFirst, .lendersFirstWithBackup: 1
         case .challengeWon, .meetGoals, .saved, .leaveForCity, .exported, .openAutosave, .autosaveUnreadable: 2
         case .savedKeepingOld: 3
         case .challengeLost: 5
@@ -808,14 +809,16 @@ public enum NewsText: String, TextKey {
     case loanPaidOff
     case loanPaidUp
     case loanMissed
+    case stillOverspent
+    case stillCut
     case lendersFirst
     case loansCaughtUp
 
     public var variables: Int {
         switch self {
-        case .lendersFirst, .loansCaughtUp: 1
+        case .lendersFirst, .loansCaughtUp, .stillCut: 1
         case .petition, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed: 3
-        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp: 2
+        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }

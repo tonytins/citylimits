@@ -69,7 +69,7 @@ final class LandSession {
     func askToQuit() {
         let quit = { [unowned self] in leaving = .quit }
         guard draft.isPainted else { return leaveWindow.askToQuit(in: windows, then: quit) }
-        leaveWindow.ask(gameText.string(AlertText.quitTitle), gameText.string(LandText.leaveQuestion), to: .quit, in: windows, save: nil, then: quit)
+        leaveWindow.ask(gameText.string(AlertText.quitTitle), gameText.string(LandText.leaveQuestion), to: .quitUnsavable, in: windows, save: nil, then: quit)
     }
 
     private func goBack() {
@@ -98,7 +98,10 @@ final class LandSession {
         } else {
             let wheel = GetMouseWheelMove()
             if wheel != 0, !windows.contains(pointer) { view.camera.zoom(at: pointer, by: wheel) }
-            if !panel.takesKeys { view.panWithKeys(elapsed: GetFrameTime()) }
+            if !panel.takesKeys {
+                view.panWithKeys(elapsed: GetFrameTime())
+                view.zoomWithKeys(at: Vector2(x: (Float(GetScreenWidth()) - panel.width) / 2, y: Float(GetScreenHeight()) / 2))
+            }
             if IsKeyPressed(.escape) {
                 if hadKeys { panel.dropKeys() } else if panel.brush != nil { panel.putBrushDown() } else { goBack() }
             }

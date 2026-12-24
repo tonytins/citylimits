@@ -312,6 +312,12 @@ public final class CitySimulation {
 
     private func send(_ message: CityMessage) { onEvent?(.message(message)) }
 
+    // Reports a disaster, and where it struck.
+    private func send(_ message: CityMessage, at x: Int, _ y: Int) {
+        onEvent?(.struck(message, x: x, y: y))
+        send(message)
+    }
+
     // What demand is nudged by each time it moves: the ordinances and the roads and rail to
     // neighbours, CityLimits' own.
     private func demandNudge() -> (residential: Int, commercial: Int, industrial: Int) {
@@ -604,7 +610,7 @@ public final class CitySimulation {
             let prevented = ordinances.effect(.fires)
             if randomDisasters.contains(.fire) && isArsonable(x, y) && (prevented == 0 || random.next(in: 0..<100) >= -prevented) {
                 ignite(x, y)
-                send(.fireReported)
+                send(.fireReported, at: x, y)
             }
         } else if kind < Self.fireKinds + Self.floodKinds {
             _ = startFlood(allowed: randomDisasters.contains(.flood))
@@ -684,7 +690,7 @@ public final class CitySimulation {
                 hazards.ignite(cx, cy)
             }
         }
-        send(.explosionReported)
+        send(.explosionReported, at: x, y)
         onEvent?(.exploded(x: x, y: y))
     }
 
@@ -720,7 +726,7 @@ public final class CitySimulation {
                 hazards.contaminate(rx, ry)
             }
         }
-        send(.meltdownReported)
+        send(.meltdownReported, at: x, y)
     }
 
     private func startFireOnPurpose() -> Bool {
@@ -728,7 +734,7 @@ public final class CitySimulation {
             let (x, y) = (random.next(in: 0..<map.width), random.next(in: 0..<map.height))
             if !map[x, y].isBuildingCenter && hazards.canBurn(x, y) {
                 ignite(x, y)
-                send(.fireReported)
+                send(.fireReported, at: x, y)
                 return true
             }
         }
@@ -746,7 +752,7 @@ public final class CitySimulation {
                 if allowed {
                     hazards.flood(x + step.dx, y + step.dy)
                     hazards.riseFlood()
-                    send(.floodReported)
+                    send(.floodReported, at: x + step.dx, y + step.dy)
                 }
                 return true
             }
@@ -771,12 +777,15 @@ public final class CitySimulation {
     // and nothing happens to them.
     private func quake(allowed: Bool) -> Bool {
         let shaken = random.next(in: 0..<Self.quakeTileRange) + Self.fewestQuakeTiles
+        // It strikes all over, so the first building it wrecked is where to look, or one it set alight.
+        var worst: (x: Int, y: Int, burns: Bool)?
         for _ in 0..<shaken {
             let (x, y) = (random.next(in: 0..<map.width), random.next(in: 0..<map.height))
             let state = map[x, y]
             guard state.hasFootprint, !state.isBuildingCenter else { continue }
             let burns = random.next(in: 0..<Self.quakeFireChance) == 0
             guard allowed else { continue }
+            if worst == nil || burns && worst?.burns == false { worst = (x, y, burns) }
             if burns {
                 hazards.ignite(x, y)
             } else {
@@ -784,7 +793,7 @@ public final class CitySimulation {
             }
         }
         if allowed {
-            send(.earthquakeReported)
+            if let worst { send(.earthquakeReported, at: worst.x, worst.y) } else { send(.earthquakeReported) }
             onEvent?(.earthquake)
         }
         return true
@@ -832,10 +841,10 @@ public final class CitySimulation {
                     send(.heavyTrafficReported)
                 case .shipwreck:
                     wreck(happened.x, happened.y)
-                    send(.shipwreckReported)
+                    send(.shipwreckReported, at: happened.x, happened.y)
                 case .planeCrash, .helicopterCrash:
                     crash(happened.x, happened.y)
-                    send(happened.kind == .planeCrash ? .planeCrashReported : .helicopterCrashReported)
+                    send(happened.kind == .planeCrash ? .planeCrashReported : .helicopterCrashReported, at: happened.x, happened.y)
                 }
             }
         }
@@ -898,14 +907,14 @@ public final class CitySimulation {
     private func crashPlane() -> Bool {
         guard let at = vehicles.downPlane() else { return false }
         crash(at.x, at.y)
-        send(.planeCrashReported)
+        send(.planeCrashReported, at: at.x, at.y)
         return true
     }
 
     private func wreckShip() -> Bool {
         guard let at = vehicles.sinkShip() else { return false }
         wreck(at.x, at.y)
-        send(.shipwreckReported)
+        send(.shipwreckReported, at: at.x, at.y)
         return true
     }
 

@@ -12,7 +12,7 @@ struct TipTests {
         #expect(tips.allSatisfy { !$0.contains("{") } && Set(tips).count == tips.count)
         for (word, topic) in [
             ("wheel", TipTopic.map), ("Space", .time), ("Query", .query), ("RCI", .zones), ("bulldozer", .bulldozer), ("funds", .budget),
-            ("ordinances", .ordinances), ("blue news", .news), ("traffic", .maps), ("woods", .land), ("station with", .stations),
+            ("ordinances", .ordinances), ("underlined news", .news), ("traffic", .maps), ("woods", .land), ("station with", .stations),
             ("Power plants", .power), ("seaport", .ports), ("title bar", .windows), ("F1", .help),
         ] {
             let tip = tips.first { $0.contains(word) }

@@ -35,8 +35,10 @@ A line's colour on the ticker says who's talking:
 | White | The papers: headlines, stories, and news of deals |
 | Amber | The game itself: tips, and notices such as `Autosaved Joffburg` |
 | Yellow | What's wrong in the city |
-| Red | A disaster |
-| Blue, underlined | Anything that opens when it's clicked, whoever says it |
+| Red, underlined | A disaster. A click goes to where it is; one with nowhere to go isn't underlined |
+| Blue, underlined | Anything else that opens when it's clicked, whoever says it |
+
+A line that can be clicked holds still while the pointer is on it.
 
 The strip runs on while the city is paused, and one line in three is `Simulation Paused`, from `_14_data.cst`, in amber. It goes as soon as the city does.
 

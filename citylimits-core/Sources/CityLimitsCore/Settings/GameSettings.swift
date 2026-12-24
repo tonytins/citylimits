@@ -168,6 +168,15 @@ public struct GameSettings: Equatable, Sendable {
         }
     }
 
+    /// Copies a settings file that couldn't all be read, since saving the settings writes over it.
+    public static func keepDamaged(_ file: URL) throws(FormatError) -> URL {
+        do {
+            return try CityFiles.copy(file, to: file.deletingLastPathComponent(), as: file.deletingPathExtension().lastPathComponent + " (damaged)")
+        } catch {
+            throw FormatError("The settings file \(file.path) couldn't be copied: \(error.localizedDescription)")
+        }
+    }
+
     public func save(to file: URL) throws(FormatError) {
         try CityFiles.replace(file, with: Array(text().utf8))
     }

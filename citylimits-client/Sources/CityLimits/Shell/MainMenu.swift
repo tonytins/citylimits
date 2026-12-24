@@ -207,7 +207,8 @@ final class MainMenu {
     private func tellOfReset() {
         guard tellsOfReset else { return }
         tellsOfReset = false
-        tell(gameText.string(AlertText.settingsResetTitle), gameText.string(AlertText.settingsReset))
+        let kept = settings.damagedCopy.map { gameText.string(AlertText.settingsResetKept, $0.lastPathComponent) }
+        tell(gameText.string(AlertText.settingsResetTitle), kept ?? gameText.string(AlertText.settingsReset))
     }
 
     // The note stays until the player answers, and until they save or leave the city if they open it.
@@ -416,6 +417,8 @@ final class SettingsKeeper {
     let mods: ModsFolder
     /// Whether any setting in the file couldn't be read, and is back to its default.
     let wasReset: Bool
+    /// The copy made of that file, as the next save writes over it, or nil when it couldn't be.
+    let damagedCopy: URL?
     /// Told what went wrong when the settings couldn't be saved.
     var onProblem: ((String) -> Void)?
 
@@ -424,7 +427,17 @@ final class SettingsKeeper {
         let (loaded, warning) = GameSettings.load(file)
         settings = loaded
         wasReset = warning != nil
-        if let warning { warn(warning) }
+        guard let warning else {
+            damagedCopy = nil
+            return
+        }
+        warn(warning)
+        do throws(FormatError) {
+            damagedCopy = try GameSettings.keepDamaged(file)
+        } catch {
+            warn(error.message)
+            damagedCopy = nil
+        }
     }
 
     func save() {

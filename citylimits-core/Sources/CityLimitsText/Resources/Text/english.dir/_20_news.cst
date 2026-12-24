@@ -26,4 +26,6 @@
 23.loanPaidUp ^%s Makes Its Last Payment To %s^
 24.loanMissed ^%s Misses %s In Loan Payments; Late Fee Comes To %s^
 25.lendersFirst ^Lenders Now First In Line For Money In %s; Roads Asked To Wait^
+27.stillOverspent ^%s Spends More Than It Makes, By %s^
+28.stillCut ^%s Runs Out Of Money; Services Cut Back^
 26.loansCaughtUp ^%s Catches Up On Its Loan Payments^

@@ -46,6 +46,8 @@ public enum Disaster: CaseIterable, Sendable {
 /// headless run logs it, and a test checks it.
 public enum CityEvent: Sendable {
     case message(CityMessage)
+    /// Where the disaster struck that the next message reports.
+    case struck(CityMessage, x: Int, y: Int)
     /// The year was settled into the treasury.
     case yearSettled(BudgetYear)
     /// Something blew up at a tile, for drawing.

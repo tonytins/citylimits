@@ -44,6 +44,12 @@ final class CityScreen {
     private let help = HelpWindow()
     private let mayorWindow: MayorWindow
 
+    // Where the last of each kind of disaster struck, and the last of any, for its line to go to.
+    private var struck: [CityMessage: (x: Int, y: Int)] = [:]
+    private var lastStruck: (x: Int, y: Int)?
+    // What went wrong with the last year's money.
+    private var budgetTrouble: BudgetTrouble?
+
     private let orders: CityOrders
     private let pace: any CityPace
     var speed: GameSpeed { pace.speed }
@@ -138,6 +144,7 @@ final class CityScreen {
         sendMoney = SendMoneyWindow(orders: orders)
         offer = PowerOfferWindow(orders: orders)
         mayorWindow = MayorWindow(orders: orders)
+        budgetTrouble = city.budget.lastYear?.trouble
         newsDesk = NewsDesk(city: city, headlines: words.headlines)
         staying = [confirm.frame]
         dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame, mayorWindow.frame]
@@ -294,8 +301,11 @@ final class CityScreen {
         view.show(event)
         let ticker = status.ticker
         switch event {
+        case .struck(let disaster, let x, let y):
+            struck[disaster] = (x, y)
+            lastStruck = (x, y)
         case .message(let message) where message.isDisaster:
-            ticker.post(NewsItem(words.string(message), kind: .disaster))
+            ticker.post(CityNews.disaster(message, words, hasPlace: place(of: message) != nil))
             if slowsForDisasters(), speed.rawValue > GameSpeed.normal.rawValue { pace.choose(.normal) }
         case .message(let message) where messages.shouldPass(message, cityTime: playerTime.counts):
             ticker.post(NewsItem(words.string(message), kind: .advisory))
@@ -316,10 +326,16 @@ final class CityScreen {
             ticker.post(CityNews.loan(news, in: city, mayor: mayorTitle))
             if news == .comesFirst { tellOfLenders() }
         case .yearSettled(let year):
-            // A year that needs attention opens the budget by itself, unless a question is open.
-            if orders.canBeGiven, let reason = BudgetWindow.reason(for: year), !windows.hasModal {
+            // A year that went worse than the last opens the budget by itself, unless a question is
+            // open. One that's no worse is only news.
+            let isWorse = year.isWorse(than: budgetTrouble)
+            budgetTrouble = year.trouble
+            guard orders.canBeGiven, let reason = BudgetWindow.reason(for: year) else { return }
+            if isWorse, !windows.hasModal {
                 view.cancelStroke()
                 budget.open(reason: reason, in: windows)
+            } else if let item = CityNews.budget(year, city: city.name) {
+                ticker.post(item)
             }
         case .challengeFinished(let won, let goals):
             showResult(won: won, goals: goals)
@@ -506,7 +522,10 @@ final class CityScreen {
         let isShortcut = ShortcutKeys.areHeld
         // Nor do letters typed in a window that leaves the city be.
         let isTyping = isTyping()
-        if !isTyping { view.panWithKeys(elapsed: elapsed) }
+        if !isTyping {
+            view.panWithKeys(elapsed: elapsed)
+            view.zoomWithKeys(at: Vector2(x: Float(GetScreenWidth()) / 2, y: mapBottom / 2))
+        }
 
         if !isTyping {
             if IsKeyPressed(.space) { pace.choose(speed == .paused ? pace.resumeSpeed : .paused) }
@@ -612,10 +631,18 @@ final class CityScreen {
         cityPanel.open(tab, in: windows)
     }
 
+    // A fire has no line of its own when something else set it, so it's looked for near that.
+    private func place(of disaster: CityMessage) -> (x: Int, y: Int)? { city.place(of: disaster, struckAt: struck[disaster] ?? lastStruck) }
+
     // A blue line on the ticker opens what it's about: an advisor's advice, a petition or that
     // neighbour's offer while it stands, or else the Neighbours map, its ordinances, or its budget,
-    // which a deal's money is in.
+    // which a deal's money is in. A disaster's goes to where it is.
     private func openLink(_ item: NewsItem) {
+        if item.kind == .disaster {
+            view.cancelStroke()
+            if let place = item.link.flatMap(CityMessage.init(rawValue:)).flatMap(place) { view.look(at: place, bottom: mapBottom) }
+            return
+        }
         if item.kind == .notice {
             view.cancelStroke()
             guard let link = item.link else { return }
@@ -641,6 +668,10 @@ final class CityScreen {
             let side = item.link.flatMap(Side.init(name:))
             if let side, orders.canBeGiven, openOffer(from: side) { return }
             neighbours.open(on: side, above: mapBottom, in: windows)
+            return
+        }
+        if item.link == CityNews.budgetLink {
+            openBudget()
             return
         }
         if item.link == CityNews.loansLink {

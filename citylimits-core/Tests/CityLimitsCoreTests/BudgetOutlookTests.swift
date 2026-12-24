@@ -64,4 +64,16 @@ struct BudgetOutlookTests {
         poor.treasury.settle(100 - poor.treasury.funds)
         #expect(poor.budgetOutlook().yearEnd.cut)
     }
+
+    @Test func aYearIsWorseOnlyWhenWhatWentWrongIs() {
+        var year = Self.city().budgetOutlook().yearEnd
+        #expect(year.trouble == .overspent)
+        #expect(year.isWorse(than: nil) && !year.isWorse(than: .overspent) && !year.isWorse(than: .cut))
+        year.loanMissed = 10
+        #expect(year.trouble == .loanMissed && year.isWorse(than: .overspent) && !year.isWorse(than: .loanMissed))
+        year.cut = true
+        #expect(year.trouble == .cut && year.isWorse(than: .loanMissed) && !year.isWorse(than: .cut))
+        (year.cut, year.loanMissed, year.taxIncome) = (false, 0, 1000)
+        #expect(year.trouble == nil && !year.isWorse(than: nil) && !year.needsAttention)
+    }
 }

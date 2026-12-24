@@ -34,6 +34,21 @@ struct SettingsTests {
         #expect(settings.text().contains("\"SaveOlderFormats\""))
     }
 
+    @Test func aDamagedFileIsCopiedBesideItselfAndNoCopyIsReplaced() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("settings.json")
+        #expect(throws: FormatError.self) { try GameSettings.keepDamaged(file) }
+        for (text, name) in [("{\"Speed\": 3,", "settings (damaged).json"), ("{]", "settings (damaged) 2.json")] {
+            try Data(text.utf8).write(to: file)
+            let copy = try GameSettings.keepDamaged(file)
+            #expect(copy.lastPathComponent == name)
+            try GameSettings().save(to: file)
+            #expect(try String(contentsOf: copy, encoding: .utf8) == text)
+        }
+    }
+
     @Test func aMissingSettingTakesItsDefaultQuietly() {
         let (settings, warning) = GameSettings.read(#"{"Speed": 0}"#)
         #expect(warning == nil)

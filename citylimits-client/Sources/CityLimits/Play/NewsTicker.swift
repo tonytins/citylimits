@@ -5,7 +5,8 @@ import Raylib
 /// The news ticker, after Tony Bark's mock-up in `docs/design`: a strip of news that scrolls from
 /// right to left and never stops. Lines posted to it wait their turn in a `NewsQueue`, disasters
 /// and advisories ahead of headlines, and when nothing is waiting a filler line keeps it running.
-/// A line that can be clicked is blue and underlined; any other is in its kind's colour.
+/// A line that can be clicked is underlined, and blue unless it's a disaster's; any other is in its
+/// kind's colour.
 ///
 /// A disaster takes the strip over: its lines go round in red until it's over, with only the
 /// game's notices between them, and then the news goes on from where it was.
@@ -155,8 +156,8 @@ final class NewsTicker {
         return showing.first { $0.item.link != nil && x >= $0.x && x < $0.x + $0.width }?.item
     }
 
-    private static func color(of item: NewsItem) -> Color {
-        if item.link != nil { return Palette.newsLink }
+    static func color(of item: NewsItem) -> Color {
+        if item.link != nil, item.kind != .disaster { return Palette.newsLink }
         return switch item.kind {
         case .disaster: Palette.newsDisaster
         case .advisory: Palette.newsAdvisory
@@ -197,6 +198,24 @@ enum CityNews {
         case .repealed: gameText.string(NewsText.repealed, mayor, name)
         }
         return NewsItem(text, kind: .ordinance, link: news.ordinance.id)
+    }
+
+    /// A disaster's line, which goes to it when clicked if it `hasPlace`.
+    static func disaster(_ message: CityMessage, _ words: TickerText, hasPlace: Bool) -> NewsItem {
+        NewsItem(words.string(message), kind: .disaster, link: hasPlace ? message.rawValue : nil)
+    }
+
+    /// What a line about the year's money opens.
+    static let budgetLink = "budget"
+
+    /// A year that went badly again, or nil for one that went well, or missed a loan payment, which has news of its own.
+    static func budget(_ year: BudgetYear, city: String) -> NewsItem? {
+        let text: String? = switch year.trouble {
+        case .cut: gameText.string(NewsText.stillCut, city)
+        case .overspent: gameText.string(NewsText.stillOverspent, city, Figures.money(-year.cashFlow))
+        case .loanMissed, nil: nil
+        }
+        return text.map { NewsItem($0, kind: .ordinance, link: budgetLink) }
     }
 
     /// What a line about a loan opens: the budget, on its loans.

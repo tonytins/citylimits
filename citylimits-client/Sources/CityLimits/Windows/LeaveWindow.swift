@@ -9,6 +9,8 @@ final class LeaveWindow {
     /// Where the player is going, which is what the buttons say.
     enum Destination {
         case quit
+        /// Quitting what's never saved, as land isn't, so the button doesn't say it could be.
+        case quitUnsavable
         case elsewhere
     }
 
@@ -35,8 +37,13 @@ final class LeaveWindow {
         save: (() -> Void)?, then leave: @escaping () -> Void
     ) {
         view.setText(gameText.string(destination == .quit ? AlertText.saveAndQuit : .saveAndLeave), named: "save")
+        let leaveLabel = switch destination {
+        case .quit: gameText.string(AlertText.quitWithoutSaving)
+        case .quitUnsavable: gameText.string(MenuText.quit)
+        case .elsewhere: gameText.string(AlertText.leaveWithoutSaving)
+        }
         open(
-            title, message, leave: gameText.string(destination == .quit ? AlertText.quitWithoutSaving : .leaveWithoutSaving),
+            title, message, leave: leaveLabel,
             in: windows, save: save, then: leave)
     }
 

@@ -209,9 +209,11 @@ final class BudgetWindow {
     /// Why a settled year opens the budget by itself, or nil when it doesn't need to: the money ran
     /// out and funding was cut, a loan went unpaid, or the city spent more than it made.
     static func reason(for year: BudgetYear) -> String? {
-        guard year.needsAttention else { return nil }
-        if year.cut { return gameText.string(BudgetText.moneyRanOut) }
-        if year.loanMissed > 0 { return gameText.string(BudgetText.loanMissed, Figures.money(year.loanMissed)) }
-        return gameText.string(BudgetText.upkeepOverTaxes, Figures.money(year.expenses), Figures.money(year.income))
+        switch year.trouble {
+        case .cut: gameText.string(BudgetText.moneyRanOut)
+        case .loanMissed: gameText.string(BudgetText.loanMissed, Figures.money(year.loanMissed))
+        case .overspent: gameText.string(BudgetText.upkeepOverTaxes, Figures.money(year.expenses), Figures.money(year.income))
+        case nil: nil
+        }
     }
 }

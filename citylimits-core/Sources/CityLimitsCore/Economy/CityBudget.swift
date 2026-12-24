@@ -26,7 +26,32 @@ public struct BudgetYear: Hashable, Sendable {
     public var income: Int { taxIncome + ordinanceIncome + dealIncome }
     public var cashFlow: Int { income - expenses }
     public var isDeficit: Bool { expenses > income }
-    public var needsAttention: Bool { isDeficit || cut || loanMissed > 0 }
+    public var needsAttention: Bool { trouble != nil }
+
+    /// The worst of what went wrong with the year, or nil for one that went well.
+    public var trouble: BudgetTrouble? {
+        if cut { return .cut }
+        if loanMissed > 0 { return .loanMissed }
+        return isDeficit ? .overspent : nil
+    }
+
+    /// Whether the year went worse than the one before, which may not have gone badly at all.
+    public func isWorse(than before: BudgetTrouble?) -> Bool {
+        guard let trouble else { return false }
+        return before.map { trouble > $0 } ?? true
+    }
+}
+
+/// What can go wrong with a year's money, from bad to worst.
+public enum BudgetTrouble: Int, Comparable, Sendable {
+    /// The city spent more than it made.
+    case overspent
+    /// A loan went unpaid.
+    case loanMissed
+    /// The money ran out, and what it pays for was cut.
+    case cut
+
+    public static func < (lhs: BudgetTrouble, rhs: BudgetTrouble) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
 /// What a mayor sets in the budget: the tax rate, and the funding of roads, fire, and police, all in percent.

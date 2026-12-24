@@ -157,4 +157,17 @@ struct SavingTests {
     func aCityIsSavedUnderASafeName(name: String, file: String) {
         #expect(CityFiles.fileName(for: name) == file)
     }
+
+    @Test func aFolderPastTheLimitListsItsNewest() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for number in 0...CityFiles.maxListed {
+            let file = folder.appendingPathComponent("City \(number).ctyx")
+            try Data().write(to: file)
+            try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: Double(number) * 60)], ofItemAtPath: file.path)
+        }
+        let names = CityFiles.list(folder).map(\.file.lastPathComponent)
+        #expect(names.count == CityFiles.maxListed && names.first == "City \(CityFiles.maxListed).ctyx" && !names.contains("City 0.ctyx"))
+    }
 }

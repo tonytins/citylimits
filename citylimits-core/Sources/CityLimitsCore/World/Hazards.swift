@@ -28,6 +28,16 @@ public struct HazardLayer: Sendable {
         contains(x, y) && marked[y * width + x]
     }
 
+    /// The marked tile closest to one, or nil when none is.
+    func nearest(to tile: (x: Int, y: Int)) -> (x: Int, y: Int)? {
+        guard count > 0 else { return nil }
+        func distance(_ index: Int) -> Int {
+            let (dx, dy) = (index % width - tile.x, index / width - tile.y)
+            return dx * dx + dy * dy
+        }
+        return marked.indices.lazy.filter { marked[$0] }.min { distance($0) < distance($1) }.map { ($0 % width, $0 / width) }
+    }
+
     /// Marks a tile, and says whether it wasn't marked before.
     @discardableResult
     mutating func mark(_ x: Int, _ y: Int) -> Bool {
