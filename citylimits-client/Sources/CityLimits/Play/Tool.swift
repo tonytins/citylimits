@@ -223,11 +223,31 @@ enum StrokeText {
         return plan.isFree ? gameText.string(ToolText.previewFree) : gameText.string(ToolText.price, plan.cost)
     }
 
-    /// How much further a building's public service would reach.
-    static func reach(_ cover: CoverPreview) -> String {
-        cover.percent == cover.percentNow
-            ? gameText.string(ToolText.serviceStillReaches, cover.service.name, cover.percent)
-            : gameText.string(ToolText.serviceWouldReach, cover.service.name, cover.percentNow, cover.percent)
+    /// What a building would reach, a line for its service and one for each thing it would change.
+    static func reach(_ reach: ReachPreview, _ definitions: CityDefinitions) -> [String] {
+        let service = reach.cover.map { cover in
+            let name = name(of: cover.service, definitions)
+            return cover.percent == cover.percentNow
+                ? gameText.string(ToolText.serviceStillReaches, name, cover.percent)
+                : gameText.string(ToolText.serviceWouldReach, name, cover.percentNow, cover.percent)
+        }
+        return [service].compactMap(\.self) + reach.changes.map { gameText.string(key(for: $0), $0.percent) }
+    }
+
+    private static func name(of service: CoveringService, _ definitions: CityDefinitions) -> String {
+        switch service {
+        case .fire: gameText.string(DataText.fireMap)
+        case .police: gameText.string(DataText.policeMap)
+        case .publicService(let id): definitions.publicService(id)?.name ?? id
+        }
+    }
+
+    private static func key(for change: ReachPreview.Change) -> ToolText {
+        switch change.effect {
+        case .pollution: change.rises ? .morePollution : .lessPollution
+        case .crime: change.rises ? .moreCrime : .lessCrime
+        case .landValue: change.rises ? .higherLandValue : .lowerLandValue
+        }
     }
 
     static func result(_ action: BuildAction, _ result: BuildResult, free: Bool) -> String {

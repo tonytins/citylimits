@@ -124,21 +124,21 @@ struct PublicServiceTests {
 
     @Test func whatABuildingWouldReachIsWhatItReachesOnceBuilt() throws {
         let sold = try Self.education.applying([Self.xml(#"<building id="college" on="hospital" price="900"/>"#)])
-        let (school, college) = (try #require(sold.building("school")), try #require(sold.building("college")))
+        func building(_ id: String, _ x: Int, _ y: Int) -> BuildStroke { BuildStroke(.building, x, y, type: id) }
         let city = Self.row(definitions: sold)
-        let same = try #require(city.coverIfBuilt(school, 61, 57))
-        #expect(same.percentNow == 33 && same.percent >= 33 && same.service.id == "education")
+        let same = try #require(city.reachIfBuilt(building("school", 61, 57)))
+        #expect(same.cover?.percentNow == 33 && same.cover?.percent ?? 0 >= 33 && same.cover?.service == .publicService("education") && same.changes.isEmpty)
 
         // Far from the first, so it only adds.
-        let far = try #require(city.coverIfBuilt(college, 109, 53))
-        #expect(far.percent > 33 && far.blocks.count == 15 * 13 && far.columns == 15)
+        let far = try #require(city.reachIfBuilt(building("college", 109, 53)))
+        #expect(far.cover?.percent ?? 0 > 33 && far.blocks.count == 15 * 13 && far.columns == 15)
         #expect(far.blocks[6 * 15 + 7] == .reached && far.blocks[6 * 15 + 13] == .gained && far.blocks[0] == .outOfReach)
         #expect(city.cover(of: "education") == 33, "asking builds nothing")
         city.perform(.build(BuildStroke(.building, 109, 53, type: "college")))
         city.perform(.build(BuildStroke(.road, 107, 53)))
         city.perform(.build(BuildStroke(.coalPowerPlant, 112, 53)))
         city.tracePowerNow()
-        #expect(city.cover(of: "education") == far.percent)
+        #expect(city.cover(of: "education") == far.cover?.percent)
         for block in far.blocks.indices {
             let strength = city.coverStrength(of: "education", block % 15 * 8, block / 15 * 8)
             #expect((strength > 0) == (far.blocks[block] != .outOfReach))
@@ -146,14 +146,14 @@ struct PublicServiceTests {
 
         // What it's funded at counts, before there's a building to pay for too.
         let bare = Self.city(sold)
-        #expect(bare.coverIfBuilt(school, 61, 53)?.percent == 0, "nobody lives there")
-        #expect(bare.coverStrength(of: "education", 61, 53) == 0 && bare.coverIfBuilt(school, -1, 53) == nil && bare.coverIfBuilt(school, 120, 0) == nil)
+        #expect(bare.reachIfBuilt(building("school", 61, 53))?.cover?.percent == 0, "nobody lives there")
+        #expect(bare.coverStrength(of: "education", 61, 53) == 0 && bare.reachIfBuilt(building("school", -1, 53)) == nil && bare.reachIfBuilt(building("school", 120, 0)) == nil)
         city.perform(.build(BuildStroke(.bulldoze, 61, 53)))
         city.perform(.build(BuildStroke(.bulldoze, 109, 53)))
         city.perform(.setPublicServiceFunding("education", 50))
-        #expect(city.cover(of: "education") == 0 && city.coverIfBuilt(school, 61, 53)?.percent == 16)
-        let shop = try #require(try CityDefinitions.base.applying([Self.xml(#"<building id="shop" on="hospital" name="Shop"/>"#)]).building("shop"))
-        #expect(city.coverIfBuilt(shop, 61, 53) == nil)
+        #expect(city.cover(of: "education") == 0 && city.reachIfBuilt(building("school", 61, 53))?.cover?.percent == 16)
+        let shop = Self.city(try CityDefinitions.base.applying([Self.xml(#"<building id="shop" on="hospital" name="Shop"/>"#)]))
+        #expect(shop.reachIfBuilt(building("shop", 61, 53)) == nil && shop.reachIfBuilt(building("school", 61, 53)) == nil)
     }
 
     @Test func aBudgetIsEstimatedAtOtherFunding() {
@@ -187,7 +187,7 @@ struct PublicServiceTests {
         #expect(CityQuery(city, 61, 53)?.details == .building(
             money: -40, fee: nil, service: .init(id: "education", name: "Education", funding: 40, cover: 40, reached: city.cover(of: "education"))))
         // It serves two in five of those it did, so what funding saves is felt.
-        let near = city.publicServiceCover.percent(of: "education", at: city.tickCount, effect: CityBudget.fullServiceEffect)
+        let near = city.reach.percent(of: .publicService("education"), at: city.tickCount, effect: CityBudget.fullServiceEffect)
         #expect(near > 0 && city.cover(of: "education") == near * 400 / 1000)
         city.perform(.setPublicServiceFunding("education", 0))
         count()

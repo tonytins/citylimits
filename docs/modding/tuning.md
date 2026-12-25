@@ -192,7 +192,7 @@ A big city wants a stadium, a seaport, and an airport. Until it has one, the dem
 | `pollution` | How much one pollutes the land around it. The base game's are 0 for a stadium and 100, a coal plant's, for a seaport and an airport | 0 to 255 |
 | `<influences>` | What a powered one does to the land around it, an `<influence>` each; see below. The list replaces the base game's whole, and an empty `<influences/>` takes them all away | Each effect at most once |
 
-An influence works as a fire or police station's cover does: its strength goes to the 8 by 8 tile block the building stands in, then spreads to the blocks around, thinner each step. One without power has none.
+An influence works as a fire or police station's cover does: its strength goes to the 8 by 8 tile block the building stands in, then spreads to the blocks around, thinner each step. One without power has none. While the building is held, the map shows where it would count.
 
 | Attribute | What it changes | Limits |
 |---|---|---|

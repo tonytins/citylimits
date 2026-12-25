@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.403
+
+- **See what the game's own buildings would reach too.** Hold a fire or police station, and the map outlines how far it would go, with how many residents that is beside the pointer.
+- **See where the smoke would go.** A coal plant, a seaport, or an airport shows where it would pollute, in red, and a stadium where it would raise land value. So do TPaw's warehouse and buildings from mods, for pollution, crime, or land value.
+
 ## 1.0.402
 
 - **Services from mods are in the budget.** Each has a line of its own under Police, with a slider for its funding.

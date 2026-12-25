@@ -2,6 +2,8 @@
 /// density in 2 by 2 tile blocks, the worth of the terrain in 4 by 4, and the commercial rate in
 /// 8 by 8.
 public final class CityMaps {
+    /// How many tiles wide a block of land value, pollution, or crime is.
+    public static let blockSize = 2
     public static let maxLandValue = 250
     public static let mostPollution = 255
     public static let mostCrime = 250
@@ -216,6 +218,25 @@ public final class CityMaps {
             }
         }
     }
+
+    /// What a building's own smoke would add to each block, with nothing else polluting there. As with one
+    /// that stands, it needs no power.
+    func pollutionIfBuilt(_ use: TileUse, _ bounds: TileRect) -> [Int] {
+        let perTile = use == .coalPowerPlant ? Self.coalPlantPollution : use.isFacility ? definitions.facility(use).pollution : 0
+        guard perTile != 0 else { return noChange }
+        var (raw, scratch) = (noChange, noChange)
+        for y in bounds.y..<(bounds.y + bounds.height) {
+            for x in bounds.x..<(bounds.x + bounds.width) where map.contains(x, y) {
+                raw[half(x, y)] = min(raw[half(x, y)] + perTile, Self.mostBlockPollution)
+            }
+        }
+        Self.smooth(raw, into: &scratch, halfWidth, halfHeight)
+        Self.smooth(scratch, into: &raw, halfWidth, halfHeight)
+        return raw
+    }
+
+    /// A map of 2 by 2 blocks with nothing on it.
+    var noChange: [Int] { Array(repeating: 0, count: halfWidth * halfHeight) }
 
     // In 2 by 2 blocks, across plus down, no farther than 32.
     private func distanceToCenter(_ blockX: Int, _ blockY: Int) -> Int {

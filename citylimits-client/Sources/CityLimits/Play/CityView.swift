@@ -37,10 +37,10 @@ final class CityView {
     /// The stroke a click would make with the tool held, or nil for none. Only its outline is shown.
     var aim: BuildStroke?
     private let aimed = BuildPlan()
-    /// What the building being placed, or aimed, would add to its public service's reach, where it can stand.
-    private(set) var cover: CoverPreview?
+    /// What the building being placed, or aimed, would reach, where it can stand.
+    private(set) var reach: ReachPreview?
     // What it was worked out for. The city's count of residents only changes between ticks.
-    private var coverAsked: (type: String?, x: Int, y: Int, tick: Int)?
+    private var reachAsked: (action: BuildAction, type: String?, x: Int, y: Int, tick: Int)?
     // Finished strokes whose order isn't answered yet, as they'd come out, drawn until it is.
     private var waiting: [Int: BuildPlan] = [:]
     private var lastOrder = 0
@@ -100,23 +100,20 @@ final class CityView {
         camera.resize(to: Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight())))
         if let stroke { city.builder.plan(stroke, into: preview) }
         if let aim { city.builder.plan(aim, into: aimed) }
-        planCover()
+        planReach()
         let size = Float(MapRenderer.tileSize)
         camera.constrain(to: Vector2(
             x: Float(city.map.width) * size + beside / camera.zoom, y: Float(city.map.height) * size + covered / camera.zoom))
     }
 
-    private func planCover() {
-        guard let placed = stroke ?? aim, placed.action == .building, (stroke != nil ? preview : aimed).willChange,
-            let building = placed.type.flatMap(city.definitions.building)
-        else {
-            (cover, coverAsked) = (nil, nil)
+    private func planReach() {
+        guard let placed = stroke ?? aim, (stroke != nil ? preview : aimed).willChange else {
+            (reach, reachAsked) = (nil, nil)
             return
         }
-        let bounds = (stroke != nil ? preview : aimed).bounds
-        let asked = (type: placed.type, x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2, tick: city.tickCount)
-        if let coverAsked, coverAsked == asked { return }
-        (cover, coverAsked) = (city.coverIfBuilt(building, asked.x, asked.y), asked)
+        let asked = (action: placed.action, type: placed.type, x: placed.endX, y: placed.endY, tick: city.tickCount)
+        if let reachAsked, reachAsked == asked { return }
+        (reach, reachAsked) = (city.reachIfBuilt(placed), asked)
     }
 
     /// How big the whole map is, as the camera counts.
@@ -229,7 +226,7 @@ final class CityView {
         BeginMode2D(view)
         drawWhatStands()
         renderer.drawUnpowered(camera, seconds: GetTime())
-        if let cover { renderer.drawCover(cover, camera) }
+        if let reach { renderer.drawReach(reach, camera) }
         for plan in waiting.values { renderer.drawPreview(plan, camera, outline: Palette.waiting) }
         if stroke != nil {
             renderer.drawPreview(preview, camera)

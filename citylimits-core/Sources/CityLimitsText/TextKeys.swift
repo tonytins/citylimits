@@ -473,6 +473,8 @@ public enum DataText: String, TextKey {
     public static let table = 14
 
     case title
+    case fireMap
+    case policeMap
     case high
     case low
     case powered
@@ -558,6 +560,12 @@ public enum ToolText: String, TextKey {
     case serviceReaches
     case serviceWouldReach
     case serviceStillReaches
+    case morePollution
+    case lessPollution
+    case moreCrime
+    case lessCrime
+    case higherLandValue
+    case lowerLandValue
     case percent
     case leisureGroup
     case portsGroup
@@ -639,7 +647,8 @@ public enum ToolText: String, TextKey {
     public var variables: Int {
         switch self {
         case .price, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
-            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding, .undone, .percent: 1
+            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding, .undone, .percent,
+            .morePollution, .lessPollution, .moreCrime, .lessCrime, .higherLandValue, .lowerLandValue: 1
         case .namePriceAndCost, .namePriceAndIncome, .serviceWouldReach: 3
         case .tile, .nameAndPrice, .serviceReaches, .serviceStillReaches, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned, .undoneForMoney, .redone: 2
         default: 0

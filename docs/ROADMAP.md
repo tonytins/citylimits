@@ -225,7 +225,8 @@ As feature bands of their own, in this order:
   - [x] Phase 1: services in the city. How many residents a service reaches, by its buildings' strength and reach, and by its funding, which counts for what the buildings do around them too; a condition for petitions, advisors, and the news to go by; and, once a city has the people a mod says, residents who mind being without it, in the mayor's rating. The budget window shows what it costs with the deals until phase 3.
   - [x] Phase 2: Civic, a group on the tool strip that's there only when a mod has a building with a price. Its row has each building's picture under its public service, with how many residents that reaches, and a building keeps its place in it with no drawing of its own. One drawing from the mod serves the map, the button, and the Query window.
   - [x] Phase 3: services in the budget, each with a line and a funding of its own beside fire and police, in the Query window, and in the data views. While one of its buildings is held, the map shows how far the service would reach, and the pointer how many residents. The Education example mod has a school, a library, and a college, drawn for it, and the modding guides cover all of it. Tried in a region hosted by the server and by the game.
-  - [ ] Phase 4: groundwork for 1.0.5xx: [Nightwing](https://github.com/tonytins/Nightwing), and a host for scripts that no mod can reach yet.
+  - [x] Phase 4: the outline for every building that does something around it, as Tony Bark asked: fire and police stations by how many residents they'd reach, and coal plants, ports, stadiums, and mods' buildings by where they'd change pollution, crime, or land value, in red where that's harm. Zones and parks have none, since many are placed at once.
+  - [ ] Phase 5: groundwork for 1.0.5xx: [Nightwing](https://github.com/tonytins/Nightwing), and a host for scripts that no mod can reach yet, in a package of its own, so the core stays free of Lua.
 - [ ] **1.0.5xx: Scripting**, in Lua, with Nightwing. A mod's script runs beside the city, never inside the simulation: once, in the session or on a region's host. It hears what happens and answers with the commands the developer console and the server take. Whether it may cheat, what it hears, and where it keeps its memory aren't settled yet.
 - [ ] **1.0.6xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
 
@@ -496,6 +497,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-25 | minor | 1.0.4xx, phase 4: what the game's own buildings would reach or change, shown while they're placed. Tony Bark put it ahead of the groundwork for scripting, which is phase 5 now, in a package of its own. |
 | 2026-12-25 | minor | 1.0.4xx, phase 3: a public service in the budget, the Query window, the data views, and on the map while its buildings are placed, with Education, an example mod. |
 | 2026-12-25 | minor | 1.0.4xx, phase 2: the Civic group, for the buildings mods put up for sale, and a mod's own drawing for a building. Showing what a building would reach while it's placed joins phase 3. |
 | 2026-12-25 | minor | 1.0.4xx begins. Phase 1: a mod's public service works in a city, in its costs, its cover, its conditions, and the mayor's rating. |

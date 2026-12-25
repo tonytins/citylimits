@@ -163,6 +163,22 @@ public final class FacilityInfluences {
         }
     }
 
+    /// What one more building centred on a tile, with power, would do by an influence, at `effect` out of
+    /// `CityBudget.fullServiceEffect`.
+    func ifBuilt(_ influence: InfluenceSpec, _ x: Int, _ y: Int, effect: Int) -> Added {
+        var blocks = Array(repeating: 0, count: width * height), scratch = blocks
+        blocks[(y / ServiceCoverage.blockSize) * width + x / ServiceCoverage.blockSize] = influence.strength * effect / CityBudget.fullServiceEffect
+        spreadBlocks(&blocks, scratch: &scratch, width: width, height: height, passes: influence.reach)
+        return Added(blocks: blocks, width: width)
+    }
+
+    struct Added {
+        fileprivate let blocks: [Int]
+        fileprivate let width: Int
+
+        func at(_ x: Int, _ y: Int) -> Int { blocks[(y / ServiceCoverage.blockSize) * width + x / ServiceCoverage.blockSize] }
+    }
+
     private func kind(of center: TileState) -> Int? {
         if center.use.isFacility { return facilities.firstIndex { $0.use == center.use } }
         guard let building = definitions.building(of: center, on: map) else { return nil }

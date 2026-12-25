@@ -246,26 +246,27 @@ final class MapRenderer {
             2 / camera.zoom, plan.emptyResult?.status == .refused ? Palette.refused : color)
     }
 
-    /// Where a public service would reach with one more building: outlined, and tinted where that's only
-    /// for the new one.
-    func drawCover(_ cover: CoverPreview, _ camera: ViewportCamera) {
-        let side = Float(ServiceCoverage.blockSize * Self.tileSize), line = 2 / camera.zoom
+    /// Where a building would reach: outlined, and tinted where that's only for the new one, in red where it
+    /// would do harm.
+    func drawReach(_ reach: ReachPreview, _ camera: ViewportCamera) {
+        let side = Float(reach.blockSize * Self.tileSize), line = 2 / camera.zoom
         let (right, bottom) = (Float(city.map.width * Self.tileSize), Float(city.map.height * Self.tileSize))
-        func block(_ column: Int, _ row: Int) -> CoverPreview.Block {
-            let index = row * cover.columns + column
-            return column >= 0 && column < cover.columns && cover.blocks.indices.contains(index) ? cover.blocks[index] : .outOfReach
+        let (color, tint) = reach.isUnwelcome ? (Palette.harmEdge, Palette.harmGained) : (Palette.reachEdge, Palette.reachGained)
+        func block(_ column: Int, _ row: Int) -> ReachPreview.Block {
+            let index = row * reach.columns + column
+            return column >= 0 && column < reach.columns && reach.blocks.indices.contains(index) ? reach.blocks[index] : .outOfReach
         }
-        for index in cover.blocks.indices where cover.blocks[index] != .outOfReach {
-            let (column, row) = (index % cover.columns, index / cover.columns)
+        for index in reach.blocks.indices where reach.blocks[index] != .outOfReach {
+            let (column, row) = (index % reach.columns, index / reach.columns)
             let (x, y) = (Float(column) * side, Float(row) * side)
             // The last blocks can go past the map's edge.
             let (width, height) = (min(side, right - x), min(side, bottom - y))
-            if cover.blocks[index] == .gained { DrawRectangleRec(Rectangle(x: x, y: y, width: width, height: height), Palette.coverGained) }
+            if reach.blocks[index] == .gained { DrawRectangleRec(Rectangle(x: x, y: y, width: width, height: height), tint) }
             for (step, edge) in [
                 ((0, -1), Rectangle(x: x, y: y, width: width, height: line)), ((0, 1), Rectangle(x: x, y: y + height - line, width: width, height: line)),
                 ((-1, 0), Rectangle(x: x, y: y, width: line, height: height)), ((1, 0), Rectangle(x: x + width - line, y: y, width: line, height: height)),
             ] where block(column + step.0, row + step.1) == .outOfReach {
-                DrawRectangleRec(edge, Palette.coverEdge)
+                DrawRectangleRec(edge, color)
             }
         }
     }

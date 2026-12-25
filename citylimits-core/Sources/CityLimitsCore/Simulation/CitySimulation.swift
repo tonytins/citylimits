@@ -124,7 +124,7 @@ public final class CitySimulation {
     public let services: ServiceCoverage
     public let influences: FacilityInfluences
     let buildingTally: BuildingTally
-    let publicServiceCover: PublicServiceCover
+    let reach: CityReach
     let upkeepTally: UpkeepTally
     public let traffic: TrafficMap
     public let trips: TripPlanner
@@ -189,7 +189,7 @@ public final class CitySimulation {
         services = ServiceCoverage(map: map, definitions: definitions)
         influences = FacilityInfluences(map: map, definitions: definitions)
         buildingTally = BuildingTally(map: map, definitions: definitions)
-        publicServiceCover = PublicServiceCover(map: map, definitions: definitions)
+        reach = CityReach(map: map, definitions: definitions)
         upkeepTally = UpkeepTally(map: map, definitions: definitions)
         traffic = TrafficMap(map: map)
         trips = TripPlanner(traffic: traffic)

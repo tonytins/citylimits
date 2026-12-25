@@ -89,6 +89,13 @@
 // Beside the pointer while one is held: what the service reaches now, and would with it.
 92.serviceWouldReach ^%s: %s%% to %s%% of residents^
 93.serviceStillReaches ^%s: still %s%% of residents^
+// Beside the pointer while one is held: how many live where it would change these.
+94.morePollution ^More pollution for %s%% of residents^
+95.lessPollution ^Less pollution for %s%% of residents^
+96.moreCrime ^More crime for %s%% of residents^
+97.lessCrime ^Less crime for %s%% of residents^
+98.higherLandValue ^Higher land value for %s%% of residents^
+99.lowerLandValue ^Lower land value for %s%% of residents^
 
 // Undoing and redoing: how many tiles, then what it gives back or costs.
 81.undone ^Undone: %s^
