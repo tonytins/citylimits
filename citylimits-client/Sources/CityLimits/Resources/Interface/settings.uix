@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The settings, a modal window with a page for each kind, picked in its sidebar. Each setting is a
-     row of buttons, the one in force held down, with what it does under it. A page is laid out at
-     its whole length, however tall, and scrolls past `page`, the part of it that shows. Restore
-     Defaults is for every page, so it's in none. The Mods page has places for as many mods as show
-     at once, which the game fills and moves, as it's their text that makes them taller. -->
+     row of buttons, the one in force held down, with what it does under it. A page scrolls
+     when it's longer than its room. Restore Defaults is for every page, so it's in none. The Mods
+     page has a row for each mod the game reads at most, 64, which it fills, and hides the rest. -->
 <UIScript version="1">
   <Window width="470" height="408"/>
 
@@ -56,134 +55,161 @@
 
   <String name="modsHeading" table="8" index="41"/>
 
-  <Region name="page" x="0" y="0" width="470" height="360"/>
-  <Region name="scrollBar" x="456" y="14" width="6" height="344"/>
-
   <Button name="restore" x="14" y="370" width="132" height="26" style="button" string="restore"/>
 
   <Pane name="gamePage" title="Game">
-    <Text name="savingHeading" x="14" y="14" width="432" height="14" style="heading" string="savingHeading"/>
-    <Text name="autosaveLabel" x="14" y="38" width="210" height="14" style="figure" string="autosaveLabel"/>
-    <Button name="autosave0" x="258" y="40" width="60" height="26" style="option" string="off"/>
-    <Button name="autosave1" x="322" y="40" width="60" height="26" style="option" string="one"/>
-    <Button name="autosave2" x="386" y="40" width="60" height="26" style="option" string="two"/>
-    <Text name="autosaveAbout" x="14" y="56" width="432" height="12" style="small" string="autosaveAbout"/>
-    <Text name="speedHeading" x="14" y="90" width="432" height="14" style="heading" string="speedHeading"/>
-    <Text name="slowForDisastersLabel" x="14" y="114" width="210" height="14" style="figure" string="slowForDisastersLabel"/>
-    <Button name="slowForDisasters0" x="322" y="116" width="60" height="26" style="option" string="off"/>
-    <Button name="slowForDisasters1" x="386" y="116" width="60" height="26" style="option" string="on"/>
-    <Text name="slowForDisastersAbout" x="14" y="132" width="432" height="12" style="small" string="slowForDisastersAbout"/>
-    <Text name="tipsHeading" x="14" y="166" width="432" height="14" style="heading" string="tipsHeading"/>
-    <Text name="tipWindowLabel" x="14" y="190" width="210" height="14" style="figure" string="tipWindowLabel"/>
-    <Button name="tipWindow0" x="322" y="192" width="60" height="26" style="option" string="off"/>
-    <Button name="tipWindow1" x="386" y="192" width="60" height="26" style="option" string="on"/>
-    <Text name="tipWindowAbout" x="14" y="208" width="432" height="12" style="small" string="tipWindowAbout"/>
-    <Text name="tickerTipsLabel" x="14" y="234" width="210" height="14" style="figure" string="tickerTipsLabel"/>
-    <Button name="tickerTips0" x="322" y="236" width="60" height="26" style="option" string="off"/>
-    <Button name="tickerTips1" x="386" y="236" width="60" height="26" style="option" string="on"/>
-    <Text name="tickerTipsAbout" x="14" y="252" width="432" height="12" style="small" string="tickerTipsAbout"/>
+    <Scroll name="gamePageScroll" x="0" y="0" width="470" height="360">
+      <Text name="savingHeading" x="14" y="14" width="432" height="14" style="heading" string="savingHeading"/>
+      <Text name="autosaveLabel" x="14" y="38" width="210" height="14" style="figure" string="autosaveLabel"/>
+      <Button name="autosave0" x="258" y="40" width="60" height="26" style="option" string="off"/>
+      <Button name="autosave1" x="322" y="40" width="60" height="26" style="option" string="one"/>
+      <Button name="autosave2" x="386" y="40" width="60" height="26" style="option" string="two"/>
+      <Text name="autosaveAbout" x="14" y="56" width="432" height="12" style="small" string="autosaveAbout"/>
+      <Text name="speedHeading" x="14" y="90" width="432" height="14" style="heading" string="speedHeading"/>
+      <Text name="slowForDisastersLabel" x="14" y="114" width="210" height="14" style="figure" string="slowForDisastersLabel"/>
+      <Button name="slowForDisasters0" x="322" y="116" width="60" height="26" style="option" string="off"/>
+      <Button name="slowForDisasters1" x="386" y="116" width="60" height="26" style="option" string="on"/>
+      <Text name="slowForDisastersAbout" x="14" y="132" width="432" height="12" style="small" string="slowForDisastersAbout"/>
+      <Text name="tipsHeading" x="14" y="166" width="432" height="14" style="heading" string="tipsHeading"/>
+      <Text name="tipWindowLabel" x="14" y="190" width="210" height="14" style="figure" string="tipWindowLabel"/>
+      <Button name="tipWindow0" x="322" y="192" width="60" height="26" style="option" string="off"/>
+      <Button name="tipWindow1" x="386" y="192" width="60" height="26" style="option" string="on"/>
+      <Text name="tipWindowAbout" x="14" y="208" width="432" height="12" style="small" string="tipWindowAbout"/>
+      <Text name="tickerTipsLabel" x="14" y="234" width="210" height="14" style="figure" string="tickerTipsLabel"/>
+      <Button name="tickerTips0" x="322" y="236" width="60" height="26" style="option" string="off"/>
+      <Button name="tickerTips1" x="386" y="236" width="60" height="26" style="option" string="on"/>
+      <Text name="tickerTipsAbout" x="14" y="252" width="432" height="12" style="small" string="tickerTipsAbout"/>
+    </Scroll>
   </Pane>
 
   <Pane name="displayPage" title="Display">
-    <Text name="windowHeading" x="14" y="14" width="432" height="14" style="heading" string="windowHeading"/>
-    <Text name="fullscreenLabel" x="14" y="38" width="210" height="14" style="figure" string="fullscreenLabel"/>
-    <Button name="fullscreen0" x="322" y="40" width="60" height="26" style="option" string="off"/>
-    <Button name="fullscreen1" x="386" y="40" width="60" height="26" style="option" string="on"/>
-    <Text name="fullscreenAbout" x="14" y="56" width="432" height="12" style="small" string="fullscreenAbout"/>
-    <Text name="mainMenuHeading" x="14" y="90" width="432" height="14" style="heading" string="mainMenuHeading"/>
-    <Text name="movingSkylineLabel" x="14" y="114" width="210" height="14" style="figure" string="movingSkylineLabel"/>
-    <Button name="movingSkyline0" x="322" y="116" width="60" height="26" style="option" string="off"/>
-    <Button name="movingSkyline1" x="386" y="116" width="60" height="26" style="option" string="on"/>
-    <Text name="movingSkylineAbout" x="14" y="132" width="432" height="12" style="small" string="movingSkylineAbout"/>
-    <Text name="skipIntroLabel" x="14" y="158" width="210" height="14" style="figure" string="skipIntroLabel"/>
-    <Button name="skipIntro0" x="322" y="160" width="60" height="26" style="option" string="off"/>
-    <Button name="skipIntro1" x="386" y="160" width="60" height="26" style="option" string="on"/>
-    <Text name="skipIntroAbout" x="14" y="176" width="432" height="12" style="small" string="skipIntroAbout"/>
+    <Scroll name="displayPageScroll" x="0" y="0" width="470" height="360">
+      <Text name="windowHeading" x="14" y="14" width="432" height="14" style="heading" string="windowHeading"/>
+      <Text name="fullscreenLabel" x="14" y="38" width="210" height="14" style="figure" string="fullscreenLabel"/>
+      <Button name="fullscreen0" x="322" y="40" width="60" height="26" style="option" string="off"/>
+      <Button name="fullscreen1" x="386" y="40" width="60" height="26" style="option" string="on"/>
+      <Text name="fullscreenAbout" x="14" y="56" width="432" height="12" style="small" string="fullscreenAbout"/>
+      <Text name="mainMenuHeading" x="14" y="90" width="432" height="14" style="heading" string="mainMenuHeading"/>
+      <Text name="movingSkylineLabel" x="14" y="114" width="210" height="14" style="figure" string="movingSkylineLabel"/>
+      <Button name="movingSkyline0" x="322" y="116" width="60" height="26" style="option" string="off"/>
+      <Button name="movingSkyline1" x="386" y="116" width="60" height="26" style="option" string="on"/>
+      <Text name="movingSkylineAbout" x="14" y="132" width="432" height="12" style="small" string="movingSkylineAbout"/>
+      <Text name="skipIntroLabel" x="14" y="158" width="210" height="14" style="figure" string="skipIntroLabel"/>
+      <Button name="skipIntro0" x="322" y="160" width="60" height="26" style="option" string="off"/>
+      <Button name="skipIntro1" x="386" y="160" width="60" height="26" style="option" string="on"/>
+      <Text name="skipIntroAbout" x="14" y="176" width="432" height="12" style="small" string="skipIntroAbout"/>
+    </Scroll>
   </Pane>
 
   <Pane name="disastersPage" title="Disasters">
-    <Text name="randomHeading" x="14" y="14" width="432" height="14" style="heading" string="randomHeading"/>
-    <Text name="disastersLabel" x="14" y="38" width="210" height="14" style="figure" string="disastersLabel"/>
-    <Button name="disasters0" x="322" y="40" width="60" height="26" style="option" string="off"/>
-    <Button name="disasters1" x="386" y="40" width="60" height="26" style="option" string="on"/>
-    <Text name="disastersAbout" x="14" y="56" width="432" height="12" style="small" string="disastersAbout"/>
-    <Text name="kindsHeading" x="14" y="90" width="432" height="14" style="heading" string="kindsHeading"/>
-    <Text name="firesLabel" x="14" y="114" width="210" height="14" style="figure" string="firesLabel"/>
-    <Button name="fires0" x="322" y="116" width="60" height="26" style="option" string="off"/>
-    <Button name="fires1" x="386" y="116" width="60" height="26" style="option" string="on"/>
-    <Text name="firesAbout" x="14" y="132" width="432" height="12" style="small" string="firesAbout"/>
-    <Text name="floodsLabel" x="14" y="158" width="210" height="14" style="figure" string="floodsLabel"/>
-    <Button name="floods0" x="322" y="160" width="60" height="26" style="option" string="off"/>
-    <Button name="floods1" x="386" y="160" width="60" height="26" style="option" string="on"/>
-    <Text name="floodsAbout" x="14" y="176" width="432" height="12" style="small" string="floodsAbout"/>
-    <Text name="earthquakesLabel" x="14" y="202" width="210" height="14" style="figure" string="earthquakesLabel"/>
-    <Button name="earthquakes0" x="322" y="204" width="60" height="26" style="option" string="off"/>
-    <Button name="earthquakes1" x="386" y="204" width="60" height="26" style="option" string="on"/>
-    <Text name="earthquakesAbout" x="14" y="220" width="432" height="12" style="small" string="earthquakesAbout"/>
-    <Text name="meltdownsLabel" x="14" y="246" width="210" height="14" style="figure" string="meltdownsLabel"/>
-    <Button name="meltdowns0" x="322" y="248" width="60" height="26" style="option" string="off"/>
-    <Button name="meltdowns1" x="386" y="248" width="60" height="26" style="option" string="on"/>
-    <Text name="meltdownsAbout" x="14" y="264" width="432" height="12" style="small" string="meltdownsAbout"/>
-    <Text name="airCrashesLabel" x="14" y="290" width="210" height="14" style="figure" string="airCrashesLabel"/>
-    <Button name="airCrashes0" x="322" y="292" width="60" height="26" style="option" string="off"/>
-    <Button name="airCrashes1" x="386" y="292" width="60" height="26" style="option" string="on"/>
-    <Text name="airCrashesAbout" x="14" y="308" width="432" height="12" style="small" string="airCrashesAbout"/>
-    <Text name="shipwrecksLabel" x="14" y="334" width="210" height="14" style="figure" string="shipwrecksLabel"/>
-    <Button name="shipwrecks0" x="322" y="336" width="60" height="26" style="option" string="off"/>
-    <Button name="shipwrecks1" x="386" y="336" width="60" height="26" style="option" string="on"/>
-    <Text name="shipwrecksAbout" x="14" y="352" width="432" height="12" style="small" string="shipwrecksAbout"/>
-    <Text name="tornadoesLabel" x="14" y="378" width="210" height="14" style="figure" string="tornadoesLabel"/>
-    <Button name="tornadoes0" x="322" y="380" width="60" height="26" style="option" string="off"/>
-    <Button name="tornadoes1" x="386" y="380" width="60" height="26" style="option" string="on"/>
-    <Text name="tornadoesAbout" x="14" y="396" width="432" height="12" style="small" string="tornadoesAbout"/>
-    <Text name="monstersLabel" x="14" y="422" width="210" height="14" style="figure" string="monstersLabel"/>
-    <Button name="monsters0" x="322" y="424" width="60" height="26" style="option" string="off"/>
-    <Button name="monsters1" x="386" y="424" width="60" height="26" style="option" string="on"/>
-    <Text name="monstersAbout" x="14" y="440" width="432" height="12" style="small" string="monstersAbout"/>
+    <Scroll name="disastersPageScroll" x="0" y="0" width="470" height="360">
+      <Text name="randomHeading" x="14" y="14" width="432" height="14" style="heading" string="randomHeading"/>
+      <Text name="disastersLabel" x="14" y="38" width="210" height="14" style="figure" string="disastersLabel"/>
+      <Button name="disasters0" x="322" y="40" width="60" height="26" style="option" string="off"/>
+      <Button name="disasters1" x="386" y="40" width="60" height="26" style="option" string="on"/>
+      <Text name="disastersAbout" x="14" y="56" width="432" height="12" style="small" string="disastersAbout"/>
+      <Text name="kindsHeading" x="14" y="90" width="432" height="14" style="heading" string="kindsHeading"/>
+      <Text name="firesLabel" x="14" y="114" width="210" height="14" style="figure" string="firesLabel"/>
+      <Button name="fires0" x="322" y="116" width="60" height="26" style="option" string="off"/>
+      <Button name="fires1" x="386" y="116" width="60" height="26" style="option" string="on"/>
+      <Text name="firesAbout" x="14" y="132" width="432" height="12" style="small" string="firesAbout"/>
+      <Text name="floodsLabel" x="14" y="158" width="210" height="14" style="figure" string="floodsLabel"/>
+      <Button name="floods0" x="322" y="160" width="60" height="26" style="option" string="off"/>
+      <Button name="floods1" x="386" y="160" width="60" height="26" style="option" string="on"/>
+      <Text name="floodsAbout" x="14" y="176" width="432" height="12" style="small" string="floodsAbout"/>
+      <Text name="earthquakesLabel" x="14" y="202" width="210" height="14" style="figure" string="earthquakesLabel"/>
+      <Button name="earthquakes0" x="322" y="204" width="60" height="26" style="option" string="off"/>
+      <Button name="earthquakes1" x="386" y="204" width="60" height="26" style="option" string="on"/>
+      <Text name="earthquakesAbout" x="14" y="220" width="432" height="12" style="small" string="earthquakesAbout"/>
+      <Text name="meltdownsLabel" x="14" y="246" width="210" height="14" style="figure" string="meltdownsLabel"/>
+      <Button name="meltdowns0" x="322" y="248" width="60" height="26" style="option" string="off"/>
+      <Button name="meltdowns1" x="386" y="248" width="60" height="26" style="option" string="on"/>
+      <Text name="meltdownsAbout" x="14" y="264" width="432" height="12" style="small" string="meltdownsAbout"/>
+      <Text name="airCrashesLabel" x="14" y="290" width="210" height="14" style="figure" string="airCrashesLabel"/>
+      <Button name="airCrashes0" x="322" y="292" width="60" height="26" style="option" string="off"/>
+      <Button name="airCrashes1" x="386" y="292" width="60" height="26" style="option" string="on"/>
+      <Text name="airCrashesAbout" x="14" y="308" width="432" height="12" style="small" string="airCrashesAbout"/>
+      <Text name="shipwrecksLabel" x="14" y="334" width="210" height="14" style="figure" string="shipwrecksLabel"/>
+      <Button name="shipwrecks0" x="322" y="336" width="60" height="26" style="option" string="off"/>
+      <Button name="shipwrecks1" x="386" y="336" width="60" height="26" style="option" string="on"/>
+      <Text name="shipwrecksAbout" x="14" y="352" width="432" height="12" style="small" string="shipwrecksAbout"/>
+      <Text name="tornadoesLabel" x="14" y="378" width="210" height="14" style="figure" string="tornadoesLabel"/>
+      <Button name="tornadoes0" x="322" y="380" width="60" height="26" style="option" string="off"/>
+      <Button name="tornadoes1" x="386" y="380" width="60" height="26" style="option" string="on"/>
+      <Text name="tornadoesAbout" x="14" y="396" width="432" height="12" style="small" string="tornadoesAbout"/>
+      <Text name="monstersLabel" x="14" y="422" width="210" height="14" style="figure" string="monstersLabel"/>
+      <Button name="monsters0" x="322" y="424" width="60" height="26" style="option" string="off"/>
+      <Button name="monsters1" x="386" y="424" width="60" height="26" style="option" string="on"/>
+      <Text name="monstersAbout" x="14" y="440" width="432" height="12" style="small" string="monstersAbout"/>
+    </Scroll>
   </Pane>
+
   <Pane name="modsPage" title="Mods">
-    <Text name="modsHeading" x="14" y="14" width="432" height="14" style="heading" string="modsHeading"/>
-    <Text name="modsNote" x="14" y="34" width="432" height="12" style="small"/>
-    <Text name="modsProblem" x="14" y="50" width="432" height="12" style="smallWarning"/>
-    <Text name="modName0" x="14" y="14" width="300" height="14" style="figure"/>
-    <Button name="modOff0" x="322" y="14" width="60" height="26" style="option" string="off"/>
-    <Button name="modOn0" x="386" y="14" width="60" height="26" style="option" string="on"/>
-    <Text name="modAbout0" x="14" y="32" width="300" height="12" style="small"/>
-    <Text name="modProblem0" x="14" y="46" width="300" height="12" style="smallWarning"/>
-    <Text name="modName1" x="14" y="14" width="300" height="14" style="figure"/>
-    <Button name="modOff1" x="322" y="14" width="60" height="26" style="option" string="off"/>
-    <Button name="modOn1" x="386" y="14" width="60" height="26" style="option" string="on"/>
-    <Text name="modAbout1" x="14" y="32" width="300" height="12" style="small"/>
-    <Text name="modProblem1" x="14" y="46" width="300" height="12" style="smallWarning"/>
-    <Text name="modName2" x="14" y="14" width="300" height="14" style="figure"/>
-    <Button name="modOff2" x="322" y="14" width="60" height="26" style="option" string="off"/>
-    <Button name="modOn2" x="386" y="14" width="60" height="26" style="option" string="on"/>
-    <Text name="modAbout2" x="14" y="32" width="300" height="12" style="small"/>
-    <Text name="modProblem2" x="14" y="46" width="300" height="12" style="smallWarning"/>
-    <Text name="modName3" x="14" y="14" width="300" height="14" style="figure"/>
-    <Button name="modOff3" x="322" y="14" width="60" height="26" style="option" string="off"/>
-    <Button name="modOn3" x="386" y="14" width="60" height="26" style="option" string="on"/>
-    <Text name="modAbout3" x="14" y="32" width="300" height="12" style="small"/>
-    <Text name="modProblem3" x="14" y="46" width="300" height="12" style="smallWarning"/>
-    <Text name="modName4" x="14" y="14" width="300" height="14" style="figure"/>
-    <Button name="modOff4" x="322" y="14" width="60" height="26" style="option" string="off"/>
-    <Button name="modOn4" x="386" y="14" width="60" height="26" style="option" string="on"/>
-    <Text name="modAbout4" x="14" y="32" width="300" height="12" style="small"/>
-    <Text name="modProblem4" x="14" y="46" width="300" height="12" style="smallWarning"/>
-    <Text name="modName5" x="14" y="14" width="300" height="14" style="figure"/>
-    <Button name="modOff5" x="322" y="14" width="60" height="26" style="option" string="off"/>
-    <Button name="modOn5" x="386" y="14" width="60" height="26" style="option" string="on"/>
-    <Text name="modAbout5" x="14" y="32" width="300" height="12" style="small"/>
-    <Text name="modProblem5" x="14" y="46" width="300" height="12" style="smallWarning"/>
-    <Text name="modName6" x="14" y="14" width="300" height="14" style="figure"/>
-    <Button name="modOff6" x="322" y="14" width="60" height="26" style="option" string="off"/>
-    <Button name="modOn6" x="386" y="14" width="60" height="26" style="option" string="on"/>
-    <Text name="modAbout6" x="14" y="32" width="300" height="12" style="small"/>
-    <Text name="modProblem6" x="14" y="46" width="300" height="12" style="smallWarning"/>
-    <Text name="modName7" x="14" y="14" width="300" height="14" style="figure"/>
-    <Button name="modOff7" x="322" y="14" width="60" height="26" style="option" string="off"/>
-    <Button name="modOn7" x="386" y="14" width="60" height="26" style="option" string="on"/>
-    <Text name="modAbout7" x="14" y="32" width="300" height="12" style="small"/>
-    <Text name="modProblem7" x="14" y="46" width="300" height="12" style="smallWarning"/>
+    <Scroll name="modsPageScroll" x="0" y="0" width="470" height="360">
+      <Text name="modsHeading" x="14" y="14" width="432" height="14" style="heading" string="modsHeading"/>
+      <Text name="modsNote" x="14" y="32" width="432" height="12" style="small"/>
+      <Text name="modsProblem" x="14" y="46" width="432" height="12" style="smallWarning"/>
+      <Text name="modName0" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff0" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn0" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout0" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem0" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName1" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff1" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn1" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout1" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem1" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName2" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff2" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn2" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout2" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem2" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName3" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff3" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn3" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout3" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem3" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName4" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff4" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn4" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout4" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem4" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName5" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff5" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn5" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout5" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem5" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName6" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff6" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn6" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout6" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem6" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName7" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff7" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn7" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout7" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem7" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName8" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff8" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn8" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout8" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem8" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName9" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff9" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn9" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout9" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem9" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName10" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff10" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn10" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout10" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem10" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modName11" x="14" y="60" width="300" height="14" style="figure"/>
+      <Button name="modOff11" x="322" y="62" width="60" height="26" style="option" string="off"/>
+      <Button name="modOn11" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Text name="modAbout11" x="14" y="78" width="300" height="12" style="small"/>
+      <Text name="modProblem11" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="modsEnd" x="14" y="60" width="1" height="1" style="small"/>
+    </Scroll>
   </Pane>
 </UIScript>

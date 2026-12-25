@@ -101,10 +101,10 @@
   <String name="editorTesting" table="9" index="101"/>
 
   <Pane name="gettingStarted" title="Getting Started">
-    <List name="startZonesPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="startPowerPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="startDemandPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="startMoneyPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <Box name="startZonesPanel" around="startZonesBox"/>
+    <Box name="startPowerPanel" around="startPowerBox"/>
+    <Box name="startDemandPanel" around="startDemandBox"/>
+    <Box name="startMoneyPanel" around="startMoneyBox"/>
     <VStack name="gettingStartedPage" x="14" y="12" width="432" spacing="8">
       <Text name="startZonesHeading" style="heading" string="startZonesHeading"/>
       <HStack name="startZonesBox" spacing="0">
@@ -154,8 +154,8 @@
   </Pane>
 
   <Pane name="building" title="Building">
-    <List name="toolsPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="changesPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <Box name="toolsPanel" around="toolsBox"/>
+    <Box name="changesPanel" around="changesBox"/>
     <VStack name="buildingPage" x="14" y="12" width="432" spacing="8">
       <Text name="toolsHeading" style="heading" string="toolsHeading"/>
       <HStack name="toolsBox" spacing="0">
@@ -209,9 +209,9 @@
   </Pane>
 
   <Pane name="mapAndTime" title="Map and Time">
-    <List name="mapPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="timePanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="savingPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <Box name="mapPanel" around="mapBox"/>
+    <Box name="timePanel" around="timeBox"/>
+    <Box name="savingPanel" around="savingBox"/>
     <VStack name="mapAndTimePage" x="14" y="12" width="432" spacing="8">
       <Text name="mapHeading" style="heading" string="mapHeading"/>
       <HStack name="mapBox" spacing="0">
@@ -279,9 +279,9 @@
   </Pane>
 
   <Pane name="bar" title="The Bar">
-    <List name="onBarPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="besideToolsPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="windowKeysPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <Box name="onBarPanel" around="onBarBox"/>
+    <Box name="besideToolsPanel" around="besideToolsBox"/>
+    <Box name="windowKeysPanel" around="windowKeysBox"/>
     <VStack name="barPage" x="14" y="12" width="432" spacing="8">
       <Text name="onBarHeading" style="heading" string="onBarHeading"/>
       <HStack name="onBarBox" spacing="0">
@@ -353,9 +353,9 @@
   </Pane>
 
   <Pane name="city" title="The City">
-    <List name="groundPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="parksPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="hospitalsPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <Box name="groundPanel" around="groundBox"/>
+    <Box name="parksPanel" around="parksBox"/>
+    <Box name="hospitalsPanel" around="hospitalsBox"/>
     <VStack name="cityPage" x="14" y="12" width="432" spacing="8">
       <Text name="groundHeading" style="heading" string="groundHeading"/>
       <HStack name="groundBox" spacing="0">
@@ -394,9 +394,9 @@
   </Pane>
 
   <Pane name="disasters" title="Disasters">
-    <List name="firePanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="floodPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="repairsPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <Box name="firePanel" around="fireBox"/>
+    <Box name="floodPanel" around="floodBox"/>
+    <Box name="repairsPanel" around="repairsBox"/>
     <VStack name="disastersPage" x="14" y="12" width="432" spacing="8">
       <Text name="fireHeading" style="heading" string="fireHeading"/>
       <HStack name="fireBox" spacing="0">
@@ -435,9 +435,9 @@
   </Pane>
 
   <Pane name="neighbourCities" title="Neighbours">
-    <List name="connectionsPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="regionPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="chatKeysPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <Box name="connectionsPanel" around="connectionsBox"/>
+    <Box name="regionPanel" around="regionBox"/>
+    <Box name="chatKeysPanel" around="chatKeysBox"/>
     <VStack name="neighbourCitiesPage" x="14" y="12" width="432" spacing="8">
       <Text name="connectionsHeading" style="heading" string="connectionsHeading"/>
       <HStack name="connectionsBox" spacing="0">
@@ -479,10 +479,10 @@
   </Pane>
 
   <Pane name="editor" title="Scenario Editor">
-    <List name="editorOpeningPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="editorBuildingPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="editorDetailsPanel" x="14" y="12" width="432" height="0" style="list"/>
-    <List name="editorTestingPanel" x="14" y="12" width="432" height="0" style="list"/>
+    <Box name="editorOpeningPanel" around="editorOpeningBox"/>
+    <Box name="editorBuildingPanel" around="editorBuildingBox"/>
+    <Box name="editorDetailsPanel" around="editorDetailsBox"/>
+    <Box name="editorTestingPanel" around="editorTestingBox"/>
     <VStack name="editorPage" x="14" y="12" width="432" spacing="8">
       <Text name="editorOpeningHeading" style="heading" string="editorOpeningHeading"/>
       <HStack name="editorOpeningBox" spacing="0">

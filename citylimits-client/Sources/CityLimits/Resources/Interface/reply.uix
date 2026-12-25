@@ -8,7 +8,7 @@
   <String name="ok" table="1" index="1"/>
 
   <!-- Behind the words, and as high as the game makes it. -->
-  <List name="panel" x="124" y="12" width="264" height="0" style="list"/>
+  <Box name="panel" x="124" y="12" width="264" height="0"/>
 
   <VStack name="page" x="12" y="12" width="376" spacing="10">
     <VStack name="who" spacing="6">

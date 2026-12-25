@@ -57,7 +57,7 @@
   </Tab>
 
   <Tab name="rules">
-    <List name="rulesPanel" x="14" y="12" width="452" height="212" style="list"/>
+    <Box name="rulesPanel" x="14" y="12" width="452" height="212"/>
     <Text name="speedLabel" x="24" y="31" width="170" height="14" style="heading" string="speedLabel"/>
     <Button name="speed0" x="200" y="25" width="61" height="26" style="option" string="paused"/>
     <Button name="speed1" x="265" y="25" width="61" height="26" style="option" string="normal"/>

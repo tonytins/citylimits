@@ -44,14 +44,8 @@ enum Interface {
         return theme.withFonts(from: appearance) { _ in bold }
     }()
 
-    /// A window around a view, with its title in bold. Hudini draws a title in the font of the text
-    /// under it, so the frame has the bold theme, and the view gets the plain one back.
-    static func frame(_ view: UIView, title: String = "") -> WindowFrame {
-        let frame = WindowFrame(view: view, title: title)
-        frame.theme = boldTheme
-        view.theme = theme
-        return frame
-    }
+    /// A window around a view.
+    static func frame(_ view: UIView, title: String = "") -> WindowFrame { WindowFrame(view: view, title: title) }
 
     private static func file(_ path: String) -> URL? {
         let url = Bundle.module.resourceURL?.appendingPathComponent("Interface").appendingPathComponent(path)
@@ -111,11 +105,6 @@ enum Interface {
             let view = UIView(
                 script: script, theme: theme,
                 resolveString: { gameText.string(table: $0.table, index: $0.index) }, loadFont: font)
-            view.drawButton = { [unowned view] name, bounds, state in
-                guard state == .pressed, let style = script.control(named: name)?.style, style == "option" || style == "mode" else { return false }
-                drawChosen(view.text(named: name) ?? "", in: bounds, size: style == "mode" ? theme.textSizes.tooltip : theme.textSizes.body)
-                return true
-            }
             for missing in view.missingImages + view.missingStrings + view.missingFonts {
                 warn("Interface/\(name).uix refers to \(missing), which it doesn't have")
             }
@@ -124,14 +113,6 @@ enum Interface {
             warn("Interface/\(name).uix couldn't be read, so it's left out: \(error)")
             return UIView(script: empty(fallbackSize), theme: theme)
         }
-    }
-
-    // A style can't fill a chosen button differently, so the game draws the chosen one of a row.
-    private static func drawChosen(_ label: String, in bounds: Rectangle, size: Int) {
-        theme.fillRectangle(bounds, theme.accent)
-        theme.drawText(
-            label, x: Int(bounds.x + (bounds.width - Float(theme.textWidth(of: label, size: size))) / 2),
-            y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size, color: Palette.onAccent)
     }
 
     /// Text cut short to fit `width`, with an ellipsis when it was.

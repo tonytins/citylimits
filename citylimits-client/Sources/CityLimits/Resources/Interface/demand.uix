@@ -6,7 +6,7 @@
 
   <Region name="chart" x="12" y="12" width="396" height="110"/>
   <Text name="span" x="12" y="127" width="396" height="12" style="small"/>
-  <List name="figures" x="12" y="142" width="396" height="146" style="list"/>
+  <Box name="figures" x="12" y="142" width="396" height="146"/>
   <Text name="residential" x="20" y="148" width="120" height="14" style="residential"/>
   <Text name="commercial" x="148" y="148" width="120" height="14" style="commercial"/>
   <Text name="industrial" x="276" y="148" width="120" height="14" style="industrial"/>

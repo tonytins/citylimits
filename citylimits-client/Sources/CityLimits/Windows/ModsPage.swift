@@ -1,6 +1,5 @@
 import CityLimitsCore
 import CityLimitsText
-import Foundation
 import Hudini
 import Raylib
 
@@ -12,39 +11,43 @@ struct ModsFolder {
 }
 
 /// The settings' page of mods: what's installed, who made it, what's wrong with any left out, and a
-/// switch for each. The document has places for as many as show at once, and a mod that shows takes
-/// the next one, as tall as its text.
+/// switch for each. The document has a dozen places, more than show at once, and as the page scrolls
+/// they move to the mods in view. One for every mod there could be would slow the window to a crawl.
 @MainActor
 final class ModsPage {
-    private static let places = 8
+    nonisolated static let places = 12
     private static let wide: Float = 432
     // Beside a mod's buttons.
     private static let narrow: Float = 300
     private static let gap: Float = 14
+    private static let noteTop: Float = 32
+    private static let buttonTop: Float = 2
+    private static let buttonHeight: Float = 26
     // A mod can say a lot, or have a long mistake.
     private static let mostLines = 6
 
-    private struct Entry {
+    private struct Row {
         let mod: InstalledMod
+        let top: Float
         let name: [String]
         let about: [String]
         let problem: [String]
+
+        @MainActor var height: Float {
+            max(buttonTop + buttonHeight, ModsPage.height(of: name, size: nameSize) + ModsPage.height(of: about + problem, size: smallSize))
+        }
     }
 
     private let view: UIView
-    private var entries: [Entry] = []
-    private var rows: [ClosedRange<Float>] = []
-    // The mod in each place, of those that show.
-    private var shown: [InstalledMod] = []
-    private(set) lazy var scrolling = ScrollingPage(view) { [unowned self] in place($0) }
+    private var rows: [Row] = []
+    private var first = 0
 
     init(_ view: UIView) { self.view = view }
 
     private static var nameSize: Int { Interface.theme.textSizes.body }
     private static var smallSize: Int { Interface.theme.textSizes.tooltip }
     // How far apart the view draws lines of each.
-    private static func height(of lines: [String], size: Int) -> Float { Float(lines.count * (size + lineSpacing)) }
-    private static let lineSpacing = 4
+    private static func height(of lines: [String], size: Int) -> Float { Float(lines.count * (size + 4)) }
 
     private static func wrapped(_ text: String, size: Int, width: Float) -> [String] {
         let lines = text.split(separator: "\n").flatMap { Interface.theme.wrappedLines(for: String($0), size: size, maximumWidth: Int(width)) }
@@ -54,74 +57,81 @@ final class ModsPage {
     /// Shows what's in the folder with the mods in `off` switched off.
     func show(_ folder: ModsFolder, off: Set<String>) {
         let (mods, problems) = folder.find(off)
-        let note = Self.wrapped(
-            mods.isEmpty ? gameText.string(SettingsText.noMods, folder.path) : gameText.string(SettingsText.modsNote), size: Self.smallSize, width: Self.wide)
-        let problem = Self.wrapped(problems.joined(separator: "\n"), size: Self.smallSize, width: Self.wide)
-        view.setText(note.joined(separator: "\n"), named: "modsNote")
-        view.setText(problem.joined(separator: "\n"), named: "modsProblem")
-        entries = mods.map(Self.entry)
-
-        // The heading, with the note and any problem under it, is the first row.
-        var top = Self.noteTop + Self.height(of: note + problem, size: Self.smallSize)
-        noteHeight = Self.height(of: note, size: Self.smallSize)
-        rows = [Self.headingTop...top]
-        for entry in entries {
-            top += Self.gap
-            rows.append(top...(top + Self.height(of: entry)))
-            top += Self.height(of: entry)
+        let about = mods.isEmpty ? gameText.string(SettingsText.noMods, folder.path) : gameText.string(SettingsText.modsNote)
+        var top = Self.noteTop
+        for (name, text) in [("modsNote", about), ("modsProblem", problems.joined(separator: "\n"))] {
+            top += place(Self.wrapped(text, size: Self.smallSize, width: Self.wide), size: Self.smallSize, at: top, width: Self.wide, named: name)
         }
-        scrolling.setRows(rows)
+        rows = mods.map { mod in
+            let row = Self.row(for: mod, at: top + Self.gap)
+            top = row.top + row.height
+            return row
+        }
+        // The page is as long as the lowest thing on it, wherever the places are.
+        view.setBounds(Rectangle(x: 14, y: top - 1, width: 1, height: 1), named: "modsEnd")
+        first = firstInReach
+        placeRows()
     }
 
-    private static let headingTop: Float = 14
-    private static let noteTop: Float = 32
-    private static let buttonTop: Float = 2
-    private static let buttonHeight: Float = 26
-    private var noteHeight: Float = 0
-
-    private static func entry(for mod: InstalledMod) -> Entry {
+    private static func row(for mod: InstalledMod, at top: Float) -> Row {
         let about = [mod.info?.author.map { gameText.string(SettingsText.modBy, $0) }, mod.info?.description].compactMap { $0 }
         let problem = if case .skipped(let problem) = mod.state { gameText.string(SettingsText.modSkipped, problem) } else { "" }
-        return Entry(
-            mod: mod, name: wrapped(mod.info?.name ?? mod.folder, size: nameSize, width: narrow),
+        return Row(
+            mod: mod, top: top, name: wrapped(mod.info?.name ?? mod.folder, size: nameSize, width: narrow),
             about: wrapped(about.joined(separator: "\n"), size: smallSize, width: narrow), problem: wrapped(problem, size: smallSize, width: narrow))
     }
 
-    private static func height(of entry: Entry) -> Float {
-        max(buttonTop + buttonHeight, height(of: entry.name, size: nameSize) + height(of: entry.about + entry.problem, size: smallSize))
+    /// Moves the places to the mods in view, when the page has scrolled past them.
+    func refresh() {
+        guard firstInReach != first else { return }
+        first = firstInReach
+        placeRows()
     }
 
-    private func place(_ scroll: RowScroll) {
-        for name in ["modsHeading", "modsNote", "modsProblem"] { view.setHidden(!scroll.shows(0), named: name) }
-        // They only show with the page scrolled to its top.
-        view.setBounds(Rectangle(x: 14, y: Self.noteTop + noteHeight, width: Self.wide, height: 12), named: "modsProblem")
+    // The first mod with a place: one above the page's top, so that Tab can go back to it.
+    private var firstInReach: Int {
+        guard let page = view.bounds(named: "modsPageScroll", at: .zero), let heading = view.bounds(named: "modsHeading", at: .zero) else { return 0 }
+        // The heading is at 14 on the page, so where it is now says how far that has scrolled.
+        let scrolled = page.y + 14 - heading.y
+        let inView = rows.firstIndex { $0.top + $0.height > scrolled } ?? 0
+        return max(0, min(inView - 1, rows.count - Self.places))
+    }
 
-        let showing = entries.indices.filter { scroll.shows($0 + 1) }.prefix(Self.places)
-        shown = showing.map { entries[$0].mod }
-        for place in 0..<Self.places {
-            for part in ["Name", "About", "Problem", "Off", "On"] { view.setHidden(place >= showing.count, named: "mod\(part)\(place)") }
+    // A mod keeps its place for as long as it has one, so the keyboard stays on its button.
+    private func placeRows() {
+        let placed = rows.indices.dropFirst(first).prefix(Self.places)
+        for place in 0..<Self.places where !placed.contains(where: { $0 % Self.places == place }) {
+            for part in ["Name", "About", "Problem", "Off", "On"] { view.setHidden(true, named: "mod\(part)\(place)") }
         }
-        for (place, index) in showing.enumerated() {
-            let entry = entries[index]
-            var y = rows[index + 1].lowerBound - scroll.offset
-            for (button, x) in [("Off", Float(322)), ("On", 386)] {
-                view.setBounds(Rectangle(x: x, y: y + Self.buttonTop, width: 60, height: Self.buttonHeight), named: "mod\(button)\(place)")
-                view.setSelected((entry.mod.state == .off) == (button == "Off"), named: "mod\(button)\(place)")
-            }
-            for (part, lines, size) in [("Name", entry.name, Self.nameSize), ("About", entry.about, Self.smallSize), ("Problem", entry.problem, Self.smallSize)] {
-                let name = "mod\(part)\(place)"
-                view.setText(lines.joined(separator: "\n"), named: name)
-                view.setBounds(Rectangle(x: 14, y: y, width: Self.narrow, height: Self.height(of: lines, size: size)), named: name)
-                y += Self.height(of: lines, size: size)
+        for index in placed {
+            let (row, place) = (rows[index], index % Self.places)
+            var top = row.top
+            top += self.place(row.name, size: Self.nameSize, at: top, width: Self.narrow, named: "modName\(place)")
+            top += self.place(row.about, size: Self.smallSize, at: top, width: Self.narrow, named: "modAbout\(place)")
+            _ = self.place(row.problem, size: Self.smallSize, at: top, width: Self.narrow, named: "modProblem\(place)")
+            for (button, x) in [("modOff\(place)", Float(322)), ("modOn\(place)", 386)] {
+                view.setBounds(Rectangle(x: x, y: row.top + Self.buttonTop, width: 60, height: Self.buttonHeight), named: button)
+                view.setSelected((row.mod.state == .off) == (x == 322), named: button)
+                view.setHidden(false, named: button)
             }
         }
+    }
+
+    // Returns how tall the lines are. Without any, the text is hidden.
+    private func place(_ lines: [String], size: Int, at top: Float, width: Float, named name: String) -> Float {
+        let height = Self.height(of: lines, size: size)
+        view.setText(lines.joined(separator: "\n"), named: name)
+        view.setBounds(Rectangle(x: 14, y: top, width: width, height: height), named: name)
+        view.setHidden(lines.isEmpty, named: name)
+        return height
     }
 
     /// The mod a button switches, by its folder's name, and whether it's switched on, or nil for any other button.
     func choice(for button: String) -> (folder: String, isOn: Bool)? {
-        for (place, mod) in shown.enumerated() {
-            if button == "modOn\(place)" { return (mod.folder, true) }
-            if button == "modOff\(place)" { return (mod.folder, false) }
+        for index in rows.indices.dropFirst(first).prefix(Self.places) {
+            let place = index % Self.places
+            if button == "modOn\(place)" { return (rows[index].mod.folder, true) }
+            if button == "modOff\(place)" { return (rows[index].mod.folder, false) }
         }
         return nil
     }

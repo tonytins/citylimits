@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.301
+
+- **An ordinance's levels open in a list as wide as its words**, past the window's edge if it has to. The arrow keys and Enter pick from it, and Escape closes it.
+- **The pages in Settings scroll smoothly**, rather than a row at a time, and Tab brings a setting that's out of view onto the page.
+
 ## 1.0.300
 
 - **Windows look sharper.** The tab you're on is filled in, and so are ticked boxes. Sliders and scroll bars are slimmer, and a window's shadow falls below it, with the ones behind faded.

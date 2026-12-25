@@ -12,8 +12,8 @@
   <String name="yearlyLabel" table="10" index="41"/>
 
   <!-- Behind the words and the figures, and as high as the game makes them. -->
-  <List name="panel" x="12" y="12" width="294" height="0" style="list"/>
-  <List name="figuresPanel" x="12" y="12" width="416" height="0" style="list"/>
+  <Box name="panel" x="12" y="12" width="294" height="0"/>
+  <Box name="figuresPanel" around="figures" padding="10"/>
 
   <VStack name="page" x="12" y="12" width="416" spacing="10">
     <Text name="headline" style="heading" overflow="wrap"/>

@@ -9,7 +9,7 @@
   <String name="ok" table="1" index="1"/>
 
   <!-- Behind the words, and as high as the game makes it. -->
-  <List name="panel" x="12" y="12" width="294" height="0" style="list"/>
+  <Box name="panel" x="12" y="12" width="294" height="0"/>
 
   <VStack name="page" x="12" y="12" width="416" spacing="10">
     <Text name="headline" style="heading" overflow="wrap"/>

@@ -61,6 +61,19 @@ struct ScreenSnapshotTests {
         #expect(text.contains(#"{"name":"taxes","kind":"slider","x":0,"y":0,"width":0,"height":0,"value":7.0,"shown":false"#))
     }
 
+    @Test func aControlOnAScrollingPageIsWhereItsPartInViewIs() {
+        let cut = ControlSnapshot(
+            name: "cut", kind: .button, bounds: Rectangle(x: 10, y: 90, width: 60, height: 20), visibleBounds: Rectangle(x: 10, y: 90, width: 60, height: 8))
+        let gone = ControlSnapshot(
+            name: "gone", kind: .button, bounds: Rectangle(x: 10, y: 400, width: 60, height: 20), visibleBounds: Rectangle(x: 10, y: 400, width: 60, height: 0))
+        let window = WindowSnapshot(title: "Settings", bounds: Rectangle(), controls: [cut, gone])
+
+        let text = Self.screen([window]).json(frame: 1).line()
+
+        #expect(text.contains(#"{"name":"cut","kind":"button","x":10,"y":90,"width":60,"height":8,"shown":true"#))
+        #expect(text.components(separatedBy: #""scrolledAway":true"#).count == 2)
+    }
+
     @Test func aWindowOverAnotherSaysWhich() {
         let opinion = WindowSnapshot(title: "Opinion", bounds: Rectangle(), parentIndex: 0, controls: [])
 

@@ -216,7 +216,7 @@ As feature bands of their own, in this order:
   - [x] Phase 3: levels in the bylaws example and the modding guides, and a run in a hosted region. A mod that changes an ordinance's money or effects takes its levels away unless it gives its own.
 - [ ] **1.0.3xx: Hudini's new parts**, in place of what CityLimits made do with, and two things it couldn't have before: windows that work from the keyboard, and a larger interface for people who can't read small text. It starts at 1.0.300.
   - [x] Phase 1: the new Hudini, with every window compared before and after. Tabs, sliders, checkboxes, scroll bars, and shadows are drawn its way, and the map leaves alone the keys a window uses.
-  - [ ] Phase 2: Hudini's pop-up lists, boxes, and scrolling pages in place of the game's own.
+  - [x] Phase 2: Hudini's pop-up lists, boxes, and scrolling pages in place of the game's own, for the levels of ordinances, the panels behind text and figures, and the pages in Settings.
   - [ ] Phase 3: the keyboard in windows: Tab from control to control, and Enter and Escape on a window's own buttons. Keys for the map and the tools are planned later.
   - [ ] Phase 4: a setting for the interface's size, from 100% to what the screen has room for. The city stays as it is.
 - [ ] **1.0.4xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
@@ -490,6 +490,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | minor | 1.0.3xx, phase 2: Hudini's pop-up lists, boxes, and scrolling pages in place of the game's own. |
 | 2026-12-24 | minor | 1.0.3xx begins, as Tony Bark chose: Hudini's new parts, in four phases, with services from mods and unlocks each a band later. Phase 1 is done: the new Hudini. |
 | 2026-12-24 | minor | 1.0.2xx, phase 3, the last: levels in the bylaws example and the guides, and seen in a region, hosted by the game and by the server. As Tony Bark chose, levels go when a mod changes the numbers they were made for, and the band ends with no groundwork for the next. |
 | 2026-12-24 | minor | 1.0.2xx, phase 2: levels are picked in the Ordinances tab, and Neighbourhood Watch and Pollution Controls have three each, with numbers and a pop-up list Tony Bark chose from a mock-up. |

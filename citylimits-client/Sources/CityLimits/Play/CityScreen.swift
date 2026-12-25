@@ -577,7 +577,6 @@ final class CityScreen {
         if front === budget.frame, IsKeyPressed(.escape) || IsKeyPressed(.enter) || IsKeyPressed(.b) {
             windows.close(front)
         } else if IsKeyPressed(.escape), !staying.contains(where: { $0 === front }), !wasTyping, !isTyping(), !cityPanel.isTyping {
-            if front === cityPanel.frame, cityPanel.closeLevels() { return }
             windows.close(front)
             onClosedByEscape?(front)
         }
@@ -870,6 +869,8 @@ final class CityScreen {
                 frame.draw(in: bounds)
             }
         }
+        // An open list goes over every window.
+        if let front = windows.frontWindow, let bounds = windows.bounds(of: front) { front.drawPopup(in: bounds) }
     }
 
     private func drawMinimizedIcons(_ pointer: Vector2) {

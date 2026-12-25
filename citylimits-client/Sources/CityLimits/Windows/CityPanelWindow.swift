@@ -70,8 +70,6 @@ final class CityPanelWindow {
         frame = Interface.frame(view)
         frame.allowsTitleEditing = true
         view.setDisabled(!orders.canBeGiven, named: "cityName")
-        let drawOthers = view.drawButton
-        view.drawButton = { [unowned self] name, bounds, state in drawLevelButton(name, bounds, state) || drawOthers?(name, bounds, state) == true }
         frame.validateTitle = { name in
             CitySimulation.isValidName(name) ? nil : gameText.string(SharedText.cityNameLength, CitySimulation.maxNameLength)
         }
@@ -87,7 +85,6 @@ final class CityPanelWindow {
         renamedAt = -.infinity
         copiedAt = -.infinity
         ratedAt = nil
-        choosing = nil
         view.clearFocus()
         view.setDisabled(challenge == nil, named: Tab.goals.rawValue)
         view.setHidden(!isDraft || onEditScenario == nil, named: "editScenario")
@@ -120,9 +117,11 @@ final class CityPanelWindow {
                 onNameMayor?()
             } else if name == "editScenario" {
                 onEditScenario?()
-            } else {
-                pressLevel(name)
             }
+        case .view(.selected(control: let name, index: _, item: .some(let level))):
+            guard let row = Self.ordinanceControls.firstIndex(where: { $0 + "Level" == name }), let ordinance = ordinance(inRow: row),
+                !city.ordinances.choices(for: ordinance.id).contains(where: { $0.id == level && $0.isPicked }) else { return }
+            orders.give(.setOrdinanceLevel(ordinance.id, level))
         case .view(.toggled(control: let name, isOn: let isOn)):
             guard let row = Self.ordinanceControls.firstIndex(of: name), let ordinance = ordinance(inRow: row) else { return }
             orders.give(.setOrdinance(ordinance.id, enacted: isOn))
@@ -133,7 +132,6 @@ final class CityPanelWindow {
 
     /// Shows the city as it stands. Call each frame while it's open.
     func refresh() {
-        if tab != .ordinances { choosing = nil }
         switch tab {
         case .city: showCity()
         case .ordinances: showOrdinances()
@@ -273,7 +271,7 @@ final class CityPanelWindow {
     }
 
     private var ordinanceUnderPointer: OrdinanceSpec? {
-        guard choosing == nil else { return nil }
+        guard view.openPopup == nil else { return nil }
         let row = Self.ordinanceControls.firstIndex { name in place(of: name).map { CheckCollisionPointRec(GetMousePosition(), $0) } ?? false }
         return row.flatMap(ordinance(inRow:))
     }
@@ -292,7 +290,7 @@ final class CityPanelWindow {
     func scrollOrdinances(isFront: Bool) {
         firstOrdinance = min(firstOrdinance, lastFirstOrdinance)
         let wheel = GetMouseWheelMove()
-        guard isFront, wheel != 0, tab == .ordinances, choosing == nil, let list = place(of: "ordinanceList"), CheckCollisionPointRec(GetMousePosition(), list) else { return }
+        guard isFront, wheel != 0, tab == .ordinances, view.openPopup == nil, let list = place(of: "ordinanceList"), CheckCollisionPointRec(GetMousePosition(), list) else { return }
         firstOrdinance = max(0, min(lastFirstOrdinance, firstOrdinance - Int(wheel.rounded(wheel > 0 ? .up : .down))))
     }
 
@@ -306,16 +304,16 @@ final class CityPanelWindow {
             view.setSelected(ordinance.map { city.ordinances.isEnacted($0.id) } ?? false, named: name)
             view.show(ordinance.map { Figures.change($0.money) } ?? "", named: name + "Money", warning: (ordinance?.money ?? 0) < 0)
 
-            let picked = ordinance.flatMap { city.ordinances.choices(for: $0.id).first(where: \.isPicked) }
-            view.setHidden(picked == nil, named: name + "Level")
+            let levels = ordinance.map { city.ordinances.choices(for: $0.id) } ?? []
+            view.setHidden(levels.isEmpty, named: name + "Level")
             view.setDisabled(!orders.canBeGiven, named: name + "Level")
-            view.setText(picked?.name ?? "", named: name + "Level")
+            view.setRows(levels.map(Self.row), named: name + "Level")
+            view.setPicked(levels.first(where: \.isPicked)?.id, named: name + "Level")
             // The checkbox's click reaches as far as its width, so it stops short of a level.
             if let box = view.bounds(named: name, at: .zero) {
-                view.setBounds(Rectangle(x: box.x, y: box.y, width: picked == nil ? Self.wideCheckbox : Self.narrowCheckbox, height: box.height), named: name)
+                view.setBounds(Rectangle(x: box.x, y: box.y, width: levels.isEmpty ? Self.wideCheckbox : Self.narrowCheckbox, height: box.height), named: name)
             }
         }
-        showLevels()
 
         let pointedAt = ordinanceUnderPointer
         view.setText(pointedAt.map(Self.effects) ?? "", named: "ordinanceNote")
@@ -331,109 +329,15 @@ final class CityPanelWindow {
         }
     }
 
-    // MARK: Levels
-
     private static let wideCheckbox: Float = 456
     private static let narrowCheckbox: Float = 288
-    private static let levelControls = (0..<SpecFormat.maxOrdinanceLevels).map { "level\($0)" }
-    private static let levelRow: Float = 38
-    private static let levelPadding: Float = 4
 
-    // The ordinance whose levels are open to pick from.
-    private var choosing: String?
-
-    /// Closes the levels, and says whether they were open.
-    func closeLevels() -> Bool {
-        defer { choosing = nil }
-        return choosing != nil
-    }
-
-    // Opens an ordinance's levels, picks one, or, by the shade beside them, closes them.
-    private func pressLevel(_ name: String) {
-        if let row = Self.ordinanceControls.firstIndex(where: { $0 + "Level" == name }) {
-            choosing = ordinance(inRow: row)?.id
-        } else if let id = choosing {
-            choosing = nil
-            guard let row = Self.levelControls.firstIndex(of: name) else { return }
-            let choices = city.ordinances.choices(for: id)
-            guard choices.indices.contains(row), !choices[row].isPicked else { return }
-            orders.give(.setOrdinanceLevel(id, choices[row].id))
-        }
-    }
-
-    /// Where a list of levels goes in the window: under its row, or over it when there's no room
-    /// there, or as near as it fits.
-    nonisolated static func levelsTop(under row: Rectangle, height: Float, in room: Float) -> Float {
-        let (below, above) = (row.y + row.height + 1, row.y - height - 1)
-        if below + height <= room { return below }
-        return above >= 0 ? above : max(0, room - height)
-    }
-
-    private func showLevels() {
-        let index = choosing.flatMap { id in city.ordinances.all.firstIndex { $0.id == id } }
-        let button = index.map { "ordinance\($0 - firstOrdinance)Level" }
-        let choices = choosing.map(city.ordinances.choices) ?? []
-        let isOpen = !choices.isEmpty
-        if !isOpen { choosing = nil }
-        for name in ["levelShade", "levelList"] { view.setHidden(!isOpen, named: name) }
-        for (row, name) in Self.levelControls.enumerated() {
-            let choice = choices.indices.contains(row) ? choices[row] : nil
-            for part in ["", "Name", "Effects"] { view.setHidden(choice == nil, named: name + part) }
-            view.show(choice.map { Figures.change($0.money) } ?? "", named: name + "Money", warning: (choice?.money ?? 0) < 0)
-            guard let choice else {
-                for part in ["Money", "MoneyWarning"] { view.setHidden(true, named: name + part) }
-                continue
-            }
-            view.setText(choice.name, named: name)
-            view.setSelected(choice.isPicked, named: name)
-            view.setText(choice.name, named: name + "Name")
-            let effects = Self.list(choice.effects).map { $0.prefix(1).uppercased() + $0.dropFirst() }
-            view.setText(effects ?? gameText.string(CityPanelText.moneyOnly), named: name + "Effects")
-        }
-        guard isOpen, let button, let row = view.bounds(named: button, at: .zero), let list = view.bounds(named: "levelList", at: .zero),
-            let shade = view.bounds(named: "levelShade", at: .zero) else { return }
-        let height = Float(choices.count) * Self.levelRow + 2 * Self.levelPadding
-        let top = Self.levelsTop(under: row, height: height, in: shade.height)
-        view.setBounds(Rectangle(x: list.x, y: top, width: list.width, height: height), named: "levelList")
-        for (row, name) in Self.levelControls.enumerated() {
-            let y = top + Self.levelPadding + Float(row) * Self.levelRow
-            for (part, offset) in [("", 0), ("Name", 5), ("Money", 5), ("MoneyWarning", 5), ("Effects", 21)] as [(String, Float)] {
-                guard let place = view.bounds(named: name + part, at: .zero) else { continue }
-                view.setBounds(Rectangle(x: place.x, y: y + offset, width: place.width, height: place.height), named: name + part)
-            }
-        }
-    }
-
-    // A level's button in a row, with its name at the left and an arrow, and the rows of the list,
-    // with a check beside the one picked. The shade isn't seen.
-    private func drawLevelButton(_ name: String, _ bounds: Rectangle, _ state: UIScript.ButtonState) -> Bool {
-        let theme = Interface.theme
-        if name == "levelShade" { return true }
-        if Self.levelControls.contains(name) {
-            let isPicked = view.isSelected(named: name)
-            if CheckCollisionPointRec(GetMousePosition(), bounds) { theme.fillRectangle(bounds, theme.selectedItem) }
-            if isPicked {
-                let y = bounds.y + 12
-                DrawLineEx(Vector2(x: bounds.x + 6, y: y), Vector2(x: bounds.x + 10, y: y + 4), 2, theme.accent)
-                DrawLineEx(Vector2(x: bounds.x + 10, y: y + 4), Vector2(x: bounds.x + 17, y: y - 4), 2, theme.accent)
-            }
-            return true
-        }
-        guard name.hasPrefix("ordinance"), name.hasSuffix("Level") else { return false }
-        let color = state == .disabled ? theme.secondaryText : state == .normal ? theme.text : theme.accent
-        theme.fillRectangle(bounds, theme.inputBackground)
-        theme.outlineRectangle(bounds, state == .normal || state == .disabled ? theme.border : theme.accent)
-        let size = theme.textSizes.body
-        let arrow: Float = 24
-        theme.drawText(
-            theme.fitted(view.text(named: name) ?? "", size: size, in: bounds.width - arrow - 8),
-            x: Int(bounds.x + 8), y: Int(bounds.y + (bounds.height - Float(size)) / 2), size: size, color: color)
-        if state != .disabled {
-            let tip = Vector2(x: bounds.x + bounds.width - 13, y: bounds.y + bounds.height / 2 + 2)
-            DrawLineEx(Vector2(x: tip.x - 4, y: tip.y - 4), tip, 2, theme.accent)
-            DrawLineEx(tip, Vector2(x: tip.x + 4, y: tip.y - 4), 2, theme.accent)
-        }
-        return true
+    // A level in its ordinance's list: its name over what it does, and its money.
+    private static func row(of level: OrdinanceChoice) -> PopupRow {
+        let effects = list(level.effects).map { $0.prefix(1).uppercased() + $0.dropFirst() }
+        return PopupRow(
+            name: level.id, title: level.name, detail: effects ?? gameText.string(CityPanelText.moneyOnly),
+            figure: Figures.change(level.money), figureStyle: level.money < 0 ? "warning" : "good")
     }
 
     // Wrapped when it changes, not each frame.

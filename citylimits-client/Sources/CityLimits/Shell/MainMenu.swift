@@ -290,7 +290,7 @@ final class MainMenu {
         wholeWindows.update()
         if windows.isOpen(newCity.frame) { newCity.refresh() }
         if windows.isOpen(newScenario.frame) { newScenario.refresh() }
-        if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: windows) }
+        if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh() }
         if windows.isOpen(online.frame) { online.refresh(in: windows) }
         online.mods.refresh()
         load.refresh()

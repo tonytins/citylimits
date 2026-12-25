@@ -130,7 +130,9 @@ struct ScreenSnapshot: Equatable {
     // What a control doesn't have is left out, and its four flags are always there.
     private static func json(_ control: ControlSnapshot) -> JSON {
         var fields: [(key: String, value: JSON)] = [("name", .string(control.name)), ("kind", .string(control.kind.rawValue))]
-        fields += json(control.bounds)
+        // What's cut off by a scrolling page can't be clicked, so its place is the part in view.
+        let isAway = control.visibleBounds.height <= 0 && control.bounds.height > 0
+        fields += json(isAway ? control.bounds : control.visibleBounds)
         if let text = control.text { fields.append(("text", .string(text))) }
         if let value = control.value, value.isFinite { fields.append(("value", number(value))) }
         if let count = control.rowCount {
@@ -145,6 +147,7 @@ struct ScreenSnapshot: Equatable {
             ("selected", .bool(control.isSelected)),
             ("focused", .bool(control.isFocused)),
         ]
+        if isAway { fields.append(("scrolledAway", .bool(true))) }
         return .object(fields)
     }
 

@@ -55,7 +55,6 @@ final class SettingsWindow {
     let frame: WindowFrame
     private let confirm = ConfirmWindow()
     private let view = Interface.view("settings", fallbackSize: Vector2(x: 470, y: 408))
-    private let pages: [String: ScrollingPage]
     private let modsPage: ModsPage
     private var modsFolder: ModsFolder?
     private var settings = GameSettings()
@@ -64,24 +63,15 @@ final class SettingsWindow {
 
     init() {
         frame = Interface.frame(view, title: gameText.string(SettingsText.title))
-        var pages: [String: ScrollingPage] = [:]
-        for page in Self.pages { pages[page.name] = ScrollingPage(view, rows: page.rows.map(\.controls)) }
         modsPage = ModsPage(view)
-        pages["modsPage"] = modsPage.scrolling
-        self.pages = pages
-        frame.drawRegion = { [unowned self] name, bounds in
-            if name == "scrollBar" { page?.drawBar(in: bounds) }
-        }
     }
-
-    private var page: ScrollingPage? { view.selectedPane.flatMap { pages[$0] } }
 
     func open(_ keeper: SettingsKeeper, in windows: WindowManager) {
         settings = keeper.settings
         modsFolder = keeper.mods
         modsPage.show(keeper.mods, off: settings.modsOff)
         view.setSelected(true, named: Self.pages[0].name)
-        for page in pages.values { page.scroll(to: 0) }
+        for page in Self.pages.map(\.name) + ["modsPage"] { view.scrollToTop(named: page + "Scroll") }
         showChoices()
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
@@ -97,6 +87,9 @@ final class SettingsWindow {
             }
         }
     }
+
+    /// Call once a frame while it's open, after the window manager's update, which scrolls the pages.
+    func refresh() { modsPage.refresh() }
 
     private static let settings: [Setting] = pages.flatMap(\.rows).compactMap { if case .setting(let setting) = $0 { setting } else { nil } }
 
@@ -145,12 +138,5 @@ final class SettingsWindow {
     func add(to screen: CityScreen) {
         screen.add(frame, dims: true)
         screen.add(confirm.frame, dims: true, closesWithEscape: false)
-    }
-
-    /// Scrolls the page. Call each frame while it's open, after the window manager's update.
-    func refresh(in windows: WindowManager) {
-        guard windows.frontWindow === frame, let bounds = windows.bounds(of: frame) else { return }
-        let content = frame.viewBounds(in: bounds)
-        page?.update(at: Vector2(x: content.x, y: content.y))
     }
 }

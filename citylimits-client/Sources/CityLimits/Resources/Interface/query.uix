@@ -16,7 +16,7 @@
   <Button name="budget" x="12" y="130" width="96" height="20" style="button" string="budget"/>
   <Button name="backOut" x="12" y="154" width="96" height="20" style="button"/>
 
-  <List name="panel" x="120" y="40" width="208" height="202" style="list"/>
+  <Box name="panel" x="120" y="40" width="208" height="202"/>
   <Visual name="rule" x="128" y="48" width="192" height="1"/>
   <Text name="label1" x="128" y="48" width="72" height="14" style="dim"/>
   <Text name="value1" x="204" y="48" width="116" height="14" style="value"/>

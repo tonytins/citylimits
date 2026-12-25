@@ -22,7 +22,7 @@
   <Button name="southwest" x="12" y="230" width="132" height="110" style="plain"/>
   <Button name="southeast" x="276" y="230" width="132" height="110" style="plain"/>
 
-  <List name="details" x="12" y="344" width="396" height="84" style="list"/>
+  <Box name="details" x="12" y="344" width="396" height="84"/>
   <Text name="name" x="20" y="354" width="250" height="14" style="heading"/>
   <!-- The first two take each other's place: only one of them is ever there. -->
   <Button name="break" x="278" y="349" width="58" height="24" style="break" string="break"/>

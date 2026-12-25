@@ -84,7 +84,7 @@ final class EditorSession {
         let elapsed = GetFrameTime()
         screen.barName = edit.isTesting ? gameText.string(EditorText.testingBar, city.name) : gameText.string(EditorText.editingBar, city.name)
         screen.handleInput(elapsed)
-        if screen.windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: screen.windows) }
+        if screen.windows.isOpen(settingsWindow.frame) { settingsWindow.refresh() }
         if screen.takesKeys {
             let isShortcut = ShortcutKeys.areHeld
             if isShortcut, IsKeyPressed(.s) { save(confirmed: false) }

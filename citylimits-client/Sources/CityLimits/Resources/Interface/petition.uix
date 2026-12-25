@@ -18,8 +18,8 @@
   <String name="ratingLabel" table="26" index="181"/>
 
   <!-- Behind the plea and the figures, and as high as the game makes them. -->
-  <List name="panel" x="124" y="12" width="304" height="0" style="list"/>
-  <List name="figuresPanel" x="12" y="12" width="416" height="0" style="list"/>
+  <Box name="panel" x="124" y="12" width="304" height="0"/>
+  <Box name="figuresPanel" around="figures" padding="10"/>
 
   <VStack name="page" x="12" y="12" width="416" spacing="10">
     <VStack name="who" spacing="6">

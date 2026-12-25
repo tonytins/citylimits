@@ -122,7 +122,8 @@ A scenario covers the simulation; the interface is checked by running the game. 
 - `windows`, back to front, each with its `title`, place, `front`, `minimized`, and `modal`, `over` when it waits on top of another, which is that one's place in the list from 0, and its `controls`: the close button, the title, toolbar items, sidebar rows, and menus, then the document's controls.
 - `panels` around them, by name: `mainMenu`, `tools` (with the open row's tools, named as the tool is, or a zone type by its id, or the camera's `takePhoto` and `photoAlbum`), `status` (with `speed.normal`, `speed.fast`, and `speed.superFast`), `miniMap`, and `minimized`.
 - A control has its `name`, `kind`, place in whole pixels (`x`, `y`, `width`, `height`), its `text`, `value`, or `rows` when it has them, and the flags `shown`, `disabled`, `selected`, and `focused`. One that isn't shown is listed anyway. A secure field's text never is.
-- A list has `rowCount`, and `visibleRows` for the rows in view, each with its `index`, `text`, and place, so a check can click one.
+- One on a scrolling page has the place of the part in view, and `scrolledAway` when none of it is, until the wheel brings it back.
+- A list, and a pop-up list while it's open, has `rowCount`, and `visibleRows` for the rows in view, each with its `index`, `text`, and place, so a check can click one.
 - `map`, with a city open or land being shaped: a tile's corner on the screen is `originX` and `originY` plus its column and row times `tileSize`, and `visible` gives the tiles in view.
 - `ticker`, the lines on it now, with their `kind` and whether they're a `link`, but not where they are: they move all the time.
 

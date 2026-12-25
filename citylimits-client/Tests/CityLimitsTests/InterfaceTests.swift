@@ -3,6 +3,8 @@ import Foundation
 import Hudini
 import Testing
 
+@testable import CityLimits
+
 #if canImport(FoundationXML)
 import FoundationXML
 #endif
@@ -68,6 +70,15 @@ struct InterfaceTests {
         let documents = try FileManager.default.contentsOfDirectory(at: Self.interface, includingPropertiesForKeys: nil)
         for document in documents where document.pathExtension == "uix" {
             #expect(try read(document).textStyles.isDisjoint(with: accented), "\(document.lastPathComponent)")
+        }
+    }
+
+    @Test func theModsPageHasEveryPlaceItsCodeFills() throws {
+        let document = try String(contentsOf: Self.interface.appendingPathComponent("settings.uix"), encoding: .utf8)
+        for row in 0..<ModsPage.places {
+            for name in ["modName", "modAbout", "modProblem", "modOff", "modOn"] {
+                #expect(document.contains("name=\"\(name)\(row)\""), "\(name)\(row)")
+            }
         }
     }
 

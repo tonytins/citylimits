@@ -124,7 +124,7 @@ final class PlaySession {
     func update() {
         let elapsed = GetFrameTime()
         screen.handleInput(elapsed)
-        if screen.windows.isOpen(settingsWindow.frame) { settingsWindow.refresh(in: screen.windows) }
+        if screen.windows.isOpen(settingsWindow.frame) { settingsWindow.refresh() }
         if screen.takesKeys {
             // Ctrl+S saves, and Ctrl+O opens another city, with Command too.
             let isShortcut = ShortcutKeys.areHeld

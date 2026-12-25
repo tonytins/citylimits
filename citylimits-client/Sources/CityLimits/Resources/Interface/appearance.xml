@@ -14,7 +14,7 @@
        players and agents added. -->
   <Font name="medium" path="fonts/Figtree-Medium.ttf" size="28"/>
   <Font name="bold" path="fonts/Figtree-Bold.ttf" size="28"/>
-  <Fonts default="medium"/>
+  <Fonts default="medium" title="bold"/>
 
   <!-- What a window says, by how much it matters. largeFigure is for the one thing a window is
        about. Headings and values are bold, and what's beside them isn't. The accent is only for
@@ -37,9 +37,8 @@
 
   <Style name="onPhoto" textColor="#EBF0F6" fontSize="body"/>
 
-  <!-- A list, or an empty one put behind a window's text as a pale panel, as Hudini has no panels. -->
   <Style name="list" backgroundColor="inputBackground"/>
-  <!-- The same, for money coming in and going out. -->
+  <!-- A box as pale as a list, for money coming in and going out. -->
   <Style name="incomePanel" backgroundColor="#E4EFE7"/>
   <Style name="expensesPanel" backgroundColor="#F5E8E9"/>
 
@@ -48,12 +47,12 @@
   <Style name="commercial" textColor="#123A80" font="bold" fontSize="body"/>
   <Style name="industrial" textColor="#5A3A00" font="bold" fontSize="body"/>
 
-  <!-- Buttons. primary is a window's way on. option and mode are one of a row, held down while
-       chosen, and the game fills the one that is with the accent. -->
+  <!-- Buttons. primary is a window's way on. option and mode are one of a row, held down and
+       filled while chosen. pick opens a list to pick from. -->
   <Style name="button" textColor="text" highlightedTextColor="accent" selectedTextColor="accent" disabledTextColor="#6B7A93" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
   <Style name="primary" textColor="#FFFFFF" highlightedTextColor="#C6DDEC" disabledTextColor="#9FB6C8" backgroundColor="accent" borderColor="accent" fontSize="body"/>
-  <Style name="option" textColor="text" disabledTextColor="#6B7A93" selectedTextColor="#FFFFFF" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
-  <Style name="mode" textColor="text" selectedTextColor="#FFFFFF" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
+  <Style name="option" textColor="text" disabledTextColor="#6B7A93" selectedTextColor="#FFFFFF" selectedBackgroundColor="accent" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
+  <Style name="mode" textColor="text" selectedTextColor="#FFFFFF" selectedBackgroundColor="accent" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
   <Style name="pick" textColor="text" highlightedTextColor="accent" backgroundColor="inputBackground" borderColor="border" fontSize="caption"/>
   <Style name="step" textColor="accent" highlightedTextColor="text" backgroundColor="inputBackground" borderColor="border" fontSize="largeTitle"/>
   <Style name="break" textColor="text" highlightedTextColor="#96101A" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>

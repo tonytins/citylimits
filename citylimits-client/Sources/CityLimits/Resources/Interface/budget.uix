@@ -32,7 +32,7 @@
   <String name="thisYearLabel" table="10" index="56"/>
 
   <Tab name="income">
-    <List name="incomePanel" x="12" y="12" width="516" height="300" style="incomePanel"/>
+    <Box name="incomePanel" x="12" y="12" width="516" height="300" style="incomePanel"/>
     <Text name="incomeSoFarLabel" x="326" y="22" width="90" height="12" style="small" string="soFar" alignment="right"/>
     <Text name="incomeYearEndLabel" x="428" y="22" width="90" height="12" style="small" string="yearEnd" alignment="right"/>
     <Text name="taxesLabel" x="22" y="42" width="122" height="14" style="figure" string="taxes"/>
@@ -58,7 +58,7 @@
   </Tab>
 
   <Tab name="expenses">
-    <List name="expensesPanel" x="12" y="12" width="516" height="300" style="expensesPanel"/>
+    <Box name="expensesPanel" x="12" y="12" width="516" height="300" style="expensesPanel"/>
     <Text name="expensesSoFarLabel" x="326" y="22" width="90" height="12" style="small" string="soFar" alignment="right"/>
     <Text name="expensesYearEndLabel" x="428" y="22" width="90" height="12" style="small" string="yearEnd" alignment="right"/>
     <Text name="roadsLabel" x="22" y="42" width="122" height="14" style="figure" string="roads"/>
@@ -110,7 +110,7 @@
   <!-- A card for each lender: its terms before a loan, and how it stands while there's one, when
        the last row is what's overdue. The game fills them in, and the line under them. -->
   <Tab name="loans">
-    <List name="firstCard" x="12" y="12" width="164" height="190" style="list"/>
+    <Box name="firstCard" x="12" y="12" width="164" height="190"/>
     <Text name="firstLender" x="22" y="22" width="144" height="14" style="heading"/>
     <Text name="firstAmount" x="22" y="44" width="144" height="20" style="largeFigure"/>
     <Text name="firstOneLabel" x="22" y="78" width="66" height="14" style="dim"/>
@@ -122,7 +122,7 @@
     <Text name="firstThreeWarning" x="88" y="122" width="78" height="14" style="warning" alignment="right"/>
     <Button name="firstAct" x="22" y="162" width="144" height="28" style="primary"/>
     <Button name="firstPayOff" x="22" y="162" width="144" height="28" style="option"/>
-    <List name="secondCard" x="188" y="12" width="164" height="190" style="list"/>
+    <Box name="secondCard" x="188" y="12" width="164" height="190"/>
     <Text name="secondLender" x="198" y="22" width="144" height="14" style="heading"/>
     <Text name="secondAmount" x="198" y="44" width="144" height="20" style="largeFigure"/>
     <Text name="secondOneLabel" x="198" y="78" width="66" height="14" style="dim"/>
@@ -134,7 +134,7 @@
     <Text name="secondThreeWarning" x="264" y="122" width="78" height="14" style="warning" alignment="right"/>
     <Button name="secondAct" x="198" y="162" width="144" height="28" style="primary"/>
     <Button name="secondPayOff" x="198" y="162" width="144" height="28" style="option"/>
-    <List name="thirdCard" x="364" y="12" width="164" height="190" style="list"/>
+    <Box name="thirdCard" x="364" y="12" width="164" height="190"/>
     <Text name="thirdLender" x="374" y="22" width="144" height="14" style="heading"/>
     <Text name="thirdAmount" x="374" y="44" width="144" height="20" style="largeFigure"/>
     <Text name="thirdOneLabel" x="374" y="78" width="66" height="14" style="dim"/>

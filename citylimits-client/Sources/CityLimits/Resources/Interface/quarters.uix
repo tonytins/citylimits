@@ -20,7 +20,7 @@
   <Button name="south" x="144" y="230" width="132" height="110" style="plain"/>
   <Button name="southeast" x="276" y="230" width="132" height="110" style="plain"/>
 
-  <List name="details" x="12" y="344" width="396" height="54" style="list"/>
+  <Box name="details" x="12" y="344" width="396" height="54"/>
   <Text name="about" x="20" y="354" width="380" height="14" style="small"/>
   <Text name="name" x="20" y="354" width="380" height="14" style="heading"/>
   <Text name="mayor" x="20" y="377" width="230" height="12" style="small"/>
