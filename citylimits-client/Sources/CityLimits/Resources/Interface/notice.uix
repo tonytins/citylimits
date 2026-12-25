@@ -7,5 +7,7 @@
   <String name="okLabel" table="1" index="1"/>
 
   <Text name="message" x="14" y="14" width="352" height="140"/>
-  <Button name="ok" x="270" y="162" width="96" height="26" string="okLabel" style="primary"/>
+  <Form name="keys" default="ok" cancel="ok">
+    <Button name="ok" x="270" y="162" width="96" height="26" string="okLabel" style="primary"/>
+  </Form>
 </UIScript>

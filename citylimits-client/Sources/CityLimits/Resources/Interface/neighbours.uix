@@ -12,14 +12,14 @@
   <String name="chat" table="22" index="61"/>
 
   <Region name="map" x="12" y="10" width="396" height="330"/>
+  <Button name="northwest" x="12" y="10" width="132" height="110" style="plain"/>
   <Button name="north" x="144" y="10" width="132" height="110" style="plain"/>
+  <Button name="northeast" x="276" y="10" width="132" height="110" style="plain"/>
   <Button name="west" x="12" y="120" width="132" height="110" style="plain"/>
   <Button name="city" x="144" y="120" width="132" height="110" style="plain"/>
   <Button name="east" x="276" y="120" width="132" height="110" style="plain"/>
-  <Button name="south" x="144" y="230" width="132" height="110" style="plain"/>
-  <Button name="northwest" x="12" y="10" width="132" height="110" style="plain"/>
-  <Button name="northeast" x="276" y="10" width="132" height="110" style="plain"/>
   <Button name="southwest" x="12" y="230" width="132" height="110" style="plain"/>
+  <Button name="south" x="144" y="230" width="132" height="110" style="plain"/>
   <Button name="southeast" x="276" y="230" width="132" height="110" style="plain"/>
 
   <Box name="details" x="12" y="344" width="396" height="84"/>

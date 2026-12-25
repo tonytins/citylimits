@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 1.0.302
+
+- **Enter and Escape press a window's own buttons.** Escape is Cancel, No, or Back, and Enter is the way on, such as Resume or Open. Enter never answers a question that would delete, spend, or agree to something. Once you've used the keyboard, the buttons show their keys.
+- **Tab works in the windows beside the map too**, such as Meet, the neighbours map, and the land you're shaping. Escape gives the keys back to the city.
+- **Ctrl+Tab goes to a window's next tab or page**, and Shift+Ctrl+Tab to the one before.
+- **An advisor's word on a loan is no longer cut off at the bottom.**
+
 ## 1.0.301
 
 - **An ordinance's levels open in a list as wide as its words**, past the window's edge if it has to. The arrow keys and Enter pick from it, and Escape closes it.

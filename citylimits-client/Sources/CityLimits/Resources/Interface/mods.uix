@@ -8,5 +8,7 @@
 
   <Text name="modsLabel" x="14" y="11" width="352" height="12" style="small" string="modsLabel"/>
   <List name="mods" x="14" y="26" width="352" height="94" style="list"/>
-  <Button name="ok" x="270" y="132" width="96" height="28" string="ok" style="primary"/>
+  <Form name="keys" default="ok" cancel="ok">
+    <Button name="ok" x="270" y="132" width="96" height="28" string="ok" style="primary"/>
+  </Form>
 </UIScript>

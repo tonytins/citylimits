@@ -47,6 +47,8 @@
   </Tab>
 
   <Text name="problem" x="14" y="264" width="432" height="34" style="smallWarning"/>
-  <Button name="back" x="258" y="310" width="90" height="28" string="back" style="button"/>
-  <Button name="go" x="356" y="310" width="90" height="28" style="primary"/>
+  <Form name="keys" default="go" cancel="back">
+    <Button name="back" x="258" y="310" width="90" height="28" string="back" style="button"/>
+    <Button name="go" x="356" y="310" width="90" height="28" style="primary"/>
+  </Form>
 </UIScript>

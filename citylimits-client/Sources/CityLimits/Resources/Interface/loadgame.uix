@@ -13,6 +13,8 @@
   <Region name="preview" x="402" y="12" width="246" height="205"/>
   <Text name="stats" x="402" y="226" width="246" height="100" style="smallFigure"/>
   <Text name="problem" x="402" y="226" width="246" height="100" style="smallWarning"/>
-  <Button name="back" x="448" y="356" width="96" height="30" string="back" style="button"/>
-  <Button name="open" x="552" y="356" width="96" height="30" string="open" style="primary"/>
+  <Form name="keys" default="open" cancel="back">
+    <Button name="back" x="448" y="356" width="96" height="30" string="back" style="button"/>
+    <Button name="open" x="552" y="356" width="96" height="30" string="open" style="primary"/>
+  </Form>
 </UIScript>

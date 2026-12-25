@@ -82,6 +82,27 @@ struct InterfaceTests {
         }
     }
 
+    // Enter pressed out of habit mustn't delete, spend, or agree to anything.
+    @Test func enterAnswersNoQuestionThatCostsSomething() throws {
+        for name in ["confirm", "changemods", "deal", "deletephoto", "elect", "loan", "petition"] {
+            let script = try Self.script(name)
+            #expect(script.forms.allSatisfy { $0.defaultButton == nil }, "\(name).uix")
+        }
+    }
+
+    @Test func escapeKeepsThingsAsTheyAre() throws {
+        for (name, button) in [("confirm", "no"), ("deletephoto", "cancel"), ("leave", "cancel"), ("loan", "cancel"), ("gamemenu", "resume")] {
+            #expect(try Self.script(name).forms.map(\.cancelButton) == [button], "\(name).uix")
+        }
+        // Declining a neighbour has a price, so Escape only closes the window.
+        #expect(try Self.script("deal").forms.isEmpty)
+    }
+
+    private static func script(_ name: String) throws -> UIScript {
+        let appearance = try Appearance(contentsOf: interface.appendingPathComponent("appearance.xml"))
+        return try UIScript(contentsOf: interface.appendingPathComponent("\(name).uix"), appearance: appearance)
+    }
+
     // Every window is read with the appearance, so a mistake in it leaves them all out of the game.
     @Test func theAppearanceReadsAndSoDoesEveryWindowWithIt() throws {
         let interface = Self.interface

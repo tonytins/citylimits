@@ -9,7 +9,7 @@
   <String name="ok" table="1" index="1"/>
 
   <!-- OK, or Enter in the name, blank or not, names the mayor. -->
-  <Form name="mayorForm" submit="ok">
+  <Form name="mayorForm" submit="ok" default="ok" cancel="cancel">
     <Text name="mayorLabel" x="14" y="11" width="272" height="12" style="small" string="mayorLabel"/>
     <TextField name="mayor" x="14" y="26" width="272" height="28" maximumLength="32" placeholderString="noMayor"/>
     <Text name="problem" x="14" y="61" width="272" height="12" style="smallWarning"/>

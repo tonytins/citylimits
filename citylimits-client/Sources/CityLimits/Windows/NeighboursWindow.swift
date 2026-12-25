@@ -328,6 +328,7 @@ final class NeighboursWindow {
         let middle = bounds(of: "city", window: window)
         picture.draw(in: middle)
         DrawRectangleLinesEx(middle, 1, Fade(Interface.theme.inputBackground, 0.7))
+        if view.focusedControl == "city" { MapLabel.drawKeyboardRing(in: middle) }
         if let land = around?.land.size, let home {
             // The region's own land, whose cities are real.
             let size = Vector2(x: middle.width * Float(land.across), y: middle.height * Float(land.across))
@@ -340,6 +341,7 @@ final class NeighboursWindow {
         for place in places {
             let bounds = bounds(of: place.name, window: window)
             MapLabel.outline(bounds, isChosen: place == chosen, isHovered: place == hovered)
+            if view.focusedControl == place.name { MapLabel.drawKeyboardRing(in: bounds) }
             drawLabel(of: place, in: bounds)
         }
         MapLabel.draw([(view.text(named: "city") ?? "", MapLabel.nameSize, Interface.theme.accent)], in: middle, isAtTop: true)

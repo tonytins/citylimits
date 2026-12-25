@@ -28,8 +28,10 @@
     </HStack>
   </VStack>
 
-  <HStack name="answers" x="12" y="272" edgeOffsetBottom="12" width="416" spacing="8">
-    <HStack name="space"/>
-    <Button name="ok" width="100" height="24" string="ok" style="primary"/>
-  </HStack>
+  <Form name="keys" default="ok">
+    <HStack name="answers" x="12" y="272" edgeOffsetBottom="12" width="416" spacing="8">
+      <HStack name="space"/>
+      <Button name="ok" width="100" height="24" string="ok" style="primary"/>
+    </HStack>
+  </Form>
 </UIScript>

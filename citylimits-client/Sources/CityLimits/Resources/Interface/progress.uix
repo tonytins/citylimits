@@ -11,6 +11,8 @@
   <Text name="problem" x="14" y="12" width="332" height="62" style="warning"/>
   <Text name="detail" x="14" y="34" width="332" height="12" style="small"/>
   <ProgressBar name="bar" x="14" y="54" width="332" height="14" style="list"/>
-  <Button name="tryAgain" x="146" y="80" width="96" height="26" string="tryAgain" style="button"/>
-  <Button name="leave" x="250" y="80" width="96" height="26" string="cancel" style="button"/>
+  <Form name="keys" default="tryAgain">
+    <Button name="tryAgain" x="146" y="80" width="96" height="26" string="tryAgain" style="button"/>
+    <Button name="leave" x="250" y="80" width="96" height="26" string="cancel" style="button"/>
+  </Form>
 </UIScript>

@@ -8,7 +8,7 @@
   <String name="start" table="4" index="4"/>
 
   <!-- Found, or Enter in the name, founds it. -->
-  <Form name="foundForm" submit="start">
+  <Form name="foundForm" submit="start" default="start" cancel="back">
     <Text name="nameLabel" x="14" y="11" width="272" height="12" style="small" string="nameLabel"/>
     <TextField name="name" x="14" y="26" width="272" height="28" maximumLength="32"/>
     <Text name="problem" x="14" y="61" width="272" height="12" style="smallWarning"/>

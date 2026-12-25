@@ -8,11 +8,13 @@
   <String name="yes" table="1" index="7"/>
 
   <Text name="message" x="14" y="14" width="412" height="72"/>
-  <HStack name="answers" x="14" y="94" width="412" spacing="8">
-    <HStack name="gap"/>
-    <Button name="cancel" width="96" height="26" style="button"/>
-    <Button name="leave" width="164" height="26" style="button"/>
-    <Button name="yes" width="96" height="26" string="yes" style="button"/>
-    <Button name="save" width="128" height="26" style="primary"/>
-  </HStack>
+  <Form name="keys" default="save" cancel="cancel">
+    <HStack name="answers" x="14" y="94" width="412" spacing="8">
+      <HStack name="gap"/>
+      <Button name="cancel" width="96" height="26" style="button"/>
+      <Button name="leave" width="164" height="26" style="button"/>
+      <Button name="yes" width="96" height="26" string="yes" style="button"/>
+      <Button name="save" width="128" height="26" style="primary"/>
+    </HStack>
+  </Form>
 </UIScript>

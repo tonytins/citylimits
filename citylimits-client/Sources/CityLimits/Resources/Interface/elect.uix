@@ -10,6 +10,8 @@
   <Text name="electLabel" x="14" y="11" width="352" height="12" style="small" string="electLabel"/>
   <List name="cities" x="14" y="26" width="352" height="100" style="list" selectable="true"/>
   <Text name="cost" x="14" y="136" width="352" height="28" style="smallWarning"/>
-  <Button name="cancel" x="166" y="174" width="96" height="28" string="cancel" style="button"/>
-  <Button name="elect" x="270" y="174" width="96" height="28" string="elect" style="primary"/>
+  <Form name="keys" cancel="cancel">
+    <Button name="cancel" x="166" y="174" width="96" height="28" string="cancel" style="button"/>
+    <Button name="elect" x="270" y="174" width="96" height="28" string="elect" style="primary"/>
+  </Form>
 </UIScript>

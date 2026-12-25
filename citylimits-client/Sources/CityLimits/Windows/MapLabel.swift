@@ -50,6 +50,13 @@ enum MapLabel {
             DrawRectangleLinesEx(place, 2, Interface.theme.inputBackground)
         }
     }
+
+    /// The ring around the place with the keyboard, inside a chosen one's outline. Hudini's own is under the map.
+    static func drawKeyboardRing(in place: Rectangle) {
+        func inset(_ by: Float) -> Rectangle { Rectangle(x: place.x + by, y: place.y + by, width: place.width - by * 2, height: place.height - by * 2) }
+        DrawRectangleLinesEx(inset(3), 5, Interface.theme.inputBackground)
+        DrawRectangleLinesEx(inset(4), 3, Interface.theme.accent)
+    }
 }
 
 extension TileMap {

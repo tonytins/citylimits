@@ -13,11 +13,13 @@
   <String name="quit" table="3" index="7"/>
 
   <Text name="paused" x="14" y="12" width="192" height="14" style="dim" string="paused"/>
-  <Button name="resume" x="14" y="38" width="192" height="28" string="resume" style="primary"/>
-  <Button name="save" x="14" y="72" width="192" height="28" string="save" style="button"/>
-  <Button name="load" x="14" y="106" width="192" height="28" string="load" style="button"/>
-  <Button name="export" x="14" y="140" width="192" height="28" string="export" style="button"/>
-  <Button name="settings" x="14" y="174" width="192" height="28" string="settings" style="button"/>
-  <Button name="mainMenu" x="14" y="208" width="192" height="28" string="mainMenu" style="button"/>
-  <Button name="quit" x="14" y="242" width="192" height="28" string="quit" style="button"/>
+  <Form name="keys" default="resume" cancel="resume">
+    <Button name="resume" x="14" y="38" width="192" height="28" string="resume" style="primary"/>
+    <Button name="save" x="14" y="72" width="192" height="28" string="save" style="button"/>
+    <Button name="load" x="14" y="106" width="192" height="28" string="load" style="button"/>
+    <Button name="export" x="14" y="140" width="192" height="28" string="export" style="button"/>
+    <Button name="settings" x="14" y="174" width="192" height="28" string="settings" style="button"/>
+    <Button name="mainMenu" x="14" y="208" width="192" height="28" string="mainMenu" style="button"/>
+    <Button name="quit" x="14" y="242" width="192" height="28" string="quit" style="button"/>
+  </Form>
 </UIScript>

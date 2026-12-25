@@ -9,10 +9,12 @@
   <String name="leave" table="22" index="46"/>
   <String name="quit" table="3" index="7"/>
 
-  <Button name="resume" x="14" y="12" width="192" height="28" string="resume" style="primary"/>
-  <Button name="chat" x="14" y="46" width="192" height="28" string="chat" style="button"/>
-  <Button name="mods" x="14" y="80" width="192" height="28" string="mods" style="button"/>
-  <Button name="leave" x="14" y="114" width="192" height="28" string="leave" style="button"/>
-  <Button name="quit" x="14" y="148" width="192" height="28" string="quit" style="button"/>
+  <Form name="keys" default="resume" cancel="resume">
+    <Button name="resume" x="14" y="12" width="192" height="28" string="resume" style="primary"/>
+    <Button name="chat" x="14" y="46" width="192" height="28" string="chat" style="button"/>
+    <Button name="mods" x="14" y="80" width="192" height="28" string="mods" style="button"/>
+    <Button name="leave" x="14" y="114" width="192" height="28" string="leave" style="button"/>
+    <Button name="quit" x="14" y="148" width="192" height="28" string="quit" style="button"/>
+  </Form>
   <Text name="sealed" x="14" y="186" width="192" height="12" style="small" alignment="center"/>
 </UIScript>

@@ -70,6 +70,10 @@
   <String name="windows" table="9" index="38"/>
   <String name="escapeControl" table="9" index="16"/>
   <String name="escape" table="9" index="17"/>
+  <String name="tabKeyControl" table="9" index="122"/>
+  <String name="tabKey" table="9" index="123"/>
+  <String name="pageKeyControl" table="9" index="124"/>
+  <String name="pageKey" table="9" index="125"/>
   <String name="helpControl" table="9" index="14"/>
   <String name="help" table="9" index="15"/>
   <String name="groundHeading" table="9" index="77"/>
@@ -339,6 +343,14 @@
           <HStack name="escapeRow" spacing="10">
             <Text name="escapeControl" width="128" style="value" string="escapeControl"/>
             <Text name="escape" style="dim" overflow="wrap" string="escape"/>
+          </HStack>
+          <HStack name="tabKeyRow" spacing="10">
+            <Text name="tabKeyControl" width="128" style="value" string="tabKeyControl"/>
+            <Text name="tabKey" style="dim" overflow="wrap" string="tabKey"/>
+          </HStack>
+          <HStack name="pageKeyRow" spacing="10">
+            <Text name="pageKeyControl" width="128" style="value" string="pageKeyControl"/>
+            <Text name="pageKey" style="dim" overflow="wrap" string="pageKey"/>
           </HStack>
           <HStack name="helpRow" spacing="10">
             <Text name="helpControl" width="128" style="value" string="helpControl"/>

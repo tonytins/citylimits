@@ -19,7 +19,7 @@
   <Button name="sell" x="182" y="38" width="164" height="26" style="option" string="sell"/>
 
   <!-- Offer, or Enter in a field, makes the offer. The game disables it where no power line meets. -->
-  <Form name="offerForm" submit="offer">
+  <Form name="offerForm" submit="offer" default="offer" cancel="cancel">
     <Text name="tilesLabel" x="14" y="76" width="108" height="12" style="small" string="tilesLabel"/>
     <TextField name="tiles" x="14" y="91" width="108" height="28" maximumLength="8"/>
     <Text name="moneyLabel" x="130" y="76" width="132" height="12" style="small" string="moneyLabel"/>

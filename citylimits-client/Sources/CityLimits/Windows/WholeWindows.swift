@@ -16,6 +16,7 @@ final class WholeWindows {
     /// Handles the frame's input in the windows. Call once a frame, in place of the manager's own.
     func update() {
         windows.update()
+        WindowKeys.update(windows)
         let size = Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight()))
         let isResized = size.x != screen.x || size.y != screen.y
         screen = size

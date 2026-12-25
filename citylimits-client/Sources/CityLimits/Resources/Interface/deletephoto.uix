@@ -8,6 +8,8 @@
   <String name="cancel" table="1" index="3"/>
 
   <Text name="question" x="14" y="14" width="312" height="36" string="question" overflow="wrap"/>
-  <Button name="cancel" x="126" y="66" width="96" height="26" string="cancel" style="button"/>
-  <Button name="delete" x="230" y="66" width="96" height="26" string="delete" style="primary"/>
+  <Form name="keys" cancel="cancel">
+    <Button name="cancel" x="126" y="66" width="96" height="26" string="cancel" style="button"/>
+    <Button name="delete" x="230" y="66" width="96" height="26" string="delete" style="primary"/>
+  </Form>
 </UIScript>

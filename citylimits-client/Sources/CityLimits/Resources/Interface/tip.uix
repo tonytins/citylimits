@@ -18,7 +18,9 @@
 
   <Checkbox name="show" x="12" y="114" width="416" height="22" string="show" style="figure"/>
 
-  <Button name="previous" x="12" y="150" width="88" height="24" string="previous" style="button"/>
-  <Button name="next" x="108" y="150" width="64" height="24" string="next" style="button"/>
-  <Button name="ok" x="328" y="150" width="100" height="24" string="ok" style="primary"/>
+  <Form name="keys" default="ok" cancel="ok">
+    <Button name="previous" x="12" y="150" width="88" height="24" string="previous" style="button"/>
+    <Button name="next" x="108" y="150" width="64" height="24" string="next" style="button"/>
+    <Button name="ok" x="328" y="150" width="100" height="24" string="ok" style="primary"/>
+  </Form>
 </UIScript>

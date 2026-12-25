@@ -55,8 +55,6 @@
 
   <String name="modsHeading" table="8" index="41"/>
 
-  <Button name="restore" x="14" y="370" width="132" height="26" style="button" string="restore"/>
-
   <Pane name="gamePage" title="Game">
     <Scroll name="gamePageScroll" x="0" y="0" width="470" height="360">
       <Text name="savingHeading" x="14" y="14" width="432" height="14" style="heading" string="savingHeading"/>
@@ -212,4 +210,7 @@
       <Text name="modsEnd" x="14" y="60" width="1" height="1" style="small"/>
     </Scroll>
   </Pane>
+
+  <!-- Last, so Tab comes to it after the page. -->
+  <Button name="restore" x="14" y="370" width="132" height="26" style="button" string="restore"/>
 </UIScript>

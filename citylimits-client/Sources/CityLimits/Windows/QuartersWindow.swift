@@ -147,6 +147,7 @@ final class QuartersWindow {
         for quarter in quarters {
             let place = bounds(of: quarter.rawValue, window: window)
             MapLabel.outline(place, isChosen: quarter == chosen, isHovered: quarter == hovered)
+            if view.focusedControl == quarter.rawValue { MapLabel.drawKeyboardRing(in: place) }
             let name = view.text(named: quarter.rawValue) ?? ""
             if let city = around?.cities[quarter] {
                 let lines = MapLabel.lines(name: name, mayor: city.mayor, people: city.sight?.people, width: labelWidth)

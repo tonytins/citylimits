@@ -15,6 +15,8 @@
   <Text name="about" x="14" y="214" width="432" height="42" style="small"/>
   <Text name="note" x="14" y="262" width="432" height="42" style="note"/>
   <Text name="problem" x="14" y="262" width="432" height="42" style="smallWarning"/>
-  <Button name="back" x="214" y="312" width="96" height="28" string="back" style="button"/>
-  <Button name="use" x="318" y="312" width="128" height="28" string="use" style="primary"/>
+  <Form name="keys" cancel="back">
+    <Button name="back" x="214" y="312" width="96" height="28" string="back" style="button"/>
+    <Button name="use" x="318" y="312" width="128" height="28" string="use" style="primary"/>
+  </Form>
 </UIScript>

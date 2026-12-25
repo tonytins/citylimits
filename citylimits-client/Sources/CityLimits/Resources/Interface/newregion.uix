@@ -12,7 +12,7 @@
   <String name="next" table="4" index="16"/>
 
   <!-- Next, or Enter in a field, goes on to the land. -->
-  <Form name="newRegionForm" submit="next">
+  <Form name="newRegionForm" submit="next" default="next" cancel="back">
     <Text name="newLabel" x="14" y="11" width="240" height="12" style="small" string="newLabel"/>
     <TextField name="new" x="14" y="26" width="240" height="28" maximumLength="32"/>
     <Text name="portLabel" x="262" y="11" width="84" height="12" style="small" string="portLabel"/>

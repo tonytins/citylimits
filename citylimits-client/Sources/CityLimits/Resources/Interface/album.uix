@@ -29,6 +29,8 @@
   <Text name="details" x="472" y="208" width="232" height="66" style="smallFigure"/>
   <Text name="file" x="472" y="282" width="232" height="14" style="small" overflow="shorten"/>
   <Text name="warning" x="472" y="308" width="232" height="64" style="smallWarning" overflow="wrap"/>
-  <Button name="delete" x="472" y="386" width="96" height="30" string="delete" style="button"/>
-  <Button name="close" x="608" y="386" width="96" height="30" string="close" style="primary"/>
+  <Form name="keys" default="close" cancel="close">
+    <Button name="delete" x="472" y="386" width="96" height="30" string="delete" style="button"/>
+    <Button name="close" x="608" y="386" width="96" height="30" string="close" style="primary"/>
+  </Form>
 </UIScript>

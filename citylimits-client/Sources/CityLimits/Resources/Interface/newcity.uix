@@ -15,7 +15,7 @@
   <String name="yearLabel" table="4" index="15"/>
 
   <!-- Next, or Enter in a field, goes on to the land. -->
-  <Form name="newCityForm" submit="start">
+  <Form name="newCityForm" submit="start" default="start" cancel="back">
     <VStack name="page" x="14" y="12" width="392" spacing="12">
       <HStack name="names" spacing="8">
         <VStack name="nameBox" spacing="3">

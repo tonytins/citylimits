@@ -154,6 +154,7 @@ Anything else needs Tony Bark's approval and must build on Linux and macOS with 
 - Colours, fonts, and text styles belong in `Resources/Interface/appearance.xml`, which every window shares. A `.uix` document names a style rather than setting a colour of its own.
 - New text a player reads goes in the `.cst` tables, not in Swift or a `.uix` document.
 - Each window is its own type with its own handler, run by Hudini's `WindowManager`. A window shared by more than one session, such as a confirmation, is told what to do with its answer rather than checking which session it's in.
+- A window that asks for an answer names the buttons Enter and Escape press, with `default` and `cancel` on its `<Form>`. Escape keeps things as they are, and Enter never deletes, spends, or agrees to something. List controls in the order Tab should reach them.
 - Keep a control specific to this game in this repository. When Hudini is missing something reusable, work around it here and raise it with Hudini rather than patching a copy.
 
 ## Art and assets

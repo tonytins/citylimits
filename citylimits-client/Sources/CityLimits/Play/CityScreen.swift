@@ -570,11 +570,11 @@ final class CityScreen {
         if view.stroke != nil || !isOverWindow { handleStroke(pointer) }
     }
 
-    // Escape closes the window in front, and the budget closes with Enter or B too; a question waits
-    // for its answer. A key a control used, such as Enter on a button Tab reached, doesn't come here.
+    // Escape closes the window in front, and B, which opens the budget, closes it. A key the window used,
+    // such as Escape on a question's No, doesn't come here.
     private func closeFrontByKey(wasTyping: Bool) {
         guard let front = windows.frontWindow else { return }
-        if front === budget.frame, IsKeyPressed(.escape) || IsKeyPressed(.enter) || IsKeyPressed(.b) {
+        if front === budget.frame, IsKeyPressed(.b) {
             windows.close(front)
         } else if IsKeyPressed(.escape), !staying.contains(where: { $0 === front }), !wasTyping, !isTyping(), !cityPanel.isTyping {
             windows.close(front)

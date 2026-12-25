@@ -68,7 +68,9 @@ extension UIView {
         setBounds(Rectangle(x: 0, y: 0, width: 0, height: 0), named: "panel")
         setHidden(!showsFigures, named: "figures")
         let figures = showsFigures ? (bounds(named: "figures", at: .zero)?.height ?? 0) + padding * 2 + margin : 0
-        setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: figures + answers)))
+        // The space under the words is a stack with nothing in it, which `fittingHeight` leaves out.
+        let saidBottom = bounds(named: "said", at: .zero).map { $0.y + $0.height } ?? 0
+        setWindowSize(Vector2(x: windowSize.x, y: max(fittingHeight(), saidBottom) + figures + answers))
         if let said = bounds(named: "said", at: .zero) {
             let behind = Rectangle(x: said.x - padding, y: said.y, width: said.width + padding * 2, height: windowSize.y - answers - figures - said.y)
             setBounds(behind, named: "panel")
@@ -100,7 +102,8 @@ final class ConfirmWindow {
 
     init() {
         frame = Interface.frame(view)
-        // A question needs an answer, so the window closes only through one of its buttons.
+        // A question needs an answer, so the window closes only through one of its buttons. Escape
+        // presses No, and Enter neither, since Yes nearly always loses something.
         frame.showsCloseButton = false
     }
 
