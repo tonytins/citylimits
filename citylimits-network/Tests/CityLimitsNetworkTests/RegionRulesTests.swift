@@ -45,6 +45,23 @@ struct RegionRulesTests {
         }
     }
 
+    @Test func aBuildingsDrawingComesAlongWhenItsTheRightSize() throws {
+        // A PNG's header is all that's looked at here.
+        func png(_ side: UInt8) -> Data { Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13] + Array("IHDR".utf8) + [0, 0, 0, side, 0, 0, 0, side]) }
+        for (side, warned) in [(UInt8(48), 0), (34, 1)] {
+            try withFolder { folder in
+                try png(side).write(to: folder.appendingPathComponent("school.png"))
+                let file = SpecFile("buildings.xml", #"<definitions version="1"><building id="school" on="hospital" name="School"><art drawings="school.png"/></building></definitions>"#)
+                var warnings: [String] = []
+                let rules = RegionRules(of: try CityDefinitions.base.applying([file], folder: folder)) { warnings.append($0) }
+                try rules.keep(in: folder)
+                let drawing = try #require(try RegionRules.kept(in: folder)).definitions.building("school")?.drawing
+                #expect(warnings.count == warned && (drawing == nil) == (warned == 1), "\(warnings)")
+                if let drawing { #expect(try Data(contentsOf: URL(fileURLWithPath: drawing)) == png(side)) }
+            }
+        }
+    }
+
     @Test func artThatCantBeUsedIsLeftOutAndSaidSo() throws {
         let good = try Data(contentsOf: Self.example.appendingPathComponent("tourism/art/hotel.png"))
         // The sizes are in the header, so a file can claim any.

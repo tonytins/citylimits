@@ -190,7 +190,7 @@ extension CityDefinitions {
         try applyFacilities(root.elements("facility"))
         // The public services first, so a building can provide one this file adds.
         try applyPublicServices(root.elements("publicService"))
-        try applyBuildings(root.elements("building"))
+        try applyBuildings(root.elements("building"), folder: folder)
         try applyInfrastructure(root.elements("infrastructure"))
         try applyOrdinances(root.elements("ordinance"))
         // The advisors first, so a topic can go to one this file adds.
@@ -465,7 +465,7 @@ extension CityDefinitions {
 
     // A building the definitions have is changed by what an entry gives. One they don't is added,
     // and needs a name.
-    private mutating func applyBuildings(_ entries: [XMLFields]) throws(FormatError) {
+    private mutating func applyBuildings(_ entries: [XMLFields], folder: URL?) throws(FormatError) {
         var buildings = self.buildings
         let definitions = self
         try Self.each(entries, ids: Self.hyphenatedId) { (entry: inout XMLFields, id: String) throws(FormatError) in
@@ -484,6 +484,11 @@ extension CityDefinitions {
             if let influences = try Self.influences(&entry) { building.influences = influences }
             if let provides = try definitions.provided(&entry) { building.provides = provides }
             if let deal = try Self.deal(&entry) { building.deal = deal }
+            // Its art replaces what it had, and an empty <art/> takes it away.
+            if var art = try entry.object("art") {
+                building.drawing = try Self.artFile(&art, "drawings", folder)
+                art.finish()
+            }
             try building.notes.change(&entry)
             guard let known else {
                 guard buildings.count < SpecFormat.maxBuildings else {
@@ -866,8 +871,8 @@ extension CityDefinitions {
     private static let advisorsFile = "advisors"
 
     /// Every value but the zone types', by the file of `common/` each kind is in. `withNotes` is
-    /// whether what mods say of places goes with them, and `art` gives the name an advisor's
-    /// portrait goes by, or nil to leave it out.
+    /// whether what mods say of places goes with them, and `art` gives the name a building's
+    /// drawing or an advisor's portrait goes by, or nil to leave it out.
     func specTags(withNotes: Bool = true, art: (_ path: String) -> String? = { _ in nil }) -> [(file: String, entries: [XMLTag])] {
         func tags(_ notes: PlaceNotes) -> [XMLTag] { withNotes ? notes.tags : [] }
         return [
@@ -895,7 +900,8 @@ extension CityDefinitions {
                 XMLTag("building", [
                     ("id", building.id), ("on", "\(BuildingSpec.standsOn)"), ("name", building.name), ("price", building.price.map { "\($0)" }),
                     ("money", "\(building.money)"),
-                ], children: [Self.influencesTag(building.influences)] + (building.provides.map { [Self.providesTag($0)] } ?? []) + [Self.dealTag(building.deal)] + tags(building.notes))
+                ], children: [Self.influencesTag(building.influences)] + (building.provides.map { [Self.providesTag($0)] } ?? []) + [Self.dealTag(building.deal)]
+                    + (building.drawing.flatMap(art).map { [XMLTag("art", [("drawings", $0)])] } ?? []) + tags(building.notes))
             }),
             ("infrastructure", [
                 infrastructureEntry("road", infrastructure.road, carries: infrastructure.roadCarriesPower),
@@ -943,7 +949,7 @@ extension CityDefinitions {
     }
 
     /// A number two computers share when a city would run on the same numbers on both: the
-    /// definitions, their zone types, and the mods they came from. A zone type's images, what
+    /// definitions, their zone types, and the mods they came from. Images, what
     /// mods say of places, the advisors, and the petitioners aren't in it, as they change nothing in the city.
     public func checksum() -> UInt64 {
         var hash = FNV1a()

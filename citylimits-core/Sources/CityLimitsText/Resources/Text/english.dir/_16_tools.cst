@@ -78,6 +78,15 @@
 79.notForSale ^Not for sale^
 80.builtBuilding ^Built it %s^
 
+// The buildings mods bring, by their service: what one costs to build, then what it costs or earns a
+// year, and how many residents a service reaches.
+86.civicGroup ^Civic^
+87.otherBuildings ^Other^
+88.namePriceAndCost ^%s · %s · %s a year^
+89.namePriceAndIncome ^%s · %s · earns %s a year^
+90.serviceReaches ^%s reaches %s%% of residents^
+91.percent ^%s%%^
+
 // Undoing and redoing: how many tiles, then what it gives back or costs.
 81.undone ^Undone: %s^
 82.undoneForMoney ^Undone: %s, $%s back^

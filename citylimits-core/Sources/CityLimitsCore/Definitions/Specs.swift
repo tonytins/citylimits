@@ -166,6 +166,9 @@ public struct BuildingSpec: Hashable, Sendable {
     public var provides: ProvidedService?
     /// The deal that brings one to a city for free, or nil when nobody offers it.
     public var deal: DealSpec?
+    /// The path of the image it's drawn with, on the map and on its button, or nil to look like what
+    /// it stands on. It changes nothing in the city.
+    public var drawing: String?
     public var notes = PlaceNotes()
 }
 

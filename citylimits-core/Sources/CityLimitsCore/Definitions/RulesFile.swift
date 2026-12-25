@@ -17,8 +17,8 @@ public enum RulesFile {
 
 extension CityDefinitions {
     /// These definitions as a rules file. `art` gives the name each art file goes by there, or nil
-    /// to leave it out: a zone type then draws as its core zone does, and an advisor has the game's
-    /// portrait or none.
+    /// to leave it out: a zone type then draws as its core zone does, a building as what it stands on,
+    /// and an advisor has the game's portrait or none.
     public func rules(art: (_ path: String) -> String?) -> String {
         let types = zoneTypes.values.sorted { $0.id < $1.id }.map { type in
             let icon = type.icon.flatMap(art)
@@ -86,9 +86,9 @@ extension CityDefinitions {
     /// A file of art the definitions name.
     public struct Art: Sendable {
         public var path: String
-        /// The name of the zone type, the advisor, or the petitioner whose it is.
+        /// The name of the zone type, the building, the advisor, or the petitioner whose it is.
         public var owner: String
-        /// The grid a zone type's drawings follow, or nil for an icon or a portrait.
+        /// The grid a zone type's or a building's drawings follow, or nil for an icon or a portrait.
         public var layout: ZoneArtLayout?
     }
 
@@ -96,7 +96,8 @@ extension CityDefinitions {
     public var art: [Art] {
         zoneTypes.values.sorted { $0.id < $1.id }.flatMap { type in
             type.artFiles.map { Art(path: $0, owner: type.name, layout: $0 == type.drawings ? ZoneArtLayout(type) : nil) }
-        } + advisors.compactMap { advisor in advisor.portrait.map { Art(path: $0, owner: advisor.name) } }
+        } + buildings.compactMap { building in building.drawing.map { Art(path: $0, owner: building.name, layout: .building) } }
+            + advisors.compactMap { advisor in advisor.portrait.map { Art(path: $0, owner: advisor.name) } }
             + petitioners.compactMap { petitioner in petitioner.portrait.map { Art(path: $0, owner: petitioner.name) } }
     }
 }

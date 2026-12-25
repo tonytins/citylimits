@@ -26,6 +26,7 @@ final class CityScreen {
     let cityPanel: CityPanelWindow
     private let tools: ToolStrip
     private let zoneTypeArt: ZoneTypeArt
+    private let buildingArt: BuildingArt
     private let portraits: AdvisorPortraits
     private let miniMap: MiniMap
     private let edges = MapEdges()
@@ -128,9 +129,10 @@ final class CityScreen {
         let city = orders.city
         (self.city, self.orders, self.pace) = (city, orders, pace)
         zoneTypeArt = ZoneTypeArt(city: city)
+        buildingArt = BuildingArt(definitions: city.definitions, assets: assets)
         portraits = AdvisorPortraits(definitions: city.definitions, assets: assets)
-        view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt)
-        tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, definitions: city.definitions, canBuild: orders.canBeGiven)
+        view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt, buildingArt: buildingArt)
+        tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, buildingArt: buildingArt, definitions: city.definitions, canBuild: orders.canBeGiven)
         miniMap = MiniMap(city: city)
         data = DataWindow(city: city)
         neighbours = NeighboursWindow(orders: orders)
@@ -196,6 +198,7 @@ final class CityScreen {
             advisors = AdvisorDesk(topics: city.definitions.advisorTopics)
             tools.onMeet = { [unowned self] in meet.toggle(in: windows) }
         }
+        tools.cover = { [unowned self] in self.city.cover(of: $0) }
         tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
         status.ticker.filler = { [unowned self] in cableNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, givesTips: showsTips(), random: &newsRandom) }
@@ -207,7 +210,7 @@ final class CityScreen {
         sendMoney.onProblem = { [unowned self] problem in advise(problem) }
         offer.onProblem = { [unowned self] problem in advise(problem) }
         deal.onProblem = { [unowned self] problem in advise(problem) }
-        for problem in zoneTypeArt.problems + portraits.problems {
+        for problem in zoneTypeArt.problems + buildingArt.problems + portraits.problems {
             gameLog.warning("\(problem.text)\(problem.file.map { ": \($0)" } ?? "")")
             advise(problem.text)
         }
@@ -264,6 +267,7 @@ final class CityScreen {
         neighbours.unload()
         view.unload()
         zoneTypeArt.unload()
+        buildingArt.unload()
         portraits.unload()
         album?.unload()
     }
@@ -855,7 +859,7 @@ final class CityScreen {
             HoverText.draw([StrokeText.preview(view.preview)], beside: pointer, bottom: mapBottom)
         } else if hintLeft > 0, let hint {
             HoverText.draw([hint], beside: pointer, bottom: mapBottom)
-        } else if let building = tools.selected?.building, hover != nil {
+        } else if let building = tools.selected?.offered, hover != nil {
             HoverText.draw([building.name], beside: pointer, bottom: mapBottom)
         } else if tools.selected?.tool == .query, let hover {
             let readout = gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards)

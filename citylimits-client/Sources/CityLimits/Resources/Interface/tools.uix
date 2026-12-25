@@ -2,16 +2,18 @@
 <!-- The tools, in a row across the bar's top edge: Query and Bulldoze on their own, then a button for
      each group, which opens its tools in a row above. The game centres it on the screen, draws the
      buttons' icons into their regions, and answers clicks on them. A region is named after its
-     tool or its group. -->
+     tool or its group. Civic is only there when a mod has buildings for sale; without it, those left
+     of it move over into its place. -->
 <UIScript version="1">
   <Window width="800" height="30"/>
 
-  <Region name="query" x="242" y="0" width="30" height="30"/>
-  <Region name="bulldozer" x="280" y="0" width="30" height="30"/>
-  <Region name="roads" x="328" y="0" width="30" height="30"/>
-  <Region name="zones" x="366" y="0" width="30" height="30"/>
-  <Region name="power" x="404" y="0" width="30" height="30"/>
-  <Region name="safety" x="442" y="0" width="30" height="30"/>
+  <Region name="query" x="204" y="0" width="30" height="30"/>
+  <Region name="bulldozer" x="242" y="0" width="30" height="30"/>
+  <Region name="roads" x="290" y="0" width="30" height="30"/>
+  <Region name="zones" x="328" y="0" width="30" height="30"/>
+  <Region name="power" x="366" y="0" width="30" height="30"/>
+  <Region name="safety" x="404" y="0" width="30" height="30"/>
+  <Region name="civic" x="442" y="0" width="30" height="30"/>
   <Region name="leisure" x="480" y="0" width="30" height="30"/>
   <Region name="ports" x="518" y="0" width="30" height="30"/>
 </UIScript>

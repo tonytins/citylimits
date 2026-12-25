@@ -56,6 +56,9 @@ public enum MicropolisTiles {
         .hospital: 405, .church: 414, .stadium: 779, .seaport: 693, .airport: 709,
     ]
 
+    /// The first tile of a building's drawing, which the rest follow row by row, or nil for a use that isn't a building.
+    public static func firstTile(of use: TileUse) -> Int? { buildings[use] }
+
     /// A zone's drawings: its empty zone, and its buildings by land-value class and level, each
     /// nine tiles from its first.
     public struct ZoneDrawings: Sendable {

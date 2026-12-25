@@ -1,0 +1,58 @@
+import CityLimitsCore
+import Foundation
+import Raylib
+
+/// The drawings of a city's buildings, by their ids: what mods bring, loaded when the city opens
+/// and unloaded when it closes, or else the game's own. One that's missing or the wrong size is
+/// reported, and the building is drawn as what it stands on.
+@MainActor
+final class BuildingArt {
+    private let assets: GameAssets
+    private var brought: [String: Texture2D] = [:]
+
+    /// What couldn't be loaded: a line for the news ticker, and the file, for the log.
+    private(set) var problems: [(text: String, file: String?)] = []
+
+    /// Loads the drawings the definitions name. Call after `InitWindow`.
+    init(definitions: CityDefinitions, assets: GameAssets) {
+        self.assets = assets
+        for building in definitions.buildings {
+            guard let file = building.drawing else { continue }
+            let what = "\(building.name)'s image", before = problems.count
+            if let texture = loadModTexture(file, what, problems: &problems) {
+                if let wrong = ZoneArtLayout.building.check(width: texture.width, height: texture.height) {
+                    problems.append(("\(what) \(wrong)", file))
+                    UnloadTexture(texture)
+                } else {
+                    brought[building.id] = texture
+                }
+            }
+            for index in before..<problems.count { problems[index].text += ", so it's drawn as a \(BuildingSpec.standsOn)" }
+        }
+    }
+
+    /// A building's own drawing, as wide as its tiles, or nil when it looks like what it stands on.
+    func drawing(_ id: String) -> Texture2D? { brought[id] ?? assets.building(id) }
+
+    /// Draws a building whole, as its own drawing or what it stands on, and says whether there was
+    /// either to draw.
+    func draw(_ id: String, in area: Rectangle) -> Bool {
+        if let drawing = drawing(id) {
+            DrawTexturePro(drawing, Rectangle(x: 0, y: 0, width: Float(drawing.width), height: Float(drawing.height)), area, .zero, 0, .white)
+            return true
+        }
+        guard let sheet = assets.tileSheet, let first = MicropolisTiles.firstTile(of: BuildingSpec.standsOn) else { return false }
+        let size = BuildingSpec.standsOn.footprint, tile = Vector2(x: area.width / Float(size), y: area.height / Float(size))
+        for part in 0..<(size * size) {
+            let place = Rectangle(x: area.x + Float(part % size) * tile.x, y: area.y + Float(part / size) * tile.y, width: tile.x, height: tile.y)
+            DrawTexturePro(sheet, TileAtlas.source(first + part), place, .zero, 0, .white)
+        }
+        return true
+    }
+
+    /// Releases every texture. Call before `CloseWindow`.
+    func unload() {
+        for texture in brought.values { UnloadTexture(texture) }
+        brought.removeAll()
+    }
+}

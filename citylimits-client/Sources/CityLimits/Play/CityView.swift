@@ -41,11 +41,11 @@ final class CityView {
     private var waiting: [Int: BuildPlan] = [:]
     private var lastOrder = 0
 
-    init(orders: CityOrders, assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil) {
+    init(orders: CityOrders, assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil, buildingArt: BuildingArt? = nil) {
         let city = orders.city
         (self.city, self.orders) = (city, orders)
         self.assets = assets
-        renderer = MapRenderer(city: city, sheet: assets.tileSheet, zoneTypeArt: zoneTypeArt, building: assets.building)
+        renderer = MapRenderer(city: city, sheet: assets.tileSheet, zoneTypeArt: zoneTypeArt, building: buildingArt?.drawing ?? assets.building)
         explosions.reserveCapacity(Self.mostExplosions)
         camera.resize(to: Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight())))
         let size = Float(MapRenderer.tileSize)

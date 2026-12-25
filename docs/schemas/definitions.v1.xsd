@@ -233,6 +233,10 @@
           </xs:attribute>
         </xs:complexType>
       </xs:element>
+      <!-- What it's drawn with on the map and on its button: a PNG, 48 by 48. Without one, it looks like what it's on. Empty takes it away. -->
+      <xs:element name="art" minOccurs="0">
+        <xs:complexType><xs:attribute name="drawings" type="xs:string"/></xs:complexType>
+      </xs:element>
       <!-- Someone's offer to put one in the city for free, with what backing out costs. A petition that
            never comes takes the deal away. -->
       <xs:element name="deal" minOccurs="0">

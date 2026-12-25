@@ -5,6 +5,9 @@ public struct ZoneArtLayout: Hashable, Sendable {
     public static let tilePixels = 16
     public static let cellPixels = ZoneLayout.size * tilePixels
 
+    /// The one drawing of a mod's building, a single cell.
+    public static let building = ZoneArtLayout(levels: 1, valueClasses: 0)
+
     public let levels: Int
     public let valueClasses: Int
 

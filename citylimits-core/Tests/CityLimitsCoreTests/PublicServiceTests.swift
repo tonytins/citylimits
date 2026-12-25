@@ -54,6 +54,22 @@ struct PublicServiceTests {
 
     /// Funding is kept and replayed, and changes the checksum only while it isn't full, since a
     /// region compares that with older versions'.
+    @Test func aBuildingsDrawingIsReadReplacedAndTakenAway() throws {
+        let folder = URL(fileURLWithPath: "/mods/schools")
+        func apply(_ entry: String, to definitions: CityDefinitions) throws -> CityDefinitions { try definitions.applying([Self.xml(entry)], folder: folder) }
+        let drawn = try apply(#"<building id="school" on="hospital"><art drawings="art/school.png"/></building>"#, to: Self.education)
+        #expect(drawn.building("school")?.drawing == "/mods/schools/art/school.png")
+        #expect(drawn.art.map(\.path) == ["/mods/schools/art/school.png"] && drawn.art[0].layout?.check(width: 48, height: 48) == nil)
+        #expect(ZoneArtLayout.building.check(width: 64, height: 48) == "is 64 by 48 pixels, and needs to be 48 by 48")
+        // It's only for show, so two computers with and without it run the same city.
+        #expect(drawn.checksum() == Self.education.checksum())
+
+        // A later mod that leaves it out leaves it alone.
+        #expect(try apply(#"<building id="school" on="hospital" price="900"/>"#, to: drawn).building("school")?.drawing != nil)
+        #expect(try apply(#"<building id="school" on="hospital"><art/></building>"#, to: drawn) == Self.education)
+        #expect(throws: FormatError.self) { try apply(#"<building id="school" on="hospital"><art drawings="../school.png"/></building>"#, to: drawn) }
+    }
+
     @Test func fundingIsSavedAndReplayed() throws {
         let city = Self.city(), before = city.checksum()
         var log = CommandLog(of: city)

@@ -6,7 +6,8 @@ import CityLimitsText
 enum Tool: CaseIterable, Hashable {
     case query, bulldozer, road, rail, residential, commercial, industrial
     case powerLine, coalPowerPlant, nuclearPowerPlant, fireStation, policeStation, park, stadium, seaport, airport
-    /// Places a building the city was offered. It has no button: the Meet window hands it over.
+    /// Places one of the definitions' buildings: one for sale, in the Civic row, or one the city was
+    /// offered, which the Meet window hands over.
     case building
 
     /// The group it's in, or nil for one with a button of its own.
@@ -121,33 +122,47 @@ enum Tool: CaseIterable, Hashable {
 }
 
 /// What the player holds: one of the game's tools, or a zone tool laying one of the
-/// definitions' zone types, which draws with its core zone's icon until it has its own, or a building
-/// the city was offered.
+/// definitions' zone types, which draws with its core zone's icon until it has its own, or one of
+/// the definitions' buildings.
 struct PaletteTool: Hashable {
     let tool: Tool
     /// The zone type a zone tool lays, or nil for the tool itself.
     let zoneType: ZoneSpec?
-    /// The building the building tool places, for free.
+    /// The building the building tool places.
     let building: BuildingSpec?
+    /// Whether that's one the city was offered, which is free and placed once.
+    let isOffered: Bool
 
     init(_ tool: Tool) {
         self.tool = tool
-        (zoneType, building) = (nil, nil)
+        (zoneType, building, isOffered) = (nil, nil, false)
     }
 
     init(offered building: BuildingSpec) {
         tool = .building
-        (zoneType, self.building) = (nil, building)
+        (zoneType, self.building, isOffered) = (nil, building, true)
+    }
+
+    /// A building's tool, in the Civic row.
+    init(building: BuildingSpec) {
+        tool = .building
+        (zoneType, self.building, isOffered) = (nil, building, false)
     }
 
     /// A zone type's tool, on its core zone's; nil for a type on no core zone there's a tool for.
     init?(zoneType: ZoneSpec) {
         guard let core = Tool.allCases.first(where: { $0.action?.use == zoneType.use && $0.action?.laysZones == true }) else { return nil }
         tool = core
-        (self.zoneType, building) = (zoneType, nil)
+        (self.zoneType, building, isOffered) = (zoneType, nil, false)
     }
 
     var action: BuildAction? { tool.action }
+
+    /// The group whose row it's in, or nil for one with a button of its own, or none.
+    var group: ToolGroup? { building != nil && !isOffered ? .civic : tool.group }
+
+    /// The building held for a place, when it's one the city was offered.
+    var offered: BuildingSpec? { isOffered ? building : nil }
 
     /// What a stroke of it names: the zone type, or the building.
     var type: String? { zoneType?.id ?? building?.id }
@@ -156,13 +171,16 @@ struct PaletteTool: Hashable {
     var name: String { GameText.headlineCase(zoneType?.name ?? building?.name ?? tool.name) }
 
     /// A few letters, for a button whose icon is missing.
-    var shortName: String { zoneType.map { String($0.name.prefix(3)) } ?? tool.shortName }
+    var shortName: String { (zoneType?.name ?? building?.name).map { String($0.prefix(3)) } ?? tool.shortName }
 
-    /// The letter a zone type's button carries over its core zone's icon.
-    var badge: String? { zoneType?.name.first.map { String($0).uppercased() } }
+    /// The letter a zone type's button carries over its core zone's icon, or a building's over what it
+    /// stands on.
+    var badge: String? { (zoneType?.name ?? building?.name)?.first.map { String($0).uppercased() } }
 
     func price(_ definitions: CityDefinitions) -> String {
-        if building != nil { return gameText.string(ToolText.free) }
+        if let building {
+            return building.price.flatMap { isOffered ? nil : gameText.string(ToolText.price, $0) } ?? gameText.string(ToolText.free)
+        }
         return zoneType.map { gameText.string(ToolText.price, $0.price) } ?? tool.price(definitions)
     }
 }
@@ -170,7 +188,7 @@ struct PaletteTool: Hashable {
 /// A button on the strip that opens several tools. Its raw value is its region's name in
 /// `Interface/tools.uix` and its icon's in `Assets/groups`.
 enum ToolGroup: String, CaseIterable {
-    case roads, zones, power, safety, leisure, ports
+    case roads, zones, power, safety, civic, leisure, ports
 
     var name: String {
         switch self {
@@ -178,14 +196,16 @@ enum ToolGroup: String, CaseIterable {
         case .zones: gameText.string(ToolText.zonesGroup)
         case .power: gameText.string(ToolText.powerGroup)
         case .safety: gameText.string(ToolText.safetyGroup)
+        case .civic: gameText.string(ToolText.civicGroup)
         case .leisure: gameText.string(ToolText.leisureGroup)
         case .ports: gameText.string(ToolText.portsGroup)
         }
     }
 
     /// Its tools, and after the zones the definitions' zone types: residential's first, then
-    /// commercial's, then industrial's, each by name.
+    /// commercial's, then industrial's, each by name. The Civic group's are the buildings for sale.
     func tools(_ definitions: CityDefinitions) -> [PaletteTool] {
+        if self == .civic { return CivicGroup.all(in: definitions).flatMap(\.buildings).map(PaletteTool.init(building:)) }
         let own = Tool.allCases.filter { $0.group == self }.map(PaletteTool.init)
         guard self == .zones else { return own }
         let order: [TileUse] = [.residential, .commercial, .industrial]

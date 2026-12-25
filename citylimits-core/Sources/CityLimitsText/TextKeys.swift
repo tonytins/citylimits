@@ -548,6 +548,12 @@ public enum ToolText: String, TextKey {
     case zonesGroup
     case powerGroup
     case safetyGroup
+    case civicGroup
+    case otherBuildings
+    case namePriceAndCost
+    case namePriceAndIncome
+    case serviceReaches
+    case percent
     case leisureGroup
     case portsGroup
     case query
@@ -628,8 +634,9 @@ public enum ToolText: String, TextKey {
     public var variables: Int {
         switch self {
         case .price, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
-            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding, .undone: 1
-        case .tile, .nameAndPrice, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned, .undoneForMoney, .redone: 2
+            .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding, .undone, .percent: 1
+        case .namePriceAndCost, .namePriceAndIncome: 3
+        case .tile, .nameAndPrice, .serviceReaches, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned, .undoneForMoney, .redone: 2
         default: 0
         }
     }

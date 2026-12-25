@@ -85,7 +85,7 @@ They are `rules.xml`, every value written out, as [tuning mods](./modding/tuning
 </rules>
 ```
 
-Art is in `art/`, each file named by its SHA-256 hash, so no name from the mods' folders is in there. That goes for an advisor's or a petitioner's `portrait` too. Players [get both](./network.md#rules-and-art) when they join. It has to be PNG, at most 1 MB a file and 16 MB in all, and an icon at most 512 by 512 pixels. What doesn't fit is left out with a warning, and the zone type looks like its core zone.
+Art is in `art/`, each file named by its SHA-256 hash, so no name from the mods' folders is in there. That goes for a building's drawing, and an advisor's or a petitioner's `portrait`, too. Players [get both](./network.md#rules-and-art) when they join. It has to be PNG, at most 1 MB a file and 16 MB in all, and an icon at most 512 by 512 pixels. What doesn't fit is left out with a warning, and the zone type looks like its core zone.
 
 ## Lines
 

@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.401
+
+- **Buildings from mods can be bought from the tools.** When a mod puts a building up for sale, there's a Civic button after Safety. Its row shows the buildings as they look on the map, by the service they're part of, such as Education, and how many residents that reaches. Pointing at one gives its price and what it costs a year. With no such mod, the tools are as they were.
+- **A mod's building can have its own look.** One with no drawing looks like a hospital, with its first letter on the button.
+
 ## 1.0.305
 
 - **The interface can be larger.** Size, on the Display page of the settings, draws the windows, the bar, the tools, the ticker, and the main menu at 100%, 125%, 150%, or 200%. The city stays the size it was, and so do your photos of it.

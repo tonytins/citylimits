@@ -17,7 +17,7 @@ struct RulesFileTests {
               <facility id="stadium" name="Arena" price="8" demandCap="9" pollution="10"><influences/><description>Loud</description></facility>
               <facility id="seaport" name="Docks"><influences><influence effect="crime" strength="-11" reach="1"/><influence effect="landValue" strength="12" reach="0"/></influences></facility>
               <publicService id="education" name="Schools &amp; more" expectedFrom="33"/><publicService id="health" name="Health"/>
-              <building id="school" on="hospital" name="School" money="-34"><provides service="education" strength="35" reach="6"/></building>
+              <building id="school" on="hospital" name="School" money="-34"><provides service="education" strength="35" reach="6"/><art drawings="f.png"/></building>
               <infrastructure id="road" price="13" carriesPower="false"><description>Bumpy</description></infrastructure>
               <infrastructure id="rail" price="14" carriesPower="true"/>
               <infrastructure id="bridge" price="15"/><infrastructure id="tunnel" price="16"/><infrastructure id="powerLine" price="17"/>
@@ -50,9 +50,10 @@ struct RulesFileTests {
             }
             var expected = definitions
             if var hotel = definitions.zoneTypes["hotel"] {
-                #expect(asked == ["/mods/all/a.png", "/mods/all/b.png", "/mods/all/c.png", "/mods/all/d.png", "/mods/all/e.png"])
+                #expect(asked == ["/mods/all/a.png", "/mods/all/b.png", "/mods/all/c.png", "/mods/all/d.png", "/mods/all/e.png", "/mods/all/f.png"])
                 (hotel.drawings, hotel.icon, hotel.selectedIcon) = ("/somewhere/art/\(Self.art)", "/somewhere/art/\(Self.art)", "/somewhere/art/\(Self.art)")
                 try expected.setZoneType(hotel)
+                for index in expected.buildings.indices where expected.buildings[index].drawing != nil { expected.buildings[index].drawing = hotel.icon }
                 for index in expected.advisors.indices where expected.advisors[index].portrait != nil { expected.advisors[index].portrait = hotel.icon }
             }
             let read = try CityDefinitions(rules: text, art: Self.folder)

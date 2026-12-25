@@ -223,8 +223,8 @@ As feature bands of their own, in this order:
   - [x] Groundwork for 1.0.4xx: a mod's public service and the buildings that provide it, read, checked, in the schema, and kept in a region's rules; and its funding, set by a command, `funding <service> <percent>`, and saved. Nothing in a city goes by a service yet, so its buildings do what they did, as they do in a version that doesn't know services.
 - [ ] **1.0.4xx: Services from mods**, such as education or health, over the buildings of 0.9.2xx's phase 4. A mod names a service and says which of its buildings provide it, and they share one funding. It's the way in for what Micropolis never had; the game adds none itself. Buildings stay 3 by 3. It starts at 1.0.400.
   - [x] Phase 1: services in the city. How many residents a service reaches, by its buildings' strength and reach, and by its funding, which counts for what the buildings do around them too; a condition for petitions, advisors, and the news to go by; and, once a city has the people a mod says, residents who mind being without it, in the mayor's rating. The budget window shows what it costs with the deals until phase 3.
-  - [ ] Phase 2: buttons, on a row of the tool strip that's there only when a mod has something for it, for every building with a price, with the mod's own icons and drawings. From a mock-up first.
-  - [ ] Phase 3: services in the budget, the Query window, and the data views, with an example mod, the modding guides, and a run in a hosted region.
+  - [x] Phase 2: Civic, a group on the tool strip that's there only when a mod has a building with a price. Its row has each building's picture under its public service, with how many residents that reaches, and a building keeps its place in it with no drawing of its own. One drawing from the mod serves the map, the button, and the Query window.
+  - [ ] Phase 3: services in the budget, the Query window, and the data views, and what a building would reach shown while it's being placed, with an example mod, the modding guides, and a run in a hosted region.
   - [ ] Phase 4: groundwork for 1.0.5xx: [Nightwing](https://github.com/tonytins/Nightwing), and a host for scripts that no mod can reach yet.
 - [ ] **1.0.5xx: Scripting**, in Lua, with Nightwing. A mod's script runs beside the city, never inside the simulation: once, in the session or on a region's host. It hears what happens and answers with the commands the developer console and the server take. Whether it may cheat, what it hears, and where it keeps its memory aren't settled yet.
 - [ ] **1.0.6xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
@@ -496,6 +496,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-25 | minor | 1.0.4xx, phase 2: the Civic group, for the buildings mods put up for sale, and a mod's own drawing for a building. Showing what a building would reach while it's placed joins phase 3. |
 | 2026-12-25 | minor | 1.0.4xx begins. Phase 1: a mod's public service works in a city, in its costs, its cover, its conditions, and the mayor's rating. |
 | 2026-12-25 | minor | Groundwork for 1.0.4xx, which 1.0.3xx ends on: public services from mods, which nothing goes by yet. Tony Bark settled 1.0.4xx's plan, and put scripting, with his library Nightwing, ahead of unlocks as 1.0.5xx. |
 | 2026-12-25 | minor | 1.0.3xx, phase 5: a setting for the interface's size. |

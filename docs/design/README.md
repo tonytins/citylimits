@@ -45,6 +45,8 @@ At the left end is what's beyond the city: the Neighbours map's button, in every
 
 Mods can add zone types, which go under the game's own zones, eight to a line. When there are too many for the screen, the lines get longer, and then the buttons smaller, so nothing has to scroll.
 
+Mods can also put buildings up for sale, and then there's a ninth group, Civic, between Safety and Leisure. The buttons left of it move over by one, so Leisure, Ports, and the demand meter stay where they are. Its row has the buildings at the size they have on the map, under the public service they're part of, with how many residents that reaches (`Play/CivicRow.swift`). Those of no service come last, under Other. The title gives a building's price and what it costs or earns a year. One with no drawing of its own looks like the hospital it stands in for, with its first letter in the corner.
+
 The buttons are round, each with a plain icon in one colour, which the game tints: navy, or white on the accent while a group is open or a tool is held. A group is ringed while one of its tools is held and its row is closed. The icons' sources are the SVGs in `icons/`. After changing one, export it at 96 by 96 pixels to `citylimits-client/Sources/CityLimits/Resources/Assets/groups/`:
 
 ```sh
