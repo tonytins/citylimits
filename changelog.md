@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.202
+
+- **Mods can give their ordinances levels**, up to five each. [Tuning mods](docs/modding/tuning.md#levels) says how, and bike lanes in the [Bylaws](docs/modding/examples/bylaws/README.md) example have three.
+- **A mod that changes an ordinance's money or effects takes its levels away**, unless it gives its own. One that makes Neighbourhood Watch cost more no longer leaves Night patrols cheaper.
+
 ## 1.0.201
 
 - **Some ordinances have levels to pick from**, in the city panel's Ordinances tab. Each has its own cost and effects, and can be picked before the ordinance is enacted.

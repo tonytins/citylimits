@@ -272,6 +272,7 @@ struct ZoneTypeTests {
         var watch = try #require(definitions.ordinance("neighbourhoodWatch"))
         watch.petition = CityDefinitions.base.ordinance("neighbourhoodWatch")?.petition
         #expect(watch == CityDefinitions.base.ordinance("neighbourhoodWatch"))
+        #expect(CityOrdinances(definitions: definitions).choices(for: "bikeLanes").map(\.name) == ["Painted", "Behind a kerb", "Whole streets"])
 
         let ordinances = CityOrdinances(definitions: definitions)
         for (condition, standing, id, headline) in [

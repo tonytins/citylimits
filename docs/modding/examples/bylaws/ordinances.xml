@@ -2,11 +2,25 @@
 <definitions version="1"
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
-  <!-- A new ordinance. Its description and headline are in english.dir/_1_ordinances.cst. -->
+  <!-- A new ordinance. Its description and headline are in english.dir/_1_ordinances.cst. The mayor
+       can take it at three levels: its own money and effects are the first, Painted. -->
   <ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
     <effects>
       <effect on="traffic" amount="-10"/>
     </effects>
+    <levels base="Painted">
+      <level id="kerbs" name="Behind a kerb" money="-5">
+        <effects>
+          <effect on="traffic" amount="-20"/>
+        </effects>
+      </level>
+      <level id="wholeStreets" name="Whole streets" money="-8">
+        <effects>
+          <effect on="traffic" amount="-30"/>
+          <effect on="commercialDemand" amount="-20"/>
+        </effects>
+      </level>
+    </levels>
     <petition when="pollution" above="40" priority="65"/>
   </ordinance>
 
@@ -20,7 +34,8 @@
     <petition when="commercialDemand" below="-200" priority="45">Bats Of {city} Want Somewhere Open</petition>
   </ordinance>
 
-  <!-- One of the game's. Only its petition changes: residents wait for crime of 100 without this. -->
+  <!-- One of the game's. Only its petition changes, so it keeps its levels: residents wait for
+       crime of 100 without this. -->
   <ordinance id="neighbourhoodWatch">
     <petition when="crime" above="70" priority="80"/>
   </ordinance>

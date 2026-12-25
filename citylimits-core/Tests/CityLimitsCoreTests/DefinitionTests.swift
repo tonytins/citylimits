@@ -362,14 +362,21 @@ struct DefinitionTests {
             OrdinanceLevel(id: "ignored", name: "Ignored", money: nil, effects: [:]),
         ]))
 
-        // A later mod keeps the levels it says nothing of, replaces them whole, or takes them away.
+        // A later mod keeps the levels when it only words the ordinance or says when it's asked for,
+        // and replaces them whole or takes them away. They go with the numbers they were for.
         func levels(after entry: String) throws -> OrdinanceLevels? {
             try made.applying([Self.xml("<ordinance id=\"bikeLanes\"\(entry)")]).ordinance("bikeLanes")?.levels
         }
-        #expect(try levels(after: #" money="-3"/>"#) == ordinance.levels)
+        #expect(try levels(after: #" name="Cycle lanes"><petition when="never"/></ordinance>"#) == ordinance.levels)
+        #expect(try levels(after: #" money="-3"/>"#) == nil)
+        #expect(try levels(after: "><effects/></ordinance>") == nil)
         #expect(try levels(after: #"><levels base="Some"><level id="more" name="More"/></levels></ordinance>"#)
             == OrdinanceLevels(base: "Some", others: [OrdinanceLevel(id: "more", name: "More", money: nil, effects: nil)]))
         #expect(try levels(after: "><levels/></ordinance>") == nil)
+        // One of the game's that lost its levels stays without them in a region's rules.
+        let watch = try CityDefinitions.base.applying([Self.xml(#"<ordinance id="neighbourhoodWatch" money="-20"/>"#)])
+        #expect(watch.ordinance("neighbourhoodWatch")?.levels == nil)
+        #expect(try CityDefinitions.base.applying(watch.specFiles()) == watch)
         #expect(CityDefinitions.base.ordinances.filter { $0.levels != nil }.map(\.id) == ["neighbourhoodWatch", "pollutionControls"])
     }
 

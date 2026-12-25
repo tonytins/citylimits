@@ -513,7 +513,8 @@ extension CityDefinitions {
                 if let category { ordinances[index].category = category }
                 if let money { ordinances[index].money = money }
                 if let effects { ordinances[index].effects = effects }
-                if let levels { ordinances[index].levels = levels }
+                // Levels are measured from the numbers they came with, so they go when those change.
+                if let levels { ordinances[index].levels = levels } else if money != nil || effects != nil { ordinances[index].levels = nil }
                 if let petition { ordinances[index].petition = petition }
                 if let description { ordinances[index].description = description }
                 return
@@ -731,7 +732,8 @@ extension CityDefinitions {
         try entry.int("money", in: -SpecFormat.maxOrdinanceMoney...SpecFormat.maxOrdinanceMoney)
     }
 
-    // Given levels replace an ordinance's whole, and an empty <levels/> takes them away.
+    // Given levels replace an ordinance's whole, and an empty <levels/> takes them away. So does new
+    // money or effects with no levels beside them.
     private static func ordinanceLevels(_ entry: inout XMLFields) throws(FormatError) -> OrdinanceLevels?? {
         guard var fields = try entry.object("levels") else { return nil }
         let base = try fields.shortText("base")

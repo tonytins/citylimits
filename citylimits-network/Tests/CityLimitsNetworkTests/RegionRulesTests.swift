@@ -25,7 +25,8 @@ struct RegionRulesTests {
             #expect(try kept.checksum() == installed.checksum() && kept == rules.definitions(in: folder))
             #expect(kept.mods.map(\.name) == ["Bylaws", "Parks Advisor", "Tourism"] && kept.mods.allSatisfy { $0.author == "Tony Bark" })
             // Words from a mod's table come along, for players without the mod.
-            #expect(kept.ordinance("bikeLanes")?.description == "A painted lane on every road")
+            #expect(kept.ordinance("bikeLanes")?.description == "A lane of their own on every road")
+            #expect(kept.ordinance("bikeLanes")?.levels?.others.map(\.id) == ["kerbs", "wholeStreets"] && kept.ordinance("neighbourhoodWatch")?.levels != nil)
             let (old, new) = (try #require(installed.zoneTypes["hotel"]), try #require(kept.zoneTypes["hotel"]))
             for (from, to) in zip(old.artFiles, new.artFiles) { #expect(FileManager.default.contentsEqual(atPath: from, andPath: to)) }
             let portrait = try #require(kept.advisors.first { $0.id == "moss" }?.portrait)

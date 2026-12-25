@@ -57,7 +57,7 @@ Words can go in the XML, beside the numbers, or in tables of their own, as [the 
 ```text
 // Bike lanes
 1.bikeLanes.name ^Bike lanes^
-2.bikeLanes.description ^A painted lane on every road^
+2.bikeLanes.description ^A lane of their own on every road^
 3.bikeLanes.petition ^Cyclists Ask {mayor} For A Lane; Pedestrians Ask For It Back^
 ```
 
@@ -321,6 +321,7 @@ A city with an ordinance from a mod that isn't installed keeps it, switched off,
 | `category` | Where it belongs: `money`, `safety`, `environment`, `business`, or `other` | One of those |
 | `money` | What it earns each year for every 1,000 people, or costs, below zero. A city of 10,000 collects about $500 a year in taxes at 7% | -1 000 to 1 000 |
 | `<effects>` | What it does while it is on: an `<effect>` each, with what it's `on` and its `amount`. The list replaces the game's whole, and an empty `<effects/>` takes them all away | Each effect at most once |
+| `<levels>` | The levels the mayor can take it at; see [below](#levels) | Up to four, besides its own |
 | `<petition>` | When residents ask for it; see [below](#when-residents-ask-for-one) | At most one |
 | `<description>` | What it does, in your words. The city panel shows it under the effects | 1 to 120 characters |
 
@@ -359,7 +360,46 @@ Two of them have levels the mayor can pick from. The first is the ordinance's ow
 | | Inspections | -$10 | Industrial pollution -45%, industrial demand -80 |
 | | Strict limits | -$15 | Industrial pollution -60%, industrial demand -140 |
 
-A mod that changes the money or effects of one of these changes its first level. The others keep the game's numbers.
+### Levels
+
+An ordinance can go further than on or off. Give it `<levels>`, and the mayor picks one in the Ordinances tab:
+
+```xml
+<ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
+  <effects>
+    <effect on="traffic" amount="-10"/>
+  </effects>
+  <levels base="Painted">
+    <level id="kerbs" name="Behind a kerb" money="-5">
+      <effects>
+        <effect on="traffic" amount="-20"/>
+      </effects>
+    </level>
+    <level id="wholeStreets" name="Whole streets" money="-8">
+      <effects>
+        <effect on="traffic" amount="-30"/>
+        <effect on="commercialDemand" amount="-20"/>
+      </effects>
+    </level>
+  </levels>
+</ordinance>
+```
+
+The ordinance's own money and effects are its first level, and `base` names it. The others follow in the order you list them, up to five in all.
+
+| Attribute | What it is | Limits |
+|---|---|---|
+| `base`, on `<levels>` | The first level's name | 1 to 80 characters |
+| `id`, on `<level>` | What saved cities know the level by, so keep it once people play with your mod | 1 to 64 letters and digits, starting with a letter; not `base` |
+| `name` | Its name, as the player sees it. A short one fits on the button | 1 to 80 characters |
+| `money` | As for an ordinance. Left out, it's the ordinance's | -1 000 to 1 000 |
+| `<effects>` | As for an ordinance, in place of its effects, not on top of them. Left out, they're the ordinance's, and an empty `<effects/>` has none | Each effect at most once |
+
+- A level can be picked with the ordinance off, for when it's enacted. When residents ask for the ordinance, it's at the level picked.
+- A level's name goes in the XML, not in [a table of words](#its-words).
+- A mod that changes an ordinance keeps its levels if it only changes its name, its petition, or its words. New `money` or `<effects>` take the levels away, since they were made for the old numbers, so give `<levels>` too if you want some. An empty `<levels/>` takes them away and changes nothing else.
+- A city at a level your mod no longer has plays at the first one, and says so when it's opened.
+- Versions before 1.0.200 don't know levels, and play the ordinance at its own numbers.
 
 ### When residents ask for one
 
@@ -420,7 +460,7 @@ An ordinance's words can go in its XML:
 
 ```xml
 <ordinance id="bikeLanes" name="Bike lanes" category="environment" money="-2">
-  <description>A painted lane on every road</description>
+  <description>A lane of their own on every road</description>
   <petition when="pollution" above="40">Cyclists Ask {mayor} For A Lane; Pedestrians Ask For It Back</petition>
 </ordinance>
 ```
