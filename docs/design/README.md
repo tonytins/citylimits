@@ -35,7 +35,7 @@ The rows are laid out for a window 800 pixels high and scale with it. `Shell/Sky
 
 ### Solar panels
 
-Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a Pixelorama project). The one in the game, `Resources/Assets/buildings/solar-panel.png`, is that redrawn at 32 by 32 pixels, in the tile sheet's colours and on its bare ground, so it sits among the other buildings. It keeps the lean, the white frame, and the box behind with its lamp.
+Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a Pixelorama project). The one in the game, `Resources/Assets/buildings/solar-panel.png`, is that redrawn at 32 by 32 pixels, in the tile sheet's colours and on its bare ground, so it sits among the other buildings. It keeps the lean, the white frame, and the box behind with its lamp, and stands on legs, tilted a little to face the sun.
 
 ### The tools
 
