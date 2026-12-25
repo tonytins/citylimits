@@ -437,7 +437,7 @@ public final class Challenge {
                 guard tool.takesType else { throw FormatError("\(action.at("zoneType")): only a zone tool lays a zone type, not \(tool.fileName).") }
                 made.type = type
             }
-            guard tool != .building || made.type != nil else { throw FormatError("\(action.at("zoneType")): is required, to say which building.") }
+            guard !tool.namesBuilding || made.type != nil else { throw FormatError("\(action.at("zoneType")): is required, to say which building.") }
             actions.append((step, made))
         }
         var events: [(Int, Disaster)] = []

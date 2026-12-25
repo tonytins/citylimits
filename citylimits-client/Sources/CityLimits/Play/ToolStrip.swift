@@ -311,6 +311,10 @@ final class ToolStrip {
     }
 
     private func iconSize(_ tool: PaletteTool) -> Vector2 {
+        if let building = tool.building {
+            let side = Float(building.standsOn.footprint * ZoneArtLayout.tilePixels)
+            return Vector2(x: side, y: side)
+        }
         guard let icon = icon(tool, selected: false)?.texture else { return Vector2(x: Self.missingIconSize, y: Self.missingIconSize) }
         return Vector2(x: Float(icon.width), y: Float(icon.height))
     }

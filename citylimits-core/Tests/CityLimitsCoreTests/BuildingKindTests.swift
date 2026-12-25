@@ -331,7 +331,7 @@ struct BuildingKindTests {
         #expect(CityDefinitions.base.building(Self.warehouse)?.price == nil)
         let changed = try #require(definitions.building(Self.warehouse))
         #expect(changed.price == 500 && changed.money == 250 && changed.influences.count == 2)
-        #expect(definitions.buildings.map(\.id) == [Self.warehouse, "seed-vault"])
+        #expect(definitions.buildings.map(\.id) == [Self.warehouse, CityDefinitions.solarPanel, "seed-vault"])
         let kept = try CityDefinitions(rules: definitions.rules { _ in nil }, art: FileManager.default.temporaryDirectory)
         #expect(kept.buildings == definitions.buildings && kept.checksum() == definitions.checksum())
         #expect(definitions.checksum() != CityDefinitions.base.checksum())
@@ -362,7 +362,7 @@ struct BuildingKindTests {
 
     @Test func definitionsHoldOnlySoMany() throws {
         let many = (1...SpecFormat.maxBuildings).map { #"<building id="b\#($0)" on="hospital" name="B"/>"# }
-        #expect(try Self.applying(many.dropLast().joined()).buildings.count == SpecFormat.maxBuildings)
+        #expect(try Self.applying(many.dropLast(CityDefinitions.base.buildings.count).joined()).buildings.count == SpecFormat.maxBuildings)
         #expect(throws: FormatError.self) { try Self.applying(many.joined()) }
     }
 

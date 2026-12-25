@@ -671,6 +671,8 @@ public enum ToolText: String, TextKey {
     case buildingMissing
     case notForSale
     case builtBuilding
+    /// Several small buildings, laid by one drag.
+    case builtBuildings
 
     public var variables: Int {
         switch self {
@@ -678,7 +680,7 @@ public enum ToolText: String, TextKey {
             .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding, .undone, .percent,
             .morePollution, .lessPollution, .moreCrime, .lessCrime, .higherLandValue, .lowerLandValue: 1
         case .namePriceAndCost, .namePriceAndIncome, .serviceWouldReach: 3
-        case .tile, .nameAndPrice, .serviceReaches, .serviceStillReaches, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned, .undoneForMoney, .redone: 2
+        case .tile, .nameAndPrice, .serviceReaches, .serviceStillReaches, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned, .undoneForMoney, .redone, .builtBuildings: 2
         default: 0
         }
     }
@@ -821,6 +823,9 @@ public enum TileText: String, TextKey {
     case aSeaport
     case anAirport
     case damagedBuilding
+    /// One of a mod's that isn't installed.
+    case smallBuilding
+    case aSmallBuilding
 
     public var variables: Int {
         switch self {

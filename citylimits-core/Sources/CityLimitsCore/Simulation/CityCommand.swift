@@ -350,7 +350,7 @@ extension CityCommand {
             let action = try BuildAction.named(values[0], at: "build")
             let type = values.count > 5 ? values[5] : nil
             guard type == nil || action.takesType else { throw FormatError("build: \(values[0]) takes no zone type.") }
-            guard type != nil || action != .building else { throw FormatError("build: \(values[0]) needs the building's id.") }
+            guard type != nil || !action.namesBuilding else { throw FormatError("build: \(values[0]) needs the building's id.") }
             var stroke = BuildStroke(action, try number(1), try number(2), type: type)
             stroke.drag(to: try number(3), try number(4))
             self = .build(stroke)

@@ -142,7 +142,7 @@ extension CitySimulation {
     public var plantCapacity: Int {
         var made = 0
         for y in 0..<map.height {
-            for x in 0..<map.width where map[x, y].isBuildingCenter && map[x, y].use.isPowerPlant { made += definitions.plant(map[x, y].use).capacity }
+            for x in 0..<map.width where map[x, y].isBuildingCenter { made += definitions.power(of: map[x, y], on: map) ?? 0 }
         }
         return made * max(0, ordinances.scaled(.powerCapacity, 100)) / 100
     }

@@ -275,8 +275,8 @@ final class MapRenderer {
     // has no shore or wood edge.
     private func drawPlanned(_ plan: BuildPlan, _ x: Int, _ y: Int) {
         let state = plan.state(x, y)
-        if state.use == BuildingSpec.standsOn, plan.planned(x, y) != nil, let id = plan.type, let drawing = building(id) {
-            draw(drawing, part: state.zonePart, in: Self.place(of: x, y))
+        if state.use.holdsBuildings, plan.planned(x, y) != nil, let drawing = drawing(of: plan.type, on: state.use) {
+            draw(drawing, state, in: Self.place(of: x, y))
             return
         }
         let zoneType = plan.type.flatMap { zoneTypeArt?.drawings(forType: $0, on: state.use) }
@@ -328,16 +328,22 @@ final class MapRenderer {
             return
         }
         let state = city.map[x, y]
-        if state.use == BuildingSpec.standsOn, let kind = city.definitions.building(of: city.map.centerState(x, y), on: city.map), let drawing = building(kind.id) {
-            draw(drawing, part: state.zonePart, in: destination)
+        if state.use.holdsBuildings, let drawing = drawing(of: city.definitions.building(of: city.map.centerState(x, y), on: city.map)?.id, on: state.use) {
+            draw(drawing, state, in: destination)
             return
         }
         draw(index(of: x, y), sheet, destination)
     }
 
+    // A building's own drawing. The tile sheet has nothing 2 by 2, so a small building without one looks
+    // like a solar panel, as a bigger one looks like a hospital.
+    private func drawing(of id: String?, on use: TileUse) -> Texture2D? {
+        id.flatMap(building) ?? (use == .smallBuilding ? building(CityDefinitions.solarPanel) : nil)
+    }
+
     // One tile of a building's own drawing.
-    private func draw(_ drawing: Texture2D, part: Int, in destination: Rectangle) {
-        let size = BuildingSpec.standsOn.footprint, tile = Float(Self.tileSize)
+    private func draw(_ drawing: Texture2D, _ state: TileState, in destination: Rectangle) {
+        let size = state.use.footprint, part = state.zonePart, tile = Float(Self.tileSize)
         let source = Rectangle(x: Float(part % size) * tile, y: Float(part / size) * tile, width: tile, height: tile)
         DrawTexturePro(drawing, source, destination, .zero, 0, .white)
     }

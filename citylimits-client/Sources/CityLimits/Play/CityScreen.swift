@@ -469,7 +469,7 @@ final class CityScreen {
             hint = StrokeText.result(action, result, free: city.builder.buildsForFree || result.cost == 0)
             hintLeft = Self.hintSeconds
             if result.changed { builtAt = (stroke.endX, stroke.endY) }
-            if action == .building, result.changed {
+            if action.namesBuilding, result.changed {
                 tools.hold(offered: nil)
                 petition.placed(stroke.type, in: windows)
             }

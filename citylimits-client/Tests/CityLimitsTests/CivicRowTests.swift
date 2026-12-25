@@ -15,16 +15,34 @@ struct CivicRowTests {
           <building id="school" on="hospital" name="School" price="500" money="-100"><provides service="education"/></building>
           <building id="gift" on="hospital" name="Gift"><provides service="magic"/></building>
           <building id="library" on="hospital" name="Library" price="0"><provides service="education"/></building>
+          <building id="windmill" on="smallBuilding" name="Windmill" price="90" power="30"/>
+          <building id="dynamo" on="hospital" name="Dynamo" power="30"/>
+          <building id="bench" on="smallBuilding" name="Bench" price="5"/>
         </definitions>
         """)])
 
     @Test func itHasWhatsForSaleByService() {
         let groups = CivicGroup.all(in: Self.definitions)
         #expect(groups.map(\.service?.id) == ["education", "health", nil])
-        #expect(groups.map { $0.buildings.map(\.id) } == [["school", "library"], ["clinic"], ["statue"]])
-        #expect(ToolGroup.civic.tools(Self.definitions).map(\.type) == ["school", "library", "clinic", "statue"])
-        // The game itself has nothing for sale, so it has no such group.
+        #expect(groups.map { $0.buildings.map(\.id) } == [["school", "library"], ["clinic"], ["statue", "bench"]])
+        #expect(ToolGroup.civic.tools(Self.definitions).map(\.type) == ["school", "library", "clinic", "statue", "bench"])
+        // The game itself has nothing for sale but power, so it has no such group.
         #expect(CivicGroup.all(in: .base).isEmpty)
+    }
+
+    // What makes power is with the power plants, the game's own first, and a small one is placed by dragging.
+    @Test func whatMakesPowerIsWithThePowerPlants() throws {
+        let power = ToolGroup.power.tools(Self.definitions)
+        #expect(power.map(\.tool).prefix(3) == [.powerLine, .coalPowerPlant, .nuclearPowerPlant] && power.dropFirst(3).map(\.type) == ["solar-panel", "windmill"])
+        #expect(power.allSatisfy { $0.group == .power } && power.last?.action == .smallBuilding)
+        #expect(try PaletteTool(building: #require(Self.definitions.building("school"))).action == .building)
+        #expect(ToolGroup.power.tools(.base).last?.name == "Solar Panel")
+    }
+
+    @Test func aFarmIsCountedOnceItsBuilt() {
+        let one = BuildResult(status: .built, reason: .none, cost: 200, tilesChanged: 4), many = BuildResult(status: .built, reason: .none, cost: 2400, tilesChanged: 48)
+        #expect(StrokeText.result(.smallBuilding, one, free: false) == "Built it for $200")
+        #expect(StrokeText.result(.smallBuilding, many, free: false) == "Built 12 for $2400")
     }
 
     @Test func aBuildingForSaleIsNotOneThatWasOffered() throws {

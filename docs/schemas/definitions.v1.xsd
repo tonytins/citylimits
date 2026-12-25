@@ -206,7 +206,6 @@
     </xs:attribute>
   </xs:complexType>
 
-  <!-- One of the game's, such as tpaw-warehouse, to change it, or a new one, which needs a name. -->
   <!-- A service the game doesn't have, such as education, for buildings to provide. They share its funding. -->
   <xs:complexType name="publicService">
     <!-- Any but fire and police, which service changes. -->
@@ -218,6 +217,7 @@
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="10000000"/></xs:restriction></xs:simpleType>
     </xs:attribute>
   </xs:complexType>
+  <!-- One of the game's, such as solar-panel, to change it, or a new one, which needs a name. -->
   <xs:complexType name="building">
     <xs:all>
       <xs:element name="influences" type="influences" minOccurs="0"/>
@@ -233,7 +233,7 @@
           </xs:attribute>
         </xs:complexType>
       </xs:element>
-      <!-- What it's drawn with on the map and on its button: a PNG, 48 by 48. Without one, it looks like what it's on. Empty takes it away. -->
+      <!-- What it's drawn with on the map and on its button: a PNG, 48 by 48, or 32 by 32 for a small one. Without one, it looks like a hospital, or a solar panel for a small one. Empty takes it away. -->
       <xs:element name="art" minOccurs="0">
         <xs:complexType><xs:attribute name="drawings" type="xs:string"/></xs:complexType>
       </xs:element>
@@ -254,13 +254,18 @@
       <xs:element name="readings" type="readings" minOccurs="0"/>
     </xs:all>
     <xs:attribute name="id" type="id" use="required"/>
+    <!-- hospital is 3 by 3, and smallBuilding 2 by 2. It can't change. -->
     <xs:attribute name="on" use="required">
-      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="hospital"/></xs:restriction></xs:simpleType>
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="hospital"/><xs:enumeration value="smallBuilding"/></xs:restriction></xs:simpleType>
     </xs:attribute>
     <xs:attribute name="name" type="words"/>
     <xs:attribute name="price" type="money"/>
     <xs:attribute name="money">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-100000"/><xs:maxInclusive value="100000"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <!-- How many tiles one can power. One that makes power is with the power plants. -->
+    <xs:attribute name="power" default="0">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="100000"/></xs:restriction></xs:simpleType>
     </xs:attribute>
   </xs:complexType>
 

@@ -1,28 +1,28 @@
 /// Where a zone type's drawings sit in its image, as `docs/modding/templates/zone-types` shows:
 /// the empty zone in the top row's first cell, then a row for each land-value class, low to
-/// high, with the levels left to right. Every cell is one 3 by 3 zone of 16-pixel tiles.
+/// high, with the levels left to right. Every cell of a zone's is one 3 by 3 zone of 16-pixel tiles.
 public struct ZoneArtLayout: Hashable, Sendable {
     public static let tilePixels = 16
     public static let cellPixels = ZoneLayout.size * tilePixels
 
-    /// The one drawing of a mod's building, a single cell.
-    public static let building = ZoneArtLayout(levels: 1, valueClasses: 0)
+    /// The one drawing of a building, a single cell as big as what it stands on.
+    public static func building(on use: TileUse) -> ZoneArtLayout { ZoneArtLayout(levels: 1, valueClasses: 0, cell: use.footprint * tilePixels) }
 
     public let levels: Int
     public let valueClasses: Int
+    private let cell: Int
 
-    public init(levels: Int, valueClasses: Int) {
-        self.levels = levels
-        self.valueClasses = valueClasses
-    }
+    public init(levels: Int, valueClasses: Int) { self.init(levels: levels, valueClasses: valueClasses, cell: Self.cellPixels) }
+
+    private init(levels: Int, valueClasses: Int, cell: Int) { (self.levels, self.valueClasses, self.cell) = (levels, valueClasses, cell) }
 
     /// The layout a zone's image follows, from its levels and classes.
     public init(_ spec: ZoneSpec) {
         self.init(levels: spec.levels, valueClasses: spec.valueClasses)
     }
 
-    public var width: Int { levels * Self.cellPixels }
-    public var height: Int { (1 + valueClasses) * Self.cellPixels }
+    public var width: Int { levels * cell }
+    public var height: Int { (1 + valueClasses) * cell }
 
     /// The drawings the image holds: the empty zone, then each building.
     public var cells: Int { 1 + levels * valueClasses }

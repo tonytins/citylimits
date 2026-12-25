@@ -13,7 +13,7 @@ enum Report {
     private static func numbers(_ fields: [(String, Int)]) -> JSON { .object(fields.map { ($0.0, .int($0.1)) }) }
 
     static func city(_ quarter: RegionLand.Quarter, _ city: CitySimulation) -> JSON {
-        let (budget, year, buildings) = (city.budget, city.estimateBudget(), Buildings(on: city.map))
+        let (budget, year, buildings) = (city.budget, city.estimateBudget(), Buildings(in: city))
         // A mod's author named its ordinances.
         let isOwn = { (id: String) in CityDefinitions.base.ordinance(id) != nil }
         return .object([
@@ -25,7 +25,7 @@ enum Report {
             ("demand", numbers([("residential", city.demand.residential), ("commercial", city.demand.commercial), ("industrial", city.demand.industrial)])),
             ("zones", numbers([("residential", buildings.count(.residential)), ("commercial", buildings.count(.commercial)), ("industrial", buildings.count(.industrial))])),
             ("power", numbers([
-                ("plants", buildings.count(.coalPowerPlant) + buildings.count(.nuclearPowerPlant)), ("capacityTiles", city.power.capacity), ("usedTiles", city.power.poweredTileCount),
+                ("plants", buildings.powerPlants), ("capacityTiles", city.power.capacity), ("usedTiles", city.power.poweredTileCount),
                 ("zonesAndBuildingsWithout", buildings.withoutPower),
             ])),
             ("averages", numbers([
@@ -62,12 +62,18 @@ enum Report {
     private struct Buildings {
         private var counts: [TileUse: Int] = [:]
         private(set) var withoutPower = 0
+        private(set) var powerPlants = 0
 
-        init(on map: TileMap) {
+        init(in city: CitySimulation) {
+            let map = city.map
             for y in 0..<map.height {
                 for x in 0..<map.width where map[x, y].isBuildingCenter {
                     counts[map[x, y].use, default: 0] += 1
-                    if !map[x, y].powered, !map[x, y].use.isPowerPlant { withoutPower += 1 }
+                    if city.definitions.power(of: map[x, y], on: map) != nil {
+                        powerPlants += 1
+                    } else if !map[x, y].powered {
+                        withoutPower += 1
+                    }
                 }
             }
         }
@@ -117,7 +123,7 @@ enum Mark: Character, CaseIterable {
     case grass = ".", water = "~", trees = "t", rubble = ":"
     case road = "+", bridge = "=", rail = "#", powerLine = "|", crossing = "x"
     case residential = "R", residentialEmpty = "r", commercial = "C", commercialEmpty = "c", industrial = "I", industrialEmpty = "i"
-    case coalPlant = "P", nuclearPlant = "N", fireStation = "F", policeStation = "L", park = "K", hospital = "H", church = "U"
+    case coalPlant = "P", nuclearPlant = "N", fireStation = "F", policeStation = "L", park = "K", hospital = "H", church = "U", smallBuilding = "B"
     case stadium = "S", seaport = "W", airport = "A"
     case fire = "*", flood = "%", radiation = "!"
 
@@ -148,6 +154,7 @@ enum Mark: Character, CaseIterable {
         case .park: .park
         case .hospital: .hospital
         case .church: .church
+        case .smallBuilding: .smallBuilding
         case .stadium: .stadium
         case .seaport: .seaport
         case .airport: .airport
@@ -184,6 +191,7 @@ enum Mark: Character, CaseIterable {
         case .park: "park"
         case .hospital: "hospital"
         case .church: "church"
+        case .smallBuilding: "small building, such as a solar panel"
         case .stadium: "stadium"
         case .seaport: "seaport"
         case .airport: "airport"

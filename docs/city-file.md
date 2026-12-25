@@ -119,7 +119,7 @@ A zone or building has its tiles in turn from its first number, across and then 
 
 - **A building has to fit.** Its centre decides what it is, and every other tile is the matching part of it, a hole in it, or, on an empty residential zone, a house. A hole is clear ground, rubble, or a hazard. A part without a centre, a building off the map's edge, or two that overlap, is refused, as is a number not listed here. (A plain `.cty` is [mended](./saving.md#micropolis-cities) instead, since some real ones are broken.)
 - **A zone type a mod adds** is written as its core zone, a hotel as commercial. The `ZTYP` box says which zones are more.
-- **A building the game or a mod adds** is written as a hospital, which it stands on. The `BLDG` box says which hospitals are more.
+- **A building the game or a mod adds** is written as a hospital, which it stands on, or, when it's 2 by 2, as a square of four power lines, 220. The `BLDG` box says which hospitals and lines are more.
 - **No disaster is under way** in a file CityLimits writes, since a city isn't saved during one. Fire and floods have numbers for the sake of `.cty` files, which can hold them.
 
 ## Boxes
@@ -141,7 +141,7 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | [`NBRS`](#nbrs) | The neighbours, made up and real | No deals, and every neighbour is made up |
 | [`CHAL`](#chal) | The challenge a city is being played as | Not a challenge |
 | [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
-| [`BLDG`](#bldg) | The buildings the game or a mod adds | Every one is a hospital |
+| [`BLDG`](#bldg) | The buildings the game or a mod adds | Every one is a hospital, or a square of power lines |
 | [`RATE`](#rate) | What residents make of the mayor | They've no opinion yet, and hold nothing against them |
 | [`USED`](#used) | The mods the city has used, and what each adds | What a missing mod left has no name to it |
 | [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
@@ -227,7 +227,7 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `publicServiceFunding` | list of groups | The funding of each [public service](./schemas/definitions.v1.xsd) from a mod that isn't at full: `service`, text, its id, and `percent`, a number from 0 to 99. One that no installed definitions have is kept and written back. May be missing. Added in 1.0.306 |
 | `publicServicePay` | list of groups | For each public service paid something this year or short of full funding: `service`, text, its id; `paid`, a 64-bit number, this year's money so far, counted as the other money is; and `effect`, a number from 0 to 1000, how well it was funded at the last count. May be missing. Added in 1.0.400 |
 
-`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans`, `ordinanceLevels`, `publicServiceFunding`, `publicServicePay`, and `publicServices` while they're empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, and `yearsBehind` while they're 0. [`RATE`](#rate) is never in it, nor is the mayor's name.
+`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans`, `ordinanceLevels`, `publicServiceFunding`, `publicServicePay`, and `publicServices` while they're empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, `yearsBehind`, and `RSME`'s `buildingCapacity` while they're 0. [`RATE`](#rate) is never in it, nor is the mayor's name.
 
 ### NBRS
 
@@ -297,10 +297,12 @@ Added in 0.9.205.
 
 | Field | Kind | Meaning |
 |---|---|---|
-| `kinds` | list of groups | `id`, text; `core`, text, what it stands on, always `hospital`; and `centres`, a list of numbers, the x and y of each building's centre in turn |
+| `kinds` | list of groups | `id`, text; `core`, text, what it stands on: `hospital`, or, added in 1.0.506, `smallBuilding`, 2 by 2; and `centres`, a list of numbers, the x and y of each building's centre in turn |
 | `turnedDown` | list of text | The ids of the buildings whose [deal](./modding/tuning.md#deals) the mayor turned down or backed out of, which aren't offered until the refusal is over, as `BUDG`'s `turnedDown` has it. They're here because versions before 0.9.206 refuse a city with any but an ordinance's id there. May be missing. Added in 0.9.206 |
 
-An entry counts only while a hospital still stands there. A version that doesn't know the box shows a hospital and counts it as one of the city's own, so it may turn it back into a zone when there are too many. A building no installed mod has stands idle as a hospital, and stays in the file.
+An entry counts only while a hospital still stands there. A version that doesn't know the box shows a hospital and counts it as one of the city's own, so it may turn it back into a zone when there are too many. A building no installed mod has stands idle, and stays in the file.
+
+A `smallBuilding`, such as a solar panel, has its centre in its bottom-right corner. It counts while power lines on land are still at its centre and on its other tiles, or bare ground or rubble, which is a hole in it. A version before 1.0.506 has nothing 2 by 2, so it shows the lines, which carry power but make none, and saves the city with only them.
 
 A deal in force isn't said anywhere: it's in force while its building stands.
 
@@ -339,7 +341,7 @@ Everything the simulation remembers from one step to the next that isn't elsewhe
 | `phase` | number | The step within the count, 0 to 15 |
 | `census` | group | This count's tally so far: `residential`, `commercial`, `industrial`; then last month's people: `residentPopulation`, `commercialPopulation`, `industrialPopulation` |
 | `demand` | group | `residential`, `commercial`, `industrial`, the demand itself; `taxablePopulation`; `residentialPull`, `commercialPull`, `industrialPull`, and `taxPushApplied`, what moved it last; `jobsPerResident` and `workersPerJob`, decimals; `historyCount`; then `residentialHistory`, `commercialHistory`, and `industrialHistory`, lists of 240, the latest first, of which the first `historyCount` are real |
-| `power` | group | `plants`, a list of x and y in turn; `powered`, a list of 100 rows of text, `1` for a tile with power and `0` for one without, or empty before the first trace; `coalPlants`, `nuclearPlants`, `zones`, `poweredBuildings`, `unpoweredBuildings`, `capacity`, and `poweredTiles`; then `brownedOut`, yes or no |
+| `power` | group | `plants`, a list of x and y in turn; `powered`, a list of 100 rows of text, `1` for a tile with power and `0` for one without, or empty before the first trace; `coalPlants`, `nuclearPlants`, `zones`, `poweredBuildings`, `unpoweredBuildings`, `capacity`, and `poweredTiles`; then `brownedOut`, yes or no; then `buildingCapacity`, a number, the tiles that buildings such as solar panels can power, which may be missing and was added in 1.0.506 |
 | `services` | group | `fireStations` and `policeStations`; then `fireRaw`, `policeRaw`, `fire`, and `police`, lists of 195, the strength in each 8 by 8 block before and after it's spread |
 | `community` | group | `hospitals`, `churches`; then `hospitalNeed` and `churchNeed`, 1 for too few, 0, or −1 for too many |
 | `cityMaps` | group | `centerX` and `centerY`, the centre of the city; `landValueAverage`; then lists: `landValue` and `density`, 3,000 each, by 2 by 2 block; `terrain`, 750, by 4 by 4 block; and `commercialRate`, 195, by 8 by 8 block |

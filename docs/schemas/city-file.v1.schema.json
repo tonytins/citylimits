@@ -623,7 +623,7 @@
               "step": { "type": "integer", "minimum": 0 },
               "tool": {
                 "type": "string",
-                "enum": ["Road", "ZoneResidential", "ZoneCommercial", "ZoneIndustrial", "Bulldoze", "CoalPowerPlant", "NuclearPowerPlant", "PowerLine", "FireStation", "PoliceStation", "Park", "Rail", "Stadium", "Seaport", "Airport"]
+                "enum": ["Road", "ZoneResidential", "ZoneCommercial", "ZoneIndustrial", "Bulldoze", "CoalPowerPlant", "NuclearPowerPlant", "PowerLine", "FireStation", "PoliceStation", "Park", "Rail", "Stadium", "Seaport", "Airport", "Building", "SmallBuilding"]
               },
               "fromX": { "type": "integer", "minimum": -512, "maximum": 1023 },
               "fromY": { "type": "integer", "minimum": -512, "maximum": 1023 },
@@ -695,7 +695,7 @@
             "type": "object",
             "properties": {
               "id": { "type": "string", "minLength": 1 },
-              "core": { "type": "string", "enum": ["hospital"] },
+              "core": { "type": "string", "enum": ["hospital", "smallBuilding"] },
               "centres": {
                 "description": "The x and y of each one's centre in turn.",
                 "type": "array",
@@ -837,9 +837,10 @@
             "unpoweredBuildings": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "capacity": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "poweredTiles": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
-            "brownedOut": { "type": "boolean" }
+            "brownedOut": { "type": "boolean" },
+            "buildingCapacity": { "description": "Added in 1.0.506. May be missing.", "type": "integer", "minimum": 0, "maximum": 2147483647, "default": 0 }
           },
-          "required": ["plants", "powered", "coalPlants", "nuclearPlants", "zones", "poweredBuildings", "unpoweredBuildings", "capacity", "poweredTiles", "brownedOut"],
+          "required": ["plants", "powered", "coalPlants", "nuclearPlants", "zones", "poweredBuildings", "unpoweredBuildings", "capacity", "poweredTiles", "brownedOut", "buildingCapacity"],
           "additionalProperties": false
         },
         "services": {

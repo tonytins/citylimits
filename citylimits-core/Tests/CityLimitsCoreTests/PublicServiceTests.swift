@@ -58,7 +58,7 @@ struct PublicServiceTests {
         let drawn = try apply(#"<building id="school" on="hospital"><art drawings="art/school.png"/></building>"#, to: Self.education)
         #expect(drawn.building("school")?.drawing == "/mods/schools/art/school.png")
         #expect(drawn.art.map(\.path) == ["/mods/schools/art/school.png"] && drawn.art[0].layout?.check(width: 48, height: 48) == nil)
-        #expect(ZoneArtLayout.building.check(width: 64, height: 48) == "is 64 by 48 pixels, and needs to be 48 by 48")
+        #expect(ZoneArtLayout.building(on: .hospital).check(width: 64, height: 48) == "is 64 by 48 pixels, and needs to be 48 by 48")
         // It's only for show, so two computers with and without it run the same city.
         #expect(drawn.checksum() == Self.education.checksum())
 

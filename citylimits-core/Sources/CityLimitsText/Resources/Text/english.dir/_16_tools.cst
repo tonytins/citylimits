@@ -97,6 +97,9 @@
 98.higherLandValue ^Higher land value for %s%% of residents^
 99.lowerLandValue ^Lower land value for %s%% of residents^
 
+// Several small buildings, laid by one drag: how many, then what they cost.
+100.builtBuildings ^Built %s %s^
+
 // Undoing and redoing: how many tiles, then what it gives back or costs.
 81.undone ^Undone: %s^
 82.undoneForMoney ^Undone: %s, $%s back^

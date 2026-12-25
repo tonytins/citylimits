@@ -50,8 +50,9 @@ extension CityDefinitions {
         let applied = root.elements("mod")
         guard applied.count <= SpecFolders.maxMods else { throw FormatError("they name \(applied.count) mods; the most is \(SpecFolders.maxMods).") }
         // Every value is written out, so upkeep that isn't there is from before there was any, and
-        // the region goes on without it.
+        // the region goes on without it. So does a building that isn't there.
         self = .base.withoutUpkeep
+        buildings.removeAll { $0.id == Self.solarPanel }
         for var mod in applied {
             let id = try mod.requiredString("id")
             guard SpecFormat.isValidId(id) else { throw FormatError("\(mod.at("id")): '\(id)' needs to be lowercase letters, digits, and single hyphens.") }
@@ -107,7 +108,7 @@ extension CityDefinitions {
     public var art: [Art] {
         zoneTypes.values.sorted { $0.id < $1.id }.flatMap { type in
             type.artFiles.map { Art(path: $0, owner: type.name, layout: $0 == type.drawings ? ZoneArtLayout(type) : nil) }
-        } + buildings.compactMap { building in building.drawing.map { Art(path: $0, owner: building.name, layout: .building) } }
+        } + buildings.compactMap { building in building.drawing.map { Art(path: $0, owner: building.name, layout: .building(on: building.standsOn)) } }
             + advisors.compactMap { advisor in advisor.portrait.map { Art(path: $0, owner: advisor.name) } }
             + petitioners.compactMap { petitioner in petitioner.portrait.map { Art(path: $0, owner: petitioner.name) } }
     }

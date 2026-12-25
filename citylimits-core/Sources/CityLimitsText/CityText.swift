@@ -277,10 +277,14 @@ extension GameText {
             isInBudget = true
             if let traffic { add(.traffic, string(traffic == .none ? QueryText.none : traffic == .light ? .light : .heavy)) }
             add(.funding, string(QueryText.percent, funding))
-        case .building(let money, let fee, let service):
+        case .building(let money, let fee, let service, let power):
             if let money {
                 isInBudget = true
                 add(money < 0 ? .upkeep : .earns, string(QueryText.yearly, "$" + NewsDesk.grouped(abs(money))))
+            }
+            if let power {
+                add(.supplies, string(QueryText.powerTiles, NewsDesk.grouped(power.supplies)))
+                add(.cityPower, string(QueryText.powerUsed, NewsDesk.grouped(power.used), NewsDesk.grouped(power.capacity)))
             }
             if let service {
                 isInBudget = true
@@ -359,6 +363,7 @@ extension GameText {
         case .railAcrossPowerLine, .railDownPowerLine: return string(TileText.railAndPowerLine)
         case .park: return string(Parks.isWooded(x, y) ? TileText.woods : .fountain)
         case .hospital: return definitions.building(of: map.centerState(x, y), on: map)?.name ?? string(TileText.hospital)
+        case .smallBuilding: return definitions.building(of: map.centerState(x, y), on: map)?.name ?? string(TileText.smallBuilding)
         case .church: return string(TileText.church)
         case .coalPowerPlant, .nuclearPowerPlant: return definitions.plant(state.use).name
         case .fireStation, .policeStation: return definitions.service(state.use).name
@@ -406,6 +411,7 @@ extension GameText {
         case .policeStation: .aPoliceStation
         case .hospital: .aHospital
         case .church: .aChurch
+        case .smallBuilding: .aSmallBuilding
         case .stadium: .aStadium
         case .seaport: .aSeaport
         case .airport: .anAirport

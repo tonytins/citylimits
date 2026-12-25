@@ -467,8 +467,8 @@ public enum ScenarioLoader {
             action.type = type
         }
         let building = entry.string("building")
-        guard (building != nil) == (tool == .building) else {
-            throw FormatError("\(entry.at("building")): \(tool == .building ? "is required, to say which one" : "only the Building tool places one, not \(tool.fileName)").")
+        guard (building != nil) == tool.namesBuilding else {
+            throw FormatError("\(entry.at("building")): \(tool.namesBuilding ? "is required, to say which one" : "only the Building and SmallBuilding tools place one, not \(tool.fileName)").")
         }
         action.type = building ?? action.type
         if let text = entry.string("expect") {

@@ -265,7 +265,7 @@ struct ZoneTypeTests {
         #expect(buildings.map(\.id) == ["school", "library", "college"])
         for building in buildings {
             let size = try Self.pngSize(URL(fileURLWithPath: try #require(building.drawing)))
-            #expect(ZoneArtLayout.building.check(width: size.width, height: size.height) == nil)
+            #expect(ZoneArtLayout.building(on: .hospital).check(width: size.width, height: size.height) == nil)
             #expect(building.price != nil && building.money < 0 && building.notes.description != nil)
         }
         // It changes nothing the base game has.

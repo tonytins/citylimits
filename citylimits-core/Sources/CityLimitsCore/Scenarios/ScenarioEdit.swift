@@ -40,7 +40,7 @@ public enum ScenarioWriter {
             let moves = action.toX != action.fromX || action.toY != action.fromY
             return XMLTag("stroke", when + [
                 ("tool", action.tool.fileName), ("zoneType", action.tool.laysZones ? action.type : nil),
-                ("building", action.tool == .building ? action.type : nil),
+                ("building", action.tool.namesBuilding ? action.type : nil),
                 ("expect", action.expectStatus.map { $0.fileName + (action.expectReason.map { ":" + $0.fileName } ?? "") }),
             ], children: [point("from", action.fromX, action.fromY)] + (moves ? [point("to", action.toX, action.toY)] : []))
         })

@@ -108,7 +108,7 @@ The commands are:
 
 | Command | |
 |---|---|
-| `build <tool> <from x> <from y> <to x> <to y> [zone type or building]` | One use of a tool, named as [scenarios](./scenarios.md) name them, such as `build Road 2 10 61 10`. `Building` needs the building's id. One with no price is refused, unless it's [a deal](./modding/tuning.md#deals) the city can take, which placing it does |
+| `build <tool> <from x> <from y> <to x> <to y> [zone type or building]` | One use of a tool, named as [scenarios](./scenarios.md) name them, such as `build Road 2 10 61 10`. `Building`, and `SmallBuilding` for one that's 2 by 2 such as `solar-panel`, need the building's id. One with no price is refused, unless it's [a deal](./modding/tuning.md#deals) the city can take, which placing it does |
 | `tax <percent>` | |
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
 | `funding <public service> <percent>` | A public service's from a mod, by its id, from 0 to 100. Its buildings cost and do that share of what they would |

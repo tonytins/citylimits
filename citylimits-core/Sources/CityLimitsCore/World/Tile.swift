@@ -43,6 +43,8 @@ public enum TileUse: Int, CaseIterable, Comparable, Sendable {
     case stadium
     case seaport
     case airport
+    /// One of the definitions' buildings that's 2 by 2, such as solar panels. The others stand on the hospital.
+    case smallBuilding
 
     public static func < (lhs: TileUse, rhs: TileUse) -> Bool { lhs.rawValue < rhs.rawValue }
 
@@ -58,8 +60,11 @@ public enum TileUse: Int, CaseIterable, Comparable, Sendable {
 
     public var isFacility: Bool { self == .stadium || self == .seaport || self == .airport }
 
+    /// Whether one of the definitions' buildings can stand on it.
+    public var holdsBuildings: Bool { self == .hospital || self == .smallBuilding }
+
     /// Whether its centre can be of a type the definitions add: a zone type, or a building.
-    public var hasTypes: Bool { isZone || self == .hospital }
+    public var hasTypes: Bool { isZone || holdsBuildings }
 
     /// How many tiles a side the use covers: 1 for a tile on its own.
     public var footprint: Int {
@@ -67,6 +72,7 @@ public enum TileUse: Int, CaseIterable, Comparable, Sendable {
         case .residential, .commercial, .industrial, .fireStation, .policeStation, .hospital, .church: ZoneLayout.size
         case .coalPowerPlant, .nuclearPowerPlant, .stadium, .seaport: 4
         case .airport: 6
+        case .smallBuilding: 2
         default: 1
         }
     }
@@ -185,7 +191,7 @@ public struct TileState: Hashable, Sendable, CustomStringConvertible {
         self.valueClass = zoned ? valueClass : 0
         self.house = zoned && part != ZoneLayout.centerPart ? house : 0
         self.powered = powered && size > 1 && part == Footprint.centerPart(size)
-        self.type = use.hasTypes && part == ZoneLayout.centerPart ? type : 0
+        self.type = use.hasTypes && part == Footprint.centerPart(size) ? type : 0
     }
 
     /// Plain grass with nothing on it.

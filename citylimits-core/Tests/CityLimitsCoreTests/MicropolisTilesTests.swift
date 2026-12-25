@@ -84,7 +84,8 @@ struct MicropolisTilesTests {
     }
 
     @Test func everyUseLevelClassAndHouseComesBackWhole() throws {
-        for use in TileUse.allCases where use != .none {
+        // A small building is only power lines here; `SmallBuildingTests` has its way back.
+        for use in TileUse.allCases where use != .none && use != .smallBuilding {
             let size = use.footprint
             let levels = [TileUse.residential: 4, .commercial: 5, .industrial: 4][use] ?? 0
             let classes = use == .industrial ? 2 : 4

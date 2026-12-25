@@ -17,6 +17,11 @@ public enum BuildAction: Int, CaseIterable, Sendable {
     case airport
     /// One of the definitions' buildings, which the stroke names.
     case building
+    /// One of the definitions' buildings that's 2 by 2, which the stroke names. A drag places as many as fit.
+    case smallBuilding
+
+    /// The action that places a building.
+    public init(placing building: BuildingSpec) { self = building.standsOn == .smallBuilding ? .smallBuilding : .building }
 
     /// What the tool puts down, for one that lays zones or places a building.
     public var use: TileUse {
@@ -31,7 +36,8 @@ public enum BuildAction: Int, CaseIterable, Sendable {
         case .stadium: .stadium
         case .seaport: .seaport
         case .airport: .airport
-        case .building: BuildingSpec.standsOn
+        case .building: .hospital
+        case .smallBuilding: .smallBuilding
         default: .none
         }
     }
@@ -39,7 +45,13 @@ public enum BuildAction: Int, CaseIterable, Sendable {
     public var laysZones: Bool { use.isZone }
 
     /// Whether a stroke of it can name a type: a zone type, or the building to place.
-    public var takesType: Bool { laysZones || self == .building }
+    public var takesType: Bool { laysZones || namesBuilding }
+
+    /// Whether it places one of the definitions' buildings, which a stroke of it has to name.
+    public var namesBuilding: Bool { self == .building || self == .smallBuilding }
+
+    /// Whether a drag fills its rectangle with as many as fit side by side, as zones do.
+    public var fillsArea: Bool { laysZones || self == .smallBuilding }
 
     public var placesBuilding: Bool { use != .none && !use.isZone }
 
@@ -89,7 +101,7 @@ public struct BuildResult: Hashable, Sendable {
 public struct BuildStroke: Hashable, Sendable {
     public let action: BuildAction
     /// For a zone tool, the id of the zone type it lays, or nil for its core zone alone; for
-    /// `building`, the building's id.
+    /// `building` and `smallBuilding`, the building's id.
     public let type: String?
     public let startX: Int
     public let startY: Int
@@ -110,30 +122,35 @@ public struct BuildStroke: Hashable, Sendable {
         endY = y
     }
 
-    /// The tiles the stroke covers. A building sits with its centre under the pointer; zones fill
-    /// whole 3 by 3 squares, the first centred on the start; lines run straight along the longer
+    /// The tiles the stroke covers. A building sits with its centre under the pointer; zones and
+    /// small buildings fill whole squares of their size, the first centred on the start; lines run straight along the longer
     /// way of the drag; the bulldozer clears the whole rectangle.
     public var bounds: TileRect {
-        if action.placesBuilding {
-            let size = action.use.footprint
-            return TileRect(x: endX - 1, y: endY - 1, width: size, height: size)
-        }
-        if action.laysZones {
-            let across = Self.zoneSpan(startX, endX)
-            let down = Self.zoneSpan(startY, endY)
+        let size = action.use.footprint
+        if action.fillsArea {
+            let across = Self.span(startX, endX, of: size)
+            let down = Self.span(startY, endY, of: size)
             return TileRect(x: across.first, y: down.first, width: across.length, height: down.length)
         }
+        if action.placesBuilding { return TileRect(x: endX - 1, y: endY - 1, width: size, height: size) }
         guard action.laysLine else { return .spanning(startX, startY, endX, endY) }
         return abs(endX - startX) >= abs(endY - startY)
             ? .spanning(startX, startY, endX, startY)
             : .spanning(startX, startY, startX, endY)
     }
 
+    /// The tiles of the last building it places, the one the pointer is on.
+    var lastBuilding: TileRect {
+        let all = bounds, size = action.use.footprint
+        return TileRect(
+            x: endX >= startX ? all.x + all.width - size : all.x, y: endY >= startY ? all.y + all.height - size : all.y, width: size, height: size)
+    }
+
     // Along one axis: the first zone's centre is at the start, and each further whole zone's
     // worth of drag adds a zone on that side.
-    private static func zoneSpan(_ start: Int, _ end: Int) -> (first: Int, length: Int) {
-        let length = (abs(end - start) / ZoneLayout.size + 1) * ZoneLayout.size
-        return (end >= start ? start - 1 : start + 2 - length, length)
+    private static func span(_ start: Int, _ end: Int, of size: Int) -> (first: Int, length: Int) {
+        let length = (abs(end - start) / size + 1) * size
+        return (end >= start ? start - 1 : start - 1 + size - length, length)
     }
 }
 
@@ -265,7 +282,9 @@ public final class CityBuilder {
 
     /// Works out what a stroke would do, without doing it.
     public func plan(_ stroke: BuildStroke, into plan: BuildPlan) {
-        let bounds = stroke.bounds
+        // What's offered is one building, however far the drag goes.
+        let isOffered = stroke.action.namesBuilding && !buildsForFree && stroke.type.map(isOffered) == true
+        let bounds = isOffered ? stroke.lastBuilding : stroke.bounds
         plan.start(map, bounds)
         plan.lays(type: stroke.type)
         guard bounds.isInside(map) else {
@@ -290,7 +309,7 @@ public final class CityBuilder {
             planParks(bounds, plan)
         case .zoneResidential, .zoneCommercial, .zoneIndustrial:
             guard let id = stroke.type else {
-                planZones(bounds, stroke.action.use, price: definitions.zone(stroke.action.use).price, type: 0, plan)
+                planFootprints(bounds, stroke.action.use, price: definitions.zone(stroke.action.use).price, type: 0, plan)
                 break
             }
             guard let type = definitions.zoneTypes[id], type.use == stroke.action.use else {
@@ -302,13 +321,12 @@ public final class CityBuilder {
                 plan.refuse(.tooManyZoneTypes)
                 return
             }
-            planZones(bounds, type.use, price: type.price, type: number, plan)
-        case .building:
-            guard let id = stroke.type, let building = definitions.building(id) else {
+            planFootprints(bounds, type.use, price: type.price, type: number, plan)
+        case .building, .smallBuilding:
+            guard let id = stroke.type, let building = definitions.building(id), building.standsOn == stroke.action.use else {
                 plan.refuse(.unknownBuilding)
                 return
             }
-            let isOffered = !buildsForFree && isOffered(id)
             guard let price = isOffered || buildsForFree ? 0 : building.price else {
                 plan.refuse(.notForSale)
                 return
@@ -317,10 +335,10 @@ public final class CityBuilder {
                 plan.refuse(.tooManyZoneTypes)
                 return
             }
-            planFootprint(bounds.x, bounds.y, stroke.action.use, price: price, type: number, plan)
+            planFootprints(bounds, building.standsOn, price: price, type: number, isPowered: building.power > 0, plan)
             if isOffered { plan.waive() }
         case .coalPowerPlant, .nuclearPowerPlant, .fireStation, .policeStation, .stadium, .seaport, .airport:
-            planFootprint(bounds.x, bounds.y, stroke.action.use, price: definitions.cost(of: stroke.action), plan)
+            planFootprint(bounds.x, bounds.y, stroke.action.use, price: definitions.cost(of: stroke.action), isPowered: stroke.action.use.isPowerPlant, plan)
         }
 
         if buildsForFree { plan.waive() }
@@ -444,18 +462,18 @@ public final class CityBuilder {
         }
     }
 
-    // Zones are laid as a grid, each one going down whole or not at all.
-    private func planZones(_ bounds: TileRect, _ use: TileUse, price: Int, type: Int, _ plan: BuildPlan) {
-        for top in stride(from: bounds.y, to: bounds.y + bounds.height, by: ZoneLayout.size) {
-            for left in stride(from: bounds.x, to: bounds.x + bounds.width, by: ZoneLayout.size) {
-                planFootprint(left, top, use, price: price, type: type, plan)
+    // Zones and small buildings are laid as a grid, each one going down whole or not at all.
+    private func planFootprints(_ bounds: TileRect, _ use: TileUse, price: Int, type: Int, isPowered: Bool = false, _ plan: BuildPlan) {
+        for top in stride(from: bounds.y, to: bounds.y + bounds.height, by: use.footprint) {
+            for left in stride(from: bounds.x, to: bounds.x + bounds.width, by: use.footprint) {
+                planFootprint(left, top, use, price: price, type: type, isPowered: isPowered, plan)
             }
         }
     }
 
     // A zone or building goes down whole or not at all, on ground with nothing on it; trees and
     // rubble are cleared first, at a price. Its centre is one tile in from its top-left corner.
-    private func planFootprint(_ left: Int, _ top: Int, _ use: TileUse, price: Int, type: Int = 0, _ plan: BuildPlan) {
+    private func planFootprint(_ left: Int, _ top: Int, _ use: TileUse, price: Int, type: Int = 0, isPowered: Bool, _ plan: BuildPlan) {
         let size = use.footprint
         let center = map[left + 1, top + 1]
         let centerOf = map.centerOf(left, top)
@@ -483,11 +501,11 @@ public final class CityBuilder {
 
         for row in 0..<size {
             for column in 0..<size {
-                // A plant has power from the moment it is placed, as in Micropolis; the rest wait
-                // for the scan.
+                // What makes power has it from the moment it's placed, as in Micropolis; the rest
+                // wait for the scan.
                 let part = Footprint.part(column: column, row: row, size: size)
                 plan.change(
-                    left + column, top + row, TileState(.grass, use, zonePart: part, powered: use.isPowerPlant, type: type), cost: 0)
+                    left + column, top + row, TileState(.grass, use, zonePart: part, powered: isPowered, type: type), cost: 0)
             }
         }
         plan.addCost(cost)
@@ -495,7 +513,7 @@ public final class CityBuilder {
 
     // The bulldozer clears lines, trees, and rubble tile by tile, for $1 each. A zone or building
     // comes down only when its centre is in the stroke: all its tiles turn to rubble, for $1, and the
-    // fee when a deal put it there.
+    // fee when a deal put it there. A small building has no middle tile to aim for, so any of its tiles does.
     private func planBulldozer(_ bounds: TileRect, _ plan: BuildPlan) {
         for y in bounds.y..<(bounds.y + bounds.height) {
             for x in bounds.x..<(bounds.x + bounds.width) {
@@ -505,6 +523,7 @@ public final class CityBuilder {
                     continue
                 }
                 if state.hasFootprint {
+                    guard state.use != .smallBuilding else { continue }
                     let center = map.centerOf(x, y)
                     if !bounds.contains(center.x, center.y) { plan.skip(.partOfAZone) }
                     continue
@@ -517,8 +536,10 @@ public final class CityBuilder {
             }
         }
 
-        for y in bounds.y..<(bounds.y + bounds.height) {
-            for x in bounds.x..<(bounds.x + bounds.width) where map[x, y].isBuildingCenter {
+        // A small building's centre is its bottom-right tile, so one can be a tile past the stroke's edge.
+        for y in bounds.y...min(bounds.y + bounds.height, map.height - 1) {
+            for x in bounds.x...min(bounds.x + bounds.width, map.width - 1) where map[x, y].isBuildingCenter {
+                guard bounds.contains(x, y) || map[x, y].use == .smallBuilding else { continue }
                 // A tile burning, flooded, or radioactive stays so: the bulldozer can't clear
                 // fire, water, or radiation, as in Micropolis.
                 let size = map[x, y].use.footprint

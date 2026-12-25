@@ -381,11 +381,13 @@ public final class CitySimulation {
                 }
                 guard state.isBuildingCenter else { continue }
 
-                let powered = power.visit(map, x, y)
+                let powered = power.visit(map, x, y, definitions: definitions)
                 if state.use.isCommunityBuilding {
                     repairNowAndThen(x, y, every: Self.communityRepairCounts)
                     // One of the definitions' buildings is no hospital of the city's own.
                     if state.type == 0 { community.visit(map, &random, x, y, hazards: hazards) }
+                } else if state.use == .smallBuilding {
+                    repairNowAndThen(x, y, every: Self.communityRepairCounts)
                 } else if state.use.isPowerPlant {
                     // As Micropolis does, a nuclear plant may melt down as the scan passes it; the
                     // dice are rolled whether meltdowns are on or not.
@@ -570,7 +572,7 @@ public final class CitySimulation {
         case .policeFunding: budget.policeEffect * CityBudget.fullFunding / CityBudget.fullServiceEffect
         case .funds: treasury.funds
         case .month: date.month
-        case .powerPlants: countBuildings([.coalPowerPlant, .nuclearPowerPlant])
+        case .powerPlants: countPowerPlants()
         case .nuclearPlants: countBuildings([.nuclearPowerPlant])
         case .fireStations: countBuildings([.fireStation])
         case .policeStations: countBuildings([.policeStation])
@@ -596,7 +598,7 @@ public final class CitySimulation {
         case .needRail:
             return power.zones > Self.zonesBeforeRailIsNeeded && power.zones > railTiles
         case .needPower:
-            return power.zones > Self.zonesBeforePowerIsNeeded && power.coalPlants + power.nuclearPlants == 0 && neighbours.powerEntries().isEmpty
+            return power.zones > Self.zonesBeforePowerIsNeeded && power.plants.isEmpty && neighbours.powerEntries().isEmpty
         case .needStadium:
             return facilities.checkStadium(census, cap: definitions.facility(.stadium).demandCap)
         case .needSeaport:
@@ -1049,7 +1051,7 @@ public final class CitySimulation {
     private func visitBuildings() {
         for y in 0..<map.height {
             for x in 0..<map.width where map[x, y].isBuildingCenter {
-                power.visit(map, x, y)
+                power.visit(map, x, y, definitions: definitions)
             }
         }
     }

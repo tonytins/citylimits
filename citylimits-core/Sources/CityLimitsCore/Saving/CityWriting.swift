@@ -241,7 +241,7 @@ extension CitySimulation {
         return .object([
             ("plants", ints(power.plants.flatMap { [$0.x, $0.y] })), ("powered", rows), ("coalPlants", .int(power.coalPlants)),
             ("nuclearPlants", .int(power.nuclearPlants)), ("zones", .int(power.zones)), ("poweredBuildings", .int(power.poweredBuildings)),
-            ("unpoweredBuildings", .int(power.unpoweredBuildings)), ("capacity", .int(power.capacity)),
+            ("unpoweredBuildings", .int(power.unpoweredBuildings)), ("capacity", .int(power.capacity)), ("buildingCapacity", .int(power.buildingCapacity)),
             ("poweredTiles", .int(power.poweredTileCount)), ("brownedOut", .bool(power.isBrownedOut)),
         ])
     }

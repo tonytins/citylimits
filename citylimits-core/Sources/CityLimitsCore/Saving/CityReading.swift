@@ -32,7 +32,7 @@ extension CitySimulation {
         if var zoneTypes = try fields("zoneTypes") { notes += try zoneTypes.applyZoneTypes(to: tiles.map, definitions) }
         var refusedDeals: [String] = []
         if var buildings = try fields("buildings") {
-            try buildings.applyBuildings(to: tiles.map)
+            try buildings.applyBuildings(to: tiles.map, words: body.map)
             refusedDeals = try buildings.refusedDeals()
         }
         try checkZones(tiles.map, definitions)
@@ -169,9 +169,35 @@ private extension JSONFields {
     }
 
     /// Marks each building's centre, as `applyZoneTypes` does a zone's. One the definitions don't
-    /// have stands idle.
-    mutating func applyBuildings(to map: TileMap) throws(FormatError) {
-        _ = try applyTypes("kinds", places: "centres", to: map, of: { $0 == BuildingSpec.standsOn })
+    /// have stands idle. The map's words have a small building as a square of power lines, since versions
+    /// before 1.0.506 have nothing its size, so those are made one again first.
+    mutating func applyBuildings(to map: TileMap, words: [Int]) throws(FormatError) {
+        for item in try requiredArray("kinds") {
+            var kind = try JSONFields(item, at: at("kinds"))
+            guard try kind.string("core") == "\(TileUse.smallBuilding)" else { continue }
+            let centres = try kind.ints("centres") ?? []
+            for index in stride(from: 0, to: centres.count - 1, by: 2) {
+                Self.raiseSmallBuilding(centerX: centres[index], centerY: centres[index + 1], on: map, words: words)
+            }
+        }
+        _ = try applyTypes("kinds", places: "centres", to: map, of: \.holdsBuildings)
+    }
+
+    // Turns a square of power lines into a small building with no type yet. A tile of it that's bare is a
+    // hole in it. It stays as it is when anything else stands there, as an earlier version may have built.
+    private static func raiseSmallBuilding(centerX: Int, centerY: Int, on map: TileMap, words: [Int]) {
+        guard map.contains(centerX, centerY), map.contains(centerX - 1, centerY - 1) else { return }
+        let size = TileUse.smallBuilding.footprint
+        let pieces = (0..<Footprint.parts(size)).map { part in
+            let offset = Footprint.offsetFromCenter(part: part, size: size)
+            return (part: part, x: centerX + offset.dx, y: centerY + offset.dy)
+        }
+        let line = TileState(.grass, .powerLine)
+        guard map[centerX, centerY] == line, pieces.allSatisfy({ map[$0.x, $0.y] == line || (map[$0.x, $0.y].use == .none && map[$0.x, $0.y].kind != .water) }) else { return }
+        let isPowered = words[centerY * map.width + centerX] & MicropolisTiles.poweredFlag != 0
+        for piece in pieces where map[piece.x, piece.y] == line {
+            map.setState(piece.x, piece.y, TileState(.grass, .smallBuilding, zonePart: piece.part, powered: isPowered))
+        }
     }
 
     /// The ids of the deals the mayor turned down, from the ids of their buildings.
@@ -629,6 +655,8 @@ private extension JSONFields {
         }
         power.coalPlants = try requiredCount("coalPlants")
         power.nuclearPlants = try requiredCount("nuclearPlants")
+        // Missing in a city from before 1.0.506, whose buildings made none.
+        power.buildingCapacity = try int("buildingCapacity", in: 0...Int(Int32.max)) ?? 0
         power.zones = try requiredCount("zones")
         power.poweredBuildings = try requiredCount("poweredBuildings")
         power.unpoweredBuildings = try requiredCount("unpoweredBuildings")

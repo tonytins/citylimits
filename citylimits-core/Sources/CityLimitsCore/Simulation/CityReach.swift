@@ -60,7 +60,7 @@ final class CityReach {
         }
         providers = stations + definitions.buildings.compactMap { building in
             building.provides.map {
-                Provider(kind: Kind(use: BuildingSpec.standsOn, building: building.id), service: .publicService($0.service), strength: $0.strength, reach: $0.reach)
+                Provider(kind: Kind(use: building.standsOn, building: building.id), service: .publicService($0.service), strength: $0.strength, reach: $0.reach)
             }
         }
         map.watch { [weak self] _, _ in self?.countedAt = nil }
@@ -144,11 +144,13 @@ final class CityReach {
 }
 
 extension TileMap {
-    /// Whether a road or rail runs beside the zone or building centred here. Read from the map, as the
+    /// Whether a road or rail runs beside the zone or building centred here, which is 3 by 3, or 2 by 2. Read from the map, as the
     /// road network waits for the city's next tick to take in a new road.
     func isReached(_ x: Int, _ y: Int) -> Bool {
-        (-1...1).contains { d in
-            [(d, -2), (d, 2), (-2, d), (2, d)].contains { state(atOrDefault: x + $0.0, y + $0.1).carriesTrips }
+        // How far past the centre its last row and column are.
+        let last = state(atOrDefault: x, y).use == .smallBuilding ? 0 : 1
+        return (-1...last).contains { d in
+            [(d, -2), (d, last + 1), (-2, d), (last + 1, d)].contains { state(atOrDefault: x + $0.0, y + $0.1).carriesTrips }
         }
     }
 }
@@ -164,16 +166,20 @@ extension CitySimulation {
     /// would change the pollution, the crime, and the land value. Nil for a stroke of anything else, for a
     /// building that does nothing around it, and off the map.
     public func reachIfBuilt(_ stroke: BuildStroke) -> ReachPreview? {
-        // A building's centre is where the stroke ends.
-        let (use, x, y) = (stroke.action.use, stroke.endX, stroke.endY)
-        guard stroke.action.placesBuilding, map.contains(x, y) else { return nil }
-        let building = stroke.action == .building ? stroke.type.flatMap(definitions.building) : nil
-        guard stroke.action != .building || building != nil else { return nil }
+        // A stroke can name any place at all, so where it is comes before its tiles are worked out.
+        guard stroke.action.placesBuilding, map.contains(stroke.endX, stroke.endY),
+            !stroke.action.fillsArea || map.contains(stroke.startX, stroke.startY)
+        else { return nil }
+        // Of several, it's the last one's.
+        let bounds = stroke.lastBuilding
+        let (use, x, y) = (stroke.action.use, bounds.x + 1, bounds.y + 1)
+        let building = stroke.action.namesBuilding ? stroke.type.flatMap(definitions.building) : nil
+        guard !stroke.action.namesBuilding || building != nil else { return nil }
 
         let added = reach.adding(use, building: building?.id, x, y, at: tickCount)
         // What a service is funded at counts from the next count, even when nothing of it stands yet.
         let effect = added.map { self.effect(of: $0.service).next } ?? CityBudget.fullServiceEffect
-        let changes = changesIfBuilt(stroke.bounds, use, building, effect: building?.provides == nil ? CityBudget.fullServiceEffect : effect)
+        let changes = changesIfBuilt(bounds, use, building, effect: building?.provides == nil ? CityBudget.fullServiceEffect : effect)
         if let added {
             let before = reach.grid(of: added.service, at: tickCount)
             return ReachPreview(

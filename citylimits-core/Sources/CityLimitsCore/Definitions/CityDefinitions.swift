@@ -144,8 +144,14 @@ public struct CityDefinitions: Hashable, Sendable {
     /// The building a centre is, or nil when it's one of the engine's own, or one these definitions
     /// don't have, as when the mod that adds it isn't installed.
     public func building(of center: TileState, on map: TileMap) -> BuildingSpec? {
-        guard center.use == BuildingSpec.standsOn, center.type > 0 else { return nil }
-        return map.typeID(center.type).flatMap(building)
+        guard center.use.holdsBuildings, center.type > 0, let building = map.typeID(center.type).flatMap(building), building.standsOn == center.use else { return nil }
+        return building
+    }
+
+    /// How many tiles the power plant or building centred here can power, or nil for one that makes no power.
+    public func power(of center: TileState, on map: TileMap) -> Int? {
+        if center.use.isPowerPlant { return plant(center.use).capacity }
+        return building(of: center, on: map).flatMap { $0.power > 0 ? $0.power : nil }
     }
 
     public func lender(_ id: String) -> LenderSpec? {
@@ -177,6 +183,9 @@ public struct CityDefinitions: Hashable, Sendable {
 }
 
 extension CityDefinitions {
+    /// The id of the game's own small building, which one with no drawing of its own looks like.
+    public static let solarPanel = "solar-panel"
+
     /// The base game, with Micropolis' numbers; ordinances and influences are CityLimits' own, as
     /// Tony Bark chose them.
     public static let base = CityDefinitions(
@@ -219,6 +228,8 @@ extension CityDefinitions {
                 id: "tpaw-warehouse", name: "TPaw warehouse", money: 250,
                 influences: [InfluenceSpec(effect: .crime, strength: 40, reach: 2), InfluenceSpec(effect: .pollution, strength: 40, reach: 2)],
                 deal: DealSpec(petitioner: "draxon", fee: 500, rating: -6, petition: PetitionSpec(condition: .budgetTrouble, priority: 51))),
+            // Fourteen match a coal plant's power for a little less money and no smoke, on over three times the land.
+            BuildingSpec(id: solarPanel, name: "Solar panel", standsOn: .smallBuilding, price: 200, money: -4, power: 50),
         ],
         infrastructure: InfrastructureSpec(
             road: 10, bridge: 50, rail: 20, tunnel: 100, powerLine: 5, underwaterPowerLine: 25, park: 10, parkUpkeep: 5,

@@ -216,27 +216,29 @@ The base game's are CityLimits' own, not Micropolis': a stadium raises land valu
 </definitions>
 ```
 
-A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. One with a `price` is for sale, in the **Civic** group of the tools, which is there only when something is. One without can come by [a deal](#deals), a [scenario](../scenarios.md#actions), or [a command](../server.md). Before 1.0.401 there was no Civic group, and every building looked like a hospital.
+A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. One with a `price` is for sale, in the **Civic** group of the tools, which is there only when something is, or in the **Power** group when it makes power. One without can come by [a deal](#deals), a [scenario](../scenarios.md#actions), or [a command](../server.md). Before 1.0.401 there was no Civic group, and every building looked like a hospital.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
 | `id` | The building's id. Saved cities keep it | Lowercase letters, digits, and single hyphens, up to 64 characters |
-| `on` | What it stands on, which gives it its size, 3 by 3, and its look until it has its own. An older CityLimits shows this in its place | `hospital`, and required each time |
+| `on` | What it stands on, which gives it its size: `hospital`, 3 by 3, or, since 1.0.506, `smallBuilding`, 2 by 2, which is placed as many at a time as the player drags over. It can't change once the building has it, and an older CityLimits refuses a mod with a `smallBuilding` | `hospital` or `smallBuilding`, and required each time |
 | `name` | Its name, as the tile readout shows it. A new one needs one | 1 to 80 characters |
 | `price` | What one costs to build. One without a price isn't for sale | 0 to 1 000 000 |
-| `money` | What one earns each year, or below zero what it costs. One without power earns nothing, but costs as much. It's with the deals in the budget, or for one that provides [a public service](#public-services), what it costs is that service's. 0 when left out | -100 000 to 100 000 |
+| `money` | What one earns each year, or below zero what it costs. One without power earns nothing, but costs as much. It's with the deals in the budget, or for one that provides [a public service](#public-services), what it costs is that service's. What one that makes power costs is with the power plants. 0 when left out | -100 000 to 100 000 |
+| `power` | How many tiles one can power. It always has power itself, and counts as a power plant wherever the game asks for one. One that provides a public service stays in the **Civic** group. An older CityLimits leaves this out, so its building makes none. 0 when left out. Added in 1.0.506 | 0 to 100 000 |
 | `<influences>` | What a powered one does to the land around it, as [a facility's](#facilities) do. The list replaces the one there | Each effect at most once |
 | `<provides>` | What it does for [a public service](#public-services) | At most one |
-| `<art>` | How it looks on the map, on its button, and in the Query window: `drawings` names a PNG in the mod's folder, 48 by 48 pixels. Without one it looks like a hospital, with its first letter on the button. An empty `<art/>` takes it away | At most one |
+| `<art>` | How it looks on the map, on its button, and in the Query window: `drawings` names a PNG in the mod's folder, 48 by 48 pixels, or 32 by 32 for a `smallBuilding`. Without one it looks like a hospital, or a small one like a solar panel, with its first letter on the button. An empty `<art/>` takes it away | At most one |
 | `<deal>` | Someone's offer to put one in the city for free; see [below](#deals) | At most one |
 
-It isn't one of the city's hospitals, though it burns, is bulldozed, and is repaired like one. A city can use up to 255 zone types and buildings together, and the definitions hold up to 64 buildings. Without the mod, a city's buildings stand as hospitals that do nothing, and are back once it is.
+It isn't one of the city's hospitals, though it burns, is bulldozed, and is repaired like one. A city can use up to 255 zone types and buildings together, and the definitions hold up to 64 buildings. Without the mod, a city's buildings stand there doing nothing, and are back once it is.
 
-The base game has one:
+The base game has two:
 
-| `id` | Name | Price | Money a year | Influences |
-|---|---|---|---|---|
-| `tpaw-warehouse` | TPaw warehouse | Not for sale, but there's a deal | +$250 | Crime +40 and pollution +40, both with reach 2 |
+| `id` | Name | Price | Money a year | Power | Influences |
+|---|---|---|---|---|---|
+| `tpaw-warehouse` | TPaw warehouse | Not for sale, but there's a deal | +$250 | None | Crime +40 and pollution +40, both with reach 2 |
+| `solar-panel` | Solar panel, a `smallBuilding` | $200 | -$4 | 50 tiles | None |
 
 ### Deals
 

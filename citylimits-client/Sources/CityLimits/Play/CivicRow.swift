@@ -9,7 +9,7 @@ struct CivicGroup {
     let buildings: [BuildingSpec]
 
     static func all(in definitions: CityDefinitions) -> [CivicGroup] {
-        let sold = definitions.buildings.filter { $0.price != nil }
+        let sold = definitions.buildings.filter { $0.price != nil && !$0.isPowerSource }
         let services: [PublicServiceSpec?] = definitions.publicServices.map { $0 } + [nil]
         return services.map { service in CivicGroup(service: service, buildings: sold.filter { $0.provides?.service == service?.id }) }
             .filter { !$0.buildings.isEmpty }

@@ -32,6 +32,13 @@ public struct CityQuery: Hashable, Sendable {
         public let reached: Int
     }
 
+    /// What a building that makes power adds: how many tiles it can power, and what the whole city uses and has.
+    public struct PowerPart: Hashable, Sendable {
+        public let supplies: Int
+        public let used: Int
+        public let capacity: Int
+    }
+
     /// What only this kind of thing has to tell.
     public enum Details: Hashable, Sendable {
         /// How far a zone has grown, the houses on one with no building yet, and its people, as the
@@ -44,9 +51,9 @@ public struct CityQuery: Hashable, Sendable {
         /// Both shares are in percent.
         case station(upkeep: Int, funding: Int, cover: Int)
         /// What one of the definitions' buildings is making a year now, or below zero what it costs,
-        /// or nil for one with no money in it, what backing out of the deal it stands by costs, if any, and
-        /// what it does for the public service it's part of, if it is.
-        case building(money: Int?, fee: Int?, service: ServicePart? = nil)
+        /// or nil for one with no money in it, what backing out of the deal it stands by costs, if any,
+        /// what it does for the public service it's part of, if it is, and the power it makes, if it does.
+        case building(money: Int?, fee: Int?, service: ServicePart? = nil, power: PowerPart? = nil)
         /// What a stadium, seaport, or airport costs a year, and the kind of zone it lets go on growing.
         case facility(upkeep: Int, serves: TileUse)
         /// A road's traffic, or nil for rail alone, and the share of its upkeep it was paid, in percent.
@@ -98,8 +105,8 @@ public struct CityQuery: Hashable, Sendable {
         guard state.use != .none else { return nil }
         (self.x, self.y, self.state) = (center.x, center.y, state)
         condition = Self.condition(of: state, city.hazards, center.x, center.y)
-        // A plant powers itself.
-        isPowered = state.use.isPowerPlant ? nil : state.hasFootprint ? state.powered : state.hasPowerLine ? city.power.hasPower(center.x, center.y) : nil
+        // What makes power powers itself.
+        isPowered = city.definitions.power(of: state, on: map) != nil ? nil : state.hasFootprint ? state.powered : state.hasPowerLine ? city.power.hasPower(center.x, center.y) : nil
         let provides = city.definitions.building(of: state, on: map)?.provides != nil
         isReached = state.isZoned || state.use.isService || provides ? map.isReached(center.x, center.y) : nil
         details = Self.details(of: state, in: city, center.x, center.y, isReached: isReached)
@@ -166,7 +173,11 @@ public struct CityQuery: Hashable, Sendable {
         if let building = definitions.building(of: state, on: city.map) {
             return .building(
                 money: money(of: building, isPowered: state.powered, in: city), fee: building.deal?.fee,
-                service: part(of: building, isPowered: state.powered, isReached: isReached ?? false, in: city))
+                service: part(of: building, isPowered: state.powered, isReached: isReached ?? false, in: city),
+                power: building.power > 0
+                    ? PowerPart(
+                        supplies: max(0, city.ordinances.scaled(.powerCapacity, building.power)), used: city.power.poweredTileCount, capacity: city.power.capacity)
+                    : nil)
         }
         switch state.use {
         case .stadium: return .facility(upkeep: definitions.facility(.stadium).upkeep, serves: .residential)

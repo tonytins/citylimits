@@ -33,6 +33,10 @@ FNN's helicopter flies past now and then: in from above on the right, across the
 
 The rows are laid out for a window 800 pixels high and scale with it. `Shell/Skyline.swift` picks the buildings from a seed, so it's the same city every time. **Moving skyline** in the settings holds it still, and the menu then appears in its place rather than being towed. **Skip intro** brings the menu up as soon as the game has loaded.
 
+### Solar panels
+
+Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a Pixelorama project). The one in the game, `Resources/Assets/buildings/solar-panel.png`, is that redrawn at 32 by 32 pixels, in the tile sheet's colours and on its bare ground, so it sits among the other buildings. It keeps the lean, the white frame, and the box behind with its lamp.
+
 ### The tools
 
 The tools stand across the bar's top edge, and the map shows, and can be clicked, between them. Query and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.

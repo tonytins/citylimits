@@ -6,7 +6,7 @@ import CityLimitsText
 enum Tool: CaseIterable, Hashable {
     case query, bulldozer, road, rail, residential, commercial, industrial
     case powerLine, coalPowerPlant, nuclearPowerPlant, fireStation, policeStation, park, stadium, seaport, airport
-    /// Places one of the definitions' buildings: one for sale, in the Civic row, or one the city was
+    /// Places one of the definitions' buildings: one for sale, in the Civic row or the Power one, or one the city was
     /// offered, which the Meet window hands over.
     case building
 
@@ -143,7 +143,7 @@ struct PaletteTool: Hashable {
         (zoneType, self.building, isOffered) = (nil, building, true)
     }
 
-    /// A building's tool, in the Civic row.
+    /// The tool of a building for sale.
     init(building: BuildingSpec) {
         tool = .building
         (zoneType, self.building, isOffered) = (nil, building, false)
@@ -156,10 +156,13 @@ struct PaletteTool: Hashable {
         (self.zoneType, building, isOffered) = (zoneType, nil, false)
     }
 
-    var action: BuildAction? { tool.action }
+    var action: BuildAction? { building.map(BuildAction.init(placing:)) ?? tool.action }
 
     /// The group whose row it's in, or nil for one with a button of its own, or none.
-    var group: ToolGroup? { building != nil && !isOffered ? .civic : tool.group }
+    var group: ToolGroup? {
+        guard let building, !isOffered else { return tool.group }
+        return building.isPowerSource ? .power : .civic
+    }
 
     /// The building held for a place, when it's one the city was offered.
     var offered: BuildingSpec? { isOffered ? building : nil }
@@ -203,10 +206,12 @@ enum ToolGroup: String, CaseIterable {
     }
 
     /// Its tools, and after the zones the definitions' zone types: residential's first, then
-    /// commercial's, then industrial's, each by name. The Civic group's are the buildings for sale.
+    /// commercial's, then industrial's, each by name. The buildings for sale are the Civic group's, or come
+    /// after the power plants when they make power.
     func tools(_ definitions: CityDefinitions) -> [PaletteTool] {
         if self == .civic { return CivicGroup.all(in: definitions).flatMap(\.buildings).map(PaletteTool.init(building:)) }
         let own = Tool.allCases.filter { $0.group == self }.map(PaletteTool.init)
+        if self == .power { return own + definitions.buildings.filter { $0.price != nil && $0.isPowerSource }.map(PaletteTool.init(building:)) }
         guard self == .zones else { return own }
         let order: [TileUse] = [.residential, .commercial, .industrial]
         let types = definitions.zoneTypes.values
@@ -269,6 +274,9 @@ enum StrokeText {
         case .seaport: return gameText.string(ToolText.builtSeaport, price)
         case .airport: return gameText.string(ToolText.builtAirport, price)
         case .building: return gameText.string(ToolText.builtBuilding, price)
+        case .smallBuilding:
+            let built = result.tilesChanged / Footprint.parts(action.use.footprint)
+            return built == 1 ? gameText.string(ToolText.builtBuilding, price) : gameText.string(ToolText.builtBuildings, built, price)
         case .zoneResidential, .zoneCommercial, .zoneIndustrial:
             let zones = zoned == 1 ? gameText.string(ToolText.oneZone) : gameText.string(ToolText.zones, zoned)
             return gameText.string(ToolText.zoned, zones, price)

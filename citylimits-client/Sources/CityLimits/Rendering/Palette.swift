@@ -98,7 +98,7 @@ enum Palette {
         case .residential: return residential
         case .commercial: return commercial
         case .industrial: return industrial
-        case .coalPowerPlant, .nuclearPowerPlant: return rgb(150, 150, 160)
+        case .coalPowerPlant, .nuclearPowerPlant, .smallBuilding: return rgb(150, 150, 160)
         case .stadium, .seaport, .airport: return rgb(180, 170, 120)
         default: return ground(state.kind)
         }

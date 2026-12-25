@@ -149,16 +149,17 @@ public struct FacilitySpec: Hashable, Sendable {
 /// A building the definitions add, over one the engine has: its name and price, what it earns or
 /// costs, and what it does to the land around it. Mods can change the game's and add their own.
 public struct BuildingSpec: Hashable, Sendable {
-    /// What every building stands on, and is to a version that doesn't know buildings: the hospital,
-    /// 3 by 3, which the city's own rules leave alone but for its power and repairs.
-    public static let standsOn = TileUse.hospital
-
     public var id: String
     public var name: String
+    /// What it stands on, which never changes: the hospital, 3 by 3, which the city's own rules leave
+    /// alone but for its power and repairs, or `smallBuilding`, 2 by 2, which is placed by dragging.
+    public var standsOn = TileUse.hospital
     /// What placing one costs, or nil when it isn't for sale.
     public var price: Int?
     /// What one earns each year while it has power, or below zero what it costs, power or not.
     public var money = 0
+    /// How many tiles one can power, as a power plant does, or 0 for one that makes none.
+    public var power = 0
     /// What a powered one does to the land around it, each effect at most once.
     public var influences: [InfluenceSpec] = []
     /// The public service it's part of, or nil for none. What it costs and does goes by that
@@ -170,6 +171,12 @@ public struct BuildingSpec: Hashable, Sendable {
     /// it stands on. It changes nothing in the city.
     public var drawing: String?
     public var notes = PlaceNotes()
+
+    /// Whether it's there for the power it makes, and so belongs with the power plants.
+    public var isPowerSource: Bool { power > 0 && provides == nil }
+
+    /// Whether what it costs is part of keeping the power on, rather than a line of its own.
+    var costsForPower: Bool { isPowerSource && money < 0 }
 }
 
 /// Someone's offer to put a building in a city at no cost. The mayor takes it by placing the

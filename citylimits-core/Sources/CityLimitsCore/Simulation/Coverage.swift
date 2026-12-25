@@ -190,7 +190,8 @@ public final class FacilityInfluences {
 
 /// Which of the definitions' buildings stand in the city, and what they earn and cost in a year, added
 /// up from the map when it has changed since. One without power earns nothing, and costs as much. What
-/// one that provides a public service costs is that service's, and isn't in the city's total.
+/// one that provides a public service costs is that service's, and what one that makes power costs is
+/// `UpkeepTally`'s, so neither is in the city's total.
 final class BuildingTally {
     private let map: TileMap
     private let definitions: CityDefinitions
@@ -231,6 +232,7 @@ final class BuildingTally {
                 let state = map[x, y]
                 guard state.type > 0, let building = definitions.building(of: state, on: map) else { continue }
                 standing.insert(building.id)
+                if building.costsForPower { continue }
                 if building.money < 0, let provided = building.provides {
                     services[provided.service, default: 0] -= building.money
                 } else if building.money < 0 {
@@ -272,6 +274,7 @@ final class UpkeepTally {
                 if state.use == .park { parkTiles += 1 }
                 guard state.isBuildingCenter else { continue }
                 if state.use.isPowerPlant { total.power += definitions.plant(state.use).upkeep }
+                if let building = definitions.building(of: state, on: map), building.costsForPower { total.power -= building.money }
                 if state.use.isFacility { total.venues += definitions.facility(state.use).upkeep }
             }
         }

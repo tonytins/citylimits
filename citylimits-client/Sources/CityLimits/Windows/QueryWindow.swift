@@ -47,7 +47,7 @@ final class QueryWindow {
     }
 
     private var earns: Bool {
-        if case .building(let money?, _, _)? = query?.details { money > 0 } else { false }
+        if case .building(let money?, _, _, _)? = query?.details { money > 0 } else { false }
     }
 
     /// Reads the place again, and closes once there's nothing there, or something else.
@@ -68,7 +68,7 @@ final class QueryWindow {
         view.setText(fitted(words.name, to: "name", size: Interface.theme.textSizes.largeTitle, theme: Interface.boldTheme), named: "name")
         view.setText(words.condition ?? "", named: "condition")
         view.setHidden(!words.isInBudget, named: "budget")
-        let hasDeal = if case .building(_, .some, _) = query.details { true } else { false }
+        let hasDeal = if case .building(_, .some, _, _) = query.details { true } else { false }
         // The editor makes no deals.
         let canBackOut = hasDeal && onBackOut != nil && !city.builder.buildsForFree
         view.setHidden(!canBackOut, named: "backOut")

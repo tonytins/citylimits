@@ -35,6 +35,8 @@ public enum SpecFormat {
     /// The most buildings a city's definitions can hold, and the most one can earn or cost in a year.
     public static let maxBuildings = 64
     public static let maxBuildingMoney = 100_000
+    /// The most tiles one building can power, so a map full of them still adds up to a number a save holds.
+    public static let maxBuildingPower = 100_000
     /// The most public services a city's definitions can hold.
     public static let maxPublicServices = 8
     /// The most advisors, and topics between them, a city's definitions can hold.
@@ -471,15 +473,22 @@ extension CityDefinitions {
         try Self.each(entries, ids: Self.hyphenatedId) { (entry: inout XMLFields, id: String) throws(FormatError) in
             // Said each time, so a building of another size is refused by a version without them
             // rather than placed at the wrong one.
-            let on = try entry.requiredString("on"), only = "\(BuildingSpec.standsOn)"
-            guard on == only else { throw FormatError("\(entry.at("on")): '\(on)' is not \(only), all a building can stand on.") }
+            let on = try entry.requiredString("on")
+            guard let standsOn = TileUse.allCases.first(where: { $0.holdsBuildings && "\($0)" == on }) else {
+                let known = TileUse.allCases.filter(\.holdsBuildings).map { "\($0)" }.joined(separator: " or ")
+                throw FormatError("\(entry.at("on")): '\(on)' is not \(known), all a building can stand on.")
+            }
             let name = try Self.name(&entry)
             let known = buildings.firstIndex { $0.id == id }
-            guard var building = known.map({ buildings[$0] }) ?? name.map({ BuildingSpec(id: id, name: $0) }) else {
+            guard var building = known.map({ buildings[$0] }) ?? name.map({ BuildingSpec(id: id, name: $0, standsOn: standsOn) }) else {
                 throw FormatError("\(entry.at("id")): '\(id)' isn't a building yet. A new one needs a name.")
+            }
+            guard building.standsOn == standsOn else {
+                throw FormatError("\(entry.at("on")): '\(id)' stands on \(building.standsOn), and can't change.")
             }
             if let name { building.name = name }
             if let price = try Self.price(&entry) { building.price = price }
+            if let power = try entry.int("power", in: 0...SpecFormat.maxBuildingPower) { building.power = power }
             if let money = try entry.int("money", in: -SpecFormat.maxBuildingMoney...SpecFormat.maxBuildingMoney) { building.money = money }
             if let influences = try Self.influences(&entry) { building.influences = influences }
             if let provides = try definitions.provided(&entry) { building.provides = provides }
@@ -898,8 +907,8 @@ extension CityDefinitions {
             }),
             ("buildings", buildings.map { building in
                 XMLTag("building", [
-                    ("id", building.id), ("on", "\(BuildingSpec.standsOn)"), ("name", building.name), ("price", building.price.map { "\($0)" }),
-                    ("money", "\(building.money)"),
+                    ("id", building.id), ("on", "\(building.standsOn)"), ("name", building.name), ("price", building.price.map { "\($0)" }),
+                    ("money", "\(building.money)"), ("power", building.power > 0 ? "\(building.power)" : nil),
                 ], children: [Self.influencesTag(building.influences)] + (building.provides.map { [Self.providesTag($0)] } ?? []) + [Self.dealTag(building.deal)]
                     + (building.drawing.flatMap(art).map { [XMLTag("art", [("drawings", $0)])] } ?? []) + tags(building.notes))
             }),

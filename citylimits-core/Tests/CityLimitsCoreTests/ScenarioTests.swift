@@ -91,7 +91,7 @@ struct ScenarioTests {
         (#"<events><disaster at="1900-06" kind="Fire"><repeat weeks="10" times="10"/></disaster></events>"#,
          "line 2, <repeat>: striking 10 times, 10 weeks apart, runs past the scenario's end, 1901-01."),
         (#"<actions><stroke at="1900-01" tool="Highway"><from x="1" y="1"/></stroke></actions>"#,
-         "line 2, <stroke> tool: 'Highway' is not one of Road, ZoneResidential, ZoneCommercial, ZoneIndustrial, Bulldoze, CoalPowerPlant, NuclearPowerPlant, PowerLine, FireStation, PoliceStation, Park, Rail, Stadium, Seaport, Airport, Building."),
+         "line 2, <stroke> tool: 'Highway' is not one of Road, ZoneResidential, ZoneCommercial, ZoneIndustrial, Bulldoze, CoalPowerPlant, NuclearPowerPlant, PowerLine, FireStation, PoliceStation, Park, Rail, Stadium, Seaport, Airport, Building, SmallBuilding."),
         (#"<actions><stroke at="1900-01" tool="Road" expect="Built:OffTheMap"><from x="1" y="1"/></stroke></actions>"#,
          "line 2, <stroke> expect: a stroke that was built has no reason, so 'Built:OffTheMap' can never be met."),
         (#"<definitions><zone id="farm"/></definitions>"#, "line 2, <zone> id: 'farm' is not one of residential, commercial, industrial."),

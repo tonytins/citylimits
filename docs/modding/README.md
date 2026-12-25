@@ -92,7 +92,7 @@ Art has limits in a region, as everyone fetches it:
 - A building's drawing is 48 by 48 pixels anywhere
 - Icons and portraits at most 512 by 512 pixels, though an advisor's portrait is 50 by 50 or 100 by 100 anywhere. The [tourism example](./examples/tourism/README.md)'s are 34 by 50, like the game's own
 
-Art over them is left out, the host's log says so, and the zone type looks like its core zone, the building like a hospital, or the advisor is a silhouette.
+Art over them is left out, the host's log says so, and the zone type looks like its core zone, the building like a hospital or, when it's small, a solar panel, or the advisor is a silhouette.
 
 A region keeps the mod as it was when it took it. To try a change in one, close it and press Use My Mods again.
 
@@ -124,7 +124,7 @@ Mods made for 0.5, with a `mod.json` and files such as `zones.json`, stopped wor
 - **A building changes piece by piece.** When two mods give a building with the same id, the later one changes only what it lists, as with an ordinance. An ordinance's [levels](./tuning.md#levels) go when its money or effects change.
 - **Words may be apart.** Names, descriptions, headlines, and what advisors and petitioners say can sit in tables in `english.dir` instead of the XML; see [Words in tables](./tuning.md#words-in-tables). Other `.cst` files are ignored, and the log names them.
 - **Found in folders.** A mod's spec files are every `.xml` file in it but `mod.xml`, whatever their names. They may sit in folders of their own within it, up to 8 deep, and are read in the order of their paths; at most 64 are read from one mod. Files whose names start with a dot are left alone.
-- **A city keeps its mods.** A city runs on the mods it started with. The same mods, the same map seed, and the same building give the same city. Open one without a mod whose zone type it uses, and those zones play as the core zone they're based on until the mod is back, and its buildings stand idle as hospitals.
+- **A city keeps its mods.** A city runs on the mods it started with. The same mods, the same map seed, and the same building give the same city. Open one without a mod whose zone type it uses, and those zones play as the core zone they're based on until the mod is back, and its buildings stand idle.
 - **A region keeps its own copy.** [A region](../server.md#the-regions-rules) takes the installed mods when it begins, and stays on them whatever is in `Mods` later, until its host presses [Use My Mods](../hosting.md#its-mods). Players who join get the region's rules and art from its host, and their own mods wait until they leave.
 - **The ticker is the player's own.** Lines for [the news ticker](./tuning.md#the-news-ticker) come from the mods installed on the player's computer, whatever the city or region runs on, and no city keeps them.
 - **Scenarios don't use mods**, but for the ticker's lines. A scenario always runs on the base game, so it gives the same result on every machine, whatever is in `Mods`. A scenario can hold definitions of its own, zone types included. See [Scenarios](../scenarios.md#its-own-definitions).

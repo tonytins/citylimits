@@ -19,6 +19,8 @@ public final class PowerGrid {
 
     public internal(set) var coalPlants = 0
     public internal(set) var nuclearPlants = 0
+    /// How many tiles the definitions' buildings that make power can, of those the scan found.
+    public internal(set) var buildingCapacity = 0
     /// The zones the scan found this count.
     public internal(set) var zones = 0
     public internal(set) var poweredBuildings = 0
@@ -38,22 +40,24 @@ public final class PowerGrid {
 
     public func startCount() {
         plants.removeAll(keepingCapacity: true)
-        (coalPlants, nuclearPlants, zones, poweredBuildings, unpoweredBuildings) = (0, 0, 0, 0, 0)
+        (coalPlants, nuclearPlants, buildingCapacity, zones, poweredBuildings, unpoweredBuildings) = (0, 0, 0, 0, 0, 0)
     }
 
     /// Counts a building's centre for the next trace, and gives it the power the last trace
     /// found. Returns whether it has power.
     @discardableResult
-    public func visit(_ map: TileMap, _ x: Int, _ y: Int) -> Bool {
+    public func visit(_ map: TileMap, _ x: Int, _ y: Int, definitions: CityDefinitions) -> Bool {
         let center = map[x, y]
-        let powered = center.use.isPowerPlant || hasPower(x, y)
+        let power = definitions.power(of: center, on: map)
+        let powered = power != nil || hasPower(x, y)
+        if power != nil { plants.append((x, y)) }
         switch center.use {
         case .coalPowerPlant:
             coalPlants += 1
-            plants.append((x, y))
         case .nuclearPowerPlant:
             nuclearPlants += 1
-            plants.append((x, y))
+        case .hospital, .smallBuilding:
+            buildingCapacity += power ?? 0
         default:
             if center.isZoned { zones += 1 }
         }
@@ -83,7 +87,7 @@ public final class PowerGrid {
         carriers = definitions.infrastructure
 
         let pooled = coalPlants * definitions.plant(.coalPowerPlant).capacity
-            + nuclearPlants * definitions.plant(.nuclearPowerPlant).capacity
+            + nuclearPlants * definitions.plant(.nuclearPowerPlant).capacity + buildingCapacity
         capacity = max(0, pooled * max(0, capacityPercent) / 100 + traded)
         poweredTileCount = 0
         isBrownedOut = false
@@ -92,7 +96,7 @@ public final class PowerGrid {
         for plant in plants.reversed() {
             if isBrownedOut { break }
             let state = map[plant.x, plant.y]
-            if state.isBuildingCenter && state.use.isPowerPlant {
+            if state.isBuildingCenter && definitions.power(of: state, on: map) != nil {
                 trace(map, from: plant.x, plant.y)
             }
         }

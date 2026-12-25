@@ -50,7 +50,7 @@ them at 54 by 68, smoothed, with about a tenth cut from each side. An advisor wi
 ## The buildings
 
 `buildings/` holds the drawing of each building the game adds to the engine's own, 48 by 48 pixels for its 3 by 3 tiles,
-named by its id: `tpaw-warehouse.png`. A building without one is drawn as the hospital it stands on.
+named by its id: `tpaw-warehouse.png`. `solar-panel.png` is 32 by 32, for its 2 by 2. A building without one is drawn as a hospital, or as the solar panel when it's 2 by 2 too.
 
 ## The tile sheet
 
@@ -272,7 +272,8 @@ the industrial building at tiles 675 to 683, with its smokestacks and vents pain
 CityLimits' own art is dedicated to the public domain: the portraits in `advisors/`, which are Tony
 Bark's own from his earlier build of CityLimits in Godot; the icons in `groups/`, whose sources are in
 `docs/design/icons/`; `tower.png`, from the game's icon,
-`icon.svg` at the root; and `fnn-helicopter.png`, after Tony Bark's drawing, from `docs/design/fnn-helicopter.svg`. They're under
+`icon.svg` at the root; `buildings/solar-panel.png`, after Tony Bark's drawing, `docs/design/citylimits-solar.png`, redrawn at the game's size and in its colours;
+and `fnn-helicopter.png`, after Tony Bark's drawing, from `docs/design/fnn-helicopter.svg`. They're under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They can be used for anything, with no
 credit needed. The rest of this folder is Micropolis', as above.
 

@@ -48,6 +48,7 @@ enum BoxFields {
     static let power: [(String, Shape)] = [
         ("plants", .ints), ("powered", .list(.string)), ("coalPlants", .int32), ("nuclearPlants", .int32), ("zones", .int32),
         ("poweredBuildings", .int32), ("unpoweredBuildings", .int32), ("capacity", .int32), ("poweredTiles", .int32), ("brownedOut", .bool),
+        ("buildingCapacity", .added(.int32, default: .int(0))),
     ]
     static let services: [(String, Shape)] = [
         ("fireStations", .int32), ("policeStations", .int32), ("fireRaw", .ints), ("policeRaw", .ints), ("fire", .ints), ("police", .ints),

@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 1.0.506
+
+- **Solar panels.** They're with the power tools, $200 and $4 a year each, and one powers 50 tiles with no smoke. Drag to lay a whole farm. Fourteen make as much power as a coal plant for a little less money, on a lot more land.
+- **They power whatever touches them**, each other included, and a road or a power line takes it further, as from any plant.
+- **For modders:** a building can make [power](docs/modding/tuning.md#buildings), and can be small, 2 by 2 and placed by dragging.
+- **Opening a city with solar panels in an earlier version** shows power lines in their place, which make no power. Save it there, and the panels are gone. Regions you already have get panels once you press Use My Mods, and players joining need this version then.
+
 ## 1.0.505
 
 - **An example of a script to start from: [Relief Fund](docs/modding/examples/relief-fund/README.md)**, a mod that gives a city short of money $2,500 after a disaster, once a year at most.

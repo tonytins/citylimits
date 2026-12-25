@@ -131,6 +131,7 @@ extension CitySimulation {
     /// How many buildings there are of any of these uses, or in all, or without power. They're counted on the
     /// map, as the city's own counts start over all the time and are too low halfway through one.
     func countBuildings(_ uses: Set<TileUse>) -> Int { countTiles { x, y in map[x, y].isBuildingCenter && uses.contains(map[x, y].use) } }
+    func countPowerPlants() -> Int { countTiles { x, y in map[x, y].isBuildingCenter && definitions.power(of: map[x, y], on: map) != nil } }
     func countBuildings() -> Int { countTiles { x, y in map[x, y].isBuildingCenter } }
     func countUnpowered() -> Int { countTiles(where: isDark) }
 
@@ -145,6 +146,6 @@ extension CitySimulation {
     // Whether a building without power has its centre here.
     private func isDark(_ x: Int, _ y: Int) -> Bool {
         let state = map[x, y]
-        return state.isBuildingCenter && !state.powered && !state.use.isPowerPlant
+        return state.isBuildingCenter && !state.powered && definitions.power(of: state, on: map) == nil
     }
 }

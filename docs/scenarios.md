@@ -215,8 +215,8 @@ Each `<stroke>` in `<actions>` is one tool stroke, made exactly as a player make
 | In `<stroke>` | Required | Meaning |
 |---|---|---|
 | `at`, `week` | yes, `week` no | The date the stroke is made at, before the city's step then |
-| `tool` | yes | A `BuildAction` name: `Road`, `ZoneResidential`, `ZoneCommercial`, `ZoneIndustrial`, `Bulldoze`, `CoalPowerPlant`, `NuclearPowerPlant`, `PowerLine`, `FireStation`, `PoliceStation`, `Park`, `Rail`, `Stadium`, `Seaport`, `Airport`, `Building` |
-| `building` | for `Building` | The id of [the building](./modding/tuning.md#buildings) to place. One the definitions don't have is refused when the stroke is made, and so is one with no price, unless it's [a deal](./modding/tuning.md#deals) the city can take |
+| `tool` | yes | A `BuildAction` name: `Road`, `ZoneResidential`, `ZoneCommercial`, `ZoneIndustrial`, `Bulldoze`, `CoalPowerPlant`, `NuclearPowerPlant`, `PowerLine`, `FireStation`, `PoliceStation`, `Park`, `Rail`, `Stadium`, `Seaport`, `Airport`, `Building`, `SmallBuilding` |
+| `building` | for `Building` and `SmallBuilding` | The id of [the building](./modding/tuning.md#buildings) to place: `Building` for one on a `hospital`, and `SmallBuilding` for one on a `smallBuilding`, such as `solar-panel`, which fills what the stroke covers with as many as fit. One the definitions don't have is refused when the stroke is made, and so is one with no price, unless it's [a deal](./modding/tuning.md#deals) the city can take |
 | `zoneType` | no | The id of the zone type to lay, for a zone tool. One the definitions don't have on that tool's zone is refused when the stroke is made, as in the game |
 | `expect` | no | A `BuildStatus` (`Built`, `Unchanged`, `Refused`), or a status and a `BuildRefusal`, as in `Refused:NotEnoughFunds`, `Refused:PartOfAZone`, `Unchanged:AlreadyDone`, `Refused:OnFire`, for a tile that is burning, or `Refused:Flooded`, for one under water |
 | `<from x y/>` | yes | The tile the stroke starts on |

@@ -180,6 +180,8 @@ public enum MicropolisTiles {
             break
         }
         if let first = buildings[state.use] { return first + state.zonePart }
+        // Micropolis has nothing 2 by 2. What it is comes from elsewhere, and this is what stands in for it.
+        if state.use == .smallBuilding { return powerLines[Int(Sides.all.rawValue)] }
         if let drawings = zoneType ?? zones[state.use] {
             if center.development == 0 && state.hasHouse { return firstHouse + state.house - 1 }
             return drawings.firstTile(development: center.development, valueClass: center.valueClass) + state.zonePart
@@ -357,7 +359,8 @@ public enum MicropolisTiles {
 
     /// The map as Micropolis' words, row by row: each tile's number, with its traffic and its
     /// hazard, and its flags; whether a building has power is on its centre. A zone is written as
-    /// its core zone; its zone type isn't in the words.
+    /// its core zone; its zone type isn't in the words. A small building is written as power lines, which
+    /// is what it is to a version that doesn't know it.
     static func words(_ map: TileMap, _ hazards: Hazards, _ traffic: TrafficMap) -> [Int] {
         var words: [Int] = []
         words.reserveCapacity(map.width * map.height)
