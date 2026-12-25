@@ -33,17 +33,21 @@ final class SplashWindows {
         BeginDrawing()
         skyline.drawBehind()
         skyline.drawInFront()
+        Interface.scale.apply { drawWindows() }
+        EndDrawing()
+    }
+
+    private func drawWindows() {
         let showing = manager.windows.filter { !manager.isMinimized($0) }
         for (place, frame) in showing.enumerated() {
             guard let bounds = manager.bounds(of: frame) else { continue }
             // Behind them all, and behind one that has to be answered first.
             if place == 0 || (frame === showing.last && manager.hasModal) {
-                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay)
+                Interface.dim()
             }
             if let drawer = drawers[ObjectIdentifier(frame)] { drawer(bounds) } else { frame.draw(in: bounds) }
         }
         manager.drawTooltip()
         FrameRate.draw()
-        EndDrawing()
     }
 }

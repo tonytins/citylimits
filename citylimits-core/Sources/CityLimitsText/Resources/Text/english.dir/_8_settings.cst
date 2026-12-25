@@ -52,3 +52,10 @@
 51.tipWindowAbout ^Shows a tip with the first city you open.^
 52.tickerTipsLabel ^Tips on the ticker^
 53.tickerTipsAbout ^Tips run among the headlines.^
+54.interfaceHeading ^Interface^
+55.interfaceSizeLabel ^Size^
+56.interfaceSizeAbout ^How large windows and the bar are. A larger size needs a larger window.^
+57.size100 ^100%^
+58.size125 ^125%^
+59.size150 ^150%^
+60.size200 ^200%^

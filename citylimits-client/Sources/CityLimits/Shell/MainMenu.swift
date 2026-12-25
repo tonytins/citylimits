@@ -71,7 +71,7 @@ final class MainMenu {
 
     private let assets: GameAssets
     private let skyline: Skyline
-    private let view = Interface.view("mainmenu", fallbackSize: Vector2(x: 1280, y: 720), theme: Interface.skyTheme)
+    private let view = Interface.view("mainmenu", fallbackSize: Vector2(x: 1280, y: 720), onSky: true)
     private let settings: SettingsKeeper
     private let windows = WindowManager()
     private lazy var wholeWindows = WholeWindows(windows)
@@ -243,8 +243,10 @@ final class MainMenu {
     /// `recorder` writes what's on the screen, when the debug switch asks for it.
     func run(recorder: ScreenRecorder? = nil) -> Choice {
         while !WindowShouldClose() {
-            update()
-            recorder?.record { snapshot() }
+            Interface.update {
+                update()
+                recorder?.record { snapshot() }
+            }
             // The frame ends first, so the click that chose isn't a click in what comes next too.
             draw()
             if let choice { return choice }
@@ -330,7 +332,7 @@ final class MainMenu {
 
     // Puts the name and the items where the window's size has them, and the whole menu as far off as it still is.
     private func layOut() {
-        let layout = MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight()))
+        let layout = layout
         view.setStyle(layout.isRoomy ? nil : "smallMenuTitle", named: "name")
         view.setBounds(Rectangle(x: layout.left, y: layout.titleTop, width: titleWidth(layout), height: Float(layout.titleSize)), named: "name")
         for (index, item) in Item.allCases.enumerated() {
@@ -348,11 +350,11 @@ final class MainMenu {
     private func updateTow() -> Bool {
         guard var tow, !tow.isDone else { return false }
         if LoadingScreen.isSkipped {
-            skyline.follow(tow.finish())
+            skyline.follow(tow.finish() * Interface.scale.factor)
             phrases = nil
         } else {
             let moved = tow.advance(GetFrameTime())
-            skyline.follow(moved)
+            skyline.follow(moved * Interface.scale.factor)
             phrases?.move(by: moved)
         }
         self.tow = tow
@@ -368,8 +370,12 @@ final class MainMenu {
         }
     }
 
-    private var layout: MainMenuLayout {
-        MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight()), offset: tow?.offset ?? 0)
+    // Where the menu goes once it's in, in the interface's units.
+    private var layout: MainMenuLayout { MainMenuLayout(width: Interface.screen.x, height: Interface.screen.y) }
+
+    // Where the menu is in the screen's pixels, for what's drawn behind it: the tower and the helicopter.
+    private var layoutBehind: MainMenuLayout {
+        MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight()), offset: (tow?.offset ?? 0) * Interface.scale.factor)
     }
 
     private func titleWidth(_ layout: MainMenuLayout) -> Float {
@@ -378,24 +384,30 @@ final class MainMenu {
 
     private func draw() {
         BeginDrawing()
-        let layout = layout
+        let behind = layoutBehind
         skyline.drawBehind()
         if let tower = assets.tower {
             let (width, height) = (Float(tower.width), Float(tower.height))
-            DrawTexturePro(tower, Rectangle(x: 0, y: 0, width: width, height: height), layout.tower(shape: width / height), .zero, 0, .white)
+            DrawTexturePro(tower, Rectangle(x: 0, y: 0, width: width, height: height), behind.tower(shape: width / height), .zero, 0, .white)
         }
         // It's gone while the skyline is held still, rather than hanging in the air.
         if settings.settings.movingSkyline, let texture = assets.newsHelicopter {
-            helicopter.draw(texture, over: layout, titleWidth: titleWidth(layout))
+            helicopter.draw(texture, over: behind, titleWidth: titleWidth(layout) * Interface.scale.factor)
         }
         skyline.drawInFront()
-        phrases?.draw()
-        windows.drawShell()
+        Interface.scale.apply {
+            phrases?.draw()
+            windows.drawShell()
+            drawWindows()
+        }
+        EndDrawing()
+    }
 
+    private func drawWindows() {
         for frame in windows.windows where !windows.isMinimized(frame) {
             guard let bounds = windows.bounds(of: frame) else { continue }
             // A sheet is over a window that has dimmed what's behind it already.
-            if windows.parent(of: frame) == nil { DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay) }
+            if windows.parent(of: frame) == nil { Interface.dim() }
             if frame === load.frame {
                 load.draw(in: bounds)
             } else if frame === scenarios.frame {
@@ -405,14 +417,15 @@ final class MainMenu {
             }
         }
         windows.drawTooltip()
-        EndDrawing()
     }
 }
 
 /// The settings, shared by the main menu and the city being played, and the file they're kept in.
 @MainActor
 final class SettingsKeeper {
-    var settings: GameSettings
+    var settings: GameSettings {
+        didSet { Interface.chosenSize = settings.interfaceSize }
+    }
     let file: URL
     let mods: ModsFolder
     /// Whether any setting in the file couldn't be read, and is back to its default.
@@ -426,6 +439,7 @@ final class SettingsKeeper {
         (self.file, self.mods) = (file, mods)
         let (loaded, warning) = GameSettings.load(file)
         settings = loaded
+        Interface.chosenSize = loaded.interfaceSize
         wasReset = warning != nil
         guard let warning else {
             damagedCopy = nil

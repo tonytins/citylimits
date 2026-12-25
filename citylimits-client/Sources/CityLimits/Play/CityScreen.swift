@@ -484,6 +484,9 @@ final class CityScreen {
     /// the tools' buttons too, a little further down.
     private var mapBottom: Float { tools.top(bottom: status.origin.y) }
 
+    // The same in the screen's pixels, which the map is in, whatever size the interface is.
+    private var mapBottomPixels: Float { mapBottom * Interface.scale.factor }
+
     private func isOverInterface(_ point: Vector2) -> Bool {
         windows.contains(point) || minimizedIcon(at: point) != nil
             || tools.contains(point, bottom: status.origin.y) || CheckCollisionPointRec(point, miniMap.bounds(bottom: mapBottom)) || status.contains(point)
@@ -505,7 +508,8 @@ final class CityScreen {
     /// Handles the frame's input: the windows first, then, while no window holds the city, the
     /// keys and the pointer on the map and the HUD.
     func handleInput(_ elapsed: Float) {
-        let pointer = GetMousePosition()
+        // Where the pointer is on the interface. The map goes by the screen's pixels.
+        let pointer = Interface.pointer
         let isOverWindow = windows.contains(pointer)
         // While a name is typed, Escape drops the edit, not the window.
         let wasTyping = isTyping() || cityPanel.isTyping
@@ -520,7 +524,7 @@ final class CityScreen {
         }
 
         let wheel = GetMouseWheelMove()
-        if wheel != 0, !isOverInterface(pointer) { view.camera.zoom(at: pointer, by: wheel) }
+        if wheel != 0, !isOverInterface(pointer) { view.camera.zoom(at: GetMousePosition(), by: wheel) }
 
         // The letters are the sessions' shortcuts while Control or Command is held.
         let isShortcut = ShortcutKeys.areHeld
@@ -528,7 +532,7 @@ final class CityScreen {
         let isTyping = isTyping() || isTypingInConsole
         if !isTyping {
             view.panWithKeys(elapsed: elapsed, arrows: windows.frontWindow?.view?.focusedControl == nil)
-            view.zoomWithKeys(at: Vector2(x: Float(GetScreenWidth()) / 2, y: mapBottom / 2))
+            view.zoomWithKeys(at: Vector2(x: Float(GetScreenWidth()) / 2, y: mapBottomPixels / 2))
         }
 
         if !isTyping {
@@ -620,16 +624,18 @@ final class CityScreen {
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
         view.aim = aim()
-        view.update(covered: Float(GetScreenHeight()) - mapBottom)
+        view.update(covered: Float(GetScreenHeight()) - mapBottomPixels)
     }
+
+    // The tile the pointer is on, or nil when it's off the map or on something over it.
+    private var tileUnderPointer: (x: Int, y: Int)? { isOverInterface(Interface.pointer) ? nil : view.tile(at: GetMousePosition()) }
 
     private var isRunningAhead: Bool { console?.console.isRunning == true }
 
     // What a click would build with the tool held. There's none on the tile that was just built on,
     // where it would say at once that nothing more can be.
     private func aim() -> BuildStroke? {
-        let pointer = GetMousePosition()
-        guard view.stroke == nil, !windows.hasModal, !isOverInterface(pointer), let tile = view.tile(at: pointer) else { return nil }
+        guard view.stroke == nil, !windows.hasModal, let tile = tileUnderPointer else { return nil }
         if let builtAt, builtAt == tile { return nil }
         builtAt = nil
         guard let held = tools.selected, let action = held.action else { return nil }
@@ -667,7 +673,7 @@ final class CityScreen {
     private func openLink(_ item: NewsItem) {
         if item.kind == .disaster {
             view.cancelStroke()
-            if let place = item.link.flatMap(CityMessage.init(rawValue:)).flatMap(place) { view.look(at: place, bottom: mapBottom) }
+            if let place = item.link.flatMap(CityMessage.init(rawValue:)).flatMap(place) { view.look(at: place, bottom: mapBottomPixels) }
             return
         }
         if item.kind == .notice {
@@ -728,7 +734,7 @@ final class CityScreen {
     }
 
     private func handleStroke(_ pointer: Vector2) {
-        let tile = isOverInterface(pointer) ? nil : view.tile(at: pointer)
+        let tile = tileUnderPointer
         guard view.stroke != nil else {
             guard IsMouseButtonPressed(.left) else { return }
             if tools.contains(pointer, bottom: status.origin.y) {
@@ -759,7 +765,7 @@ final class CityScreen {
         isPhotoDue = false
         let mayor = (cityPanel.mayor ?? city.mayor).flatMap { MayorTitle.plain($0) }
         do throws(FormatError) {
-            let photo = try CityPhoto(of: view, bottom: mapBottom)
+            let photo = try CityPhoto(of: view, bottom: mapBottomPixels)
             let details = CityPhotos.details(of: city, mayor: mayor)
             savingPhoto = InBackground {
                 Result { () throws(FormatError) in try CityPhotos.save(photo.png(), details, in: photosFolder) }
@@ -797,13 +803,13 @@ final class CityScreen {
     }
 
     /// The map as the camera shows it, in the space above the tools.
-    func mapView() -> ScreenSnapshot.MapView { view.snapshot(bottom: mapBottom) }
+    func mapView() -> ScreenSnapshot.MapView { view.snapshot(bottom: mapBottomPixels) }
 
     /// The panels around the map: the tools, the bar, the mini map, and the icons of
     /// minimized windows.
     func panels() -> [ScreenSnapshot.Panel] {
         let minimized = windows.minimizedWindows.enumerated().map { index, frame in
-            ControlSnapshot(name: frame.title, kind: .button, bounds: iconBounds(index), text: frame.title)
+            ControlSnapshot(name: frame.title, kind: .button, bounds: Interface.scale.pixels(under: iconBounds(index)), text: frame.title)
         }
         return [
             ScreenSnapshot.Panel(name: "tools", controls: tools.snapshot(bottom: status.origin.y)),
@@ -825,10 +831,16 @@ final class CityScreen {
         beforeFrame()
         BeginDrawing()
         ClearBackground(Palette.background)
-        let pointer = GetMousePosition()
-        let hover = isOverInterface(pointer) || windows.hasModal ? nil : view.tile(at: pointer)
+        let hover = windows.hasModal ? nil : tileUnderPointer
         view.drawMap(hover: hover)
-        edges.draw(city, view.camera, bottom: mapBottom)
+        edges.draw(city, view.camera, bottom: mapBottomPixels)
+        Interface.scale.apply { drawInterface(hover: hover) }
+        EndDrawing()
+    }
+
+    // What's over the map, whose tile under the pointer is `hover`.
+    private func drawInterface(hover: (x: Int, y: Int)?) {
+        let pointer = Interface.pointer
         miniMap.draw(view, bottom: mapBottom)
         status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
         drawMinimizedIcons(pointer)
@@ -851,7 +863,6 @@ final class CityScreen {
         }
         windows.drawTooltip()
         FrameRate.draw()
-        EndDrawing()
     }
 
     // The windows, back to front. Hudini's manager would draw them itself, but its frames give no
@@ -861,7 +872,7 @@ final class CityScreen {
         for frame in windows.windows where !windows.isMinimized(frame) {
             guard let bounds = windows.bounds(of: frame) else { continue }
             if dimming.contains(where: { $0 === frame }) {
-                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay)
+                Interface.dim()
             }
             if let drawer = drawers[ObjectIdentifier(frame)] {
                 drawer(bounds)

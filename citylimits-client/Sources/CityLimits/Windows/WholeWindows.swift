@@ -17,7 +17,7 @@ final class WholeWindows {
     func update() {
         windows.update()
         WindowKeys.update(windows)
-        let size = Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight()))
+        let size = Interface.screen
         let isResized = size.x != screen.x || size.y != screen.y
         screen = size
         let shown = windows.windows.filter { !windows.isMinimized($0) }

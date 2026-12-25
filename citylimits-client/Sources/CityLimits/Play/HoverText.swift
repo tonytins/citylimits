@@ -31,7 +31,7 @@ enum HoverText {
     private static let padding = Vector2(x: 6, y: 3)
     private static let line = 18
 
-    private static var placing: Placing { Placing(screenWidth: Float(GetScreenWidth())) }
+    private static var placing: Placing { Placing(screenWidth: Interface.screen.x) }
 
     /// Draws lines beside the pointer, above `bottom`.
     static func draw(_ lines: [String], beside pointer: Vector2, bottom: Float) {

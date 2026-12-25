@@ -73,7 +73,7 @@ Each way to play is a session of its own, with its own windows and rules:
 
 They share pieces, not a loop. `CityScreen` is the city as it's seen and touched, with its tools, windows, and ticker. `CityOrders` is where it sends commands: to the city here, or to a region's host. So a window needn't know which it is.
 
-A window is a UIScript document in `Resources/Interface/` and a type in `Windows/` that fills it in. Its words are in [tables](./text.md), and its colours in `appearance.xml`.
+A window is a UIScript document in `Resources/Interface/` and a type in `Windows/` that fills it in. Its words are in [tables](./text.md), and its colours in `appearance.xml`. The player picks how large the interface is drawn, and `Interface` in `Play/` keeps that size, apart from the map's zoom.
 
 ## A region
 

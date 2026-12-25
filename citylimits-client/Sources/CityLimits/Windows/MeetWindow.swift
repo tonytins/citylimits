@@ -106,7 +106,7 @@ final class MeetWindow {
 
     /// Puts it in step with the city. Call while it's on the screen.
     func refresh(in windows: WindowManager) {
-        let pointer = GetMousePosition()
+        let pointer = Interface.pointer
         hovered = nil
         if windows.window(at: pointer) === frame, let window = windows.bounds(of: frame) {
             hovered = advisors.indices.first { place(of: $0, in: window).map { CheckCollisionPointRec(pointer, $0) } ?? false }

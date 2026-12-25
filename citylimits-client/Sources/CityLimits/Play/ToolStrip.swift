@@ -154,16 +154,16 @@ final class ToolStrip {
 
     // Across the whole screen, over the edge of the bar, whose top is at `bottom`.
     private func bounds(bottom: Float) -> Rectangle {
-        Rectangle(x: 0, y: top(bottom: bottom), width: Float(GetScreenWidth()), height: view.windowSize.y)
+        Rectangle(x: 0, y: top(bottom: bottom), width: Interface.screen.x, height: view.windowSize.y)
     }
 
     // The tools are in the middle.
     private func origin(bottom: Float) -> Vector2 {
-        Vector2(x: ((Float(GetScreenWidth()) - view.windowSize.x) / 2).rounded(), y: top(bottom: bottom))
+        Vector2(x: ((Interface.screen.x - view.windowSize.x) / 2).rounded(), y: top(bottom: bottom))
     }
 
     // Where the buttons at the end start, by their place from the edge of the screen inwards.
-    private func endX(_ index: Int) -> Float { Float(GetScreenWidth()) - Self.endSize - Self.endMargin - Float(index) * Self.endStep }
+    private func endX(_ index: Int) -> Float { Interface.screen.x - Self.endSize - Self.endMargin - Float(index) * Self.endStep }
 
     /// The top of the buttons. The map shows between them, down to the bar.
     func top(bottom: Float) -> Float { bottom - Self.rise }
@@ -215,7 +215,7 @@ final class ToolStrip {
         // The zone types start a line of their own.
         let own = tools.filter { $0.zoneType == nil }, types = tools.filter { $0.zoneType != nil }
         let room = Vector2(
-            x: Float(GetScreenWidth()) - Self.padding * 4,
+            x: Interface.screen.x - Self.padding * 4,
             y: top(bottom: bottom) - Self.lift - Self.padding * 3 - Self.lineHeight - Self.gap * 2 - (own.map { iconSize($0).y }.max() ?? 0))
         let (perLine, scale) = Self.grid(of: types.count, in: room)
         let lines = [own] + stride(from: 0, to: types.count, by: perLine).map { Array(types[$0..<min($0 + perLine, types.count)]) }
@@ -225,7 +225,7 @@ final class ToolStrip {
 
         let width = max(widths.max() ?? 0, titleWidth) + Self.padding * 2
         let height = heights.reduce(Self.padding * 2 + Self.lineHeight) { $0 + $1 + Self.gap }
-        let left = min(max(button.x + (button.width - width) / 2, Self.padding), Float(GetScreenWidth()) - width - Self.padding).rounded()
+        let left = min(max(button.x + (button.width - width) / 2, Self.padding), Interface.screen.x - width - Self.padding).rounded()
         let panel = Rectangle(x: left, y: top(bottom: bottom) - Self.lift - height, width: width, height: height)
 
         var placed: [(PaletteTool, Rectangle)] = []
@@ -248,7 +248,7 @@ final class ToolStrip {
         let buttonsWidth = Float(Self.photoButtons.count - 1) * Self.endStep + Self.endSize
         let width = max(buttonsWidth, titles.max() ?? 0) + Self.padding * 2
         let height = Self.padding * 2 + Self.lineHeight + Self.gap + Self.endSize
-        let left = min(camera.x + (camera.width - width) / 2, Float(GetScreenWidth()) - width - Self.padding).rounded()
+        let left = min(camera.x + (camera.width - width) / 2, Interface.screen.x - width - Self.padding).rounded()
         let panel = Rectangle(x: left, y: top(bottom: bottom) - Self.lift - height, width: width, height: height)
         let start = (panel.x + (width - buttonsWidth) / 2).rounded()
         return (panel, Self.photoButtons.enumerated().map { index, button in
@@ -358,14 +358,14 @@ final class ToolStrip {
             case .hosting: showsHosting()
             case .data: showsData()
             }
-            return ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title, isSelected: isSelected)
+            return ControlSnapshot(name: button.name, kind: .button, bounds: Interface.scale.pixels(under: bounds), text: button.title, isSelected: isSelected)
         }
         let row = row(bottom: bottom)?.tools.map { tool, bounds in
             ControlSnapshot(
-                name: tool.zoneType?.id ?? "\(tool.tool)", kind: .button, bounds: bounds, text: heading(tool), isSelected: selected == tool)
+                name: tool.zoneType?.id ?? "\(tool.tool)", kind: .button, bounds: Interface.scale.pixels(under: bounds), text: heading(tool), isSelected: selected == tool)
         }
         let photos = photoRow(bottom: bottom)?.buttons.map { button, bounds in
-            ControlSnapshot(name: button.name, kind: .button, bounds: bounds, text: button.title)
+            ControlSnapshot(name: button.name, kind: .button, bounds: Interface.scale.pixels(under: bounds), text: button.title)
         }
         return strip + (row ?? photos ?? [])
     }

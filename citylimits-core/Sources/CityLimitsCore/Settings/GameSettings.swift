@@ -5,6 +5,8 @@ import Foundation
 public struct GameSettings: Equatable, Sendable {
     public static let windowWidths = 640...3840
     public static let windowHeights = 480...2160
+    /// How large the interface may be drawn, in percent.
+    public static let interfaceSizes = 100...200
     public static let speeds = GameSpeed.paused.rawValue...GameSpeed.superFast.rawValue
     public static let autosaveSlotCounts = 0...2
     /// More tips than the game and its mods have, as the window goes round.
@@ -17,6 +19,8 @@ public struct GameSettings: Equatable, Sendable {
     public var speed = GameSpeed.normal
     public var autosaveSlots = 1
     public var fullscreen = false
+    /// How large the windows and the bar are drawn, in percent, where the window has room for it.
+    public var interfaceSize = 100
     public var disasters = true
     public var fires = true
     public var floods = true
@@ -48,7 +52,7 @@ public struct GameSettings: Equatable, Sendable {
     public init() {}
 
     public static func == (lhs: GameSettings, rhs: GameSettings) -> Bool {
-        lhs.switches == rhs.switches && lhs.windowWidth == rhs.windowWidth && lhs.windowHeight == rhs.windowHeight
+        lhs.switches == rhs.switches && lhs.windowWidth == rhs.windowWidth && lhs.windowHeight == rhs.windowHeight && lhs.interfaceSize == rhs.interfaceSize
             && lhs.speed == rhs.speed && lhs.autosaveSlots == rhs.autosaveSlots && lhs.nextTip == rhs.nextTip && lhs.modsOff == rhs.modsOff && JSON.object(lhs.kept) == JSON.object(rhs.kept)
     }
 
@@ -100,6 +104,7 @@ public struct GameSettings: Equatable, Sendable {
         let numbers: [(String, ClosedRange<Int>, (inout GameSettings, Int) -> Void)] = [
             ("WindowWidth", windowWidths, { $0.windowWidth = $1 }),
             ("WindowHeight", windowHeights, { $0.windowHeight = $1 }),
+            ("InterfaceSize", interfaceSizes, { $0.interfaceSize = $1 }),
             ("Speed", speeds, { $0.speed = GameSpeed(rawValue: $1) ?? .normal }),
             ("AutosaveSlots", autosaveSlotCounts, { $0.autosaveSlots = $1 }),
             ("NextTip", tipNumbers, { $0.nextTip = $1 }),
@@ -143,7 +148,7 @@ public struct GameSettings: Equatable, Sendable {
     public func text() -> String {
         var fields: [(key: String, value: JSON)] = [
             ("WindowWidth", .int(windowWidth)), ("WindowHeight", .int(windowHeight)), ("Speed", .int(speed.rawValue)),
-            ("AutosaveSlots", .int(autosaveSlots)), ("NextTip", .int(nextTip)),
+            ("AutosaveSlots", .int(autosaveSlots)), ("NextTip", .int(nextTip)), ("InterfaceSize", .int(interfaceSize)),
         ]
         fields += Self.switchNames.map { ($0.name, .bool(self[keyPath: $0.path])) }
         fields.append((Self.modsOffName, .array(modsOff.sorted().map(JSON.string))))

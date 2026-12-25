@@ -4,7 +4,7 @@
      for a small one. The items are in the order Tab and the arrow keys go. No button is for Escape, so it
      never quits. -->
 <UIScript version="1">
-  <Shell width="1280" height="720" minWidth="800" minHeight="600" modal="true"/>
+  <Shell width="1280" height="720" minWidth="800" minHeight="576" modal="true"/>
 
   <String name="nameLabel" table="3" index="19"/>
   <String name="newGameLabel" table="3" index="13"/>

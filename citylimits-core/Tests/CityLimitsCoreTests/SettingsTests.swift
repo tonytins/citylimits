@@ -67,6 +67,16 @@ struct SettingsTests {
         #expect(none.modsOff.isEmpty && none.autosaveSlots == 2 && wrong?.contains("ModsOff") == true)
     }
 
+    @Test func theInterfacesSizeIsKept() {
+        var settings = GameSettings()
+        settings.interfaceSize = 150
+        #expect(GameSettings.read(settings.text()).settings == settings)
+        #expect(settings.withDefaults.interfaceSize == 100 && settings != settings.withDefaults)
+
+        let (wrong, warning) = GameSettings.read(#"{"InterfaceSize": 1000}"#)
+        #expect(wrong.interfaceSize == 100 && warning?.contains("InterfaceSize 1000, outside 100 to 200") == true)
+    }
+
     @Test func aBadSettingTakesItsDefaultAndIsNamed() {
         let (settings, warning) = GameSettings.read(#"{"WindowWidth": 100, "AutosaveSlots": "two", "Fires": 1, "Speed": 3}"#)
         #expect(settings.windowWidth == 1280 && settings.autosaveSlots == 1 && settings.fires)

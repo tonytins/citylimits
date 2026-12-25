@@ -94,7 +94,7 @@ final class QuartersWindow {
         frame.title = around?.name ?? ""
         view.setText(about, named: "about")
         hovered = nil
-        let pointer = GetMousePosition()
+        let pointer = Interface.pointer
         if windows.window(at: pointer) === frame, !windows.hasModal, let window = windows.bounds(of: frame) {
             hovered = quarters.first { CheckCollisionPointRec(pointer, bounds(of: $0.rawValue, window: window)) }
         }

@@ -57,6 +57,8 @@ final class QueryWindow {
     }
 
     private func show(_ query: CityQuery) {
+        // What it says is cut and wrapped to fit, so it's all done again.
+        Interface.whenResized(view, "query") { [weak self] _ in if let query = self?.query { self?.show(query) } }
         self.query = query
         let words = gameText.words(for: query, in: city)
         view.setText(fitted(words.name, to: "name", size: Interface.theme.textSizes.largeTitle, theme: Interface.boldTheme), named: "name")

@@ -6,7 +6,7 @@ import Raylib
 extension UIView {
     /// Where its window starts to sit in the middle of the screen.
     var middleOfScreen: Vector2 {
-        Vector2(x: (Float(GetScreenWidth()) - windowSize.x) / 2, y: (Float(GetScreenHeight()) - windowSize.y) / 2)
+        Vector2(x: (Interface.screen.x - windowSize.x) / 2, y: (Interface.screen.y - windowSize.y) / 2)
     }
 
     /// Shows `text` in the control called `name`, or in its red twin, `name` + "Warning", hiding
@@ -36,6 +36,15 @@ extension UIView {
     /// Wraps `text` to the width of the control called `name`, at the size its style gives,
     /// keeping its own line breaks.
     func setWrapped(_ text: String, named name: String, fontSize: Int? = nil) {
+        wrap(text, named: name, fontSize: fontSize)
+        let shown = self.text(named: name)
+        // A line may end elsewhere in the font of another size, unless other words are there by then.
+        Interface.whenResized(self, name) { view in
+            if view.text(named: name) == shown { view.setWrapped(text, named: name, fontSize: fontSize) }
+        }
+    }
+
+    private func wrap(_ text: String, named name: String, fontSize: Int?) {
         let width = Int(bounds(named: name, at: .zero)?.width ?? 300)
         let size = fontSize ?? theme.textSizes.body
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false).flatMap { line in
@@ -58,7 +67,10 @@ func closeOrMinimize(_ event: WindowFrame.Event, _ frame: WindowFrame, in window
 extension UIView {
     /// Makes the window as high as what it shows, over the margin every window has, and never lower
     /// than its document's least height.
-    func fitHeight() { setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: 12))) }
+    func fitHeight() {
+        setWindowSize(Vector2(x: windowSize.x, y: fittingHeight(margin: 12)))
+        Interface.whenResized(self, "fit") { $0.fitHeight() }
+    }
 
     /// Makes a window someone speaks in as high as what it shows, over its answers, which keep to its
     /// bottom, 24 high in a margin of their own. `panel`, the pale one behind what's `said`, takes the
@@ -75,6 +87,7 @@ extension UIView {
             let behind = Rectangle(x: said.x - padding, y: said.y, width: said.width + padding * 2, height: windowSize.y - answers - figures - said.y)
             setBounds(behind, named: "panel")
         }
+        Interface.whenResized(self, "fit") { $0.fitSpeech(showsFigures: showsFigures) }
     }
 
     /// Fills a place the document leaves for it with a colour, in a window drawn at `window`.

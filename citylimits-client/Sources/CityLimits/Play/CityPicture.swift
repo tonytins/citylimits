@@ -45,9 +45,9 @@ final class CityPicture {
     }
 
     /// Moves the view to the place under the pointer while a press that began on the picture lasts,
-    /// as far as the city goes. The map ends at `bottom` on the screen.
+    /// as far as the city goes. The map ends at `bottom`, in the interface's units, as `region` is.
     func drag(_ view: CityView, over region: Rectangle, bottom: Float, takesPress: Bool) {
-        let (pointer, place) = (GetMousePosition(), place(in: region))
+        let (pointer, place) = (Interface.pointer, place(in: region))
         if IsMouseButtonPressed(.left) { isDragging = takesPress && CheckCollisionPointRec(pointer, place) }
         guard IsMouseButtonDown(.left) else { isDragging = false; return }
         guard isDragging, place.width > 0, place.height > 0 else { return }
@@ -55,7 +55,7 @@ final class CityPicture {
         let x = min(max((pointer.x - place.x) / place.width, 0), 1) * Float(city.map.width) * size
         let y = min(max((pointer.y - place.y) / place.height, 0), 1) * Float(city.map.height) * size
         // The middle of what's seen, not of the screen.
-        view.camera.center(on: Vector2(x: x, y: y + (view.camera.screenSize.y - bottom) / 2 / view.camera.zoom))
+        view.camera.center(on: Vector2(x: x, y: y + (view.camera.screenSize.y - bottom * Interface.scale.factor) / 2 / view.camera.zoom))
     }
 
     /// Redraws the texture when what it shows has changed. Call before `BeginDrawing`.
@@ -98,7 +98,7 @@ final class CityPicture {
 
     private func drawOutline(_ camera: ViewportCamera, bottom: Float, in place: Rectangle) {
         let topLeft = camera.worldPoint(forScreenPoint: .zero)
-        let bottomRight = camera.worldPoint(forScreenPoint: Vector2(x: camera.screenSize.x, y: bottom))
+        let bottomRight = camera.worldPoint(forScreenPoint: Vector2(x: camera.screenSize.x, y: bottom * Interface.scale.factor))
         let size = Float(MapRenderer.tileSize)
         let scaleX = place.width / (Float(city.map.width) * size)
         let scaleY = place.height / (Float(city.map.height) * size)

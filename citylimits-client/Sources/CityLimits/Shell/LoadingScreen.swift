@@ -32,7 +32,7 @@ final class LoadingScreen {
     func run(_ work: () -> Bool) -> Bool {
         var isLoaded = false
         while !WindowShouldClose() {
-            update()
+            Interface.update { update() }
             draw()
             isLoaded = isLoaded || work()
             if isLoaded, skipped || elapsed >= shortest { return true }
@@ -52,7 +52,7 @@ final class LoadingScreen {
         BeginDrawing()
         skyline.drawBehind()
         skyline.drawInFront()
-        phrases.draw()
+        Interface.scale.apply { phrases.draw() }
         EndDrawing()
     }
 }

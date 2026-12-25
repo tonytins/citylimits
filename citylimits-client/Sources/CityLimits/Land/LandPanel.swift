@@ -45,7 +45,7 @@ final class LandPanel {
     func open(in windows: WindowManager) {
         showSeed()
         showChoices()
-        windows.open(frame, at: Vector2(x: Float(GetScreenWidth()) - view.windowSize.x - Self.margin, y: Self.margin)) { [unowned self] event in
+        windows.open(frame, at: Vector2(x: Interface.screen.x - view.windowSize.x - Self.margin, y: Self.margin)) { [unowned self] event in
             switch event {
             case .view(.pressed(control: "generate")): onGenerate?()
             case .view(.pressed(control: "back")): onBack?()
@@ -125,15 +125,15 @@ final class LandPanel {
     /// Moves the view to the place under the pointer, when that's on the picture.
     func movePicture(_ land: CityView, in windows: WindowManager) {
         guard let bounds = pictureBounds(in: windows) else { return }
-        let takesPress = !windows.hasModal && windows.window(at: GetMousePosition()) === frame
-        picture.drag(land, over: bounds, bottom: Float(GetScreenHeight()), takesPress: takesPress)
+        let takesPress = !windows.hasModal && windows.window(at: Interface.pointer) === frame
+        picture.drag(land, over: bounds, bottom: Interface.screen.y, takesPress: takesPress)
     }
 
     /// Draws the panel, with lines between the quarters of a region's land on its picture.
     func draw(in window: Rectangle, outlining land: CityView, quartersOf region: RegionLand.Size?, in windows: WindowManager) {
         frame.draw(in: window)
         guard let bounds = pictureBounds(in: windows) else { return }
-        picture.draw(in: bounds, outlining: land, bottom: Float(GetScreenHeight()))
+        picture.draw(in: bounds, outlining: land, bottom: Interface.screen.y)
         // The document gives the picture the land's own shape, so it fills its place.
         region?.drawLines(over: bounds, thickness: 1)
     }

@@ -53,7 +53,7 @@ final class DataWindow {
     /// Moves the city's view to the place under the pointer, when that's on this window's map.
     func update(_ city: CityView, bottom: Float, in windows: WindowManager) {
         guard isShown(in: windows), let window = windows.bounds(of: frame) else { return }
-        let takesPress = windows.window(at: GetMousePosition()) === frame
+        let takesPress = windows.window(at: Interface.pointer) === frame
         picture.drag(city, over: region("map", window: window), bottom: bottom, takesPress: takesPress)
     }
 

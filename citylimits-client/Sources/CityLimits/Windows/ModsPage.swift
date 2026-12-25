@@ -56,6 +56,7 @@ final class ModsPage {
 
     /// Shows what's in the folder with the mods in `off` switched off.
     func show(_ folder: ModsFolder, off: Set<String>) {
+        Interface.whenResized(view, "mods") { [weak self] _ in self?.show(folder, off: off) }
         let (mods, problems) = folder.find(off)
         let about = mods.isEmpty ? gameText.string(SettingsText.noMods, folder.path) : gameText.string(SettingsText.modsNote)
         var top = Self.noteTop

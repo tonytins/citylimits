@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The settings, a modal window with a page for each kind, picked in its sidebar. Each setting is a
-     row of buttons, the one in force held down, with what it does under it. A page scrolls
+     row of buttons, the one chosen held down, with what it does under it. A page scrolls
      when it's longer than its room. Restore Defaults is for every page, so it's in none. The Mods
      page has a row for each mod the game reads at most, 64, which it fills, and hides the rest. -->
 <UIScript version="1">
@@ -27,6 +27,13 @@
   <String name="windowHeading" table="8" index="34"/>
   <String name="fullscreenLabel" table="8" index="1"/>
   <String name="fullscreenAbout" table="8" index="17"/>
+  <String name="interfaceHeading" table="8" index="54"/>
+  <String name="interfaceSizeLabel" table="8" index="55"/>
+  <String name="interfaceSizeAbout" table="8" index="56"/>
+  <String name="size100" table="8" index="57"/>
+  <String name="size125" table="8" index="58"/>
+  <String name="size150" table="8" index="59"/>
+  <String name="size200" table="8" index="60"/>
   <String name="mainMenuHeading" table="8" index="35"/>
   <String name="movingSkylineLabel" table="8" index="29"/>
   <String name="movingSkylineAbout" table="8" index="30"/>
@@ -87,15 +94,22 @@
       <Button name="fullscreen0" x="322" y="40" width="60" height="26" style="option" string="off"/>
       <Button name="fullscreen1" x="386" y="40" width="60" height="26" style="option" string="on"/>
       <Text name="fullscreenAbout" x="14" y="56" width="432" height="12" style="small" string="fullscreenAbout"/>
-      <Text name="mainMenuHeading" x="14" y="90" width="432" height="14" style="heading" string="mainMenuHeading"/>
-      <Text name="movingSkylineLabel" x="14" y="114" width="210" height="14" style="figure" string="movingSkylineLabel"/>
-      <Button name="movingSkyline0" x="322" y="116" width="60" height="26" style="option" string="off"/>
-      <Button name="movingSkyline1" x="386" y="116" width="60" height="26" style="option" string="on"/>
-      <Text name="movingSkylineAbout" x="14" y="132" width="432" height="12" style="small" string="movingSkylineAbout"/>
-      <Text name="skipIntroLabel" x="14" y="158" width="210" height="14" style="figure" string="skipIntroLabel"/>
-      <Button name="skipIntro0" x="322" y="160" width="60" height="26" style="option" string="off"/>
-      <Button name="skipIntro1" x="386" y="160" width="60" height="26" style="option" string="on"/>
-      <Text name="skipIntroAbout" x="14" y="176" width="432" height="12" style="small" string="skipIntroAbout"/>
+      <Text name="interfaceHeading" x="14" y="90" width="432" height="14" style="heading" string="interfaceHeading"/>
+      <Text name="interfaceSizeLabel" x="14" y="114" width="150" height="14" style="figure" string="interfaceSizeLabel"/>
+      <Button name="interfaceSize0" x="194" y="116" width="60" height="26" style="option" string="size100"/>
+      <Button name="interfaceSize1" x="258" y="116" width="60" height="26" style="option" string="size125"/>
+      <Button name="interfaceSize2" x="322" y="116" width="60" height="26" style="option" string="size150"/>
+      <Button name="interfaceSize3" x="386" y="116" width="60" height="26" style="option" string="size200"/>
+      <Text name="interfaceSizeAbout" x="14" y="150" width="432" height="12" style="small" string="interfaceSizeAbout"/>
+      <Text name="mainMenuHeading" x="14" y="184" width="432" height="14" style="heading" string="mainMenuHeading"/>
+      <Text name="movingSkylineLabel" x="14" y="208" width="210" height="14" style="figure" string="movingSkylineLabel"/>
+      <Button name="movingSkyline0" x="322" y="210" width="60" height="26" style="option" string="off"/>
+      <Button name="movingSkyline1" x="386" y="210" width="60" height="26" style="option" string="on"/>
+      <Text name="movingSkylineAbout" x="14" y="226" width="432" height="12" style="small" string="movingSkylineAbout"/>
+      <Text name="skipIntroLabel" x="14" y="252" width="210" height="14" style="figure" string="skipIntroLabel"/>
+      <Button name="skipIntro0" x="322" y="254" width="60" height="26" style="option" string="off"/>
+      <Button name="skipIntro1" x="386" y="254" width="60" height="26" style="option" string="on"/>
+      <Text name="skipIntroAbout" x="14" y="270" width="432" height="12" style="small" string="skipIntroAbout"/>
     </Scroll>
   </Pane>
 

@@ -96,7 +96,7 @@ final class NeighboursWindow {
         view.setWindowSize(around == nil ? Self.size : Self.regionSize)
         choose(side.map(Place.side) ?? chosen)
         let size = Vector2(x: view.windowSize.x, y: view.windowSize.y + Float(WindowFrame.titleHeight))
-        let start = Vector2(x: ((Float(GetScreenWidth()) - size.x) / 2).rounded(), y: max(0, (bottom - size.y) / 2).rounded())
+        let start = Vector2(x: ((Interface.screen.x - size.x) / 2).rounded(), y: max(0, (bottom - size.y) / 2).rounded())
         windows.open(frame, at: start) { [unowned self, unowned windows] event in
             if case .view(.pressed(control: let name)) = event { press(name) }
             closeOrMinimize(event, frame, in: windows)
@@ -168,7 +168,7 @@ final class NeighboursWindow {
     /// Shows the neighbours as they stand. Call each frame while it's on the screen.
     func refresh(in windows: WindowManager) {
         around = region()
-        let pointer = GetMousePosition()
+        let pointer = Interface.pointer
         hovered = nil
         if windows.window(at: pointer) === frame, !windows.hasModal, let window = windows.bounds(of: frame) {
             hovered = places.first { CheckCollisionPointRec(pointer, bounds(of: $0.name, window: window)) }
@@ -334,7 +334,8 @@ final class NeighboursWindow {
             let size = Vector2(x: middle.width * Float(land.across), y: middle.height * Float(land.across))
             let corner = Vector2(x: middle.x - Float(land.column(of: home)) * middle.width, y: middle.y - Float(land.row(of: home)) * middle.height)
             // From a corner of nine, the region goes on past the map.
-            BeginScissorMode(Int(map.x), Int(map.y), Int(map.width), Int(map.height))
+            let clip = Interface.scale.pixels(under: map)
+            BeginScissorMode(Int(clip.x), Int(clip.y), Int(clip.width), Int(clip.height))
             DrawRectangleLinesEx(Rectangle(x: corner.x, y: corner.y, width: size.x, height: size.y), 2, Fade(Interface.theme.inputBackground, 0.7))
             EndScissorMode()
         }

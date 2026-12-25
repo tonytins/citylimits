@@ -29,40 +29,158 @@ enum Interface {
         }
     }()
 
-    /// What the windows and the game's own drawing take their colours, font, and text sizes from.
-    static let theme: InterfaceTheme = {
-        let plain = InterfaceTheme()
-        guard let appearance else { return plain }
-        for resource in appearance.fonts.values { _ = font(resource) }
-        let loaded = fonts
-        return plain.withAppearance(appearance, mode: nil) { loaded[$0] }
-    }()
+    // MARK: Size
 
-    /// The theme in bold, for a heading or a value the game draws itself.
-    static let boldTheme = theme(in: "bold")
+    /// The sizes the settings offer, in percent.
+    nonisolated static let sizes = [100, 125, 150, 200]
+    // The least the interface can do with, in its own units: the bar's width, and the tallest window
+    // with some of the city beside it.
+    nonisolated private static let room = SIMD2(800, 576)
 
-    /// The theme in the font of the main menu's title.
-    static let displayTheme = theme(in: "display")
+    /// The size the player chose, in percent. A window with no room for it has the largest it does have
+    /// room for, until it's bigger.
+    static var chosenSize = 100
 
-    /// For a view over the sky, where the windows' accent wouldn't show around a control Tab is on.
-    static let skyTheme = InterfaceTheme(
-        accent: Palette.skylineWindow, font: theme.font, titleFont: theme.titleFont, fontSpacing: theme.fontSpacing, cornerRadius: theme.cornerRadius)
+    /// How much larger than its documents the interface is drawn. What's in the interface goes by its
+    /// own units, and the city by the screen's pixels.
+    static private(set) var scale = InterfaceScale.normal
 
-    private static func theme(in name: String) -> InterfaceTheme {
-        guard let appearance, let resource = appearance.fonts[name], let named = font(resource) else { return theme }
-        return theme.withFonts(from: appearance) { _ in named }
+    /// The screen's size in the interface's units, up to the next whole one, so that what's placed by
+    /// it is on a whole one too.
+    static var screen: Vector2 {
+        let size = scale.screenSize
+        return Vector2(x: size.x.rounded(.up), y: size.y.rounded(.up))
     }
 
+    /// Where the pointer is, in the interface's units.
+    static var pointer: Vector2 { scale.pointer }
+
+    /// Whether a screen this many pixels across and down has room for the interface at `size`.
+    nonisolated static func fits(_ size: Int, onScreen width: Int, _ height: Int) -> Bool {
+        room.x * size <= width * 100 && room.y * size <= height * 100
+    }
+
+    /// The largest of the sizes that's no more than the one `chosen` and has room, or 100.
+    nonisolated static func size(for chosen: Int, onScreen width: Int, _ height: Int) -> Int {
+        sizes.last { $0 <= chosen && fits($0, onScreen: width, height) } ?? sizes[0]
+    }
+
+    /// Handles a frame's input, or opens or places windows, in the interface's units. The size is only
+    /// changed here, so it's the same from a frame's input to its drawing.
+    static func update<Result>(_ body: () throws -> Result) rethrows -> Result {
+        let size = size(for: chosenSize, onScreen: GetScreenWidth(), GetScreenHeight())
+        let fitting = InterfaceScale(Float(size) / 100)
+        if fitting != scale { resize(to: fitting) }
+        return try scale.apply(body)
+    }
+
+    // Text is only sharp in a font loaded at the size it's drawn, so every view has to be given new ones.
+    private static func resize(to new: InterfaceScale) {
+        scale = new
+        guard made != nil else { return }
+        let old = fonts
+        fonts = [:]
+        made = nil
+        shown.removeAll { $0.view == nil }
+        for each in shown {
+            guard let view = each.view else { continue }
+            let theme = each.isOnSky ? skyTheme : theme
+            if let frame = each.frame { frame.theme = theme }
+            view.theme = theme
+            view.reloadFonts(font)
+        }
+        // Once they all have their fonts, as one may be fitted to another.
+        for each in shown {
+            guard let view = each.view else { continue }
+            for (_, refit) in each.refits { refit(view) }
+        }
+        for font in old.values { UnloadFont(font) }
+    }
+
+    /// Has `refit` done again when the size changes, in place of the last one with the same `name`, for
+    /// what a view was given that goes by how wide its text is.
+    static func whenResized(_ view: UIView, _ name: String, _ refit: @escaping (UIView) -> Void) {
+        guard let index = shown.firstIndex(where: { $0.view === view }) else { return }
+        shown[index].refits.removeAll { $0.name == name }
+        shown[index].refits.append((name, refit))
+    }
+
+    // A view, and what it needs when the size changes.
+    private struct Shown {
+        weak var view: UIView?
+        weak var frame: WindowFrame?
+        let isOnSky: Bool
+        var refits: [(name: String, refit: (UIView) -> Void)] = []
+    }
+
+    private static var shown: [Shown] = []
+
+    /// Darkens everything so far, for a window that has to be answered first.
+    static func dim() { DrawRectangleV(.zero, screen, theme.overlay) }
+
+    // MARK: Look
+
+    private struct Look {
+        let windows, bold, display, sky: InterfaceTheme
+    }
+
+    private static var made: Look?
+
+    // Made when it's first asked for, and again at another size.
+    private static var look: Look {
+        if let made { return made }
+        let new = makeLook()
+        made = new
+        return new
+    }
+
+    private static func makeLook() -> Look {
+        let plain = InterfaceTheme()
+        var windows = plain
+        if let appearance {
+            for resource in appearance.fonts.values { _ = font(resource) }
+            let (loaded, scale) = (fonts, scale)
+            windows = plain.withAppearance(appearance, mode: nil) { loaded[$0.scaled(by: scale)] }
+        }
+        func theme(in name: String) -> InterfaceTheme {
+            guard let appearance, let resource = appearance.fonts[name], let named = font(resource) else { return windows }
+            return windows.withFonts(from: appearance) { _ in named }
+        }
+        return Look(
+            windows: windows, bold: theme(in: "bold"), display: theme(in: "display"),
+            sky: InterfaceTheme(
+                accent: Palette.skylineWindow, font: windows.font, titleFont: windows.titleFont, fontSpacing: windows.fontSpacing, cornerRadius: windows.cornerRadius))
+    }
+
+    /// What the windows and the game's own drawing take their colours, font, and text sizes from. Ask
+    /// for it each time rather than keep it: its fonts are gone once the size changes.
+    static var theme: InterfaceTheme { look.windows }
+
+    /// The theme in bold, for a heading or a value the game draws itself.
+    static var boldTheme: InterfaceTheme { look.bold }
+
+    /// The theme in the font of the main menu's title.
+    static var displayTheme: InterfaceTheme { look.display }
+
+    /// For a view over the sky, where the windows' accent wouldn't show around a control Tab is on.
+    static var skyTheme: InterfaceTheme { look.sky }
+
     /// A window around a view.
-    static func frame(_ view: UIView, title: String = "") -> WindowFrame { WindowFrame(view: view, title: title) }
+    static func frame(_ view: UIView, title: String = "") -> WindowFrame {
+        let frame = WindowFrame(view: view, title: title)
+        if let index = shown.firstIndex(where: { $0.view === view }) { shown[index].frame = frame }
+        return frame
+    }
 
     private static func file(_ path: String) -> URL? {
         let url = Bundle.module.resourceURL?.appendingPathComponent("Interface").appendingPathComponent(path)
         return url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
     }
 
-    // A font that's missing or can't be loaded is reported, and raylib's own stands in.
-    private static func font(_ resource: UIScript.FontResource) -> Font? {
+    // The font at the size the interface is drawn at. One that's missing or can't be loaded is reported,
+    // and raylib's own stands in.
+    private static func font(_ unscaled: UIScript.FontResource) -> Font? {
+        let resource = unscaled.scaled(by: scale)
         if let loaded = fonts[resource] { return loaded }
         guard let url = file(resource.path) else {
             warn("Interface/\(resource.path) is missing, so raylib's font stands in")
@@ -84,11 +202,20 @@ enum Interface {
     static func unload() {
         for font in fonts.values { UnloadFont(font) }
         fonts.removeAll()
+        made = nil
     }
 
     /// The view of a document. A document that's missing or can't be read is reported, and an
-    /// empty one of the given size stands in, so the game goes on without that part of the screen.
-    static func view(_ name: String, fallbackSize: Vector2, theme: InterfaceTheme = theme) -> UIView {
+    /// empty one of the given size stands in, so the game goes on without that part of the screen. One
+    /// that's `onSky` has the look for it.
+    static func view(_ name: String, fallbackSize: Vector2, onSky: Bool = false) -> UIView {
+        let view = document(name, fallbackSize: fallbackSize, theme: onSky ? skyTheme : theme)
+        shown.removeAll { $0.view == nil }
+        shown.append(Shown(view: view, isOnSky: onSky))
+        return view
+    }
+
+    private static func document(_ name: String, fallbackSize: Vector2, theme: InterfaceTheme) -> UIView {
         do {
             guard let url = file("\(name).uix") else { throw CocoaError(.fileNoSuchFile) }
             let script = if let appearance { try UIScript(contentsOf: url, appearance: appearance) } else { try UIScript(contentsOf: url) }

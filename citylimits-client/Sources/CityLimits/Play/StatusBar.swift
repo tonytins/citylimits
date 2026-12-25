@@ -59,16 +59,18 @@ final class StatusBar {
     init(words: TickerText) {
         self.words = words
         ticker = NewsTicker()
-        view = Interface.view("status", fallbackSize: Vector2(x: Self.laidOutWidth, y: Self.height))
+        let view = Interface.view("status", fallbackSize: Vector2(x: Self.laidOutWidth, y: Self.height))
+        self.view = view
         var places: [String: Rectangle] = [:]
-        for control in view.snapshot(at: .zero) { places[control.name] = control.bounds }
+        // A snapshot is in the screen's pixels, which are the document's own units at 100%.
+        for control in InterfaceScale.normal.apply({ view.snapshot(at: .zero) }) { places[control.name] = control.bounds }
         self.places = places
     }
 
     // The document's panel, in the middle of the bar, or at its left on a screen too small for it.
     // Without the document, the bar is left empty along the bottom.
     var origin: Vector2 {
-        let screen = Vector2(x: Float(GetScreenWidth()), y: Float(GetScreenHeight()))
+        let screen = Interface.screen
         let left = max(0, ((screen.x - Self.laidOutWidth) / 2).rounded())
         return view.panelOrigin(onScreen: screen, x: left) ?? Vector2(x: left, y: screen.y - Self.height)
     }
@@ -99,7 +101,7 @@ final class StatusBar {
         move(["populationPanel", "population"], left: 0, wider: widened("populationPanel", by: spare, to: Self.mostWidth.population))
         move(["help"], left: -spare)
         view.setBounds(
-            Rectangle(x: -origin.x, y: Self.tickerTop, width: Float(GetScreenWidth()), height: Self.height - Self.tickerTop), named: "ticker")
+            Rectangle(x: -origin.x, y: Self.tickerTop, width: Interface.screen.x, height: Self.height - Self.tickerTop), named: "ticker")
     }
 
     /// Fits the bar to the screen, shows the city, under `name` in place of its own when one is
@@ -121,7 +123,7 @@ final class StatusBar {
 
         if let tickerBounds = bounds("ticker") {
             // A line that can be clicked holds still under the pointer.
-            let isAimedAt = takesInput && ticker.link(at: GetMousePosition(), in: tickerBounds) != nil
+            let isAimedAt = takesInput && ticker.link(at: Interface.pointer, in: tickerBounds) != nil
             ticker.update(
                 isAimedAt ? 0 : elapsed, width: tickerBounds.width, startShare: 1.0 / 3, isPaused: speed == .paused,
                 disasters: city.disastersUnderWay.map { CityNews.disaster($0, words, hasPlace: true) })
@@ -137,7 +139,7 @@ final class StatusBar {
             }
         }
         guard action == nil, IsMouseButtonPressed(.left) else { return action }
-        let pointer = GetMousePosition()
+        let pointer = Interface.pointer
         if hits("pausePlay", pointer) { return .pausePlay }
         if let speeds = bounds("speeds"), CheckCollisionPointRec(pointer, speeds) {
             let index = Int((pointer.x - speeds.x) / (speeds.width / Float(Self.speeds.count)))
@@ -161,7 +163,7 @@ final class StatusBar {
         return controls + Self.speeds.enumerated().map { index, each in
             ControlSnapshot(
                 name: "speed.\(each)", kind: .button,
-                bounds: Rectangle(x: speeds.x + Float(index) * width, y: speeds.y, width: width, height: speeds.height),
+                bounds: Interface.scale.pixels(under: Rectangle(x: speeds.x + Float(index) * width, y: speeds.y, width: width, height: speeds.height)),
                 isSelected: each == speed)
         }
     }
@@ -194,9 +196,9 @@ final class StatusBar {
     private func drawBackground(top: Float) {
         let theme = Interface.theme
         let stripTop = bounds("ticker")?.y ?? top + Self.height
-        DrawRectangleGradientV(0, Int(top), GetScreenWidth(), Int(stripTop - top), theme.titleBar, theme.titleBarBottom ?? theme.titleBar)
-        DrawRectangle(0, Int(top), GetScreenWidth(), 1, theme.border)
-        DrawRectangleRec(Rectangle(x: 0, y: stripTop, width: Float(GetScreenWidth()), height: top + Self.height - stripTop), Palette.newsStrip)
+        DrawRectangleGradientV(0, Int(top), Int(Interface.screen.x), Int(stripTop - top), theme.titleBar, theme.titleBarBottom ?? theme.titleBar)
+        DrawRectangle(0, Int(top), Int(Interface.screen.x), 1, theme.border)
+        DrawRectangleRec(Rectangle(x: 0, y: stripTop, width: Interface.screen.x, height: top + Self.height - stripTop), Palette.newsStrip)
         for name in ["timePanel", "namePanel", "fundsPanel", "populationPanel"] {
             if let panel = bounds(name) { theme.fillRectangle(panel, theme.inputBackground) }
         }

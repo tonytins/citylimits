@@ -56,8 +56,11 @@ final class LandSession {
         panel.onBack = { [unowned self] in goBack() }
         panel.onAccept = { [unowned self] in leaving = .accepted }
         panel.open(in: windows)
-        view.showAll(beside: panel.width)
+        view.showAll(beside: panelPixels)
     }
+
+    // What the panel takes of the map, which is in the screen's pixels.
+    private var panelPixels: Float { panel.width * Interface.scale.factor }
 
     /// Releases what it drew with. Call before `CloseWindow`.
     func unload() {
@@ -87,7 +90,8 @@ final class LandSession {
     // MARK: Each frame
 
     func update() {
-        let pointer = GetMousePosition()
+        // Where the pointer is on the land, and among the windows.
+        let (pointer, point) = (GetMousePosition(), Interface.pointer)
         let hadKeys = panel.takesKeys
         wholeWindows.update()
         panel.refresh()
@@ -97,27 +101,27 @@ final class LandSession {
             if IsKeyPressed(.escape), !windows.tookInput { windows.close(leaveWindow.frame) }
         } else {
             let wheel = GetMouseWheelMove()
-            if wheel != 0, !windows.contains(pointer) { view.camera.zoom(at: pointer, by: wheel) }
+            if wheel != 0, !windows.contains(point) { view.camera.zoom(at: pointer, by: wheel) }
             if !panel.takesKeys {
                 view.panWithKeys(elapsed: GetFrameTime())
-                view.zoomWithKeys(at: Vector2(x: (Float(GetScreenWidth()) - panel.width) / 2, y: Float(GetScreenHeight()) / 2))
+                view.zoomWithKeys(at: Vector2(x: (Float(GetScreenWidth()) - panelPixels) / 2, y: Float(GetScreenHeight()) / 2))
             }
             if IsKeyPressed(.escape), !windows.tookInput {
                 if hadKeys { panel.dropKeys() } else if panel.brush != nil { panel.putBrushDown() } else { goBack() }
             }
-            paint(pointer)
+            paint(pointer, isOverWindow: windows.contains(point))
         }
-        view.update(covered: 0, beside: panel.width)
+        view.update(covered: 0, beside: panelPixels)
     }
 
     // A stroke begins on the land, and goes on until it's let go, whatever it's dragged across.
-    private func paint(_ pointer: Vector2) {
+    private func paint(_ pointer: Vector2, isOverWindow: Bool) {
         guard let brush = panel.brush, IsMouseButtonDown(.left) else {
             lastPainted = nil
             return
         }
         let tile = view.anyTile(at: pointer)
-        if IsMouseButtonPressed(.left) { lastPainted = windows.contains(pointer) ? nil : tile }
+        if IsMouseButtonPressed(.left) { lastPainted = isOverWindow ? nil : tile }
         guard let last = lastPainted else { return }
         if tile != last || IsMouseButtonPressed(.left) { draft.paint(brush, from: last, to: tile, size: panel.brushSize) }
         lastPainted = tile
@@ -133,24 +137,27 @@ final class LandSession {
         view.refresh()
         BeginDrawing()
         ClearBackground(Palette.background)
-        let pointer = GetMousePosition()
-        let hover = panel.brush == nil || windows.hasModal || windows.contains(pointer) ? nil : view.tile(at: pointer)
+        let hover = panel.brush == nil || windows.hasModal || windows.contains(Interface.pointer) ? nil : view.tile(at: GetMousePosition())
         view.drawMap(hover: hover, hoverSize: panel.brushSize)
         if let region {
             let (corner, end) = (view.camera.screenPoint(forWorldPoint: .zero), view.camera.screenPoint(forWorldPoint: view.mapSize))
             region.drawLines(over: Rectangle(x: corner.x, y: corner.y, width: end.x - corner.x, height: end.y - corner.y))
         }
+        Interface.scale.apply { drawWindows() }
+        EndDrawing()
+    }
+
+    private func drawWindows() {
         for frame in windows.windows {
             guard let bounds = windows.bounds(of: frame) else { continue }
             if frame === panel.frame {
                 panel.draw(in: bounds, outlining: view, quartersOf: region, in: windows)
             } else {
-                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Interface.theme.overlay)
+                Interface.dim()
                 frame.draw(in: bounds)
             }
         }
         windows.drawTooltip()
         FrameRate.draw()
-        EndDrawing()
     }
 }

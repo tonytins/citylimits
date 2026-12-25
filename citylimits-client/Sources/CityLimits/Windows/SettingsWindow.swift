@@ -34,6 +34,11 @@ final class SettingsWindow {
         .setting(Setting(name: name, options: 2, get: { $0[keyPath: path] ? 1 : 0 }, set: { $0[keyPath: path] = $1 == 1 }))
     }
 
+    // The one held down is the player's choice, even where the window is too small to show it.
+    private static let interfaceSize = Setting(
+        name: "interfaceSize", options: Interface.sizes.count,
+        get: { settings in Interface.sizes.lastIndex { $0 <= settings.interfaceSize } ?? 0 }, set: { $0.interfaceSize = Interface.sizes[$1] })
+
     private static let kindsOfDisaster: [Row] = [
         toggle("fires", \.fires), toggle("floods", \.floods), toggle("earthquakes", \.earthquakes), toggle("meltdowns", \.meltdowns),
         toggle("airCrashes", \.airCrashes), toggle("shipwrecks", \.shipwrecks), toggle("tornadoes", \.tornadoes), toggle("monsters", \.monsters),
@@ -47,6 +52,7 @@ final class SettingsWindow {
         ]),
         ("displayPage", [
             .heading("windowHeading"), toggle("fullscreen", \.fullscreen),
+            .heading("interfaceHeading"), .setting(interfaceSize),
             .heading("mainMenuHeading"), toggle("movingSkyline", \.movingSkyline), toggle("skipIntro", \.skipIntro),
         ]),
         ("disastersPage", [.heading("randomHeading"), toggle("disasters", \.disasters), .heading("kindsHeading")] + kindsOfDisaster),
@@ -89,7 +95,12 @@ final class SettingsWindow {
     }
 
     /// Call once a frame while it's open, after the window manager's update, which scrolls the pages.
-    func refresh() { modsPage.refresh() }
+    func refresh() {
+        modsPage.refresh()
+        for (option, size) in Interface.sizes.enumerated() {
+            view.setDisabled(!Interface.fits(size, onScreen: GetScreenWidth(), GetScreenHeight()), named: "interfaceSize\(option)")
+        }
+    }
 
     private static let settings: [Setting] = pages.flatMap(\.rows).compactMap { if case .setting(let setting) = $0 { setting } else { nil } }
 

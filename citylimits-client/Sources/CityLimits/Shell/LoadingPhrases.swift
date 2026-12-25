@@ -28,24 +28,24 @@ final class LoadingPhrases {
     /// Scrolls them on by the time a frame took.
     func update(_ elapsed: Float) {
         // The first starts a third of the way across, so there's something to read at once.
-        ticker.update(elapsed, width: Float(GetScreenWidth()), startShare: 1.0 / 3)
+        ticker.update(elapsed, width: Interface.screen.x, startShare: 1.0 / 3)
     }
 
-    /// Moves them all `pixels` to the left.
-    func move(by pixels: Float) { ticker.move(by: pixels, width: Float(GetScreenWidth())) }
+    /// Moves them all `distance` to the left.
+    func move(by distance: Float) { ticker.move(by: distance, width: Interface.screen.x) }
 
     /// Puts the phrase that tows behind those showing, off the screen, and gives what it has to
     /// bring in.
     func startTow() -> Tow {
         last = next + Self.followers
-        let end = ticker.add(NewsItem(gameText.string(HeadlineText.tow), kind: .headline), width: Float(GetScreenWidth()))
+        let end = ticker.add(NewsItem(gameText.string(HeadlineText.tow), kind: .headline), width: Interface.screen.x)
         return Tow(distance: end + 24)
     }
 
     func draw() {
-        let (width, height) = (Float(GetScreenWidth()), Float(GetScreenHeight()))
+        let (width, height) = (Interface.screen.x, Interface.screen.y)
         // In the middle of the lowest rooftop, which is clear of windows.
-        let strip = Float(Skyline.rooftops) * Skyline.scale(width: width, height: height)
+        let strip = Float(Skyline.rooftops) * Skyline.scale(width: Float(GetScreenWidth()), height: Float(GetScreenHeight())) / Interface.scale.factor
         ticker.draw(in: Rectangle(x: 0, y: height - strip, width: width, height: strip))
     }
 }

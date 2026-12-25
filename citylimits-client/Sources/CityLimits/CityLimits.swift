@@ -63,9 +63,9 @@ struct CityLimits {
         let fullscreen = settings.settings.fullscreen
         if fullscreen { ToggleBorderlessWindowed() }
 
-        // The theme's font is loaded first, since the loading screen draws with it.
+        // The fonts are loaded first, since the loading screen draws with them, at the size the player chose.
         for problem in gameText.problems { warn(problem) }
-        _ = Interface.theme
+        Interface.update { _ = Interface.theme }
         let skyline = Skyline()
         let (skipsIntro, isMoving) = (settings.settings.skipIntro, settings.settings.movingSkyline)
         let loading = LoadingScreen(skyline: skyline, isMoving: isMoving, shortest: skipsIntro ? 0 : LoadingScreen.moment)
@@ -113,12 +113,14 @@ struct CityLimits {
         let isLoaded = loading.run {
             guard assets.loadMore() else { return false }
             guard made != nil else {
-                made = MainMenu(
-                    assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
-                    load: LoadWindow(folders: cityFolders, definitions: definitions),
-                    scenarios: ScenarioWindow(folders: scenarioFolders), scenariosFolder: folders.scenariosFolder, regions: regions,
-                    regionsFolder: folders.regionsFolder, photosFolder: folders.photosFolder,
-                    installed: { let mods = installed(); return (mods.definitions, mods.problems) })
+                made = Interface.update {
+                    MainMenu(
+                        assets: assets, skyline: skyline, version: GitVersion.version, settings: settings,
+                        load: LoadWindow(folders: cityFolders, definitions: definitions),
+                        scenarios: ScenarioWindow(folders: scenarioFolders), scenariosFolder: folders.scenariosFolder, regions: regions,
+                        regionsFolder: folders.regionsFolder, photosFolder: folders.photosFolder,
+                        installed: { let mods = installed(); return (mods.definitions, mods.problems) })
+                }
                 return false
             }
             return found.value != nil
@@ -139,7 +141,7 @@ struct CityLimits {
             } catch {
                 warn(error.message)
                 menu.show()
-                menu.tell(gameText.string(RegionText.stoppedTitle), error.message)
+                Interface.update { menu.tell(gameText.string(RegionText.stoppedTitle), error.message) }
                 return .toMenu
             }
             let leave = play(identity)
@@ -159,34 +161,37 @@ struct CityLimits {
         // A tip is for the first city played, once each time the game starts.
         var hasShownTip = false
         var isQuitting = false
+        // A frame of a session. All of it but its drawing goes by the interface's units.
+        func frame(quit: () -> Void, update: () -> Void, snapshot: () -> ScreenSnapshot, draw: () -> Void) {
+            Interface.update {
+                if WindowShouldClose() { quit() }
+                update()
+                recorder?.record(snapshot)
+            }
+            draw()
+        }
         // The land for something new, or nil when the player goes back for what they were asked
         // before it, which the menu shows again, or quits.
         func shapeLand(for purpose: LandSession.Purpose) -> LandDraft? {
             // Picking a seed is outside the simulation, so the system's random numbers may choose it.
-            let session = LandSession(purpose, seed: seed ?? Int32.random(in: 0...Int32.max), assets: assets)
+            let session = Interface.update { LandSession(purpose, seed: seed ?? Int32.random(in: 0...Int32.max), assets: assets) }
             while session.leaving == nil {
-                if WindowShouldClose() { session.askToQuit() }
-                session.update()
-                recorder?.record { session.snapshot() }
-                session.draw()
+                frame(quit: session.askToQuit, update: session.update, snapshot: { session.snapshot() }, draw: { session.draw() })
             }
             defer { session.unload() }
             if session.leaving == .accepted { return session.draft }
             isQuitting = session.leaving == .quit
             guard !isQuitting else { return nil }
             menu.show()
-            menu.reopen(from: purpose)
+            Interface.update { menu.reopen(from: purpose) }
             return nil
         }
         // Edits a scenario until the player leaves it, and says whether that was for the menu.
         func edits(_ edit: ScenarioEdit, _ city: CitySimulation) -> Bool {
             gameLog.info("Editing the scenario \(edit.scenario.name) from \(edit.file.path)")
-            let session = EditorSession(edit: edit, city: city, assets: assets, settings: settings)
+            let session = Interface.update { EditorSession(edit: edit, city: city, assets: assets, settings: settings) }
             while session.leaving == nil {
-                if WindowShouldClose() { session.askToQuit() }
-                session.update()
-                recorder?.record { session.screen.snapshot(.editor) }
-                session.draw()
+                frame(quit: session.askToQuit, update: session.update, snapshot: { session.screen.snapshot(.editor) }, draw: { session.draw() })
             }
             defer { session.unload() }
             guard session.leaving == .toMenu else { return false }
@@ -197,14 +202,13 @@ struct CityLimits {
         func hosts(_ region: OwnRegion, port: Int) -> Bool {
             let leave = playInRegion { identity in
                 let mods = installed()
-                let session = HostSession(
-                    region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
-                    photosFolder: folders.photosFolder, words: words(from: mods), showsTips: settings.settings.tickerTips, splash: splashWindows())
+                let session = Interface.update {
+                    HostSession(
+                        region, port: port, identity: identity, assets: assets, version: GitVersion.version, definitions: mods.definitions,
+                        photosFolder: folders.photosFolder, words: words(from: mods), showsTips: settings.settings.tickerTips, splash: splashWindows())
+                }
                 while session.leaving == nil {
-                    if WindowShouldClose() { session.askToQuit() }
-                    session.update()
-                    recorder?.record { session.snapshot() }
-                    session.draw()
+                    frame(quit: session.askToQuit, update: session.update, snapshot: { session.snapshot() }, draw: { session.draw() })
                 }
                 defer { session.unload() }
                 return session.leaving
@@ -235,7 +239,7 @@ struct CityLimits {
                 } catch {
                     warn(error.message)
                     menu.show()
-                    menu.tell(gameText.string(ScenarioText.couldNotStart), error.message)
+                    Interface.update { menu.tell(gameText.string(ScenarioText.couldNotStart), error.message) }
                 }
                 continue menus
             case .loadCity(let loaded, let file):
@@ -249,14 +253,13 @@ struct CityLimits {
                 continue menus
             case .joinRegion(let request):
                 let leave = playInRegion { identity in
-                    let session = RegionSession(
-                        request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder,
-                        photosFolder: folders.photosFolder, words: words(from: installed()), showsTips: settings.settings.tickerTips, splash: splashWindows())
+                    let session = Interface.update {
+                        RegionSession(
+                            request, identity: identity, regions: regions, assets: assets, version: GitVersion.version, artFolder: folders.fetchedArtFolder,
+                            photosFolder: folders.photosFolder, words: words(from: installed()), showsTips: settings.settings.tickerTips, splash: splashWindows())
+                    }
                     while session.leaving == nil {
-                        if WindowShouldClose() { session.askToQuit() }
-                        session.update()
-                        recorder?.record { session.snapshot() }
-                        session.draw()
+                        frame(quit: session.askToQuit, update: session.update, snapshot: { session.snapshot() }, draw: { session.draw() })
                     }
                     defer { session.unload() }
                     return session.leaving
@@ -274,18 +277,17 @@ struct CityLimits {
 
             // A city plays until the player leaves it, and then any city they open from it.
             cities: while true {
-                let session = PlaySession(
-                    city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
-                    exportsFolder: folders.exportsFolder, photosFolder: folders.photosFolder, unsaved: unsaved,
-                    definitions: definitions, words: playing.words)
+                let session = Interface.update {
+                    PlaySession(
+                        city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
+                        exportsFolder: folders.exportsFolder, photosFolder: folders.photosFolder, unsaved: unsaved,
+                        definitions: definitions, words: playing.words)
+                }
                 session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }
-                if !hasShownTip { hasShownTip = session.showTip() }
+                if !hasShownTip { hasShownTip = Interface.update { session.showTip() } }
                 while session.leaving == nil {
-                    if WindowShouldClose() { session.askToQuit() }
-                    session.update()
-                    recorder?.record { session.screen.snapshot(.play) }
-                    session.draw()
+                    frame(quit: session.askToQuit, update: session.update, snapshot: { session.screen.snapshot(.play) }, draw: { session.draw() })
                 }
                 let leave = session.leaving
                 session.unload()

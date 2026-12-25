@@ -20,7 +20,7 @@ final class MiniMap {
     /// Where it is, over the tools, whose top is at `bottom`.
     func bounds(bottom: Float) -> Rectangle {
         let size = view.windowSize
-        return Rectangle(x: Float(GetScreenWidth()) - size.x - Self.margin, y: bottom - size.y - Self.margin, width: size.x, height: size.y)
+        return Rectangle(x: Interface.screen.x - size.x - Self.margin, y: bottom - size.y - Self.margin, width: size.x, height: size.y)
     }
 
     private func map(bottom: Float) -> Rectangle {

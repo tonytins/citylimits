@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.305
+
+- **The interface can be larger.** Size, on the Display page of the settings, draws the windows, the bar, the tools, the ticker, and the main menu at 100%, 125%, 150%, or 200%. The city stays the size it was, and so do your photos of it.
+- **Each size needs a window with room for it**: 1000 by 720 for 125%, 1200 by 864 for 150%, and 1600 by 1152 for 200%. In a smaller one the game uses the largest that fits, and goes back to your choice when there's room.
+
 ## 1.0.304
 
 - **The main menu works from the keyboard.** The arrow keys or Tab go from item to item, and Enter or Space opens the one with the ring. Closing a window brings you back to the item you opened it from.

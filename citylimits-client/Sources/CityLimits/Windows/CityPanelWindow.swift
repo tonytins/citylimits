@@ -272,7 +272,7 @@ final class CityPanelWindow {
 
     private var ordinanceUnderPointer: OrdinanceSpec? {
         guard view.openPopup == nil else { return nil }
-        let row = Self.ordinanceControls.firstIndex { name in place(of: name).map { CheckCollisionPointRec(GetMousePosition(), $0) } ?? false }
+        let row = Self.ordinanceControls.firstIndex { name in place(of: name).map { CheckCollisionPointRec(Interface.pointer, $0) } ?? false }
         return row.flatMap(ordinance(inRow:))
     }
 
@@ -290,7 +290,7 @@ final class CityPanelWindow {
     func scrollOrdinances(isFront: Bool) {
         firstOrdinance = min(firstOrdinance, lastFirstOrdinance)
         let wheel = GetMouseWheelMove()
-        guard isFront, wheel != 0, tab == .ordinances, view.openPopup == nil, let list = place(of: "ordinanceList"), CheckCollisionPointRec(GetMousePosition(), list) else { return }
+        guard isFront, wheel != 0, tab == .ordinances, view.openPopup == nil, let list = place(of: "ordinanceList"), CheckCollisionPointRec(Interface.pointer, list) else { return }
         firstOrdinance = max(0, min(lastFirstOrdinance, firstOrdinance - Int(wheel.rounded(wheel > 0 ? .up : .down))))
     }
 
@@ -346,6 +346,7 @@ final class CityPanelWindow {
     private func showAbout(_ text: String?) {
         guard text != shownAbout else { return }
         shownAbout = text
+        Interface.whenResized(view, "about") { [weak self] _ in self?.shownAbout = nil }
         let width = Int(view.bounds(named: Self.aboutControls[0], at: .zero)?.width ?? 0)
         let lines = text.map { Interface.theme.wrappedLines(for: $0, size: Interface.theme.textSizes.tooltip, maximumWidth: width) } ?? []
         for (index, name) in Self.aboutControls.enumerated() { view.setText(index < lines.count ? lines[index] : "", named: name) }

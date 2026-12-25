@@ -11,7 +11,8 @@ struct MapEdges {
     private static let margin: Float = 8
     private static let mostWidth: Float = 220
 
-    /// Draws them over the map, whose part in sight ends at `bottom`.
+    /// Draws them over the map, whose part in sight ends at `bottom`, in the screen's pixels. The names
+    /// are the interface's, and grow with it; the arrows are the map's.
     func draw(_ city: CitySimulation, _ camera: ViewportCamera, bottom: Float) {
         let size = Float(MapRenderer.tileSize)
         let corner = camera.screenPoint(forWorldPoint: .zero)
@@ -25,7 +26,10 @@ struct MapEdges {
                 let place = Rectangle(x: map.x + Float(x) * tile, y: map.y + Float(y) * tile, width: tile, height: tile)
                 drawArrow(side, in: place, isLit: nextDoor.map { !$0.joined.isDisjoint(with: what) } ?? true)
             }
-            drawName(nextDoor?.name ?? city.neighbours.neighbour(side).name, side, GetCollisionRec(map, screen))
+            let (name, seen, scale) = (nextDoor?.name ?? city.neighbours.neighbour(side).name, GetCollisionRec(map, screen), Interface.scale)
+            scale.apply {
+                drawName(name, side, Rectangle(x: seen.x / scale.factor, y: seen.y / scale.factor, width: seen.width / scale.factor, height: seen.height / scale.factor))
+            }
         }
     }
 
@@ -57,7 +61,7 @@ struct MapEdges {
         DrawTriangleLines(tip, left, right, Palette.crossingLine)
     }
 
-    // In the middle of the part of the edge that's in sight.
+    // In the middle of the part of the edge that's `seen`, in the interface's units.
     private func drawName(_ name: String, _ side: Side, _ seen: Rectangle) {
         let theme = Interface.theme
         let text = Interface.shortened(name, size: Self.textSize, to: Self.mostWidth)

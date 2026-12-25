@@ -16,7 +16,7 @@ enum FrameRate {
         guard isShown else { return }
         let text = gameText.string(StatusText.frameRate, GetFPS())
         let size = 14
-        let x = GetScreenWidth() - 10 - Interface.theme.textWidth(of: text, size: size)
+        let x = Int(Interface.screen.x) - 10 - Interface.theme.textWidth(of: text, size: size)
         Interface.theme.drawText(text, x: x, y: 8, size: size, color: Palette.frameRate)
     }
 }
