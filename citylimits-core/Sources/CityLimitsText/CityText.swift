@@ -46,11 +46,15 @@ extension GameText {
             }
             values["{grievance}"] = said(worst, "Grievance", .settledGrievance)
             values["{remedy}"] = said(worst, "Remedy", .settledRemedy)
+            if worst == RatingTopic.services.rawValue, let missed = city.mostMissedService {
+                values["{grievance}"] = Self.filling(string(AdvisorText.publicServiceGrievance), ["{service}": missed.name])
+                values["{remedy}"] = Self.filling(string(AdvisorText.publicServiceRemedy), ["{service}": missed.name])
+            }
             values["{praise}"] = said(best, "Praise", .settledPraise)
         }
         // Any of the city's numbers can be told too, by its condition's name. A budget in trouble, or
         // a loan, is only so or not.
-        for condition in CityCondition.allCases where ![.budgetTrouble, .loanTrouble].contains(condition) {
+        for condition in CityCondition.allCases + city.definitions.publicServices.map({ .cover($0.id) }) where ![.budgetTrouble, .loanTrouble].contains(condition) {
             let placeholder = "{\(condition.rawValue)}"
             guard words.headline.contains(placeholder) || words.advice.contains(placeholder) else { continue }
             values[placeholder] = NewsDesk.grouped(city.figure(for: condition))

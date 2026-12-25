@@ -86,7 +86,7 @@ extension PlaceNotes {
             return .levels(numbers)
         case (nil, nil, let name?):
             guard let condition = CityCondition(rawValue: name) else {
-                throw FormatError("\(item.at("of")): '\(name)' is not one of \(CityCondition.allCases.map(\.rawValue).joined(separator: ", ")).")
+                throw FormatError("\(item.at("of")): '\(name)' is not one of \(CityCondition.names.joined(separator: ", ")).")
             }
             return .city(condition)
         default: throw FormatError("\(item.path): needs one of value, levels, or of.")

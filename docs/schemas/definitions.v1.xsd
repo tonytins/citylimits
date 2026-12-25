@@ -207,13 +207,13 @@
   </xs:complexType>
 
   <!-- One of the game's, such as tpaw-warehouse, to change it, or a new one, which needs a name. -->
-  <!-- A service the game doesn't have, such as education, for buildings to provide. A city doesn't do anything with one yet. -->
+  <!-- A service the game doesn't have, such as education, for buildings to provide. They share its funding. -->
   <xs:complexType name="publicService">
     <!-- Any but fire and police, which service changes. -->
     <xs:attribute name="id" type="id" use="required"/>
     <!-- Required for a new one. -->
     <xs:attribute name="name" type="words"/>
-    <!-- How many people a city has before its residents expect it. Left out, they never do. -->
+    <!-- How many people a city has before its residents expect it, and mind being without it. Left out, they never do. -->
     <xs:attribute name="expectedFrom">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="10000000"/></xs:restriction></xs:simpleType>
     </xs:attribute>
@@ -221,7 +221,7 @@
   <xs:complexType name="building">
     <xs:all>
       <xs:element name="influences" type="influences" minOccurs="0"/>
-      <!-- The public service it's part of, by the id of one from this file, one before it, or an earlier mod. Empty takes it away. -->
+      <!-- The public service it's part of, by the id of one from the same mod or an earlier one. Empty takes it away. -->
       <xs:element name="provides" minOccurs="0">
         <xs:complexType>
           <xs:attribute name="service" type="id"/>
@@ -297,6 +297,13 @@
   </xs:simpleType>
   <!-- What a petition, an advisor's topic, or a mod's news can wait for. -->
   <xs:simpleType name="condition">
+    <xs:union memberTypes="cityCondition coverCondition"/>
+  </xs:simpleType>
+  <!-- The share of residents a public service reaches, in percent, by the service's id. -->
+  <xs:simpleType name="coverCondition">
+    <xs:restriction base="xs:string"><xs:pattern value="cover:[a-z0-9]+(-[a-z0-9]+)*"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="cityCondition">
     <xs:restriction base="xs:string">
       <xs:enumeration value="brownout"/><xs:enumeration value="crime"/><xs:enumeration value="pollution"/>
       <xs:enumeration value="fires"/><xs:enumeration value="budgetTrouble"/><xs:enumeration value="loanTrouble"/>

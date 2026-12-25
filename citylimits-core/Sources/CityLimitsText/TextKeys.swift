@@ -1153,6 +1153,8 @@ public enum AdvisorText: String, TextKey {
     case powerRemedy
     case servicesGrievance
     case servicesRemedy
+    case publicServiceGrievance
+    case publicServiceRemedy
     case leavingGrievance
     case leavingRemedy
     case petitionsGrievance
@@ -1334,10 +1336,11 @@ public enum ConsoleText: String, TextKey {
     case statusMoney
     case statusRating
     case statusTopic
+    case statusService
 
     public var variables: Int {
         switch self {
-        case .statusTime, .statusMoney: 3
+        case .statusTime, .statusMoney, .statusService: 3
         case .statusRating, .statusTopic: 2
         case .echo, .built, .refused, .running, .ran, .stopped: 1
         default: 0

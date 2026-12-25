@@ -200,6 +200,7 @@ private extension JSONFields {
             // And from before 0.9.921, which had no loans.
             result.loanCost = try fields.int("loanCost", in: 0...Int(Int32.max)) ?? 0
             result.loanMissed = try fields.int("loanMissed", in: 0...Int(Int32.max)) ?? 0
+            result.publicServices = try fields.readPublicServicePay()
             return result
         }
         budget.taxEffect = try requiredInt("taxEffect", in: 0...CityBudget.maxTaxRate)
@@ -237,26 +238,44 @@ private extension JSONFields {
         }
         ordinances.pickedLevels = try readOrdinanceLevels()
         ordinances.sum()
-        budget.publicServiceFunding = try readPublicServiceFunding()
+        budget.publicServiceFunding = [:]
+        try eachPublicService("publicServiceFunding") { (id, fields) throws(FormatError) in
+            budget.publicServiceFunding[id] = try fields.requiredInt("percent", in: 0...(CityBudget.fullFunding - 1))
+        }
+        (budget.publicServiceFunds, budget.publicServiceEffects) = ([:], [:])
+        try eachPublicService("publicServicePay") { (id, fields) throws(FormatError) in
+            let paid = try fields.requiredInt("paid", in: 0...Int.max), effect = try fields.requiredInt("effect", in: 0...CityBudget.fullServiceEffect)
+            if paid > 0 { budget.publicServiceFunds[id] = paid }
+            if effect < CityBudget.fullServiceEffect { budget.publicServiceEffects[id] = effect }
+        }
     }
 
-    // Missing in a city from before 1.0.306.
-    private mutating func readPublicServiceFunding() throws(FormatError) -> [String: Int] {
-        let items = try array("publicServiceFunding") ?? []
-        guard items.count <= Self.mostSavedPublicServices else {
-            throw FormatError("\(at("publicServiceFunding")): lists \(items.count) services; the most is \(Self.mostSavedPublicServices).")
+    private mutating func readPublicServicePay() throws(FormatError) -> [BudgetYear.PublicServicePay] {
+        var services: [BudgetYear.PublicServicePay] = []
+        try eachPublicService("publicServices") { (id, fields) throws(FormatError) in
+            services.append(.init(service: id, request: try fields.requiredCount("request"), funded: try fields.requiredCount("funded")))
         }
-        var funding: [String: Int] = [:]
+        return services
+    }
+
+    // A list with an entry for each public service, by its id. Missing in a city from before there were any.
+    private mutating func eachPublicService(
+        _ list: String, _ read: (String, inout JSONFields) throws(FormatError) -> Void
+    ) throws(FormatError) {
+        let items = try array(list) ?? []
+        guard items.count <= Self.mostSavedPublicServices else {
+            throw FormatError("\(at(list)): lists \(items.count) services; the most is \(Self.mostSavedPublicServices).")
+        }
+        var seen = Set<String>()
         for (index, item) in items.enumerated() {
-            let at = "budget.publicServiceFunding[\(index)]"
+            let at = "\(at(list))[\(index)]"
             var fields = try JSONFields(item, at: at)
             let id = try fields.requiredString("service")
-            guard SpecFormat.isValidPublicServiceId(id), funding[id] == nil else {
+            guard SpecFormat.isValidPublicServiceId(id), seen.insert(id).inserted else {
                 throw FormatError("\(at).service: '\(id)' can't name a public service, or is there twice.")
             }
-            funding[id] = try fields.requiredInt("percent", in: 0...(CityBudget.fullFunding - 1))
+            try read(id, &fields)
         }
-        return funding
     }
 
     // Missing in a city from before 1.0.200, whose ordinances are at their first levels.

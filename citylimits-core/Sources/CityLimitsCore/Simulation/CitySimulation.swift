@@ -124,6 +124,7 @@ public final class CitySimulation {
     public let services: ServiceCoverage
     public let influences: FacilityInfluences
     let buildingTally: BuildingTally
+    let publicServiceCover: PublicServiceCover
     let upkeepTally: UpkeepTally
     public let traffic: TrafficMap
     public let trips: TripPlanner
@@ -188,6 +189,7 @@ public final class CitySimulation {
         services = ServiceCoverage(map: map, definitions: definitions)
         influences = FacilityInfluences(map: map, definitions: definitions)
         buildingTally = BuildingTally(map: map, definitions: definitions)
+        publicServiceCover = PublicServiceCover(map: map, definitions: definitions)
         upkeepTally = UpkeepTally(map: map, definitions: definitions)
         traffic = TrafficMap(map: map)
         trips = TripPlanner(traffic: traffic)
@@ -285,12 +287,12 @@ public final class CitySimulation {
             power.trace(map, definitions: definitions, capacityPercent: ordinances.scaled(.powerCapacity, 100), traded: neighbours.powerTraded(), entries: neighbours.powerEntries())
             if power.isBrownedOut { send(.brownouts) }
         case Self.landValuePhase:
-            influences.update(.landValue)
-            influences.update(.pollution)
+            influences.update(.landValue, funding: budget.effect(ofPublicService:))
+            influences.update(.pollution, funding: budget.effect(ofPublicService:))
             maps.updateLandValue(traffic: traffic, hazards: hazards, influences: influences)
         case Self.policePhase:
             services.spreadPolice()
-            influences.update(.crime)
+            influences.update(.crime, funding: budget.effect(ofPublicService:))
             maps.updateCrime(services: services, influences: influences, ordinances: ordinances.effect(.crime))
         case Self.densityPhase:
             maps.updateDensity()
@@ -470,7 +472,7 @@ public final class CitySimulation {
             fireStations: budgetedFireStations, policeStations: budgetedPoliceStations, funds: treasury.funds,
             powerUpkeep: upkeep.power, venueUpkeep: upkeep.venues,
             ordinanceIncome: ordinanceMoney.income, ordinanceCost: ordinanceMoney.cost,
-            dealIncome: dealMoney.income + buildingMoney.income, dealCost: dealMoney.cost + buildingMoney.cost)
+            dealIncome: dealMoney.income + buildingMoney.income, dealCost: dealMoney.cost + buildingMoney.cost, publicServices: buildingTally.serviceUpkeep)
     }
 
     /// How this year is going, and how it ends at the levels set or at others.
@@ -556,6 +558,7 @@ public final class CitySimulation {
         case .policeStations: countBuildings([.policeStation])
         case .unpowered: countUnpowered()
         case .mayorRating: rating.value
+        case .cover(let service): cover(of: service)
         }
     }
 

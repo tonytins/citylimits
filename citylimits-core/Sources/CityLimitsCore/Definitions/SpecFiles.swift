@@ -155,9 +155,11 @@ extension CityDefinitions {
     /// Zone types' art is named by its path within `folder`, the mod's own.
     public func applying(_ files: [SpecFile], folder: URL? = nil) throws(FormatError) -> CityDefinitions {
         var result = self
-        for file in files {
+        // Every file's public services first, or a building in buildings.xml couldn't provide one from services.xml.
+        let servicesFirst = files.filter { $0.text.contains("<publicService") }
+        for (file, onlyServices) in servicesFirst.map({ ($0, true) }) + files.map({ ($0, false) }) {
             do throws(FormatError) {
-                try result.apply(file, folder: folder)
+                try result.apply(file, folder: folder, onlyServices: onlyServices)
             } catch {
                 throw FormatError("\(file.name): \(error.message)")
             }
@@ -165,12 +167,13 @@ extension CityDefinitions {
         return result
     }
 
-    private mutating func apply(_ file: SpecFile, folder: URL?) throws(FormatError) {
+    private mutating func apply(_ file: SpecFile, folder: URL?, onlyServices: Bool = false) throws(FormatError) {
         guard file.text.utf8.count <= SpecFormat.maxFileBytes else {
             throw FormatError("the file is \(file.text.utf8.count) bytes; the most is \(SpecFormat.maxFileBytes).")
         }
         let ignored = IgnoredParts()
         var root = try XMLFields.root(XMLTag.parse(file.text), "definitions", ignored: ignored)
+        if onlyServices { return try applyPublicServices(root.elements("publicService")) }
         // The ticker's part isn't a definition, and is read apart, by `ModTicker`.
         _ = root.elements("ticker")
         try apply(&root, folder: folder)
@@ -199,6 +202,28 @@ extension CityDefinitions {
             economy.finish()
         }
         root.finish()
+        try checkConditions()
+    }
+
+    // What waits for a public service's cover would wait for ever, or never stop, with no such service.
+    private func checkConditions() throws(FormatError) {
+        var used: [(what: String, condition: CityCondition?)] = ordinances.map { ("ordinance '\($0.id)'", $0.petition?.condition) }
+        used.append(("the tax cut", economy.taxCut?.condition))
+        used += buildings.map { ("building '\($0.id)'", $0.deal?.petition.condition) }
+        used += advisorTopics.map { ("topic '\($0.id)'", $0.condition) }
+        used += petitioners.map { ("petitioner '\($0.id)'", $0.issue) }
+        let notes = zones.values.map { ($0.id, $0.notes) } + zoneTypes.values.map { ($0.id, $0.notes) } + plants.values.map { ($0.id, $0.notes) }
+            + services.values.map { ($0.id, $0.notes) } + facilities.values.map { ($0.id, $0.notes) } + buildings.map { ($0.id, $0.notes) }
+            + infrastructure.notes.map { ($0.key, $0.value) }
+        for (id, notes) in notes.sorted(by: { $0.0 < $1.0 }) {
+            for reading in notes.readings {
+                if case .city(let condition) = reading.source { used.append(("a reading of '\(id)'", condition)) }
+            }
+        }
+        for (what, condition) in used {
+            guard let condition, !condition.isKnown(to: self) else { continue }
+            throw FormatError("\(what): '\(condition.rawValue)' isn't about a public service there is.")
+        }
     }
 
     // Each entry names what it changes by id, once a file.
@@ -755,7 +780,7 @@ extension CityDefinitions {
 
     private static func condition(named name: String, or others: [String] = [], at place: String) throws(FormatError) -> CityCondition {
         guard let condition = CityCondition(rawValue: name) else {
-            let names = CityCondition.allCases.map(\.rawValue) + others
+            let names = CityCondition.names + others
             throw FormatError("\(place): '\(name)' is not one of \(names.joined(separator: ", ")).")
         }
         return condition

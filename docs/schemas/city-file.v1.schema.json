@@ -272,9 +272,23 @@
             "powerCost": { "description": "What the power plants cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "loanCost": { "description": "What was paid on the loans. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
-            "loanMissed": { "description": "What was due on the loans and wasn't paid. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
+            "loanMissed": { "description": "What was due on the loans and wasn't paid. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "publicServices": {
+              "description": "What each public service's buildings cost at full funding, and what they were paid. Added in 1.0.400.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "service": { "description": "The service's id.", "type": "string" },
+                  "request": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+                  "funded": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+                },
+                "required": ["service", "request", "funded"],
+                "additionalProperties": false
+              }
+            }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "publicServices"],
           "additionalProperties": false
         },
         "estimated": {
@@ -297,9 +311,23 @@
             "powerCost": { "description": "What the power plants cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "loanCost": { "description": "What was paid on the loans. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
-            "loanMissed": { "description": "What was due on the loans and wasn't paid. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
+            "loanMissed": { "description": "What was due on the loans and wasn't paid. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "publicServices": {
+              "description": "What each public service's buildings cost at full funding, and what they were paid. Added in 1.0.400.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "service": { "description": "The service's id.", "type": "string" },
+                  "request": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+                  "funded": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+                },
+                "required": ["service", "request", "funded"],
+                "additionalProperties": false
+              }
+            }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "publicServices"],
           "additionalProperties": false
         },
         "ordinances": {
@@ -356,9 +384,23 @@
             "required": ["service", "percent"],
             "additionalProperties": false
           }
+        },
+        "publicServicePay": {
+          "description": "What each public service has been paid this year, and how well it's funded, for those paid something or short of full funding. Added in 1.0.400.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "service": { "description": "The service's id.", "type": "string" },
+              "paid": { "description": "This year's money so far, 48 times what it comes to.", "type": "integer", "minimum": 0 },
+              "effect": { "description": "How well it's funded, 1000 being fully.", "type": "integer", "minimum": 0, "maximum": 1000 }
+            },
+            "required": ["service", "paid", "effect"],
+            "additionalProperties": false
+          }
         }
       },
-      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels", "publicServiceFunding"],
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels", "publicServiceFunding", "publicServicePay"],
       "additionalProperties": false
     },
     "neighbours": {

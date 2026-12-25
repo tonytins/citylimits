@@ -102,6 +102,9 @@ struct RatingScale {
     static let power = RatingScale(best: 0, fine: 3, worst: 30, likes: 10, dislikes: 40)
     /// How well roads, fire, and police are kept up, in percent.
     static let services = RatingScale(best: 100, fine: 70, worst: 20, likes: 15, dislikes: 30)
+    /// The residents a public service reaches, in percent, once the city is big enough for them to expect
+    /// it. With none, it takes back what well-kept roads and stations can earn.
+    static let publicService = RatingScale(best: 100, fine: 60, worst: 0, likes: 0, dislikes: 15)
     /// The residents lost in a year, in percent. Nobody thanks a mayor for people staying.
     static let leaving = RatingScale(best: 0, fine: 5, worst: 25, likes: 0, dislikes: 40)
 }
@@ -148,7 +151,7 @@ extension CitySimulation {
         case .taxes: RatingScale.taxes.points(for: budget.taxRate)
         case .jobs: RatingScale.jobs.points(for: Int(min(demand.jobsPerResident, 2) * 100))
         case .power: RatingScale.power.points(for: percentWithoutPower)
-        case .services: RatingScale.services.points(for: serviceStanding)
+        case .services: max(-MayorRating.mostDisliked, expectedServices.reduce(stationPoints) { $0 + missedPoints(for: $1) })
         case .leaving: RatingScale.leaving.points(for: census.percentWhoLeft)
         case .petitions, .deals, .loans: rating.points(on: topic)
         }
@@ -164,6 +167,9 @@ extension CitySimulation {
         let buildings = countBuildings()
         return buildings > 0 ? countUnpowered() * 100 / buildings : 0
     }
+
+    /// What residents make of how the roads, fire, and police are kept up.
+    var stationPoints: Int { RatingScale.services.points(for: serviceStanding) }
 
     // A station the city is big enough to need, and hasn't, is as bad as one with no money. A
     // village that does without isn't judged for it.

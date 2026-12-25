@@ -72,16 +72,125 @@ struct PublicServiceTests {
         #expect(city.checksum() == before)
     }
 
-    /// Nothing in a city goes by a service yet, so one with a school runs as it would with the
-    /// school in no service.
-    @Test func aServiceChangesNothingInACityYet() throws {
-        let plain = try Self.education.applying([Self.xml(#"<building id="school" on="hospital"><provides/></building>"#)])
-        let cities = [Self.city(), Self.city(plain)]
-        for city in cities {
-            #expect(city.perform(.build(BuildStroke(.building, 10, 10, type: "school"))).wasTaken)
-            city.run(steps: 2000)
+    // MARK: In a city
+
+    // Fifteen zones of residents in a row, one to a block, and a school beside the middle one.
+    private static func row(powered: Bool = true, road: Bool = true, building: String = "school", definitions: CityDefinitions = education) -> CitySimulation {
+        let city = Self.city(definitions)
+        for column in 0..<15 {
+            let x = column * 8 + 2
+            city.perform(.build(BuildStroke(.zoneResidential, x, 50)))
+            let center = city.map[x, 50]
+            city.map.setState(x, 50, TileState(center.kind, center.use, development: 1, zonePart: center.zonePart))
         }
-        #expect(cities[0].treasury.funds < 9500 && cities[0].checksum() == cities[1].checksum())
+        city.perform(.setFunds(100_000))
+        #expect(city.perform(.build(BuildStroke(.building, 61, 53, type: building))).wasTaken)
+        if road { city.perform(.build(BuildStroke(.road, 59, 53))) }
+        if powered { city.perform(.build(BuildStroke(.coalPowerPlant, 64, 53))) }
+        city.tracePowerNow()
+        return city
+    }
+
+    @Test func aServiceReachesTheResidentsAroundItsBuildings() throws {
+        // Two blocks either way of the middle one, of fifteen.
+        #expect(Self.row().cover(of: "education") == 33)
+        #expect(Self.row(powered: false).cover(of: "education") == 20)
+        #expect(Self.row(powered: false, road: false).cover(of: "education") == 20)
+        let bigger = try Self.education.applying([Self.xml(#"<building id="college" on="hospital" price="900"/>"#)])
+        #expect(Self.row(building: "college", definitions: bigger).cover(of: "education") == 46)
+        #expect(Self.city().cover(of: "education") == 0 && Self.row().cover(of: "magic") == 0)
+        // Asked again after a change with the city paused, it's counted again.
+        let city = Self.row()
+        #expect(city.standing(on: .cover("education")) == 33)
+        city.perform(.build(BuildStroke(.bulldoze, 61, 53)))
+        #expect(city.standing(on: .cover("education")) == 0)
+    }
+
+    @Test func fundingCountsForCostCoverAndInfluence() throws {
+        let lifts = try Self.education.applying([Self.xml(#"""
+            <building id="school" on="hospital"><influences><influence effect="landValue" strength="100" reach="0"/></influences></building>
+            """#)])
+        let city = Self.row(definitions: lifts)
+        func count() {
+            city.run(steps: CityCalendar.stepsPerCount * 2)
+        }
+        count()
+        #expect(city.budget.estimated?.publicServices == [.init(service: "education", request: 100, funded: 100)])
+        #expect(city.influences.at(.landValue, 61, 53) == 100 && CityQuery(city, 61, 53)?.details == .building(money: -100, fee: nil))
+        let paid = city.estimateBudget()
+        #expect(paid.dealCost == 0 && paid.expenses == paid.powerCost + paid.roadFunded + 100)
+
+        city.perform(.setPublicServiceFunding("education", 40))
+        count()
+        #expect(city.estimateBudget().publicServiceCost == 40 && city.influences.at(.landValue, 61, 53) == 40)
+        #expect(CityQuery(city, 61, 53)?.details == .building(money: -40, fee: nil))
+        // It serves two in five of those it did, so what funding saves is felt.
+        let near = city.publicServiceCover.percent(of: "education", at: city.tickCount, effect: CityBudget.fullServiceEffect)
+        #expect(near > 0 && city.cover(of: "education") == near * 400 / 1000)
+        city.perform(.setPublicServiceFunding("education", 0))
+        count()
+        #expect(city.cover(of: "education") == 0 && city.influences.at(.landValue, 61, 53) == 0)
+
+        // A city with no money pays none of it, whatever it's set to.
+        city.perform(.setPublicServiceFunding("education", 100))
+        city.perform(.setTaxRate(0))
+        city.perform(.setFunds(0))
+        count()
+        #expect(city.budget.estimated?.cut == true && city.budget.effect(ofPublicService: "education") == 0)
+    }
+
+    /// The year's cost comes out of the treasury once, and a city opened partway through one ends it the same.
+    @Test func aYearOfItIsPaidAndSavedPartwayThrough() throws {
+        let city = SimulationParityTests.scriptedTown(definitions: Self.education, fullSize: true)
+        let spot = try #require((2..<118).lazy.flatMap { x in (2..<98).lazy.map { (x, $0) } }.first { x, y in
+            city.perform(.build(BuildStroke(.building, x, y, type: "school"))).wasTaken
+        })
+        #expect(city.map[spot.0, spot.1].type > 0)
+        city.run(steps: CityCalendar.stepsPerYear + 5)
+        city.perform(.setPublicServiceFunding("education", 50))
+        city.run(steps: CityCalendar.stepsPerYear / 2)
+        #expect(!city.budget.publicServiceFunds.isEmpty && city.budget.publicServiceEffects == ["education": 500])
+        let back = try CityFiles.read(bytes: CityFiles.bytes(city), definitions: Self.education).city
+        #expect(back.budget.publicServiceFunds == city.budget.publicServiceFunds && back.budget.estimated == city.budget.estimated)
+        for city in [city, back] { city.run(steps: CityCalendar.stepsPerYear) }
+        #expect(back.checksum() == city.checksum() && back.treasury.funds == city.treasury.funds)
+        #expect((50...100).contains(try #require(city.budget.lastYear).publicServiceCost))
+    }
+
+    @Test func residentsMindBeingWithoutAServiceTheyExpect() {
+        let city = Self.row(powered: false)
+        city.perform(.build(BuildStroke(.bulldoze, 61, 53)))
+        city.census.cityPopulation = 4999
+        let before = city.ratingPoints(on: .services)
+        #expect(city.mostMissedService == nil)
+        city.census.cityPopulation = 5000
+        #expect(city.ratingPoints(on: .services) == before - 15 && city.mostMissedService?.id == "education")
+        #expect([100, 60, 30, 0].map(RatingScale.publicService.points) == [0, 0, -7, -15])
+    }
+
+    @Test func petitionsTopicsAndReadingsCanGoByIt() throws {
+        // In two files, the one that uses the service read first.
+        let uses = SpecFile("a.xml", #"""
+            <definitions version="1">
+              <ordinance id="books" name="Free books" category="other" money="-1"><petition when="cover:education" below="40" priority="100"/></ordinance>
+              <topic id="noSchools" advisor="planning" when="cover:education" below="40"><headline>Only {figure}%</headline><advice>{cover:education}</advice></topic>
+              <petitioner id="wren" name="Wren" issue="cover:education"/>
+              <building id="hall" on="hospital" name="Hall"><provides service="education"/><readings><reading label="Reached" of="cover:education"/></readings></building>
+            </definitions>
+            """#)
+        let service = SpecFile("z.xml", #"<definitions version="1"><publicService id="education" name="Education"/></definitions>"#)
+        let definitions = try CityDefinitions.base.applying([uses, service])
+        #expect(try CityDefinitions(rules: definitions.rules { _ in nil }, art: URL(fileURLWithPath: "/art")) == definitions)
+        #expect(definitions.petitioner(for: .cover("education"))?.id == "wren")
+        let city = Self.row(building: "hall", definitions: { var made = definitions; made.buildings[made.buildings.count - 1].price = 0; return made }())
+        city.census.cityPopulation = 2000
+        #expect(city.mostWanted?.id == "books" && CityQuery(city, 61, 53)?.extras == [.init(label: "Reached", value: .percent(33))])
+        #expect(throws: FormatError("a.xml: ordinance 'books': 'cover:education' isn't about a public service there is.")) {
+            try CityDefinitions.base.applying([SpecFile("a.xml", uses.text.replacing(#"<provides service="education"/>"#, with: ""))])
+        }
+        // A player's own news of a service the city doesn't have is never told.
+        let news = NewsTrigger(id: "dunces", conditions: [.init(condition: .cover("education"), limit: .below(40))])
+        #expect(news.holds(in: city) && !news.holds(in: Self.city(.base)))
     }
 
     @Test func fundingWhoseModIsGoneIsKept() throws {
@@ -91,6 +200,33 @@ struct PublicServiceTests {
         #expect(without.perform(.setPublicServiceFunding("education", 70)) == .refused(.noService))
         let back = try CityFiles.read(bytes: CityFiles.bytes(without), definitions: Self.education).city
         #expect(back.budget.funding(ofPublicService: "education") == 60)
+    }
+
+    @Test func newsOfAServiceNoModHasSkipsTheMod() throws {
+        let mods = FileManager.default.temporaryDirectory.appendingPathComponent("services-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: mods) }
+        for (id, service) in [("a-schools", "education"), ("b-news", "magic")] {
+            let mod = mods.appendingPathComponent(id)
+            try FileManager.default.createDirectory(at: mod, withIntermediateDirectories: true)
+            try "<mod version=\"1\" id=\"\(id)\" name=\"M\"/>".write(to: mod.appendingPathComponent("mod.xml"), atomically: true, encoding: .utf8)
+            try """
+                <definitions version="1"><publicService id="education" name="Education"/>
+                <ticker><news id="dunces" when="cover:\(service)" below="40"><headline>Hm</headline></news></ticker></definitions>
+                """.write(to: mod.appendingPathComponent("all.xml"), atomically: true, encoding: .utf8)
+        }
+        let (definitions, problems) = SpecFolders.loadMods(mods, onto: .base)
+        #expect(definitions.mods.map(\.id) == ["a-schools"])
+        #expect(problems == ["The mod 'b-news' was skipped: news 'dunces': 'cover:magic' isn't about a public service there is."])
+    }
+
+    @Test func badPayInASaveIsRefused() throws {
+        let city = Self.city()
+        var parts = Dictionary(uniqueKeysWithValues: city.parts().map { ($0.box.name, $0.value) })
+        let pay: JSON = .object([("service", .string("a")), ("paid", .int(1)), ("effect", .int(1001))])
+        parts["budget"] = parts["budget"]?.with("publicServicePay", .array([pay]))
+        #expect(throws: FormatError("budget.publicServicePay[0].effect: needs a number from 0 to 1000, not 1001.")) {
+            try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: Self.education)
+        }
     }
 
     @Test(arguments: [

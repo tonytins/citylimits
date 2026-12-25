@@ -222,7 +222,7 @@ As feature bands of their own, in this order:
   - [x] Phase 5: a setting for the interface's size, from 100% to 200%, or what the window has room for. The city stays as it is.
   - [x] Groundwork for 1.0.4xx: a mod's public service and the buildings that provide it, read, checked, in the schema, and kept in a region's rules; and its funding, set by a command, `funding <service> <percent>`, and saved. Nothing in a city goes by a service yet, so its buildings do what they did, as they do in a version that doesn't know services.
 - [ ] **1.0.4xx: Services from mods**, such as education or health, over the buildings of 0.9.2xx's phase 4. A mod names a service and says which of its buildings provide it, and they share one funding. It's the way in for what Micropolis never had; the game adds none itself. Buildings stay 3 by 3. It starts at 1.0.400.
-  - [ ] Phase 1: services in the city. How many residents a service reaches, by its buildings' strength and reach; funding, which counts for that and for what the buildings do around them; what petitions, advisors, and the news can go by; and, once a city has the people a mod says, residents who mind being without it, in the mayor's rating.
+  - [x] Phase 1: services in the city. How many residents a service reaches, by its buildings' strength and reach, and by its funding, which counts for what the buildings do around them too; a condition for petitions, advisors, and the news to go by; and, once a city has the people a mod says, residents who mind being without it, in the mayor's rating. The budget window shows what it costs with the deals until phase 3.
   - [ ] Phase 2: buttons, on a row of the tool strip that's there only when a mod has something for it, for every building with a price, with the mod's own icons and drawings. From a mock-up first.
   - [ ] Phase 3: services in the budget, the Query window, and the data views, with an example mod, the modding guides, and a run in a hosted region.
   - [ ] Phase 4: groundwork for 1.0.5xx: [Nightwing](https://github.com/tonytins/Nightwing), and a host for scripts that no mod can reach yet.
@@ -496,6 +496,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-25 | minor | 1.0.4xx begins. Phase 1: a mod's public service works in a city, in its costs, its cover, its conditions, and the mayor's rating. |
 | 2026-12-25 | minor | Groundwork for 1.0.4xx, which 1.0.3xx ends on: public services from mods, which nothing goes by yet. Tony Bark settled 1.0.4xx's plan, and put scripting, with his library Nightwing, ahead of unlocks as 1.0.5xx. |
 | 2026-12-25 | minor | 1.0.3xx, phase 5: a setting for the interface's size. |
 | 2026-12-24 | minor | 1.0.3xx, phase 4: the main menu is a document that takes the whole screen, and works from the keyboard. Tony Bark put it before the interface's size, which is phase 5 now. |

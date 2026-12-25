@@ -28,7 +28,7 @@ That lasts until you leave the city, or type `testingcheats false`. On its own, 
 | Command | |
 |---|---|
 | `help` | Lists the commands |
-| `status` | The date, the tick, people, money, taxes, and the rating, with where it's going and what each topic adds to it |
+| `status` | The date, the tick, people, money, taxes, and the rating, with where it's going and what each topic adds to it; and for each public service from a mod, how many residents it reaches and how well it's funded |
 | `stop` | Ends a run |
 | `fps` | Shows or hides the frame rate, which a debug build shows from the start |
 | `clear` | Empties the console |

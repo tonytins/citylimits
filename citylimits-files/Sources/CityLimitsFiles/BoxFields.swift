@@ -6,16 +6,19 @@ enum BoxFields {
         ("mayor", .added(.string, default: .null)),
     ]
 
+    static let publicServiceYear: [(String, Shape)] = [("service", .string), ("request", .int32), ("funded", .int32)]
     static let budgetYear: [(String, Shape)] = [
         ("taxRate", .int32), ("taxIncome", .int32), ("roadRequest", .int32), ("roadFunded", .int32),
         ("fireRequest", .int32), ("fireFunded", .int32), ("policeRequest", .int32), ("policeFunded", .int32), ("cut", .bool),
         ("ordinanceIncome", .int32), ("ordinanceCost", .int32), ("dealIncome", .int32), ("dealCost", .int32),
         ("powerCost", .added(.int32, default: .int(0))), ("venueCost", .added(.int32, default: .int(0))),
         ("loanCost", .added(.int32, default: .int(0))), ("loanMissed", .added(.int32, default: .int(0))),
+        ("publicServices", .added(.list(.group(publicServiceYear, sameBy: ["service"])), default: .array([]))),
     ]
     static let loan: [(String, Shape)] = [("lender", .string), ("owed", .int32), ("payment", .int32), ("overdue", .int32), ("waits", .bool)]
     static let ordinanceLevel: [(String, Shape)] = [("ordinance", .string), ("level", .string)]
     static let publicServiceFunding: [(String, Shape)] = [("service", .string), ("percent", .int32)]
+    static let publicServicePay: [(String, Shape)] = [("service", .string), ("paid", .int64), ("effect", .int32)]
     static let budget: [(String, Shape)] = [
         ("taxEffect", .int32), ("roadEffect", .int32), ("fireEffect", .int32), ("policeEffect", .int32),
         ("taxFund", .int64), ("roadFund", .int64), ("fireFund", .int64), ("policeFund", .int64),
@@ -26,6 +29,7 @@ enum BoxFields {
         ("loans", .added(.list(.group(loan, sameBy: ["lender"])), default: .array([]))), ("yearsBehind", .added(.int32, default: .int(0))),
         ("ordinanceLevels", .added(.list(.group(ordinanceLevel, sameBy: ["ordinance"])), default: .array([]))),
         ("publicServiceFunding", .added(.list(.group(publicServiceFunding, sameBy: ["service"])), default: .array([]))),
+        ("publicServicePay", .added(.list(.group(publicServicePay, sameBy: ["service"])), default: .array([]))),
     ]
     static let census: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32),

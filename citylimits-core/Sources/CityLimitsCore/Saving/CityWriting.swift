@@ -39,6 +39,9 @@ extension CitySimulation {
                 ("dealIncome", .int(year.dealIncome)), ("dealCost", .int(year.dealCost)),
                 ("powerCost", .int(year.powerCost)), ("venueCost", .int(year.venueCost)),
                 ("loanCost", .int(year.loanCost)), ("loanMissed", .int(year.loanMissed)),
+                ("publicServices", .array(year.publicServices.map {
+                    .object([("service", .string($0.service)), ("request", .int($0.request)), ("funded", .int($0.funded))])
+                })),
             ])
         }
         return .object([
@@ -64,6 +67,9 @@ extension CitySimulation {
             })),
             ("publicServiceFunding", .array(budget.publicServiceFunding.sorted { $0.key < $1.key }.map { id, percent in
                 .object([("service", .string(id)), ("percent", .int(percent))])
+            })),
+            ("publicServicePay", .array(Set(budget.publicServiceFunds.keys).union(budget.publicServiceEffects.keys).sorted().map { id in
+                .object([("service", .string(id)), ("paid", .int(budget.publicServiceFunds[id] ?? 0)), ("effect", .int(budget.effect(ofPublicService: id)))])
             })),
         ])
     }

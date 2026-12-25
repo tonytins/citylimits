@@ -795,6 +795,32 @@ struct RegionHostTests {
         #expect(try table.isAlike(guest))
     }
 
+    /// Both ends work out a mod's public service the same, and agree on the city it's in.
+    @Test func aMayorFundsAPublicServiceInARegion() throws {
+        let file = SpecFile("schools.xml", #"""
+            <definitions version="1"><publicService id="education" name="Education"/>
+              <building id="school" on="hospital" name="School" price="500" money="-900"><provides service="education"/></building></definitions>
+            """#)
+        let table = try Table(temporary.url.appendingPathComponent("region"), definitions: CityDefinitions.base.applying([file]))
+        let guest = try table.settled(ann)
+        let land = try #require(guest.client.city)
+        let spot = try #require((2..<land.map.width - 2).lazy.flatMap { x in (2..<land.map.height - 2).lazy.map { (x, $0) } }.first { x, y in
+            let plan = BuildPlan()
+            land.builder.plan(BuildStroke(.building, x, y, type: "school"), into: plan)
+            return plan.willChange
+        })
+        let built = guest.client.request(.build(BuildStroke(.building, spot.0, spot.1, type: "school")))
+        let funded = guest.client.request(.setPublicServiceFunding("education", 40))
+        let unknown = guest.client.request(.setPublicServiceFunding("magic", 40))
+        table.settle()
+        #expect(guest.answers[built] == "taken" && guest.answers[funded] == "taken" && guest.answers[unknown] == "noService")
+        try table.wait(20)
+        for city in [try table.region.city("northwest").city, try #require(guest.client.city)] {
+            #expect(city.budget.estimated?.publicServices == [.init(service: "education", request: 900, funded: 360)])
+        }
+        #expect(try table.isAlike(guest))
+    }
+
     /// A mayor's own game has the levels from the region's rules, and picks one by a command as any other.
     @Test func aMayorPicksAnOrdinancesLevelInARegion() throws {
         let file = SpecFile("lanes.xml", #"""

@@ -52,9 +52,9 @@ public struct CitySnapshot: Equatable, Sendable {
             if part.field("loans") == .array([]) { part = part.without("loans") }
             // And for ordinances at levels, before 1.0.200.
             if part.field("ordinanceLevels") == .array([]) { part = part.without("ordinanceLevels") }
-            // And for the funding of public services, before 1.0.306.
-            if part.field("publicServiceFunding") == .array([]) { part = part.without("publicServiceFunding") }
-            for name in ["powerCost", "venueCost", "powerFund", "venueFund", "loanCost", "loanMissed", "yearsBehind"] { part = part.withoutZero(name) }
+            // And for public services, before 1.0.306 and 1.0.400.
+            for name in ["publicServiceFunding", "publicServicePay", "publicServices"] { part = part.without(name, when: .array([])) }
+            for name in ["powerCost", "venueCost", "powerFund", "venueFund", "loanCost", "loanMissed", "yearsBehind"] { part = part.without(name, when: .int(0)) }
             for byte in "\(box.type)\(part.line())".utf8 { hash.add(byte) }
         }
         add([funds, floodCyclesLeft])
@@ -68,9 +68,9 @@ public struct CitySnapshot: Equatable, Sendable {
 }
 
 extension JSON {
-    /// This without a field that's 0, here or in a group in it.
-    fileprivate func withoutZero(_ name: String) -> JSON {
+    /// This without a field that has nothing in it, here or in a group in it.
+    fileprivate func without(_ name: String, when nothing: JSON) -> JSON {
         guard case .object(let fields) = self else { return self }
-        return .object(fields.filter { $0.key != name || $0.value != .int(0) }.map { ($0.key, $0.value.withoutZero(name)) })
+        return .object(fields.filter { $0.key != name || $0.value != nothing }.map { ($0.key, $0.value.without(name, when: nothing)) })
     }
 }

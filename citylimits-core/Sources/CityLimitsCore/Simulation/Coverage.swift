@@ -133,7 +133,9 @@ public final class FacilityInfluences {
         return total[(y / size) * width + x / size]
     }
 
-    public func update(_ effect: InfluenceEffect) {
+    /// `funding` is how well a public service is funded, out of `CityBudget.fullServiceEffect`, which its
+    /// buildings' influences go by.
+    public func update(_ effect: InfluenceEffect, funding: (String) -> Int = { _ in CityBudget.fullServiceEffect }) {
         var total = Array(repeating: 0, count: width * height)
         defer { totals[effect] = total }
         guard kinds.contains(where: { Self.influence(on: effect, of: $0) != nil }) else { return }
@@ -142,12 +144,14 @@ public final class FacilityInfluences {
             for block in raw[kind].indices { raw[kind][block] = 0 }
         }
         let size = ServiceCoverage.blockSize
+        let share = facilities.map { _ in CityBudget.fullServiceEffect }
+            + definitions.buildings.map { $0.provides.map { funding($0.service) } ?? CityBudget.fullServiceEffect }
         for y in 0..<map.height {
             for x in 0..<map.width {
                 let state = map[x, y]
                 guard state.isBuildingCenter, state.powered, let kind = kind(of: state), let influence = Self.influence(on: effect, of: kinds[kind])
                 else { continue }
-                raw[kind][(y / size) * width + x / size] += influence.strength
+                raw[kind][(y / size) * width + x / size] += influence.strength * share[kind] / CityBudget.fullServiceEffect
             }
         }
 
@@ -169,12 +173,14 @@ public final class FacilityInfluences {
 }
 
 /// Which of the definitions' buildings stand in the city, and what they earn and cost in a year, added
-/// up from the map when it has changed since. One without power earns nothing, and costs as much.
+/// up from the map when it has changed since. One without power earns nothing, and costs as much. What
+/// one that provides a public service costs is that service's, and isn't in the city's total.
 final class BuildingTally {
     private let map: TileMap
     private let definitions: CityDefinitions
     private var isStale = true
     private var total = (income: 0, cost: 0)
+    private var services: [String: Int] = [:]
     private var standing = Set<String>()
 
     init(map: TileMap, definitions: CityDefinitions) {
@@ -193,16 +199,29 @@ final class BuildingTally {
         return total
     }
 
+    /// What each public service's buildings cost at full funding, in the order of the definitions, for
+    /// those that cost something.
+    var serviceUpkeep: [(service: String, upkeep: Int)] {
+        count()
+        return definitions.publicServices.compactMap { service in services[service.id].map { (service.id, $0) } }
+    }
+
     private func count() {
         guard isStale else { return }
-        (total, standing, isStale) = ((0, 0), [], false)
+        (total, services, standing, isStale) = ((0, 0), [:], [], false)
         guard !map.typeIDs.isEmpty else { return }
         for y in 0..<map.height {
             for x in 0..<map.width {
                 let state = map[x, y]
                 guard state.type > 0, let building = definitions.building(of: state, on: map) else { continue }
                 standing.insert(building.id)
-                if building.money < 0 { total.cost -= building.money } else if state.powered { total.income += building.money }
+                if building.money < 0, let provided = building.provides {
+                    services[provided.service, default: 0] -= building.money
+                } else if building.money < 0 {
+                    total.cost -= building.money
+                } else if state.powered {
+                    total.income += building.money
+                }
             }
         }
     }

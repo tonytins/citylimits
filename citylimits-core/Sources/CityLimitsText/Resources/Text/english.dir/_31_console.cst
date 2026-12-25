@@ -37,3 +37,4 @@
 51.statusMoney ^%s people, %s, tax at %s%%^
 52.statusRating ^Rating %s, going towards %s^
 53.statusTopic ^%s %s^
+54.statusService ^%s: %s%% of residents reached, %s%% funded^

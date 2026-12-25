@@ -188,6 +188,10 @@ public enum SpecFolders {
         for table in ModTicker.Table.allCases {
             if let text = try text(table.path) { try ticker.apply(table, text, folder: name) }
         }
+        for trigger in ticker.triggers {
+            guard let unknown = trigger.conditions.first(where: { !$0.condition.isKnown(to: applied) }) else { continue }
+            throw FormatError("news '\(trigger.id)': '\(unknown.condition.rawValue)' isn't about a public service there is.")
+        }
         return (applied, ticker)
     }
 

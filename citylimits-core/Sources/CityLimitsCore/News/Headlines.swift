@@ -70,7 +70,10 @@ public struct NewsTrigger: Hashable, Sendable {
     /// How many headlines go by before it can be news again.
     var rest = CityNewsLines.usualRest
 
-    func holds(in city: CitySimulation) -> Bool { conditions.allSatisfy { $0.limit.isMet(by: city.standing(on: $0.condition)) } }
+    /// A region's city may know nothing of a public service the player's own mods tell news of.
+    func holds(in city: CitySimulation) -> Bool {
+        conditions.allSatisfy { $0.condition.isKnown(to: city.definitions) && $0.limit.isMet(by: city.standing(on: $0.condition)) }
+    }
 }
 
 extension NewsTrigger {

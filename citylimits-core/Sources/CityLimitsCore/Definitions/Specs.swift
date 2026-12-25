@@ -161,7 +161,8 @@ public struct BuildingSpec: Hashable, Sendable {
     public var money = 0
     /// What a powered one does to the land around it, each effect at most once.
     public var influences: [InfluenceSpec] = []
-    /// The public service it's part of, or nil for none. It doesn't do anything in a city yet.
+    /// The public service it's part of, or nil for none. What it costs and does goes by that
+    /// service's funding.
     public var provides: ProvidedService?
     /// The deal that brings one to a city for free, or nil when nobody offers it.
     public var deal: DealSpec?
@@ -252,7 +253,7 @@ public enum OrdinanceCategory: String, CaseIterable, Sendable {
 }
 
 /// What in a city can have its residents ask for an ordinance, or an advisor speak up.
-public enum CityCondition: String, CaseIterable, Sendable {
+public enum CityCondition: Hashable, Sendable {
     /// The power plants can't power everything.
     case brownout
     /// The average crime.
@@ -288,6 +289,8 @@ public enum CityCondition: String, CaseIterable, Sendable {
     case unpowered
     /// What residents think of the mayor, below zero when they'd rather have another.
     case mayorRating
+    /// The share of residents a public service reaches, by its id, in percent.
+    case cover(String)
 
     /// The numbers it can be held to, or nil when it's only so or not.
     var range: ClosedRange<Int>? {
@@ -301,11 +304,47 @@ public enum CityCondition: String, CaseIterable, Sendable {
         case .population: 0...SpecFormat.maxPetitionPopulation
         case .traffic: 0...SpecFormat.maxTrafficAverage
         case .roadFunding, .fireFunding, .policeFunding: 0...CityBudget.fullFunding
+        case .cover: 0...100
         case .funds: -SpecFormat.maxConditionFunds...SpecFormat.maxConditionFunds
         case .month: 1...12
         case .powerPlants, .nuclearPlants, .fireStations, .policeStations, .unpowered: 0...SpecFormat.maxConditionBuildings
         case .mayorRating: MayorRating.range
         }
+    }
+}
+
+extension CityCondition: RawRepresentable, CaseIterable {
+    /// Every one but the public services', which mods make.
+    public static let allCases: [CityCondition] = [
+        .brownout, .crime, .pollution, .fires, .budgetTrouble, .loanTrouble, .residentialDemand, .commercialDemand, .industrialDemand,
+        .taxRate, .population, .traffic, .roadFunding, .fireFunding, .policeFunding, .funds, .month, .powerPlants, .nuclearPlants,
+        .fireStations, .policeStations, .unpowered, .mayorRating,
+    ]
+
+    // What comes before the service's id.
+    private static let coverPrefix = "cover:"
+    /// The names to choose from, for telling a modder.
+    static let names = allCases.map(\.rawValue) + ["\(coverPrefix)<public service>"]
+
+    /// Its name in spec files, such as `crime` or `cover:education`.
+    public var rawValue: String {
+        if case .cover(let service) = self { Self.coverPrefix + service } else { "\(self)" }
+    }
+
+    public init?(rawValue: String) {
+        if rawValue.hasPrefix(Self.coverPrefix) {
+            let service = String(rawValue.dropFirst(Self.coverPrefix.count))
+            guard SpecFormat.isValidPublicServiceId(service) else { return nil }
+            self = .cover(service)
+            return
+        }
+        guard let condition = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
+        self = condition
+    }
+
+    /// Whether it means something to a city that runs on these definitions.
+    func isKnown(to definitions: CityDefinitions) -> Bool {
+        if case .cover(let service) = self { definitions.publicService(service) != nil } else { true }
     }
 }
 

@@ -87,6 +87,9 @@ final class CityConsole {
         say(gameText.string(ConsoleText.statusMoney, Figures.count(city.census.cityPopulation), Figures.money(city.treasury.funds), city.budget.taxRate))
         say(gameText.string(ConsoleText.statusRating, city.rating.value, opinion.goal))
         say(opinion.topics.map { gameText.string(ConsoleText.statusTopic, gameText.string(CityPanelWindow.name(of: $0.topic)), $0.points) }.joined(separator: ", "))
+        for service in city.definitions.publicServices {
+            say(gameText.string(ConsoleText.statusService, service.name, city.cover(of: service.id), city.budget.funding(ofPublicService: service.id)))
+        }
     }
 
     private func say(_ text: ConsoleText) { say(gameText.string(text)) }

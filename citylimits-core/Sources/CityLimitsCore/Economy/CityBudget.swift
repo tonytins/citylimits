@@ -22,7 +22,20 @@ public struct BudgetYear: Hashable, Sendable {
     public var loanCost = 0
     public var loanMissed = 0
 
-    public var expenses: Int { roadFunded + fireFunded + policeFunded + powerCost + venueCost + ordinanceCost + dealCost + loanCost }
+    /// What each public service's buildings cost at full funding, and what they were paid, for those that
+    /// cost something. A year that's over has only what was paid.
+    public var publicServices: [PublicServicePay] = []
+
+    public struct PublicServicePay: Hashable, Sendable {
+        public var service: String
+        public var request: Int
+        public var funded: Int
+    }
+
+    /// What the public services were paid between them.
+    public var publicServiceCost: Int { publicServices.reduce(0) { $0 + $1.funded } }
+
+    public var expenses: Int { roadFunded + fireFunded + policeFunded + publicServiceCost + powerCost + venueCost + ordinanceCost + dealCost + loanCost }
     public var income: Int { taxIncome + ordinanceIncome + dealIncome }
     public var cashFlow: Int { income - expenses }
     public var isDeficit: Bool { expenses > income }
@@ -108,6 +121,8 @@ public final class CityBudget {
     var ordinanceCostFund = 0
     var dealIncomeFund = 0
     var dealCostFund = 0
+    /// What each public service has been paid of the year so far, by id.
+    var publicServiceFunds: [String: Int] = [:]
     var cutThisYear = false
     public internal(set) var loans = CityLoans()
 
@@ -116,13 +131,15 @@ public final class CityBudget {
     public internal(set) var fireFunding = CityBudget.fullFunding
     public internal(set) var policeFunding = CityBudget.fullFunding
     /// The funding of the public services not at full, in percent, by id. One the definitions don't
-    /// have, as when its mod isn't installed, is saved again. Nothing in a city goes by it yet.
+    /// have, as when its mod isn't installed, is saved again.
     var publicServiceFunding: [String: Int] = [:]
     /// The tax rate in force, which demand reads; it takes a change at the next count.
     public internal(set) var taxEffect = CityBudget.defaultTaxRate
     public internal(set) var roadEffect = CityBudget.fullRoadEffect
     public internal(set) var fireEffect = CityBudget.fullServiceEffect
     public internal(set) var policeEffect = CityBudget.fullServiceEffect
+    /// How well the public services short of full funding are funded, by id.
+    var publicServiceEffects: [String: Int] = [:]
     /// What the mayor has set.
     public var levels: BudgetLevels { BudgetLevels(taxRate: taxRate, roads: roadFunding, fire: fireFunding, police: policeFunding) }
     public internal(set) var lastYear: BudgetYear?
@@ -155,6 +172,9 @@ public final class CityBudget {
     /// How well funded a public service is, in percent.
     public func funding(ofPublicService id: String) -> Int { publicServiceFunding[id] ?? Self.fullFunding }
 
+    /// How well a public service is funded, out of `fullServiceEffect`, as of the last count.
+    func effect(ofPublicService id: String) -> Int { publicServiceEffects[id] ?? Self.fullServiceEffect }
+
     /// Sets a public service's funding, in percent, and says whether it was in range.
     func setFunding(ofPublicService id: String, _ percent: Int) -> Bool {
         guard (0...Self.fullFunding).contains(percent) else { return false }
@@ -173,7 +193,8 @@ public final class CityBudget {
         at others: BudgetLevels? = nil,
         population: Int, landValueAverage: Int, roadTiles: Int, fireStations: Int, policeStations: Int, funds: Int,
         powerUpkeep: Int = 0, venueUpkeep: Int = 0,
-        ordinanceIncome: Int = 0, ordinanceCost: Int = 0, dealIncome: Int = 0, dealCost: Int = 0
+        ordinanceIncome: Int = 0, ordinanceCost: Int = 0, dealIncome: Int = 0, dealCost: Int = 0,
+        publicServices: [(service: String, upkeep: Int)] = []
     ) -> BudgetYear {
         let levels = others ?? self.levels
         let taxIncome = Self.taxIncome(population: population, landValueAverage: landValueAverage, rate: levels.taxRate)
@@ -182,7 +203,7 @@ public final class CityBudget {
         let policeRequest = policeStationUpkeep * policeStations
 
         // The money there is pays roads first, then fire, then police; the rest goes unpaid.
-        // CityLimits' own come after them: power plants, venues, ordinances, and deals. The last
+        // CityLimits' own come after them: public services, power plants, venues, ordinances, and deals. The last
         // two earn with the taxes. A plant or a venue that goes unpaid runs on as it was.
         var available = max(0, funds + taxIncome + ordinanceIncome + dealIncome)
         var cut = false
@@ -204,6 +225,10 @@ public final class CityBudget {
         let roadFunded = pay(Self.round(Double(roadRequest * levels.roads) / 100))
         let fireFunded = pay(Self.round(Double(fireRequest * levels.fire) / 100))
         let policeFunded = pay(Self.round(Double(policeRequest * levels.police) / 100))
+        let servicesPaid = publicServices.map { service, upkeep in
+            BudgetYear.PublicServicePay(
+                service: service, request: upkeep, funded: pay(Self.round(Double(upkeep * funding(ofPublicService: service)) / 100)))
+        }
         let powerPaid = pay(powerUpkeep)
         let venuesPaid = pay(venueUpkeep)
         let ordinancesPaid = pay(ordinanceCost)
@@ -214,7 +239,7 @@ public final class CityBudget {
             taxRate: levels.taxRate, taxIncome: taxIncome, roadRequest: roadRequest, roadFunded: roadFunded,
             fireRequest: fireRequest, fireFunded: fireFunded, policeRequest: policeRequest, policeFunded: policeFunded,
             cut: cut, powerCost: powerPaid, venueCost: venuesPaid, ordinanceIncome: ordinanceIncome, ordinanceCost: ordinancesPaid, dealIncome: dealIncome, dealCost: dealsPaid,
-            loanCost: loanCost, loanMissed: loansDue - loanCost)
+            loanCost: loanCost, loanMissed: loansDue - loanCost, publicServices: servicesPaid)
     }
 
     /// Sets a count's share of an estimate aside, and puts its funding into effect.
@@ -223,6 +248,7 @@ public final class CityBudget {
         roadFund += estimate.roadFunded
         fireFund += estimate.fireFunded
         policeFund += estimate.policeFunded
+        for paid in estimate.publicServices { publicServiceFunds[paid.service, default: 0] += paid.funded }
         powerFund += estimate.powerCost
         venueFund += estimate.venueCost
         ordinanceIncomeFund += estimate.ordinanceIncome
@@ -236,6 +262,10 @@ public final class CityBudget {
         roadEffect = Self.effect(estimate.roadFunded, estimate.roadRequest, Self.fullRoadEffect)
         fireEffect = Self.effect(estimate.fireFunded, estimate.fireRequest, Self.fullServiceEffect)
         policeEffect = Self.effect(estimate.policeFunded, estimate.policeRequest, Self.fullServiceEffect)
+        publicServiceEffects = [:]
+        for paid in estimate.publicServices where paid.funded < paid.request {
+            publicServiceEffects[paid.service] = Self.effect(paid.funded, paid.request, Self.fullServiceEffect)
+        }
     }
 
     /// The year so far, or what it comes to after `counts` more at an estimate, which is what
@@ -244,12 +274,18 @@ public final class CityBudget {
         func share(_ fund: Int, _ line: KeyPath<BudgetYear, Int>) -> Int {
             (fund + (estimate?[keyPath: line] ?? 0) * counts) / Self.countsPerYear
         }
+        let paid = Dictionary((estimate?.publicServices ?? []).map { ($0.service, $0.funded) }, uniquingKeysWith: +)
+        let services = Set(publicServiceFunds.keys).union(paid.keys).sorted().map { id in
+            BudgetYear.PublicServicePay(
+                service: id, request: 0, funded: (publicServiceFunds[id, default: 0] + paid[id, default: 0] * counts) / Self.countsPerYear)
+        }
         return BudgetYear(
             taxRate: estimate?.taxRate ?? taxEffect, taxIncome: share(taxFund, \.taxIncome), roadRequest: 0, roadFunded: share(roadFund, \.roadFunded),
             fireRequest: 0, fireFunded: share(fireFund, \.fireFunded), policeRequest: 0, policeFunded: share(policeFund, \.policeFunded),
             cut: cutThisYear || estimate?.cut == true, powerCost: share(powerFund, \.powerCost), venueCost: share(venueFund, \.venueCost),
             ordinanceIncome: share(ordinanceIncomeFund, \.ordinanceIncome), ordinanceCost: share(ordinanceCostFund, \.ordinanceCost),
-            dealIncome: share(dealIncomeFund, \.dealIncome), dealCost: share(dealCostFund, \.dealCost))
+            dealIncome: share(dealIncomeFund, \.dealIncome), dealCost: share(dealCostFund, \.dealCost),
+            publicServices: services)
     }
 
     /// A year as it's settled with this much in the treasury, its loan payments made or missed.
@@ -271,6 +307,7 @@ public final class CityBudget {
         treasury.settle(year.cashFlow)
         (taxFund, roadFund, fireFund, policeFund, cutThisYear) = (0, 0, 0, 0, false)
         (powerFund, venueFund, ordinanceIncomeFund, ordinanceCostFund, dealIncomeFund, dealCostFund) = (0, 0, 0, 0, 0, 0)
+        publicServiceFunds = [:]
         lastYear = year
         return (year, settled)
     }

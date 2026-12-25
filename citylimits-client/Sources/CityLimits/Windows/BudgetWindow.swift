@@ -19,7 +19,7 @@ final class BudgetWindow {
             case .expenses:
                 [
                     ("roads", \.roadFunded), ("fire", \.fireFunded), ("police", \.policeFunded), ("power", \.powerCost), ("venues", \.venueCost),
-                    ("ordinancesCost", \.ordinanceCost), ("dealsCost", \.dealCost), ("loans", \.loanCost),
+                    ("ordinancesCost", \.ordinanceCost), ("dealsCost", \.dealAndServiceCost), ("loans", \.loanCost),
                 ]
             case .loans: []
             }
@@ -216,4 +216,9 @@ final class BudgetWindow {
         case nil: nil
         }
     }
+}
+
+extension BudgetYear {
+    // The public services have no line of their own yet, so what they cost is with the buildings'.
+    fileprivate var dealAndServiceCost: Int { dealCost + publicServiceCost }
 }

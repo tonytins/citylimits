@@ -87,7 +87,7 @@ public struct CityQuery: Hashable, Sendable {
         condition = Self.condition(of: state, city.hazards, center.x, center.y)
         // A plant powers itself.
         isPowered = state.use.isPowerPlant ? nil : state.hasFootprint ? state.powered : state.hasPowerLine ? city.power.hasPower(center.x, center.y) : nil
-        isReached = state.isZoned || state.use.isService ? Self.isReached(map, center.x, center.y) : nil
+        isReached = state.isZoned || state.use.isService ? map.isReached(center.x, center.y) : nil
         details = Self.details(of: state, in: city, center.x, center.y, isReached: isReached)
         landValue = .landValue(city.maps.landValue(center.x, center.y))
         crime = .trouble(city.maps.crime(center.x, center.y))
@@ -119,18 +119,11 @@ public struct CityQuery: Hashable, Sendable {
             let standing = city.standing(on: condition)
             value = switch condition {
             case .brownout, .budgetTrouble, .loanTrouble: .yesOrNo(standing != 0)
-            case .taxRate, .roadFunding, .fireFunding, .policeFunding: .percent(standing)
+            case .taxRate, .roadFunding, .fireFunding, .policeFunding, .cover: .percent(standing)
             default: .number(standing)
             }
         }
         return Extra(label: reading.label, value: value)
-    }
-
-    // Read from the map, as the road network waits for the city's next tick to take in a new road.
-    private static func isReached(_ map: TileMap, _ x: Int, _ y: Int) -> Bool {
-        (-1...1).contains { d in
-            [(d, -2), (d, 2), (-2, d), (2, d)].contains { map.state(atOrDefault: x + $0.0, y + $0.1).carriesTrips }
-        }
     }
 
     private static func details(of state: TileState, in city: CitySimulation, _ x: Int, _ y: Int, isReached: Bool?) -> Details {
@@ -157,7 +150,7 @@ public struct CityQuery: Hashable, Sendable {
                 cover: strength * 100 / CityBudget.fullServiceEffect)
         }
         if let building = definitions.building(of: state, on: city.map) {
-            return .building(money: building.money == 0 ? nil : building.money < 0 || state.powered ? building.money : 0, fee: building.deal?.fee)
+            return .building(money: money(of: building, isPowered: state.powered, in: city), fee: building.deal?.fee)
         }
         switch state.use {
         case .stadium: return .facility(upkeep: definitions.facility(.stadium).upkeep, serves: .residential)
@@ -167,6 +160,14 @@ public struct CityQuery: Hashable, Sendable {
         }
         guard state.hasRoad || state.isRail else { return .nothingMore }
         return .way(traffic: state.hasRoad ? city.traffic.level(x, y) : nil, funding: city.standing(on: .roadFunding))
+    }
+
+    // What a building is making a year now, or below zero what it's paid.
+    private static func money(of building: BuildingSpec, isPowered: Bool, in city: CitySimulation) -> Int? {
+        if building.money == 0 { return nil }
+        if building.money > 0 { return isPowered ? building.money : 0 }
+        guard let provided = building.provides else { return building.money }
+        return building.money * city.budget.effect(ofPublicService: provided.service) / CityBudget.fullServiceEffect
     }
 
     /// Whether this is what `other` read, however it has changed since.
