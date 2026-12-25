@@ -57,6 +57,44 @@ struct CityScriptsTests {
         #expect(year.lowerBound < month.lowerBound)
     }
 
+    private static let modding = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding").standardized
+
+    @Test func theReliefFundHelpsACityThatsShortOnceAYear() throws {
+        let source = try String(contentsOf: Self.modding.appendingPathComponent("examples/relief-fund/script.lua"), encoding: .utf8)
+        let city = Self.city(["relief-fund"]), notes = Notes()
+        let running = Self.run(city, [Self.script("relief-fund", source)], months: 0, notes)
+        // Whether an earthquake brings the city money.
+        func helps(funds: Int) throws -> Bool {
+            #expect(city.perform(.setFunds(funds)) == .done)
+            #expect(city.perform(.strike(.earthquake)) == .done)
+            running.catchUp()
+            city.run(steps: CityCalendar.stepsPerMonth)
+            return city.treasury.funds > funds
+        }
+        #expect(try !helps(funds: 5000))
+        #expect(try helps(funds: 1000) && city.treasury.funds == 3500, "\(city.treasury.funds)")
+        #expect(try !helps(funds: 1000))
+        city.run(steps: 11 * CityCalendar.stepsPerMonth)
+        #expect(try helps(funds: -300))
+        #expect(notes.log.count == 2 && notes.log.allSatisfy { $0.hasSuffix("Gave $2500 after: Earthquake") } && notes.stopped.isEmpty, "\(notes.log) \(notes.stopped)")
+    }
+
+    /// The guide's own scripts, each heard out for a while in a city that has what they answer.
+    @Test func theGuidesScriptsRun() throws {
+        let guide = try String(contentsOf: Self.modding.appendingPathComponent("scripts.md"), encoding: .utf8)
+        let scripts = guide.components(separatedBy: "```lua\n").dropFirst().compactMap { $0.components(separatedBy: "\n```").first }.filter { $0.contains("function on_") }
+        #expect(scripts.count == 7)
+        for script in scripts {
+            let city = Self.city(["guide"]), notes = Notes()
+            let running = Self.run(city, [Self.script("guide", script)], months: 0, notes)
+            #expect(city.perform(.setFunds(400)) == .done && city.perform(.strike(.tornado)) == .done)
+            running.catchUp()
+            city.run(steps: 13 * CityCalendar.stepsPerMonth)
+            #expect(notes.stopped.isEmpty, "\(script)")
+            if script.contains("borrow acorn") { #expect(city.scriptMemories["guide"] != nil && city.treasury.funds > 400, "\(notes.log) \(city.treasury.funds)") }
+        }
+    }
+
     @Test func theYearIsSettledByTheTimeItsTold() {
         let city = Self.city(["books"]), notes = Notes()
         var settled = false

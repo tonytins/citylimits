@@ -502,6 +502,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-25 | minor | 1.0.5xx, phase 5: Relief Fund, an example mod with a script, and a fuller guide to scripts. What's left of the band is groundwork for 1.0.6xx, whose plan isn't agreed yet. |
 | 2026-12-25 | minor | 1.0.5xx, phase 5 begun: the Mods page as cards, with switches for all mods and for scripts, from a mock-up Tony Bark chose, and checkboxes throughout the settings. Mods no longer say `requires="scripts"`. |
 | 2026-12-25 | minor | 1.0.5xx, phase 4: a region's host runs its mods' scripts, for every city there. |
 | 2026-12-25 | minor | 1.0.5xx, phase 3: a mod's script hears of disasters, petitions, ordinances, deals, and loans, may use the console's cheats, and is heard in the developer console. |

@@ -76,7 +76,7 @@ This mod makes commercial zones cost $40, calls them markets, and adds a zone of
 
 4. Start the game. Open the zones, along the bottom: commercial is $40, with a button for hotels below it, and the tile readout calls commercial zones markets.
 
-For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances, the [parks advisor example](./examples/parks-advisor/README.md) for someone who advises the mayor, the [night edition example](./examples/night-edition/README.md) for the news ticker, and the [education example](./examples/education/README.md) for a public service and its buildings.
+For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances, the [parks advisor example](./examples/parks-advisor/README.md) for someone who advises the mayor, the [night edition example](./examples/night-edition/README.md) for the news ticker, and the [education example](./examples/education/README.md) for a public service and its buildings. The [relief fund](./examples/relief-fund/README.md) is a script and nothing else.
 
 A mod only lists what it changes. Everything it leaves out keeps the base game's value, so a small mod stays small.
 

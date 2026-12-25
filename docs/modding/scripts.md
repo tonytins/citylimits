@@ -22,6 +22,22 @@ end
 
 A mod can be a script and nothing else. It has the one script; other `.lua` files are left alone, and the log names them. That file is all it takes: Settings, under Mods, says `Has a script` for each mod with one. Switching a mod off switches off its script too, and switching off **Scripts** there plays every mod without its script, from the next city opened. What they remember is kept for when they're back.
 
+## Trying it out
+
+1. Start the game and open a city. The script is read as the city opens, so after you change it, open the city again.
+2. Open [the developer console](../console.md) with Ctrl+Shift+C. What the script prints is there, and so is what went wrong.
+3. Type `testingcheats true`, then `run 12` to go a year ahead, `funds 1000` to be short of money, or `disaster Fire` for a fire.
+
+Print what you're not sure of. This shows everything a petition brings:
+
+```lua
+function on_petition(it)
+  for name, value in pairs(it) do print(name, value) end
+end
+```
+
+The [relief fund](./examples/relief-fund/README.md) is a whole mod made of a script, to copy and change.
+
 ## What it hears
 
 The game calls a function by its name, if the script has one, with one table of details.
@@ -63,6 +79,50 @@ Orders are carried out once the function is done, in turn, by the rules a mayor 
 The console's [cheats](../console.md#cheats) are a script's too, with no `testingcheats` first: `funds`, `rating`, `disaster`, and `run`. A `run` goes on after the script is done, and is refused while another is going. Nothing marks a city a script has cheated in, so say in the mod's description if yours does. In a region `run` is refused, as `notHere`, and [everyone hears](#in-a-region) of the rest.
 
 A script can't order `undo`, `redo`, `mayor`, `disasters`, or `removemod`, nor what's only the console's, such as `stop`. It has Lua's `string`, `table`, `math`, and `utf8`, and nothing that reaches files, the network, or another script.
+
+## Some to start from
+
+Sell power to any neighbour who asks, but never buy it:
+
+```lua
+function on_offer(it)
+  if it.kind == "sell" then city.order("offer accept") end
+end
+```
+
+Say yes to residents who want an ordinance, when it costs less than $200 a year:
+
+```lua
+function on_petition(it)
+  if it.kind == "ordinance" and it.money > -200 then
+    city.order("ordinance " .. it.id .. " on")
+  end
+end
+```
+
+Borrow when the money runs out, one loan at a time:
+
+```lua
+function on_month(now)
+  if city.read("funds") < 500 and not memory then city.order("borrow acorn") end
+end
+
+function on_loan(it)
+  if it.what == "taken" then memory = true end
+  if it.what == "paidOff" or it.what == "paidUp" then memory = nil end
+end
+```
+
+Do something every three months, by counting them:
+
+```lua
+memory = memory or 0
+
+function on_month(now)
+  memory = memory + 1
+  if memory % 3 == 0 then print("Tax rate: " .. city.read("taxRate")) end
+end
+```
 
 ## What it remembers
 

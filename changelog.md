@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.505
+
+- **An example of a script to start from: [Relief Fund](docs/modding/examples/relief-fund/README.md)**, a mod that gives a city short of money $2,500 after a disaster, once a year at most.
+- **[Scripts](docs/modding/scripts.md) says more**: how to try one out, and short ones to start from, for offers, petitions, borrowing, and what's done every few months.
+
 ## 1.0.504
 
 - **The Mods page is easier to look over.** Each mod is a line with its switch and how it's doing. Click it for who made it, what it adds, and what's wrong with it.

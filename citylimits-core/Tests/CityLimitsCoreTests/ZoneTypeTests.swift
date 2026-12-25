@@ -217,12 +217,14 @@ struct ZoneTypeTests {
     static func examples() throws -> CityDefinitions {
         let (definitions, problems) = SpecFolders.loadMods(modding.appendingPathComponent("examples"), onto: .base)
         #expect(problems == [])
+        let reliefScript = try String(contentsOf: modding.appendingPathComponent("examples/relief-fund/script.lua"), encoding: .utf8)
         #expect(definitions.mods == [
             AppliedMod(id: "bylaws", name: "Bylaws", version: nil, author: "Tony Bark", added: ModAdditions(ordinances: ["bikeLanes", "nightMarket"])),
             AppliedMod(
                 id: "education", name: "Education", version: nil, author: "Tony Bark",
                 added: ModAdditions(buildings: ["school", "library", "college"], publicServices: ["education"])),
             AppliedMod(id: "parks-advisor", name: "Parks Advisor", version: nil, author: "Tony Bark"),
+            AppliedMod(id: "relief-fund", name: "Relief Fund", version: nil, author: "Tony Bark", script: reliefScript),
             AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Tony Bark", added: ModAdditions(zoneTypes: ["hotel"])),
         ])
         return definitions
