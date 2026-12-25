@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.304
+
+- **The main menu works from the keyboard.** The arrow keys or Tab go from item to item, and Enter or Space opens the one with the ring. Closing a window brings you back to the item you opened it from.
+
 ## 1.0.302
 
 - **Enter and Escape press a window's own buttons.** Escape is Cancel, No, or Back, and Enter is the way on, such as Resume or Open. Enter never answers a question that would delete, spend, or agree to something. Once you've used the keyboard, the buttons show their keys.

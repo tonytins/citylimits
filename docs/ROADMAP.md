@@ -217,8 +217,9 @@ As feature bands of their own, in this order:
 - [ ] **1.0.3xx: Hudini's new parts**, in place of what CityLimits made do with, and two things it couldn't have before: windows that work from the keyboard, and a larger interface for people who can't read small text. It starts at 1.0.300.
   - [x] Phase 1: the new Hudini, with every window compared before and after. Tabs, sliders, checkboxes, scroll bars, and shadows are drawn its way, and the map leaves alone the keys a window uses.
   - [x] Phase 2: Hudini's pop-up lists, boxes, and scrolling pages in place of the game's own, for the levels of ordinances, the panels behind text and figures, and the pages in Settings.
-  - [x] Phase 3: the keyboard in windows: Tab from control to control, Ctrl+Tab from tab to tab, and Enter and Escape on a window's own buttons. Enter answers no question that would cost something. Keys for the map, the tools, and the main menu are planned later.
-  - [ ] Phase 4: a setting for the interface's size, from 100% to what the screen has room for. The city stays as it is.
+  - [x] Phase 3: the keyboard in windows: Tab from control to control, Ctrl+Tab from tab to tab, and Enter and Escape on a window's own buttons. Enter answers no question that would cost something. Keys for the map and the tools are planned later.
+  - [x] Phase 4: the main menu as a document, on Hudini's new `<Shell>`, which takes the whole screen. It looks as it did, and works from the keyboard, with the arrow keys too. The skyline, the tower, and the helicopter are still the game's to draw.
+  - [ ] Phase 5: a setting for the interface's size, from 100% to what the screen has room for. The city stays as it is.
 - [ ] **1.0.4xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
 - [ ] **1.0.5xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
 
@@ -490,6 +491,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-24 | minor | 1.0.3xx, phase 4: the main menu is a document that takes the whole screen, and works from the keyboard. Tony Bark put it before the interface's size, which is phase 5 now. |
 | 2026-12-24 | minor | 1.0.3xx, phase 3: windows work from the keyboard, with Tab, Ctrl+Tab, Enter, and Escape. |
 | 2026-12-24 | minor | 1.0.3xx, phase 2: Hudini's pop-up lists, boxes, and scrolling pages in place of the game's own. |
 | 2026-12-24 | minor | 1.0.3xx begins, as Tony Bark chose: Hudini's new parts, in four phases, with services from mods and unlocks each a band later. Phase 1 is done: the new Hudini. |

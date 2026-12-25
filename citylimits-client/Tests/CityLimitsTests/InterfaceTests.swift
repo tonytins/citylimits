@@ -98,6 +98,15 @@ struct InterfaceTests {
         #expect(try Self.script("deal").forms.isEmpty)
     }
 
+    // Tab goes in the document's order, and Escape, pressed once too often, mustn't quit.
+    @Test func theMainMenusDocumentHasItsItemsInOrder() throws {
+        let script = try Self.script("mainmenu")
+        #expect(script.controls.filter { $0.type == .button }.map(\.name) == MainMenu.Item.allCases.map(\.rawValue))
+        #expect(script.shell?.isModal == true)
+        #expect(script.forms.isEmpty)
+        for style in ["smallMenuTitle", "smallMenuItem"] { #expect(script.styles[style] != nil) }
+    }
+
     private static func script(_ name: String) throws -> UIScript {
         let appearance = try Appearance(contentsOf: interface.appendingPathComponent("appearance.xml"))
         return try UIScript(contentsOf: interface.appendingPathComponent("\(name).uix"), appearance: appearance)

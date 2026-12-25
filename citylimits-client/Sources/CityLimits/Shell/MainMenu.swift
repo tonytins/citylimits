@@ -12,8 +12,8 @@ struct MainMenuLayout {
     /// How far to the right of its place it all is, while it's towed in.
     var offset: Float = 0
 
-    // A smaller window has smaller text, closer together.
-    private var isRoomy: Bool { width >= 1000 && height >= 700 }
+    /// Whether there's room for the larger text. A smaller window has smaller text, closer together.
+    var isRoomy: Bool { width >= 1000 && height >= 700 }
     var titleSize: Int { isRoomy ? 60 : 44 }
     var optionSize: Int { isRoomy ? 24 : 20 }
     private var spacing: Float { isRoomy ? 48 : 38 }
@@ -24,10 +24,11 @@ struct MainMenuLayout {
     /// The top of the text of the option at `index`.
     func optionTop(_ index: Int) -> Float { titleTop + (isRoomy ? 112 : 80) + Float(index) * spacing }
 
-    /// What a click on an option may land on: its text, `textWidth` wide, and the space around it.
+    /// What a click on an option may land on: its text, `textWidth` wide, and the space around it, less
+    /// the room between two for the ring around the one the keyboard is on.
     func optionBounds(_ index: Int, textWidth: Float) -> Rectangle {
         let margin = (spacing - Float(optionSize)) / 2
-        return Rectangle(x: left - margin, y: optionTop(index) - margin, width: textWidth + margin * 2, height: spacing)
+        return Rectangle(x: left - margin, y: optionTop(index) - margin + 3, width: textWidth + margin * 2, height: spacing - 6)
     }
 
     /// Where the tower's drawing goes, as wide as `shape` (its width over its height) makes it. Its
@@ -41,8 +42,8 @@ struct MainMenuLayout {
 }
 
 /// The main menu: the game's name over New Game, Load Game, Scenarios, Online, Photo Album,
-/// Settings, About, and Quit, and a tower over the skyline that scrolls by behind them. Its windows open
-/// over it.
+/// Settings, About, and Quit, which are a document, and a tower over the skyline that scrolls by behind
+/// them. Its windows open over it.
 @MainActor
 final class MainMenu {
     enum Choice {
@@ -63,29 +64,14 @@ final class MainMenu {
         let challenges: [(file: URL, scenario: Scenario?, problem: String?)]
     }
 
-    private enum Item: CaseIterable {
+    /// The buttons in `mainmenu.uix`, by name, from the top.
+    enum Item: String, CaseIterable {
         case newGame, loadGame, scenarios, online, photoAlbum, settings, about, quit
-
-        var title: String {
-            switch self {
-            case .newGame: gameText.string(MenuText.newGame)
-            case .loadGame: gameText.string(MenuText.loadGame)
-            case .scenarios: gameText.string(MenuText.scenarios)
-            case .online: gameText.string(MenuText.online)
-            case .photoAlbum: gameText.string(PhotoText.album)
-            case .settings: gameText.string(MenuText.settings)
-            case .about: gameText.string(MenuText.about)
-            case .quit: gameText.string(MenuText.quit)
-            }
-        }
     }
 
     private let assets: GameAssets
     private let skyline: Skyline
-    private let title = gameText.string(MenuText.gameName)
-    // The theme's font is loaded for smaller text than the title.
-    private let titleFont: Font?
-    private let version: String
+    private let view = Interface.view("mainmenu", fallbackSize: Vector2(x: 1280, y: 720), theme: Interface.skyTheme)
     private let settings: SettingsKeeper
     private let windows = WindowManager()
     private lazy var wholeWindows = WholeWindows(windows)
@@ -119,9 +105,7 @@ final class MainMenu {
     ) {
         self.assets = assets
         self.skyline = skyline
-        titleFont = Interface.font(for: title, size: 64)
         self.scenariosFolder = scenariosFolder
-        self.version = version
         self.installed = installed
         self.settings = settings
         tellsOfReset = settings.wasReset
@@ -154,6 +138,10 @@ final class MainMenu {
         album.onProblem = { [unowned self] problem in notice.show(gameText.string(PhotoText.album), problem, in: windows) }
         settingsWindow.onChange = { [unowned settings] chosen in settings.settings = chosen }
         settingsWindow.onClose = { [unowned settings] _ in settings.save() }
+        view.setText(version, named: "version")
+        windows.showShell(Interface.frame(view)) { [unowned self] event in
+            if case .view(.pressed(let name)) = event, let item = Item(rawValue: name) { open(item) }
+        }
     }
 
     // Opens a scenario in the editor, with its city, or says why it couldn't.
@@ -174,7 +162,6 @@ final class MainMenu {
         load.unload()
         album.unload()
         scenarios.unload()
-        if let titleFont { UnloadFont(titleFont) }
     }
 
     /// Shows the menu afresh, with the cities and challenges in the folders now, or those already
@@ -184,6 +171,7 @@ final class MainMenu {
         tow = phrases?.startTow()
         helicopter = NewsHelicopter()
         choice = nil
+        view.clearFocus()
         // Load Game, Scenarios, and Photo Album are dimmed while there's nothing to open.
         album.lookForPhotos()
         load.refreshList(found?.cities)
@@ -268,17 +256,24 @@ final class MainMenu {
     /// as their cases are. An item isn't shown while the menu is towed in, since it takes no clicks
     /// then, and is disabled while there's nothing for it to open.
     func snapshot() -> ScreenSnapshot {
-        let isTowed = tow.map { !$0.isDone } ?? false
-        let items = Item.allCases.map { item in
-            ControlSnapshot(name: "\(item)", kind: .button, bounds: bounds(of: item), text: item.title, isShown: !isTowed, isDisabled: !isEnabled(item))
+        let controls = (windows.shellSnapshot()?.controls ?? []).map { control in
+            ControlSnapshot(
+                name: control.name, kind: control.kind, bounds: control.bounds, text: control.text, isShown: control.isShown && windows.shellTakesInput,
+                isDisabled: control.isDisabled, isFocused: control.isFocused)
         }
-        return ScreenSnapshot(session: .mainMenu, windows: windows.snapshot(), panels: [ScreenSnapshot.Panel(name: "mainMenu", controls: items)])
+        return ScreenSnapshot(session: .mainMenu, windows: windows.snapshot(), panels: [ScreenSnapshot.Panel(name: "mainMenu", controls: controls)])
     }
 
     private func update() {
         if settings.settings.movingSkyline { skyline.update(GetFrameTime()) }
         // The click that ends the tow isn't also one on the menu.
-        guard !updateTow() else { return }
+        let isTowed = updateTow()
+        windows.shellTakesInput = !isTowed
+        layOut()
+        guard !isTowed else {
+            windows.update()
+            return
+        }
         if settings.settings.movingSkyline { helicopter.update(GetFrameTime()) }
         tellOfReset()
         if !windows.hasModal { askAboutUnsaved() }
@@ -286,8 +281,8 @@ final class MainMenu {
             phrases.update(GetFrameTime())
             if phrases.isEmpty { self.phrases = nil }
         }
-        let wasOverWindow = windows.contains(GetMousePosition())
         wholeWindows.update()
+        moveByArrows()
         if windows.isOpen(newCity.frame) { newCity.refresh() }
         if windows.isOpen(newScenario.frame) { newScenario.refresh() }
         if windows.isOpen(settingsWindow.frame) { settingsWindow.refresh() }
@@ -300,7 +295,9 @@ final class MainMenu {
             windows.close(front)
             if front === settingsWindow.frame { settings.save() }
         }
-        guard !windows.hasModal, !wasOverWindow, IsMouseButtonPressed(.left), let item = item(at: GetMousePosition()) else { return }
+    }
+
+    private func open(_ item: Item) {
         switch item {
         case .newGame:
             newCity.open(mayor: regions.known.name, startingFunds: installed().definitions.economy.startingFunds, in: windows)
@@ -312,6 +309,39 @@ final class MainMenu {
         case .photoAlbum: album.open(in: windows)
         case .online: online.open(in: windows)
         }
+    }
+
+    // Hudini moves the keyboard with Tab. The arrows are the game's to add, as in any list of choices.
+    private func moveByArrows() {
+        guard windows.frontWindow == nil, !windows.tookInput else { return }
+        func isPressed(_ key: KeyboardKey) -> Bool { IsKeyPressed(key) || IsKeyPressedRepeat(key) }
+        let isDown = isPressed(.down)
+        guard isDown != isPressed(.up) else { return }
+        if let next = Self.item(after: view.focusedControl.flatMap(Item.init), isBackward: !isDown, where: isEnabled) { view.focus(named: next.rawValue) }
+    }
+
+    /// The item an arrow key goes to from `item`, or from none: the next one that can be opened, around the
+    /// ends, or nil without one.
+    nonisolated static func item(after item: Item?, isBackward: Bool, where isEnabled: (Item) -> Bool) -> Item? {
+        let items = isBackward ? Item.allCases.reversed() : Item.allCases
+        let start = item.flatMap(items.firstIndex).map { $0 + 1 } ?? 0
+        return (items[start...] + items[..<start]).first(where: isEnabled)
+    }
+
+    // Puts the name and the items where the window's size has them, and the whole menu as far off as it still is.
+    private func layOut() {
+        let layout = MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight()))
+        view.setStyle(layout.isRoomy ? nil : "smallMenuTitle", named: "name")
+        view.setBounds(Rectangle(x: layout.left, y: layout.titleTop, width: titleWidth(layout), height: Float(layout.titleSize)), named: "name")
+        for (index, item) in Item.allCases.enumerated() {
+            let width = Interface.theme.textWidth(of: view.text(named: item.rawValue) ?? "", size: layout.optionSize)
+            view.setStyle(layout.isRoomy ? nil : "smallMenuItem", named: item.rawValue)
+            view.setBounds(layout.optionBounds(index, textWidth: Float(width)), named: item.rawValue)
+            view.setDisabled(!isEnabled(item), named: item.rawValue)
+        }
+        // The phrases go by where the version is.
+        view.setHidden(phrases != nil, named: "version")
+        windows.shellOffset = Vector2(x: (tow?.offset ?? 0).rounded(), y: 0)
     }
 
     // Brings the menu further in, all at once if the player is in a hurry. False if it's there.
@@ -338,31 +368,12 @@ final class MainMenu {
         }
     }
 
-    private func item(at point: Vector2) -> Item? {
-        Item.allCases.first { isEnabled($0) && CheckCollisionPointRec(point, bounds(of: $0)) }
-    }
-
     private var layout: MainMenuLayout {
         MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight()), offset: tow?.offset ?? 0)
     }
 
-    private func bounds(of item: Item) -> Rectangle {
-        let layout = layout
-        let width = Interface.theme.textWidth(of: item.title, size: layout.optionSize)
-        return layout.optionBounds(Item.allCases.firstIndex(of: item) ?? 0, textWidth: Float(width))
-    }
-
     private func titleWidth(_ layout: MainMenuLayout) -> Float {
-        guard let titleFont else { return Float(Interface.theme.textWidth(of: title, size: layout.titleSize)) }
-        return MeasureTextEx(titleFont, title, Float(layout.titleSize), 0).x
-    }
-
-    private func drawTitle(_ layout: MainMenuLayout) {
-        guard let titleFont else {
-            Interface.theme.drawText(title, x: Int(layout.left), y: Int(layout.titleTop), size: layout.titleSize, color: Palette.splashTitle)
-            return
-        }
-        DrawTextEx(titleFont, title, Vector2(x: layout.left, y: layout.titleTop), Float(layout.titleSize), 0, Palette.splashTitle)
+        Float(Interface.displayTheme.textWidth(of: view.text(named: "name") ?? "", size: layout.titleSize))
     }
 
     private func draw() {
@@ -379,18 +390,7 @@ final class MainMenu {
         }
         skyline.drawInFront()
         phrases?.draw()
-        drawTitle(layout)
-        let pointer = GetMousePosition()
-        let hovered = windows.hasModal || layout.offset > 0 ? nil : item(at: pointer)
-        for (index, item) in Item.allCases.enumerated() {
-            let color = !isEnabled(item) ? Palette.splashTextDim : item == hovered ? Palette.splashTextHover : Palette.splashText
-            Interface.theme.drawText(item.title, x: Int(layout.left), y: Int(layout.optionTop(index)), size: layout.optionSize, color: color)
-        }
-        // The phrases go by where the version is.
-        if phrases == nil {
-            let size = 12
-            Interface.theme.drawText(version, x: GetScreenWidth() - Interface.theme.textWidth(of: version, size: size) - 16, y: GetScreenHeight() - size - 16, size: size, color: Palette.splashText)
-        }
+        windows.drawShell()
 
         for frame in windows.windows where !windows.isMinimized(frame) {
             guard let bounds = windows.bounds(of: frame) else { continue }

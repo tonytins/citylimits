@@ -77,6 +77,21 @@ struct MainMenuTests {
         #expect(first.y + first.height <= second.y)
     }
 
+    // The arrows pass over what there's nothing for, and go around the ends.
+    @Test func theArrowsGoToTheNextItemThatOpens() {
+        func after(_ item: MainMenu.Item?, isBackward: Bool = false, open: Set<MainMenu.Item> = Set(MainMenu.Item.allCases).subtracting([.loadGame])) -> MainMenu.Item? {
+            MainMenu.item(after: item, isBackward: isBackward) { open.contains($0) }
+        }
+        #expect(after(nil) == .newGame)
+        #expect(after(nil, isBackward: true) == .quit)
+        #expect(after(.newGame) == .scenarios)
+        #expect(after(.scenarios, isBackward: true) == .newGame)
+        #expect(after(.quit) == .newGame)
+        #expect(after(.newGame, isBackward: true) == .quit)
+        #expect(after(.quit, open: [.quit]) == .quit)
+        #expect(after(.quit, open: []) == nil)
+    }
+
     // The title is about 288 pixels wide at its larger size, and 211 at its smaller.
     @Test(arguments: [(800, 600, 211), (1280, 720, 288), (3840, 2160, 288), (2560, 620, 211), (800, 1400, 211)])
     func theHelicopterNeverCrossesTheMenusText(width: Int, height: Int, titleWidth: Int) {

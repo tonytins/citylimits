@@ -39,10 +39,19 @@ enum Interface {
     }()
 
     /// The theme in bold, for a heading or a value the game draws itself.
-    static let boldTheme: InterfaceTheme = {
-        guard let appearance, let resource = appearance.fonts["bold"], let bold = font(resource) else { return theme }
-        return theme.withFonts(from: appearance) { _ in bold }
-    }()
+    static let boldTheme = theme(in: "bold")
+
+    /// The theme in the font of the main menu's title.
+    static let displayTheme = theme(in: "display")
+
+    /// For a view over the sky, where the windows' accent wouldn't show around a control Tab is on.
+    static let skyTheme = InterfaceTheme(
+        accent: Palette.skylineWindow, font: theme.font, titleFont: theme.titleFont, fontSpacing: theme.fontSpacing, cornerRadius: theme.cornerRadius)
+
+    private static func theme(in name: String) -> InterfaceTheme {
+        guard let appearance, let resource = appearance.fonts[name], let named = font(resource) else { return theme }
+        return theme.withFonts(from: appearance) { _ in named }
+    }
 
     /// A window around a view.
     static func frame(_ view: UIView, title: String = "") -> WindowFrame { WindowFrame(view: view, title: title) }
@@ -71,25 +80,6 @@ enum Interface {
         return font
     }
 
-    /// The windows' bold font with only the characters of `text`, for text bigger than the theme's is
-    /// loaded for, or nil, reported, if it can't be loaded. The caller unloads it.
-    static func font(for text: String, size: Int) -> Font? {
-        let path = "fonts/Figtree-Bold.ttf"
-        let needed = Set(text.unicodeScalars).map { Int32($0.value) }.sorted()
-        guard let url = file(path), !needed.isEmpty else {
-            warn("Interface/\(path) is missing, so the windows' font stands in")
-            return nil
-        }
-        var font = LoadFontEx(url.path, size, needed, needed.count)
-        guard IsFontValid(font), font.texture.id != GetFontDefault().texture.id else {
-            warn("Interface/\(path) couldn't be loaded, so the windows' font stands in")
-            return nil
-        }
-        GenTextureMipmaps(&font.texture)
-        SetTextureFilter(font.texture, .trilinear)
-        return font
-    }
-
     /// Releases the fonts. Call before `CloseWindow`, after the last thing is drawn.
     static func unload() {
         for font in fonts.values { UnloadFont(font) }
@@ -98,7 +88,7 @@ enum Interface {
 
     /// The view of a document. A document that's missing or can't be read is reported, and an
     /// empty one of the given size stands in, so the game goes on without that part of the screen.
-    static func view(_ name: String, fallbackSize: Vector2) -> UIView {
+    static func view(_ name: String, fallbackSize: Vector2, theme: InterfaceTheme = theme) -> UIView {
         do {
             guard let url = file("\(name).uix") else { throw CocoaError(.fileNoSuchFile) }
             let script = if let appearance { try UIScript(contentsOf: url, appearance: appearance) } else { try UIScript(contentsOf: url) }

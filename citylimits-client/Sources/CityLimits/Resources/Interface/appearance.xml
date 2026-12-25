@@ -14,6 +14,8 @@
        players and agents added. -->
   <Font name="medium" path="fonts/Figtree-Medium.ttf" size="28"/>
   <Font name="bold" path="fonts/Figtree-Bold.ttf" size="28"/>
+  <!-- For words bigger than the others are loaded for. -->
+  <Font name="display" path="fonts/Figtree-Bold.ttf" size="64"/>
   <Fonts default="medium" title="bold"/>
 
   <!-- What a window says, by how much it matters. largeFigure is for the one thing a window is
@@ -67,4 +69,11 @@
   <Style name="barName" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
   <Style name="barFunds" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
   <Style name="barDebt" textColor="#96101A" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
+
+  <!-- The main menu, over the sky. The small ones are for a small window. -->
+  <Style name="menuTitle" textColor="#FFFFFF" font="display" fontSize="60"/>
+  <Style name="smallMenuTitle" textColor="#FFFFFF" font="display" fontSize="44"/>
+  <Style name="menuItem" textColor="#E4E8EE" highlightedTextColor="#FFD84A" selectedTextColor="#FFD84A" disabledTextColor="#969EAA" backgroundColor="#00000000" borderColor="#00000000" fontSize="24"/>
+  <Style name="smallMenuItem" textColor="#E4E8EE" highlightedTextColor="#FFD84A" selectedTextColor="#FFD84A" disabledTextColor="#969EAA" backgroundColor="#00000000" borderColor="#00000000" fontSize="20"/>
+  <Style name="onSky" textColor="#E4E8EE" fontSize="12"/>
 </Appearance>

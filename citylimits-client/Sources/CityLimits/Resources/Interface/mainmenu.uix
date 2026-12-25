@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The main menu, over the skyline, the tower, and the helicopter, which the game draws. Places are for
+     a window of 1280 by 720: the game moves the name and the items for others, and has smaller styles
+     for a small one. The items are in the order Tab and the arrow keys go. No button is for Escape, so it
+     never quits. -->
+<UIScript version="1">
+  <Shell width="1280" height="720" minWidth="800" minHeight="600" modal="true"/>
+
+  <String name="nameLabel" table="3" index="19"/>
+  <String name="newGameLabel" table="3" index="13"/>
+  <String name="loadGameLabel" table="3" index="14"/>
+  <String name="scenariosLabel" table="3" index="15"/>
+  <String name="onlineLabel" table="3" index="17"/>
+  <String name="photoAlbumLabel" table="27" index="4"/>
+  <String name="settingsLabel" table="3" index="5"/>
+  <String name="aboutLabel" table="3" index="20"/>
+  <String name="quitLabel" table="3" index="7"/>
+
+  <Text name="name" x="102" y="101" width="400" height="60" string="nameLabel" style="menuTitle"/>
+
+  <Button name="newGame" x="90" y="204" width="180" height="42" string="newGameLabel" style="menuItem"/>
+  <Button name="loadGame" x="90" y="252" width="180" height="42" string="loadGameLabel" style="menuItem"/>
+  <Button name="scenarios" x="90" y="300" width="180" height="42" string="scenariosLabel" style="menuItem"/>
+  <Button name="online" x="90" y="348" width="180" height="42" string="onlineLabel" style="menuItem"/>
+  <Button name="photoAlbum" x="90" y="396" width="180" height="42" string="photoAlbumLabel" style="menuItem"/>
+  <Button name="settings" x="90" y="444" width="180" height="42" string="settingsLabel" style="menuItem"/>
+  <Button name="about" x="90" y="492" width="180" height="42" string="aboutLabel" style="menuItem"/>
+  <Button name="quit" x="90" y="540" width="180" height="42" string="quitLabel" style="menuItem"/>
+
+  <Text name="version" x="864" y="692" width="400" height="12" alignment="right" edgeOffsetRight="16" edgeOffsetBottom="16" style="onSky"/>
+</UIScript>

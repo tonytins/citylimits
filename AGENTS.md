@@ -120,7 +120,7 @@ A scenario covers the simulation; the interface is checked by running the game. 
 
 - `version` is 1, and a reader skips keys it doesn't know. `frame` counts the session's frames, and only moves in the file when the screen has changed, so a check waits for it to move after a click. `session` is `mainMenu`, `land`, `play`, `editor`, `region`, or `host`.
 - `windows`, back to front, each with its `title`, place, `front`, `minimized`, and `modal`, `over` when it waits on top of another, which is that one's place in the list from 0, and its `controls`: the close button, the title, toolbar items, sidebar rows, and menus, then the document's controls.
-- `panels` around them, by name: `mainMenu`, `tools` (with the open row's tools, named as the tool is, or a zone type by its id, or the camera's `takePhoto` and `photoAlbum`), `status` (with `speed.normal`, `speed.fast`, and `speed.superFast`), `miniMap`, and `minimized`.
+- `panels` around them, by name: `mainMenu` (its items, with its `name` and `version`), `tools` (with the open row's tools, named as the tool is, or a zone type by its id, or the camera's `takePhoto` and `photoAlbum`), `status` (with `speed.normal`, `speed.fast`, and `speed.superFast`), `miniMap`, and `minimized`.
 - A control has its `name`, `kind`, place in whole pixels (`x`, `y`, `width`, `height`), its `text`, `value`, or `rows` when it has them, and the flags `shown`, `disabled`, `selected`, and `focused`. One that isn't shown is listed anyway. A secure field's text never is.
 - One on a scrolling page has the place of the part in view, and `scrolledAway` when none of it is, until the wheel brings it back.
 - A list, and a pop-up list while it's open, has `rowCount`, and `visibleRows` for the rows in view, each with its `index`, `text`, and place, so a check can click one.
@@ -151,6 +151,7 @@ Anything else needs Tony Bark's approval and must build on Linux and macOS with 
 ## Interface
 
 - Write as much of a screen as possible in UIScript (`.uix`). Code owns what the format can't describe, such as text that comes from the city.
+- The main menu is a document that takes the whole screen, a `<Shell>`, with windows over it. The game draws what's behind it, and moves its items for the window's size.
 - Colours, fonts, and text styles belong in `Resources/Interface/appearance.xml`, which every window shares. A `.uix` document names a style rather than setting a colour of its own.
 - New text a player reads goes in the `.cst` tables, not in Swift or a `.uix` document.
 - Each window is its own type with its own handler, run by Hudini's `WindowManager`. A window shared by more than one session, such as a confirmation, is told what to do with its answer rather than checking which session it's in.

@@ -83,16 +83,10 @@ public enum MenuText: String, TextKey {
     public static let table = 3
 
     case online
-    case settings
     case quit
     case editing
     case title
     case testing
-    case newGame
-    case loadGame
-    case scenarios
-    case gameName
-    case about
 }
 
 /// New Game and New Scenario: a name, a seed, and the map it grows.
