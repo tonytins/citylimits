@@ -9,6 +9,8 @@ public struct CityDefinitions: Hashable, Sendable {
     public internal(set) var plants: [TileUse: PlantSpec]
     public internal(set) var services: [TileUse: ServiceSpec]
     public internal(set) var facilities: [TileUse: FacilitySpec]
+    /// The services mods add, which their buildings provide. The game has none of its own.
+    public internal(set) var publicServices: [PublicServiceSpec] = []
     /// The buildings there are beyond the engine's own, the game's first and then the mods'.
     public internal(set) var buildings: [BuildingSpec]
     public var infrastructure: InfrastructureSpec
@@ -134,6 +136,8 @@ public struct CityDefinitions: Hashable, Sendable {
         guard let spec = facilities[use] else { preconditionFailure("\(use) is not a stadium, seaport, or airport") }
         return spec
     }
+
+    public func publicService(_ id: String) -> PublicServiceSpec? { publicServices.first { $0.id == id } }
 
     public func building(_ id: String) -> BuildingSpec? { buildings.first { $0.id == id } }
 

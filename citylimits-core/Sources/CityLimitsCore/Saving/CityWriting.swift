@@ -62,6 +62,9 @@ extension CitySimulation {
             ("ordinanceLevels", .array(ordinances.pickedLevels.sorted { $0.key < $1.key }.map { id, level in
                 .object([("ordinance", .string(id)), ("level", .string(level))])
             })),
+            ("publicServiceFunding", .array(budget.publicServiceFunding.sorted { $0.key < $1.key }.map { id, percent in
+                .object([("service", .string(id)), ("percent", .int(percent))])
+            })),
         ])
     }
 

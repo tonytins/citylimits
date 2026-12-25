@@ -16,6 +16,8 @@ struct RulesFileTests {
               <service id="police" name="Sheriff" price="4" upkeep="5" strength="6" reach="7"><readings><reading label="Hats" value="Ten &lt;gallons&gt;"/><reading label="Crime" of="crime"/></readings></service>
               <facility id="stadium" name="Arena" price="8" demandCap="9" pollution="10"><influences/><description>Loud</description></facility>
               <facility id="seaport" name="Docks"><influences><influence effect="crime" strength="-11" reach="1"/><influence effect="landValue" strength="12" reach="0"/></influences></facility>
+              <publicService id="education" name="Schools &amp; more" expectedFrom="33"/><publicService id="health" name="Health"/>
+              <building id="school" on="hospital" name="School" money="-34"><provides service="education" strength="35" reach="6"/></building>
               <infrastructure id="road" price="13" carriesPower="false"><description>Bumpy</description></infrastructure>
               <infrastructure id="rail" price="14" carriesPower="true"/>
               <infrastructure id="bridge" price="15"/><infrastructure id="tunnel" price="16"/><infrastructure id="powerLine" price="17"/>

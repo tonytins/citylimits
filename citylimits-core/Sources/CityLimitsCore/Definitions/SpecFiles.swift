@@ -35,6 +35,8 @@ public enum SpecFormat {
     /// The most buildings a city's definitions can hold, and the most one can earn or cost in a year.
     public static let maxBuildings = 64
     public static let maxBuildingMoney = 100_000
+    /// The most public services a city's definitions can hold.
+    public static let maxPublicServices = 8
     /// The most advisors, and topics between them, a city's definitions can hold.
     public static let maxAdvisors = 16
     public static let maxAdvisorTopics = 64
@@ -122,6 +124,9 @@ public enum SpecFormat {
         return speech
     }
 
+    /// Whether an id can name a public service: a mod's, with a letter in it, as `funding` has numbers where the id goes.
+    static func isValidPublicServiceId(_ id: String) -> Bool { isValidId(id) && id.utf8.contains(where: isLetter) }
+
     /// Whether an id can name a mod or a scenario: lowercase letters, digits, and single hyphens.
     public static func isValidId(_ id: String) -> Bool {
         guard (1...64).contains(id.utf8.count) else { return false }
@@ -180,6 +185,8 @@ extension CityDefinitions {
         try applyPlants(root.elements("plant"))
         try applyServices(root.elements("service"))
         try applyFacilities(root.elements("facility"))
+        // The public services first, so a building can provide one this file adds.
+        try applyPublicServices(root.elements("publicService"))
         try applyBuildings(root.elements("building"))
         try applyInfrastructure(root.elements("infrastructure"))
         try applyOrdinances(root.elements("ordinance"))
@@ -385,10 +392,57 @@ extension CityDefinitions {
         return influences
     }
 
+    // One the definitions have is changed by what an entry gives. One they don't is added, and needs
+    // a name.
+    private mutating func applyPublicServices(_ entries: [XMLFields]) throws(FormatError) {
+        var services = publicServices
+        try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) -> String in
+            let id = try Self.hyphenatedId(&entry)
+            guard SpecFormat.isValidPublicServiceId(id) else { throw FormatError("\(entry.at("id")): '\(id)' needs a letter.") }
+            guard SpecFormat.use(id, in: SpecFormat.serviceIds) == nil else {
+                throw FormatError("\(entry.at("id")): '\(id)' is one of the game's own, which <service> changes.")
+            }
+            return id
+        }) { (entry: inout XMLFields, id: String) throws(FormatError) in
+            let name = try Self.name(&entry)
+            let expectedFrom = try entry.int("expectedFrom", in: 0...SpecFormat.maxPetitionPopulation)
+            if let index = services.firstIndex(where: { $0.id == id }) {
+                if let name { services[index].name = name }
+                if let expectedFrom { services[index].expectedFrom = expectedFrom }
+                return
+            }
+            guard let name else { throw FormatError("\(entry.at("id")): '\(id)' isn't a public service yet. A new one needs a name.") }
+            guard services.count < SpecFormat.maxPublicServices else {
+                throw FormatError("\(entry.at("id")): '\(id)' would be public service \(services.count + 1); the most is \(SpecFormat.maxPublicServices).")
+            }
+            services.append(PublicServiceSpec(id: id, name: name, expectedFrom: expectedFrom))
+        }
+        publicServices = services
+    }
+
+    // What's given replaces the whole, and an empty <provides/> takes it away. Nil when an entry has
+    // none, which leaves it as it is.
+    private func provided(_ entry: inout XMLFields) throws(FormatError) -> ProvidedService?? {
+        guard var fields = try entry.object("provides") else { return nil }
+        let service = fields.string("service")
+        let strength = try fields.int("strength", in: 0...SpecFormat.maxStrength), reach = try fields.int("reach", in: 0...SpecFormat.maxReach)
+        fields.finish()
+        guard let service else {
+            guard strength == nil, reach == nil else { throw FormatError("\(fields.at("service")): is required.") }
+            return .some(nil)
+        }
+        guard publicService(service) != nil else { throw FormatError("\(fields.at("service")): '\(service)' isn't a public service.") }
+        var provided = ProvidedService(service: service)
+        if let strength { provided.strength = strength }
+        if let reach { provided.reach = reach }
+        return provided
+    }
+
     // A building the definitions have is changed by what an entry gives. One they don't is added,
     // and needs a name.
     private mutating func applyBuildings(_ entries: [XMLFields]) throws(FormatError) {
         var buildings = self.buildings
+        let definitions = self
         try Self.each(entries, ids: Self.hyphenatedId) { (entry: inout XMLFields, id: String) throws(FormatError) in
             // Said each time, so a building of another size is refused by a version without them
             // rather than placed at the wrong one.
@@ -403,6 +457,7 @@ extension CityDefinitions {
             if let price = try Self.price(&entry) { building.price = price }
             if let money = try entry.int("money", in: -SpecFormat.maxBuildingMoney...SpecFormat.maxBuildingMoney) { building.money = money }
             if let influences = try Self.influences(&entry) { building.influences = influences }
+            if let provides = try definitions.provided(&entry) { building.provides = provides }
             if let deal = try Self.deal(&entry) { building.deal = deal }
             try building.notes.change(&entry)
             guard let known else {
@@ -802,6 +857,8 @@ extension CityDefinitions {
                     ("id", service.id), ("name", service.name), ("price", "\(service.price)"), ("upkeep", "\(service.upkeep)"),
                     ("strength", "\(service.strength)"), ("reach", "\(service.reach)"),
                 ], children: tags(service.notes))
+            } + publicServices.map { service in
+                XMLTag("publicService", [("id", service.id), ("name", service.name), ("expectedFrom", service.expectedFrom.map { "\($0)" })])
             }),
             ("facilities", facilities.values.sorted { $0.use < $1.use }.map { facility in
                 XMLTag("facility", [
@@ -813,7 +870,7 @@ extension CityDefinitions {
                 XMLTag("building", [
                     ("id", building.id), ("on", "\(BuildingSpec.standsOn)"), ("name", building.name), ("price", building.price.map { "\($0)" }),
                     ("money", "\(building.money)"),
-                ], children: [Self.influencesTag(building.influences), Self.dealTag(building.deal)] + tags(building.notes))
+                ], children: [Self.influencesTag(building.influences)] + (building.provides.map { [Self.providesTag($0)] } ?? []) + [Self.dealTag(building.deal)] + tags(building.notes))
             }),
             ("infrastructure", [
                 infrastructureEntry("road", infrastructure.road, carries: infrastructure.roadCarriesPower),
@@ -885,6 +942,10 @@ extension CityDefinitions {
                 ("effect", SpecFormat.name(influence.effect)), ("strength", "\(influence.strength)"), ("reach", "\(influence.reach)"),
             ])
         })
+    }
+
+    private static func providesTag(_ provided: ProvidedService) -> XMLTag {
+        XMLTag("provides", [("service", provided.service), ("strength", "\(provided.strength)"), ("reach", "\(provided.reach)")])
     }
 
     private static func effectsTag(_ effects: [OrdinanceEffect: Int]) -> XMLTag {

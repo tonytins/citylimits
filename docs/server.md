@@ -109,6 +109,7 @@ The commands are:
 | `build <tool> <from x> <from y> <to x> <to y> [zone type or building]` | One use of a tool, named as [scenarios](./scenarios.md) name them, such as `build Road 2 10 61 10`. `Building` needs the building's id. One with no price is refused, unless it's [a deal](./modding/tuning.md#deals) the city can take, which placing it does |
 | `tax <percent>` | |
 | `funding <roads> <fire> <police>` | Each from 0 to 100 |
+| `funding <public service> <percent>` | A public service's from a mod, by its id, from 0 to 100. It's kept with the city, and does nothing yet |
 | `ordinance <id> on` or `off` | |
 | `level <ordinance> <level>` | Picks the level of an ordinance that has them, by its id, or `base` for its first. The ordinance can be on or off, and keeps its level either way |
 | `taxcut <percent>` | Cuts taxes to the rate the residents ask for: two points less, and never below 7%. Any other rate is refused, and `tax` sets one. They don't ask again for as long as after a refusal |

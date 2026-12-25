@@ -220,12 +220,17 @@ As feature bands of their own, in this order:
   - [x] Phase 3: the keyboard in windows: Tab from control to control, Ctrl+Tab from tab to tab, and Enter and Escape on a window's own buttons. Enter answers no question that would cost something. Keys for the map and the tools are planned later.
   - [x] Phase 4: the main menu as a document, on Hudini's new `<Shell>`, which takes the whole screen. It looks as it did, and works from the keyboard, with the arrow keys too. The skyline, the tower, and the helicopter are still the game's to draw.
   - [x] Phase 5: a setting for the interface's size, from 100% to 200%, or what the window has room for. The city stays as it is.
-- [ ] **1.0.4xx: Services from mods**, such as a school or a clinic, with buttons, their own art, funding, and reach, over the buildings of 0.9.2xx's phase 4. It's the way in for what Micropolis never had, such as education, health, water, and garbage; the game adds none of them itself. It changes the map, saves, and online play.
-- [ ] **1.0.5xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
+  - [x] Groundwork for 1.0.4xx: a mod's public service and the buildings that provide it, read, checked, in the schema, and kept in a region's rules; and its funding, set by a command, `funding <service> <percent>`, and saved. Nothing in a city goes by a service yet, so its buildings do what they did, as they do in a version that doesn't know services.
+- [ ] **1.0.4xx: Services from mods**, such as education or health, over the buildings of 0.9.2xx's phase 4. A mod names a service and says which of its buildings provide it, and they share one funding. It's the way in for what Micropolis never had; the game adds none itself. Buildings stay 3 by 3. It starts at 1.0.400.
+  - [ ] Phase 1: services in the city. How many residents a service reaches, by its buildings' strength and reach; funding, which counts for that and for what the buildings do around them; what petitions, advisors, and the news can go by; and, once a city has the people a mod says, residents who mind being without it, in the mayor's rating.
+  - [ ] Phase 2: buttons, on a row of the tool strip that's there only when a mod has something for it, for every building with a price, with the mod's own icons and drawings. From a mock-up first.
+  - [ ] Phase 3: services in the budget, the Query window, and the data views, with an example mod, the modding guides, and a run in a hosted region.
+  - [ ] Phase 4: groundwork for 1.0.5xx: [Nightwing](https://github.com/tonytins/Nightwing), and a host for scripts that no mod can reach yet.
+- [ ] **1.0.5xx: Scripting**, in Lua, with Nightwing. A mod's script runs beside the city, never inside the simulation: once, in the session or on a region's host. It hears what happens and answers with the commands the developer console and the server take. Whether it may cheat, what it hears, and where it keeps its memory aren't settled yet.
+- [ ] **1.0.6xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
 
 Left for after that:
 
-- **Scripting**, over the commands the developer console and the server take, so a script can do what's typed there. It waits for Tony Bark to find a library and a language that suit it.
 - **A warning** seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
 ## Releases
@@ -237,7 +242,7 @@ Left for after that:
 | 0.7 | [Yokohama](#yokohama-online-play) | Online play: a region of up to four cities, hosted from the game or a server |
 | 0.8 | [files and polish](#08-files-and-polish) | The city file finished, a program to move older files, a new icon, loading screen, and main menu, and then polish |
 | 0.9 | [the advisors and the petitioners](#09-the-advisors-and-the-petitioners) | The last of 0.x: the advisors and the petitioners, and polish |
-| **1.0** | [a new cycle](#10-a-new-cycle) | Current. Final touches, then mods the mayor can tune, services from mods, and unlocks |
+| **1.0** | [a new cycle](#10-a-new-cycle) | Current. Final touches, then mods the mayor can tune, services from mods, scripting, and unlocks |
 
 0.x is a prerelease, and none of its lines from 0.6 on is kept for the long term, as Tony Bark chose on 2026-12-17.
 
@@ -491,7 +496,8 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-25 | minor | 1.0.3xx, phase 5: a setting for the interface's size, which ends the band. |
+| 2026-12-25 | minor | Groundwork for 1.0.4xx, which 1.0.3xx ends on: public services from mods, which nothing goes by yet. Tony Bark settled 1.0.4xx's plan, and put scripting, with his library Nightwing, ahead of unlocks as 1.0.5xx. |
+| 2026-12-25 | minor | 1.0.3xx, phase 5: a setting for the interface's size. |
 | 2026-12-24 | minor | 1.0.3xx, phase 4: the main menu is a document that takes the whole screen, and works from the keyboard. Tony Bark put it before the interface's size, which is phase 5 now. |
 | 2026-12-24 | minor | 1.0.3xx, phase 3: windows work from the keyboard, with Tab, Ctrl+Tab, Enter, and Escape. |
 | 2026-12-24 | minor | 1.0.3xx, phase 2: Hudini's pop-up lists, boxes, and scrolling pages in place of the game's own. |

@@ -260,6 +260,7 @@ struct DefinitionTests {
             try mod("a-good", "_5_topics", "1.greenery.advice ^Lay a park^\n2.traffic.headline ^Cars!^\n3.traffic.advice ^Fewer.^")
             try mod("a-good", "_6_petitioners", "1.fern.plea ^Please, {mayor}.^\n2.fern.name ^Fern H.^\n3.fern.group ^Leaves^\n4.fern.thanks ^Ta.^\n5.fern.grumble ^Hm.^")
 
+            try mod("a-good", "_7_services", "1.education.name ^Schools^\n2.education.motto ^Read^")
             try mod("b-zone", "_2_zones", "1.motel.name ^Inn^")
             try mod("c-place", "_3_places", "1.moat.name ^Moat^")
             try mod("d-both", "_3_places", "1.fire.name ^Fire^")
@@ -267,6 +268,7 @@ struct DefinitionTests {
                 .write(to: folder.appendingPathComponent("d-both/z.xml"), atomically: true, encoding: .utf8)
             try mod("e-advisor", "_4_advisors", "1.moss.opinion.sales-tax ^No^")
             try mod("f-half", "_5_topics", "1.roads.headline ^Cars!^")
+            try mod("h-service", "_7_services", "1.fire.name ^Fire^")
             try mod("g-long", "_6_petitioners", "1.fern.plea ^\(String(repeating: "z", count: 401))^")
 
             let (definitions, problems) = SpecFolders.loadMods(folder, onto: .base)
@@ -285,6 +287,7 @@ struct DefinitionTests {
             #expect(definitions.advisors.first { $0.id == "finance" }?.opinions == [.init(ordinance: "deal-vault", words: "Is it locked?")])
             func topic(_ id: String) -> AdvisorTopic.Words? { definitions.advisorTopics.first { $0.id == id }?.words }
             #expect(topic("greenery") == .init(headline: "Trees Wanted", advice: "Lay a park") && topic("traffic") == .init(headline: "Cars!", advice: "Fewer."))
+            #expect(definitions.publicServices == [PublicServiceSpec(id: "education", name: "Schools")])
             let fern = try #require(definitions.petitioners.first { $0.id == "fern" })
             #expect(fern.name == "Fern H." && fern.group == "Leaves" && fern.thanks == "Ta." && fern.grumble == "Hm." && fern.plea == "Please, {mayor}.")
             // A region's rules carry every one of them.
@@ -297,6 +300,7 @@ struct DefinitionTests {
                 "The mod 'e-advisor' was skipped: english.dir/_4_advisors.cst: moss.opinion.sales-tax: 'sales-tax' needs 1 to 64 letters and digits, starting with a letter.",
                 "The mod 'f-half' was skipped: english.dir/_5_topics.cst: roads: needs its headline and its advice together.",
                 "The mod 'g-long' was skipped: english.dir/_6_petitioners.cst: fern.plea: needs 1 to 400 characters, not 401.",
+                "The mod 'h-service' was skipped: english.dir/_7_services.cst: fire.name: 'fire' isn't a public service.",
             ])
         }
     }
@@ -306,6 +310,7 @@ struct DefinitionTests {
         <definitions version="1">
           <zoneType id="hotel" on="commercial" name="Hotels"/>
           <building id="vault" on="hospital" name="Vault"><deal petitioner="fern" fee="300"><petition when="budgetTrouble"/></deal></building>
+          <publicService id="education" name="Education"/>
           <advisor id="moss" name="Moss"/>
           <topic id="greenery" advisor="moss" when="crime" above="60"><headline>Trees Wanted</headline><advice>Plant some</advice></topic>
         </definitions>

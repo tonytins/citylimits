@@ -115,6 +115,9 @@ public final class CityBudget {
     public internal(set) var roadFunding = CityBudget.fullFunding
     public internal(set) var fireFunding = CityBudget.fullFunding
     public internal(set) var policeFunding = CityBudget.fullFunding
+    /// The funding of the public services not at full, in percent, by id. One the definitions don't
+    /// have, as when its mod isn't installed, is saved again. Nothing in a city goes by it yet.
+    var publicServiceFunding: [String: Int] = [:]
     /// The tax rate in force, which demand reads; it takes a change at the next count.
     public internal(set) var taxEffect = CityBudget.defaultTaxRate
     public internal(set) var roadEffect = CityBudget.fullRoadEffect
@@ -146,6 +149,16 @@ public final class CityBudget {
         let range = 0...Self.fullFunding
         guard range.contains(roads), range.contains(fire), range.contains(police) else { return false }
         (roadFunding, fireFunding, policeFunding) = (roads, fire, police)
+        return true
+    }
+
+    /// How well funded a public service is, in percent.
+    public func funding(ofPublicService id: String) -> Int { publicServiceFunding[id] ?? Self.fullFunding }
+
+    /// Sets a public service's funding, in percent, and says whether it was in range.
+    func setFunding(ofPublicService id: String, _ percent: Int) -> Bool {
+        guard (0...Self.fullFunding).contains(percent) else { return false }
+        publicServiceFunding[id] = percent == Self.fullFunding ? nil : percent
         return true
     }
 

@@ -343,9 +343,22 @@
             "required": ["ordinance", "level"],
             "additionalProperties": false
           }
+        },
+        "publicServiceFunding": {
+          "description": "The funding of each public service from a mod that isn't at full. Added in 1.0.306.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "service": { "description": "The service's id.", "type": "string" },
+              "percent": { "description": "Its funding, in percent.", "type": "integer", "minimum": 0, "maximum": 99 }
+            },
+            "required": ["service", "percent"],
+            "additionalProperties": false
+          }
         }
       },
-      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels"],
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels", "publicServiceFunding"],
       "additionalProperties": false
     },
     "neighbours": {

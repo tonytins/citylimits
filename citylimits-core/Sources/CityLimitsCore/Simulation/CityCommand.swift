@@ -9,6 +9,8 @@ public enum CityCommand: Hashable, Sendable {
     case redo
     case setTaxRate(Int)
     case setFunding(roads: Int, fire: Int, police: Int)
+    /// Funds a public service, by its id, in percent.
+    case setPublicServiceFunding(String, Int)
     case setOrdinance(String, enacted: Bool)
     /// Picks an ordinance's level, by both ids, whether or not it's in force. `base` is its first.
     case setOrdinanceLevel(String, String)
@@ -84,6 +86,7 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case badName
     case taxRateOutOfRange
     case fundingOutOfRange
+    case noService
     /// No such ordinance or level, or it's already as the command wants it.
     case ordinanceUnchanged
     /// Nobody asks for it, or they've been turned down already, or, to allow it, they haven't.
@@ -161,6 +164,9 @@ extension CitySimulation {
             return budget.setTaxRate(rate) ? .done : .refused(.taxRateOutOfRange)
         case .setFunding(let roads, let fire, let police):
             return budget.setFunding(roads: roads, fire: fire, police: police) ? .done : .refused(.fundingOutOfRange)
+        case .setPublicServiceFunding(let id, let percent):
+            guard definitions.publicService(id) != nil else { return .refused(.noService) }
+            return budget.setFunding(ofPublicService: id, percent) ? .done : .refused(.fundingOutOfRange)
         case .setOrdinance(let id, let enacted):
             return setOrdinance(id, enacted: enacted) ? .done : .refused(.ordinanceUnchanged)
         case .setOrdinanceLevel(let id, let level):
@@ -257,6 +263,8 @@ extension CityCommand {
             return "tax \(rate)"
         case .setFunding(let roads, let fire, let police):
             return "funding \(roads) \(fire) \(police)"
+        case .setPublicServiceFunding(let id, let percent):
+            return "funding \(id) \(percent)"
         case .setOrdinance(let id, let enacted):
             return "ordinance \(id) \(enacted ? "on" : "off")"
         case .setOrdinanceLevel(let id, let level):
@@ -351,7 +359,12 @@ extension CityCommand {
             try expect(1...1, "taxcut <percent>")
             self = .cutTax(to: try number(0))
         case "funding":
-            try expect(3...3, "funding <roads> <fire> <police>")
+            try expect(2...3, "funding <roads> <fire> <police>, or funding <public service> <percent>")
+            if values.count == 2 {
+                guard SpecFormat.isValidPublicServiceId(values[0]) else { throw FormatError("funding: '\(values[0])' can't name a public service.") }
+                self = .setPublicServiceFunding(values[0], try number(1))
+                return
+            }
             self = .setFunding(roads: try number(0), fire: try number(1), police: try number(2))
         case "ordinance":
             try expect(2...2, "ordinance <id> on|off")

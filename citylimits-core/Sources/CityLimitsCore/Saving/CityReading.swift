@@ -237,6 +237,26 @@ private extension JSONFields {
         }
         ordinances.pickedLevels = try readOrdinanceLevels()
         ordinances.sum()
+        budget.publicServiceFunding = try readPublicServiceFunding()
+    }
+
+    // Missing in a city from before 1.0.306.
+    private mutating func readPublicServiceFunding() throws(FormatError) -> [String: Int] {
+        let items = try array("publicServiceFunding") ?? []
+        guard items.count <= Self.mostSavedPublicServices else {
+            throw FormatError("\(at("publicServiceFunding")): lists \(items.count) services; the most is \(Self.mostSavedPublicServices).")
+        }
+        var funding: [String: Int] = [:]
+        for (index, item) in items.enumerated() {
+            let at = "budget.publicServiceFunding[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            let id = try fields.requiredString("service")
+            guard SpecFormat.isValidPublicServiceId(id), funding[id] == nil else {
+                throw FormatError("\(at).service: '\(id)' can't name a public service, or is there twice.")
+            }
+            funding[id] = try fields.requiredInt("percent", in: 0...(CityBudget.fullFunding - 1))
+        }
+        return funding
     }
 
     // Missing in a city from before 1.0.200, whose ordinances are at their first levels.
@@ -302,6 +322,7 @@ private extension JSONFields {
     // Those in force, and those kept from mods that are gone, which can outnumber what one set of
     // definitions holds.
     static let mostSavedOrdinances = 4 * SpecFormat.maxOrdinances
+    static let mostSavedPublicServices = 4 * SpecFormat.maxPublicServices
 
     mutating func restoreNeighbours(_ city: CitySimulation) throws(FormatError) {
         func side(_ name: String, _ at: String) throws(FormatError) -> Side {

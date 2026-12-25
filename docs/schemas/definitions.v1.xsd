@@ -21,6 +21,7 @@
       <xs:element name="plant" type="plant"/>
       <xs:element name="service" type="service"/>
       <xs:element name="facility" type="facility"/>
+      <xs:element name="publicService" type="publicService"/>
       <xs:element name="building" type="building"/>
       <xs:element name="infrastructure" type="infrastructure"/>
       <xs:element name="ordinance" type="ordinance"/>
@@ -206,9 +207,32 @@
   </xs:complexType>
 
   <!-- One of the game's, such as tpaw-warehouse, to change it, or a new one, which needs a name. -->
+  <!-- A service the game doesn't have, such as education, for buildings to provide. A city doesn't do anything with one yet. -->
+  <xs:complexType name="publicService">
+    <!-- Any but fire and police, which service changes. -->
+    <xs:attribute name="id" type="id" use="required"/>
+    <!-- Required for a new one. -->
+    <xs:attribute name="name" type="words"/>
+    <!-- How many people a city has before its residents expect it. Left out, they never do. -->
+    <xs:attribute name="expectedFrom">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="10000000"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
   <xs:complexType name="building">
     <xs:all>
       <xs:element name="influences" type="influences" minOccurs="0"/>
+      <!-- The public service it's part of, by the id of one from this file, one before it, or an earlier mod. Empty takes it away. -->
+      <xs:element name="provides" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="service" type="id"/>
+          <xs:attribute name="strength" default="100">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="reach" default="3">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="8"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
       <!-- Someone's offer to put one in the city for free, with what backing out costs. A petition that
            never comes takes the deal away. -->
       <xs:element name="deal" minOccurs="0">

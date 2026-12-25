@@ -93,6 +93,23 @@ public struct ServiceSpec: Hashable, Sendable {
     public var notes = PlaceNotes()
 }
 
+/// A service the engine doesn't have, such as education, which a mod adds and some of its buildings
+/// provide. They share its funding.
+public struct PublicServiceSpec: Hashable, Sendable {
+    public var id: String
+    public var name: String
+    /// How many people a city has before its residents expect the service, or nil when they never do.
+    public var expectedFrom: Int?
+}
+
+/// What a building provides of a public service, with a strength and a reach as a fire station's.
+public struct ProvidedService: Hashable, Sendable {
+    /// The public service's id.
+    public var service: String
+    public var strength = ServiceSpec.micropolisStrength
+    public var reach = ServiceSpec.micropolisReach
+}
+
 /// Which of the city's maps an influence changes.
 public enum InfluenceEffect: Hashable, Sendable {
     /// The land value, from 1 to 250 where something is built.
@@ -144,6 +161,8 @@ public struct BuildingSpec: Hashable, Sendable {
     public var money = 0
     /// What a powered one does to the land around it, each effect at most once.
     public var influences: [InfluenceSpec] = []
+    /// The public service it's part of, or nil for none. It doesn't do anything in a city yet.
+    public var provides: ProvidedService?
     /// The deal that brings one to a city for free, or nil when nobody offers it.
     public var deal: DealSpec?
     public var notes = PlaceNotes()

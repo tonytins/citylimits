@@ -236,7 +236,7 @@ extension CommandRefusal {
         case .notEnoughMoney: .notEnoughMoney
         case .noDeal: .dealOver
         case .noCityThere: .noCityThere
-        case .badName, .taxRateOutOfRange, .fundingOutOfRange, .ordinanceUnchanged, .noPetition, .badNeighbour, .badAmount, .treasuryFull, .badTerms,
+        case .badName, .taxRateOutOfRange, .fundingOutOfRange, .noService, .ordinanceUnchanged, .noPetition, .badNeighbour, .badAmount, .treasuryFull, .badTerms,
             .noLender, .loanStanding, .loanOverdue, .disasterUnderWay, .noLoan, .nothingToUndo, .nothingToRedo,
             .fundsOutOfRange, .ratingOutOfRange, .nothingToStrike: nil
         }

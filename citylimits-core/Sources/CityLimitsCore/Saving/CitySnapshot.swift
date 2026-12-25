@@ -52,6 +52,8 @@ public struct CitySnapshot: Equatable, Sendable {
             if part.field("loans") == .array([]) { part = part.without("loans") }
             // And for ordinances at levels, before 1.0.200.
             if part.field("ordinanceLevels") == .array([]) { part = part.without("ordinanceLevels") }
+            // And for the funding of public services, before 1.0.306.
+            if part.field("publicServiceFunding") == .array([]) { part = part.without("publicServiceFunding") }
             for name in ["powerCost", "venueCost", "powerFund", "venueFund", "loanCost", "loanMissed", "yearsBehind"] { part = part.withoutZero(name) }
             for byte in "\(box.type)\(part.line())".utf8 { hash.add(byte) }
         }
