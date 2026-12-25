@@ -126,4 +126,134 @@ struct CityScriptsTests {
         #expect(CitySnapshot(of: second) == CitySnapshot(of: whole) && whole.scriptMemories["taxes"] != nil)
         withExtendedLifetime((running, started, resumed)) {}
     }
+
+    // One that writes down all it's told, but for the months and years.
+    private static let listener = """
+        memory = memory or {}
+        local function note(what) return function(it)
+          local parts = {}
+          for key, value in pairs(it) do parts[#parts + 1] = key .. "=" .. tostring(value) end
+          table.sort(parts)
+          memory[#memory + 1] = what .. " " .. table.concat(parts, " ")
+        end end
+        for _, name in ipairs { "disaster", "petition", "ordinance", "offer", "deal", "loan", "refused" } do _G["on_" .. name] = note(name) end
+        """
+
+    // What it wrote down.
+    private static func heard(_ city: CitySimulation, by mod: String = "ear") throws -> [String] {
+        guard let saved = city.scriptMemories[mod] else { return [] }
+        let lines = try JSONDecoder().decode(ScriptValue.self, from: Data(saved.utf8))
+        return (1...1000).lazy.map { lines[.integer($0)] }.prefix { $0 != .nil }.compactMap { if case .string(let line) = $0 { line } else { nil } }
+    }
+
+    @Test func scriptsHearWhatHappensWithItsDetails() throws {
+        let city = Self.city(["ear"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("ear", Self.listener)], months: 0, notes)
+        let tpaw = try #require(city.definitions.buildings.first { $0.deal != nil }), deal = try #require(tpaw.deal)
+        let ordinance = try #require(city.definitions.ordinances.first), lender = try #require(city.definitions.economy.lenders.first)
+        let cut = try #require(TaxCut(from: 9, spec: deal.petition))
+        let west = city.neighbours.neighbour(.west)
+        let neighbour = NeighbourNews(neighbour: west, kind: .offer, deal: .citySells, power: 20, money: 300)
+        var broken = neighbour
+        (broken.kind, broken.deal) = (.broken, .cityBuys)
+        let events: [(CityEvent, String?)] = [
+            (.struck(.fireReported, x: 3, y: 4), nil), (.message(.fireReported), "disaster kind=Fire x=3 y=4"),
+            (.message(.monsterReported), "disaster kind=Monster"), (.message(.planeCrashReported), "disaster kind=PlaneCrash"),
+            (.message(.highCrime), nil), (.message(.heavyTrafficReported), nil), (.exploded(x: 1, y: 1), nil), (.earthquake, nil),
+            (.petition(.taxCut(cut)), "petition from=9 id=taxCut kind=taxCut money=\(city.yearlyMoney(of: .taxCut(cut))) to=7"),
+            (.petition(.ordinance(ordinance)),
+             "petition id=\(ordinance.id) kind=ordinance money=\(city.yearlyMoney(of: .ordinance(ordinance))) name=\(ordinance.name)"),
+            (.petition(.deal(tpaw, deal)), "petition building=\(tpaw.id) id=deal-\(tpaw.id) kind=deal money=\(tpaw.money) name=\(tpaw.name)"),
+            (.deal(DealNews(building: tpaw, kind: .backedOut)), "deal building=\(tpaw.id) name=\(tpaw.name) what=backedOut"),
+            (.neighbour(neighbour), "offer kind=sell money=300 name=\(west.name) power=20 side=west"),
+            (.neighbour(broken), "deal kind=buy money=300 name=\(west.name) power=20 side=west what=broken"),
+            (.loan(.taken(lender)), "loan lender=\(lender.id) money=\(lender.amount) what=taken"),
+            (.loan(.missed(50, fee: 5)), "loan fee=5 money=50 what=missed"), (.loan(.comesFirst), "loan what=comesFirst"),
+        ]
+        for (event, _) in events { city.onEvent?(event) }
+        #expect(try Self.heard(city).isEmpty, "not in the middle of it")
+        scripts.catchUp()
+        #expect(try Self.heard(city) == events.compactMap(\.1) && notes.stopped.isEmpty)
+    }
+
+    @Test func whoeverListenedBeforeStillHears() throws {
+        let city = Self.city(["ear"]), notes = Notes()
+        var seen = 0
+        city.onEvent = { if case .ordinance = $0 { seen += 1 } }
+        let scripts = Self.run(city, [Self.script("ear", Self.listener)], months: 0, notes)
+        let id = try #require(city.definitions.ordinances.first { $0.levels != nil }?.id)
+        city.perform(.setOrdinance(id, enacted: true))
+        scripts.catchUp()
+        let heard = try Self.heard(city)
+        #expect(seen == 1 && heard.count == 1 && heard[0].contains("id=\(id)") && heard[0].contains("what=enacted") && heard[0].contains("level="), "\(heard)")
+        // What nobody caught up on is told after the next step.
+        city.perform(.setOrdinance(id, enacted: false))
+        city.tick()
+        #expect(try Self.heard(city).last?.contains("what=repealed") == true)
+    }
+
+    @Test func aRealDisasterIsHeardAfterItsStep() throws {
+        let city = Self.city(["ear", "aid"]), notes = Notes()
+        for x in 20..<40 { city.perform(.build(BuildStroke(.zoneResidential, x, 20))) }
+        let scripts = Self.run(city, [
+            Self.script("ear", Self.listener), Self.script("aid", "function on_disaster() city.order('funds ' .. city.read('funds') + 777) end"),
+        ], months: 0, notes)
+        let before = city.treasury.funds
+        #expect(city.perform(.strike(.earthquake)).wasTaken)
+        scripts.catchUp()
+        let struck = try Self.heard(city)
+        #expect(struck.contains { $0.hasPrefix("disaster kind=Earthquake") })
+        #expect(city.treasury.funds == before + 777 * struck.count && notes.stopped.isEmpty)
+    }
+
+    @Test func aScriptIsToldWhatItWasRefusedOnce() throws {
+        let city = Self.city(["ear", "stubborn"]), notes = Notes()
+        let scripts = Self.run(city, [
+            Self.script("ear", Self.listener),
+            Self.script("stubborn", """
+                memory = {}
+                function on_month() city.order('tax 99') city.order('run 5') city.order('tax 4') end
+                function on_refused(no) memory[#memory + 1] = no.order .. ': ' .. no.reason city.order('tax 98') end
+                """),
+        ], months: 2, notes)
+        #expect(try Self.heard(city, by: "stubborn") == ["tax 99: taxRateOutOfRange", "run 5: notHere"] && city.budget.taxRate == 4)
+        #expect(try Self.heard(city).isEmpty, "only its own")
+        #expect(notes.stopped.isEmpty && notes.log.count == 4 && notes.log.last?.contains("'tax 98'") == true)
+        withExtendedLifetime(scripts) {}
+    }
+
+    @Test func aRunGoesToWhoeverHasTheClock() {
+        let city = Self.city(["hasty"])
+        var asked: [Int] = []
+        let scripts = CityScripts(
+            of: city, [Self.script("hasty", "function on_month() city.order('run 5') end")],
+            onRun: { months in
+                asked.append(months)
+                return nil
+            }, onStop: { _, _ in })
+        city.run(steps: 2 * CityCalendar.stepsPerMonth)
+        #expect(asked == [5])
+        withExtendedLifetime(scripts) {}
+    }
+
+    /// Scripts that set each other off are stopped, and the city goes on.
+    @Test(arguments: [
+        ["function on_ordinance(it) if it.what == 'enacted' then city.order('ordinance ID off') else city.order('ordinance ID on') end end"],
+        ["function on_ordinance(it) city.order('ordinance ID off') city.order('ordinance ID on') end"],
+        ["function on_ordinance(it) city.order('ordinance ID off') end", "function on_ordinance(it) city.order('ordinance ID on') end"],
+        ["function on_disaster() city.order('disaster Earthquake') end"],
+    ])
+    func scriptsCantGoOnForever(sources: [String]) throws {
+        let mods = ["one", "two", "good"], city = Self.city(mods), notes = Notes()
+        for x in 20..<60 { city.perform(.build(BuildStroke(.road, x, 20))) }
+        let id = try #require(city.definitions.ordinances.first?.id)
+        let scripts = Self.run(
+            city, zip(mods, sources).map { Self.script($0, $1.replacing("ID", with: id)) } + [Self.script("good", "function on_month() memory = 1 end")], months: 0, notes)
+        city.perform(.setOrdinance(id, enacted: true))
+        city.perform(.strike(.earthquake))
+        scripts.catchUp()
+        #expect((1...sources.count).contains(notes.stopped.count) && notes.stopped.allSatisfy { $0.contains("more than 100 things in a row") }, "\(notes.stopped)")
+        city.run(steps: 2 * CityCalendar.stepsPerMonth)
+        #expect(scripts.failures["good"] == nil && city.scriptMemories["good"] != nil)
+    }
 }

@@ -1,6 +1,6 @@
 # Scripts
 
-A mod can bring a script: a small program that hears how the city is doing each month and year, and gives it orders, as a mayor would. It's for what [numbers alone](./tuning.md) can't do, such as raising taxes only while money is short. Scripts are in [Lua](https://www.lua.org/manual/5.5/), run by [Nightwing](https://github.com/tonytins/Nightwing).
+A mod can bring a script: a small program that hears what happens in the city, such as a new month or a disaster, and gives it orders, as a mayor would. It's for what [numbers alone](./tuning.md) can't do, such as raising taxes only while money is short. Scripts are in [Lua](https://www.lua.org/manual/5.5/), run by [Nightwing](https://github.com/tonytins/Nightwing).
 
 A script runs in a city played alone. In a region, in the scenario editor, in a challenge started from the menu, and with no window, it doesn't.
 
@@ -24,26 +24,43 @@ A mod can be a script and nothing else. It has the one script; other `.lua` file
 
 ## What it hears
 
-The game calls a function by its name, if the script has one.
+The game calls a function by its name, if the script has one, with one table of details.
 
-| Function | When |
-|---|---|
-| `on_month(now)` | A month has begun, with its census done and its petitions and offers in |
-| `on_year(now)` | A year has begun, with the last one's money settled. It comes before that January's `on_month` |
+| Function | When | Details |
+|---|---|---|
+| `on_month(now)` | A month has begun, with its census done and its petitions and offers in | `year`, and `month` from 1 to 12 |
+| `on_year(now)` | A year has begun, with the last one's money settled. It comes before that January's `on_month` | The same |
+| `on_disaster(it)` | A disaster has struck | `kind`: `Fire`, `Explosion`, `Flood`, `Earthquake`, `Meltdown`, `PlaneCrash`, `HelicopterCrash`, `Shipwreck`, `Tornado`, or `Monster`. `x` and `y`, its tile, for one that has a place |
+| `on_petition(it)` | Residents or a business ask for something, once a quarter at most | `id`, `kind`, and `money`, what it would earn in a year, or cost below zero. An `ordinance` has its `name`, a `taxCut` has `from` and `to`, and a `deal` has its `building` and `name` |
+| `on_ordinance(it)` | An ordinance has changed | `id`, `name`, and `what`: `enacted`, `repealed`, or `moved` to another level. `level`, for one that has them |
+| `on_offer(it)` | A neighbour offers a power deal, which `offer accept` takes | `side`, such as `west`, the neighbour's `name`, `kind`, which is `buy` or `sell` for what the city would do, `power` in tiles, and `money` a year |
+| `on_deal(it)` | A deal has begun or ended | With a neighbour, the same as an offer's, and `what`: `accepted`, `declined`, `lapsed`, `ended`, or `broken`. Over a building, its `building` and `name`, and `what`: `agreed`, `backedOut`, or `lost` to a disaster |
+| `on_loan(it)` | Something about a loan | `what`: `taken` and `paidOff` have the `lender` and `money`; `paidUp`, by its yearly payments, has the `lender`; `missed` has `money` and its `fee`; `comesFirst`, when lenders are paid before anything else, and `caughtUp` have nothing more |
+| `on_refused(it)` | The city didn't do what this script ordered | `order`, and `reason`, by its name in the code, such as `taxRateOutOfRange` |
 
-`now` is a table with the date: `now.year`, and `now.month`, from 1 to 12. The month and the year a city is founded in aren't told of.
+A script hears of things in the order they happen, whoever did them, itself included. The month and the year a city is founded in aren't told of. What's refused as a script answers `on_refused` is only logged.
+
+This one pays for a fire out of thin air:
+
+```lua
+function on_disaster(it)
+  if it.kind == "Fire" then city.order("funds " .. city.read("funds") + 500) end
+end
+```
 
 ## What it can do
 
 | | |
 |---|---|
 | `city.read(name)` | How the city stands on something, by [the names conditions have](./tuning.md#when-residents-ask-for-one): `funds`, `population`, `taxRate`, `crime`, `cover:education`, and so on. A number, or true or false for `brownout`, `budgetTrouble`, and `loanTrouble`. It's the city as it was when the function began |
-| `city.order(line)` | Orders something, as a line [the server](../server.md#lines) and [the developer console](../console.md) take: `tax 9`, `funding 100 60 60`, `ordinance bikeLanes on`, `build Road 10 10 12 10` |
-| `print(...)` | Writes a line to the game's log |
+| `city.order(line)` | Orders something, as a line [the developer console](../console.md) takes: `tax 9`, `funding 100 60 60`, `ordinance bikeLanes on`, `build Road 10 10 12 10` |
+| `print(...)` | Writes a line to the developer console, and to the game's log |
 
-Orders are carried out once the function is done, in turn, by the rules a mayor plays by. One the city can't do, such as a road through a building, is left out, and the log says why. Only orders given in a function the game calls count: `city.order` anywhere else is a mistake.
+Orders are carried out once the function is done, in turn, by the rules a mayor plays by. One the city can't do, such as a road through a building, is left out: `on_refused` hears why, and the console and the log say so. Only orders given in a function the game calls count: `city.order` anywhere else is a mistake.
 
-A script can't order cheats, `undo`, `redo`, `mayor`, or `removemod`. It has Lua's `string`, `table`, `math`, and `utf8`, and nothing that reaches files, the network, or another script.
+The console's [cheats](../console.md#cheats) are a script's too, with no `testingcheats` first: `funds`, `rating`, `disaster`, and `run`. A `run` goes on after the script is done, and is refused while another is going. Nothing marks a city a script has cheated in, so say in the mod's description if yours does.
+
+A script can't order `undo`, `redo`, `mayor`, `disasters`, or `removemod`, nor what's only the console's, such as `stop`. It has Lua's `string`, `table`, `math`, and `utf8`, and nothing that reaches files, the network, or another script.
 
 ## What it remembers
 
@@ -57,6 +74,8 @@ A script that has a mistake is stopped until the city is opened again, and the c
 
 One that does too much is stopped too: more than 100,000 steps in one function, a step being about one thing Lua does, more than 1 MB of memory, or more than 100 orders at once. Of what it prints, 100 lines count each time.
 
+So is one whose orders lead to more than 100 things in a row, such as an `on_disaster` that orders another disaster. Check what happened before you answer it.
+
 `pcall` catches a mistake, for an order that may be written wrong:
 
 ```lua
@@ -65,4 +84,4 @@ local ok, why = pcall(city.order, "tax " .. rate)
 
 ## Older versions
 
-A version before 1.0.501 plays the mod without its script. If the mod is no use like that, put `requires="scripts"` in its `<mod>`, and they skip it with a message.
+A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. If the mod is no use like that, put `requires="scripts"` in its `<mod>`, and they skip it with a message.

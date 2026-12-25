@@ -2,11 +2,11 @@ import CityLimitsCore
 import Nightwing
 
 /// A mod's script beside a city. It's told what happens, and answers with commands for whoever runs the
-/// city to give it, as they'd give a player's. It never touches the city, so a replay or another player's
+/// city to give it, as they'd give a player's, or the developer console's cheats. It never touches the city, so a replay or another player's
 /// copy needs only the commands.
 ///
 /// A script hears of something by having a function for it, such as `on_year` for `year`, which takes one
-/// value. In it, `city.order("tax 9")` asks for a command, written as a log or a server takes it, and
+/// value. In it, `city.order("tax 9")` asks for a command, written as the console takes it, and
 /// `city.read("funds")` gives what whoever made it lets it read. What's in the global `memory` is what
 /// it remembers.
 ///
@@ -38,7 +38,7 @@ public final class CityScript {
 
     private var lua: Lua?
     // What it has asked for and printed in the answer it's giving. It has no orders while it's being read.
-    private var orders: [CityCommand]?
+    private var orders: [ConsoleLine]?
     private var lines = 0
     // What it has read in the answer it's giving. The city stands still for that long, so nothing is
     // worked out twice, however often it asks.
@@ -67,10 +67,10 @@ public final class CityScript {
         }
     }
 
-    /// Tells the script of something, and returns the commands it asks for, in order. There are none from one
-    /// that doesn't listen for it, or has been stopped.
-    public func tell(_ event: String, _ details: ScriptValue = nil) -> [CityCommand] {
-        var asked: [CityCommand] = []
+    /// Tells the script of something, and returns what it orders, in turn: the city's commands, and runs.
+    /// There's nothing from one that doesn't listen for it, or has been stopped.
+    public func tell(_ event: String, _ details: ScriptValue = nil) -> [ConsoleLine] {
+        var asked: [ConsoleLine] = []
         attempt {
             let function = "on_\(event)"
             guard let lua, try lua.hasFunction(function) else { return }
@@ -88,10 +88,19 @@ public final class CityScript {
         // A city runs the script again each time it's opened, and would be given these each time.
         guard let orders else { throw LuaError.badValue("city.order only works in a function that's told of something") }
         guard orders.count < Self.mostOrders else { throw LuaError.badValue("a script can't order more than \(Self.mostOrders) things at once") }
-        let command = try CityCommand(line: line)
-        guard !command.isHostOnly, !command.isOfflineOnly else { throw LuaError.badValue("a script can't order '\(line)'") }
-        self.orders?.append(command)
+        let order = try ConsoleLine(line)
+        guard Self.isAllowed(order) else { throw LuaError.badValue("a script can't order '\(line)'") }
+        self.orders?.append(order)
     }
+
+    // What a player could do in a region too, and every cheat.
+    private static func isAllowed(_ order: ConsoleLine) -> Bool {
+        if case .city(let command) = order { return command.isCheat || !command.isHostOnly && !command.isOfflineOnly }
+        return order.isCheat
+    }
+
+    /// Stops it for something it did that it can't see itself.
+    func stop(_ reason: String) { fail("\(name): \(reason)") }
 
     private func look(up name: String, _ read: Reader) throws -> ScriptValue {
         if let value = known[name] { return value }
@@ -114,8 +123,9 @@ public final class CityScript {
             var reason = "\(error)"
             // Nightwing has no words for one that's stopped as it asks for a lot of memory at once.
             if reason.isEmpty { reason = "too many steps" }
-            failure = reason.hasPrefix(name) ? reason : "\(name): \(reason)"
-            lua = nil
+            fail(reason.hasPrefix(name) ? reason : "\(name): \(reason)")
         }
     }
+
+    private func fail(_ reason: String) { (failure, lua) = (reason, nil) }
 }

@@ -19,7 +19,7 @@ struct CityScriptTests {
     @Test func aScriptAnswersWhatItsToldWithCommands() {
         let script = CityScript(name: "taxes.lua", source: Self.taxes)
         #expect(script.tell("year", ["funds": 5000]) == [])
-        #expect(script.tell("year", ["funds": 500]) == [.setTaxRate(9), .setFunding(roads: 100, fire: 60, police: 60)])
+        #expect(script.tell("year", ["funds": 500]) == [.city(.setTaxRate(9)), .city(.setFunding(roads: 100, fire: 60, police: 60))])
         #expect(script.tell("fire") == [], "it doesn't listen for that")
         #expect(script.failure == nil && script.memory == ["years": 2])
 
@@ -40,7 +40,9 @@ struct CityScriptTests {
         played.onCommand = { log.record($0, at: played.tickCount) }
         for _ in 0..<2 {
             for _ in 0..<768 { played.tick() }
-            for command in script.tell("year", ["funds": .integer(played.treasury.funds)]) { played.perform(command) }
+            for command in script.tell("year", ["funds": .integer(played.treasury.funds)]) {
+                if case .city(let command) = command { played.perform(command) }
+            }
         }
         #expect(script.failure == nil && script.memory == ["years": 2])
         #expect(played.budget.taxRate == 9 && played.budget.fireFunding == 60)
@@ -71,7 +73,8 @@ struct CityScriptTests {
 
     @Test(arguments: [
         "error('oh no')", "while true do end", "city.order('tax seven')", "city.order('')", "city.order('taxes 9')", "city.order()", "city.order({})",
-        "city.order('funds 5000')", "city.order('disaster Fire')", "city.order('undo')", "for i = 1, 101 do city.order('tax 8') end", "memory = print",
+        "city.order('undo')", "city.order('removemod other')", "city.order('disasters none')", "city.order('testingcheats true')", "city.order('stop')",
+        "city.order('funds lots')", "city.order('run 0')", "city.order('receive west 5')", "for i = 1, 101 do city.order('tax 8') end", "memory = print",
         "city.order('tax 8\\ntax 9')",
     ])
     func oneThatFailsIsStoppedAndNothingItAskedForIsDone(failing: String) {
@@ -80,11 +83,20 @@ struct CityScriptTests {
             function on_good() memory.good = memory.good + 1 city.order('tax 9') end
             function on_bad() memory.good = -1 city.order('tax 9') \(failing) end
             """)
-        #expect(script.tell("good") == [.setTaxRate(9)])
+        #expect(script.tell("good") == [.city(.setTaxRate(9))])
         #expect(script.tell("bad") == [])
         #expect(script.failure?.hasPrefix("bad.lua") == true, "\(script.failure ?? "")")
         #expect(script.memory == ["good": 1], "what it had before it failed")
         #expect(script.tell("good") == [], "it stays stopped")
+    }
+
+    /// The cheats need no `testingcheats` first.
+    @Test func itMayCheat() {
+        let script = CityScript(name: "cheat.lua", source: """
+            function on_year() for _, line in ipairs { 'funds 5000', 'rating -5', 'disaster PlaneCrash', 'run 3' } do city.order(line) end end
+            """)
+        #expect(script.tell("year") == [.city(.setFunds(5000)), .city(.setRating(-5)), .city(.strike(.planeCrash)), .run(months: 3)])
+        #expect(script.failure == nil)
     }
 
     @Test func oneThatGrowsALittleEachTimeIsStoppedToo() {
@@ -100,7 +112,7 @@ struct CityScriptTests {
               if not ok then memory = why city.order('tax 7') end
             end
             """)
-        #expect(script.tell("year") == [.setTaxRate(7)] && script.failure == nil)
+        #expect(script.tell("year") == [.city(.setTaxRate(7))] && script.failure == nil)
         #expect(script.memory != nil)
     }
 
@@ -144,7 +156,7 @@ struct CityScriptTests {
         let script = CityScript(name: "elephant.lua", source: """
             function on_year(size) memory = ('x'):rep(size) city.order('tax 9') end
             """)
-        #expect(script.tell("year", 60_000) == [.setTaxRate(9)])
+        #expect(script.tell("year", 60_000) == [.city(.setTaxRate(9))])
         #expect(script.tell("year", 70_000) == [])
         #expect(script.failure == "elephant.lua: its memory is more than 64 KB" && script.memory == .string(String(repeating: "x", count: 60_000)))
     }

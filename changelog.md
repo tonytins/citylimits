@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.502
+
+- **Mods' scripts hear more.** Disasters, petitions, ordinances, neighbours' offers, deals, and loans, and what a script ordered that the city refused, with why.
+- **They can cheat.** The developer console's `funds`, `rating`, `disaster`, and `run` are theirs too, with no `testingcheats` first.
+- **What a script prints is in the developer console**, with its mod's name.
+
 ## 1.0.501
 
 - **Mods can bring a script.** It's a file of Lua, `script.lua`, that hears of each new month and year, reads how the city is doing, and gives it orders, such as a new tax rate. What it remembers is saved with the city. [Scripts](docs/modding/scripts.md) says how to write one.

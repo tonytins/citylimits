@@ -3,10 +3,12 @@ import CityLimitsText
 
 /// What the developer console does with a line, and all it has said. It knows nothing of its window.
 /// Cheats wait for `testingcheats true`, which lasts until the city is left, so none is a slip of the
-/// keys.
+/// keys. Mods' scripts are heard here too, and theirs don't wait.
 @MainActor
 final class CityConsole {
     private static let maxLines = 500
+    /// Why a script's run was refused where the clock isn't the city's own.
+    static let notHere = "notHere"
     // How long a run may take of each frame, which leaves the window time to draw.
     private static let frameShare = Duration.milliseconds(12)
 
@@ -44,8 +46,7 @@ final class CityConsole {
             say(allowsCheats ? .cheatsOn : .cheatsOff)
         case .run(let months):
             guard isAlone else { return say(.notHere) }
-            stepsLeft = months * CityCalendar.stepsPerMonth
-            say(gameText.string(ConsoleText.running, months))
+            begin(months: months)
         case .stop:
             guard isRunning else { return say(.notRunning) }
             stepsLeft = 0
@@ -67,6 +68,20 @@ final class CityConsole {
             case nil: self?.say(.notTaken)
             }
         }
+    }
+
+    /// Runs the city on for a mod's script, or says why not. A run that's going isn't cut short: a script
+    /// that asks for one each month would never let it end.
+    func run(months: Int) -> String? {
+        guard isAlone else { return Self.notHere }
+        guard !isRunning else { return "alreadyRunning" }
+        begin(months: months)
+        return nil
+    }
+
+    private func begin(months: Int) {
+        stepsLeft = months * CityCalendar.stepsPerMonth
+        say(gameText.string(ConsoleText.running, months))
     }
 
     /// Runs the city on for a part of a frame, while there's a run to do.
@@ -94,8 +109,9 @@ final class CityConsole {
 
     private func say(_ text: ConsoleText) { say(gameText.string(text)) }
 
-    private func say(_ line: String) {
-        lines.append(line)
-        if lines.count > Self.maxLines { lines.removeFirst() }
+    /// Adds what someone said, a row for each line of it.
+    func say(_ text: String) {
+        lines += text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        if lines.count > Self.maxLines { lines.removeFirst(lines.count - Self.maxLines) }
     }
 }

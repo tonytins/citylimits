@@ -37,9 +37,13 @@ The rest are the city's own, the same as [the server's](./server.md#lines): `tax
 
 Spaces and capitals don't matter, except in names and ids. A command that was refused gives the reason by its name in the code, such as `taxRateOutOfRange`.
 
-## From a script
+## Mods' scripts
 
-The console is for a person at the keys, and a script uses it as one would: it types with a tool such as `xdotool`, and reads the replies in [the interface's snapshot](../AGENTS.md#checking-the-interface), where the console's rows are. To check a mechanic with no window, [a scenario](./scenarios.md) is quicker.
+What [a mod's script](./modding/scripts.md) prints is shown here, with what it ordered that was refused, and why one was stopped. Each line starts with the mod's name. A script can cheat whatever `testingcheats` says, and `stop` ends a run it began.
+
+## From a check
+
+The console is for a person at the keys, and a check from outside the game uses it as one would: it types with a tool such as `xdotool`, and reads the replies in [the interface's snapshot](../AGENTS.md#checking-the-interface), where the console's rows are. To check a mechanic with no window, [a scenario](./scenarios.md) is quicker.
 
 ## Adding a command
 

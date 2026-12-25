@@ -237,6 +237,15 @@ final class CityScreen {
         console = ConsoleWindow(CityConsole(city: city, isAlone: isAlone, carryOut: carryOut))
     }
 
+    /// Says what a mod's script printed, or what came of it, in the console.
+    func sayInConsole(_ text: String) { console?.console.say(text) }
+
+    /// Runs the city on for a mod's script, or says why not.
+    func runAhead(months: Int) -> String? {
+        guard let console else { return CityConsole.notHere }
+        return console.console.run(months: months)
+    }
+
     /// Leaves out the advisors, the petitioners, and the lenders, for a city that's only being edited.
     func leaveOutAdvisors() { (tools.onMeet, advisors, budget.lends) = (nil, nil, false) }
 

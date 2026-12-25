@@ -58,6 +58,19 @@ struct CityConsoleTests {
         #expect(console.lines.last == text(.notRunning))
     }
 
+    /// A mod's script needs no `testingcheats`, and its run doesn't cut short one that's going.
+    @Test func aScriptMayRunTheCityOnAndIsHeard() {
+        let console = console()
+        #expect(console.run(months: 1) == nil && console.isRunning && console.lines.last == gameText.string(ConsoleText.running, 1))
+        #expect(console.run(months: 5) == "alreadyRunning")
+        for _ in 0..<1000 where console.isRunning { console.runOn() }
+        #expect(city.tickCount == CityCalendar.stepsPerMonth && self.console(isAlone: false).run(months: 1) == "notHere")
+        console.say("Thrift's script: one\ntwo")
+        #expect(console.lines.suffix(2) == ["Thrift's script: one", "two"])
+        for _ in 0..<600 { console.say("a\nb") }
+        #expect(console.lines.count == 500 && console.lines.last == "b")
+    }
+
     @Test func inARegionTheClockIsEveryones() {
         let console = console(isAlone: false)
         console.take("testingcheats true")

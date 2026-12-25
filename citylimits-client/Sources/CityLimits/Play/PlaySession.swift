@@ -100,8 +100,17 @@ final class PlaySession {
         if let challenge = city.challenge, challenge.won == nil {
             screen.advise(gameText.string(AlertText.meetGoals, challenge.name, challenge.ends))
         }
-        self.scripts = CityScripts(of: city, scripts, onLog: { gameLog.info("\($0)") }) { [unowned self] mod, reason in
-            warn("\(mod.name)'s script was stopped: \(reason)")
+        self.scripts = CityScripts(
+            of: city, scripts,
+            onLog: { [unowned self] line in
+                gameLog.info("\(line)")
+                screen.sayInConsole(line)
+            },
+            onRun: { [unowned self] months in screen.runAhead(months: months) }
+        ) { [unowned self] mod, reason in
+            let line = "\(mod.name)'s script was stopped: \(reason)"
+            warn(line)
+            screen.sayInConsole(line)
             advise(gameText.string(AlertText.scriptStopped, mod.name))
         }
     }
@@ -132,6 +141,8 @@ final class PlaySession {
     func update() {
         let elapsed = GetFrameTime()
         screen.handleInput(elapsed)
+        // What the player just did, before it can be saved.
+        scripts?.catchUp()
         if screen.windows.isOpen(settingsWindow.frame) { settingsWindow.refresh() }
         if screen.takesKeys {
             // Ctrl+S saves, and Ctrl+O opens another city, with Command too.
