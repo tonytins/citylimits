@@ -90,6 +90,12 @@ Only commands are sent, not the city as it changes. The two are compared as they
 
 `HostedRegion` runs a region inside the game, and `citylimits-server` runs one without it. [The server](./server.md) and [Playing over a network](./network.md) have the details.
 
+## Scripts
+
+A mod's script is a `CityScript`, in `citylimits-scripts`. It runs beside a city and never inside it: it's told what happened, and gives back commands for whoever runs the city to give to `perform`. So only one computer runs the script, and a replay or another player's copy has only its commands. A script that fails, never ends, or takes too much memory is stopped, and nothing it asked for as it failed is done.
+
+This is groundwork. Neither the game nor the server uses it, and a mod can't bring a script yet.
+
 ## Rules, files, and mods
 
 - **The rules are data.** Prices, sizes, and effects are in `CityDefinitions`, which starts with the game's own and takes in each [mod's](./modding/README.md) XML. A mod with a mistake is left out whole, and the player is told.

@@ -60,8 +60,8 @@ In `citylimits-agent/`:
 
 In `citylimits-scripts/`:
 
-- `Sources/CityLimitsScripts` is for mods' scripts, in Lua, with Nightwing. No Lua goes in the core.
-- `Tests/CityLimitsScriptsTests` covers it.
+- `Sources/CityLimitsScripts` runs a mod's script beside a city, in Lua, with Nightwing. `CityScript` tells it what happens and gets back commands. No mod can bring one yet, and no Lua goes in the core.
+- `Tests/CityLimitsScriptsTests` covers it, scripts that never end or ask for nonsense among them.
 
 At the root:
 
