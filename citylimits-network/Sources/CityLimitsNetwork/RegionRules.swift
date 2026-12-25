@@ -3,11 +3,13 @@ import Crypto
 import Foundation
 
 /// What a region runs on, taken out of the folders it was installed in: the rules file, and the
-/// art it names, each by its hash. A region keeps it in its own folder, so a mod changed or
+/// art and the mods' scripts it names, each by its hash. A region keeps it in its own folder, so a mod changed or
 /// removed later doesn't change the region.
 public struct RegionRules: Sendable {
     public static let fileName = "rules.xml"
     public static let artFolderName = "art"
+    /// The host runs the scripts, so players are never sent them.
+    static let scriptsFolderName = "scripts"
     /// The most one art file may be, and all of a region's together, as every player fetches them.
     public static let maxArtFileBytes = 1024 * 1024
     public static let maxArtBytes = 16 * 1024 * 1024
@@ -15,6 +17,7 @@ public struct RegionRules: Sendable {
 
     public let text: String
     public let art: [String: Data]
+    let scripts: [String: Data]
 
     /// Takes the rules out of definitions. Art that's missing or can't be used is left out, and
     /// `warn` hears which.
@@ -39,17 +42,23 @@ public struct RegionRules: Sendable {
                 warn("\(wanted.owner) goes without \(wanted.path): \(error.message).")
             }
         }
-        text = definitions.rules { names[$0] }
-        self.art = art
+        var scripts: [String: Data] = [:]
+        text = definitions.rules(art: { names[$0] }) { source in
+            let data = Data(source.utf8), name = Self.name(of: data, as: RulesFile.scriptExtension)
+            scripts[name] = data
+            return name
+        }
+        (self.art, self.scripts) = (art, scripts)
     }
 
-    /// The rules a region keeps in `folder`, or nil when it has none yet.
-    public static func kept(in folder: URL) throws(FormatError) -> (text: String, definitions: CityDefinitions)? {
+    /// The rules a region keeps in `folder`, or nil when it has none yet. `warn` hears of a script that's
+    /// gone, or isn't what it was.
+    public static func kept(in folder: URL, warn: (String) -> Void = { _ in }) throws(FormatError) -> (text: String, definitions: CityDefinitions)? {
         let file = folder.appendingPathComponent(fileName)
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         do throws(FormatError) {
             let text = try SpecFolders.readBounded(file)
-            return (text, try CityDefinitions(rules: text, art: folder.appendingPathComponent(artFolderName)))
+            return (text, try definitions(text, in: folder, warn: warn))
         } catch {
             throw FormatError("\(file.path) can't be read: \(error.message) Put back a copy of it, or move it away for the region to take the mods installed here.")
         }
@@ -57,26 +66,43 @@ public struct RegionRules: Sendable {
 
     /// The definitions these rules are, as a region that keeps them in `folder` runs on them.
     public func definitions(in folder: URL) throws(FormatError) -> CityDefinitions {
-        try CityDefinitions(rules: text, art: folder.appendingPathComponent(Self.artFolderName))
+        // Its scripts may not be in the folder yet.
+        try CityDefinitions(rules: text, art: folder.appendingPathComponent(Self.artFolderName)) { name in
+            scripts[name].map { String(decoding: $0, as: UTF8.self) }
+        }
     }
 
-    /// Writes the rules into a region's folder, in place of any there. The art is written first, so
-    /// stopping partway leaves the old rules whole.
+    private static func definitions(_ text: String, in folder: URL, warn: (String) -> Void) throws(FormatError) -> CityDefinitions {
+        try CityDefinitions(rules: text, art: folder.appendingPathComponent(artFolderName)) { name in
+            let source = try? SpecFolders.readBounded(folder.appendingPathComponent(scriptsFolderName).appendingPathComponent(name))
+            if let source, Self.name(of: Data(source.utf8), as: RulesFile.scriptExtension) == name { return source }
+            warn("\(scriptsFolderName)/\(name) is missing or damaged, so its mod plays without its script.")
+            return nil
+        }
+    }
+
+    /// Writes the rules into a region's folder, in place of any there. What they name is written first,
+    /// so stopping partway leaves the old rules whole.
     public func keep(in folder: URL) throws(FormatError) {
-        let artFolder = folder.appendingPathComponent(Self.artFolderName)
-        for (name, data) in art { try CityFiles.replace(artFolder.appendingPathComponent(name), with: Array(data)) }
+        let kinds = [(Self.artFolderName, art, RulesFile.isArtName), (Self.scriptsFolderName, scripts, RulesFile.isScriptName)]
+        for (kind, files, _) in kinds {
+            for (name, data) in files { try CityFiles.replace(folder.appendingPathComponent(kind).appendingPathComponent(name), with: Array(data)) }
+        }
         try CityFiles.replace(folder.appendingPathComponent(Self.fileName), with: Array(text.utf8))
-        // Art the old rules used does no harm if it's left.
-        for name in (try? FileManager.default.contentsOfDirectory(atPath: artFolder.path)) ?? [] where RulesFile.isArtName(name) && art[name] == nil {
-            try? FileManager.default.removeItem(at: artFolder.appendingPathComponent(name))
+        // What only the old rules used does no harm if it's left.
+        for (kind, files, isOurs) in kinds {
+            let place = folder.appendingPathComponent(kind)
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: place.path)) ?? [] where isOurs(name) && files[name] == nil {
+                try? FileManager.default.removeItem(at: place.appendingPathComponent(name))
+            }
         }
     }
 
     // MARK: Art
 
-    /// What an art file is called by: its hash.
-    static func name(of data: Data) -> String {
-        SHA256.hash(data: data).map { byte in (byte < 16 ? "0" : "") + String(byte, radix: 16) }.joined() + "." + RulesFile.artExtension
+    /// What a file is called by: its hash.
+    static func name(of data: Data, as type: String = RulesFile.artExtension) -> String {
+        SHA256.hash(data: data).map { byte in (byte < 16 ? "0" : "") + String(byte, radix: 16) }.joined() + "." + type
     }
 
     static func read(_ path: String) throws(FormatError) -> Data {

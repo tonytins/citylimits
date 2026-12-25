@@ -231,7 +231,7 @@ As feature bands of their own, in this order:
   - [x] Phase 1: mods in saves. A city remembers the mods it has used and what each added, by name, for as long as something of theirs is in it, so one that's missing is named on the ticker, however often the city is saved without it. The settings' Mods page lists them, and takes what one left out of the city: its buildings are cleared, its zones become plain ones, and its ordinances and funding are forgotten.
   - [x] Phase 2: a mod's script in a city played alone. One `script.lua` beside `mod.xml` hears each month and year, reads the city by the names petitions go by, orders commands, and has a memory that's saved with the city. The settings say which mods have one, and one that fails is stopped and named.
   - [x] Phase 3: the rest of what a script hears: disasters, petitions, ordinances, offers, deals, loans, and what it was refused, each with its details in one table; the console's cheats; and what it prints, in the developer console. Scripts that set each other off without end are stopped.
-  - [ ] Phase 4: scripts in regions, run by the host, once for each city. Players who join need nothing.
+  - [x] Phase 4: scripts in regions, run by the host, once for each city. Players who join need nothing. The region keeps the scripts with its rules, and what they remember in its log. Everyone hears of a script's cheats, once for each mod and city while the region is open.
   - [ ] Phase 5: an example, a relief fund for a city that's short after a disaster; the modding guide; and groundwork for 1.0.6xx, if its plan is agreed.
 - [ ] **1.0.6xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
 
@@ -502,6 +502,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-25 | minor | 1.0.5xx, phase 4: a region's host runs its mods' scripts, for every city there. |
 | 2026-12-25 | minor | 1.0.5xx, phase 3: a mod's script hears of disasters, petitions, ordinances, deals, and loans, may use the console's cheats, and is heard in the developer console. |
 | 2026-12-25 | minor | 1.0.5xx, phase 2: a mod can bring a script, which hears each month and year in a city played alone, orders commands, and has a memory saved with the city. |
 | 2026-12-25 | minor | 1.0.5xx begins, its five phases settled with Tony Bark. Phase 1: a city remembers the mods it has used, and what a missing one left can be removed. |

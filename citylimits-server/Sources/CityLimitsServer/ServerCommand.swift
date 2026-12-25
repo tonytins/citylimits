@@ -146,6 +146,7 @@ public struct ServerRunner {
     }
 
     private func drive(_ region: Region) {
+        region.onScripts = { id, news in if case .said(let line) = news { self.error("\(id): \(line)") } }
         var console = RegionConsole(region)
         while !console.isDone, let line = input() {
             if !line.allSatisfy(\.isWhitespace) { output(console.answer(line)) }

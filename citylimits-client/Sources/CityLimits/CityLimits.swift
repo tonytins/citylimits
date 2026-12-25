@@ -38,7 +38,6 @@ struct CityLimits {
         var city: CitySimulation
         var file: URL?
         var words: TickerText
-        var scripts: [ModScript] = []
         var notes: [String] = []
     }
 
@@ -165,7 +164,7 @@ struct CityLimits {
             gameLog.info("Playing \(loaded.city.name) from \(file?.path ?? "the game's own cities")")
             if file == nil { appointMayor(of: loaded.city) }
             let mods = installed()
-            return Playing(city: loaded.city, file: file, words: words(from: mods), scripts: mods.scripts, notes: note(of: mods.problems) + loaded.notes)
+            return Playing(city: loaded.city, file: file, words: words(from: mods), notes: note(of: mods.problems) + loaded.notes)
         }
         // A tip is for the first city played, once each time the game starts.
         var hasShownTip = false
@@ -239,7 +238,7 @@ struct CityLimits {
                 city.perform(.rename(wanted.name))
                 city.perform(.setMayor(wanted.mayor))
                 if let mayor = wanted.mayor { regions.change { $0.name = mayor } }
-                playing = Playing(city: city, words: words(from: mods), scripts: mods.scripts, notes: note(of: mods.problems))
+                playing = Playing(city: city, words: words(from: mods), notes: note(of: mods.problems))
             case .newScenario(let name):
                 guard let land = shapeLand(for: .scenario) else { continue menus }
                 do throws(FormatError) {
@@ -291,7 +290,7 @@ struct CityLimits {
                     PlaySession(
                         city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
                         exportsFolder: folders.exportsFolder, photosFolder: folders.photosFolder, unsaved: unsaved,
-                        definitions: definitions, words: playing.words, scripts: playing.scripts)
+                        definitions: definitions, words: playing.words)
                 }
                 session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }

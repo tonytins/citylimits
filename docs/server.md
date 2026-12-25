@@ -87,6 +87,8 @@ They are `rules.xml`, every value written out, as [tuning mods](./modding/tuning
 
 Art is in `art/`, each file named by its SHA-256 hash, so no name from the mods' folders is in there. That goes for a building's drawing, and an advisor's or a petitioner's `portrait`, too. Players [get both](./network.md#rules-and-art) when they join. It has to be PNG, at most 1 MB a file and 16 MB in all, and an icon at most 512 by 512 pixels. What doesn't fit is left out with a warning, and the zone type looks like its core zone.
 
+[Scripts](./modding/scripts.md#in-a-region) are in `scripts/`, named the same way, and a `<mod>` with one names it: `script="<hash>.lua"`. The server runs one of each for every city, and players aren't sent them. If one is missing or was changed, its mod plays without it, and a warning says so.
+
 ## Lines
 
 Each line in is a JSON object that asks for one thing with `do`, and gets one line back, in order. A line is at most 8,192 bytes, and empty ones are skipped. Warnings go to stderr.
@@ -130,6 +132,17 @@ The commands are:
 | `funds <money>`, `rating <-100 to 100>`, and `disaster <name>` | [Cheats](./console.md#cheats), for the host alone. Everyone in the region hears of each |
 
 `undo`, `redo`, `mayor <name>`, and `removemod <id>` are for a city outside a region, and refused here.
+
+### What scripts do
+
+With mods that have scripts, there are lines nobody asked for between the answers, or after `listening`:
+
+| Line | |
+|---|---|
+| `{"event":"scriptSaid","city":"northwest","text":"…"}` | A script printed something, or ordered something that was refused. The text begins with the mod's name |
+| `{"event":"scriptStopped","city":"northwest","mod":"Thrift","reason":"…"}` | One went wrong, and doesn't run in that city until the region is opened again |
+
+Without `--listen`, they're on stderr instead, as text, so each line in still gets one line back.
 
 ### Power contracts
 
@@ -223,6 +236,7 @@ my-region/
   land.txt                 the land its cities share
   rules.xml                what its cities run on
   art/                     the art its rules name
+  scripts/                 its mods' scripts
   lock                     keeps a second server out
   identity.json            who the host is, once the region has listened
   host.json                the host's settings, who they trust, and the invites not used yet
@@ -232,9 +246,9 @@ my-region/
 
 **Keep `identity.json` to yourself.** Whoever has it can pass for your region, so leave it out of a copy you share. Without it the region is a new host to your players, who then need new invites.
 
-A city is saved once a year, when the last player leaves, and when the server stops. The save is an ordinary [city file](./city-file.md), which the game opens if you copy it into your `Cities` folder. Saving waits until a disaster is over, and the log keeps the city until then.
+A city is saved once a year, when the last player leaves, and when the server stops. The save is an ordinary [city file](./city-file.md), which the game opens if you copy it into your `Cities` folder. It's saved sooner if its log passes 8 MB, as scripts that remember a lot can make it. Saving waits until a disaster is over, and the log keeps the city until then.
 
-The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month. What the region tells a city of the one next door is there too, as `nextdoor east 19660 road,power Port Town`, and the money that arrived from one, as `receive east 5000`, the total so far. What becomes of a power contract is there as well, such as `power west bill 0 300`, the month and the tiles of power the buyer pays for. No player or host can send those:
+The log is text. After the header it has the step it began at and the city's checksum, then each command at the step it was taken, with a checksum every month. What the region tells a city of the one next door is there too, as `nextdoor east 19660 road,power Port Town`, and the money that arrived from one, as `receive east 5000`, the total so far. What becomes of a power contract is there as well, such as `power west bill 0 300`, the month and the tiles of power the buyer pays for. No player or host can send those. What a mod's script orders is there like any command, and what it remembers is after it, as `memory thrift` and then JSON, or `none`. Players aren't sent that part of the log. Steps that are run again are told to the scripts again:
 
 ```
 citylimits-log 1
@@ -252,7 +266,7 @@ A command is in the log, on the disk, before it's answered. Opening a region ope
 
 ### When something goes wrong
 
-- **A log can't be replayed.** The server won't open the region, and names the log. The city didn't come out as it was played, most likely because CityLimits changed since. Open it with the version it was played with and stop the server there, which saves it. Or move the log away, which loses what happened after the last save.
+- **A log can't be replayed.** The server won't open the region, and names the log. The city didn't come out as it was played, most likely because CityLimits changed since. One before 1.0.503 can't read what scripts remember. Open it with the version it was played with and stop the server there, which saves it. Or move the log away, which loses what happened after the last save.
 - **A city is from before 0.8.** The region doesn't open, and nothing in it is changed. [Move it](./saving.md#cities-from-06-and-07).
 - **`land.txt` is missing or can't be read.** The region doesn't open, and nothing in it is changed. Put back a copy of it.
 - **`rules.xml` can't be read.** The region doesn't open, and nothing in it is changed. Put back a copy of it. Or move it away, for the region to take the mods installed here, which have to be the ones it was played with if a city's log goes on past its save.

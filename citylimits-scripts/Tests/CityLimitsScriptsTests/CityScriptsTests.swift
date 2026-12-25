@@ -1,8 +1,8 @@
-import CityLimitsScripts
 import Foundation
 import Testing
 
 @testable import CityLimitsCore
+@testable import CityLimitsScripts
 
 /// Mods' scripts beside a running city.
 struct CityScriptsTests {
@@ -18,7 +18,7 @@ struct CityScriptsTests {
             startYear: startYear)
     }
 
-    private static func script(_ mod: String, _ source: String) -> ModScript { ModScript(mod: mod, name: mod.capitalized, source: source) }
+    private static func script(_ mod: String, _ source: String) -> AppliedMod { AppliedMod(id: mod, name: mod.capitalized, script: source) }
 
     // The city, its scripts, what was logged, and which were stopped.
     private final class Notes {
@@ -26,8 +26,14 @@ struct CityScriptsTests {
         var stopped: [String] = []
     }
 
-    private static func run(_ city: CitySimulation, _ scripts: [ModScript], months: Int, _ notes: Notes) -> CityScripts {
-        let running = CityScripts(of: city, scripts, onLog: { notes.log.append($0) }, onStop: { notes.stopped.append("\($0.name): \($1)") })
+    private static func run(_ city: CitySimulation, _ scripts: [AppliedMod], months: Int, _ notes: Notes) -> CityScripts {
+        let running = CityScripts(of: city, scripts) { news in
+            switch news {
+            case .said(let line): notes.log.append(line)
+            case .stopped(let mod, let reason): notes.stopped.append("\(mod.name): \(reason)")
+            case .ordered, .remembers, .answered: break
+            }
+        }
         city.run(steps: months * CityCalendar.stepsPerMonth)
         return running
     }
@@ -91,11 +97,32 @@ struct CityScriptsTests {
         #expect(city.scriptMemories == ["bad": "{\"integer\":1}", "good": "{\"integer\":3}"], "what it remembered before it failed is kept")
     }
 
-    @Test func onlyTheScriptsOfTheCitysModsRun() {
-        let city = Self.city(["here"]), notes = Notes()
-        let source = "function on_month() memory = 1 end"
-        _ = Self.run(city, [Self.script("here", source), Self.script("elsewhere", source)], months: 2, notes)
-        #expect(Array(city.scriptMemories.keys) == ["here"])
+    /// What comes of them is all a log needs to play the city again, and it's told in the order it was done.
+    @Test func theirNewsIsAllALogNeeds() throws {
+        var definitions = Self.definitions(["mute", "taxes"])
+        definitions.mods[1].script = "function on_month(now) memory = now.month city.order('tax ' .. now.month % 10) city.order('tax 50') end"
+        let city = CitySimulation(map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 7, definitions: definitions)
+        var log = CommandLog(of: city), entries: [CommandLog.Entry] = [], text = log.text()
+        let copy = try CitySnapshot(of: city).city(definitions: definitions).city
+        let scripts = CityScripts(of: city) { news in
+            switch news {
+            case .ordered(let mod, let command):
+                #expect(mod.id == "taxes")
+                entries.append(.command(command))
+            case .remembers(let mod, let memory): entries.append(.memory(mod: mod.id, memory))
+            case .answered:
+                for entry in entries { text += CommandLog.line(entry, at: city.tickCount) + "\n" }
+                entries = []
+            case .said, .stopped: break
+            }
+        }
+        city.run(steps: 5 * CityCalendar.stepsPerMonth)
+        log = try CommandLog(text: text)
+        #expect(log.entries.count == 1 + 2 * 4 && entries.isEmpty)
+        try log.replay(on: copy)
+        copy.run(steps: city.tickCount - copy.tickCount)
+        #expect(CitySnapshot(of: copy) == CitySnapshot(of: city) && copy.scriptMemories == ["taxes": "{\"integer\":5}"])
+        withExtendedLifetime(scripts) {}
     }
 
     @Test func aScriptMayReadOnlyWhatThereIs() {
@@ -115,7 +142,7 @@ struct CityScriptsTests {
             memory = memory or { months = 0 }
             function on_month() memory.months = memory.months + 1 city.order('tax ' .. memory.months % 10) end
             """
-        func scripts(_ city: CitySimulation) -> CityScripts { CityScripts(of: city, [Self.script("taxes", source)]) { _, _ in } }
+        func scripts(_ city: CitySimulation) -> CityScripts { CityScripts(of: city, [Self.script("taxes", source)]) { _ in } }
         let steps = 12 * CityCalendar.stepsPerMonth + stop
         let whole = Self.city(["taxes"]), running = scripts(whole)
         whole.run(steps: steps + 500)
@@ -136,7 +163,7 @@ struct CityScriptsTests {
           table.sort(parts)
           memory[#memory + 1] = what .. " " .. table.concat(parts, " ")
         end end
-        for _, name in ipairs { "disaster", "petition", "ordinance", "offer", "deal", "loan", "refused" } do _G["on_" .. name] = note(name) end
+        for _, name in ipairs { "disaster", "petition", "ordinance", "offer", "deal", "contract", "money", "loan", "refused" } do _G["on_" .. name] = note(name) end
         """
 
     // What it wrote down.
@@ -167,6 +194,11 @@ struct CityScriptsTests {
             (.deal(DealNews(building: tpaw, kind: .backedOut)), "deal building=\(tpaw.id) name=\(tpaw.name) what=backedOut"),
             (.neighbour(neighbour), "offer kind=sell money=300 name=\(west.name) power=20 side=west"),
             (.neighbour(broken), "deal kind=buy money=300 name=\(west.name) power=20 side=west what=broken"),
+            (.contract(ContractNews(side: .east, name: "Hill Town", kind: .asked, terms: PowerTerms(.citySells, power: 300, money: 180, years: 10))),
+             "contract kind=sell money=180 name=Hill Town power=300 side=east what=asked years=10"),
+            (.contract(ContractNews(side: .east, name: "Hill Town", kind: .short(tiles: 20), terms: PowerTerms(.cityBuys, power: 300, money: 180, years: 10))),
+             "contract arrives=20 kind=buy money=180 name=Hill Town power=300 side=east what=short years=10"),
+            (.money(MoneyNews(side: .north, name: "Hill Town", amount: 50, isReceived: true)), "money money=50 name=Hill Town side=north what=received"),
             (.loan(.taken(lender)), "loan lender=\(lender.id) money=\(lender.amount) what=taken"),
             (.loan(.missed(50, fee: 5)), "loan fee=5 money=50 what=missed"), (.loan(.comesFirst), "loan what=comesFirst"),
         ]
@@ -230,7 +262,7 @@ struct CityScriptsTests {
             onRun: { months in
                 asked.append(months)
                 return nil
-            }, onStop: { _, _ in })
+            }, onNews: { _ in })
         city.run(steps: 2 * CityCalendar.stepsPerMonth)
         #expect(asked == [5])
         withExtendedLifetime(scripts) {}

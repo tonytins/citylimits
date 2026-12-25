@@ -62,6 +62,18 @@ struct RulesFileTests {
         }
     }
 
+    @Test func aScriptIsNamedByItsHashAndReadByWhoeverAsks() throws {
+        var definitions = CityDefinitions.base
+        definitions.mods = [AppliedMod(id: "aid", name: "Aid", script: "memory = 1"), AppliedMod(id: "plain", name: "Plain")]
+        let name = String(repeating: "a", count: 64) + ".lua"
+        let text = definitions.rules(art: { _ in nil }) { $0 == "memory = 1" ? name : nil }
+        #expect(try CityDefinitions(rules: text, art: Self.folder) { $0 == name ? "memory = 1" : nil } == definitions)
+        // A player's copy has none, and runs on the same numbers.
+        let players = try CityDefinitions(rules: text, art: Self.folder)
+        #expect(players.mods.allSatisfy { $0.script == nil } && players.checksum() == definitions.checksum())
+        #expect(throws: FormatError.self) { try CityDefinitions(rules: text.replacing(name, with: "../identity.json"), art: Self.folder) }
+    }
+
     @Test func artThatsLeftOutTakesItsHighlightedIconWithIt() throws {
         let read = try CityDefinitions(rules: Self.changed().rules { $0.hasSuffix("b.png") ? nil : Self.art }, art: Self.folder)
         let hotel = try #require(read.zoneTypes["hotel"])

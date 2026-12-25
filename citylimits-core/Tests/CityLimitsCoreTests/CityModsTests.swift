@@ -190,8 +190,7 @@ struct CityModsTests {
         try make("plain", script: nil)
         try make("strange", " requires=\"wings\"", script: Data())
         let loaded = SpecFolders.installedMods(folder, onto: .base, off: ["off"])
-        #expect(loaded.scripts == [ModScript(mod: "aid", name: "Aid", source: "memory = 1")])
-        #expect(loaded.definitions.mods.map(\.id) == ["aid", "plain"])
+        #expect(loaded.definitions.mods.map(\.id) == ["aid", "plain"] && loaded.definitions.mods.map(\.script) == ["memory = 1", nil])
         #expect(loaded.mods.map(\.hasScript) == [true, true, true, false, true] && loaded.mods.map { $0.state == .on } == [true, false, false, true, false])
         #expect(SpecFolders.skipped(loaded.mods) == [
             "The mod 'broken' was skipped: script.lua is not UTF-8 text.",

@@ -1188,4 +1188,66 @@ struct RegionHostTests {
         table.settle()
         #expect(again.answers[number] == "tooFast")
     }
+
+    // Rules with mods that are a script and nothing else.
+    private static func modded(_ scripts: [(String, String)]) -> CityDefinitions {
+        var definitions = CityDefinitions.base
+        definitions.mods = scripts.map { AppliedMod(id: $0.0, name: $0.0.capitalized, script: $0.1) }
+        return definitions
+    }
+
+    private static let grants = """
+        memory = memory or { months = 0 }
+        function on_month(now)
+          memory.months = memory.months + 1
+          city.order("tax " .. memory.months % 10)
+          city.order("funds " .. 1000 + memory.months)
+          city.order("rename Month " .. memory.months)
+          city.order("run 3")
+        end
+        """
+
+    @Test func scriptsRunOnceAtTheHostAndEveryoneHearsOfTheirCheats() throws {
+        let table = try Table(temporary.url.appendingPathComponent("region"), definitions: Self.modded([("grants", Self.grants), ("broken", "nothing.here = 1")]))
+        let first = try table.settled(ann)
+        let guest = try table.settled(bob, name: "Bob", city: "Hill Town", in: .southeast)
+        #expect(first.client.definitions?.mods.map(\.script) == [nil, nil], "players have no scripts")
+        try table.host.set(speed: .superFast)
+        try table.wait(20)
+        let months = table.region.step / CityCalendar.stepsPerMonth - (1950 - CityCalendar.startYear) * 12
+        #expect(months > 14)
+        for player in [first, guest] {
+            #expect(try table.isAlike(player))
+            let city = try #require(player.client.city)
+            #expect(city.scriptMemories.isEmpty && city.treasury.funds > 1000 && city.name.hasPrefix("Month "))
+            let cheats = player.news.filter { if case .scriptCheated = $0 { true } else { false } }
+            #expect(cheats.count == 2 && cheats.contains(.scriptCheated(.northwest, mod: "grants", .setFunds(1001))), "\(cheats)")
+            #expect(player.client.settled[.northwest]?.hasPrefix("Month ") == true)
+        }
+        // Someone who comes later hears of them, and opens a city its scripts have been at.
+        let late = try table.watching(try Identity.make(), name: "Cat", as: .spectator)
+        #expect(late.news.count(where: { if case .scriptCheated = $0 { true } else { false } }) == 2)
+        late.client.visit(.northwest)
+        table.settle()
+        try table.wait(1)
+        #expect(try table.isAlike(late))
+        // The host hears of what was stopped and refused, in each city.
+        #expect(table.notices.contains(.scriptSaid("Grants's script ordered 'run 3', which was refused: notHere", city: "southeast")))
+        let stopped = table.notices.filter { if case .scriptStopped("Broken", _, _) = $0 { true } else { false } }
+        #expect(stopped.count == 2)
+    }
+
+    @Test func aScriptAnswersWhatAPlayerDidBeforeTheClockMoves() throws {
+        let source = "function on_ordinance(it) memory = it.id if it.what == 'enacted' then city.order('tax 3') end end"
+        let table = try Table(temporary.url.appendingPathComponent("region"), definitions: Self.modded([("thrift", source)]))
+        let guest = try table.settled(ann)
+        try table.host.set(speed: .paused)
+        guest.client.request(try command("ordinance smokeDetectors on"))
+        table.settle()
+        #expect(guest.client.city?.budget.taxRate == 3)
+        #expect(try table.isAlike(guest))
+        // And what it remembers is there if the server is killed now.
+        let copy = try temporary.copy(of: table.region)
+        #expect(try Region(opening: copy, definitions: .base) { _ in }.city("northwest").city.scriptMemories == ["thrift": #"{"string":"smokeDetectors"}"#])
+    }
 }

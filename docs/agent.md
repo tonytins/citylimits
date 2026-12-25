@@ -55,7 +55,7 @@ citylimits-agent map northwest --x 54 --y 42 --width 34 --height 14 | jq -r '.ro
 ~tiiiIIIIIIIIIIIICCCccccccCCCttttt
 ```
 
-News has what it is in `news`: `said`, `announced` by the host, `elected`, `cheated` when the host used [a cheat](./console.md#cheats), with its `city` and `command`, `watching` when a spectator or an agent is there, or `city`, with the city's `message`, such as `needPower`.
+News has what it is in `news`: `said`, `announced` by the host, `elected`, `cheated` when the host used [a cheat](./console.md#cheats), with its `city` and `command`, and `mod` when a mod's script did it, by its id, `watching` when a spectator or an agent is there, or `city`, with the city's `message`, such as `needPower`.
 
 Each command joins, reads, and leaves, and players are told each time an agent arrives. To follow a region, keep one `news` running rather than asking over and over. An agent can be in a region only once at a time, so another command ends the one before it.
 

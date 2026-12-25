@@ -20,6 +20,7 @@ graph TD
     agent[citylimits-agent<br>watches a region] --> network
     agent --> core
     network --> core[citylimits-core<br>the simulation]
+    server --> scripts
     scripts[citylimits-scripts<br>mods' scripts] --> core
     client --> scripts
     core --> files[citylimits-files<br>the city file]
@@ -95,7 +96,7 @@ Only commands are sent, not the city as it changes. The two are compared as they
 
 A mod's script is a `CityScript`, in `citylimits-scripts`. It runs beside a city and never inside it: it's told what happened, and gives back commands for whoever runs the city to give to `perform`. So only one computer runs the script, and a replay or another player's copy has only its commands. A script that fails, never ends, or takes too much memory is stopped, and nothing it asked for as it failed is done.
 
-`CityScripts` runs all of a city's, for whoever runs its clock. It listens to the city's events, which come in the middle of a step, and keeps them until `onStep`, between steps, or `catchUp`, which the session calls each frame, so nothing is left untold when a city is saved. Each script is told in turn, and its commands are done before the next hears of it. What those bring about is told too, up to 100 things in a row, after which the script that's ordering is stopped. A `run` goes to the developer console, which has the clock. The core reads `script.lua` as text, and keeps what a script remembers as text too, in the save, so it has no Lua in it. For now only `PlaySession` has them, for a city played alone. [Scripts](./modding/scripts.md) is the page for modders.
+`CityScripts` runs all of a city's, for whoever runs its clock. It listens to the city's events, which come in the middle of a step, and keeps them until `onStep`, between steps, or `catchUp`, which the session calls each frame, so nothing is left untold when a city is saved. Each script is told in turn, and its commands are done before the next hears of it. What those bring about is told too, up to 100 things in a row, after which the script that's ordering is stopped. A `run` goes to the developer console, which has the clock. The core reads `script.lua` as text, and keeps what a script remembers as text too, in the save, so it has no Lua in it. `PlaySession` has them for a city played alone, and `Region`, in `citylimits-server`, has one for each city, so the server and a game that hosts both run them. A region writes what a script ordered and what it remembers to the city's log together. What a script remembers is no command and in no checksum, so players needn't have it. [Scripts](./modding/scripts.md) is the page for modders.
 
 ## Rules, files, and mods
 

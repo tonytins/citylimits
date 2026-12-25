@@ -14,13 +14,26 @@ public final class CityScripts {
     /// as one that answers each disaster with another, is stopped.
     public static let mostCaused = 100
 
+    /// What comes of the scripts, for whoever runs the city to log and show. The city has done it already.
+    public enum News {
+        /// Something one printed, or an order of its that was refused, as a line that names the mod.
+        case said(String)
+        /// One was stopped, for this reason.
+        case stopped(AppliedMod, String)
+        /// The city took an order of a script's.
+        case ordered(AppliedMod, CityCommand)
+        /// What a script remembers from now on, or nil for nothing.
+        case remembers(AppliedMod, String?)
+        /// They've all had their say, for now.
+        case answered
+    }
+
     /// Why each script that was stopped was, by its mod's id.
     public private(set) var failures: [String: String] = [:]
 
     private let city: CitySimulation
-    private let scripts: [(mod: ModScript, script: CityScript)]
-    private let onLog: (String) -> Void
-    private let onStop: (ModScript, String) -> Void
+    private let scripts: [(mod: AppliedMod, script: CityScript)]
+    private let onNews: (News) -> Void
     private let onRun: (Int) -> String?
 
     private var waiting: [ScriptEvent] = []
@@ -31,19 +44,21 @@ public final class CityScripts {
     private var ordering: Int?
     private var caused = 0
 
-    /// Reads the scripts of the mods the city runs on, and leaves the others. `onLog` is given what they
-    /// print and what they're refused, and `onStop` each script that's stopped, with why. `onRun` is given
-    /// how many months a script would run the city on by, and says why not, or nil when it will.
-    public init(
-        of city: CitySimulation, _ scripts: [ModScript], onLog: @escaping (String) -> Void = { _ in }, onRun: @escaping (Int) -> String? = { _ in "notHere" },
-        onStop: @escaping (ModScript, String) -> Void
-    ) {
-        let mods = Set(city.definitions.mods.map(\.id))
-        (self.city, self.onLog, self.onRun, self.onStop) = (city, onLog, onRun, onStop)
-        self.scripts = scripts.filter { mods.contains($0.mod) }.map { mod in
-            (mod, CityScript(
-                name: ModScript.file, source: mod.source, savedMemory: city.scriptMemories[mod.mod],
-                read: { [unowned city] name in try city.reading(name) }, onPrint: { onLog("\(mod.name)'s script: \($0)") }))
+    /// Reads the scripts of the mods the city runs on. `onRun` is given how many months a script would run
+    /// the city on by, and says why not, or nil when it will. Left out, it's refused, as in a region, whose
+    /// clock is everyone's.
+    public convenience init(of city: CitySimulation, onRun: @escaping (Int) -> String? = { _ in "notHere" }, onNews: @escaping (News) -> Void) {
+        self.init(of: city, city.definitions.mods, onRun: onRun, onNews: onNews)
+    }
+
+    init(of city: CitySimulation, _ mods: [AppliedMod], onRun: @escaping (Int) -> String? = { _ in "notHere" }, onNews: @escaping (News) -> Void) {
+        (self.city, self.onRun, self.onNews) = (city, onRun, onNews)
+        scripts = mods.compactMap { mod in
+            mod.script.map { source in
+                (mod, CityScript(
+                    name: SpecFolders.script, source: source, savedMemory: city.scriptMemories[mod.id],
+                    read: { [unowned city] name in try city.reading(name) }, onPrint: { onNews(.said("\(mod.name)'s script: \($0)")) }))
+            }
         }
         for index in self.scripts.indices { noteFailure(of: index) }
         guard !self.scripts.isEmpty else { return }
@@ -58,12 +73,17 @@ public final class CityScripts {
     /// Tells the scripts what has happened since they were last told. Call it after a player's commands, so
     /// that a paused city's scripts answer too and nothing they've yet to hear is missing from a save.
     public func catchUp() {
-        guard !isTelling else { return }
+        guard !isTelling, !waiting.isEmpty else { return }
         isTelling = true
         defer { isTelling = false }
         caused = 0
         // What their orders bring about joins the end, until `mostCaused`.
         while !waiting.isEmpty { tell(waiting.removeFirst()) }
+        for (mod, script) in scripts where script.savedMemory != city.scriptMemories[mod.id] {
+            city.remember(script.savedMemory, forScriptOf: mod.id)
+            onNews(.remembers(mod, script.savedMemory))
+        }
+        onNews(.answered)
     }
 
     private func hearStep() {
@@ -107,11 +127,10 @@ public final class CityScripts {
     }
 
     private func answer(of index: Int, to event: ScriptEvent) -> [ConsoleLine] {
-        let (mod, script) = scripts[index]
+        let script = scripts[index].script
         guard script.failure == nil else { return [] }
         let orders = script.tell(event.name, event.details)
         noteFailure(of: index)
-        if script.failure == nil, script.savedMemory != city.scriptMemories[mod.mod] { city.remember(script.savedMemory, forScriptOf: mod.mod) }
         return orders
     }
 
@@ -119,23 +138,26 @@ public final class CityScripts {
     private func carryOut(_ orders: [ConsoleLine], of index: Int) -> [ScriptEvent] {
         ordering = index
         defer { ordering = nil }
+        let mod = scripts[index].mod
         var refused: [ScriptEvent] = []
         for order in orders where scripts[index].script.failure == nil {
-            guard let (line, reason) = refusal(of: order) else { continue }
-            onLog("\(scripts[index].mod.name)'s script ordered '\(line)', which was refused: \(reason)")
+            guard let (line, reason) = refusal(of: order, by: mod) else { continue }
+            onNews(.said("\(mod.name)'s script ordered '\(line)', which was refused: \(reason)"))
             refused.append(ScriptEvent("refused", ["order": .string(line), "reason": .string(reason)]))
         }
         return refused
     }
 
     // Does it, or says why it wasn't done, by the names the console and the server's lines give.
-    private func refusal(of order: ConsoleLine) -> (line: String, reason: String)? {
+    private func refusal(of order: ConsoleLine, by mod: AppliedMod) -> (line: String, reason: String)? {
         switch order {
         case .run(let months): return onRun(months).map { ("run \(months)", $0) }
         case .city(let command):
-            switch city.perform(command) {
+            let result = city.perform(command)
+            if result.wasTaken { onNews(.ordered(mod, command)) }
+            switch result {
             case .done: return nil
-            case .built(let result): return result.changed ? nil : (command.line, "\(result.reason)")
+            case .built(let built): return built.changed ? nil : (command.line, "\(built.reason)")
             case .refused(let reason): return (command.line, "\(reason)")
             }
         // `CityScript` takes no other.
@@ -145,9 +167,9 @@ public final class CityScripts {
 
     private func noteFailure(of index: Int) {
         let (mod, script) = scripts[index]
-        guard let failure = script.failure, failures[mod.mod] == nil else { return }
-        failures[mod.mod] = failure
-        onStop(mod, failure)
+        guard let failure = script.failure, failures[mod.id] == nil else { return }
+        failures[mod.id] = failure
+        onNews(.stopped(mod, failure))
     }
 }
 

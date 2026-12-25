@@ -39,6 +39,9 @@ struct ScriptEvent {
             self.init("deal", ["what": what, "building": .string(news.building.id), "name": .string(news.building.name)])
         case .neighbour(let news): self.init(news)
         case .loan(let news): self.init(news)
+        case .contract(let news): self.init(news)
+        case .money(let news):
+            self.init("money", ["what": news.isReceived ? "received" : "sent", "side": .string(news.side.name), "name": .string(news.name), "money": .integer(news.amount)])
         default: return nil
         }
     }
@@ -59,10 +62,7 @@ struct ScriptEvent {
         var details: [ScriptValue.Key: ScriptValue] = [
             "side": .string(news.neighbour.side.name), "name": .string(news.neighbour.name), "power": .integer(news.power), "money": .integer(news.money),
         ]
-        details["kind"] = switch news.deal {
-        case .cityBuys: "buy"
-        case .citySells: "sell"
-        }
+        details["kind"] = Self.kind(news.deal)
         let what: String? = switch news.kind {
         case .offer: nil
         case .accepted: "accepted"
@@ -73,6 +73,35 @@ struct ScriptEvent {
         }
         if let what { details["what"] = .string(what) }
         self.init(what == nil ? "offer" : "deal", .table(details))
+    }
+
+    // As this city's orders have it.
+    private static func kind(_ deal: DealKind) -> ScriptValue {
+        switch deal {
+        case .cityBuys: "buy"
+        case .citySells: "sell"
+        }
+    }
+
+    // A contract with the region's city next door. Its terms are as `power <side> accept` takes them.
+    private init(_ news: ContractNews) {
+        var details: [ScriptValue.Key: ScriptValue] = [
+            "side": .string(news.side.name), "name": .string(news.name), "kind": Self.kind(news.terms.kind), "power": .integer(news.terms.power),
+            "money": .integer(news.terms.money), "years": .integer(news.terms.years),
+        ]
+        details["what"] = switch news.kind {
+        case .asked: "asked"
+        case .withdrawn: "withdrawn"
+        case .signed: "signed"
+        case .declined: "declined"
+        case .ended: "ended"
+        case .broken: "broken"
+        case .short: "short"
+        case .whole: "whole"
+        case .unpaid: "unpaid"
+        }
+        if case .short(let tiles) = news.kind { details["arrives"] = .integer(tiles) }
+        self.init("contract", .table(details))
     }
 
     private init(_ news: LoanNews) {

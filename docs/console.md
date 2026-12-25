@@ -21,7 +21,7 @@ That lasts until you leave the city, or type `testingcheats false`. On its own, 
 | `disaster <name>` | Starts one now: `Fire`, `Flood`, `Earthquake`, `Meltdown`, `PlaneCrash`, `Shipwreck`, `Tornado`, or `Monster`. Refused when there's nothing for it to strike, such as a meltdown with no nuclear plant |
 | `run <months>` | Runs the city on by as much as 1,200 months, as fast as it goes, paused or not. It waits while a window holds the city. Not in a region, whose clock is everyone's |
 
-**A cheat can't be undone, and nothing marks the city or a challenge won with one.** Save first if you want to keep the city as it was. In a region, everyone reads in the chat which city the host cheated in, and how.
+**A cheat can't be undone, and nothing marks the city or a challenge won with one.** Save first if you want to keep the city as it was. In a region, everyone reads in the chat which city the host cheated in, and how. They read of a script's too, once for each mod and city.
 
 ## Everything else
 
@@ -39,7 +39,7 @@ Spaces and capitals don't matter, except in names and ids. A command that was re
 
 ## Mods' scripts
 
-What [a mod's script](./modding/scripts.md) prints is shown here, with what it ordered that was refused, and why one was stopped. Each line starts with the mod's name. A script can cheat whatever `testingcheats` says, and `stop` ends a run it began.
+What [a mod's script](./modding/scripts.md) prints is shown here, with what it ordered that was refused, and why one was stopped. Each line starts with the mod's name. A script can cheat whatever `testingcheats` says, and `stop` ends a run it began. When you host a region, it's the scripts of your own city that are shown; the game's log has every city's.
 
 ## From a check
 

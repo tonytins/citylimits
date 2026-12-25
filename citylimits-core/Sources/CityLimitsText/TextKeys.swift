@@ -1043,6 +1043,7 @@ public enum RegionText: String, TextKey {
     case join
     case mayorsAndInvites
     case hostCheated
+    case scriptCheated
 
     public var variables: Int {
         switch self {
@@ -1051,6 +1052,7 @@ public enum RegionText: String, TextKey {
             .landTitle, .newLandTitle, .people, .mayorAway, .visiting, .visitingNews, .togetherTitle, .modsTitle, .loseMods, .spectatorNews, .agentNews, .spectatorWaiting, .agentWaiting: 1
         case .region, .unreachable, .version, .took, .back,
             .said, .elected, .deskTitle, .rowHere, .rowAway, .rowYou, .foundedNews, .rowMayorAway, .togetherAbout, .modBy, .spectatorSaid, .agentSaid, .hostCheated: 2
+        case .scriptCheated: 3
         default: 0
         }
     }

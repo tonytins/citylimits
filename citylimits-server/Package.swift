@@ -12,6 +12,7 @@ let package = Package(
     dependencies: [
         .package(path: "../citylimits-core"),
         .package(path: "../citylimits-network"),
+        .package(path: "../citylimits-scripts"),
         .package(url: "https://github.com/tonytins/GitVersion.git", from: "0.3.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.0"),
     ],
@@ -23,6 +24,7 @@ let package = Package(
             dependencies: [
                 .product(name: "CityLimitsNetwork", package: "citylimits-network"),
                 .product(name: "CityLimitsCore", package: "citylimits-core"),
+                .product(name: "CityLimitsScripts", package: "citylimits-scripts"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
         ),

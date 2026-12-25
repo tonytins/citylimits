@@ -53,6 +53,8 @@ public final class RegionClient {
         case elected(String, city: String)
         /// The host cheated in a city.
         case cheated(RegionLand.Quarter, CityCommand)
+        /// A mod's script did, by the mod's id.
+        case scriptCheated(RegionLand.Quarter, mod: String, CityCommand)
     }
 
     private enum Pending {
@@ -364,6 +366,7 @@ public final class RegionClient {
         case .announced(let text): onNews?(.announced(text))
         case .elected(let name, let city): onNews?(.elected(name, city: city))
         case .cheated(let quarter, let command): onNews?(.cheated(quarter, command))
+        case .scriptCheated(let quarter, let mod, let command): onNews?(.scriptCheated(quarter, mod: mod, command))
         }
     }
 
@@ -433,10 +436,12 @@ public final class RegionClient {
         guard let text = String(validating: arrived.data.dropFirst(arrived.save), as: UTF8.self) else { throw FormatError("The city's log isn't text.") }
         let log = try CommandLog(text: text)
         guard log.startStep == loaded.city.tickCount, log.startChecksum == loaded.city.checksum() else { return end(.drifted) }
-        pending = log.entries.map { step, entry in
+        pending = log.entries.compactMap { step, entry in
             switch entry {
             case .command(let command): (step, .command(command))
             case .checksum(let checksum): (step, .checksum(checksum))
+            // The host runs the scripts, and leaves these out.
+            case .memory: nil
             }
         }
         (city, nextPending, catchingUp) = (loaded.city, 0, (log.startStep, arrived.step))

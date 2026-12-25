@@ -14,7 +14,7 @@ For the server's commands and the region's folder see [The server](./server.md),
 
 ## Its mods
 
-A region takes the mods installed on your computer when it begins, or the first time you open it in 0.7.140 or later, and keeps them. Changing yours later doesn't change the region, so you can play other cities with other mods. Your friends needn't install anything: their game gets the region's rules and art from yours when they join. Their own mods have no part in your region, and nothing is put in their Mods folder. The art is kept for next time in `~/.cache/CityLimits/art`, which can be deleted whenever they like.
+A region takes the mods installed on your computer when it begins, or the first time you open it in 0.7.140 or later, and keeps them. Changing yours later doesn't change the region, so you can play other cities with other mods. Your friends needn't install anything: their game gets the region's rules and art from yours when they join. Their own mods have no part in your region, and nothing is put in their Mods folder. A mod's [script](./modding/scripts.md#in-a-region) runs on your computer, for every city in the region. The art is kept for next time in `~/.cache/CityLimits/art`, which can be deleted whenever they like.
 
 To give the region the mods you have now:
 

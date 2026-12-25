@@ -19,7 +19,7 @@ struct WordsTests {
         let host: [HostLine] = [
             .wait, .rules(5), .art(Self.art, 6), .noArt(Self.art), .land(seed: -5, bytes: 9, name: "The  Valley"), .sight(.southeast, people: 12_345, mayor: .init(name: "Ann Lee", isHere: true), changed: nil), .sight(.southwest, people: 1, mayor: .init(name: "Bob", isHere: false), changed: 12), .sight(.middle, people: 0, mayor: nil, changed: 0), .tiles(Data([0, 5, 1])), .picture(Data([3, 4])), .settled(.northwest, name: "Port  Town"), .welcome(.spectator, city: nil), .welcome(.mayor, city: "port-town"), .founded(city: "port-town"), .city("port-town", step: 5, save: 6, log: 7), .data(Data([0, 255])),
             .took(1), .refused(2, reason: "noFunds"), .at(3, .declineOffer), .check(4, 5), .run(6), .speed(.superFast), .said(by: "Ann of  Porto", .mayor, "hi 3 you"),
-            .said(by: "\u{301}é", .agent, "\u{301}"), .watching("Bo  B", .spectator), .watching("Bot", .agent), .announced("Back soon"), .elected("Ann Lee", city: "Port Town"), .cheated(.northwest, .setFunds(5)),
+            .said(by: "\u{301}é", .agent, "\u{301}"), .watching("Bo  B", .spectator), .watching("Bot", .agent), .announced("Back soon"), .elected("Ann Lee", city: "Port Town"), .cheated(.northwest, .setFunds(5)), .scriptCheated(.southeast, mod: "relief-fund", .setFunds(5)),
         ] + refusals.map(HostLine.no)
         for line in host { #expect(try HostLine(line: line.line) == line) }
         // A full data line still fits in a sealed one.
@@ -37,7 +37,7 @@ struct WordsTests {
 
     @Test(arguments: [
         "", "dance", "rules", "rules -1", "art hotel.png 5", "art \(art)", "noart ../x", "land", "land 99999999999", "land 5", "land 5 Valley", "land 5 9", "land 5 9  ", "sight northwest", "sight up 5 whole none", "sight northwest -1 whole here Ann", "sight northwest 5 here Ann", "sight northwest 5 whole Ann", "sight northwest 5 whole here", "sight northwest 5 0 none Ann", "sight northwest 5 -1 none", "sight northwest 5 12001 none", "tiles !", "picture !", "settled up A", "settled northwest", "welcome", "welcome -", "welcome mayor", "welcome mayor Port Town", "founded ../x", "city port-town 1 2", "city port-town 1 2 -3", "city ../x 1 2 3", "data !", "took", "at 1 cheat", "at x tax 9",
-        "check 1 12", "check 1 +123456789abcdef", "run -1", "speed warp", "said 3 Ann hi", "said mayor 3 Ann", "said mayor 3 Ann ", "said mayor 9 Ann hi", "said mayor 2 Ann hi", "said mayor 0  hi", "watching Ann", "watching mayor Ann", "watching agent", "announced ", "elected 3 Ann ", "cheated northwest", "cheated northwest tax 9", "cheated up funds 5",
+        "check 1 12", "check 1 +123456789abcdef", "run -1", "speed warp", "said 3 Ann hi", "said mayor 3 Ann", "said mayor 3 Ann ", "said mayor 9 Ann hi", "said mayor 2 Ann hi", "said mayor 0  hi", "watching Ann", "watching mayor Ann", "watching agent", "announced ", "elected 3 Ann ", "cheated northwest", "cheated northwest tax 9", "scriptcheated northwest funds 5", "scriptcheated northwest aid tax 9", "scriptcheated northwest Aid funds 5", "cheated up funds 5",
     ])
     func aHostsBadLineIsRefused(line: String) {
         #expect(throws: FormatError.self) { try HostLine(line: line) }

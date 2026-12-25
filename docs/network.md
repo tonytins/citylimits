@@ -124,6 +124,7 @@ The host says:
 | `announced <text>` | The host said that |
 | `elected <length> <name> <city's name>` | The host gave that city to that player. If it's this one, a `welcome` with the city follows. |
 | `cheated <city> <command>` | The host used [a cheat](./console.md#cheats) in that city, such as `cheated northwest funds 50000` |
+| `scriptcheated <city> <mod> <command>` | A mod's script used one there, such as `scriptcheated northwest thrift funds 50000`, with the mod by its id. It comes the first time for each mod and city since the region opened, and to a newcomer for each so far. |
 | `no <reason>` | Ends the connection |
 
 A command's `at` comes before its `took`. A player runs the city up to the last `run`, and does each `at` and `check` once the copy is at its step, in the order they came. A joining player does the same with the log, which is written as [the server keeps it](./server.md#the-regions-folder). If a checksum differs, the player opens the city again. If a fresh copy can't follow its own log, the two computers don't play alike, and the player leaves.
@@ -148,7 +149,7 @@ A later version may have others, so a reason a player doesn't know still ends th
 
 ### Rules and art
 
-Each player runs their own copy of a city, so they have to run it on the region's rules, whatever mods they have. The host sends the rules whole every time, as they're a few kilobytes. A player who can't use them leaves.
+Each player runs their own copy of a city, so they have to run it on the region's rules, whatever mods they have. The host sends the rules whole every time, as they're a few kilobytes. A player who can't use them leaves. They name the mods' scripts by hash too, but the host runs those and never sends them: what they do comes as commands, with an `at` like anyone's.
 
 Art is named in the rules by its SHA-256 hash, so a player asks only for what isn't in their cache, at most 8 files at a time. They come in the order they were asked for, and before the player opens a city. A file that comes whole is kept, so after a break only the rest is fetched. One that the host doesn't have, or that doesn't match its hash, is done without, and those zones look like their core zone.
 

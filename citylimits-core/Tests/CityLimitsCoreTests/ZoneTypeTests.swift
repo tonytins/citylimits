@@ -272,7 +272,7 @@ struct ZoneTypeTests {
 
     // Its lines are the ticker's, so no city is marked as having it.
     @Test func theExampleModWritesTheNews() throws {
-        let (definitions, ticker, _, mods, problems) = SpecFolders.installedMods(Self.modding.appendingPathComponent("examples"), onto: .base, off: [])
+        let (definitions, ticker, mods, problems) = SpecFolders.installedMods(Self.modding.appendingPathComponent("examples"), onto: .base, off: [])
         #expect(problems == [] && mods.contains { $0.folder == "night-edition" && $0.state == .on } && !definitions.mods.contains { $0.id == "night-edition" })
         #expect(ticker.triggers.suffix(2).map(\.id) == ["longNights", "quietStreets"])
         #expect(ticker.triggers.allSatisfy { NewsTrigger.games.contains($0) == !["heavyTraffic", "longNights", "quietStreets"].contains($0.id) })

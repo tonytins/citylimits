@@ -452,4 +452,7 @@ public struct AppliedMod: Hashable, Sendable {
     public var author: String?
     /// What it adds to the game and the mods before it. None in a region's rules from before 1.0.500.
     public var added = ModAdditions()
+    /// Its script, as its file has it. The core only carries it, and `citylimits-scripts` runs it. A
+    /// player's copy of a region's rules has none.
+    public var script: String?
 }

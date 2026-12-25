@@ -8,11 +8,14 @@ final class CityJournal {
     private static let logExtension = "log"
     /// More than a log comes to between saves, so a damaged one isn't read for good.
     private static let maxLogBytes = 64 * 1024 * 1024
+    // What only scripts that remember a lot come to.
+    private static let longLogBytes = 8 * 1024 * 1024
 
     let folder: URL
     /// The step the last save was made at.
     private(set) var savedStep: Int
-    private var number: Int
+    /// Which save it is, from 1.
+    private(set) var number: Int
     private var log: FileHandle
 
     private init(folder: URL, number: Int, savedStep: Int, log: FileHandle) {
@@ -108,10 +111,18 @@ final class CityJournal {
         }
     }
 
+    /// Whether the log is so long that the city should be saved, however little time has gone by.
+    var isLong: Bool { (try? log.offset()) ?? 0 > Self.longLogBytes }
+
     /// Adds a command the city took, and waits for it to be on the disk unless it's one that would
     /// be given again anyway.
     func add(_ command: CityCommand, at step: Int, synchronize: Bool = true) throws(FormatError) {
-        try append(CommandLog.line(.command(command), at: step), synchronize: synchronize)
+        try add([.command(command)], at: step, synchronize: synchronize)
+    }
+
+    /// Adds what happened at one step in one go, so stopping leaves all of it or none.
+    func add(_ entries: [CommandLog.Entry], at step: Int, synchronize: Bool) throws(FormatError) {
+        try append(entries.map { CommandLog.line($0, at: step) }.joined(separator: "\n"), synchronize: synchronize)
     }
 
     /// Adds the city's checksum, which also says how far it ran, and returns it.
@@ -133,12 +144,12 @@ final class CityJournal {
 
     // MARK: Reading
 
-    /// The last save and the log, as they are on the disk.
+    /// The last save and the log, as they are on the disk, without what scripts remember in the log.
     func contents() throws(FormatError) -> (save: Data, log: Data) {
         do {
             return (
                 try Data(contentsOf: Self.file(number, CityFiles.fileExtension, in: folder)),
-                try Data(contentsOf: Self.file(number, Self.logExtension, in: folder)))
+                CommandLog.withoutMemories(try Data(contentsOf: Self.file(number, Self.logExtension, in: folder))))
         } catch {
             throw FormatError("\(folder.path) couldn't be read: \(error.localizedDescription)")
         }

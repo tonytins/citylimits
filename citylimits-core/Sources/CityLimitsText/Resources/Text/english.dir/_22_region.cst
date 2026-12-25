@@ -192,3 +192,5 @@
 
 // Everyone hears of what the host's console did, such as funds 50000.
 211.hostCheated ^The host used a cheat in %s: %s^
+// The first time a mod's script does, in each city.
+212.scriptCheated ^%s's script used a cheat in %s: %s^

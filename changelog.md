@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.503
+
+- **Mods' scripts run in regions.** The host runs them, for every city there, and nobody who joins needs anything. When one cheats, everyone reads in the chat which mod did, and where. A region takes the scripts its mods have when it begins; for one you already have, press Use My Mods.
+- **Scripts hear what crosses the border**: money from the city next door, and power contracts with it.
+
 ## 1.0.502
 
 - **Mods' scripts hear more.** Disasters, petitions, ordinances, neighbours' offers, deals, and loans, and what a script ordered that the city refused, with why.

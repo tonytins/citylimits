@@ -2,7 +2,7 @@
 
 A mod can bring a script: a small program that hears what happens in the city, such as a new month or a disaster, and gives it orders, as a mayor would. It's for what [numbers alone](./tuning.md) can't do, such as raising taxes only while money is short. Scripts are in [Lua](https://www.lua.org/manual/5.5/), run by [Nightwing](https://github.com/tonytins/Nightwing).
 
-A script runs in a city played alone. In a region, in the scenario editor, in a challenge started from the menu, and with no window, it doesn't.
+A script runs in a city played alone, and [in a region](#in-a-region), where the host runs it. In the scenario editor, in a challenge started from the menu, and with no window, it doesn't.
 
 ## Your first script
 
@@ -35,6 +35,8 @@ The game calls a function by its name, if the script has one, with one table of 
 | `on_ordinance(it)` | An ordinance has changed | `id`, `name`, and `what`: `enacted`, `repealed`, or `moved` to another level. `level`, for one that has them |
 | `on_offer(it)` | A neighbour offers a power deal, which `offer accept` takes | `side`, such as `west`, the neighbour's `name`, `kind`, which is `buy` or `sell` for what the city would do, `power` in tiles, and `money` a year |
 | `on_deal(it)` | A deal has begun or ended | With a neighbour, the same as an offer's, and `what`: `accepted`, `declined`, `lapsed`, `ended`, or `broken`. Over a building, its `building` and `name`, and `what`: `agreed`, `backedOut`, or `lost` to a disaster |
+| `on_contract(it)` | Something about a power contract with another city, which only a region has | `side`, the city's `name`, `kind`, which is `buy` or `sell` for what this city does, `power`, `money` a year, `years`, and `what`: `asked`, `withdrawn`, `signed`, `declined`, `ended`, `broken`, `short`, with the tiles of power that `arrives`, `whole` once it all does again, or `unpaid` |
+| `on_money(it)` | Money has crossed the border, which only happens in a region | `what`: `received` or `sent`, with `side`, the city's `name`, and `money` |
 | `on_loan(it)` | Something about a loan | `what`: `taken` and `paidOff` have the `lender` and `money`; `paidUp`, by its yearly payments, has the `lender`; `missed` has `money` and its `fee`; `comesFirst`, when lenders are paid before anything else, and `caughtUp` have nothing more |
 | `on_refused(it)` | The city didn't do what this script ordered | `order`, and `reason`, by its name in the code, such as `taxRateOutOfRange` |
 
@@ -58,7 +60,7 @@ end
 
 Orders are carried out once the function is done, in turn, by the rules a mayor plays by. One the city can't do, such as a road through a building, is left out: `on_refused` hears why, and the console and the log say so. Only orders given in a function the game calls count: `city.order` anywhere else is a mistake.
 
-The console's [cheats](../console.md#cheats) are a script's too, with no `testingcheats` first: `funds`, `rating`, `disaster`, and `run`. A `run` goes on after the script is done, and is refused while another is going. Nothing marks a city a script has cheated in, so say in the mod's description if yours does.
+The console's [cheats](../console.md#cheats) are a script's too, with no `testingcheats` first: `funds`, `rating`, `disaster`, and `run`. A `run` goes on after the script is done, and is refused while another is going. Nothing marks a city a script has cheated in, so say in the mod's description if yours does. In a region `run` is refused, as `notHere`, and [everyone hears](#in-a-region) of the rest.
 
 A script can't order `undo`, `redo`, `mayor`, `disasters`, or `removemod`, nor what's only the console's, such as `stop`. It has Lua's `string`, `table`, `math`, and `utf8`, and nothing that reaches files, the network, or another script.
 
@@ -68,9 +70,19 @@ What's in the global `memory` is saved with the city, and is there again when th
 
 When the mod is missing, the city keeps the memory for when it's back. Remove from City forgets it.
 
+## In a region
+
+The host's computer runs the scripts, once for each city there, whoever its mayor is and whether or not they're in. Nobody who joins needs the mod, or gets its script: they see what it did. A region keeps the scripts it began with, [as it does the rest of its mods](../server.md#the-regions-rules), so a script you change isn't used there until the host picks **Use My Mods**.
+
+Each city's script has a `memory` and variables of its own, and only that city to read and order. It can deal with the city next door the way its mayor can, with `send` and [`power`](../server.md#power-contracts).
+
+- **Cheats are told to everyone.** The first time a mod's script cheats in a city, the chat says which mod, where, and how. It's once for each while the region is open, however often it cheats.
+- **What's printed is the host's to read**, in the server's log. When the game hosts, the developer console shows what the scripts of the host's own city print.
+- **`run` is refused**, since the clock is everyone's.
+
 ## When it goes wrong
 
-A script that has a mistake is stopped until the city is opened again, and the city goes on. The ticker names the mod, and Settings, under Mods, says what went wrong and on which line. Nothing it ordered in the function that failed is done, and `memory` stays as it was before.
+A script that has a mistake is stopped until the city is opened again, and the city goes on. The ticker names the mod, and Settings, under Mods, says what went wrong and on which line. In a region the host is told, and it's stopped in that city alone. Nothing it ordered in the function that failed is done, and `memory` stays as it was before.
 
 One that does too much is stopped too: more than 100,000 steps in one function, a step being about one thing Lua does, more than 1 MB of memory, or more than 100 orders at once. Of what it prints, 100 lines count each time.
 
@@ -84,4 +96,4 @@ local ok, why = pcall(city.order, "tax " .. rate)
 
 ## Older versions
 
-A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. If the mod is no use like that, put `requires="scripts"` in its `<mod>`, and they skip it with a message.
+A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. If the mod is no use like that, put `requires="scripts"` in its `<mod>`, and they skip it with a message.

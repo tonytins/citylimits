@@ -2,15 +2,21 @@ import Foundation
 
 /// A region's rules: everything its cities run on in one file, `rules` version 1. It has every
 /// value written out, the zone types, and the mods they came from, so it reads the same whatever
-/// is installed where it's read. Art is named by its SHA-256 hash, and is kept beside it.
+/// is installed where it's read. Art and scripts are named by their SHA-256 hashes, and kept beside it.
 public enum RulesFile {
     public static let artExtension = "png"
+    public static let scriptExtension = "lua"
     private static let hashDigits = 64
 
     /// Whether a name is one that art goes by here: 64 lowercase hexadecimal digits and `.png`.
-    public static func isArtName(_ name: String) -> Bool {
+    public static func isArtName(_ name: String) -> Bool { isHash(name, artExtension) }
+
+    /// The same for a script, with `.lua`.
+    public static func isScriptName(_ name: String) -> Bool { isHash(name, scriptExtension) }
+
+    private static func isHash(_ name: String, _ type: String) -> Bool {
         let parts = name.utf8.split(separator: UInt8(ascii: "."), omittingEmptySubsequences: false)
-        return parts.count == 2 && parts[0].count == hashDigits && parts[1].elementsEqual(artExtension.utf8)
+        return parts.count == 2 && parts[0].count == hashDigits && parts[1].elementsEqual(type.utf8)
             && parts[0].allSatisfy { (0x30...0x39).contains($0) || (0x61...0x66).contains($0) }
     }
 }
@@ -18,8 +24,9 @@ public enum RulesFile {
 extension CityDefinitions {
     /// These definitions as a rules file. `art` gives the name each art file goes by there, or nil
     /// to leave it out: a zone type then draws as its core zone does, a building as what it stands on,
-    /// and an advisor has the game's portrait or none.
-    public func rules(art: (_ path: String) -> String?) -> String {
+    /// and an advisor has the game's portrait or none. `script` gives the name each mod's script goes by,
+    /// or nil to leave it out.
+    public func rules(art: (_ path: String) -> String?, script: (_ source: String) -> String? = { _ in nil }) -> String {
         let types = zoneTypes.values.sorted { $0.id < $1.id }.map { type in
             let icon = type.icon.flatMap(art)
             let files = [("drawings", type.drawings.flatMap(art)), ("icon", icon), ("selectedIcon", icon == nil ? nil : type.selectedIcon.flatMap(art))]
@@ -27,13 +34,14 @@ extension CityDefinitions {
                 "zoneType", [("id", type.id), ("on", SpecFormat.id(of: type.use))] + Self.numbers(of: type),
                 children: (files.contains { $0.1 != nil } ? [XMLTag("art", files)] : []) + type.notes.tags)
         }
-        let applied = mods.map { XMLTag("mod", [("id", $0.id), ("name", $0.name), ("author", $0.author), ("version", $0.version)] + $0.added.attributes) }
+        let applied = mods.map { XMLTag("mod", [("id", $0.id), ("name", $0.name), ("author", $0.author), ("version", $0.version), ("script", $0.script.flatMap(script))] + $0.added.attributes) }
         let definitions = XMLTag("definitions", children: specTags(art: art).flatMap(\.entries) + types)
         return XMLTag("rules", SchemaLinks.attributes(for: "rules"), children: applied + [definitions]).document()
     }
 
-    /// Reads a rules file, with its art in `folder`. Whether the art is there isn't looked at.
-    public init(rules text: String, art folder: URL) throws(FormatError) {
+    /// Reads a rules file, with its art in `folder`. Whether the art is there isn't looked at. `script`
+    /// gives a mod's script by its name, for whoever is to run it.
+    public init(rules text: String, art folder: URL, script: (_ name: String) -> String? = { _ in nil }) throws(FormatError) {
         guard text.utf8.count <= SpecFormat.maxFileBytes else {
             throw FormatError("the rules are \(text.utf8.count) bytes; the most is \(SpecFormat.maxFileBytes).")
         }
@@ -48,7 +56,10 @@ extension CityDefinitions {
             let id = try mod.requiredString("id")
             guard SpecFormat.isValidId(id) else { throw FormatError("\(mod.at("id")): '\(id)' needs to be lowercase letters, digits, and single hyphens.") }
             guard let name = try mod.shortText("name") else { throw FormatError("\(mod.at("name")): is required.") }
-            mods.append(AppliedMod(id: id, name: name, version: try mod.shortText("version"), author: try mod.shortText("author"), added: ModAdditions(of: &mod)))
+            let file = mod.string("script")
+            guard file.map(RulesFile.isScriptName) != false else { throw FormatError("\(mod.at("script")): doesn't go by its hash.") }
+            mods.append(AppliedMod(
+                id: id, name: name, version: try mod.shortText("version"), author: try mod.shortText("author"), added: ModAdditions(of: &mod), script: file.flatMap(script)))
             mod.finish()
         }
         guard var definitions = try root.object("definitions") else { throw FormatError("they have no <definitions>.") }

@@ -115,6 +115,9 @@ public enum HostLine: Equatable, Sendable {
     case elected(String, city: String)
     /// The host cheated in a city.
     case cheated(RegionLand.Quarter, CityCommand)
+    /// A mod's script cheated in a city, by the mod's id. It comes once for each script and city while a
+    /// region is open, with the first cheat, and to a newcomer too.
+    case scriptCheated(RegionLand.Quarter, mod: String, CityCommand)
 
     /// The most bytes a `data`, `picture`, or `tiles` line carries, in whole base64.
     public static let dataBytes = 6138
@@ -152,6 +155,7 @@ public enum HostLine: Equatable, Sendable {
         case .announced(let text): "announced \(text)"
         case .elected(let name, let city): "elected \(name.utf8.count) \(name) \(city)"
         case .cheated(let quarter, let command): "cheated \(quarter.rawValue) \(command.line)"
+        case .scriptCheated(let quarter, let mod, let command): "scriptcheated \(quarter.rawValue) \(mod) \(command.line)"
         }
     }
 
@@ -222,6 +226,11 @@ public enum HostLine: Equatable, Sendable {
             let (quarter, command) = (try words.quarter(), try CityCommand(line: words.rest))
             guard command.isCheat else { throw Words.problem }
             self = .cheated(quarter, command)
+        case "scriptcheated":
+            let (quarter, mod) = (try words.quarter(), words.next())
+            let command = try CityCommand(line: words.rest)
+            guard SpecFormat.isValidId(mod), command.isCheat else { throw Words.problem }
+            self = .scriptCheated(quarter, mod: mod, command)
         default: throw Words.problem
         }
     }

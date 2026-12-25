@@ -1,4 +1,4 @@
-import CityLimitsCore
+@testable import CityLimitsCore
 import Foundation
 import Testing
 
@@ -42,6 +42,25 @@ struct RegionRulesTests {
 
             try Data("<rules".utf8).write(to: folder.appendingPathComponent(RegionRules.fileName))
             #expect(throws: FormatError.self) { try RegionRules.kept(in: folder) }
+        }
+    }
+
+    @Test func aRegionKeepsItsModsScripts() throws {
+        try withFolder { folder in
+            var installed = CityDefinitions.base
+            installed.mods = [AppliedMod(id: "aid", name: "Aid", script: "memory = 'é'"), AppliedMod(id: "plain", name: "Plain"), AppliedMod(id: "twin", name: "Twin", script: "memory = 'é'")]
+            try RegionRules(of: installed) { Issue.record("\($0)") }.keep(in: folder)
+            #expect(try RegionRules.kept(in: folder) { Issue.record("\($0)") }?.definitions == installed)
+            let scripts = folder.appendingPathComponent("scripts")
+            let names = try FileManager.default.contentsOfDirectory(atPath: scripts.path)
+            #expect(names.count == 1)
+            // One that was changed by hand isn't what the region was given.
+            try Data("memory = 2".utf8).write(to: scripts.appendingPathComponent(names[0]))
+            var warnings: [String] = []
+            #expect(try RegionRules.kept(in: folder) { warnings.append($0) }?.definitions.mods.map(\.script) == [nil, nil, nil])
+            #expect(warnings.count == 2)
+            try RegionRules(of: .base) { _ in }.keep(in: folder)
+            #expect(try FileManager.default.contentsOfDirectory(atPath: scripts.path).isEmpty)
         }
     }
 

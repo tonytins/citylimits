@@ -13,7 +13,7 @@ A mod can:
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
 - **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them, and when and how often each is told.
 - **Add buildings**, with a price, money, effects, and a drawing of their own, bought from the Civic group of the tools or offered as [a deal](./tuning.md#deals).
-- **Bring [a script](./scripts.md)** that hears of each month and year, and gives the city orders, in a city played alone.
+- **Bring [a script](./scripts.md)** that hears of each month and year, and gives the city orders.
 - **Add public services**, such as education or health, which your buildings provide, with a line in the budget and a map in the data views.
 
 It can't change how the city itself works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
@@ -84,7 +84,7 @@ The two `xsi` lines are optional. They tell an editor such as VS Code where the 
 
 ## Playing with friends
 
-Only [a region's host](../hosting.md#its-mods) needs the mod. Everyone who joins gets its rules and art from the host, and sees its name and author under Mods. Scripts don't run in a region yet.
+Only [a region's host](../hosting.md#its-mods) needs the mod. Everyone who joins gets its rules and art from the host, and sees its name and author under Mods. The host runs [the scripts](./scripts.md#in-a-region).
 
 Art has limits in a region, as everyone fetches it:
 

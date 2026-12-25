@@ -237,6 +237,9 @@ final class RegionPlay {
             case .announced(let text): hearSaid(gameText.string(RegionText.hostSaid, RegionRole.withoutIcons(text)))
             case .elected(let name, let city): advise(RegionRole.mayor.line(.elected, name, city))
             case .cheated(let quarter, let command): hearSaid(gameText.string(RegionText.hostCheated, link.settled[quarter] ?? quarter.rawValue, command.line))
+            case .scriptCheated(let quarter, let mod, let command):
+                let name = link.mods?.first { $0.id == mod }?.name ?? mod
+                hearSaid(gameText.string(RegionText.scriptCheated, name, link.settled[quarter] ?? quarter.rawValue, command.line))
             }
         }
     }

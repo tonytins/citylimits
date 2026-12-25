@@ -31,19 +31,6 @@ public struct ModManifest: Hashable, Sendable {
     }
 }
 
-/// A mod's script, as its file has it. The core only reads it, and `citylimits-scripts` runs it.
-public struct ModScript: Hashable, Sendable {
-    /// The one file it's in, beside the mod's `mod.xml`.
-    public static let file = "script.lua"
-
-    /// The mod's id and name.
-    public var mod: String
-    public var name: String
-    public var source: String
-
-    public init(mod: String, name: String, source: String) { (self.mod, self.name, self.source) = (mod, name, source) }
-}
-
 /// A mod in the mods folder, whether or not the game plays with it.
 public struct InstalledMod: Equatable, Sendable {
     public enum State: Equatable, Sendable {
@@ -69,6 +56,8 @@ public enum SpecFolders {
     public static let maxFiles = 64
     public static let maxDepth = 8
     public static let manifest = "mod.xml"
+    /// The one file a mod's script is in, beside its `mod.xml`.
+    public static let script = "script.lua"
     /// What 0.5's mods had in its place, and the files 0.5 kept in `common/`.
     static let oldManifest = "mod.json"
     private static let oldBaseFiles = ["zones.json", "power.json", "services.json", "facilities.json", "infrastructure.json", "economy.json", "ordinances.json"]
@@ -94,8 +83,8 @@ public enum SpecFolders {
                     try walk(entry, path, depth: depth + 1)
                 } else if name.lowercased().hasSuffix(".cst"), !name.hasPrefix("."), !tables.contains(path) {
                     coreLog.warning("\(folder.lastPathComponent)/\(path): isn't a table this version knows, so it's ignored. It knows \(tables.joined(separator: ", ")).")
-                } else if name.lowercased().hasSuffix(".lua"), !name.hasPrefix("."), path != ModScript.file {
-                    coreLog.warning("\(folder.lastPathComponent)/\(path): isn't run. A mod has one script, \(ModScript.file), beside its \(manifest).")
+                } else if name.lowercased().hasSuffix(".lua"), !name.hasPrefix("."), path != script {
+                    coreLog.warning("\(folder.lastPathComponent)/\(path): isn't run. A mod has one script, \(script), beside its \(manifest).")
                 } else if isXML(name) && path != manifest {
                     paths.append(path)
                     guard paths.count <= maxFiles else { throw FormatError("it holds more than \(maxFiles) spec files.") }
@@ -145,8 +134,8 @@ public enum SpecFolders {
         }
     }
 
-    /// What a folder of mods comes to. The scripts are those of the mods that were applied.
-    typealias LoadedMods = (definitions: CityDefinitions, ticker: ModTicker, scripts: [ModScript], mods: [InstalledMod], problems: [String])
+    /// What a folder of mods comes to.
+    typealias LoadedMods = (definitions: CityDefinitions, ticker: ModTicker, mods: [InstalledMod], problems: [String])
 
     /// Every mod in a folder, in id order, and `start` with those applied that have no mistake and
     /// aren't in `off`, which names them by folder. The problems are the folder's own.
@@ -155,23 +144,22 @@ public enum SpecFolders {
     ) -> LoadedMods {
         var (definitions, ticker) = (start, startingTicker)
         var installed: [InstalledMod] = []
-        var scripts: [ModScript] = []
         var problems: [String] = []
-        guard FileManager.default.fileExists(atPath: folder.path) else { return (definitions, ticker, scripts, installed, problems) }
+        guard FileManager.default.fileExists(atPath: folder.path) else { return (definitions, ticker, installed, problems) }
         var mods: [URL]
         do {
             mods = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey])
                 .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
                 .sorted { $0.lastPathComponent.utf8.lexicographicallyPrecedes($1.lastPathComponent.utf8) }
         } catch {
-            return (definitions, ticker, scripts, installed, ["The mods folder '\(folder.path)' could not be read: \(error.localizedDescription)"])
+            return (definitions, ticker, installed, ["The mods folder '\(folder.path)' could not be read: \(error.localizedDescription)"])
         }
         if mods.count > maxMods {
             problems.append("The mods folder holds \(mods.count) mods; only the first \(maxMods) by name are read.")
             mods = Array(mods.prefix(maxMods))
         }
         for mod in mods {
-            let name = mod.lastPathComponent, scriptFile = mod.appendingPathComponent(ModScript.file)
+            let name = mod.lastPathComponent, scriptFile = mod.appendingPathComponent(script)
             let hasScript = FileManager.default.fileExists(atPath: scriptFile.path)
             var info: ModManifest?
             do throws(FormatError) {
@@ -183,21 +171,20 @@ public enum SpecFolders {
                 let manifest = try readManifest(mod)
                 info = manifest
                 var applied = try applying(mod, to: definitions, ticker)
-                let script = hasScript ? ModScript(mod: manifest.id, name: manifest.name, source: try readBounded(scriptFile)) : nil
+                let source = hasScript ? try readBounded(scriptFile) : nil
                 // One with nothing but lines for the ticker leaves a city as it is, so no city keeps it.
                 if applied.definitions != definitions || applied.ticker == ticker || hasScript {
                     applied.definitions.mods.append(AppliedMod(
                         id: manifest.id, name: manifest.name, version: nil, author: manifest.author,
-                        added: ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions))))
+                        added: ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions)), script: source))
                 }
                 (definitions, ticker) = applied
-                if let script { scripts.append(script) }
                 installed.append(InstalledMod(folder: name, info: info, state: .on, hasScript: hasScript))
             } catch {
                 installed.append(InstalledMod(folder: name, info: info, state: .skipped(error.message), hasScript: hasScript))
             }
         }
-        return (definitions, ticker, scripts, installed, problems)
+        return (definitions, ticker, installed, problems)
     }
 
     /// Definitions and a ticker with a folder's spec files on top, and then the words in its tables.

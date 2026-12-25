@@ -43,6 +43,8 @@ final class HostSession {
     private var isDonePlaying = false
     // The host's own city, as of the last frame.
     private var ownCity: String?
+    // The mods whose scripts the host has been told were stopped.
+    private var stoppedScripts: Set<String> = []
     // Whether the host has been taken into the region, which happens by itself once.
     private var hasEntered = false
     // Whether they're on the way in, so nothing else is shown meanwhile.
@@ -82,6 +84,7 @@ final class HostSession {
     private func tryAgain() {
         splash.manager.close(progress.frame)
         closing = nil
+        stoppedScripts = []
         hosted = region.open(port: port, version: version, definitions: definitions)
         hear()
     }
@@ -105,6 +108,16 @@ final class HostSession {
             case .left(let visitor) where visitor.fingerprint != me && visitor.role == .mayor: play?.advise(visitor.role.line(.leftNews, visitor.name))
             case .founded(let visitor, _, let name) where visitor.fingerprint != me:
                 play?.advise(visitor.role.line(.foundedNews, visitor.name, name))
+            // The console is about the host's own city.
+            case .scriptSaid(let line, let city):
+                gameLog.info("\(city): \(line)")
+                if city == ownCity { play?.screen?.sayInConsole(line) }
+            case .scriptStopped(let mod, let city, let reason):
+                if city == ownCity { play?.screen?.sayInConsole("\(mod)'s script was stopped: \(reason)") }
+                // It most likely stops in every city, and once is enough to know.
+                guard stoppedScripts.insert(mod).inserted else { return }
+                let line = gameText.string(AlertText.scriptStopped, mod)
+                if let play { play.advise(line) } else { desk.say(line, isProblem: true) }
             // A host who plays hears it as a mayor does.
             case .said(let visitor, let text) where play == nil:
                 let line = visitor.role.saying(text, by: visitor.name)

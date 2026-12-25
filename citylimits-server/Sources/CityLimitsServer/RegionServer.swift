@@ -109,6 +109,9 @@ extension RegionHost.Notice {
         case .left(let visitor): Self.json("left", visitor)
         case .founded(let visitor, let city, _): Self.json("founded", visitor, [("city", .string(city))])
         case .said(let visitor, let text): Self.json("said", visitor, [("text", .string(text))])
+        case .scriptSaid(let line, let city): .object([("event", .string("scriptSaid")), ("city", .string(city)), ("text", .string(line))])
+        case .scriptStopped(let mod, let city, let reason):
+            .object([("event", .string("scriptStopped")), ("city", .string(city)), ("mod", .string(mod)), ("reason", .string(reason))])
         }
     }
 

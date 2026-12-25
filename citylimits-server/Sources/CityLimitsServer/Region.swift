@@ -1,5 +1,6 @@
 import CityLimitsCore
 import CityLimitsNetwork
+import CityLimitsScripts
 import Foundation
 
 /// A city in a region, in its quarter of the land.
@@ -64,6 +65,23 @@ public final class Region {
     var onChecksum: ((_ id: String, _ step: Int, _ checksum: UInt64) -> Void)?
     /// Told what a city has heard of the others.
     var onTold: ((_ id: String, _ step: Int, _ command: CityCommand) -> Void)?
+    /// Told what comes of the cities' scripts, and first of what came of them as the region opened.
+    var onScripts: ((_ id: String, _ news: CityScripts.News) -> Void)? {
+        didSet {
+            guard let onScripts else { return }
+            for (id, news) in untoldNews { onScripts(id, news) }
+            untoldNews = []
+        }
+    }
+    private var untoldNews: [(id: String, news: CityScripts.News)] = []
+    private static let mostUntoldNews = 500
+
+    // Each city's mods' scripts, by its quarter.
+    private var scripts: [RegionLand.Quarter: CityScripts] = [:]
+    // What a city's scripts have done since it was last written down.
+    private var scripted: [CommandLog.Entry] = []
+    // What scripts did that the city next door has yet to hear of.
+    private var untoldOrders: [(command: CityCommand, city: RegionCity)] = []
 
     public var date: GameDate { CityCalendar.date(at: step / CityCalendar.stepsPerCount) }
 
@@ -98,7 +116,7 @@ public final class Region {
         year = basics.year
         land = basics.keepsLand ? try Self.keptLand(in: folder, seed: seed, size: basics.size) : RegionLand(seed: seed)
         lock = try FolderLock(folder.appendingPathComponent(Self.lockName))
-        var rules = try RegionRules.kept(in: folder)
+        var rules = try RegionRules.kept(in: folder, warn: warn)
         let taken = rules == nil ? RegionRules(of: definitions, warn: warn) : nil
         if let taken { rules = (taken.text, try taken.definitions(in: folder)) }
         let definitions = rules?.definitions ?? definitions
@@ -135,11 +153,15 @@ public final class Region {
             return
         }
         if hadOwnDates, cities.contains(where: { $0.city.tickCount != step }) { throw FormatError("The region's cities are at different dates, and have to be brought together before they share a clock.") }
+        // Before they catch up, so the scripts hear again what a region that was killed hadn't written down.
+        for city in cities { runScripts(of: city) }
         for city in cities where city.city.tickCount < step {
             city.city.run(steps: step - city.city.tickCount)
+            if let failure { throw failure }
             try city.journal.mark(city.city)
         }
         for city in cities { try settle(city) }
+        try tellOthersOfScripts()
     }
 
     private static func keptLand(in folder: URL, seed: Int32, size: RegionLand.Size) throws(FormatError) -> RegionLand {
@@ -275,6 +297,7 @@ public final class Region {
         let journal = try CityJournal.start(city, in: citiesFolder.appendingPathComponent(quarter.rawValue))
         let place = cities.firstIndex { $0.quarter.number > quarter.number } ?? cities.endIndex
         cities.insert(RegionCity(quarter: quarter, city: city, journal: journal), at: place)
+        runScripts(of: cities[place])
     }
 
     /// Has a city do what its player asked, at the step it's at. `taken` hears of it once the city
@@ -288,6 +311,10 @@ public final class Region {
             taken()
             try tellOthers(of: command, by: city)
         }
+        scripts[city.quarter]?.catchUp()
+        if let failure { throw failure }
+        try tellOthersOfScripts()
+        if city.journal.isLong, !city.city.holdsSaving { save(city) }
         return result
     }
 
@@ -329,14 +356,70 @@ public final class Region {
             let next = min(month, end)
             for city in cities {
                 city.city.run(steps: next - now)
+                if let failure { throw failure }
                 guard next == month else { continue }
                 try mark(city)
-                if next - city.savedStep >= CityCalendar.stepsPerYear, !city.city.holdsSaving { save(city) }
+                if next - city.savedStep >= CityCalendar.stepsPerYear || city.journal.isLong, !city.city.holdsSaving { save(city) }
             }
             now = next
             step = max(step, now)
+            // Only now, as some of the cities were behind the one whose script it was.
+            try tellOthersOfScripts()
         }
     }
+
+    // MARK: Scripts
+
+    private func runScripts(of city: RegionCity) {
+        scripts[city.quarter] = CityScripts(of: city.city) { [unowned self] news in hear(news, from: city) }
+    }
+
+    private func hear(_ news: CityScripts.News, from city: RegionCity) {
+        switch news {
+        case .ordered(_, let command): scripted.append(.command(command))
+        case .remembers(let mod, let memory): return scripted.append(.memory(mod: mod.id, memory))
+        case .answered: return writeDownScripts(of: city)
+        case .stopped(let mod, let reason): warn("\(city.id): \(mod.name)'s script was stopped: \(reason)")
+        case .said: break
+        }
+        if let onScripts { onScripts(city.id, news) } else if untoldNews.count < Self.mostUntoldNews { untoldNews.append((city.id, news)) }
+    }
+
+    // The city's log has all of what its scripts did at once, and then its players hear of the commands.
+    private func writeDownScripts(of city: RegionCity) {
+        let entries = scripted
+        scripted = []
+        guard !entries.isEmpty, failure == nil else { return }
+        let commands = entries.compactMap { if case .command(let command) = $0 { command } else { nil } }
+        let toTell = commands.filter(Self.concernsOthers)
+        let step = city.city.tickCount
+        do throws(FormatError) {
+            // As a player's, what the city next door will hear of is on the disk first.
+            try writing { () throws(FormatError) in try city.journal.add(entries, at: step, synchronize: !toTell.isEmpty) }
+        } catch {
+            // `failure` stops the region once the city is out of its step.
+            return
+        }
+        untoldOrders += toTell.map { ($0, city) }
+        for command in commands { onTold?(city.id, step, command) }
+    }
+
+    private func tellOthersOfScripts() throws(FormatError) {
+        let orders = untoldOrders
+        untoldOrders = []
+        // The scripts there hear of it after their city's next step, so two that answer each other can't
+        // hold the clock up.
+        for (command, city) in orders { try tellOthers(of: command, by: city) }
+    }
+
+    private static func concernsOthers(_ command: CityCommand) -> Bool {
+        switch command {
+        case .sendMoney, .breakDeal, .power: true
+        default: false
+        }
+    }
+
+    // MARK: The cities next door
 
     // Tells a city how the ones beside it are now, where that has changed.
     private func tellNextDoor(_ city: RegionCity) throws(FormatError) {
@@ -457,7 +540,10 @@ public final class Region {
     /// saved. Those keep their last save and their log, which open as the same city.
     @discardableResult
     public func save() throws(FormatError) -> [String] {
+        // What they've yet to hear wouldn't be in a save.
+        for city in cities { scripts[city.quarter]?.catchUp() }
         if let failure { throw failure }
+        try tellOthersOfScripts()
         var unsaved: [String] = []
         for city in cities where city.city.holdsSaving || !save(city) {
             try mark(city)

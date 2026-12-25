@@ -1,5 +1,6 @@
 import CityLimitsCore
 import CityLimitsNetwork
+import CityLimitsScripts
 import Foundation
 
 /// A region with its doors open. It answers the players who connect, asks the host about
@@ -18,6 +19,10 @@ public final class RegionHost {
         case left(Visitor)
         case founded(Visitor, city: String, named: String)
         case said(Visitor, String)
+        /// A mod's script in a city printed something, or was refused something, as a line that names the mod.
+        case scriptSaid(String, city: String)
+        /// A mod's script in a city was stopped, by the mod's name.
+        case scriptStopped(String, city: String, reason: String)
     }
 
     /// Someone who has proved who they are. The name is what they call themselves.
@@ -106,6 +111,10 @@ public final class RegionHost {
     // How long each city's mayor has had with it, by the city's id.
     private var playerTimes: [String: PlayerTime] = [:]
     private var connections: [Int: Connection] = [:]
+    // The first cheat of each mod's script in each city, for those who come later to hear of too.
+    private var scriptCheats: [(quarter: RegionLand.Quarter, mod: String, command: CityCommand)] = []
+    // What came of scripts since the host was last told.
+    private var scriptNotices: [Notice] = []
 
     /// Opens a region to players. Its identity and what the host decides are kept in the region's
     /// folder, so players find the same host wherever the folder goes.
@@ -121,6 +130,7 @@ public final class RegionHost {
         }
         region.onChecksum = { [weak self] id, step, checksum in self?.tell(.check(step, checksum), ofCity: id) }
         region.onTold = { [weak self] id, step, command in self?.tell(.at(step, command), ofCity: id) }
+        region.onScripts = { [weak self] id, news in self?.hear(news, in: id) }
         for city in region.cities { try setDisasters([], in: city.id) }
     }
 
@@ -266,6 +276,19 @@ public final class RegionHost {
         return result
     }
 
+    private func hear(_ news: CityScripts.News, in id: String) {
+        switch news {
+        case .said(let line): scriptNotices.append(.scriptSaid(line, city: id))
+        case .stopped(let mod, let reason): scriptNotices.append(.scriptStopped(mod.name, city: id, reason: reason))
+        case .ordered(_, .rename): carryOn { () throws(FormatError) in tellSettled(try region.city(id)) }
+        case .ordered(let mod, let command) where command.isCheat:
+            guard let quarter = RegionLand.Quarter(rawValue: id), !scriptCheats.contains(where: { $0.quarter == quarter && $0.mod == mod.id }) else { return }
+            scriptCheats.append((quarter, mod.id, command))
+            for connection in connections.values where connection.isHere { say(.scriptCheated(quarter, mod: mod.id, command), to: connection) }
+        case .ordered, .remembers, .answered: break
+        }
+    }
+
     /// Founds a city nobody has yet, for the host to have someone elected or moved to.
     public func found(_ quarter: RegionLand.Quarter, name: String) throws(FormatError) {
         try region.found(quarter, name: name)
@@ -389,6 +412,7 @@ public final class RegionHost {
         send(land, to: connection)
         for city in region.cities { say(.settled(city.quarter, name: city.city.name), to: connection) }
         say(.welcome(visitor.role, city: city), to: connection)
+        for (quarter, mod, command) in scriptCheats { say(.scriptCheated(quarter, mod: mod, command), to: connection) }
         for other in connections.values.sorted(by: { $0.id < $1.id }) where other.isHere && other.id != connection.id {
             if let watcher = other.visitor, watcher.role != .mayor { say(.watching(watcher.name, watcher.role), to: connection) }
             if visitor.role != .mayor { say(.watching(visitor.name, visitor.role), to: other) }
@@ -571,6 +595,9 @@ public final class RegionHost {
     /// Throws once the region can't go on.
     public func advance(_ seconds: Double) throws(FormatError) {
         if let failure = region.failure { throw failure }
+        let notices = scriptNotices
+        scriptNotices = []
+        notices.forEach(onNotice)
         for connection in Array(connections.values) { watch(connection, seconds) }
         if connections.values.contains(where: \.isMayor), !region.cities.isEmpty {
             try keepPlayerTime(seconds)

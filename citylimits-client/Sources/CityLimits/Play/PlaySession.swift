@@ -45,11 +45,10 @@ final class PlaySession {
     private var autosave = Autosave()
     private var autosaveDue = false
 
-    /// Plays a city: a new one, or one opened from `file`, which is then the file Ctrl+S saves to. The
-    /// scripts are those of the mods it runs on.
+    /// Plays a city: a new one, or one opened from `file`, which is then the file Ctrl+S saves to.
     init(
         city: CitySimulation, file: URL? = nil, assets: GameAssets, settings: SettingsKeeper, citiesFolder: URL, exportsFolder: URL, photosFolder: URL, unsaved: UnsavedNote,
-        definitions: @escaping () -> CityDefinitions, words: TickerText, scripts: [ModScript]
+        definitions: @escaping () -> CityDefinitions, words: TickerText
     ) {
         screen = CityScreen(city: city, assets: assets, speed: settings.settings.speed, words: words)
         screen.photosFolder = photosFolder
@@ -101,17 +100,20 @@ final class PlaySession {
             screen.advise(gameText.string(AlertText.meetGoals, challenge.name, challenge.ends))
         }
         self.scripts = CityScripts(
-            of: city, scripts,
-            onLog: { [unowned self] line in
+            of: city, onRun: { [unowned self] months in screen.runAhead(months: months) }
+        ) { [unowned self] news in
+            switch news {
+            case .said(let line):
                 gameLog.info("\(line)")
                 screen.sayInConsole(line)
-            },
-            onRun: { [unowned self] months in screen.runAhead(months: months) }
-        ) { [unowned self] mod, reason in
-            let line = "\(mod.name)'s script was stopped: \(reason)"
-            warn(line)
-            screen.sayInConsole(line)
-            advise(gameText.string(AlertText.scriptStopped, mod.name))
+            case .stopped(let mod, let reason):
+                let line = "\(mod.name)'s script was stopped: \(reason)"
+                warn(line)
+                screen.sayInConsole(line)
+                advise(gameText.string(AlertText.scriptStopped, mod.name))
+            // The city has them, and nobody else needs to hear.
+            case .ordered, .remembers, .answered: break
+            }
         }
     }
 

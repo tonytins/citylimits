@@ -1,3 +1,5 @@
+import Foundation
+
 /// What players did to a city, in order, each command at the step it was taken, with checksums
 /// along the way. The same city replayed from its log comes out as it was played.
 public struct CommandLog: Equatable, Sendable {
@@ -9,6 +11,8 @@ public struct CommandLog: Equatable, Sendable {
         case command(CityCommand)
         /// What the city's checksum was before its next step.
         case checksum(UInt64)
+        /// What a mod's script remembers from here on, or nil for nothing. No checksum covers it.
+        case memory(mod: String, String?)
     }
 
     /// The step the city was at when the log began, and its checksum then.
@@ -40,7 +44,7 @@ public struct CommandLog: Equatable, Sendable {
             if step != startStep { return false }
             return switch entry {
             case .checksum, .command(.setDisasters): true
-            case .command: false
+            case .command, .memory: false
             }
         }
     }
@@ -63,6 +67,7 @@ public struct CommandLog: Equatable, Sendable {
                 }
             case .checksum(let expected):
                 guard city.checksum() == expected else { throw FormatError("By step \(step), the city isn't as it was played.") }
+            case .memory(let mod, let memory): city.remember(memory, forScriptOf: mod)
             }
         }
     }
@@ -88,7 +93,20 @@ extension CommandLog {
         switch entry {
         case .command(let command): "\(step) \(command.line)"
         case .checksum(let checksum): "\(step) checksum \(checksum.hex)"
+        case .memory(let mod, let memory): "\(step) \(memoryWord)\(mod) \(memory ?? noMemory)"
         }
+    }
+
+    private static let memoryWord = "memory "
+    private static let noMemory = "none"
+
+    /// A log's text without what scripts remember, which only whoever runs them needs.
+    public static func withoutMemories(_ log: Data) -> Data {
+        let end = UInt8(ascii: "\n"), space = UInt8(ascii: " ")
+        guard log.range(of: Data(" \(memoryWord)".utf8)) != nil else { return log }
+        return Data(log.split(separator: end, omittingEmptySubsequences: true).filter { line in
+            !line.drop { $0 != space }.dropFirst().starts(with: memoryWord.utf8)
+        }.map { $0 + [end] }.joined())
     }
 
     /// Reads a log from its text.
@@ -115,6 +133,11 @@ extension CommandLog {
                 throw FormatError("line \(number): a checksum is 16 hexadecimal digits.")
             }
             return (step, .checksum(checksum))
+        }
+        if parts[1].hasPrefix(memoryWord) {
+            let words = parts[1].utf8.dropFirst(memoryWord.utf8.count).split(separator: UInt8(ascii: " "), maxSplits: 1).map { String(Substring($0)) }
+            guard words.count == 2, SpecFormat.isValidId(words[0]) else { throw FormatError("line \(number): memory needs a mod's id, and what its script remembers.") }
+            return (step, .memory(mod: words[0], words[1] == noMemory ? nil : words[1]))
         }
         do throws(FormatError) {
             return (step, .command(try CityCommand(line: parts[1])))

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import CityLimitsCore
@@ -209,6 +210,25 @@ struct CommandLogTests {
         try CommandLog(text: log.text()).replay(on: SimulationParityTests.scriptedTown(nuclear: true))
     }
 
+    @Test func aLogHoldsWhatScriptsRemember() throws {
+        let city = CitySimulation(map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 1)
+        let start = CommandLog(of: city).text()
+        let text = start + """
+            0 memory aid {"string":"a memory b"}
+            0 memory night-edition 1
+            3 memory night-edition none
+
+            """
+        let log = try CommandLog(text: text)
+        #expect(log.entries.dropFirst().map(\.entry) == [.memory(mod: "aid", #"{"string":"a memory b"}"#), .memory(mod: "night-edition", "1"), .memory(mod: "night-edition", nil)])
+        #expect(log.text() == text && !log.isFresh)
+        try log.replay(on: city)
+        #expect(city.scriptMemories == ["aid": #"{"string":"a memory b"}"#])
+        let sent = CommandLog.withoutMemories(Data((text + "4 rename A memory of it\n").utf8))
+        #expect(String(decoding: sent, as: UTF8.self) == start + "4 rename A memory of it\n")
+        #expect(CommandLog.withoutMemories(Data(start.utf8)) == Data(start.utf8))
+    }
+
     @Test func aReplaySaysWhenACityIsNotAsItWasPlayed() throws {
         let log = Self.town.log
         func problem(_ text: String, on city: CitySimulation = SimulationParityTests.scriptedTown()) -> String? {
@@ -233,6 +253,7 @@ struct CommandLogTests {
         "citylimits-log 1\n0 checksum 12\n", "citylimits-log 1\n0 checksum +00000000000000f\n", "citylimits-log 1\n-1 checksum 0000000000000000\n",
         "citylimits-log 1\n0 checksum 0000000000000000\n\n0 tax 5\n", "citylimits-log 1\n0 checksum 0000000000000000\n99999999999999999999 tax 5\n",
         "citylimits-log 1\n0 checksum 0000000000000000\n1 quit\n",
+        "citylimits-log 1\n0 checksum 0000000000000000\n1 memory aid\n", "citylimits-log 1\n0 checksum 0000000000000000\n1 memory ../x 1\n",
     ])
     func textThatIsNoLogIsRefused(text: String) {
         #expect(throws: FormatError.self) { try CommandLog(text: text) }
