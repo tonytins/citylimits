@@ -79,6 +79,56 @@
     <Text name="policeSoFar" x="326" y="88" width="90" height="14" style="figure" alignment="right"/>
     <Text name="policeYearEnd" x="428" y="88" width="90" height="14" style="value" alignment="right"/>
     <Text name="policeYearEndNone" x="428" y="88" width="90" height="14" style="dim" alignment="right"/>
+    <!-- Mods' public services, under police. The game names those there are, hides the rest, and moves what's
+         under them down to make room, as far as the window has to grow. -->
+    <Text name="service1Label" x="22" y="89" width="122" height="14" style="figure"/>
+    <Slider name="service1" x="148" y="89" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="service1Percent" x="282" y="89" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="service1SoFar" x="326" y="89" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="service1YearEnd" x="428" y="89" width="90" height="14" style="value" alignment="right"/>
+    <Text name="service1YearEndNone" x="428" y="89" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="service2Label" x="22" y="90" width="122" height="14" style="figure"/>
+    <Slider name="service2" x="148" y="90" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="service2Percent" x="282" y="90" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="service2SoFar" x="326" y="90" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="service2YearEnd" x="428" y="90" width="90" height="14" style="value" alignment="right"/>
+    <Text name="service2YearEndNone" x="428" y="90" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="service3Label" x="22" y="91" width="122" height="14" style="figure"/>
+    <Slider name="service3" x="148" y="91" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="service3Percent" x="282" y="91" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="service3SoFar" x="326" y="91" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="service3YearEnd" x="428" y="91" width="90" height="14" style="value" alignment="right"/>
+    <Text name="service3YearEndNone" x="428" y="91" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="service4Label" x="22" y="92" width="122" height="14" style="figure"/>
+    <Slider name="service4" x="148" y="92" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="service4Percent" x="282" y="92" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="service4SoFar" x="326" y="92" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="service4YearEnd" x="428" y="92" width="90" height="14" style="value" alignment="right"/>
+    <Text name="service4YearEndNone" x="428" y="92" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="service5Label" x="22" y="93" width="122" height="14" style="figure"/>
+    <Slider name="service5" x="148" y="93" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="service5Percent" x="282" y="93" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="service5SoFar" x="326" y="93" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="service5YearEnd" x="428" y="93" width="90" height="14" style="value" alignment="right"/>
+    <Text name="service5YearEndNone" x="428" y="93" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="service6Label" x="22" y="94" width="122" height="14" style="figure"/>
+    <Slider name="service6" x="148" y="94" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="service6Percent" x="282" y="94" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="service6SoFar" x="326" y="94" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="service6YearEnd" x="428" y="94" width="90" height="14" style="value" alignment="right"/>
+    <Text name="service6YearEndNone" x="428" y="94" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="service7Label" x="22" y="95" width="122" height="14" style="figure"/>
+    <Slider name="service7" x="148" y="95" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="service7Percent" x="282" y="95" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="service7SoFar" x="326" y="95" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="service7YearEnd" x="428" y="95" width="90" height="14" style="value" alignment="right"/>
+    <Text name="service7YearEndNone" x="428" y="95" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="service8Label" x="22" y="96" width="122" height="14" style="figure"/>
+    <Slider name="service8" x="148" y="96" width="130" height="14" maxValue="100" step="5"/>
+    <Text name="service8Percent" x="282" y="96" width="40" height="14" style="figure" alignment="right"/>
+    <Text name="service8SoFar" x="326" y="96" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="service8YearEnd" x="428" y="96" width="90" height="14" style="value" alignment="right"/>
+    <Text name="service8YearEndNone" x="428" y="96" width="90" height="14" style="dim" alignment="right"/>
     <Text name="powerLabel" x="22" y="111" width="300" height="14" style="figure" string="power"/>
     <Text name="powerSoFar" x="326" y="111" width="90" height="14" style="figure" alignment="right"/>
     <Text name="powerYearEnd" x="428" y="111" width="90" height="14" style="value" alignment="right"/>

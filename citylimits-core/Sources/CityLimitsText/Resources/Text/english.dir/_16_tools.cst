@@ -86,6 +86,9 @@
 89.namePriceAndIncome ^%s · %s · earns %s a year^
 90.serviceReaches ^%s reaches %s%% of residents^
 91.percent ^%s%%^
+// Beside the pointer while one is held: what the service reaches now, and would with it.
+92.serviceWouldReach ^%s: %s%% to %s%% of residents^
+93.serviceStillReaches ^%s: still %s%% of residents^
 
 // Undoing and redoing: how many tiles, then what it gives back or costs.
 81.undone ^Undone: %s^

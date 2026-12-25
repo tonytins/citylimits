@@ -52,8 +52,6 @@ struct PublicServiceTests {
         #expect(throws: FormatError("services.xml: \(message)")) { try CityDefinitions.base.applying([Self.xml(entries)]) }
     }
 
-    /// Funding is kept and replayed, and changes the checksum only while it isn't full, since a
-    /// region compares that with older versions'.
     @Test func aBuildingsDrawingIsReadReplacedAndTakenAway() throws {
         let folder = URL(fileURLWithPath: "/mods/schools")
         func apply(_ entry: String, to definitions: CityDefinitions) throws -> CityDefinitions { try definitions.applying([Self.xml(entry)], folder: folder) }
@@ -70,6 +68,8 @@ struct PublicServiceTests {
         #expect(throws: FormatError.self) { try apply(#"<building id="school" on="hospital"><art drawings="../school.png"/></building>"#, to: drawn) }
     }
 
+    /// Funding is kept and replayed, and changes the checksum only while it isn't full, since a
+    /// region compares that with older versions'.
     @Test func fundingIsSavedAndReplayed() throws {
         let city = Self.city(), before = city.checksum()
         var log = CommandLog(of: city)
@@ -122,6 +122,50 @@ struct PublicServiceTests {
         #expect(city.standing(on: .cover("education")) == 0)
     }
 
+    @Test func whatABuildingWouldReachIsWhatItReachesOnceBuilt() throws {
+        let sold = try Self.education.applying([Self.xml(#"<building id="college" on="hospital" price="900"/>"#)])
+        let (school, college) = (try #require(sold.building("school")), try #require(sold.building("college")))
+        let city = Self.row(definitions: sold)
+        let same = try #require(city.coverIfBuilt(school, 61, 57))
+        #expect(same.percentNow == 33 && same.percent >= 33 && same.service.id == "education")
+
+        // Far from the first, so it only adds.
+        let far = try #require(city.coverIfBuilt(college, 109, 53))
+        #expect(far.percent > 33 && far.blocks.count == 15 * 13 && far.columns == 15)
+        #expect(far.blocks[6 * 15 + 7] == .reached && far.blocks[6 * 15 + 13] == .gained && far.blocks[0] == .outOfReach)
+        #expect(city.cover(of: "education") == 33, "asking builds nothing")
+        city.perform(.build(BuildStroke(.building, 109, 53, type: "college")))
+        city.perform(.build(BuildStroke(.road, 107, 53)))
+        city.perform(.build(BuildStroke(.coalPowerPlant, 112, 53)))
+        city.tracePowerNow()
+        #expect(city.cover(of: "education") == far.percent)
+        for block in far.blocks.indices {
+            let strength = city.coverStrength(of: "education", block % 15 * 8, block / 15 * 8)
+            #expect((strength > 0) == (far.blocks[block] != .outOfReach))
+        }
+
+        // What it's funded at counts, before there's a building to pay for too.
+        let bare = Self.city(sold)
+        #expect(bare.coverIfBuilt(school, 61, 53)?.percent == 0, "nobody lives there")
+        #expect(bare.coverStrength(of: "education", 61, 53) == 0 && bare.coverIfBuilt(school, -1, 53) == nil && bare.coverIfBuilt(school, 120, 0) == nil)
+        city.perform(.build(BuildStroke(.bulldoze, 61, 53)))
+        city.perform(.build(BuildStroke(.bulldoze, 109, 53)))
+        city.perform(.setPublicServiceFunding("education", 50))
+        #expect(city.cover(of: "education") == 0 && city.coverIfBuilt(school, 61, 53)?.percent == 16)
+        let shop = try #require(try CityDefinitions.base.applying([Self.xml(#"<building id="shop" on="hospital" name="Shop"/>"#)]).building("shop"))
+        #expect(city.coverIfBuilt(shop, 61, 53) == nil)
+    }
+
+    @Test func aBudgetIsEstimatedAtOtherFunding() {
+        let city = Self.row()
+        city.run(steps: CityCalendar.stepsPerCount * 2)
+        var levels = city.budget.levels
+        levels[publicService: "education"] = 30
+        #expect(levels != city.budget.levels && city.estimateBudget(at: levels).publicServiceCost == 30 && city.estimateBudget().publicServiceCost == 100)
+        levels[publicService: "education"] = 100
+        #expect(levels == city.budget.levels)
+    }
+
     @Test func fundingCountsForCostCoverAndInfluence() throws {
         let lifts = try Self.education.applying([Self.xml(#"""
             <building id="school" on="hospital"><influences><influence effect="landValue" strength="100" reach="0"/></influences></building>
@@ -132,14 +176,16 @@ struct PublicServiceTests {
         }
         count()
         #expect(city.budget.estimated?.publicServices == [.init(service: "education", request: 100, funded: 100)])
-        #expect(city.influences.at(.landValue, 61, 53) == 100 && CityQuery(city, 61, 53)?.details == .building(money: -100, fee: nil))
+        #expect(city.influences.at(.landValue, 61, 53) == 100 && CityQuery(city, 61, 53)?.details == .building(
+            money: -100, fee: nil, service: .init(id: "education", name: "Education", funding: 100, cover: 100, reached: city.cover(of: "education"))))
         let paid = city.estimateBudget()
         #expect(paid.dealCost == 0 && paid.expenses == paid.powerCost + paid.roadFunded + 100)
 
         city.perform(.setPublicServiceFunding("education", 40))
         count()
         #expect(city.estimateBudget().publicServiceCost == 40 && city.influences.at(.landValue, 61, 53) == 40)
-        #expect(CityQuery(city, 61, 53)?.details == .building(money: -40, fee: nil))
+        #expect(CityQuery(city, 61, 53)?.details == .building(
+            money: -40, fee: nil, service: .init(id: "education", name: "Education", funding: 40, cover: 40, reached: city.cover(of: "education"))))
         // It serves two in five of those it did, so what funding saves is felt.
         let near = city.publicServiceCover.percent(of: "education", at: city.tickCount, effect: CityBudget.fullServiceEffect)
         #expect(near > 0 && city.cover(of: "education") == near * 400 / 1000)

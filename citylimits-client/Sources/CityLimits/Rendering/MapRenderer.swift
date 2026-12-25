@@ -246,6 +246,30 @@ final class MapRenderer {
             2 / camera.zoom, plan.emptyResult?.status == .refused ? Palette.refused : color)
     }
 
+    /// Where a public service would reach with one more building: outlined, and tinted where that's only
+    /// for the new one.
+    func drawCover(_ cover: CoverPreview, _ camera: ViewportCamera) {
+        let side = Float(ServiceCoverage.blockSize * Self.tileSize), line = 2 / camera.zoom
+        let (right, bottom) = (Float(city.map.width * Self.tileSize), Float(city.map.height * Self.tileSize))
+        func block(_ column: Int, _ row: Int) -> CoverPreview.Block {
+            let index = row * cover.columns + column
+            return column >= 0 && column < cover.columns && cover.blocks.indices.contains(index) ? cover.blocks[index] : .outOfReach
+        }
+        for index in cover.blocks.indices where cover.blocks[index] != .outOfReach {
+            let (column, row) = (index % cover.columns, index / cover.columns)
+            let (x, y) = (Float(column) * side, Float(row) * side)
+            // The last blocks can go past the map's edge.
+            let (width, height) = (min(side, right - x), min(side, bottom - y))
+            if cover.blocks[index] == .gained { DrawRectangleRec(Rectangle(x: x, y: y, width: width, height: height), Palette.coverGained) }
+            for (step, edge) in [
+                ((0, -1), Rectangle(x: x, y: y, width: width, height: line)), ((0, 1), Rectangle(x: x, y: y + height - line, width: width, height: line)),
+                ((-1, 0), Rectangle(x: x, y: y, width: line, height: height)), ((1, 0), Rectangle(x: x + width - line, y: y, width: line, height: height)),
+            ] where block(column + step.0, row + step.1) == .outOfReach {
+                DrawRectangleRec(edge, Palette.coverEdge)
+            }
+        }
+    }
+
     // A planned zone is new, so it shows undeveloped; a planned tile is built on or cleared, so it
     // has no shore or wood edge.
     private func drawPlanned(_ plan: BuildPlan, _ x: Int, _ y: Int) {

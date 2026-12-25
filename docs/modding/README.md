@@ -12,7 +12,8 @@ A mod can:
 - **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a button among the zones, and, if you like, buildings you drew.
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
 - **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them, and when and how often each is told.
-- **Add buildings**, with money and effects of their own, and someone to offer them as [a deal](./tuning.md#deals). They have no button or drawing of their own yet.
+- **Add buildings**, with a price, money, effects, and a drawing of their own, bought from the Civic group of the tools or offered as [a deal](./tuning.md#deals).
+- **Add public services**, such as education or health, which your buildings provide, with a line in the budget and a map in the data views.
 
 It can't change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
 
@@ -74,7 +75,7 @@ This mod makes commercial zones cost $40, calls them markets, and adds a zone of
 
 4. Start the game. Open the zones, along the bottom: commercial is $40, with a button for hotels below it, and the tile readout calls commercial zones markets.
 
-For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances, and the [parks advisor example](./examples/parks-advisor/README.md) for someone who advises the mayor, and the [night edition example](./examples/night-edition/README.md) for the news ticker.
+For a finished mod, with hotels that have numbers, art, and a say in the Query window of their own, see the [tourism example](./examples/tourism/README.md), which you can copy and change. The [bylaws example](./examples/bylaws/README.md) does the same for ordinances, the [parks advisor example](./examples/parks-advisor/README.md) for someone who advises the mayor, the [night edition example](./examples/night-edition/README.md) for the news ticker, and the [education example](./examples/education/README.md) for a public service and its buildings.
 
 A mod only lists what it changes. Everything it leaves out keeps the base game's value, so a small mod stays small.
 
@@ -87,9 +88,10 @@ Only [a region's host](../hosting.md#its-mods) needs the mod. Everyone who joins
 Art has limits in a region, as everyone fetches it:
 
 - PNG only, at most 1 MB a file, and 16 MB for all of the region's mods together
+- A building's drawing is 48 by 48 pixels anywhere
 - Icons and portraits at most 512 by 512 pixels, though an advisor's portrait is 50 by 50 or 100 by 100 anywhere. The [tourism example](./examples/tourism/README.md)'s are 34 by 50, like the game's own
 
-Art over them is left out, the host's log says so, and the zone type looks like its core zone, or the advisor is a silhouette.
+Art over them is left out, the host's log says so, and the zone type looks like its core zone, the building like a hospital, or the advisor is a silhouette.
 
 A region keeps the mod as it was when it took it. To try a change in one, close it and press Use My Mods again.
 

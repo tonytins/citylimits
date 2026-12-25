@@ -67,15 +67,24 @@ public enum BudgetTrouble: Int, Comparable, Sendable {
     public static func < (lhs: BudgetTrouble, rhs: BudgetTrouble) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
-/// What a mayor sets in the budget: the tax rate, and the funding of roads, fire, and police, all in percent.
+/// What a mayor sets in the budget: the tax rate, and the funding of roads, fire, police, and the public
+/// services, all in percent.
 public struct BudgetLevels: Hashable, Sendable {
     public var taxRate: Int
     public var roads: Int
     public var fire: Int
     public var police: Int
+    // The public services not at full funding, by id.
+    private var publicServices: [String: Int]
 
-    public init(taxRate: Int, roads: Int, fire: Int, police: Int) {
-        (self.taxRate, self.roads, self.fire, self.police) = (taxRate, roads, fire, police)
+    public init(taxRate: Int, roads: Int, fire: Int, police: Int, publicServices: [String: Int] = [:]) {
+        (self.taxRate, self.roads, self.fire, self.police, self.publicServices) = (taxRate, roads, fire, police, publicServices)
+    }
+
+    /// A public service's funding, by its id.
+    public subscript(publicService id: String) -> Int {
+        get { publicServices[id] ?? CityBudget.fullFunding }
+        set { publicServices[id] = newValue == CityBudget.fullFunding ? nil : newValue }
     }
 }
 
@@ -141,7 +150,7 @@ public final class CityBudget {
     /// How well the public services short of full funding are funded, by id.
     var publicServiceEffects: [String: Int] = [:]
     /// What the mayor has set.
-    public var levels: BudgetLevels { BudgetLevels(taxRate: taxRate, roads: roadFunding, fire: fireFunding, police: policeFunding) }
+    public var levels: BudgetLevels { BudgetLevels(taxRate: taxRate, roads: roadFunding, fire: fireFunding, police: policeFunding, publicServices: publicServiceFunding) }
     public internal(set) var lastYear: BudgetYear?
     public internal(set) var estimated: BudgetYear?
 
@@ -227,7 +236,7 @@ public final class CityBudget {
         let policeFunded = pay(Self.round(Double(policeRequest * levels.police) / 100))
         let servicesPaid = publicServices.map { service, upkeep in
             BudgetYear.PublicServicePay(
-                service: service, request: upkeep, funded: pay(Self.round(Double(upkeep * funding(ofPublicService: service)) / 100)))
+                service: service, request: upkeep, funded: pay(Self.round(Double(upkeep * levels[publicService: service]) / 100)))
         }
         let powerPaid = pay(powerUpkeep)
         let venuesPaid = pay(venueUpkeep)

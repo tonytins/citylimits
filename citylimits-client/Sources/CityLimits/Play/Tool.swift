@@ -223,6 +223,13 @@ enum StrokeText {
         return plan.isFree ? gameText.string(ToolText.previewFree) : gameText.string(ToolText.price, plan.cost)
     }
 
+    /// How much further a building's public service would reach.
+    static func reach(_ cover: CoverPreview) -> String {
+        cover.percent == cover.percentNow
+            ? gameText.string(ToolText.serviceStillReaches, cover.service.name, cover.percent)
+            : gameText.string(ToolText.serviceWouldReach, cover.service.name, cover.percentNow, cover.percent)
+    }
+
     static func result(_ action: BuildAction, _ result: BuildResult, free: Bool) -> String {
         guard result.changed else { return empty(result) }
         let price = free ? gameText.string(ToolText.forFree) : gameText.string(ToolText.forPrice, result.cost)

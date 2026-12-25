@@ -478,6 +478,9 @@ public enum DataText: String, TextKey {
     case powered
     case noPower
     case powerLine
+    case residents
+
+    public var variables: Int { self == .residents ? 1 : 0 }
 }
 
 /// The status bar.
@@ -553,6 +556,8 @@ public enum ToolText: String, TextKey {
     case namePriceAndCost
     case namePriceAndIncome
     case serviceReaches
+    case serviceWouldReach
+    case serviceStillReaches
     case percent
     case leisureGroup
     case portsGroup
@@ -635,8 +640,8 @@ public enum ToolText: String, TextKey {
         switch self {
         case .price, .forPrice, .tiles, .zones, .builtCoalPlant, .builtNuclearPlant,
             .builtFireStation, .builtPoliceStation, .builtStadium, .builtSeaport, .builtAirport, .notEnoughMoney, .builtBuilding, .undone, .percent: 1
-        case .namePriceAndCost, .namePriceAndIncome: 3
-        case .tile, .nameAndPrice, .serviceReaches, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned, .undoneForMoney, .redone: 2
+        case .namePriceAndCost, .namePriceAndIncome, .serviceWouldReach: 3
+        case .tile, .nameAndPrice, .serviceReaches, .serviceStillReaches, .cleared, .builtRoad, .laidRail, .laidPark, .strungPowerLine, .zoned, .undoneForMoney, .redone: 2
         default: 0
         }
     }
@@ -716,6 +721,8 @@ public enum QueryText: String, TextKey {
     case heavy
     case budget
     case earns
+    /// Beside a public service's name: how many residents it reaches.
+    case reaches
     /// What backing out of a building's deal costs, the way to, and the question first.
     case backingOut
     case backOut
@@ -727,7 +734,7 @@ public enum QueryText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .houses, .powerTiles, .yearly, .percent, .backOutTitle, .backOutCost: 1
+        case .houses, .powerTiles, .yearly, .percent, .reaches, .backOutTitle, .backOutCost: 1
         case .level, .powerUsed: 2
         default: 0
         }

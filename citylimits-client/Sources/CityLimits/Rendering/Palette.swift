@@ -20,6 +20,9 @@ enum Palette {
     static let refused = rgb(208, 0, 0)
     /// Round work the host has been asked for and hasn't answered.
     static let waiting = rgb(235, 240, 246)
+    /// What a public service would reach with the building being placed.
+    static let coverEdge = rgb(250, 215, 80)
+    static let coverGained = Color(r: 250, g: 215, b: 80, a: 70)
     /// Where a line crosses the map's edge, and where it stops at the border.
     static let crossing = rgb(255, 235, 120)
     static let crossingStopped = rgb(120, 128, 140)

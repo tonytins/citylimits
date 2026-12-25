@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 1.0.402
+
+- **Services from mods are in the budget.** Each has a line of its own under Police, with a slider for its funding.
+- **They're in the data views and Query too.** A service has a map of how well it covers the city, and one of its buildings says how it's funded and how many residents the service reaches.
+- **Query's Budget button opens on the page the money is on**: Expenses for what costs, and Income for a building that earns.
+- **See what a building would reach before you place it.** While you hold one, the map outlines how far its service would go and tints what's new, and the pointer says how many residents that is.
+- **Education is an example mod**, with a school, a library, and a college. It's in the source, in `docs/modding/examples`, to play with or to make a service of your own from.
+
 ## 1.0.401
 
 - **Buildings from mods can be bought from the tools.** When a mod puts a building up for sale, there's a Civic button after Safety. Its row shows the buildings as they look on the map, by the service they're part of, such as Education, and how many residents that reaches. Pointing at one gives its price and what it costs a year. With no such mod, the tools are as they were.

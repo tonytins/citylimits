@@ -1,6 +1,6 @@
 # Tuning mods
 
-A mod changes the numbers and names of things the game already has, what they cost, how much they hold, what they're called, and can add [zone types](#zone-types), [buildings](#buildings), and [ordinances](#ordinances) of its own. If you haven't made a mod before, start with [Modding CityLimits](./README.md), which covers installing a mod and writing `mod.xml`.
+A mod changes the numbers and names of things the game already has, what they cost, how much they hold, what they're called, and can add [zone types](#zone-types), [buildings](#buildings), [public services](#public-services), and [ordinances](#ordinances) of its own. If you haven't made a mod before, start with [Modding CityLimits](./README.md), which covers installing a mod and writing `mod.xml`.
 
 The changes go in spec files: any `.xml` file in the mod's folder but `mod.xml`, in folders of your own if you like. A file can hold every kind of change, or you can split them up:
 
@@ -25,6 +25,7 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<service>`](#services) | Police and fire stations |
 | [`<facility>`](#facilities) | Stadiums, seaports, and airports |
 | [`<building>`](#buildings) | Buildings the engine doesn't have, or adds one |
+| [`<publicService>`](#public-services) | Services such as education, which buildings provide, or adds one |
 | [`<infrastructure>`](#infrastructure) | Roads, rail, power lines, parks, and the bulldozer |
 | [`<ordinance>`](#ordinances) | The city's ordinances, or adds one |
 | [`<economy>`](#economy) | What a new city starts with |
@@ -53,6 +54,7 @@ Words can go in the XML, beside the numbers, or in tables of their own, as [the 
 | `_4_advisors.cst` | An advisor's | `name`, `role`, `introduction`, `opinion` for any ordinance, and `opinion.` with an id for one, such as `opinion.bikeLanes` |
 | `_5_topics.cst` | A topic's | `headline`, `advice` |
 | `_6_petitioners.cst` | A petitioner's | `name`, `group`, `plea`, `thanks`, `grumble` |
+| `_7_services.cst` | A [public service's](#public-services) | `name` |
 
 ```text
 // Bike lanes
@@ -214,7 +216,7 @@ The base game's are CityLimits' own, not Micropolis': a stadium raises land valu
 </definitions>
 ```
 
-A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. **There's no button for a building yet**, so for now only [a deal](#deals), a [scenario](../scenarios.md#actions), or [a command](../server.md) places one, and it looks like a hospital.
+A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. One with a `price` is for sale, in the **Civic** group of the tools, which is there only when something is. One without can come by [a deal](#deals), a [scenario](../scenarios.md#actions), or [a command](../server.md). Before 1.0.401 there was no Civic group, and every building looked like a hospital.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
@@ -222,8 +224,10 @@ A `<building>` is one the engine doesn't have. Give an `id` of your own to add o
 | `on` | What it stands on, which gives it its size, 3 by 3, and its look until it has its own. An older CityLimits shows this in its place | `hospital`, and required each time |
 | `name` | Its name, as the tile readout shows it. A new one needs one | 1 to 80 characters |
 | `price` | What one costs to build. One without a price isn't for sale | 0 to 1 000 000 |
-| `money` | What one earns each year, or below zero what it costs. One without power earns nothing, but costs as much. It's with the deals in the budget. 0 when left out | -100 000 to 100 000 |
+| `money` | What one earns each year, or below zero what it costs. One without power earns nothing, but costs as much. It's with the deals in the budget, or for one that provides [a public service](#public-services), what it costs is that service's. 0 when left out | -100 000 to 100 000 |
 | `<influences>` | What a powered one does to the land around it, as [a facility's](#facilities) do. The list replaces the one there | Each effect at most once |
+| `<provides>` | What it does for [a public service](#public-services) | At most one |
+| `<art>` | How it looks on the map, on its button, and in the Query window: `drawings` names a PNG in the mod's folder, 48 by 48 pixels. Without one it looks like a hospital, with its first letter on the button. An empty `<art/>` takes it away | At most one |
 | `<deal>` | Someone's offer to put one in the city for free; see [below](#deals) | At most one |
 
 It isn't one of the city's hospitals, though it burns, is bulldozed, and is repaired like one. A city can use up to 255 zone types and buildings together, and the definitions hold up to 64 buildings. Without the mod, a city's buildings stand as hospitals that do nothing, and are back once it is.
@@ -259,6 +263,46 @@ A `<deal>` is somebody's offer to put a building in the city at no cost. It come
 A city is offered a building only while it has none of that kind, and needs 2,000 people, as for any petition. One with a `price` besides can be bought as well, and bulldozing it costs the fee either way. A `<deal>` replaces the whole of the one there.
 
 The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTrouble`, with a `priority` of 51, ahead of the other petitions of a city short of money, a fee of $500, and a `rating` of -6.
+
+## Public services
+
+```xml
+<definitions version="1">
+  <publicService id="education" name="Education" expectedFrom="5000"/>
+  <building id="school" on="hospital" name="School" price="500" money="-100">
+    <provides service="education" strength="100" reach="3"/>
+    <art drawings="art/school.png"/>
+  </building>
+</definitions>
+```
+
+A `<publicService>` is one the engine doesn't have, such as education or health, which [buildings](#buildings) provide. Its buildings share one funding, which the mayor sets in the budget, from 0% to 100%. The base game has none. Added in 1.0.400; older versions leave it out, and its buildings only cost money.
+
+| In `<publicService>` | What it changes | Limits |
+|---|---|---|
+| `id` | The service's id. Saved cities keep its funding by it | Lowercase letters, digits, and single hyphens, with a letter in it, and not `fire` or `police` |
+| `name` | Its name, in the budget, the data views, and the Civic group. A new one needs one | 1 to 80 characters, though a button has room for about 12 |
+| `expectedFrom` | How many people a city has before its residents mind being without the service. Below 60% of them reached, it starts to cost the mayor's rating, up to 15 points for none. Without it, nobody minds | 0 to 10 000 000 |
+
+| In a building's `<provides>` | What it changes | Limits |
+|---|---|---|
+| `service` | The id of the service it's part of, from this mod or one before it. An empty `<provides/>` takes it out of the one it was in | Required |
+| `strength` | How strongly one covers the land around it, as [a station's](#services) does. 100 when left out, which is a fire station's | 0 to 1 000 |
+| `reach` | How far that spreads. 3 when left out, a fire station's | 0 to 8 |
+
+The definitions hold up to 8 public services.
+
+A service reaches the residents who live where its cover is strong enough, which for one station's worth is about 16 tiles from the building. A building with no power covers half as strongly, and so does one with no road or rail beside it. Funding doesn't change how far a service reaches but how many it serves there: at 40%, two in five. It counts the same way for what the buildings do to the land around them.
+
+How many residents it reaches, in percent, is `cover:` and its id, such as `cover:education`, wherever a `when` goes: [a petition](#when-residents-ask-for-one), an advisor's topic, or a headline, and for the `of` of [a reading](#what-the-query-window-says).
+
+```xml
+<ordinance id="nightClasses" name="Night classes" category="other" money="-1">
+  <petition when="cover:education" below="40"/>
+</ordinance>
+```
+
+The [education example](./examples/education/README.md) has a school, a library, and a college.
 
 ## Infrastructure
 
@@ -437,6 +481,7 @@ Once a quarter, residents of a city of 2,000 people or more ask for an ordinance
 | `powerPlants`, `nuclearPlants` | How many power plants the city has, and how many of them are nuclear | 0 to 10 000 |
 | `fireStations`, `policeStations` | How many of them the city has | 0 to 10 000 |
 | `unpowered` | Buildings with no power | 0 to 10 000 |
+| `cover:` and an id, such as `cover:education` | The share of residents [a public service](#public-services) reaches, in percent. Added in 1.0.400; older versions refuse a file that has it | 0 to 100 |
 | `mayorRating` | What residents think of the mayor, 0 in a new city. Added in 0.9.930; older versions refuse a file that has it | -100 to 100 |
 
 The game's own, the most pressing first:

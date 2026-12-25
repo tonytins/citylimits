@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The data views, a window that stays open beside the map and can be minimized: one of the
      simulation's maps at a time, which the game draws into its region, what its colours mean, and
-     a button for each map. A button is named after its map. -->
+     a button for each map. A button is named after its map. The last eight are for mods' public services:
+     the game names those there are, hides the rest, and makes the window as high as they need. -->
 <UIScript version="1">
   <Window width="392" height="280"/>
 
@@ -17,6 +18,7 @@
   <Region name="map" x="12" y="12" width="240" height="200"/>
   <Text name="shown" x="264" y="14" width="116" height="14" style="heading"/>
   <Region name="legend" x="264" y="38" width="116" height="80"/>
+  <Text name="residents" x="264" y="126" width="116" height="14" style="figure"/>
 
   <Button name="power" x="12" y="222" width="89" height="20" style="mode" string="power"/>
   <Button name="fire" x="105" y="222" width="89" height="20" style="mode" string="fire"/>
@@ -26,4 +28,14 @@
   <Button name="people" x="105" y="248" width="89" height="20" style="mode" string="people"/>
   <Button name="traffic" x="198" y="248" width="89" height="20" style="mode" string="traffic"/>
   <Button name="pollution" x="291" y="248" width="89" height="20" style="mode" string="pollution"/>
+
+
+  <Button name="service1" x="12" y="274" width="89" height="20" style="mode"/>
+  <Button name="service2" x="105" y="274" width="89" height="20" style="mode"/>
+  <Button name="service3" x="198" y="274" width="89" height="20" style="mode"/>
+  <Button name="service4" x="291" y="274" width="89" height="20" style="mode"/>
+  <Button name="service5" x="12" y="300" width="89" height="20" style="mode"/>
+  <Button name="service6" x="105" y="300" width="89" height="20" style="mode"/>
+  <Button name="service7" x="198" y="300" width="89" height="20" style="mode"/>
+  <Button name="service8" x="291" y="300" width="89" height="20" style="mode"/>
 </UIScript>

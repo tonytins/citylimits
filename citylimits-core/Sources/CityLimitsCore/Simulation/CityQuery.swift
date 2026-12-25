@@ -20,6 +20,18 @@ public struct CityQuery: Hashable, Sendable {
         case damaged
     }
 
+    /// What a building does for its public service.
+    public struct ServicePart: Hashable, Sendable {
+        /// The service's id and name.
+        public let id: String
+        public let name: String
+        /// The share of the service's upkeep it was paid, how much of its cover the building gives, and how
+        /// many of the city's residents the whole service reaches, in percent.
+        public let funding: Int
+        public let cover: Int
+        public let reached: Int
+    }
+
     /// What only this kind of thing has to tell.
     public enum Details: Hashable, Sendable {
         /// How far a zone has grown, the houses on one with no building yet, and its people, as the
@@ -32,8 +44,9 @@ public struct CityQuery: Hashable, Sendable {
         /// Both shares are in percent.
         case station(upkeep: Int, funding: Int, cover: Int)
         /// What one of the definitions' buildings is making a year now, or below zero what it costs,
-        /// or nil for one with no money in it, and what backing out of the deal it stands by costs, if any.
-        case building(money: Int?, fee: Int?)
+        /// or nil for one with no money in it, what backing out of the deal it stands by costs, if any, and
+        /// what it does for the public service it's part of, if it is.
+        case building(money: Int?, fee: Int?, service: ServicePart? = nil)
         /// What a stadium, seaport, or airport costs a year, and the kind of zone it lets go on growing.
         case facility(upkeep: Int, serves: TileUse)
         /// A road's traffic, or nil for rail alone, and the share of its upkeep it was paid, in percent.
@@ -87,7 +100,8 @@ public struct CityQuery: Hashable, Sendable {
         condition = Self.condition(of: state, city.hazards, center.x, center.y)
         // A plant powers itself.
         isPowered = state.use.isPowerPlant ? nil : state.hasFootprint ? state.powered : state.hasPowerLine ? city.power.hasPower(center.x, center.y) : nil
-        isReached = state.isZoned || state.use.isService ? map.isReached(center.x, center.y) : nil
+        let provides = city.definitions.building(of: state, on: map)?.provides != nil
+        isReached = state.isZoned || state.use.isService || provides ? map.isReached(center.x, center.y) : nil
         details = Self.details(of: state, in: city, center.x, center.y, isReached: isReached)
         landValue = .landValue(city.maps.landValue(center.x, center.y))
         crime = .trouble(city.maps.crime(center.x, center.y))
@@ -150,7 +164,9 @@ public struct CityQuery: Hashable, Sendable {
                 cover: strength * 100 / CityBudget.fullServiceEffect)
         }
         if let building = definitions.building(of: state, on: city.map) {
-            return .building(money: money(of: building, isPowered: state.powered, in: city), fee: building.deal?.fee)
+            return .building(
+                money: money(of: building, isPowered: state.powered, in: city), fee: building.deal?.fee,
+                service: part(of: building, isPowered: state.powered, isReached: isReached ?? false, in: city))
         }
         switch state.use {
         case .stadium: return .facility(upkeep: definitions.facility(.stadium).upkeep, serves: .residential)
@@ -160,6 +176,15 @@ public struct CityQuery: Hashable, Sendable {
         }
         guard state.hasRoad || state.isRail else { return .nothingMore }
         return .way(traffic: state.hasRoad ? city.traffic.level(x, y) : nil, funding: city.standing(on: .roadFunding))
+    }
+
+    private static func part(of building: BuildingSpec, isPowered: Bool, isReached: Bool, in city: CitySimulation) -> ServicePart? {
+        guard let provided = building.provides, let service = city.definitions.publicService(provided.service) else { return nil }
+        let effect = city.budget.effect(ofPublicService: service.id)
+        return ServicePart(
+            id: service.id, name: service.name, funding: effect * 100 / CityBudget.fullServiceEffect,
+            cover: ServiceCoverage.strength(fundingEffect: effect, powered: isPowered, served: isReached) * 100 / CityBudget.fullServiceEffect,
+            reached: city.cover(of: service.id))
     }
 
     // What a building is making a year now, or below zero what it's paid.

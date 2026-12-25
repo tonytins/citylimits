@@ -105,7 +105,7 @@ Its first mock-up, as a strip along the top, is in [the archive](../archive/desi
 
 The whole city is on a small map at the bottom right, at a pixel a tile, with what's on the screen outlined. The simulation's maps, such as crime and land value, are in a window of their own, opened by a round button at the right end of the strip. Between them they take the place of the mock-up's overview, so nothing is over the top of the city.
 
-The data views' colours run from low to high with no figures, since the simulation's scores have no unit. They go from dark to bright, so they can be read without telling the hues apart. Power is pale blue where there is some and red where there's none.
+The data views' colours run from low to high with no figures, since the simulation's scores have no unit. They go from dark to bright, so they can be read without telling the hues apart. A mod's public service has a button after the game's own, and its map leaves out where the service doesn't reach. While one of its buildings is held, the city itself is outlined as far as the service would go, and tinted where that's new. Power is pale blue where there is some and red where there's none.
 
 ### The Neighbours map
 

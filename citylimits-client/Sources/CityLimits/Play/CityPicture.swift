@@ -8,9 +8,10 @@ import Raylib
 /// cycle; without the texture it's drawn straight to the screen.
 @MainActor
 final class CityPicture {
-    /// The simulation's maps. The raw value is the map's button in `Interface/dataviews.uix`.
-    enum Map: String, CaseIterable {
+    /// The simulation's maps, and one for each public service, by its id.
+    enum Map: Hashable {
         case power, fire, police, crime, value, people, traffic, pollution
+        case service(String)
     }
 
     // A value at or above these is shown in the highest band: a fully funded, powered, served
@@ -140,6 +141,7 @@ final class CityPicture {
         case .power: return powerColor(x, y, base)
         case .fire: return Self.band(city.services.fireCoverage(x, y), Self.highCoverage, base)
         case .police: return Self.band(city.services.policeCoverage(x, y), Self.highCoverage, base)
+        case .service(let id): return Self.band(city.coverStrength(of: id, x, y), Self.highCoverage, base)
         case .value: return Self.band(city.maps.landValue(x, y), CityMaps.maxLandValue, base)
         case .people: return Self.band(city.maps.density(x, y), Self.highDensity, base)
         case .traffic: return Self.band(city.traffic.density(x, y), TrafficMap.most, base)

@@ -117,11 +117,11 @@ struct RegionKeepsItsRulesTests {
         let done = try change(to: damaged)
         #expect(done.leftOut.count == 1 && done.leftOut[0].contains("gone.png"), "\(done.leftOut)")
         #expect(done.warnings.count > 1)
-        #expect(try mods() == ["bylaws", "parks-advisor", "tourism"])
+        #expect(try mods() == ["bylaws", "education", "parks-advisor", "tourism"])
 
         let region = try open(.base)
         #expect(throws: FormatError.self, "It's open.") { _ = try change(to: .base) }
-        #expect(try mods() == ["bylaws", "parks-advisor", "tourism"] && region.cities.count == 2)
+        #expect(try mods() == ["bylaws", "education", "parks-advisor", "tourism"] && region.cities.count == 2)
     }
 
     @Test func theRulesCantChangeDuringADisaster() throws {
@@ -140,7 +140,7 @@ struct RegionKeepsItsRulesTests {
         } catch {
             #expect(error.message.contains("can't change until"), "\(error.message)")
         }
-        #expect(try RegionRules.kept(in: folder)?.definitions.mods.map(\.id) == ["bylaws", "parks-advisor", "tourism"])
+        #expect(try RegionRules.kept(in: folder)?.definitions.mods.map(\.id) == ["bylaws", "education", "parks-advisor", "tourism"])
         #expect(try open(.base).cities.count == 2)
     }
 
@@ -156,10 +156,10 @@ struct RegionKeepsItsRulesTests {
         func mods() throws -> [String]? { try RegionRules.kept(in: folder)?.definitions.mods.map(\.id) }
 
         #expect(run(["--new", "--mods", Self.examples.path]).code == 0)
-        #expect(try mods() == ["bylaws", "parks-advisor", "tourism"])
+        #expect(try mods() == ["bylaws", "education", "parks-advisor", "tourism"])
         // What's wrong with the installed mods is nothing to a region with its own rules.
         #expect(run([]).error.isEmpty)
-        #expect(try mods() == ["bylaws", "parks-advisor", "tourism"])
+        #expect(try mods() == ["bylaws", "education", "parks-advisor", "tourism"])
         let missing = run(["--mods", folder.appendingPathComponent("none").path])
         #expect(missing.code == 1 && missing.error.last?.contains("no folder of mods") == true)
         #expect(run(["--mods", temporary.url.path]).code == 0)

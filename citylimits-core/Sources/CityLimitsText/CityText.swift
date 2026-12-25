@@ -277,10 +277,16 @@ extension GameText {
             isInBudget = true
             if let traffic { add(.traffic, string(traffic == .none ? QueryText.none : traffic == .light ? .light : .heavy)) }
             add(.funding, string(QueryText.percent, funding))
-        case .building(let money, let fee):
+        case .building(let money, let fee, let service):
             if let money {
                 isInBudget = true
                 add(money < 0 ? .upkeep : .earns, string(QueryText.yearly, "$" + NewsDesk.grouped(abs(money))))
+            }
+            if let service {
+                isInBudget = true
+                add(.funding, string(QueryText.percent, service.funding))
+                add(.cover, string(QueryText.percent, service.cover))
+                rows.append(QueryWords.Row(label: service.name, value: string(QueryText.reaches, service.reached)))
             }
             if let fee { add(.backingOut, "$" + NewsDesk.grouped(fee)) }
         case .nothingMore: break

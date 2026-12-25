@@ -219,6 +219,7 @@ struct ZoneTypeTests {
         #expect(problems == [])
         #expect(definitions.mods == [
             AppliedMod(id: "bylaws", name: "Bylaws", version: nil, author: "Tony Bark"),
+            AppliedMod(id: "education", name: "Education", version: nil, author: "Tony Bark"),
             AppliedMod(id: "parks-advisor", name: "Parks Advisor", version: nil, author: "Tony Bark"),
             AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Tony Bark"),
         ])
@@ -251,6 +252,20 @@ struct ZoneTypeTests {
         // The game's topic keeps when it's raised.
         let game = try #require(CityDefinitions.base.advisorTopics.first { $0.id == "cleanAir" })
         #expect(topics[0].condition == game.condition && topics[0].limit == game.limit && topics[0].people == game.people)
+    }
+
+    @Test func theExampleModAddsAServiceWithBuildingsTheGameDraws() throws {
+        let definitions = try Self.examples()
+        #expect(definitions.publicServices == [PublicServiceSpec(id: "education", name: "Education", expectedFrom: 5000)])
+        let buildings = definitions.buildings.filter { $0.provides?.service == "education" }
+        #expect(buildings.map(\.id) == ["school", "library", "college"])
+        for building in buildings {
+            let size = try Self.pngSize(URL(fileURLWithPath: try #require(building.drawing)))
+            #expect(ZoneArtLayout.building.check(width: size.width, height: size.height) == nil)
+            #expect(building.price != nil && building.money < 0 && building.notes.description != nil)
+        }
+        // It changes nothing the base game has.
+        #expect(definitions.buildings.filter { $0.provides == nil } == CityDefinitions.base.buildings)
     }
 
     // Its lines are the ticker's, so no city is marked as having it.

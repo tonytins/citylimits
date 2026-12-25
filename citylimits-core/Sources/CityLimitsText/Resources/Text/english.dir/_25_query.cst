@@ -63,6 +63,8 @@
 50.architectName ^Emil Woodchuck^
 51.architectName ^Theo Marmot^
 66.earns ^Earns^
+// Beside a public service's name.
+72.reaches ^Reaches %s%%^
 // A building that stands by a deal.
 67.backingOut ^Backing out^
 68.backOut ^Back Out^

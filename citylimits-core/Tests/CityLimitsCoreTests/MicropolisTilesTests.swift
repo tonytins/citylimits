@@ -75,7 +75,7 @@ struct MicropolisTilesTests {
         let mods = SpecFolders.loadMods(ZoneTypeTests.modding.appendingPathComponent("examples"), onto: .base).definitions
         let with = try CityFiles.read(Fixtures.bridgeport, definitions: mods)
         #expect(with.city.definitions == mods && with.city.ordinances.all.contains { $0.id == "bikeLanes" })
-        #expect(with.notes == ["It was played with no mods, and opens with Bylaws, Parks Advisor, Tourism, so it may play differently."])
+        #expect(with.notes == ["It was played with no mods, and opens with Bylaws, Education, Parks Advisor, Tourism, so it may play differently."])
         #expect(with.city.budget.roadFunding == CityBudget.fullFunding)
 
         let without = try CityFiles.read(Fixtures.bridgeport)

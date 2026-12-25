@@ -167,7 +167,7 @@ final class CityScreen {
         budget.onBorrow = { [unowned self] lender in
             loan.open(on: lender, backsUp: backUp != nil, over: budget.frame, in: windows) { [unowned self] in borrow(from: lender) }
         }
-        query.onBudget = { [unowned self] in openBudget() }
+        query.onBudget = { [unowned self] earns in openBudget(on: earns ? .income : .expenses) }
         if orders.canBeGiven { query.onBackOut = { [unowned self] x, y in askToBackOut(BuildStroke(.bulldoze, x, y)) } }
         tools.onBudget = { [unowned self] in openBudget() }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
@@ -854,13 +854,16 @@ final class CityScreen {
 
         // Beside the pointer: what the stroke being dragged would cost, what the last one came
         // to, the building waiting for a place, which has no button to name it, or, with Query,
-        // what the tile under the pointer is.
+        // what the tile under the pointer is. A public service's building says what it would reach.
+        let reach = view.cover.map(StrokeText.reach) ?? ""
         if view.stroke != nil {
-            HoverText.draw([StrokeText.preview(view.preview)], beside: pointer, bottom: mapBottom)
+            HoverText.draw([StrokeText.preview(view.preview), reach], beside: pointer, bottom: mapBottom)
         } else if hintLeft > 0, let hint {
             HoverText.draw([hint], beside: pointer, bottom: mapBottom)
         } else if let building = tools.selected?.offered, hover != nil {
-            HoverText.draw([building.name], beside: pointer, bottom: mapBottom)
+            HoverText.draw([building.name, reach], beside: pointer, bottom: mapBottom)
+        } else if !reach.isEmpty, hover != nil {
+            HoverText.draw([reach], beside: pointer, bottom: mapBottom)
         } else if tools.selected?.tool == .query, let hover {
             let readout = gameText.readout(hover.x, hover.y, on: city.map, definitions: city.definitions, hazards: city.hazards)
             HoverText.draw([gameText.string(ToolText.tile, hover.x, hover.y), readout], beside: pointer, bottom: mapBottom)

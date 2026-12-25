@@ -13,13 +13,43 @@ final class DataWindow {
     let frame: WindowFrame
     private let view = Interface.view("dataviews", fallbackSize: Vector2(x: 392, y: 280))
     private let picture: CityPicture
+    private let city: CitySimulation
+    // Each button's map, by the button's name in the document.
+    private let maps: [(button: String, map: CityPicture.Map)]
+    private static let mostServices = 8
 
     /// The data views of `city`. Call after `InitWindow`.
     init(city: CitySimulation) {
+        self.city = city
         picture = CityPicture(city: city, pixelsPerTile: 2)
+        let services = city.definitions.publicServices.prefix(Self.mostServices)
+        maps = Self.gamesMaps + services.enumerated().map { ("service\($0.offset + 1)", .service($0.element.id)) }
         frame = Interface.frame(view, title: gameText.string(DataText.title))
         frame.showsMinimizeButton = true
+        layOut()
         choose(.power)
+    }
+
+    // A map is named after its button.
+    private static let gamesMaps: [(button: String, map: CityPicture.Map)] = [
+        ("power", .power), ("fire", .fire), ("police", .police), ("crime", .crime), ("value", .value), ("people", .people), ("traffic", .traffic),
+        ("pollution", .pollution),
+    ]
+
+    // Names the public services' buttons, and ends the window under the last.
+    private func layOut() {
+        // A mod's name can be too long for its button.
+        Interface.whenResized(view, "services") { [weak self] _ in self?.layOut() }
+        var bottom = view.bounds(named: "pollution", at: .zero).map { $0.y + $0.height } ?? 0
+        for index in 0..<Self.mostServices {
+            let button = "service\(index + 1)", services = city.definitions.publicServices
+            view.setHidden(!services.indices.contains(index), named: button)
+            guard services.indices.contains(index), let place = view.bounds(named: button, at: .zero) else { continue }
+            view.setText(
+                Interface.shortened(services[index].name, size: Interface.theme.textSizes.body, to: place.width - 8, theme: Interface.theme), named: button)
+            bottom = place.y + place.height
+        }
+        view.setWindowSize(Vector2(x: view.windowSize.x, y: bottom + 12))
     }
 
     /// Releases its picture. Call before `CloseWindow`.
@@ -27,8 +57,16 @@ final class DataWindow {
 
     private func choose(_ map: CityPicture.Map) {
         picture.map = map
-        for each in CityPicture.Map.allCases { view.setSelected(each == map, named: each.rawValue) }
-        view.setText(view.text(named: map.rawValue) ?? "", named: "shown")
+        for each in maps {
+            view.setSelected(each.map == map, named: each.button)
+            if each.map == map { view.setText(view.text(named: each.button) ?? "", named: "shown") }
+        }
+        showResidents()
+    }
+
+    private func showResidents() {
+        let reached = if case .service(let id)? = picture.map { gameText.string(DataText.residents, city.cover(of: id)) } else { "" }
+        view.setText(reached, named: "residents")
     }
 
     /// Opens it, or closes it when it's on the screen.
@@ -38,7 +76,7 @@ final class DataWindow {
             return
         }
         windows.open(frame) { [unowned self, unowned windows] event in
-            if case .view(.pressed(control: let name)) = event, let map = CityPicture.Map(rawValue: name) { choose(map) }
+            if case .view(.pressed(control: let name)) = event, let map = maps.first(where: { $0.button == name })?.map { choose(map) }
             closeOrMinimize(event, frame, in: windows)
         }
     }
@@ -59,7 +97,9 @@ final class DataWindow {
 
     /// Redraws its map when the city has changed. Call before `BeginDrawing`.
     func refresh(in windows: WindowManager) {
-        if isShown(in: windows) { picture.refresh() }
+        guard isShown(in: windows) else { return }
+        picture.refresh()
+        showResidents()
     }
 
     /// Draws the window, and the map and what its colours mean into their regions.

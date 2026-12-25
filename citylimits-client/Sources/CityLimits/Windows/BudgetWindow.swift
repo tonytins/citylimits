@@ -19,7 +19,7 @@ final class BudgetWindow {
             case .expenses:
                 [
                     ("roads", \.roadFunded), ("fire", \.fireFunded), ("police", \.policeFunded), ("power", \.powerCost), ("venues", \.venueCost),
-                    ("ordinancesCost", \.ordinanceCost), ("dealsCost", \.dealAndServiceCost), ("loans", \.loanCost),
+                    ("ordinancesCost", \.ordinanceCost), ("dealsCost", \.dealCost), ("loans", \.loanCost),
                 ]
             case .loans: []
             }
@@ -38,6 +38,19 @@ final class BudgetWindow {
     private static let cards = ["first", "second", "third"]
     private static let rows = ["One", "Two", "Three"]
 
+    // The expenses' lines, from the top, a little closer together when mods bring many services. Then
+    // what's under them, and under the page, which moves with them.
+    private static let firstLine: Float = 42
+    private static let lineHeight: Float = 23
+    private static let closeLineHeight: Float = 20
+    private static let mostRoomyServices = 3
+    private static let mostServices = 8
+    private static let lineParts = ["Label", "", "Percent", "SoFar", "YearEnd", "YearEndNone"]
+    private static let totals = [
+        "reason", "fundsLabel", "funds", "fundsWarning", "thisYearLabel", "thisYear", "thisYearGood", "thisYearWarning", "lastYearLabel", "lastYear",
+        "lastYearGood", "lastYearWarning", "continue",
+    ]
+
     let frame: WindowFrame
     private let view = Interface.view("budget", fallbackSize: Vector2(x: 540, y: 412))
     private let orders: CityOrders
@@ -54,6 +67,52 @@ final class BudgetWindow {
     init(orders: CityOrders) {
         self.orders = orders
         frame = Interface.frame(view, title: gameText.string(BudgetText.title))
+        layOut()
+    }
+
+    // The mods' public services, with the names their lines have in the document.
+    private var services: [(name: String, service: PublicServiceSpec)] {
+        city.definitions.publicServices.prefix(Self.mostServices).enumerated().map { ("service\($0.offset + 1)", $0.element) }
+    }
+
+    // Makes room for the public services' lines, and with none leaves the document as it is.
+    private func layOut() {
+        let services = services
+        for index in services.count..<Self.mostServices {
+            for part in Self.lineParts { view.setHidden(true, named: "service\(index + 1)" + part) }
+        }
+        guard !services.isEmpty else { return }
+        nameServices()
+        let height = services.count > Self.mostRoomyServices ? Self.closeLineHeight : Self.lineHeight
+        let lines = ["roads", "fire", "police"] + services.map(\.name) + ["power", "venues", "ordinancesCost", "dealsCost", "loans"]
+        for (index, line) in lines.enumerated() {
+            for part in Self.lineParts { move(line + part) { $0.y = Self.firstLine + Float(index) * height } }
+        }
+        let rule = Self.firstLine + Float(lines.count) * height
+        move("expensesRule") { $0.y = rule }
+        for name in ["expensesLabel", "expensesSoFar", "expensesYearEnd"] { move(name) { $0.y = rule + 9 } }
+
+        // The contracts' line is under the total, and the page ends a little below it.
+        guard let contracts = view.bounds(named: "expensesContracts", at: .zero) else { return }
+        let down = max(0, rule + 9 + Self.lineHeight - contracts.y)
+        for name in ["incomeContracts", "expensesContracts"] + Self.totals { move(name) { $0.y += down } }
+        for name in ["incomePanel", "expensesPanel"] { move(name) { $0.height += down } }
+        view.setWindowSize(Vector2(x: view.windowSize.x, y: view.windowSize.y + down))
+    }
+
+    private func move(_ name: String, _ change: (inout Rectangle) -> Void) {
+        guard var place = view.bounds(named: name, at: .zero) else { return }
+        change(&place)
+        view.setBounds(place, named: name)
+    }
+
+    // A mod's name can be too long for its line.
+    private func nameServices() {
+        Interface.whenResized(view, "services") { [weak self] _ in self?.nameServices() }
+        for (name, service) in services {
+            let room = view.bounds(named: name + "Label", at: .zero)?.width ?? 0
+            view.setText(Interface.shortened(service.name, size: Interface.theme.textSizes.body, to: room, theme: Interface.theme), named: name + "Label")
+        }
     }
 
     /// Opens the budget, on a tab or the one it was last on, with the reason it opened by itself, if it did.
@@ -91,9 +150,14 @@ final class BudgetWindow {
 
     // The figures follow a slider as it moves, and the city is only told once it's let go.
     private func move(_ slider: String, to value: Float) {
-        guard let level = Tab.allCases.flatMap(\.sliders).first(where: { $0.name == slider })?.level else { return }
         var moved = levels ?? city.budget.levels
-        moved[keyPath: level] = Int(value)
+        if let level = Tab.allCases.flatMap(\.sliders).first(where: { $0.name == slider })?.level {
+            moved[keyPath: level] = Int(value)
+        } else if let service = services.first(where: { $0.name == slider })?.service {
+            moved[publicService: service.id] = Int(value)
+        } else {
+            return
+        }
         levels = moved
         show()
     }
@@ -104,8 +168,13 @@ final class BudgetWindow {
             levels = nil
             return
         }
-        let command: CityCommand = slider == "taxes"
-            ? .setTaxRate(chosen.taxRate) : .setFunding(roads: chosen.roads, fire: chosen.fire, police: chosen.police)
+        let command: CityCommand = if slider == "taxes" {
+            .setTaxRate(chosen.taxRate)
+        } else if let service = services.first(where: { $0.name == slider })?.service {
+            .setPublicServiceFunding(service.id, chosen[publicService: service.id])
+        } else {
+            .setFunding(roads: chosen.roads, fire: chosen.fire, police: chosen.police)
+        }
         orders.give(command) { [weak self] _ in
             // Another may have been moved since.
             if self?.levels == chosen { self?.levels = nil }
@@ -122,11 +191,11 @@ final class BudgetWindow {
 
         for tab in Tab.allCases {
             for (name, money) in tab.lines { show(name, outlook.soFar[keyPath: money], outlook.yearEnd[keyPath: money]) }
-            for (name, level) in tab.sliders {
-                view.setValue(Float(levels[keyPath: level]), named: name)
-                view.setText(gameText.string(BudgetText.percent, levels[keyPath: level]), named: name + "Percent")
-                view.setHidden(!orders.canBeGiven, named: name)
-            }
+            for (name, level) in tab.sliders { showSlider(name, at: levels[keyPath: level]) }
+        }
+        for (name, service) in services {
+            show(name, outlook.soFar.paid(toPublicService: service.id), outlook.yearEnd.paid(toPublicService: service.id))
+            showSlider(name, at: levels[publicService: service.id])
         }
         showLoans()
 
@@ -145,6 +214,12 @@ final class BudgetWindow {
         view.show(Figures.money(city.treasury.funds), named: "funds", warning: city.treasury.funds < 0)
         view.showChange(outlook.yearEnd.cashFlow, named: "thisYear")
         view.showChange(city.budget.lastYear?.cashFlow, named: "lastYear", otherwise: gameText.string(BudgetText.noYearYet))
+    }
+
+    private func showSlider(_ name: String, at percent: Int) {
+        view.setValue(Float(percent), named: name)
+        view.setText(gameText.string(BudgetText.percent, percent), named: name + "Percent")
+        view.setHidden(!orders.canBeGiven, named: name)
     }
 
     private func showLoans() {
@@ -219,6 +294,5 @@ final class BudgetWindow {
 }
 
 extension BudgetYear {
-    // The public services have no line of their own yet, so what they cost is with the buildings'.
-    fileprivate var dealAndServiceCost: Int { dealCost + publicServiceCost }
+    fileprivate func paid(toPublicService id: String) -> Int { publicServices.first { $0.service == id }?.funded ?? 0 }
 }

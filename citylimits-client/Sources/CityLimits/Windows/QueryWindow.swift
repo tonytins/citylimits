@@ -9,7 +9,7 @@ import Raylib
 final class QueryWindow {
     // Out of the middle, where what was clicked usually is.
     private static let start = Vector2(x: 16, y: 16)
-    private static let mostRows = 13
+    private static let mostRows = 15
     // The readings are 18 pixels apart, with a line between the building's own and what's around it.
     private static let rowHeight: Float = 18
     private static let ruleHeight: Float = 9
@@ -21,8 +21,8 @@ final class QueryWindow {
     private let view = Interface.view("query", fallbackSize: Vector2(x: 340, y: 254))
     private let city: CitySimulation
     private var query: CityQuery?
-    /// Told when the player asks for the budget.
-    var onBudget: (() -> Void)?
+    /// Told when the player asks for the budget, and whether the place earns rather than costs.
+    var onBudget: ((_ earns: Bool) -> Void)?
     /// Told when the player backs out of the deal the building at a tile stands by. The button is there
     /// only when this is set.
     var onBackOut: ((_ x: Int, _ y: Int) -> Void)?
@@ -40,10 +40,14 @@ final class QueryWindow {
         guard let found = CityQuery(city, x, y) else { return }
         show(found)
         windows.open(frame, at: Self.start) { [unowned self, unowned windows] event in
-            if case .view(.pressed(control: "budget")) = event { onBudget?() }
+            if case .view(.pressed(control: "budget")) = event { onBudget?(earns) }
             if case .view(.pressed(control: "backOut")) = event, let query { onBackOut?(query.x, query.y) }
             closeOrMinimize(event, frame, in: windows)
         }
+    }
+
+    private var earns: Bool {
+        if case .building(let money?, _, _)? = query?.details { money > 0 } else { false }
     }
 
     /// Reads the place again, and closes once there's nothing there, or something else.
@@ -64,7 +68,7 @@ final class QueryWindow {
         view.setText(fitted(words.name, to: "name", size: Interface.theme.textSizes.largeTitle, theme: Interface.boldTheme), named: "name")
         view.setText(words.condition ?? "", named: "condition")
         view.setHidden(!words.isInBudget, named: "budget")
-        let hasDeal = if case .building(_, .some) = query.details { true } else { false }
+        let hasDeal = if case .building(_, .some, _) = query.details { true } else { false }
         // The editor makes no deals.
         let canBackOut = hasDeal && onBackOut != nil && !city.builder.buildsForFree
         view.setHidden(!canBackOut, named: "backOut")

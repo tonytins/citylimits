@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!--
+    The service. It has one funding in the budget, which all its buildings share, and a map in the
+    data views. Residents of a city of 5,000 people start to mind being without it.
+  -->
+  <publicService id="education" name="Education" expectedFrom="5000"/>
+
+  <!--
+    A building with a price is for sale, in the Civic group of the tools. The money is below zero, so
+    it's what one costs a year. A school covers as much as a fire station does.
+  -->
+  <building id="school" on="hospital" name="School" price="500" money="-100">
+    <provides service="education" strength="100" reach="3"/>
+    <art drawings="art/school.png"/>
+    <description>The bell is five minutes fast. The bus is five minutes slow.</description>
+  </building>
+
+  <!-- Cheaper, and for a neighbourhood. A quiet one, so the land around it is worth a little more. -->
+  <building id="library" on="hospital" name="Library" price="300" money="-60">
+    <influences>
+      <influence effect="landValue" strength="10" reach="1"/>
+    </influences>
+    <provides service="education" strength="60" reach="2"/>
+    <art drawings="art/library.png"/>
+    <description>Every book but the one you wanted, which is due back Tuesday.</description>
+  </building>
+
+  <!-- One serves much of a town, for the price of two schools and a bit. -->
+  <building id="college" on="hospital" name="College" price="1200" money="-250">
+    <provides service="education" strength="250" reach="6"/>
+    <art drawings="art/college.png"/>
+    <description>Four years of study, and six of finding a parking spot.</description>
+  </building>
+</definitions>

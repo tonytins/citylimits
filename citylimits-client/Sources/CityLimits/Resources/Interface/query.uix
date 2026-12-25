@@ -57,7 +57,13 @@
   <Text name="label13" x="128" y="264" width="72" height="14" style="dim"/>
   <Text name="value13" x="204" y="264" width="116" height="14" style="value"/>
   <Text name="value13Warning" x="204" y="264" width="116" height="14" style="warning"/>
+  <Text name="label14" x="128" y="282" width="72" height="14" style="dim"/>
+  <Text name="value14" x="204" y="282" width="116" height="14" style="value"/>
+  <Text name="value14Warning" x="204" y="282" width="116" height="14" style="warning"/>
+  <Text name="label15" x="128" y="300" width="72" height="14" style="dim"/>
+  <Text name="value15" x="204" y="300" width="116" height="14" style="value"/>
+  <Text name="value15Warning" x="204" y="300" width="116" height="14" style="warning"/>
 
   <!-- What a mod says of it, which the game puts under all the rest. -->
-  <Text name="description" x="12" y="280" width="316" height="54" style="dim"/>
+  <Text name="description" x="12" y="316" width="316" height="54" style="dim"/>
 </UIScript>
