@@ -6,8 +6,9 @@ import Nightwing
 /// copy needs only the commands.
 ///
 /// A script hears of something by having a function for it, such as `on_year` for `year`, which takes one
-/// value. In it, `city.order("tax 9")` asks for a command, written as a log or a server takes it. What's
-/// in the global `memory` is what it remembers.
+/// value. In it, `city.order("tax 9")` asks for a command, written as a log or a server takes it, and
+/// `city.read("funds")` gives what whoever made it lets it read. What's in the global `memory` is what
+/// it remembers.
 ///
 /// One that fails is stopped for good, and `failure` says why. Nothing it asked for as it failed is done.
 public final class CityScript {
@@ -16,6 +17,10 @@ public final class CityScript {
     /// How many lines one answer may print, and how long each may be. The rest is dropped.
     public static let mostLines = 100
     public static let longestLine = 1000
+    /// How much it may remember, in bytes of the text that's saved.
+    public static let mostMemory = 64 * 1024
+    /// Gives it what it asks for by a name, or throws why there's nothing.
+    public typealias Reader = (_ name: String) throws -> ScriptValue
 
     // A script runs between two frames, so it gets less than Nightwing would give it. When it's stopped for
     // taking too long, that's after a quarter of a second at the least.
@@ -28,17 +33,25 @@ public final class CityScript {
     public private(set) var failure: String?
     /// What it remembers, as of the last time it answered without failing.
     public private(set) var memory: ScriptValue
+    /// The same as text to save, or nil for nothing.
+    public private(set) var savedMemory: String?
 
     private var lua: Lua?
     // What it has asked for and printed in the answer it's giving. It has no orders while it's being read.
     private var orders: [CityCommand]?
     private var lines = 0
+    // What it has read in the answer it's giving. The city stands still for that long, so nothing is
+    // worked out twice, however often it asks.
+    private var known: [String: ScriptValue] = [:]
 
-    /// Reads a script, with what it remembered the last time, or nil for one that hasn't run in this city.
-    /// `onPrint` is given each line it prints.
-    public init(name: String, source: String, memory: ScriptValue = nil, onPrint: @escaping (String) -> Void = { _ in }) {
-        (self.name, self.memory) = (name, memory)
+    /// Reads a script, with the text of what it remembered the last time, or nil for one that hasn't run in
+    /// this city. `onPrint` is given each line it prints.
+    public init(
+        name: String, source: String, savedMemory: String? = nil, read: @escaping Reader = { _ in nil }, onPrint: @escaping (String) -> Void = { _ in }
+    ) {
+        (self.name, self.savedMemory, memory) = (name, savedMemory, nil)
         attempt {
+            if let savedMemory { memory = try ScriptValue(saved: savedMemory) }
             let lua = try Lua(limits: Self.limits)
             self.lua = lua
             lua.onPrint = { [weak self] line in
@@ -47,9 +60,10 @@ public final class CityScript {
                 onPrint(String(line.prefix(Self.longestLine)))
             }
             try lua.register("city.order") { [weak self] (line: String) in try self?.order(line) }
+            try lua.register("city.read") { [weak self] (name: String) in try self?.look(up: name, read) ?? nil }
             try lua.set(Self.memoryName, to: memory)
             try lua.run(source, name: name)
-            self.memory = try lua.value(of: Self.memoryName)
+            try remember(lua.value(of: Self.memoryName))
         }
     }
 
@@ -60,10 +74,10 @@ public final class CityScript {
         attempt {
             let function = "on_\(event)"
             guard let lua, try lua.hasFunction(function) else { return }
-            (orders, lines) = ([], 0)
+            (orders, lines, known) = ([], 0, [:])
             defer { orders = nil }
             try lua.call(function, details)
-            memory = try lua.value(of: Self.memoryName)
+            try remember(lua.value(of: Self.memoryName))
             asked = orders ?? []
         }
         return asked
@@ -77,6 +91,22 @@ public final class CityScript {
         let command = try CityCommand(line: line)
         guard !command.isHostOnly, !command.isOfflineOnly else { throw LuaError.badValue("a script can't order '\(line)'") }
         self.orders?.append(command)
+    }
+
+    private func look(up name: String, _ read: Reader) throws -> ScriptValue {
+        if let value = known[name] { return value }
+        let value = try read(name)
+        known[name] = value
+        return value
+    }
+
+    private func remember(_ value: ScriptValue) throws {
+        guard value != memory else { return }
+        let saved = try value.saved
+        guard saved?.utf8.count ?? 0 <= Self.mostMemory else {
+            throw LuaError.badValue("its memory is more than \(Self.mostMemory / 1024) KB")
+        }
+        (memory, savedMemory) = (value, saved)
     }
 
     private func attempt(_ work: () throws -> Void) {

@@ -64,6 +64,7 @@ final class SettingsWindow {
     private let modsPage: ModsPage
     private var modsFolder: ModsFolder?
     private var missingMods: MissingMods?
+    private var stoppedScripts: [String: String] = [:]
     private var settings = GameSettings()
     var onChange: ((GameSettings) -> Void)?
     var onClose: ((GameSettings) -> Void)?
@@ -73,12 +74,13 @@ final class SettingsWindow {
         modsPage = ModsPage(view)
     }
 
-    /// Opens it, with the mods missing from the city being played, if there's one.
-    func open(_ keeper: SettingsKeeper, missing: MissingMods? = nil, in windows: WindowManager) {
+    /// Opens it, with the mods missing from the city being played, if there's one, and why each script
+    /// stopped in it was, by its mod's id.
+    func open(_ keeper: SettingsKeeper, missing: MissingMods? = nil, stoppedScripts: [String: String] = [:], in windows: WindowManager) {
         settings = keeper.settings
         modsFolder = keeper.mods
-        missingMods = missing
-        modsPage.show(keeper.mods, off: settings.modsOff, missing: missing)
+        (missingMods, self.stoppedScripts) = (missing, stoppedScripts)
+        modsPage.show(keeper.mods, off: settings.modsOff, missing: missing, stoppedScripts: stoppedScripts)
         view.setSelected(true, named: Self.pages[0].name)
         for page in Self.pages.map(\.name) + ["modsPage"] { view.scrollToTop(named: page + "Scroll") }
         showChoices()
@@ -111,7 +113,7 @@ final class SettingsWindow {
         if let (folder, isOn) = modsPage.choice(for: button), let modsFolder {
             if isOn { settings.modsOff.remove(folder) } else { settings.modsOff.insert(folder) }
             // Switching one off can break another that builds on it, so they're all looked at again.
-            modsPage.show(modsFolder, off: settings.modsOff, missing: missingMods)
+            modsPage.show(modsFolder, off: settings.modsOff, missing: missingMods, stoppedScripts: stoppedScripts)
             onChange?(settings)
             return
         }
@@ -143,7 +145,7 @@ final class SettingsWindow {
         ) { [unowned self] isSure in
             guard isSure, let modsFolder else { return }
             missingMods?.remove(mod)
-            modsPage.show(modsFolder, off: settings.modsOff, missing: missingMods)
+            modsPage.show(modsFolder, off: settings.modsOff, missing: missingMods, stoppedScripts: stoppedScripts)
         }
     }
 

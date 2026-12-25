@@ -14,6 +14,12 @@ cat "$ROOT/LICENSE" >"$LICENCES/CityLimits.txt"
 for package in raylib-swift Hudini GitVersion swift-cst; do
     cat "$CHECKOUTS/$package/LICENSE" >"$LICENCES/$package.txt"
 done
+{
+    cat "$CHECKOUTS/Nightwing/LICENSE"
+    printf '\n\nLua, which Nightwing runs\n\n'
+    # Lua has its licence at the end of its main header.
+    sed -n '/^\* Copyright (C)/,/^\*\*\*/{/^\*\*\*/d;s/^\* \{0,1\}//;p;}' "$CHECKOUTS/Nightwing/Sources/CLua/lua/lua.h"
+} >"$LICENCES/Nightwing.txt"
 raylib="$CHECKOUTS/raylib-swift/Sources/CRaylib/raylib"
 {
     cat "$raylib/LICENSE"

@@ -13,11 +13,12 @@ A mod can:
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
 - **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them, and when and how often each is told.
 - **Add buildings**, with a price, money, effects, and a drawing of their own, bought from the Civic group of the tools or offered as [a deal](./tuning.md#deals).
+- **Bring [a script](./scripts.md)** that hears of each month and year, and gives the city orders, in a city played alone.
 - **Add public services**, such as education or health, which your buildings provide, with a line in the budget and a map in the data views.
 
-It can't change how the city works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
+It can't change how the city itself works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
 
-Mods are plain XML text, so they're safe to share: a mod can't run code, and a broken mod can't crash the game.
+Mods are plain text, so they're safe to share. A script can only read the city it's in and give it orders: it can't reach your files or the network, and one that fails or never ends is stopped. A broken mod can't crash the game.
 
 ## Installing a mod
 
@@ -36,13 +37,13 @@ Mods are plain XML text, so they're safe to share: a mod can't run code, and a b
        zones.xml
    ```
 
-3. Start the game, and open **Settings**, then **Mods**. It lists every mod in `Mods`, who made it, and what's wrong with any that was skipped. A new one is on.
+3. Start the game, and open **Settings**, then **Mods**. It lists every mod in `Mods`, who made it, which have a script, and what's wrong with any that was skipped. A new one is on.
 
 To play without a mod, switch it off there. The next city you open goes without it, and the one you're in carries on as it is. [A region](../hosting.md#its-mods) keeps the mods it has.
 
 Older versions of CityLimits read mods from a `Mods` folder beside the program. Move any mods you had there into the new folder.
 
-To remove a mod, delete its folder. A city that used it opens without it, and keeps what it added for when it's back: its buildings stand idle, its zones play as plain ones, and its ordinances are off. To clear that out for good, open the city, and choose **Remove from City** beside the mod, under **Missing** on the same page. It's there for a mod that's switched off too, once you've opened the city again.
+To remove a mod, delete its folder. A city that used it opens without it, and keeps what it added for when it's back: its buildings stand idle, its zones play as plain ones, its ordinances are off, and what [its script](./scripts.md#what-it-remembers) remembers is kept. To clear that out for good, open the city, and choose **Remove from City** beside the mod, under **Missing** on the same page. It's there for a mod that's switched off too, once you've opened the city again.
 
 ## Writing your first mod
 
@@ -83,7 +84,7 @@ The two `xsi` lines are optional. They tell an editor such as VS Code where the 
 
 ## Playing with friends
 
-Only [a region's host](../hosting.md#its-mods) needs the mod. Everyone who joins gets its rules and art from the host, and sees its name and author under Mods.
+Only [a region's host](../hosting.md#its-mods) needs the mod. Everyone who joins gets its rules and art from the host, and sees its name and author under Mods. Scripts don't run in a region yet.
 
 Art has limits in a region, as everyone fetches it:
 
@@ -105,7 +106,7 @@ Every mod needs one. It names the mod; the changes go in the other files.
 | `id` | yes | The mod's id: lowercase letters, digits, and single hyphens, such as `cheap-commerce`. The mod's folder must have the same name |
 | `name` | yes | The mod's name, 1 to 80 characters |
 | `author` | no | Who made it, 1 to 80 characters. A region that uses the mod keeps this with it |
-| `requires` | no | Extensions to the format the mod can't do without, separated by spaces. There are none yet, so a mod that names one is skipped, with a message |
+| `requires` | no | Extensions the mod can't do without, separated by spaces. A version without one skips the mod, with a message. So far there's `scripts`, for a mod that's no use without [its script](./scripts.md#older-versions) |
 | `<description>` | no | What the mod does, up to 500 characters |
 
 ### Mods written in JSON

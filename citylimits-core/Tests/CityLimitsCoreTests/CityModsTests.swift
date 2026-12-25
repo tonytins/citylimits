@@ -66,13 +66,11 @@ struct CityModsTests {
         let city = try Self.city(definitions)
         #expect(city.missingMods.isEmpty)
         var without = try Self.reopened(city)
-        #expect(without.notes == [
-            "Campus isn't installed, so its zones play as plain ones, its buildings stand idle and its ordinances are off. They're kept for when it is.",
-        ])
+        #expect(without.notes == ["Campus isn't installed"])
         // Saved without it more than once, it's still known, where the mods played with are forgotten.
         without = try Self.reopened(without.city)
         #expect(without.city.missingMods == [MissingMod(id: "campus", name: "Campus", left: Self.left, zones: 1, buildings: 1)])
-        #expect(without.notes.count == 1 && without.notes[0].hasPrefix("Campus isn't installed"))
+        #expect(without.notes == ["Campus isn't installed"])
 
         let back = try Self.reopened(without.city, definitions)
         #expect(back.city.missingMods.isEmpty && back.city.ordinances.isEnacted("curfew") && back.city.budget.funding(ofPublicService: "education") == 60)
@@ -133,7 +131,7 @@ struct CityModsTests {
         let old = try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: .base)
         #expect(old.notes == [
             "It was played with Campus, and opens with no mods, so it may play differently.",
-            "A mod isn't installed, so its zones play as plain ones, its buildings stand idle and its ordinances are off. They're kept for when it is.",
+            "A mod isn't installed",
         ])
         #expect(old.city.missingMods == [MissingMod(id: "?", name: nil, left: Self.left, zones: 1, buildings: 1)])
         #expect(old.city.perform(.removeMod("?")) == .done && old.city.missingMods.isEmpty)
@@ -143,7 +141,7 @@ struct CityModsTests {
     @Test func whatAModHasDroppedIsStillItsOwn() throws {
         let smaller = try Self.installed([("campus", "Campus", Self.other)])
         let opened = try Self.reopened(Self.city(Self.withCampus()), smaller)
-        #expect(opened.notes.count == 1 && opened.notes[0].hasPrefix("Campus no longer has everything this city uses, so its zones"))
+        #expect(opened.notes == ["Campus no longer has everything this city uses"])
         #expect(opened.city.missingMods.isEmpty)
         #expect(try Self.reopened(opened.city).city.missingMods.map(\.id) == ["campus"])
     }
@@ -157,6 +155,48 @@ struct CityModsTests {
         let without = try Self.reopened(city)
         #expect(without.notes == ["It was played with Campus, and opens with no mods, so it may play differently."])
         #expect(CitySnapshot(of: without.city).parts["usedMods"] == nil)
+    }
+
+    /// A script's memory is all some mods leave.
+    @Test func whatAScriptRemembersIsKeptUntilItsModIsRemoved() throws {
+        let definitions = try Self.withCampus()
+        let city = CitySimulation(
+            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 5, definitions: definitions)
+        let checksum = city.checksum()
+        city.remember("{\"integer\":7}", forScriptOf: "campus")
+        #expect(city.checksum() == checksum && city.missingMods.isEmpty)
+
+        let without = try Self.reopened(Self.reopened(city).city)
+        #expect(without.notes == ["Campus isn't installed"])
+        #expect(without.city.missingMods == [MissingMod(id: "campus", name: "Campus", left: ModAdditions(), zones: 0, buildings: 0, hasMemory: true)])
+        #expect(try Self.reopened(without.city, definitions).city.scriptMemories == ["campus": "{\"integer\":7}"])
+        #expect(without.city.perform(.removeMod("campus")) == .done && without.city.scriptMemories.isEmpty && without.city.missingMods.isEmpty)
+        #expect(CitySnapshot(of: without.city).parts["usedMods"] == nil)
+    }
+
+    /// One with nothing but a script is a mod a city keeps, and one that isn't text is left out whole.
+    @Test func aModsScriptIsReadWithIt() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("script-mods-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func make(_ id: String, _ attributes: String = "", script: Data?) throws {
+            let place = folder.appendingPathComponent(id)
+            try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+            try "<mod version=\"1\" id=\"\(id)\" name=\"\(id.capitalized)\"\(attributes)/>".write(to: place.appendingPathComponent("mod.xml"), atomically: true, encoding: .utf8)
+            try script?.write(to: place.appendingPathComponent("script.lua"))
+        }
+        try make("aid", " requires=\"scripts\"", script: Data("memory = 1".utf8))
+        try make("broken", script: Data([0x1B, 0xFF, 0xFE]))
+        try make("off", script: Data("memory = 2".utf8))
+        try make("plain", script: nil)
+        try make("strange", " requires=\"wings\"", script: Data())
+        let loaded = SpecFolders.installedMods(folder, onto: .base, off: ["off"])
+        #expect(loaded.scripts == [ModScript(mod: "aid", name: "Aid", source: "memory = 1")])
+        #expect(loaded.definitions.mods.map(\.id) == ["aid", "plain"])
+        #expect(loaded.mods.map(\.hasScript) == [true, true, true, false, true] && loaded.mods.map { $0.state == .on } == [true, false, false, true, false])
+        #expect(SpecFolders.skipped(loaded.mods) == [
+            "The mod 'broken' was skipped: script.lua is not UTF-8 text.",
+            "The mod 'strange' was skipped: mod.xml: line 1, <mod> requires: it needs wings, which this version of CityLimits doesn't have.",
+        ])
     }
 
     @Test func aRegionsRulesSayWhatEachModAdds() throws {

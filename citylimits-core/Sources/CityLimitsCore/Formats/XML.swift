@@ -197,12 +197,10 @@ struct XMLFields {
     /// The only version of each XML format there is. Additions don't raise it: an older reader
     /// ignores one, or is told by `requires` that it can't.
     static let version = 1
-    /// The extensions a file's `requires` may name. There are none yet.
-    static let extensions: Set<String> = []
 
-    /// Reads a document's root, which must be the element expected, in a version and with
-    /// extensions this reader knows.
-    static func root(_ tag: XMLTag, _ name: String, ignored: IgnoredParts) throws(FormatError) -> XMLFields {
+    /// Reads a document's root, which must be the element expected, in a version this reader knows,
+    /// and whose `requires` names none but these extensions.
+    static func root(_ tag: XMLTag, _ name: String, extensions: Set<String> = [], ignored: IgnoredParts) throws(FormatError) -> XMLFields {
         guard tag.name == name else { throw FormatError("needs to be a <\(name)> file, not a <\(tag.name)> one.") }
         var fields = XMLFields(tag, ignored: ignored)
         let version = try fields.requiredInt("version", in: 1...Int.max)

@@ -51,6 +51,8 @@
 46.backupNotOpenedTitle ^The Backup Can't Be Opened^
 47.leaveForEarlier ^Leave %s for an earlier save of it?^
 
+51.scriptStopped ^%s's script has stopped^
+
 // Settings the file had that couldn't be read when the game started.
 48.settingsResetTitle ^Settings Reset^
 50.settingsResetKept ^Some settings couldn't be read, and are back to their defaults. The old file is kept as %s.^

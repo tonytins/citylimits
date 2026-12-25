@@ -12,6 +12,7 @@ enum ThankedWork: String, CaseIterable {
     case hudini = "Hudini"
     case gitVersion = "GitVersion"
     case swiftCST = "swift-cst"
+    case nightwing = "Nightwing"
     case apple = "Apple"
     case figtree = "Figtree"
 
@@ -27,6 +28,7 @@ enum ThankedWork: String, CaseIterable {
         case .hudini: .hudini
         case .gitVersion: .gitVersion
         case .swiftCST: .swiftCST
+        case .nightwing: .nightwing
         case .apple: .apple
         case .figtree: .figtree
         }

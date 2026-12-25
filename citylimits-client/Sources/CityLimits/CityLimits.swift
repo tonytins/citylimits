@@ -33,6 +33,15 @@ struct CityLimits {
         }
     }
 
+    /// A city about to be played, and what comes with it from the mods installed.
+    private struct Playing {
+        var city: CitySimulation
+        var file: URL?
+        var words: TickerText
+        var scripts: [ModScript] = []
+        var notes: [String] = []
+    }
+
     /// Opens the window: the loading screen, which loads the game, then the main menu, and the cities chosen from it,
     /// until the player quits or closes the window. A seed from the command line is what
     /// new land starts from. A recorder writes what's on the screen each frame it changes.
@@ -152,11 +161,11 @@ struct CityLimits {
         func appointMayor(of city: CitySimulation) {
             city.perform(.setMayor(CitySimulation.isValidName(regions.known.name) ? regions.known.name : nil))
         }
-        func opened(_ loaded: LoadedCity, from file: URL?) -> (city: CitySimulation, file: URL?, words: TickerText, notes: [String]) {
+        func opened(_ loaded: LoadedCity, from file: URL?) -> Playing {
             gameLog.info("Playing \(loaded.city.name) from \(file?.path ?? "the game's own cities")")
             if file == nil { appointMayor(of: loaded.city) }
             let mods = installed()
-            return (loaded.city, file, words(from: mods), note(of: mods.problems) + loaded.notes)
+            return Playing(city: loaded.city, file: file, words: words(from: mods), scripts: mods.scripts, notes: note(of: mods.problems) + loaded.notes)
         }
         // A tip is for the first city played, once each time the game starts.
         var hasShownTip = false
@@ -216,7 +225,7 @@ struct CityLimits {
             return leave == .toMenu
         }
         menus: while !isQuitting {
-            var playing: (city: CitySimulation, file: URL?, words: TickerText, notes: [String])
+            var playing: Playing
             switch menu.run(recorder: recorder) {
             case .quit:
                 break menus
@@ -230,7 +239,7 @@ struct CityLimits {
                 city.perform(.rename(wanted.name))
                 city.perform(.setMayor(wanted.mayor))
                 if let mayor = wanted.mayor { regions.change { $0.name = mayor } }
-                playing = (city, nil, words(from: mods), note(of: mods.problems))
+                playing = Playing(city: city, words: words(from: mods), scripts: mods.scripts, notes: note(of: mods.problems))
             case .newScenario(let name):
                 guard let land = shapeLand(for: .scenario) else { continue menus }
                 do throws(FormatError) {
@@ -247,7 +256,8 @@ struct CityLimits {
             case .playChallenge(let city):
                 gameLog.info("Playing the challenge \(city.challenge?.name ?? city.name)")
                 appointMayor(of: city)
-                playing = (city, nil, words(from: installed()), [])
+                // It runs on the base game, so no mod has a script in it.
+                playing = Playing(city: city, words: words(from: installed()))
             case .editScenario(let edit, let city):
                 guard edits(edit, city) else { break menus }
                 continue menus
@@ -281,7 +291,7 @@ struct CityLimits {
                     PlaySession(
                         city: playing.city, file: playing.file, assets: assets, settings: settings, citiesFolder: folders.citiesFolder,
                         exportsFolder: folders.exportsFolder, photosFolder: folders.photosFolder, unsaved: unsaved,
-                        definitions: definitions, words: playing.words)
+                        definitions: definitions, words: playing.words, scripts: playing.scripts)
                 }
                 session.screen.namesMayor { name in regions.change { $0.name = name } }
                 for note in playing.notes { session.advise(note) }

@@ -142,6 +142,8 @@ public final class CitySimulation {
     var strokes = StrokeHistory()
     /// The mods the city's file says it has used, installed or not.
     var keptMods: [CityMod] = []
+    /// What the mods' scripts remember of the city, by the mods' ids.
+    public internal(set) var scriptMemories: [String: String] = [:]
     private let growth: ZoneGrowth
     // What came of the vehicles' last move, kept so a step doesn't make a list.
     private var vehicleEvents: [VehicleEvent] = []
@@ -162,6 +164,9 @@ public final class CitySimulation {
 
     /// Called with everything that happens, as it happens.
     public var onEvent: ((CityEvent) -> Void)?
+
+    /// Called after each step, once it's all done, so a command given then comes before the next one.
+    public var onStep: (() -> Void)?
 
     /// Called with each command the city took, once it's done.
     public var onCommand: ((CityCommand) -> Void)?
@@ -307,6 +312,17 @@ public final class CitySimulation {
             break
         }
         moveVehicles()
+        onStep?()
+    }
+
+    /// Whether the last step was the one that did a new month's census and brought its petitions and
+    /// offers, or the one that settled the year before into the treasury. The city's first month and
+    /// year have nothing before them, so they don't count.
+    public var hasTurnedMonth: Bool { hasTurned(every: CityCalendar.stepsPerMonth) }
+    public var hasTurnedYear: Bool { hasTurned(every: CityCalendar.stepsPerYear) }
+
+    private func hasTurned(every steps: Int) -> Bool {
+        tickCount % steps == Self.censusPhase && cityTime > (foundedYear - CityCalendar.startYear) * CityCalendar.countsPerYear
     }
 
     /// Runs a number of steps.
@@ -534,8 +550,8 @@ public final class CitySimulation {
         onEvent?(.petition(wanted))
     }
 
-    // How the city stands on a condition; 1 or 0 for what's only so or not.
-    func standing(on condition: CityCondition) -> Int {
+    /// How the city stands on a condition; 1 or 0 for what's only so or not.
+    public func standing(on condition: CityCondition) -> Int {
         switch condition {
         case .brownout: power.isBrownedOut ? 1 : 0
         case .crime: maps.crimeAverage

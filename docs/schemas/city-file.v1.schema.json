@@ -743,9 +743,10 @@
               "zoneTypes": { "type": "array", "items": { "type": "string" } },
               "buildings": { "type": "array", "items": { "type": "string" } },
               "ordinances": { "type": "array", "items": { "type": "string" } },
-              "publicServices": { "type": "array", "items": { "type": "string" } }
+              "publicServices": { "type": "array", "items": { "type": "string" } },
+              "memory": { "description": "What the mod's script remembers, as text only the game reads. Added in 1.0.501.", "type": ["string", "null"] }
             },
-            "required": ["id", "name", "version", "zoneTypes", "buildings", "ordinances", "publicServices"],
+            "required": ["id", "name", "version", "zoneTypes", "buildings", "ordinances", "publicServices", "memory"],
             "additionalProperties": false
           }
         }

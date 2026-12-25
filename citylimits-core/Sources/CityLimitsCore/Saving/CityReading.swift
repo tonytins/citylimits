@@ -56,7 +56,7 @@ extension CitySimulation {
         if var neighbours = try fields("neighbours") { try neighbours.restoreNeighbours(city) }
         if var rating = try fields("rating") { city.rating = try rating.readRating() }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
-        if var mods = try fields("usedMods") { city.keptMods = try mods.readUsedMods() }
+        if var mods = try fields("usedMods") { (city.keptMods, city.scriptMemories) = try mods.readUsedMods() }
         if resume == nil { city.tracePowerNow() }
         try resume?.restoreRunning(city)
         notes = modNotes(city, playedWith) + notes
@@ -78,16 +78,8 @@ extension CitySimulation {
             notes.append("It was played with \(describe(playedWith)), and opens with \(describe(installed)), so it may play differently.")
         }
         for mod in leftovers {
-            let effects = [
-                mod.zones > 0 ? "its zones play as plain ones" : nil,
-                mod.buildings > 0 ? "its buildings stand idle" : nil,
-                mod.left.ordinances.isDisjoint(with: city.ordinances.missing) ? nil : "its ordinances are off",
-            ].compactMap { $0 }
-            guard let last = effects.last else { continue }
-            let list = effects.count == 1 ? last : "\(effects.dropLast().joined(separator: ", ")) and \(last)"
-            notes.append(now.contains(mod.id)
-                ? "\(mod.name ?? "A mod") no longer has everything this city uses, so \(list)."
-                : "\(mod.name ?? "A mod") isn't installed, so \(list). They're kept for when it is.")
+            let name = mod.name ?? "A mod"
+            notes.append(now.contains(mod.id) ? "\(name) no longer has everything this city uses" : "\(name) isn't installed")
         }
         return notes
     }
@@ -132,10 +124,10 @@ private extension JSONFields {
         return mods
     }
 
-    mutating func readUsedMods() throws(FormatError) -> [CityMod] {
+    mutating func readUsedMods() throws(FormatError) -> (mods: [CityMod], memories: [String: String]) {
         let items = try requiredArray("mods")
         guard items.count <= Self.mostSavedMods else { throw FormatError("\(at("mods")): lists \(items.count) mods; the most is \(Self.mostSavedMods).") }
-        var mods: [CityMod] = []
+        var mods: [CityMod] = [], memories: [String: String] = [:]
         for (index, item) in items.enumerated() {
             var fields = try JSONFields(item, at: "\(at("mods"))[\(index)]")
             let id = try fields.requiredString("id"), name = try fields.requiredString("name").trimmingWhitespace
@@ -145,13 +137,15 @@ private extension JSONFields {
             guard (1...SpecFormat.maxNameLength).contains(name.count) else {
                 throw FormatError("\(fields.at("name")): needs 1 to \(SpecFormat.maxNameLength) characters.")
             }
+            // Missing in a city from 1.0.500.
+            memories[id] = try fields.string("memory")
             mods.append(CityMod(
                 id: id, name: name, version: try fields.string("version"),
                 added: ModAdditions(
                     zoneTypes: Set(try fields.strings("zoneTypes") ?? []), buildings: Set(try fields.strings("buildings") ?? []),
                     ordinances: Set(try fields.strings("ordinances") ?? []), publicServices: Set(try fields.strings("publicServices") ?? []))))
         }
-        return mods
+        return (mods, memories)
     }
 
     // Those installed, and those kept from before, which can outnumber what a mods folder holds.

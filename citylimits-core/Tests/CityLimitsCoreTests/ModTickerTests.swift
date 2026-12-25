@@ -13,7 +13,7 @@ struct ModTickerTests {
         }
     }
 
-    private static func load(_ folder: URL) -> (definitions: CityDefinitions, ticker: ModTicker, mods: [InstalledMod], problems: [String]) {
+    private static func load(_ folder: URL) -> SpecFolders.LoadedMods {
         SpecFolders.installedMods(folder, onto: .base, off: [])
     }
 

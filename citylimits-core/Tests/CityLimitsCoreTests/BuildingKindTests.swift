@@ -287,7 +287,7 @@ struct BuildingKindTests {
         #expect(CitySnapshot(of: again.city) == CitySnapshot(of: city))
 
         let without = try Self.reopened(city, .base)
-        #expect(without.notes == ["A mod isn't installed, so its buildings stand idle. They're kept for when it is."])
+        #expect(without.notes == ["A mod isn't installed"])
         #expect(without.city.definitions.building(of: without.city.map[30, 30], on: without.city.map) == nil)
         #expect(without.city.estimateBudget().dealCost == 0)
         #expect(GameText.english.readout(30, 30, on: without.city.map, definitions: .base) == "Hospital")

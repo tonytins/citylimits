@@ -18,8 +18,8 @@ struct MissingMods {
     let remove: (MissingMod) -> Void
 }
 
-/// The settings' page of mods: what's installed, who made it, what's wrong with any left out, and a
-/// switch for each; and under them, those missing from the city. The document has a dozen places, more than show at once, and as the page scrolls
+/// The settings' page of mods: what's installed, who made it, whether it has a script, what's wrong with
+/// any left out or whose script was stopped, and a switch for each; and under them, those missing from the city. The document has a dozen places, more than show at once, and as the page scrolls
 /// they move to the mods in view. One for every mod there could be would slow the window to a crawl.
 @MainActor
 final class ModsPage {
@@ -71,8 +71,9 @@ final class ModsPage {
     }
 
     /// Shows what's in the folder with the mods in `off` switched off, and what's missing from a city.
-    func show(_ folder: ModsFolder, off: Set<String>, missing: MissingMods?) {
-        Interface.whenResized(view, "mods") { [weak self] _ in self?.show(folder, off: off, missing: missing) }
+    /// `stoppedScripts` says why the scripts stopped in it were, by their mods' ids.
+    func show(_ folder: ModsFolder, off: Set<String>, missing: MissingMods?, stoppedScripts: [String: String]) {
+        Interface.whenResized(view, "mods") { [weak self] _ in self?.show(folder, off: off, missing: missing, stoppedScripts: stoppedScripts) }
         let (mods, problems) = folder.find(off)
         let about = mods.isEmpty ? gameText.string(SettingsText.noMods, folder.path) : gameText.string(SettingsText.modsNote)
         var top = Self.noteTop
@@ -80,7 +81,7 @@ final class ModsPage {
             top += place(Self.wrapped(text, size: Self.smallSize, width: Self.wide), size: Self.smallSize, at: top, width: Self.wide, named: name)
         }
         rows = mods.map { mod in
-            let row = Self.row(for: mod, at: top + Self.gap)
+            let row = Self.row(for: mod, stopped: stoppedScripts[mod.folder], at: top + Self.gap)
             top = row.top + row.height
             return row
         }
@@ -103,9 +104,13 @@ final class ModsPage {
         placeRows()
     }
 
-    private static func row(for mod: InstalledMod, at top: Float) -> Row {
-        let about = [mod.info?.author.map { gameText.string(SettingsText.modBy, $0) }, mod.info?.description].compactMap { $0 }
-        let problem = if case .skipped(let problem) = mod.state { gameText.string(SettingsText.modSkipped, problem) } else { "" }
+    private static func row(for mod: InstalledMod, stopped: String?, at top: Float) -> Row {
+        let about = [
+            mod.info?.author.map { gameText.string(SettingsText.modBy, $0) }, mod.hasScript ? gameText.string(SettingsText.modHasScript) : nil,
+            mod.info?.description,
+        ].compactMap { $0 }
+        let problem = if case .skipped(let problem) = mod.state { gameText.string(SettingsText.modSkipped, problem) }
+            else { stopped.map { gameText.string(SettingsText.modScriptStopped, $0) } ?? "" }
         return Row(
             kind: .installed(mod), top: top, name: wrapped(mod.info?.name ?? mod.folder, size: nameSize, width: narrow),
             about: wrapped(about.joined(separator: "\n"), size: smallSize, width: narrow), problem: wrapped(problem, size: smallSize, width: narrow))
@@ -117,6 +122,7 @@ final class ModsPage {
             (.missingServices, mod.left.publicServices.count),
         ]
         let left = counts.filter { $0.1 > 0 }.map { gameText.string($0.0, Figures.count($0.1)) }
+            + (mod.hasMemory ? [gameText.string(SettingsText.missingMemory)] : [])
         return Row(
             kind: .missing(mod), top: top, name: wrapped(name(of: mod), size: nameSize, width: narrow),
             about: wrapped(left.isEmpty ? gameText.string(SettingsText.missingPetitions) : left.joined(separator: ", "), size: smallSize, width: narrow), problem: [])
@@ -129,6 +135,7 @@ final class ModsPage {
         if mod.zones > 0 { losses.append(.removeZones) }
         if !mod.left.ordinances.isEmpty { losses.append(.removeOrdinances) }
         if !mod.left.publicServices.isEmpty { losses.append(.removeFunding) }
+        if mod.hasMemory { losses.append(.removeMemory) }
         if losses.isEmpty { losses.append(.removePetitions) }
         return (losses + [.removeForGood]).map { gameText.string($0) }.joined(separator: " ")
     }

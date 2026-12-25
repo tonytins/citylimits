@@ -175,16 +175,17 @@ extension CitySimulation {
         return .object([("kinds", kinds ?? .array([])), ("turnedDown", .array(refused.map(JSON.string)))])
     }
 
-    // One that adds nothing a city could use has nothing to keep.
+    // One that adds nothing a city could use, and whose script remembers nothing, has nothing to keep.
     private func modsPart() -> JSON? {
         func list(_ ids: Set<String>) -> JSON { .array(ids.sorted().map(JSON.string)) }
-        let used = mods.filter { !$0.added.isEmpty }
+        let used = mods.filter { !$0.added.isEmpty || scriptMemories[$0.id] != nil }
         guard !used.isEmpty else { return nil }
         return .object([("mods", .array(used.map { mod in
             .object([
                 ("id", .string(mod.id)), ("name", .string(mod.name)), ("version", mod.version.map(JSON.string) ?? .null),
                 ("zoneTypes", list(mod.added.zoneTypes)), ("buildings", list(mod.added.buildings)),
                 ("ordinances", list(mod.added.ordinances)), ("publicServices", list(mod.added.publicServices)),
+                ("memory", scriptMemories[mod.id].map(JSON.string) ?? .null),
             ])
         }))])
     }

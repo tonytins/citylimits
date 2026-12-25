@@ -295,6 +295,9 @@ public enum CityCondition: Hashable, Sendable {
     /// The share of residents a public service reaches, by its id, in percent.
     case cover(String)
 
+    /// Whether it's only so or not, and has no number.
+    public var isYesOrNo: Bool { range == nil }
+
     /// The numbers it can be held to, or nil when it's only so or not.
     var range: ClosedRange<Int>? {
         switch self {
@@ -346,7 +349,7 @@ extension CityCondition: RawRepresentable, CaseIterable {
     }
 
     /// Whether it means something to a city that runs on these definitions.
-    func isKnown(to definitions: CityDefinitions) -> Bool {
+    public func isKnown(to definitions: CityDefinitions) -> Bool {
         if case .cover(let service) = self { definitions.publicService(service) != nil } else { true }
     }
 }

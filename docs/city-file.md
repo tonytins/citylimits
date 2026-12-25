@@ -321,9 +321,11 @@ Added in 1.0.500. By name, `usedMods`.
 
 | Field | Kind | Meaning |
 |---|---|---|
-| `mods` | list of groups | `id`, `name`, and `version`, text, as in `CITY`; then what the mod adds, each a list of text, by id: `zoneTypes`, `buildings`, `ordinances`, and `publicServices` |
+| `mods` | list of groups | `id`, `name`, and `version`, text, as in `CITY`; then what the mod adds, each a list of text, by id: `zoneTypes`, `buildings`, `ordinances`, and `publicServices`; then `memory`, text, what [the mod's script](./modding/scripts.md) remembers. That may be missing. Added in 1.0.501 |
 
-It has the mods the city was last played with, and any from before that are missing, for as long as something of theirs is in the city: a zone or a building on the map, an ordinance in force, at a level, or turned down, or a service's funding. Those are where they always were, in the other boxes; this only says whose they are. A mod that adds none of these isn't listed. 256 mods at most, with no two alike.
+It has the mods the city was last played with, and any from before that are missing, for as long as something of theirs is in the city: a zone or a building on the map, an ordinance in force, at a level, or turned down, a service's funding, or a script's memory. Those but the last are where they always were, in the other boxes; this only says whose they are. A mod that adds none of these isn't listed. 256 mods at most, with no two alike.
+
+`memory` is JSON inside the text, up to 64 KB, and nothing in the city goes by it. A value is a group with one field, named for its type: `boolean`, `integer`, `number`, `string`, or `table`. A table is a list of entries in order of key, each with a `value`, and its key as `index`, a whole number, or `name`, text: `{"table":[{"name":"grants","value":{"integer":1}}]}`. When it can't be read, the script is stopped, and the text stays as it is.
 
 A version that doesn't know the box keeps it as it was, so a mod can be listed that has nothing left in the city. It's dropped at the next save.
 

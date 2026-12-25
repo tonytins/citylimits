@@ -272,7 +272,7 @@ struct ZoneTypeTests {
 
     // Its lines are the ticker's, so no city is marked as having it.
     @Test func theExampleModWritesTheNews() throws {
-        let (definitions, ticker, mods, problems) = SpecFolders.installedMods(Self.modding.appendingPathComponent("examples"), onto: .base, off: [])
+        let (definitions, ticker, _, mods, problems) = SpecFolders.installedMods(Self.modding.appendingPathComponent("examples"), onto: .base, off: [])
         #expect(problems == [] && mods.contains { $0.folder == "night-edition" && $0.state == .on } && !definitions.mods.contains { $0.id == "night-edition" })
         #expect(ticker.triggers.suffix(2).map(\.id) == ["longNights", "quietStreets"])
         #expect(ticker.triggers.allSatisfy { NewsTrigger.games.contains($0) == !["heavyTraffic", "longNights", "quietStreets"].contains($0.id) })
@@ -324,7 +324,7 @@ struct ZoneTypeTests {
         // Without the mod they are commercial zones; saved there and opened with it, hotels again.
         let without = try CitySnapshot(of: city).city(definitions: .base)
         #expect(without.notes.count == 2 && without.notes[0].hasPrefix("It was played with "))
-        #expect(without.notes.last == "Tourism isn't installed, so its zones play as plain ones. They're kept for when it is.")
+        #expect(without.notes.last == "Tourism isn't installed")
         without.city.run(steps: CityCalendar.stepsPerYear)
         let again = try CitySnapshot(of: without.city).city(definitions: definitions)
         // It names the mod again, and says nothing of the hotels.
@@ -361,7 +361,7 @@ struct ZoneTypeTests {
         // Opened without the type, the hotels are commercial zones that still name it.
         let without = try snapshot.city(definitions: .base)
         #expect(without.notes == [
-            "A mod isn't installed, so its zones play as plain ones. They're kept for when it is.",
+            "A mod isn't installed",
         ])
         let centre = without.city.map[hotels[0].x, hotels[0].y]
         #expect(centre.type == 1)

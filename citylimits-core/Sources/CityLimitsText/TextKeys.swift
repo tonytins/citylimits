@@ -63,13 +63,15 @@ public enum AlertText: String, TextKey {
     case carryOn
     case backupNotOpenedTitle
     case leaveForEarlier
+    /// A mod's script failed, and won't run again until the city is opened again.
+    case scriptStopped
     case settingsResetTitle
     case settingsReset
     case settingsResetKept
 
     public var variables: Int {
         switch self {
-        case .badFileName, .replaceCity, .autosaved, .settingsResetKept, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport, .backedUp, .notBackedUp, .leaveForEarlier, .lendersFirst, .lendersFirstWithBackup: 1
+        case .badFileName, .replaceCity, .autosaved, .settingsResetKept, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport, .backedUp, .notBackedUp, .leaveForEarlier, .scriptStopped, .lendersFirst, .lendersFirstWithBackup: 1
         case .challengeWon, .meetGoals, .saved, .leaveForCity, .exported, .openAutosave, .autosaveUnreadable: 2
         case .savedKeepingOld: 3
         case .challengeLost: 5
@@ -210,6 +212,8 @@ public enum SettingsText: String, TextKey {
     case noMods
     case modBy
     case modSkipped
+    case modHasScript
+    case modScriptStopped
     case missingNote
     case missingHeld
     case missingUnknown
@@ -218,18 +222,20 @@ public enum SettingsText: String, TextKey {
     case missingOrdinances
     case missingServices
     case missingPetitions
+    case missingMemory
     case removeTitle
     case removeBuildings
     case removeZones
     case removeOrdinances
     case removeFunding
     case removePetitions
+    case removeMemory
     case removeForGood
     case removeYes
 
     public var variables: Int {
         switch self {
-        case .noMods, .modBy, .modSkipped, .missingZones, .missingBuildings, .missingOrdinances, .missingServices, .removeTitle: 1
+        case .noMods, .modBy, .modSkipped, .modScriptStopped, .missingZones, .missingBuildings, .missingOrdinances, .missingServices, .removeTitle: 1
         default: 0
         }
     }
@@ -1333,6 +1339,7 @@ public enum AboutText: String, TextKey {
     case hudini
     case gitVersion
     case swiftCST
+    case nightwing
     case apple
     case figtree
     case appleName

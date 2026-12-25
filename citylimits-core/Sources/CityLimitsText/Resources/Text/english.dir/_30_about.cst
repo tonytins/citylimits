@@ -27,4 +27,5 @@ Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH)
 18.apple ^Networking, encryption, logging, and the command line, by Apple and others. Apache License 2.0.^
 19.figtree ^The font, by Erik Kennedy. SIL Open Font License 1.1.^
 20.appleName ^Apple's Swift packages^
+22.nightwing ^What runs mods' scripts, by Tony Bark, with Lua, by Roberto Ierusalimschy, Waldemar Celes, and Luiz Henrique de Figueiredo. MIT License.^
 21.licenceMissing ^The licence's text couldn't be read.^

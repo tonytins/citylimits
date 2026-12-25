@@ -1,4 +1,5 @@
 import CityLimitsCore
+import CityLimitsScripts
 import CityLimitsText
 import Foundation
 import Hudini
@@ -29,6 +30,7 @@ final class PlaySession {
     private let exportsFolder: URL
     private let unsaved: UnsavedNote
     private let definitions: () -> CityDefinitions
+    private var scripts: CityScripts?
     // FNN covers the city and its neighbours, for show, so its random numbers aren't the city's.
     private var cableDesk: RegionDesk
     private var newsRandom = SystemRandomNumberGenerator()
@@ -43,10 +45,11 @@ final class PlaySession {
     private var autosave = Autosave()
     private var autosaveDue = false
 
-    /// Plays a city: a new one, or one opened from `file`, which is then the file Ctrl+S saves to.
+    /// Plays a city: a new one, or one opened from `file`, which is then the file Ctrl+S saves to. The
+    /// scripts are those of the mods it runs on.
     init(
         city: CitySimulation, file: URL? = nil, assets: GameAssets, settings: SettingsKeeper, citiesFolder: URL, exportsFolder: URL, photosFolder: URL, unsaved: UnsavedNote,
-        definitions: @escaping () -> CityDefinitions, words: TickerText
+        definitions: @escaping () -> CityDefinitions, words: TickerText, scripts: [ModScript]
     ) {
         screen = CityScreen(city: city, assets: assets, speed: settings.settings.speed, words: words)
         screen.photosFolder = photosFolder
@@ -97,6 +100,10 @@ final class PlaySession {
         if let challenge = city.challenge, challenge.won == nil {
             screen.advise(gameText.string(AlertText.meetGoals, challenge.name, challenge.ends))
         }
+        self.scripts = CityScripts(of: city, scripts, onLog: { gameLog.info("\($0)") }) { [unowned self] mod, reason in
+            warn("\(mod.name)'s script was stopped: \(reason)")
+            advise(gameText.string(AlertText.scriptStopped, mod.name))
+        }
     }
 
     /// Shows a tip over the city, and says whether it did: not when the player has turned them off,
@@ -115,6 +122,7 @@ final class PlaySession {
     func unload() {
         settings.settings.speed = screen.speed
         settings.onProblem = nil
+        city.onStep = nil
         load.unload()
         screen.unload()
     }
@@ -147,7 +155,7 @@ final class PlaySession {
         case .save: save(confirmed: false)
         case .load: load.open(in: screen.windows)
         case .export: export(confirmed: false)
-        case .settings: settingsWindow.open(settings, missing: missingMods, in: screen.windows)
+        case .settings: settingsWindow.open(settings, missing: missingMods, stoppedScripts: scripts?.failures ?? [:], in: screen.windows)
         case .mainMenu: leaveOrAsk(.toMenu)
         case .quit: askToQuit()
         }

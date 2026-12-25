@@ -1,8 +1,13 @@
 # CityLimits Changelog
 
+## 1.0.501
+
+- **Mods can bring a script.** It's a file of Lua, `script.lua`, that hears of each new month and year, reads how the city is doing, and gives it orders, such as a new tax rate. What it remembers is saved with the city. [Scripts](docs/modding/scripts.md) says how to write one.
+- **Settings says which mods have a script.** It's on with its mod, in a city played alone. One that goes wrong is stopped and the city goes on: the ticker names it, and Settings, under Mods, says why.
+
 ## 1.0.500
 
-- **A city remembers its mods.** When one isn't installed, or is switched off, the ticker names it and says what that means for the city. What it added is kept until the mod is back, however often you save.
+- **A city remembers its mods.** When one isn't installed, or is switched off, the ticker names it. What it added is kept until the mod is back, however often you save.
 - **Remove from City.** Settings, under Mods, lists the mods missing from the city you're in, with what each left there. Remove from City clears its buildings and forgets the rest, for when the mod isn't coming back.
 
 ## 1.0.403

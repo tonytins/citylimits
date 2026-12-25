@@ -20,7 +20,8 @@ graph TD
     agent[citylimits-agent<br>watches a region] --> network
     agent --> core
     network --> core[citylimits-core<br>the simulation]
-    scripts[citylimits-scripts<br>mods' scripts, not used yet] --> core
+    scripts[citylimits-scripts<br>mods' scripts] --> core
+    client --> scripts
     core --> files[citylimits-files<br>the city file]
     converter[citylimits-converter<br>turns one file into another] --> files
 ```
@@ -94,7 +95,7 @@ Only commands are sent, not the city as it changes. The two are compared as they
 
 A mod's script is a `CityScript`, in `citylimits-scripts`. It runs beside a city and never inside it: it's told what happened, and gives back commands for whoever runs the city to give to `perform`. So only one computer runs the script, and a replay or another player's copy has only its commands. A script that fails, never ends, or takes too much memory is stopped, and nothing it asked for as it failed is done.
 
-This is groundwork. Neither the game nor the server uses it, and a mod can't bring a script yet.
+`CityScripts` runs all of a city's, for whoever runs its clock. The city calls `onStep` between steps, and at a new month or year each script is told in turn, and its commands are done before the next hears of it. The core reads `script.lua` as text, and keeps what a script remembers as text too, in the save, so it has no Lua in it. For now only `PlaySession` has them, for a city played alone. [Scripts](./modding/scripts.md) is the page for modders.
 
 ## Rules, files, and mods
 

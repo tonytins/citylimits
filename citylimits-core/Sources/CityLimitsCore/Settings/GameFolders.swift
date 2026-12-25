@@ -80,10 +80,11 @@ public struct GameFolders: Sendable {
         return nil
     }
 
-    /// What the game plays with: the definitions, what the ticker says, and what was left out.
+    /// What the game plays with: the definitions, what the ticker says, the mods' scripts, and what was left out.
     public struct Installed: Sendable {
         public var definitions: CityDefinitions
         public var ticker: ModTicker
+        public var scripts: [ModScript]
         public var problems: [String]
     }
 
@@ -93,7 +94,8 @@ public struct GameFolders: Sendable {
     public func installed(build: String, mods folder: URL? = nil, off: Set<String>? = nil) -> Installed {
         if let folder {
             let loaded = load(build: build, folder, off: [])
-            return Installed(definitions: loaded.definitions, ticker: loaded.ticker, problems: loaded.problems + SpecFolders.skipped(loaded.mods))
+            return Installed(
+                definitions: loaded.definitions, ticker: loaded.ticker, scripts: loaded.scripts, problems: loaded.problems + SpecFolders.skipped(loaded.mods))
         }
         var problems: [String] = []
         let switchedOff: Set<String>
@@ -106,7 +108,7 @@ public struct GameFolders: Sendable {
         }
         let loaded = load(build: build, modsFolder, off: switchedOff)
         return Installed(
-            definitions: loaded.definitions, ticker: loaded.ticker, problems: problems + loaded.problems + SpecFolders.skipped(loaded.mods))
+            definitions: loaded.definitions, ticker: loaded.ticker, scripts: loaded.scripts, problems: problems + loaded.problems + SpecFolders.skipped(loaded.mods))
     }
 
     /// The mods installed, with those in `off` switched off, and any problem that isn't one mod's.
@@ -115,7 +117,7 @@ public struct GameFolders: Sendable {
         return (loaded.mods, loaded.problems)
     }
 
-    private func load(build: String, _ folder: URL, off: Set<String>) -> (definitions: CityDefinitions, ticker: ModTicker, mods: [InstalledMod], problems: [String]) {
+    private func load(build: String, _ folder: URL, off: Set<String>) -> SpecFolders.LoadedMods {
         var problems: [String] = []
         do throws(FormatError) {
             try SpecFolders.refreshBase(commonFolder, build: build)
@@ -125,6 +127,6 @@ public struct GameFolders: Sendable {
         let base = SpecFolders.loadBase(commonFolder)
         if let problem = base.problem { problems.append(problem) }
         let loaded = SpecFolders.installedMods(folder, onto: base.definitions, ticker: base.ticker, off: off)
-        return (loaded.definitions, loaded.ticker, loaded.mods, problems + loaded.problems)
+        return (loaded.definitions, loaded.ticker, loaded.scripts, loaded.mods, problems + loaded.problems)
     }
 }

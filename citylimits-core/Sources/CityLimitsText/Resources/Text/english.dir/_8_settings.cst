@@ -77,3 +77,7 @@
 77.removePetitions ^Its petitions turned down are forgotten.^
 78.removeForGood ^This can't be undone.^
 73.removeYes ^Remove^
+79.modHasScript ^Has a script^
+80.modScriptStopped ^Script stopped: %s^
+81.missingMemory ^Script memory^
+82.removeMemory ^What its script remembers is forgotten.^
