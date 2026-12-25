@@ -313,7 +313,7 @@ final class HostSession {
             return
         }
         splash.update()
-        guard IsKeyPressed(.escape), let front = splash.manager.frontWindow else { return }
+        guard IsKeyPressed(.escape), !splash.manager.tookInput, let front = splash.manager.frontWindow else { return }
         if front === desk.frame {
             askToClose(.toMenu)
         } else if front === chat.frame {

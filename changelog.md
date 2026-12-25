@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.300
+
+- **Windows look sharper.** The tab you're on is filled in, and so are ticked boxes. Sliders and scroll bars are slimmer, and a window's shadow falls below it, with the ones behind faded.
+- **Tab moves between the controls of a window that holds the city**, such as the budget or the menu, and Space or Enter presses a button.
+- **Lists work with the arrow keys** once you've clicked in one, and the map stays put meanwhile. Click the map to have the arrows move it again; W, A, S, and D always do.
+
 ## 1.0.202
 
 - **Mods can give their ordinances levels**, up to five each. [Tuning mods](docs/modding/tuning.md#levels) says how, and bike lanes in the [Bylaws](docs/modding/examples/bylaws/README.md) example have three.

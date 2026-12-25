@@ -180,7 +180,7 @@ final class RegionPlay {
         splash.update()
         if windows.isOpen(founding.frame) { founding.refresh() }
         if hasQuarters, !wasTyping, !windows.hasModal, IsKeyPressed(.t) { openChat() }
-        guard IsKeyPressed(.escape) else { return }
+        guard IsKeyPressed(.escape), !windows.tookInput else { return }
         if front === leaveWindow.frame {
             windows.close(leaveWindow.frame)
         } else if !hasQuarters {

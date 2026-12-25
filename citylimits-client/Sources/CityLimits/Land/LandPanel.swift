@@ -96,10 +96,11 @@ final class LandPanel {
         view.setDisabled(isWrong, named: "accept")
     }
 
-    /// Whether the keys are the panel's: a seed is being typed, or a slider moved.
-    var takesKeys: Bool { view.textField(named: "seed")?.isFocused == true || view.focusedSlider != nil }
+    /// Whether the keys are the panel's: a seed is being typed, a slider moved, or a button was
+    /// reached with Tab.
+    var takesKeys: Bool { view.focusedControl != nil }
 
-    /// Leaves the field or the slider the keys were for.
+    /// Leaves the control the keys were for.
     func dropKeys() { view.clearFocus() }
 
     /// Grows the land for a seed that was typed, or says that it isn't one. Call each frame, before

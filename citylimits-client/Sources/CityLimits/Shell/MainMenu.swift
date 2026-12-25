@@ -296,7 +296,7 @@ final class MainMenu {
         load.refresh()
         album.refresh(in: windows)
         scenarios.refresh()
-        if IsKeyPressed(.escape), let front = windows.frontWindow, front !== confirm.frame, front !== online.mods.frame || !online.mods.isWorking {
+        if IsKeyPressed(.escape), !windows.tookInput, let front = windows.frontWindow, front !== confirm.frame, front !== online.mods.frame || !online.mods.isWorking {
             windows.close(front)
             if front === settingsWindow.frame { settings.save() }
         }

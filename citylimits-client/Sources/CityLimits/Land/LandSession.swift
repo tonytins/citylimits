@@ -94,7 +94,7 @@ final class LandSession {
         panel.movePicture(view, in: windows)
         if windows.hasModal {
             lastPainted = nil
-            if IsKeyPressed(.escape) { windows.close(leaveWindow.frame) }
+            if IsKeyPressed(.escape), !windows.tookInput { windows.close(leaveWindow.frame) }
         } else {
             let wheel = GetMouseWheelMove()
             if wheel != 0, !windows.contains(pointer) { view.camera.zoom(at: pointer, by: wheel) }
@@ -102,7 +102,7 @@ final class LandSession {
                 view.panWithKeys(elapsed: GetFrameTime())
                 view.zoomWithKeys(at: Vector2(x: (Float(GetScreenWidth()) - panel.width) / 2, y: Float(GetScreenHeight()) / 2))
             }
-            if IsKeyPressed(.escape) {
+            if IsKeyPressed(.escape), !windows.tookInput {
                 if hadKeys { panel.dropKeys() } else if panel.brush != nil { panel.putBrushDown() } else { goBack() }
             }
             paint(pointer)

@@ -514,16 +514,7 @@ final class CityScreen {
         cityPanel.scrollOrdinances(isFront: windows.frontWindow === cityPanel.frame)
         if windows.hasModal {
             view.cancelStroke()
-            // Escape closes the window in front, and the budget closes with Enter or B too; a
-            // question waits for its answer.
-            let front = windows.frontWindow
-            if front === budget.frame, IsKeyPressed(.escape) || IsKeyPressed(.enter) || IsKeyPressed(.b) {
-                windows.close(budget.frame)
-            } else if let front, !staying.contains(where: { $0 === front }), !wasTyping, !isTyping(), !cityPanel.isTyping, IsKeyPressed(.escape) {
-                if front === cityPanel.frame, cityPanel.closeLevels() { return }
-                windows.close(front)
-                onClosedByEscape?(front)
-            }
+            if !windows.tookInput { closeFrontByKey(wasTyping: wasTyping) }
             _ = status.update(city: city, name: barName, speed: speed, elapsed: pace.waitsForWindows ? 0 : elapsed, takesInput: false)
             return
         }
@@ -536,18 +527,18 @@ final class CityScreen {
         // Nor do letters typed in a window that leaves the city be.
         let isTyping = isTyping() || isTypingInConsole
         if !isTyping {
-            view.panWithKeys(elapsed: elapsed)
+            view.panWithKeys(elapsed: elapsed, arrows: windows.frontWindow?.view?.focusedControl == nil)
             view.zoomWithKeys(at: Vector2(x: Float(GetScreenWidth()) / 2, y: mapBottom / 2))
         }
 
         if !isTyping {
-            if IsKeyPressed(.space) { pace.choose(speed == .paused ? pace.resumeSpeed : .paused) }
+            if IsKeyPressed(.space), !windows.tookInput { pace.choose(speed == .paused ? pace.resumeSpeed : .paused) }
             if IsKeyPressed(.comma) { pace.choose(GameSpeed(rawValue: max(speed.rawValue - 1, 0)) ?? .paused) }
             if IsKeyPressed(.period) { pace.choose(GameSpeed(rawValue: min(speed.rawValue + 1, GameSpeed.superFast.rawValue)) ?? .superFast) }
             if !isShortcut, IsKeyPressed(.b) { openBudget() }
             if !isShortcut, IsKeyPressed(.p), photosFolder != nil { isPhotoDue = true }
         }
-        if IsKeyPressed(.escape) {
+        if IsKeyPressed(.escape), !windows.tookInput {
             if view.stroke != nil {
                 view.cancelStroke()
             } else if let front = windows.frontWindow {
@@ -577,6 +568,19 @@ final class CityScreen {
         if let action = status.update(city: city, name: barName, speed: speed, elapsed: elapsed, takesInput: takesPointer) { carryOut(action) }
 
         if view.stroke != nil || !isOverWindow { handleStroke(pointer) }
+    }
+
+    // Escape closes the window in front, and the budget closes with Enter or B too; a question waits
+    // for its answer. A key a control used, such as Enter on a button Tab reached, doesn't come here.
+    private func closeFrontByKey(wasTyping: Bool) {
+        guard let front = windows.frontWindow else { return }
+        if front === budget.frame, IsKeyPressed(.escape) || IsKeyPressed(.enter) || IsKeyPressed(.b) {
+            windows.close(front)
+        } else if IsKeyPressed(.escape), !staying.contains(where: { $0 === front }), !wasTyping, !isTyping(), !cityPanel.isTyping {
+            if front === cityPanel.frame, cityPanel.closeLevels() { return }
+            windows.close(front)
+            onClosedByEscape?(front)
+        }
     }
 
     // Does what a click on the bar asks for.

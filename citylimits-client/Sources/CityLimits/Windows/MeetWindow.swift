@@ -80,8 +80,10 @@ final class MeetWindow {
         windows.open(frame, at: Self.start) { [unowned self, unowned windows] event in
             switch event {
             case .view(.pressed(control: let name)): press(name)
-            // A quick second click means the same as the first.
-            case .view(.selected(control: "petitions", index: _, item: _)), .view(.submitted(control: "petitions", text: _)): openPicked()
+            // The arrows only choose one, and Enter opens it. A click does both, and a quick second
+            // click means the same as the first.
+            case .view(.selected(control: "petitions", index: _, item: _)): if IsMouseButtonPressed(.left) { openPicked() }
+            case .view(.submitted(control: "petitions", text: _)): openPicked()
             default: closeOrMinimize(event, frame, in: windows)
             }
         }
