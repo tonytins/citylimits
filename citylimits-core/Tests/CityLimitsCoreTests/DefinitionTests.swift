@@ -665,7 +665,7 @@ struct DefinitionTests {
             try write("tourism/._hidden.xml", "not XML")
             let one = SpecFolders.loadMods(folder, onto: .base)
             #expect(one.problems == [])
-            #expect(one.definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Ann")])
+            #expect(one.definitions.mods == [AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Ann", added: ModAdditions(zoneTypes: ["hotel"]))])
             let hotel = try #require(one.definitions.zoneTypes["hotel"])
             #expect(hotel.use == .commercial && hotel.price == 150 && hotel.populations == [2, 4, 6, 8, 10])
             #expect(hotel.drawings?.hasSuffix("/tourism/art/hotel.png") == true && hotel.selectedIcon == nil)

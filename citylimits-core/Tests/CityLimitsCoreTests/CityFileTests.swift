@@ -204,7 +204,7 @@ struct CityFileTests {
         #expect(with.notes.isEmpty)
         #expect(CitySnapshot(of: with.city) == CitySnapshot(of: city))
         let without = try Self.reopened(city)
-        #expect(without.notes.count == 1 && without.notes[0].hasPrefix("Its 'hotel' zones play as commercial zones"))
+        #expect(without.notes == ["A mod isn't installed, so its zones play as plain ones. They're kept for when it is."])
         #expect(CitySnapshot(of: try Self.reopened(without.city, definitions: ZoneTypeTests.withHotels).city) == CitySnapshot(of: city))
     }
 

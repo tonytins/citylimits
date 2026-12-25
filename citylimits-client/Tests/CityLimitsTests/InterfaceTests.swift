@@ -76,7 +76,7 @@ struct InterfaceTests {
     @Test func theModsPageHasEveryPlaceItsCodeFills() throws {
         let document = try String(contentsOf: Self.interface.appendingPathComponent("settings.uix"), encoding: .utf8)
         for row in 0..<ModsPage.places {
-            for name in ["modName", "modAbout", "modProblem", "modOff", "modOn"] {
+            for name in ["modName", "modAbout", "modProblem", "modOff", "modOn", "modRemove"] {
                 #expect(document.contains("name=\"\(name)\(row)\""), "\(name)\(row)")
             }
         }

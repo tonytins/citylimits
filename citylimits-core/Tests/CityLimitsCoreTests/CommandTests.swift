@@ -30,6 +30,7 @@ struct CityCommandTests {
         // A name that starts with a combining mark, which joins the space before it.
         (.rename("\u{301}abc"), "rename \u{301}abc"),
         (.setMayor("Ann  Lee"), "mayor Ann  Lee"), (.setMayor(nil), "mayor"),
+        (.removeMod("education"), "removemod education"), (.removeMod(MissingMod.unknownID), "removemod ?"),
         (.setDisasters([]), "disasters none"),
         (.setDisasters([.monster, .fire]), "disasters Fire Monster"),
         (.setNextDoor(.east, CityNextDoor(name: "New  Port Town", people: 19_660, joined: [.power, .road])), "nextdoor east 19660 road,power New  Port Town"),
@@ -57,7 +58,7 @@ struct CityCommandTests {
         "", " ", "tax", "tax ", "tax 7 8", "tax  7", "tax seven", "undo 2", "redo all", "tax 99999999999999999999", "TAX 7", "build", "build Road 1 2 3",
         "build Castle 1 2 3 4", "build Road 1 2 3 x", "build Road 1 2 3 4 row-houses", "build ZoneResidential 1 2 3 4 a b",
         "funding 1 2", "funding a", "funding a b", "funding A 5", "funding a 1 2 3", "ordinance a", "ordinance a yes", "level", "level a", "level a b c", "petition", "petition a", "petition a maybe", "petition a decline now", "taxcut", "taxcut low", "offer", "offer take", "breakdeal up", "rename", "rename ",
-        "rename abcdefghijklmnopqrstuvwxyz0123456789", "rename a\tb", "mayor ", "mayor a\tb", "mayor abcdefghijklmnopqrstuvwxyz0123456789", "disasters", "disasters none Fire", "disasters Locusts", "quit",
+        "rename abcdefghijklmnopqrstuvwxyz0123456789", "rename a\tb", "mayor ", "mayor a\tb", "mayor abcdefghijklmnopqrstuvwxyz0123456789", "removemod", "removemod a b", "disasters", "disasters none Fire", "disasters Locusts", "quit",
         "nextdoor", "nextdoor up none", "nextdoor east", "nextdoor east 5 none", "nextdoor east 5 none ", "nextdoor east -1 none Hill",
         "nextdoor east 99999999999 none Hill", "nextdoor east 5 road,road Hill", "nextdoor east 5 road, Hill", "nextdoor east 5 path Hill",
         "send", "send east", "send up 5", "send east 5 6", "send east $5", "receive west",
@@ -87,7 +88,7 @@ struct CityCommandTests {
 
     @Test(arguments: [
         (CityCommand.setTaxRate(-1), CommandRefusal.taxRateOutOfRange), (.setTaxRate(.max), .taxRateOutOfRange), (.cutTax(to: 5), .noPetition),
-        (.undo, .nothingToUndo), (.redo, .nothingToRedo),
+        (.undo, .nothingToUndo), (.redo, .nothingToRedo), (.removeMod("education"), .modNotMissing), (.removeMod("?"), .modNotMissing),
         (.setFunds(.max), .fundsOutOfRange), (.setFunds(.min), .fundsOutOfRange), (.setRating(101), .ratingOutOfRange), (.strike(.meltdown), .nothingToStrike),
         (.borrow("shark"), .noLender), (.payOff("acorn"), .noLoan),
         (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setPublicServiceFunding("education", 50), .noService), (.setPublicServiceFunding("fire", 50), .noService), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),

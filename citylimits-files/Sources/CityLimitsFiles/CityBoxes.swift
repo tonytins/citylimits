@@ -22,11 +22,14 @@ public enum CityBoxes {
     ])
     /// What residents make of the mayor, and what they still hold against them, in tenths of a point.
     public static let rating = BoxShape("RATE", "rating", fields: [("value", .int32), ("petitions", .int32), ("deals", .int32), ("loans", .int32)])
+    /// The mods the city has used, and the ids of what each adds, so a mod that's missing can be named,
+    /// and what it left taken out.
+    public static let mods = BoxShape("USED", "usedMods", fields: [("mods", .list(.group(BoxFields.usedMod, sameBy: ["id"])))])
     /// Where the simulation had got to, so the city runs on step for step. Without it, what it
     /// holds is worked out again.
     public static let resume = BoxShape("RSME", "resume", fields: BoxFields.resume)
 
-    public static let all = [city, budget, neighbours, challenge, zoneTypes, buildings, rating, resume]
+    public static let all = [city, budget, neighbours, challenge, zoneTypes, buildings, rating, mods, resume]
 
     /// The challenge a `.scn` is, as the XML a test script is written in. The rest of the file is
     /// the city it starts from, so the XML doesn't say. Critical: without it, it's only a city.

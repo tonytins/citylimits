@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.500
+
+- **A city remembers its mods.** When one isn't installed, or is switched off, the ticker names it and says what that means for the city. What it added is kept until the mod is back, however often you save.
+- **Remove from City.** Settings, under Mods, lists the mods missing from the city you're in, with what each left there. Remove from City clears its buildings and forgets the rest, for when the mod isn't coming back.
+
 ## 1.0.403
 
 - **See what the game's own buildings would reach too.** Hold a fire or police station, and the map outlines how far it would go, with how many residents that is beside the pointer.

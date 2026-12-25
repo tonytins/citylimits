@@ -37,7 +37,7 @@ struct RulesFileTests {
             </definitions>
             """)
         var definitions = try CityDefinitions.base.applying([file], folder: URL(fileURLWithPath: "/mods/all"))
-        definitions.mods = [AppliedMod(id: "all", name: "All <of it>", version: nil, author: "Ann"), AppliedMod(id: "more", name: "More", version: "2", author: nil)]
+        definitions.mods = [AppliedMod(id: "all", name: "All <of it>", version: nil, author: "Ann", added: ModAdditions(zoneTypes: ["hotel", "cabin"], ordinances: ["curfew"])), AppliedMod(id: "more", name: "More", version: "2", author: nil)]
         return definitions
     }
 

@@ -61,6 +61,8 @@
   <String name="monstersAbout" table="8" index="26"/>
 
   <String name="modsHeading" table="8" index="41"/>
+  <String name="missingHeading" table="8" index="61"/>
+  <String name="removeMod" table="8" index="70"/>
 
   <Pane name="gamePage" title="Game">
     <Scroll name="gamePageScroll" x="0" y="0" width="470" height="360">
@@ -164,63 +166,77 @@
       <Text name="modName0" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff0" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn0" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove0" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout0" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem0" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName1" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff1" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn1" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove1" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout1" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem1" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName2" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff2" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn2" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove2" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout2" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem2" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName3" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff3" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn3" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove3" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout3" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem3" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName4" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff4" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn4" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove4" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout4" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem4" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName5" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff5" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn5" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove5" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout5" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem5" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName6" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff6" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn6" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove6" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout6" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem6" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName7" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff7" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn7" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove7" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout7" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem7" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName8" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff8" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn8" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove8" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout8" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem8" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName9" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff9" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn9" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove9" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout9" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem9" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName10" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff10" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn10" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove10" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout10" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem10" x="14" y="92" width="300" height="12" style="smallWarning"/>
       <Text name="modName11" x="14" y="60" width="300" height="14" style="figure"/>
       <Button name="modOff11" x="322" y="62" width="60" height="26" style="option" string="off"/>
       <Button name="modOn11" x="386" y="62" width="60" height="26" style="option" string="on"/>
+      <Button name="modRemove11" x="322" y="62" width="124" height="26" style="button" string="removeMod"/>
       <Text name="modAbout11" x="14" y="78" width="300" height="12" style="small"/>
       <Text name="modProblem11" x="14" y="92" width="300" height="12" style="smallWarning"/>
+      <Text name="missingHeading" x="14" y="60" width="432" height="14" style="heading" string="missingHeading"/>
+      <Text name="missingNote" x="14" y="78" width="432" height="12" style="small"/>
       <Text name="modsEnd" x="14" y="60" width="1" height="1" style="small"/>
     </Scroll>
   </Pane>

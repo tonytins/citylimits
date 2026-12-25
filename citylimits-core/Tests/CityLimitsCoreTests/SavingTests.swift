@@ -32,7 +32,7 @@ struct SavingTests {
         let without = try CityFiles.read(bytes: CityFiles.bytes(city))
         #expect(without.city.ordinances.enacted == ["salesTax"] && without.city.ordinances.missing == ["curfew"])
         #expect(without.city.ordinances.effect(.crime) == 0)
-        #expect(without.notes.contains { $0.contains("curfew") })
+        #expect(without.notes.contains { $0.contains("its ordinances are off") })
 
         let back = try CityFiles.read(bytes: CityFiles.bytes(without.city), definitions: curfew)
         #expect(back.city.ordinances.enacted == ["salesTax", "curfew"] && back.city.ordinances.missing.isEmpty)

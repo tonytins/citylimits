@@ -12,6 +12,11 @@
             <xs:attribute name="name" type="words" use="required"/>
             <xs:attribute name="author" type="words"/>
             <xs:attribute name="version" type="words"/>
+            <!-- What it adds, by id. Added in 1.0.500. -->
+            <xs:attribute name="zoneTypes" type="names"/>
+            <xs:attribute name="buildings" type="names"/>
+            <xs:attribute name="ordinances" type="names"/>
+            <xs:attribute name="publicServices" type="names"/>
           </xs:complexType>
         </xs:element>
         <xs:element name="definitions" type="definitionEntries"/>

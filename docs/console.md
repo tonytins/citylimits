@@ -33,7 +33,7 @@ That lasts until you leave the city, or type `testingcheats false`. On its own, 
 | `fps` | Shows or hides the frame rate, which a debug build shows from the start |
 | `clear` | Empties the console |
 
-The rest are the city's own, the same as [the server's](./server.md#lines): `tax 9`, `funding 100 60 60`, `build Road 112 10 119 10`, and so on. They follow the rules of play, so they aren't cheats. `undo`, `redo`, and `mayor <name>` work outside a region. A command written wrong says how it's written.
+The rest are the city's own, the same as [the server's](./server.md#lines): `tax 9`, `funding 100 60 60`, `build Road 112 10 119 10`, and so on. They follow the rules of play, so they aren't cheats. `undo`, `redo`, `mayor <name>`, and `removemod <id>`, which is the settings' Remove from City, work outside a region. A command written wrong says how it's written.
 
 Spaces and capitals don't matter, except in names and ids. A command that was refused gives the reason by its name in the code, such as `taxRateOutOfRange`.
 

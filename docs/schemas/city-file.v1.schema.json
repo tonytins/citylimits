@@ -55,6 +55,7 @@
           { "$ref": "#/$defs/boxZTYP" },
           { "$ref": "#/$defs/boxBLDG" },
           { "$ref": "#/$defs/boxRATE" },
+          { "$ref": "#/$defs/boxUSED" },
           { "$ref": "#/$defs/boxRSME" },
           { "$ref": "#/$defs/unknownBox" }
         ]
@@ -165,6 +166,16 @@
         "rating": { "$ref": "#/$defs/rating" }
       },
       "required": ["type", "flags", "rating"],
+      "additionalProperties": false
+    },
+    "boxUSED": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "USED" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "usedMods": { "$ref": "#/$defs/usedMods" }
+      },
+      "required": ["type", "flags", "usedMods"],
       "additionalProperties": false
     },
     "boxRSME": {
@@ -714,6 +725,32 @@
         "loans": { "type": "integer", "minimum": 0, "maximum": 400 }
       },
       "required": ["value", "petitions", "deals", "loans"],
+      "additionalProperties": false
+    },
+    "usedMods": {
+      "description": "The mods the city has used, and the ids of what each adds. Added in 1.0.500.",
+      "type": "object",
+      "properties": {
+        "mods": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "version": { "type": ["string", "null"] },
+              "zoneTypes": { "type": "array", "items": { "type": "string" } },
+              "buildings": { "type": "array", "items": { "type": "string" } },
+              "ordinances": { "type": "array", "items": { "type": "string" } },
+              "publicServices": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["id", "name", "version", "zoneTypes", "buildings", "ordinances", "publicServices"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["mods"],
       "additionalProperties": false
     },
     "resume": {

@@ -147,9 +147,16 @@ final class PlaySession {
         case .save: save(confirmed: false)
         case .load: load.open(in: screen.windows)
         case .export: export(confirmed: false)
-        case .settings: settingsWindow.open(settings, in: screen.windows)
+        case .settings: settingsWindow.open(settings, missing: missingMods, in: screen.windows)
         case .mainMenu: leaveOrAsk(.toMenu)
         case .quit: askToQuit()
+        }
+    }
+
+    private var missingMods: MissingMods {
+        MissingMods(find: { [unowned self] in city.missingMods }, isHeld: { [unowned self] in city.holdsSaving }) { [unowned self] mod in
+            guard case .refused(let reason) = city.perform(.removeMod(mod.id)) else { return }
+            advise(reason == .disasterUnderWay ? gameText.string(SettingsText.missingHeld) : reason.words)
         }
     }
 

@@ -160,7 +160,9 @@ public enum SpecFolders {
                 var applied = try applying(mod, to: definitions, ticker)
                 // One with nothing but lines for the ticker leaves a city as it is, so no city keeps it.
                 if applied.definitions != definitions || applied.ticker == ticker {
-                    applied.definitions.mods.append(AppliedMod(id: manifest.id, name: manifest.name, version: nil, author: manifest.author))
+                    applied.definitions.mods.append(AppliedMod(
+                        id: manifest.id, name: manifest.name, version: nil, author: manifest.author,
+                        added: ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions))))
                 }
                 (definitions, ticker) = applied
                 installed.append(InstalledMod(folder: name, info: info, state: .on))

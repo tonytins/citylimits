@@ -143,9 +143,10 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
 | [`BLDG`](#bldg) | The buildings the game or a mod adds | Every one is a hospital |
 | [`RATE`](#rate) | What residents make of the mayor | They've no opinion yet, and hold nothing against them |
+| [`USED`](#used) | The mods the city has used, and what each adds | What a missing mod left has no name to it |
 | [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
 
-`CHAL`, `ZTYP`, `BLDG`, and `RATE` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
+`CHAL`, `ZTYP`, `BLDG`, `RATE`, and `USED` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
 
 ### Names that are taken
 
@@ -313,6 +314,18 @@ Added in 0.9.928.
 | `petitions`, `deals`, `loans` | numbers | What they still hold against the mayor, 0 to 400, in tenths of a point: petitions turned down; deals and contracts broken, and [deals over a building](./modding/tuning.md#deals) taken that residents mind; and loan payments missed. A twentieth of each is forgiven every month |
 
 Nothing in the city goes by it, so a version that doesn't know it plays the city as well, and writes it back as it was.
+
+### USED
+
+Added in 1.0.500. By name, `usedMods`.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `mods` | list of groups | `id`, `name`, and `version`, text, as in `CITY`; then what the mod adds, each a list of text, by id: `zoneTypes`, `buildings`, `ordinances`, and `publicServices` |
+
+It has the mods the city was last played with, and any from before that are missing, for as long as something of theirs is in the city: a zone or a building on the map, an ordinance in force, at a level, or turned down, or a service's funding. Those are where they always were, in the other boxes; this only says whose they are. A mod that adds none of these isn't listed. 256 mods at most, with no two alike.
+
+A version that doesn't know the box keeps it as it was, so a mod can be listed that has nothing left in the city. It's dropped at the next save.
 
 ### RSME
 

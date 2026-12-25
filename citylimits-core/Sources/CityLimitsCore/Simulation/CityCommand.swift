@@ -31,6 +31,8 @@ public enum CityCommand: Hashable, Sendable {
     case rename(String)
     /// What the mayor is called, or nil for no name.
     case setMayor(String?)
+    /// Takes what a mod that isn't installed left in the city out of it, by the mod's id.
+    case removeMod(String)
     /// Which disasters may strike on their own.
     case setDisasters(Set<Disaster>)
     /// Which of a region's cities is on a side, or none. The region gives it, never a player.
@@ -46,11 +48,11 @@ public enum CityCommand: Hashable, Sendable {
     case setRating(Int)
     case strike(Disaster)
 
-    /// Whether it's only for a city outside a region, which knows its mayors by its players, and
-    /// whose clock doesn't wait for one of them to change their mind.
+    /// Whether it's only for a city outside a region, which knows its mayors by its players, keeps
+    /// its own mods, and whose clock doesn't wait for one of them to change their mind.
     public var isOfflineOnly: Bool {
         switch self {
-        case .setMayor, .undo, .redo: true
+        case .setMayor, .undo, .redo, .removeMod: true
         default: false
         }
     }
@@ -119,6 +121,8 @@ public enum CommandRefusal: CaseIterable, Sendable {
     /// Nothing was built since time last moved, or it's all been undone.
     case nothingToUndo
     case nothingToRedo
+    /// The mod is installed, or left nothing in the city.
+    case modNotMissing
     case fundsOutOfRange
     case ratingOutOfRange
     /// The city has nothing that disaster could strike.
@@ -198,6 +202,8 @@ extension CitySimulation {
             return rename(name) ? .done : .refused(.badName)
         case .setMayor(let name):
             return setMayor(name) ? .done : .refused(.badName)
+        case .removeMod(let id):
+            return removeMod(id)
         case .setDisasters(let disasters):
             randomDisasters = disasters
             return .done
@@ -292,6 +298,8 @@ extension CityCommand {
             return "rename \(name.trimmingWhitespace)"
         case .setMayor(let name):
             return name.map { "mayor \($0.trimmingWhitespace)" } ?? "mayor"
+        case .removeMod(let id):
+            return "removemod \(id)"
         case .setDisasters(let disasters):
             let names = Disaster.allCases.filter(disasters.contains).map(\.fileName)
             return "disasters \(names.isEmpty ? "none" : names.joined(separator: " "))"
@@ -409,6 +417,9 @@ extension CityCommand {
                 throw FormatError("mayor: a mayor's name is 1 to \(CitySimulation.maxNameLength) characters, with no control characters.")
             }
             self = .setMayor(name)
+        case "removemod":
+            try expect(1...1, "removemod <mod>")
+            self = .removeMod(values[0])
         case "disasters":
             try expect(1...Disaster.allCases.count, "disasters none, or the disasters that may strike")
             var disasters: Set<Disaster> = []

@@ -447,4 +447,6 @@ public struct AppliedMod: Hashable, Sendable {
     public var version: String?
     /// Who made it, if the mod says.
     public var author: String?
+    /// What it adds to the game and the mods before it. None in a region's rules from before 1.0.500.
+    public var added = ModAdditions()
 }

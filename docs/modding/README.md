@@ -42,7 +42,7 @@ To play without a mod, switch it off there. The next city you open goes without 
 
 Older versions of CityLimits read mods from a `Mods` folder beside the program. Move any mods you had there into the new folder.
 
-To remove a mod, delete its folder.
+To remove a mod, delete its folder. A city that used it opens without it, and keeps what it added for when it's back: its buildings stand idle, its zones play as plain ones, and its ordinances are off. To clear that out for good, open the city, and choose **Remove from City** beside the mod, under **Missing** on the same page. It's there for a mod that's switched off too, once you've opened the city again.
 
 ## Writing your first mod
 

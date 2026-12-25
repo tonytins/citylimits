@@ -37,14 +37,14 @@ public struct CitySnapshot: Equatable, Sendable {
     }
 
     /// A number equal snapshots share, the same on every machine. What a newer version left, the
-    /// mayor's name, and their rating aren't in it, since nothing in the city goes by them. It's compared with that of
+    /// mayor's name, their rating, and the mods the city has used aren't in it, since nothing in the city goes by them. It's compared with that of
     /// older versions too, in a region and its logs.
     var checksum: UInt64 {
         var hash = FNV1a()
         func add(_ numbers: [Int]) { for number in numbers { hash.add(number: UInt64(bitPattern: Int64(number))) } }
         add([body.width, body.height])
         for numbers in body.histories + [body.settings, body.map] { add(numbers) }
-        for box in CityBoxes.all where box.name != CityBoxes.rating.name {
+        for box in CityBoxes.all where ![CityBoxes.rating.name, CityBoxes.mods.name].contains(box.name) {
             guard var part = parts[box.name]?.without("mayor") else { continue }
             // Left out while there are none, as versions before 0.9.200 know of none.
             if part.field("turnedDown") == .array([]) { part = part.without("turnedDown") }

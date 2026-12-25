@@ -155,6 +155,13 @@ public final class CityOrdinances {
         return wanted?.ordinance
     }
 
+    /// Forgets everything about ordinances the definitions don't have, and petitions turned down.
+    func forget(_ ids: Set<String>) {
+        missing.removeAll(where: ids.contains)
+        turnedDown.removeAll(where: ids.contains)
+        for id in ids { pickedLevels[id] = nil }
+    }
+
     private func index(of id: String) -> Int? { all.firstIndex { $0.id == id } }
 
     // Call it after changing what's in force or a level.

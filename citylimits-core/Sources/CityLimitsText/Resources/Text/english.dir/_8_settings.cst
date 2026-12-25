@@ -59,3 +59,21 @@
 58.size125 ^125%^
 59.size150 ^150%^
 60.size200 ^200%^
+61.missingHeading ^Missing^
+62.missingNote ^Not installed, or switched off when this city opened. What they added is kept.^
+63.missingHeld ^What they added is kept, and can't be removed during a disaster.^
+64.missingUnknown ^Unknown mod^
+65.missingZones ^Zones: %s^
+66.missingBuildings ^Buildings: %s^
+67.missingOrdinances ^Ordinances: %s^
+68.missingServices ^Services funded: %s^
+69.missingPetitions ^Petitions turned down^
+70.removeMod ^Remove from City^
+71.removeTitle ^Remove %s^
+72.removeBuildings ^Its buildings are cleared to bare ground.^
+74.removeZones ^Its zones become plain ones.^
+75.removeOrdinances ^Its ordinances are forgotten.^
+76.removeFunding ^Its services' funding is forgotten.^
+77.removePetitions ^Its petitions turned down are forgotten.^
+78.removeForGood ^This can't be undone.^
+73.removeYes ^Remove^

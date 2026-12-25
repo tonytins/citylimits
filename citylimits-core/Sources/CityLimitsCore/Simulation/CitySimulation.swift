@@ -140,6 +140,8 @@ public final class CitySimulation {
     public internal(set) var rating = MayorRating()
     // What the player can undo, until time moves.
     var strokes = StrokeHistory()
+    /// The mods the city's file says it has used, installed or not.
+    var keptMods: [CityMod] = []
     private let growth: ZoneGrowth
     // What came of the vehicles' last move, kept so a step doesn't make a list.
     private var vehicleEvents: [VehicleEvent] = []

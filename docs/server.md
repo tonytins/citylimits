@@ -75,7 +75,7 @@ They are `rules.xml`, every value written out, as [tuning mods](./modding/tuning
 
 ```xml
 <rules version="1">
-  <mod id="tourism" name="Tourism" author="Tony Bark"/>
+  <mod id="tourism" name="Tourism" author="Tony Bark" zoneTypes="hotel"/>
   <definitions>
     <zone id="commercial" name="Commercial zone" price="100" ... />
     <zoneType id="hotel" on="commercial" name="Hotel zone" price="150" ...>
@@ -129,7 +129,7 @@ The commands are:
 | `disasters none`, or the ones that may strike | Such as `disasters Fire Flood` |
 | `funds <money>`, `rating <-100 to 100>`, and `disaster <name>` | [Cheats](./console.md#cheats), for the host alone. Everyone in the region hears of each |
 
-`undo`, `redo`, and `mayor <name>` are for a city outside a region, and refused here.
+`undo`, `redo`, `mayor <name>`, and `removemod <id>` are for a city outside a region, and refused here.
 
 ### Power contracts
 

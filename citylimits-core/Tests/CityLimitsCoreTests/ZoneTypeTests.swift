@@ -218,10 +218,12 @@ struct ZoneTypeTests {
         let (definitions, problems) = SpecFolders.loadMods(modding.appendingPathComponent("examples"), onto: .base)
         #expect(problems == [])
         #expect(definitions.mods == [
-            AppliedMod(id: "bylaws", name: "Bylaws", version: nil, author: "Tony Bark"),
-            AppliedMod(id: "education", name: "Education", version: nil, author: "Tony Bark"),
+            AppliedMod(id: "bylaws", name: "Bylaws", version: nil, author: "Tony Bark", added: ModAdditions(ordinances: ["bikeLanes", "nightMarket"])),
+            AppliedMod(
+                id: "education", name: "Education", version: nil, author: "Tony Bark",
+                added: ModAdditions(buildings: ["school", "library", "college"], publicServices: ["education"])),
             AppliedMod(id: "parks-advisor", name: "Parks Advisor", version: nil, author: "Tony Bark"),
-            AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Tony Bark"),
+            AppliedMod(id: "tourism", name: "Tourism", version: nil, author: "Tony Bark", added: ModAdditions(zoneTypes: ["hotel"])),
         ])
         return definitions
     }
@@ -322,7 +324,7 @@ struct ZoneTypeTests {
         // Without the mod they are commercial zones; saved there and opened with it, hotels again.
         let without = try CitySnapshot(of: city).city(definitions: .base)
         #expect(without.notes.count == 2 && without.notes[0].hasPrefix("It was played with "))
-        #expect(without.notes.last?.hasPrefix("Its 'hotel' zones play as commercial zones") == true)
+        #expect(without.notes.last == "Tourism isn't installed, so its zones play as plain ones. They're kept for when it is.")
         without.city.run(steps: CityCalendar.stepsPerYear)
         let again = try CitySnapshot(of: without.city).city(definitions: definitions)
         // It names the mod again, and says nothing of the hotels.
@@ -359,7 +361,7 @@ struct ZoneTypeTests {
         // Opened without the type, the hotels are commercial zones that still name it.
         let without = try snapshot.city(definitions: .base)
         #expect(without.notes == [
-            "Its 'hotel' zones play as commercial zones, since no mod installed adds that type to them. They keep it, for when one does.",
+            "A mod isn't installed, so its zones play as plain ones. They're kept for when it is.",
         ])
         let centre = without.city.map[hotels[0].x, hotels[0].y]
         #expect(centre.type == 1)

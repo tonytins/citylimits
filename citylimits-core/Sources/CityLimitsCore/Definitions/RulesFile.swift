@@ -27,7 +27,7 @@ extension CityDefinitions {
                 "zoneType", [("id", type.id), ("on", SpecFormat.id(of: type.use))] + Self.numbers(of: type),
                 children: (files.contains { $0.1 != nil } ? [XMLTag("art", files)] : []) + type.notes.tags)
         }
-        let applied = mods.map { XMLTag("mod", [("id", $0.id), ("name", $0.name), ("author", $0.author), ("version", $0.version)]) }
+        let applied = mods.map { XMLTag("mod", [("id", $0.id), ("name", $0.name), ("author", $0.author), ("version", $0.version)] + $0.added.attributes) }
         let definitions = XMLTag("definitions", children: specTags(art: art).flatMap(\.entries) + types)
         return XMLTag("rules", SchemaLinks.attributes(for: "rules"), children: applied + [definitions]).document()
     }
@@ -48,7 +48,7 @@ extension CityDefinitions {
             let id = try mod.requiredString("id")
             guard SpecFormat.isValidId(id) else { throw FormatError("\(mod.at("id")): '\(id)' needs to be lowercase letters, digits, and single hyphens.") }
             guard let name = try mod.shortText("name") else { throw FormatError("\(mod.at("name")): is required.") }
-            mods.append(AppliedMod(id: id, name: name, version: try mod.shortText("version"), author: try mod.shortText("author")))
+            mods.append(AppliedMod(id: id, name: name, version: try mod.shortText("version"), author: try mod.shortText("author"), added: ModAdditions(of: &mod)))
             mod.finish()
         }
         guard var definitions = try root.object("definitions") else { throw FormatError("they have no <definitions>.") }
@@ -99,6 +99,23 @@ extension CityDefinitions {
         } + buildings.compactMap { building in building.drawing.map { Art(path: $0, owner: building.name, layout: .building) } }
             + advisors.compactMap { advisor in advisor.portrait.map { Art(path: $0, owner: advisor.name) } }
             + petitioners.compactMap { petitioner in petitioner.portrait.map { Art(path: $0, owner: petitioner.name) } }
+    }
+}
+
+extension ModAdditions {
+    private static let names: [(String, WritableKeyPath<ModAdditions, Set<String>> & Sendable)] = [
+        ("zoneTypes", \.zoneTypes), ("buildings", \.buildings), ("ordinances", \.ordinances), ("publicServices", \.publicServices),
+    ]
+
+    /// A list of ids for each kind there are any of.
+    fileprivate var attributes: [(String, String?)] {
+        Self.names.map { name, kind in (name, self[keyPath: kind].isEmpty ? nil : self[keyPath: kind].sorted().joined(separator: " ")) }
+    }
+
+    // A region from before 1.0.500 doesn't say.
+    fileprivate init(of mod: inout XMLFields) {
+        self.init()
+        for (name, kind) in Self.names { self[keyPath: kind] = Set((mod.string(name) ?? "").split(separator: " ").map(String.init)) }
     }
 }
 

@@ -1,6 +1,9 @@
 /// The fields of the bigger boxes, and of what's inside them, in the order they're written.
 enum BoxFields {
     static let mod: [(String, Shape)] = [("id", .string), ("name", .string), ("version", .string)]
+    static let usedMod: [(String, Shape)] = mod + [
+        ("zoneTypes", .list(.string)), ("buildings", .list(.string)), ("ordinances", .list(.string)), ("publicServices", .list(.string)),
+    ]
     static let city: [(String, Shape)] = [
         ("name", .string), ("seed", .int32), ("founded", .int32), ("id", .string), ("mods", .list(.group(mod, sameBy: ["id"]))),
         ("mayor", .added(.string, default: .null)),

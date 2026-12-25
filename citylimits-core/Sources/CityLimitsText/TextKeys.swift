@@ -210,10 +210,26 @@ public enum SettingsText: String, TextKey {
     case noMods
     case modBy
     case modSkipped
+    case missingNote
+    case missingHeld
+    case missingUnknown
+    case missingZones
+    case missingBuildings
+    case missingOrdinances
+    case missingServices
+    case missingPetitions
+    case removeTitle
+    case removeBuildings
+    case removeZones
+    case removeOrdinances
+    case removeFunding
+    case removePetitions
+    case removeForGood
+    case removeYes
 
     public var variables: Int {
         switch self {
-        case .noMods, .modBy, .modSkipped: 1
+        case .noMods, .modBy, .modSkipped, .missingZones, .missingBuildings, .missingOrdinances, .missingServices, .removeTitle: 1
         default: 0
         }
     }

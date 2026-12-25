@@ -27,23 +27,15 @@ extension CitySimulation {
             guard mayor == nil || isValidName(mayor) else { throw FormatError("city.mayor: needs 1 to \(maxNameLength) characters and no control characters.") }
         }
         var notes: [String] = []
-        let differs = playedWith.map(\.id) != definitions.mods.map(\.id)
-        if differs {
-            notes.append("It was played with \(describe(playedWith)), and opens with \(describe(definitions.mods)), so it may play differently.")
-        }
 
         let tiles = try MicropolisTiles.read(body.map, width: body.width, height: body.height)
         if var zoneTypes = try fields("zoneTypes") { notes += try zoneTypes.applyZoneTypes(to: tiles.map, definitions) }
         var refusedDeals: [String] = []
         if var buildings = try fields("buildings") {
-            notes += try buildings.applyBuildings(to: tiles.map, definitions)
+            try buildings.applyBuildings(to: tiles.map)
             refusedDeals = try buildings.refusedDeals()
         }
-        do throws(FormatError) {
-            try checkZones(tiles.map, definitions)
-        } catch where differs {
-            throw FormatError("\(error.message) It was played with \(describe(playedWith)); install them to open it.")
-        }
+        try checkZones(tiles.map, definitions)
 
         let city = CitySimulation(map: tiles.map, seed: seed, funds: 0, definitions: definitions)
         (city.name, city.mayor) = (name.trimmingWhitespace, mayor?.trimmingWhitespace)
@@ -57,9 +49,6 @@ extension CitySimulation {
         if var budget = try fields("budget") { try budget.restoreBudget(city) }
         for id in refusedDeals { _ = city.ordinances.quiet(id) }
         city.applyOrdinances()
-        if !city.ordinances.missing.isEmpty {
-            notes.append("Its ordinances \(city.ordinances.missing.joined(separator: ", ")) come from mods that aren't installed, so they're off until the mods are back.")
-        }
         let leveled = city.ordinances.withoutTheirLevels
         if !leveled.isEmpty {
             notes.append("Its ordinances \(leveled.joined(separator: ", ")) were at levels the installed mods don't have, so they're at their first until the mods are back.")
@@ -67,14 +56,40 @@ extension CitySimulation {
         if var neighbours = try fields("neighbours") { try neighbours.restoreNeighbours(city) }
         if var rating = try fields("rating") { city.rating = try rating.readRating() }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
+        if var mods = try fields("usedMods") { city.keptMods = try mods.readUsedMods() }
         if resume == nil { city.tracePowerNow() }
         try resume?.restoreRunning(city)
+        notes = modNotes(city, playedWith) + notes
         return LoadedCity(city: city, notes: notes)
     }
 
     static func cityName(_ fileName: String) -> String {
         let name = String(fileName.trimmingWhitespace.prefix(maxNameLength)).trimmingWhitespace
         return isValidName(name) ? name : "Micropolis city"
+    }
+
+    // Which mods aren't what they were, and what that means for the city.
+    private static func modNotes(_ city: CitySimulation, _ playedWith: [AppliedMod]) -> [String] {
+        let installed = city.definitions.mods, leftovers = city.leftovers
+        var notes: [String] = []
+        // A mod that's only missing is told of by what it left, if it left anything.
+        let told = Set(leftovers.map(\.id)), before = Set(playedWith.map(\.id)), now = Set(installed.map(\.id))
+        if !before.symmetricDifference(now).subtracting(told).isEmpty {
+            notes.append("It was played with \(describe(playedWith)), and opens with \(describe(installed)), so it may play differently.")
+        }
+        for mod in leftovers {
+            let effects = [
+                mod.zones > 0 ? "its zones play as plain ones" : nil,
+                mod.buildings > 0 ? "its buildings stand idle" : nil,
+                mod.left.ordinances.isDisjoint(with: city.ordinances.missing) ? nil : "its ordinances are off",
+            ].compactMap { $0 }
+            guard let last = effects.last else { continue }
+            let list = effects.count == 1 ? last : "\(effects.dropLast().joined(separator: ", ")) and \(last)"
+            notes.append(now.contains(mod.id)
+                ? "\(mod.name ?? "A mod") no longer has everything this city uses, so \(list)."
+                : "\(mod.name ?? "A mod") isn't installed, so \(list). They're kept for when it is.")
+        }
+        return notes
     }
 
     private static func describe(_ mods: [AppliedMod]) -> String {
@@ -117,28 +132,52 @@ private extension JSONFields {
         return mods
     }
 
+    mutating func readUsedMods() throws(FormatError) -> [CityMod] {
+        let items = try requiredArray("mods")
+        guard items.count <= Self.mostSavedMods else { throw FormatError("\(at("mods")): lists \(items.count) mods; the most is \(Self.mostSavedMods).") }
+        var mods: [CityMod] = []
+        for (index, item) in items.enumerated() {
+            var fields = try JSONFields(item, at: "\(at("mods"))[\(index)]")
+            let id = try fields.requiredString("id"), name = try fields.requiredString("name").trimmingWhitespace
+            guard SpecFormat.isValidId(id), !mods.contains(where: { $0.id == id }) else {
+                throw FormatError("\(fields.at("id")): '\(id)' can't name a mod, or is there twice.")
+            }
+            guard (1...SpecFormat.maxNameLength).contains(name.count) else {
+                throw FormatError("\(fields.at("name")): needs 1 to \(SpecFormat.maxNameLength) characters.")
+            }
+            mods.append(CityMod(
+                id: id, name: name, version: try fields.string("version"),
+                added: ModAdditions(
+                    zoneTypes: Set(try fields.strings("zoneTypes") ?? []), buildings: Set(try fields.strings("buildings") ?? []),
+                    ordinances: Set(try fields.strings("ordinances") ?? []), publicServices: Set(try fields.strings("publicServices") ?? []))))
+        }
+        return mods
+    }
+
+    // Those installed, and those kept from before, which can outnumber what a mods folder holds.
+    static let mostSavedMods = 4 * SpecFolders.maxMods
+
     /// Marks each zone's centre with its zone type, and says which types play as their core zone
-    /// because the definitions don't have them on it. Those zones keep their type, so it's back once
-    /// its mod is. A zone that no longer stands on the core zone it was on is left out: a version that
+    /// because the definitions have them on another. A type the definitions don't have plays so too,
+    /// and its zones keep it, so it's back once its mod is. A zone that no longer stands on the core zone it was on is left out: a version that
     /// keeps this box without knowing it has bulldozed or rezoned it.
     mutating func applyZoneTypes(to map: TileMap, _ definitions: CityDefinitions) throws(FormatError) -> [String] {
         // The types whose zones play as their core zone, each once, with that zone.
         var playAsCore: [(id: String, core: TileUse)] = []
-        for type in try applyTypes("types", places: "zones", to: map, of: \.isZone) where definitions.zoneTypes[type.id]?.use != type.core {
+        for type in try applyTypes("types", places: "zones", to: map, of: \.isZone) {
+            guard let spec = definitions.zoneTypes[type.id], spec.use != type.core else { continue }
             playAsCore.removeAll { $0.id == type.id }
             playAsCore.append(type)
         }
         return playAsCore.map { id, core in
-            "Its '\(id)' zones play as \(definitions.zone(core).name.lowercased())s, since no mod installed adds that type to them. They keep it, for when one does."
+            "Its '\(id)' zones play as \(definitions.zone(core).name.lowercased())s, since the type is on other zones now. They keep it, for when it's back."
         }
     }
 
-    /// Marks each building's centre, as `applyZoneTypes` does a zone's, and says which do nothing
-    /// because the definitions don't have them.
-    mutating func applyBuildings(to map: TileMap, _ definitions: CityDefinitions) throws(FormatError) -> [String] {
-        try applyTypes("kinds", places: "centres", to: map, of: { $0 == BuildingSpec.standsOn }).map(\.id)
-            .filter { definitions.building($0) == nil }
-            .map { "Its '\($0)' buildings stand idle as hospitals, since no mod installed adds them. They're kept, for when one does." }
+    /// Marks each building's centre, as `applyZoneTypes` does a zone's. One the definitions don't
+    /// have stands idle.
+    mutating func applyBuildings(to map: TileMap) throws(FormatError) {
+        _ = try applyTypes("kinds", places: "centres", to: map, of: { $0 == BuildingSpec.standsOn })
     }
 
     /// The ids of the deals the mayor turned down, from the ids of their buildings.
