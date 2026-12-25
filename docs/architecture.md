@@ -8,7 +8,7 @@ The simulation is plain Swift that knows nothing of the window, the network, or 
 
 ## The packages
 
-Seven Swift packages sit side by side, each using the ones its arrows point to.
+Eight Swift packages sit side by side, each using the ones its arrows point to.
 
 ```mermaid
 graph TD
@@ -20,6 +20,7 @@ graph TD
     agent[citylimits-agent<br>watches a region] --> network
     agent --> core
     network --> core[citylimits-core<br>the simulation]
+    scripts[citylimits-scripts<br>mods' scripts, not used yet] --> core
     core --> files[citylimits-files<br>the city file]
     converter[citylimits-converter<br>turns one file into another] --> files
 ```

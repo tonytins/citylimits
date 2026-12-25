@@ -16,7 +16,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Trying something out in a running city, or adding a command | [docs/console.md](docs/console.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
-CityLimits is seven Swift packages side by side, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone. Only its tests use the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
+CityLimits is eight Swift packages side by side, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; `citylimits-agent/`, which watches a region, over the core and the network alone, with only its tests using the server; and `citylimits-scripts/`, mods' scripts in Lua, over the core alone, which nothing uses yet. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
 
 In `citylimits-files/`:
 
@@ -58,6 +58,11 @@ In `citylimits-agent/`:
 - `Sources/AgentMain` is the program, `citylimits-agent`.
 - `Tests/CityLimitsAgentTests` hosts a region and runs the command line against it.
 
+In `citylimits-scripts/`:
+
+- `Sources/CityLimitsScripts` is for mods' scripts, in Lua, with Nightwing. No Lua goes in the core.
+- `Tests/CityLimitsScriptsTests` covers it.
+
 At the root:
 
 - `docs/` holds the documentation, and `packaging/` the scripts that build the packages players download (see [its readme](packaging/README.md)).
@@ -82,6 +87,7 @@ swift test --package-path citylimits-client  # the game's own tests
 swift test --package-path citylimits-network # the network's
 swift test --package-path citylimits-server  # the server's
 swift test --package-path citylimits-agent   # the agent's
+swift test --package-path citylimits-scripts # the scripts'
 swift run --package-path citylimits-client   # open the window and look at it
 ```
 
@@ -142,7 +148,7 @@ Hold a click or a key for a frame, such as `mousedown 1`, `sleep 0.1`, `mouseup 
 
 Approved:
 
-- Tony Bark's packages: raylib-swift, Hudini, GitVersion, and swift-cst.
+- Tony Bark's packages: raylib-swift, Hudini, GitVersion, swift-cst, and Nightwing.
 - Apple's packages: swift-argument-parser, swift-log, swift-configuration, swift-crypto, and swift-nio.
 - Micropolis and the code in the legacy branch remain source material and a compatibility reference, not runtime dependencies.
 

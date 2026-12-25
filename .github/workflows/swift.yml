@@ -47,6 +47,8 @@ jobs:
         run: swift build --package-path citylimits-agent
       - name: Test the agent's package
         run: swift test --package-path citylimits-agent
+      - name: Test the scripts' package
+        run: swift test --package-path citylimits-scripts
       - name: Run a city for a year with no window
         run: swift run --package-path citylimits-client citylimits --headless --ticks 768
       - name: Run the demo town
