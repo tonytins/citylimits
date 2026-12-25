@@ -21,7 +21,7 @@ Swift builds for the machine it runs on, so each script runs on its own platform
 - the game, `citylimits`;
 - the folders SwiftPM's `Bundle.module` looks for beside the executable, one for each target with resources, holding only the files git tracks:
   - `CityLimits_CityLimits.resources/`, the game's art in `Assets/`, interface documents in `Interface/`, and the licences in `Licences/`;
-  - `CityLimitsCore_CityLimitsCore.resources/`, the built-in scenarios in `Scenarios/`;
+  - `CityLimitsCore_CityLimitsCore.resources/`, the built-in scenarios in `Scenarios/`, the cities in `Cities/`, and the base game's numbers, words, and art in `Common/`, without which no city opens;
   - `CityLimitsCore_CityLimitsText.resources/`, the game's text in `Text/`;
 - the readme, the changelog, and the licence (`LICENSE`).
 

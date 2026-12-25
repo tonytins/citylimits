@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <plant id="coal" name="Coal power plant" price="3000" upkeep="60" capacity="700"/>
+  <plant id="nuclear" name="Nuclear power plant" price="5000" upkeep="100" capacity="2000"/>
+</definitions>

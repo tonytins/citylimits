@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- What the advisors speak up about, and when. Most hold where the city's own messages and headlines start to
+       complain of the same thing. The headline is on the ticker, and opens the advisor's window on the advice.
+       They can use {mayor}, {city}, {figure} for the number the topic goes by, and last year's {income} and what was
+       {spent}. A blank line starts a new paragraph. -->
+  <!-- {payment} is what's due on the loans at the end of the year, and {short} what's missing of it. -->
+  <topic id="loan" advisor="finance" when="loanTrouble">
+    <headline>Loan Payment Coming Up; {city} Turns Out Its Pockets</headline>
+    <advice>
+      We owe {payment} on our loans at the end of the year, {mayor}, and as things stand we'll be {short} short. The loans are paid last, so that's where it will show.
+
+      There's still time. A point on taxes or a smaller department would close some of the gap, and it can go back once we've paid. Missing it costs us a tenth more, and nobody will lend to us while we're behind.
+    </advice>
+  </topic>
+  <topic id="budget" advisor="finance" when="budgetTrouble">
+    <headline>City Spends More Than It Makes; Calculator Sent For Repairs</headline>
+    <advice>
+      Last year {city} took in {income} and spent {spent}. We can cover the difference for as long as the treasury lasts, {mayor}, and no longer.
+
+      Raising taxes a point is the quickest fix, though it slows growth. Trimming a department saves money now and costs us in service later. I'd look at the ordinances first. Some may cost more than they're worth.
+    </advice>
+  </topic>
+  <topic id="taxes" advisor="finance" when="taxRate" above="12">
+    <headline>Taxes Reach {figure}%; Piggy Banks Seen Boarding Early Bus</headline>
+    <advice>
+      At {figure}%, taxes are driving away new homes, shops, and factories. We're collecting more from each of them, {mayor}, and there will be fewer of them to collect from.
+
+      Bring the rate down toward 7%, where it does no harm. Income will dip before growth makes up for it, so be sure the treasury can take it. I don't say this lightly.
+    </advice>
+  </topic>
+  <topic id="fireFunding" advisor="finance" when="fireFunding" below="70">
+    <headline>Fire Department On {figure}% Of Upkeep; Ladder Now A Stool</headline>
+    <advice>
+      The fire department received {figure}% of its upkeep, and every station now covers less ground. Parts of {city} that were protected may not be.
+
+      I'm in favour of saving money, {mayor}, but this isn't where to do it. A building that burns down has to be replaced, and it pays no tax in the meantime. Restore the funding.
+    </advice>
+  </topic>
+  <topic id="policeFunding" advisor="finance" when="policeFunding" below="70">
+    <headline>Police On {figure}% Of Upkeep; Sirens Now Done By Mouth</headline>
+    <advice>
+      The police received {figure}% of their upkeep, so each station covers less of {city}. Crime tends to fill in what they leave.
+
+      Full funding costs less than the new stations we'd need to make up for it. If the money has to come from somewhere, {mayor}, take it from somewhere else.
+    </advice>
+  </topic>
+  <topic id="crime" advisor="finance" when="crime" above="100">
+    <headline>Crime High; Burglars Open Second Location To Meet Demand</headline>
+    <advice>
+      Crime averages {figure} out of 250. It settles where the land is cheap and crowded, and where no police station reaches.
+
+      A station in the worst district will do the most good, as long as it has power and full funding. Raising land value helps too: add parks, and keep industry at a distance. Parks have no upkeep, {mayor}. I'd start there.
+    </advice>
+  </topic>
+  <topic id="power" advisor="planning" when="brownout">
+    <headline>Power Plants Can't Keep Up; Hamster Declines To Help</headline>
+    <advice>
+      {city} has outgrown its power supply. Buildings in the dark: {figure}. New lines won't help, because there's no more power to send down them.
+
+      We need another plant. Coal is cheaper, but it pollutes what's around it. Nuclear powers far more, with a small risk of something much worse. A neighbour may have power to sell, if we'd rather not build. Whichever you choose, {mayor}, choose soon.
+    </advice>
+  </topic>
+  <topic id="pollution" advisor="planning" when="pollution" above="60">
+    <headline>Smog Thick Enough To Zone; Three Offers Already In</headline>
+    <advice>
+      Pollution averages {figure} out of 255. Most of it comes from industry and coal plants, with traffic adding to it, and it lowers the value of the land it reaches.
+
+      We can choose where it goes. Keep new industry away from homes, near the edge of the map if there's room. It's worth planning now, {mayor}. A factory is much harder to move than to place.
+    </advice>
+  </topic>
+  <!-- {grievance} is what residents mind the most, and {remedy} what to do about it. -->
+  <topic id="unpopular" advisor="planning" when="mayorRating" below="-25">
+    <headline>Residents Asked To Rate {mayor}; Several Request Smaller Numbers</headline>
+    <advice>
+      Our rating is {figure}, {mayor}. I'm out in the neighbourhoods most days, and people tell me why before I've asked. What they mind most is {grievance}.
+
+      {remedy} A rating moves slowly, so give it a year or two.
+    </advice>
+  </topic>
+  <topic id="housing" advisor="planning" when="residentialDemand" above="1000">
+    <headline>Homes Run Short; Otter Family Of Five Rents Bathtub</headline>
+    <advice>
+      More people want to live in {city} than we have homes for. If they can't find one here, they'll settle somewhere else.
+
+      Zone more residential land, with power and a road that leads to work. Choose somewhere away from the smoke, {mayor}, since clean, green land grows into better neighbourhoods. The people who move in will be here a long time. Let's give them a good view.
+    </advice>
+  </topic>
+  <topic id="shops" advisor="planning" when="commercialDemand" above="750">
+    <headline>Shoppers Seek Shops; Line Forms Outside Empty Lot</headline>
+    <advice>
+      Residents have money to spend and not enough places to spend it. Shops want to open in {city}, and they're waiting for land.
+
+      Zone more commercial land, as close to the centre of town as you can, because that's where it does best. If the centre is full, {mayor}, take the next streets out before you try the edge of town.
+    </advice>
+  </topic>
+  <topic id="jobs" advisor="planning" when="industrialDemand" above="750">
+    <headline>Factories Seek Land; Smokestack Waits In Moving Van</headline>
+    <advice>
+      Industry is ready to come to {city}, and there's nowhere to put it. Factories bring work, and work brings people.
+
+      Zone industrial land with power and a road that workers can reach. It will bring pollution as well, {mayor}, so leave some distance between it and the nearest homes. A park in between would be a kindness to both.
+    </advice>
+  </topic>
+  <topic id="traffic" advisor="transport" when="traffic" above="60">
+    <headline>Traffic Crawls; Snail Ticketed For Passing On The Left</headline>
+    <advice>
+      Average traffic is at {figure}, and roads start to jam at about 60. People are spending their mornings behind one another.
+
+      Another road will spread the cars out for a while. Rail does more, {mayor}: a trip by train puts no traffic on the road at all. Run a line between the homes and the jobs, and start with the worst street. You'll have guessed which one I'd pick.
+    </advice>
+  </topic>
+  <topic id="roads" advisor="transport" when="roadFunding" below="63">
+    <headline>Roads On {figure}% Of Upkeep; Potholes Added To Map As Lakes</headline>
+    <advice>
+      Roads and rails received {figure}% of their upkeep. Without enough, they fall apart a piece at a time, and one missing piece can cut off a whole neighbourhood.
+
+      Restore the funding before the repairs become rebuilding. It pays for the rails too, {mayor}, and they're the part of this city that's never late unless we make them late.
+    </advice>
+  </topic>
+
+  <!-- Good news, which only a well-run town of some size earns. -->
+  <topic id="safeStreets" advisor="finance" when="crime" below="45" people="5000">
+    <headline>Crime Low; Police Take Up Knitting, Solve Sweater</headline>
+    <advice>
+      Crime averages {figure} out of 250, which is low for a city this size. The police are doing what we pay them to do.
+
+      It's tempting to cut their budget now that things are quiet. I was tempted. But they're quiet because of that budget, {mayor}, so I recommend leaving it alone.
+    </advice>
+  </topic>
+  <topic id="cleanAir" advisor="planning" when="pollution" below="50" people="5000">
+    <headline>Air Clear; Sky Found To Go All The Way Up</headline>
+    <advice>
+      Pollution averages {figure} out of 255, and {city} is a better place to live for it. Clean land is worth more, and it keeps crime down.
+
+      It won't stay this way by itself. As we grow, {mayor}, keep industry together and away from homes. On a day like this, you can see right to the edge of the map. I'd like to keep it that way.
+    </advice>
+  </topic>
+  <!-- {praise} is what residents like the most. -->
+  <topic id="popular" advisor="planning" when="mayorRating" above="50" people="5000">
+    <headline>Stranger Thanks {mayor}; Officials Find No Motive</headline>
+    <advice>
+      Our rating is {figure}, {mayor}, and I hear it in every neighbourhood I visit. What people like most is {praise}.
+
+      It won't keep by itself. Whoever moves in next will expect the same, so bring roads, power, and stations along as {city} grows. We've earned some patience. I'd rather not spend it.
+    </advice>
+  </topic>
+  <topic id="clearRoads" advisor="transport" when="traffic" below="20" people="5000">
+    <headline>Roads Clear; Rush Hour Lasts Nine Minutes, Several Miss It</headline>
+    <advice>
+      Average traffic is at {figure}, well short of the 60 or so where roads begin to jam. People are getting where they're going.
+
+      This is the best time to plan for more of them. Once {city} fills in, there won't be room for rail. Lay it now, {mayor}, while the land is empty and nobody's honking.
+    </advice>
+  </topic>
+</definitions>

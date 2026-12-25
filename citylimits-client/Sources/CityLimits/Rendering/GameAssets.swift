@@ -79,13 +79,12 @@ final class GameAssets {
         for name in ["query", "bulldozer", "meet", "camera", "album", "neighbours", "hosting", "data", "budget"] + ToolGroup.allCases.map(\.rawValue) {
             wanted.append(Wanted(file: groups.appendingPathComponent("\(name).png"), name: "The \(name) button's icon", isSmooth: true) { $0.stripIcons[name] = $1 })
         }
-        let advisors = folder.appendingPathComponent("advisors")
-        for advisor in CityDefinitions.base.advisors {
-            wanted.append(Wanted(file: advisors.appendingPathComponent("\(advisor.id).png"), name: "\(advisor.name)'s portrait") { $0.portraits[advisor.id] = $1 })
+        // The rest is with what it's of, in the base game's folders.
+        for portrait in BaseGame.bundled.portraits {
+            wanted.append(Wanted(file: portrait.file, name: "\(portrait.name)'s portrait") { $0.portraits[portrait.id] = $1 })
         }
-        let buildings = folder.appendingPathComponent("buildings")
-        for building in CityDefinitions.base.buildings {
-            wanted.append(Wanted(file: buildings.appendingPathComponent("\(building.id).png"), name: "The \(building.name)'s drawing") { $0.buildings[building.id] = $1 })
+        for drawing in BaseGame.bundled.drawings {
+            wanted.append(Wanted(file: drawing.file, name: "The \(drawing.name)'s drawing") { $0.buildings[drawing.id] = $1 })
         }
         let sprites = folder.appendingPathComponent("sprites")
         func frames(_ prefix: String, _ name: String, _ path: ReferenceWritableKeyPath<GameAssets, [Texture2D?]>, _ count: Int) {

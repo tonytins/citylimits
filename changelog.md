@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.600
+
+- **The game is laid out like a mod.** Its zones, plants, ordinances, advisors, news, and the rest are each a folder of XML, art, and words you can read, in `common` beside your settings. Copy one into `Mods` and change it to [make the game your own](docs/modding/README.md#the-base-games-files): the copy stays when the game updates, and has a switch in the settings like any mod. Nothing plays differently.
+- **A spec file of your own in `common` isn't read any more.** Put it in a mod instead. The log names any it finds.
+- **If the game's own files are damaged**, it says which on the main menu, and opens no city until they're put right.
+
 ## 1.0.506
 
 - **Solar panels.** They're with the power tools, $200 and $4 a year each, and one powers 50 tiles with no smoke. Drag to lay a whole farm. Fourteen make as much power as a coal plant for a little less money, on a lot more land.

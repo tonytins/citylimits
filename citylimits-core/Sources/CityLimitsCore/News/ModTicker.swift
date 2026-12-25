@@ -29,8 +29,8 @@ public struct ModTicker: Hashable, Sendable {
     /// Lines to add to the game's sets, by the set's name.
     public internal(set) var headlines: [String: [String]] = [:]
     /// When each set that goes by a trigger is news, the game's first. Its lines are among the headlines, by its id.
-    public internal(set) var triggers = NewsTrigger.games
-    public internal(set) var pace = TickerPace()
+    public internal(set) var triggers: [NewsTrigger] = []
+    public internal(set) var pace = TickerPace.blank
     /// Lines of running stories, by the story's name, and the names in the order they came. One the
     /// game tells too goes on where the game's leaves off.
     public internal(set) var stories: [String: [String]] = [:]
@@ -43,7 +43,18 @@ public struct ModTicker: Hashable, Sendable {
     public internal(set) var silentFNN = Silence()
 
     /// The game's own, with nothing from mods.
-    public init() {}
+    public init() { self = BaseGame.bundled.ticker }
+
+    /// What the game's own files are applied to.
+    static let blank = ModTicker(blank: ())
+    private init(blank: Void) {}
+
+    /// When everything is told, without the lines.
+    var withoutLines: ModTicker {
+        var ticker = ModTicker.blank
+        (ticker.triggers, ticker.pace) = (triggers, pace)
+        return ticker
+    }
 }
 
 // MARK: Reading
@@ -86,7 +97,7 @@ extension ModTicker {
         guard SpecFormat.isValidOrdinanceId(id) else {
             throw FormatError("\(news.at("id")): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
         }
-        guard !Headlines.setNames.contains(id) || NewsTrigger.games.contains(where: { $0.id == id }) else {
+        guard !Headlines.setNames.contains(id) || HeadlineOccasion(rawValue: id).map({ !HeadlineOccasion.found.contains($0) }) == true else {
             throw FormatError("\(news.at("id")): '\(id)' is a set only the game can tell when to use, so news of your own needs another id.")
         }
         guard seen.insert(id).inserted else { throw FormatError("\(news.at("id")): '\(id)' is defined twice.") }
@@ -181,26 +192,50 @@ extension TickerPace {
         flavour = given.flavour ?? flavour
         fnn = given.fnn ?? fnn
     }
-
-    fileprivate var tag: XMLTag {
-        XMLTag("pace", [
-            ("stories", "\(stories)"), ("tips", "\(tips)"), ("tipsInEmptyCity", "\(tipsInEmptyCity)"), ("flavour", "\(flavour)"), ("fnn", "\(fnn)"),
-        ])
-    }
 }
 
-// MARK: Writing
+// MARK: A copy of the game's news
 
 extension ModTicker {
-    /// The game's own triggers and pace, for `common/`, as a mod would write them.
-    static var gamesFile: SpecFile {
-        let games = ModTicker()
-        let news = games.triggers.map { trigger in
-            let conditions = trigger.conditions.map { [("when", $0.condition.rawValue), CityDefinitions.attribute(of: $0.limit)] as [(String, String?)] }
-            return XMLTag(
-                "news", [("id", trigger.id)] + (conditions.first ?? []) + [("rest", "\(trigger.rest)")], children: conditions.dropFirst().map { XMLTag("and", $0) })
+    /// This with what a copy of the game's `news` folder says, in which only what was changed counts:
+    /// a set, a story, or a message that says something else takes the place of the game's, and one
+    /// that's gone isn't told. `brings` are the tables the copy has.
+    func taking(_ copy: ModTicker, brings: Set<Table>, over game: ModTicker) -> ModTicker {
+        var result = self
+        (result.triggers, result.pace) = (copy.triggers, copy.pace)
+        if brings.contains(.messages) {
+            result.messages.merge(copy.messages.filter { game.messages[$0.key] != $0.value }) { $1 }
         }
-        let ticker = XMLTag("ticker", children: [games.pace.tag] + news)
-        return SpecFile("ticker.xml", XMLTag("definitions", SchemaLinks.attributes(for: "definitions"), children: [ticker]).document())
+        result.silentHeadlines.names.formUnion(copy.silentHeadlines.names)
+        result.silentStories.names.formUnion(copy.silentStories.names)
+        result.silentFNN.names.formUnion(copy.silentFNN.names)
+        if brings.contains(.headlines) {
+            Self.replace(copy.headlines, over: game.headlines, in: &result.headlines, &result.silentHeadlines, always: Headlines.hintNames)
+        } else {
+            // Lines can be in the XML too, with the news they're of.
+            result.headlines.merge(copy.headlines) { $0 + $1 }
+        }
+        if brings.contains(.fnn) { Self.replace(copy.fnn, over: game.fnn, in: &result.fnn, &result.silentFNN) }
+        if brings.contains(.stories) {
+            Self.replace(copy.stories, over: game.stories, in: &result.stories, &result.silentStories)
+            result.storyNames += copy.storyNames.filter { result.stories[$0] != nil && !result.storyNames.contains($0) }
+        }
+        return result
+    }
+
+    private static func replace(
+        _ copy: [String: [String]], over game: [String: [String]], in lines: inout [String: [String]], _ silence: inout Silence, always: Set<String> = []
+    ) {
+        for name in Set(copy.keys).union(game.keys) {
+            let (now, before) = (copy[name] ?? [], game[name] ?? [])
+            guard now != before else { continue }
+            guard !always.contains(name) else {
+                // The game's signs of a disaster are told whatever a mod says, so only new ones count.
+                lines[name, default: []] += now.filter { !before.contains($0) }
+                continue
+            }
+            if !before.isEmpty { silence.names.insert(name) }
+            if !now.isEmpty { lines[name, default: []] += now }
+        }
     }
 }

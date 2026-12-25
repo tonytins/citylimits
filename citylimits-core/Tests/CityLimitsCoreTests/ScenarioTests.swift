@@ -182,7 +182,10 @@ struct ScenarioTests {
                 try text.write(to: file, atomically: true, encoding: .utf8)
                 return file.path
             }
-            try check("definitions.v1.xsd", (CityDefinitions.base.specFiles() + [ModTicker.gamesFile]).map { try write($0.name, $0.text) })
+            try check("definitions.v1.xsd", CityDefinitions.base.specFiles().map { try write($0.name, $0.text) })
+            let common = try BaseGame.folderNames.map { BaseGame.bundled.folder.appendingPathComponent($0) }.map { mod in (mod, try SpecFolders.read(mod)) }
+            try check("definitions.v1.xsd", common.flatMap { mod, files in files.map { mod.appendingPathComponent($0.name).path } })
+            try check("mod.v1.xsd", common.map { $0.0.appendingPathComponent("mod.xml").path })
             let examples = ZoneTypeTests.modding.appendingPathComponent("examples")
             try check("definitions.v1.xsd", ["tourism/zones.xml", "bylaws/ordinances.xml", "parks-advisor/advisors.xml", "night-edition/ticker.xml", "education/education.xml"].map { examples.appendingPathComponent($0).path })
             try check("definitions.v1.xsd", [try write("ticker.xml", #"<definitions version="1"><ticker><pace tips="4" tipsInEmptyCity="1"/><news id="coldSnap" when="month" is="12 1 2" rest="30"><and when="population" above="0"/><headline>Brr</headline></news><silence headlines="flavour tip" stories="all"/></ticker></definitions>"#)])

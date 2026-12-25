@@ -703,10 +703,10 @@ struct DefinitionTests {
             #expect(try !SpecFolders.refreshBase(common, build: "0.6.100"))
             #expect(SpecFolders.loadBase(common).definitions == .base)
             try #"<definitions version="1"><zone id="industrial" price="cheap"/></definitions>"#
-                .write(to: common.appendingPathComponent("zones.xml"), atomically: true, encoding: .utf8)
-            let (definitions, _, problem) = SpecFolders.loadBase(common)
-            #expect(definitions == .base)
-            #expect(problem?.hasSuffix("zones.xml: line 1, <zone> price: needs a whole number, not 'cheap'.") == true)
+                .write(to: common.appendingPathComponent("zones/zones.xml"), atomically: true, encoding: .utf8)
+            let (definitions, _, problems) = SpecFolders.loadBase(common)
+            #expect(definitions == .base && problems.count == 1)
+            #expect(problems.first?.hasSuffix("zones: zones.xml: line 1, <zone> price: needs a whole number, not 'cheap'.") == true)
         }
     }
 

@@ -32,11 +32,11 @@ struct GameTextTests {
 
     @Test func aSetIsEveryLineWithItsName() {
         let table = CSTTable("1.loading ^Waking up^\n2.flavour ^{city} Wins^\n3.loading ^100%% ready^\n4.loading ^%s^")
-        let text = GameText(directory: CSTDirectory(tables: [21: table]))
-        #expect(text.lines(HeadlineText.loading) == ["Waking up", "100% ready", "%s"])
+        let text = GameText(directory: CSTDirectory(tables: [21: table, 32: table]))
+        #expect(text.lines(LoadingText.loading) == ["Waking up", "100% ready", "%s"])
         #expect(text.lines(HeadlineText.newYear) == [])
         #expect(text.ticker().headlines.flavour == ["{city} Wins"])
-        #expect(text.problems.contains("Text table 21, loading: 1 placeholders, where the game fills 0"))
+        #expect(text.problems.contains("Text table 32, loading: 1 placeholders, where the game fills 0"))
         #expect(text.problems.contains("Text table 21 has no winter"))
     }
 

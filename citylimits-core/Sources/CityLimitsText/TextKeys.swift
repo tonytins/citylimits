@@ -68,6 +68,8 @@ public enum AlertText: String, TextKey {
     case settingsResetTitle
     case settingsReset
     case settingsResetKept
+    /// The game's own files are missing or damaged, so no city can be opened.
+    case gameDamagedTitle
 
     public var variables: Int {
         switch self {
@@ -879,7 +881,7 @@ public enum NewsText: String, TextKey {
     }
 }
 
-/// The ticker's headlines that aren't for an occasion, and the lines under the logo while the game loads.
+/// The ticker's headlines that aren't for an occasion.
 public enum HeadlineText: String, TextKey {
     public static let table = 21
 
@@ -893,6 +895,12 @@ public enum HeadlineText: String, TextKey {
     case ratingDown50
     case ratingDown75
     case tip
+}
+
+/// The lines on the rooftops while the game loads, and the one that brings the main menu in.
+public enum LoadingText: String, TextKey {
+    public static let table = 32
+
     case loading
     case tow
 }
@@ -1088,12 +1096,6 @@ public enum AdvisorText: String, TextKey {
     /// What an advisor with no lines of their own is, and what's said of them.
     case role
     case introduction
-    case financeRole
-    case financeIntroduction
-    case planningRole
-    case planningIntroduction
-    case transportRole
-    case transportIntroduction
     /// Above the open petitions, and the answers to one.
     case petitions
     case enact
@@ -1116,85 +1118,11 @@ public enum AdvisorText: String, TextKey {
     case pollutionNearby
     /// Who asks when no petitioner has the issue.
     case residents
-    /// What a petitioner with no words of their own says. The game's have theirs, by their id.
+    /// What a petitioner with no words of their own says.
     case plea
-    case otisPlea
-    case margoPlea
-    case priyaPlea
-    case fernPlea
-    case clementPlea
-    case rosaPlea
-    case hankPlea
-    case dorisPlea
-    case draxonPlea
     /// What a petitioner says to a yes and to a no.
     case thanks
     case grumble
-    case otisThanks
-    case otisGrumble
-    case margoThanks
-    case margoGrumble
-    case priyaThanks
-    case priyaGrumble
-    case fernThanks
-    case fernGrumble
-    case clementThanks
-    case clementGrumble
-    case rosaThanks
-    case rosaGrumble
-    case hankThanks
-    case hankGrumble
-    case dorisThanks
-    case dorisGrumble
-    case draxonThanks
-    case draxonGrumble
-    // Who each speaks for.
-    case otisGroup
-    case margoGroup
-    case priyaGroup
-    case fernGroup
-    case clementGroup
-    case rosaGroup
-    case hankGroup
-    case dorisGroup
-    case draxonGroup
-    // What's said of each topic, by its id.
-    case loanHeadline
-    case loanAdvice
-    case budgetHeadline
-    case budgetAdvice
-    case taxesHeadline
-    case taxesAdvice
-    case fireFundingHeadline
-    case fireFundingAdvice
-    case policeFundingHeadline
-    case policeFundingAdvice
-    case crimeHeadline
-    case crimeAdvice
-    case powerHeadline
-    case powerAdvice
-    case pollutionHeadline
-    case pollutionAdvice
-    case housingHeadline
-    case housingAdvice
-    case shopsHeadline
-    case shopsAdvice
-    case jobsHeadline
-    case jobsAdvice
-    case trafficHeadline
-    case trafficAdvice
-    case roadsHeadline
-    case roadsAdvice
-    case safeStreetsHeadline
-    case safeStreetsAdvice
-    case cleanAirHeadline
-    case cleanAirAdvice
-    case clearRoadsHeadline
-    case clearRoadsAdvice
-    case unpopularHeadline
-    case unpopularAdvice
-    case popularHeadline
-    case popularAdvice
     // What residents mind the most and what to do about it, and what they like the most, by the
     // topic of the mayor's rating, or `settled` when there's nothing in particular.
     case crimeGrievance
@@ -1231,38 +1159,7 @@ public enum AdvisorText: String, TextKey {
     case powerPraise
     case servicesPraise
     case settledPraise
-    // What's thought of each of the game's ordinances, by both ids.
-    case financeOnSalesTax
-    case financeOnIncomeTax
-    case financeOnLegalizedGambling
-    case financeOnParkingFines
-    case financeOnNeighbourhoodWatch
-    case financeOnSmokeDetectors
-    case financeOnPollutionControls
-    case financeOnEnergyConservation
-    case financeOnTourismPromotion
-    case financeOnIndustrialPromotion
-    case planningOnSalesTax
-    case planningOnIncomeTax
-    case planningOnLegalizedGambling
-    case planningOnParkingFines
-    case planningOnNeighbourhoodWatch
-    case planningOnSmokeDetectors
-    case planningOnPollutionControls
-    case planningOnEnergyConservation
-    case planningOnTourismPromotion
-    case planningOnIndustrialPromotion
-    case transportOnSalesTax
-    case transportOnIncomeTax
-    case transportOnLegalizedGambling
-    case transportOnParkingFines
-    case transportOnNeighbourhoodWatch
-    case transportOnSmokeDetectors
-    case transportOnPollutionControls
-    case transportOnEnergyConservation
-    case transportOnTourismPromotion
-    case transportOnIndustrialPromotion
-    // And of any other, by what it does.
+    // What's thought of an ordinance or a deal nobody has words on, by what it does.
     case financeOnEarner
     case financeOnCost
     case financeOnFree
@@ -1273,14 +1170,8 @@ public enum AdvisorText: String, TextKey {
     case transportOnLessTraffic
     case transportOnMoreTraffic
     case transportOnSameTraffic
-    case financeOnTaxCut
+    /// And of a tax cut, when the rate is so high that a cut is worth more than it costs.
     case financeOnHighTaxCut
-    case planningOnTaxCut
-    case transportOnTaxCut
-    // And of the game's one deal.
-    case financeOnTpawWarehouse
-    case planningOnTpawWarehouse
-    case transportOnTpawWarehouse
     /// What an advisor with no words on it says.
     case opinion
     /// The way from one advisor's opinion to the next one's.

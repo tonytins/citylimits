@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mod version="1" id="zones" name="Zones" author="Tony Bark"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/mod.v1.xsd">
+  <description>What homes, shops, and industry cost, and how many people each building holds.</description>
+</mod>

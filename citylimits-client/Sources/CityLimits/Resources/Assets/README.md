@@ -41,16 +41,15 @@ sprites/obj5-0.png   the monster walking northeast, obj5-0 to obj5-2; obj5-3 to 
 sprites/obj6-0.png   the tornado; obj6-1 and obj6-2 the rest of its spin
 ```
 
-## The advisors
+## The advisors and the buildings
 
-`advisors/` holds a portrait of each of the game's advisors, 100 by 100 pixels, named by their id,
-which is their job: `finance.png`, `planning.png`, and `transport.png`. They're pixel art at twice its size. The Meet window draws
-them at 54 by 68, smoothed, with about a tenth cut from each side. An advisor with no portrait has a plain silhouette.
+The advisors' portraits and the drawings of the buildings the game adds to the engine's own aren't here. They're with the
+rest of what they're of, in the [base game's folders](../../../../../citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md),
+where a mod would have them: `advisors/art/`, `tpaw/art/`, and `solar-panels/art/`.
 
-## The buildings
-
-`buildings/` holds the drawing of each building the game adds to the engine's own, 48 by 48 pixels for its 3 by 3 tiles,
-named by its id: `tpaw-warehouse.png`. `solar-panel.png` is 32 by 32, for its 2 by 2. A building without one is drawn as a hospital, or as the solar panel when it's 2 by 2 too.
+A portrait is 100 by 100 pixels, pixel art at twice its size. The Meet window draws them at 54 by 68, smoothed, with about a
+tenth cut from each side. An advisor with no portrait has a plain silhouette. A building is 48 by 48 for its 3 by 3 tiles, or 32
+by 32 for 2 by 2. One without a drawing is drawn as a hospital, or as the solar panel when it's 2 by 2 too.
 
 ## The tile sheet
 
@@ -266,13 +265,13 @@ tornado's, `obj5` and `obj6`, the same way for N6d. The art
 is the property of its authors, and CityLimits is not a SimCity product and
 does not use the SimCity name or trademarks.
 
-`buildings/tpaw-warehouse.png` is made from Micropolis' art too, so it's under the same licence, not CC0: it's
-the industrial building at tiles 675 to 683, with its smokestacks and vents painted out and skylights put in.
+The TPaw warehouse's drawing, `tpaw-warehouse.png`, is made from Micropolis' art too, so it's under the same licence, not CC0:
+it's the industrial building at tiles 675 to 683, with its smokestacks and vents painted out and skylights put in.
 
-CityLimits' own art is dedicated to the public domain: the portraits in `advisors/`, which are Tony
+CityLimits' own art is dedicated to the public domain: the advisors' portraits, which are Tony
 Bark's own from his earlier build of CityLimits in Godot; the icons in `groups/`, whose sources are in
 `docs/design/icons/`; `tower.png`, from the game's icon,
-`icon.svg` at the root; `buildings/solar-panel.png`, after Tony Bark's drawing, `docs/design/citylimits-solar.png`, redrawn at the game's size and in its colours;
+`icon.svg` at the root; `solar-panel.png`, after Tony Bark's drawing, `docs/design/citylimits-solar.png`, redrawn at the game's size and in its colours;
 and `fnn-helicopter.png`, after Tony Bark's drawing, from `docs/design/fnn-helicopter.svg`. They're under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They can be used for anything, with no
 credit needed. The rest of this folder is Micropolis', as above.

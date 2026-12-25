@@ -100,7 +100,7 @@ A mod's script is a `CityScript`, in `citylimits-scripts`. It runs beside a city
 
 ## Rules, files, and mods
 
-- **The rules are data.** Prices, sizes, and effects are in `CityDefinitions`, which starts with the game's own and takes in each [mod's](./modding/README.md) XML. A mod with a mistake is left out whole, and the player is told.
+- **The rules are data.** Prices, sizes, and effects are in `CityDefinitions`, which starts with the game's own, from the folders in the core's `Resources/Common`, and takes in each [mod's](./modding/README.md) XML. A mod with a mistake is left out whole, and the player is told.
 - **A saved city** is a `CitySnapshot`, all that has to last from one step to the next, which `CityWriting` and `CityReading` turn into [the city file](./city-file.md) and back. `citylimits-files` knows how the file is laid out, and nothing of what it means. A file is read whole and checked before there's a city.
 
 ## Where a change goes
@@ -108,7 +108,7 @@ A mod's script is a `CityScript`, in `citylimits-scripts`. It runs beside a city
 | To change | Start in |
 |---|---|
 | How a city behaves | `citylimits-core/Sources/CityLimitsCore/Simulation/` |
-| A price, or something else a mod can set | `Definitions/` beside it, the schema in `docs/schemas/`, and [Tuning mods](./modding/tuning.md) |
+| A price, or something else a mod can set | Its value in the core's `Resources/Common/`, what reads it in `Definitions/`, the schema in `docs/schemas/`, and [Tuning mods](./modding/tuning.md) |
 | What a player can do | `CityCommand`, then a window or a tool that gives it |
 | What's saved | `Saving/`, [the city file](./city-file.md), and its schema |
 | What the developer console does | `ConsoleLine` in the core and `CityConsole` in the client, and [its page](./console.md) |

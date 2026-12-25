@@ -11,7 +11,7 @@ public struct GameText: Sendable {
         ScenarioText.self, ScenarioDetailsText.self, SettingsText.self, HelpText.self, BudgetText.self,
         DemandText.self, CityPanelText.self, NeighbourText.self, DealText.self, DataText.self, StatusText.self, SharedText.self,
         ToolText.self, EditorText.self, RegionText.self,
-        TileText.self, LandText.self, QueryText.self, AdvisorText.self, CityMessage.self, NewsText.self, HeadlineText.self, HeadlineOccasion.self, StoryText.self, RegionNewsText.self,
+        TileText.self, LandText.self, QueryText.self, AdvisorText.self, CityMessage.self, NewsText.self, LoadingText.self, HeadlineText.self, HeadlineOccasion.self, StoryText.self, RegionNewsText.self,
         AboutText.self,
     ]
 
@@ -19,19 +19,22 @@ public struct GameText: Sendable {
     /// What's wrong with the tables, for the log: one line each.
     public let problems: [String]
 
-    /// The game's text in English, the only language so far, from the tables in `Resources/Text`.
-    public static let english = GameText(folder: Bundle.module.url(forResource: "english", withExtension: "dir", subdirectory: "Text"))
+    /// The game's text in English, the only language so far, from the tables in `Resources/Text`, and
+    /// the ticker's, which are with the rest of its news in the base game's folders.
+    public static let english = GameText(
+        folder: Bundle.module.url(forResource: "english", withExtension: "dir", subdirectory: "Text"), and: BaseGame.bundled.newsTables)
 
-    /// Reads the tables in `folder`. Without a folder, or with one that can't be read, all the
-    /// text is missing.
-    public init(folder: URL?) {
+    /// Reads the tables in `folder`, and in `others`. Without a folder, or with one that can't be read,
+    /// all the text is missing.
+    public init(folder: URL?, and others: URL? = nil) {
         guard let folder else {
             self.init(directory: CSTDirectory(tables: [:]), reading: ["The game's text is missing: its folder wasn't found"])
             return
         }
         do {
-            let directory = try CSTDirectory(contentsOf: folder)
-            self.init(directory: directory, reading: directory.problems.map { problem in
+            let main = try CSTDirectory(contentsOf: folder), more = try others.map { try CSTDirectory(contentsOf: $0) }
+            let directory = CSTDirectory(tables: main.tables.merging(more?.tables ?? [:]) { mine, _ in mine })
+            self.init(directory: directory, reading: (main.problems + (more?.problems ?? [])).map { problem in
                 switch problem {
                 case .repeatedTable(let id, let file): "Text/\(file) is skipped: another file is table \(id) already"
                 }

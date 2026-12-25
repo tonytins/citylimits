@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- Power reaches the buildings along a road without a line beside every street. Micropolis needs lines. -->
+  <infrastructure id="road" price="10" carriesPower="true"/>
+  <infrastructure id="bridge" price="50"/>
+  <infrastructure id="rail" price="20" carriesPower="false"/>
+  <infrastructure id="tunnel" price="100"/>
+  <infrastructure id="powerLine" price="5"/>
+  <infrastructure id="underwaterPowerLine" price="25"/>
+  <infrastructure id="park" price="10" upkeep="5"/>
+  <infrastructure id="bulldozer" price="1"/>
+  <infrastructure id="clearing" price="1"/>
+</definitions>

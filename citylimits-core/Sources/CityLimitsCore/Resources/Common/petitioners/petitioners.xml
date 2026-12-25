@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- Each brings the petitions over one issue. What they say is in english.dir. -->
+  <petitioner id="otis" name="Otis Mole" issue="brownout"/>
+  <petitioner id="margo" name="Margo Heron" issue="crime"/>
+  <petitioner id="priya" name="Dr. Priya Salamander" issue="pollution"/>
+  <petitioner id="fern" name="Fern Hedgehog" issue="fires"/>
+  <petitioner id="clement" name="Clement Magpie" issue="budgetTrouble"/>
+  <petitioner id="rosa" name="Rosa Otter" issue="commercialDemand"/>
+  <petitioner id="hank" name="Hank Moose" issue="industrialDemand"/>
+  <petitioner id="doris" name="Doris Goose" issue="taxRate"/>
+</definitions>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- Micropolis' numbers. A zone has one population for each of its drawings, so a mod can change them but not how many there are. -->
+  <zone id="residential" name="Residential zone" price="100" populations="16 24 32 40" houses="8" trips="commercial industrial"/>
+  <zone id="commercial" name="Commercial zone" price="100" populations="1 2 3 4 5" houses="0" trips="residential commercial industrial"/>
+  <zone id="industrial" name="Industrial zone" price="100" populations="1 2 3 4" houses="0" trips="residential"/>
+</definitions>

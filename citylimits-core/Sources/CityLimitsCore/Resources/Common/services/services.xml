@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- A strength of 100 and a reach of 3 are a station's in Micropolis. -->
+  <service id="fire" name="Fire station" price="500" upkeep="100" strength="100" reach="3"/>
+  <service id="police" name="Police station" price="500" upkeep="100" strength="100" reach="3"/>
+</definitions>

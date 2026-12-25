@@ -1,29 +1,12 @@
-// The Meet window: who advises the mayor, what each does, and how they introduce themselves.
-// An advisor's lines go by their id, which is their job and never their name, as in financeRole.
-// {name} is the advisor's name, {mayor} what the city calls its mayor, and {city} its name.
-//
-// A topic's lines go by its id, as in taxesHeadline and taxesAdvice. The headline is on the ticker,
-// and opens the advisor's window on the advice. They can use {mayor} and {city}, {figure} for
-// the number the topic goes by, and last year's {income} and what was {spent}.
+// The Meet window, petitions, and the advice before a loan. Who the advisors and the petitioners are, and what
+// each of them says, is with the rest of the base game, in CityLimitsCore's Resources/Common: these are the
+// words for one who has none of their own.
+// {name} is the advisor's or the petitioner's name, {mayor} what the city calls its mayor, and {city} its name.
 // A blank line starts a new paragraph.
-//
-// A petitioner's plea goes by their id, as in otisPlea, and so does the group they speak for, as in
-// otisGroup, which can use {city}. In a plea, {ordinance} is what they ask for, and for a
-// deal, {money} is what it earns the city in a year and {fee} what backing out costs.
-//
-// What an advisor thinks of one goes by both ids, as in financeOnSalesTax, and is only said while the
-// ordinance does what it does in the game. {money} is what it earns or costs the city in a year.
 
 1.title ^Meet^
 2.role ^Advisor^
 3.introduction ^{name} advises the mayor of {city}.^
-
-10.financeRole ^Financial Advisor^
-11.financeIntroduction ^Hello, {mayor}. I'm {name}, your financial advisor. I know what {city} earns, what it spends, and which of those is winning. The police and the fire department send me their bills, too.^
-12.planningRole ^City Planner^
-13.planningIntroduction ^Nice to meet you, {mayor}. I'm {name}, your city planner. Zoning, power, and clean air are all mine, and so is wondering what's past the edge of the map.^
-14.transportRole ^Transportation Advisor^
-15.transportIntroduction ^Hey, {mayor}. {name}, transportation. I look after the roads, the rails, and everyone stuck between them. For the record, no train has ever circled the block looking for parking.^
 
 170.advisors ^Advisors^
 24.petitions ^Petitions^
@@ -55,79 +38,8 @@
 // What a loan's payments are, such as $120, for 10 years.
 180.payments ^%s, for %s^
 
-30.budgetHeadline ^City Spends More Than It Makes; Calculator Sent For Repairs^
-31.budgetAdvice ^Last year {city} took in {income} and spent {spent}. We can cover the difference for as long as the treasury lasts, {mayor}, and no longer.
-
-Raising taxes a point is the quickest fix, though it slows growth. Trimming a department saves money now and costs us in service later. I'd look at the ordinances first. Some may cost more than they're worth.^
-32.taxesHeadline ^Taxes Reach {figure}%; Piggy Banks Seen Boarding Early Bus^
-33.taxesAdvice ^At {figure}%, taxes are driving away new homes, shops, and factories. We're collecting more from each of them, {mayor}, and there will be fewer of them to collect from.
-
-Bring the rate down toward 7%, where it does no harm. Income will dip before growth makes up for it, so be sure the treasury can take it. I don't say this lightly.^
-34.fireFundingHeadline ^Fire Department On {figure}% Of Upkeep; Ladder Now A Stool^
-35.fireFundingAdvice ^The fire department received {figure}% of its upkeep, and every station now covers less ground. Parts of {city} that were protected may not be.
-
-I'm in favour of saving money, {mayor}, but this isn't where to do it. A building that burns down has to be replaced, and it pays no tax in the meantime. Restore the funding.^
-36.policeFundingHeadline ^Police On {figure}% Of Upkeep; Sirens Now Done By Mouth^
-37.policeFundingAdvice ^The police received {figure}% of their upkeep, so each station covers less of {city}. Crime tends to fill in what they leave.
-
-Full funding costs less than the new stations we'd need to make up for it. If the money has to come from somewhere, {mayor}, take it from somewhere else.^
-38.crimeHeadline ^Crime High; Burglars Open Second Location To Meet Demand^
-39.crimeAdvice ^Crime averages {figure} out of 250. It settles where the land is cheap and crowded, and where no police station reaches.
-
-A station in the worst district will do the most good, as long as it has power and full funding. Raising land value helps too: add parks, and keep industry at a distance. Parks have no upkeep, {mayor}. I'd start there.^
-40.powerHeadline ^Power Plants Can't Keep Up; Hamster Declines To Help^
-41.powerAdvice ^{city} has outgrown its power supply. Buildings in the dark: {figure}. New lines won't help, because there's no more power to send down them.
-
-We need another plant. Coal is cheaper, but it pollutes what's around it. Nuclear powers far more, with a small risk of something much worse. A neighbour may have power to sell, if we'd rather not build. Whichever you choose, {mayor}, choose soon.^
-42.pollutionHeadline ^Smog Thick Enough To Zone; Three Offers Already In^
-43.pollutionAdvice ^Pollution averages {figure} out of 255. Most of it comes from industry and coal plants, with traffic adding to it, and it lowers the value of the land it reaches.
-
-We can choose where it goes. Keep new industry away from homes, near the edge of the map if there's room. It's worth planning now, {mayor}. A factory is much harder to move than to place.^
-44.housingHeadline ^Homes Run Short; Otter Family Of Five Rents Bathtub^
-45.housingAdvice ^More people want to live in {city} than we have homes for. If they can't find one here, they'll settle somewhere else.
-
-Zone more residential land, with power and a road that leads to work. Choose somewhere away from the smoke, {mayor}, since clean, green land grows into better neighbourhoods. The people who move in will be here a long time. Let's give them a good view.^
-46.shopsHeadline ^Shoppers Seek Shops; Line Forms Outside Empty Lot^
-47.shopsAdvice ^Residents have money to spend and not enough places to spend it. Shops want to open in {city}, and they're waiting for land.
-
-Zone more commercial land, as close to the centre of town as you can, because that's where it does best. If the centre is full, {mayor}, take the next streets out before you try the edge of town.^
-48.jobsHeadline ^Factories Seek Land; Smokestack Waits In Moving Van^
-49.jobsAdvice ^Industry is ready to come to {city}, and there's nowhere to put it. Factories bring work, and work brings people.
-
-Zone industrial land with power and a road that workers can reach. It will bring pollution as well, {mayor}, so leave some distance between it and the nearest homes. A park in between would be a kindness to both.^
-50.trafficHeadline ^Traffic Crawls; Snail Ticketed For Passing On The Left^
-51.trafficAdvice ^Average traffic is at {figure}, and roads start to jam at about 60. People are spending their mornings behind one another.
-
-Another road will spread the cars out for a while. Rail does more, {mayor}: a trip by train puts no traffic on the road at all. Run a line between the homes and the jobs, and start with the worst street. You'll have guessed which one I'd pick.^
-52.roadsHeadline ^Roads On {figure}% Of Upkeep; Potholes Added To Map As Lakes^
-53.roadsAdvice ^Roads and rails received {figure}% of their upkeep. Without enough, they fall apart a piece at a time, and one missing piece can cut off a whole neighbourhood.
-
-Restore the funding before the repairs become rebuilding. It pays for the rails too, {mayor}, and they're the part of this city that's never late unless we make them late.^
-
-// Good news.
-54.safeStreetsHeadline ^Crime Low; Police Take Up Knitting, Solve Sweater^
-55.safeStreetsAdvice ^Crime averages {figure} out of 250, which is low for a city this size. The police are doing what we pay them to do.
-
-It's tempting to cut their budget now that things are quiet. I was tempted. But they're quiet because of that budget, {mayor}, so I recommend leaving it alone.^
-56.cleanAirHeadline ^Air Clear; Sky Found To Go All The Way Up^
-57.cleanAirAdvice ^Pollution averages {figure} out of 255, and {city} is a better place to live for it. Clean land is worth more, and it keeps crime down.
-
-It won't stay this way by itself. As we grow, {mayor}, keep industry together and away from homes. On a day like this, you can see right to the edge of the map. I'd like to keep it that way.^
-58.clearRoadsHeadline ^Roads Clear; Rush Hour Lasts Nine Minutes, Several Miss It^
-59.clearRoadsAdvice ^Average traffic is at {figure}, well short of the 60 or so where roads begin to jam. People are getting where they're going.
-
-This is the best time to plan for more of them. Once {city} fills in, there won't be room for rail. Lay it now, {mayor}, while the land is empty and nobody's honking.^
-
 // What the mayor's rating comes to. {grievance} is what residents mind the most, {remedy} what to do
-// about it, and {praise} what they like the most: the lines below, by what it's about.
-184.unpopularHeadline ^Residents Asked To Rate {mayor}; Several Request Smaller Numbers^
-185.unpopularAdvice ^Our rating is {figure}, {mayor}. I'm out in the neighbourhoods most days, and people tell me why before I've asked. What they mind most is {grievance}.
-
-{remedy} A rating moves slowly, so give it a year or two.^
-186.popularHeadline ^Stranger Thanks {mayor}; Officials Find No Motive^
-187.popularAdvice ^Our rating is {figure}, {mayor}, and I hear it in every neighbourhood I visit. What people like most is {praise}.
-
-It won't keep by itself. Whoever moves in next will expect the same, so bring roads, power, and stations along as {city} grows. We've earned some patience. I'd rather not spend it.^
+// about it, and {praise} what they like the most, in the advice on it: the lines below, by what it's about.
 188.crimeGrievance ^crime^
 189.crimeRemedy ^A police station where crime is worst will help the most, as long as it has power and full funding. Parks raise the value of the land, and that keeps crime down too.^
 190.pollutionGrievance ^pollution^
@@ -163,105 +75,21 @@ It won't keep by itself. Whoever moves in next will expect the same, so bring ro
 216.servicesPraise ^services they can count on^
 217.settledPraise ^how things are going^
 
-// Petitions.
+// A petition nobody in particular brings, or from someone with no words of their own. {ordinance} is what they ask for.
 70.residents ^The Residents^
 71.plea ^We've talked it over, {mayor}, on porches, in lineups, and once across four lanes of traffic, and for the first time anyone can remember, {city} agrees on something.
 
 We'd like {ordinance}. Please hurry, before somebody changes their mind.^
-72.otisPlea ^We've always got on fine in the dark, {mayor}. It's everybody else we're worried about. The power plants can't keep up, and people upstairs are walking into things they paid good money for.
 
-We'd like {ordinance}, so the power we have goes further. If {city} would rather live as we do, we have pamphlets.^
-73.margoPlea ^Our members watch the streets of {city} every night, {mayor}, and we have never seen so much leave by the window. Bicycles. Silverware. A piano, which we'll admit was impressive.
-
-People shouldn't have to count their spoons before bed. Give us {ordinance}, or tell us what we ought to be standing still for.^
-74.priyaPlea ^We represent everyone in {city} who breathes, {mayor}, and membership is up. The smoke gets into our homes, our laundry, and our soup, and it lowers the value of the land under all three.
-
-{ordinance} would be a start. We've brought a jar of the air from downtown. Please don't open it in here.^
-75.fernPlea ^There have been fires, {mayor}, and many of our members live in things that burn. So do yours. They just call it lumber.
-
-We're asking for {ordinance} before the next one and not after it. A fire engine is a fine sight, but nobody's ever glad it's stopped outside.^
-76.clementPlea ^{city} spends more than it earns, {mayor}, and our members can't bear to look at a vault with that much floor showing. We remember when it shone.
-
-We propose {ordinance}. It won't please everybody, but neither will an empty treasury. We'd also like to volunteer to count the money. Personally. In shifts.^
-77.rosaPlea ^Shops all over {city} have everything but customers, {mayor}. We've tried sales. We've tried slides. The sales didn't bring anyone, and the slides brought people who only wanted the slides.
-
-{ordinance} would put some life back in Main Street. Do nothing, and next year's parade will be six shopkeepers waving at each other.^
-78.hankPlea ^Our members built this city, {mayor}, and carried most of it. Now the factories are quiet, and there's nothing left to lift. Some have taken office work. The offices would like it to stop.
-
-Bring us {ordinance}. We're patient people, but we're large, and we're standing in your lobby.^
-79.dorisPlea ^Have you opened your own tax bill lately, {mayor}? Our members have, all at the same time, and you may have heard it from here. We fly south every winter and come back every spring. This year, there's been talk about the second part.
-
-We want {ordinance}. We'd hate to leave {city}. We'd be loud about it, too.^
-
-// Who each petitioner speaks for, under their name.
-130.otisGroup ^Residents Below Ground Level^
-131.margoGroup ^Neighbours Standing Very Still^
-132.priyaGroup ^Concerned Breathers Of {city}^
-133.fernGroup ^The Dry Leaf Society^
-134.clementGroup ^Friends Of The Treasury^
-135.rosaGroup ^Main Street Merchants And Slides^
-136.hankGroup ^Amalgamated Heavy Lifters^
-137.dorisGroup ^Taxpayers In Formation^
-138.draxonGroup ^Chairman, TPaw^
-
-// What a petitioner says once they've an answer: thanks when the mayor agrees, and a grumble when
-// they're turned down. They can use what a plea can.
+// And once they've an answer: thanks when the mayor agrees, and a grumble when they're turned down.
 139.thanks ^Thank you, {mayor}. We'll tell everyone it was unanimous.^
 140.grumble ^Well, {mayor}, that's the last thing we'll all agree on this year.^
-141.otisThanks ^Thank you, {mayor}. Our members have voted to celebrate with the lights off.^
-142.otisGrumble ^Very well. We'll be fine, {mayor}. It's everyone upstairs you'll be hearing on the stairs.^
-143.margoThanks ^Thank you, {mayor}. We'd wave, but we have a reputation.^
-144.margoGrumble ^Then we'll go on watching, {mayor}. We'll be watching City Hall as well.^
-145.priyaThanks ^You've made the right choice, {mayor}. We'll all take a deep breath, as soon as it's advisable.^
-146.priyaGrumble ^Then we'll leave the jar with you, {mayor}. Somebody in this building is bound to open it.^
-147.fernThanks ^Thank you, {mayor}. Our members can go back to being dry without worrying about it.^
-148.fernGrumble ^We understand, {mayor}. We've written down what we'll say after the next fire. It's quite short.^
-149.clementThanks ^Splendid, {mayor}. You'll hear it before you see it. There's no sound like a treasury filling up.^
-150.clementGrumble ^A pity, {mayor}. We'll send flowers to the vault.^
-151.rosaThanks ^Wonderful, {mayor}! Come by the shop. There's a slide with your name on it.^
-152.rosaGrumble ^Then look for us at the parade, {mayor}. We'll be the parade.^
-153.hankThanks ^Good. That's what we came for, {mayor}. We'll see ourselves out, and we'll put the door back.^
-154.hankGrumble ^All right. We'll wait here, {mayor}. You'll want to use another door.^
-155.dorisThanks ^The membership thanks you, {mayor}. You may want to cover your ears.^
-156.dorisGrumble ^Then we'll take the long way south, {mayor}. Over your house.^
-157.draxonThanks ^A pleasure, {mayor}. You won't regret it. There's a clause about that.^
-158.draxonGrumble ^A shame, {mayor}. I do dislike it when people read the contract.^
 
-// What the advisors think of a petition: what they believe or care about first, and where they
-// stand on it last. Finance starts from the money, planning from the land, and transportation from the trip.
+// What an advisor thinks of a petition they have no words on.
 60.opinion ^I've no strong view on {ordinance}, {mayor}.^
-80.financeOnSalesTax ^Small change adds up, and this adds up to {money} a year. Shops will be slower to open, but we can carry that better than a shortfall. I'd sign it.^
-81.financeOnIncomeTax ^I like income I can count on, and this is {money} a year. Fewer people will want to move here while it lasts, so I'd keep it for the years we need it and repeal it when we don't. On those terms, {mayor}, sign it.^
-82.financeOnLegalizedGambling ^The house always wins, and for {money} a year, I'd like us to be the house. Crime goes up across the city, though, and policing isn't free. Set some of the money aside for it, and you have my support.^
-83.financeOnParkingFines ^I look for the catch in anything that pays. This pays {money} a year and cuts traffic as well, and I've been through it twice, {mayor}. There isn't one. Enact it.^
-84.financeOnNeighbourhoodWatch ^I like money that reaches the whole city. A police station covers one district. This costs {money} a year and lowers crime in every one of them. It's worth paying.^
-85.financeOnSmokeDetectors ^A building that burns down stops paying tax. This costs {money} a year, and half as many fires will start by themselves. That's a fair price, {mayor}, and I don't say that often.^
-86.financeOnPollutionControls ^Factories pay tax, and I'm wary of anything that sends them elsewhere. This costs {money} a year, and fewer of them will want to come. The cleaner air is real. So is the bill, and I'd turn this one down.^
-87.financeOnEnergyConservation ^I'd always rather get more out of what we've paid for. This costs {money} a year, and the plants we own go further for it. It won't replace a new one for good, but it puts off buying one. I'd take that trade.^
-88.financeOnTourismPromotion ^Advertising only pays when there's something to sell. This costs {money} a year to bring shops here, and if there's no commercial land ready for them, we're advertising a closed door. Zone the land first, {mayor}. Until then, I'd keep the money.^
-89.financeOnIndustrialPromotion ^A factory pays tax for as long as it stays, so I don't mind paying to bring one in. This costs {money} a year. If there's industrial land waiting, I'm in favour. If there isn't, that comes first.^
-90.planningOnSalesTax ^Shops keep the centre of town alive, and this gives them a reason to open elsewhere. If we need the money, {mayor}, I'd look somewhere else first.^
-91.planningOnIncomeTax ^A city is the people who choose to live in it, and this makes fewer of them choose {city}. We'd have the money now and fewer neighbours later. I'd leave this one alone.^
-92.planningOnLegalizedGambling ^Trouble in one neighbourhood rarely stays there. Crime would rise everywhere, not only around the tables, and where it runs high, the land loses value. The whole city would be paying for this, {mayor}. I'm against it.^
-93.planningOnParkingFines ^My favourite changes are the small ones that reach every street. This takes some traffic off all of them, and less traffic means cleaner air beside the road. I'm all for it.^
-94.planningOnNeighbourhoodWatch ^Every neighbourhood should be a safe one, including those no police station covers. This brings crime down in all of them. We should still build stations as {city} grows, but I'd start here.^
-95.planningOnSmokeDetectors ^A neighbourhood takes years to grow and an afternoon to lose. Fewer fires will start, in the old ones and the new ones alike. It doesn't replace a fire station, {mayor}, so keep room for those. But yes, please.^
-96.planningOnPollutionControls ^Land shows what we've put beside it. Industry would give off less smoke, and the ground around it would recover. Some factories will choose another city, and the ones that stay will be better neighbours. I'd sign this today.^
-97.planningOnEnergyConservation ^The best power plant is the one we don't have to find room for. The same plants will power more of {city}, and that keeps land free for something better. We'll need another eventually, {mayor}, so have a place in mind, but enact this now.^
-98.planningOnTourismPromotion ^I'd like more people to see what we've built here, and more shops would give them a reason to come. Zone some commercial land near the centre to receive them, and I'm happy to support this.^
-99.planningOnIndustrialPromotion ^I don't mind industry, as long as I know where it's going. More of it will come, and it brings pollution with it, so pick the place first, well away from homes. With a plan, {mayor}, I can support this.^
-100.transportOnSalesTax ^I checked, and it won't change how anybody gets to the shops. I'll sit this one out.^
-101.transportOnIncomeTax ^Fewer people will want to move here, and I'll admit that means fewer cars. It's the wrong way to get them. I'd rather give people a train than a reason to stay away, {mayor}. I'm against it.^
-102.transportOnLegalizedGambling ^The trip to work should be the dull part of the day. Crime would go up everywhere, and that includes the streets people take to get there. I'd say no.^
-103.transportOnParkingFines ^I've never met a road that was improved by a parked car. This takes traffic off every one in {city}, and it pays {money} a year. Sign it, {mayor}. If you're wondering what to spend the money on, I have a map with some rail on it.^
-104.transportOnNeighbourhoodWatch ^People should feel safe on the way to work, however they get there. This brings crime down on every street between here and the office. That's good enough for me.^
-105.transportOnSmokeDetectors ^I looked for the traffic in this one, and there isn't any. Fewer fires will start, though, and I can't think of a reason to say no to that. Enact it, {mayor}, and we'll get back to the trains.^
-106.transportOnPollutionControls ^Smoke is smoke, whether it comes from a chimney or a tailpipe. This cuts what industry gives off, and does nothing about traffic's share. It's a start, and I'm for it. You know what I'd suggest next, {mayor}.^
-107.transportOnEnergyConservation ^I like getting more out of what's already running. This does it with power, and a full train does it with people. No objections here.^
-108.transportOnTourismPromotion ^Every new shop is another trip somebody has to make. This brings more of them, so if the centre is busy already, {mayor}, lay the rail first. Then I'm for it.^
-109.transportOnIndustrialPromotion ^Factories bring work, and everybody goes to work at the same time. The roads will feel this one first, every morning. Run some rail to the gate, and you have my support.^
 
-// The same, for any other ordinance, by the first of these that fits what it does.
+// What the game's advisors think of one, by the first of these that fits what it does: what they believe or care
+// about first, and where they stand on it last. {money} is what it earns or costs the city in a year.
 110.financeOnEarner ^Money coming in is the pleasant half of my job, and this brings in {money} a year. If you can live with what else it does, {mayor}, so can the budget. I'm for it.^
 111.financeOnCost ^I'm slow to agree to a bill that comes back, and this costs {money} a year, every year. If you want what it does more than you want the money, {mayor}, I'll make room for it. Otherwise, I'd pass.^
 112.financeOnFree ^I judge these by what they do to the budget, and this costs nothing. I've no objection.^
@@ -273,29 +101,14 @@ We want {ordinance}. We'd hate to leave {city}. We'd be loud about it, too.^
 118.transportOnMoreTraffic ^It's much easier to add traffic than to get rid of it. This puts more on the roads, {mayor}, and we'd have to build to make up for it. I'd turn it down.^
 119.transportOnSameTraffic ^I ask the same thing about everything: how will people get around? This doesn't change the answer. I'll sit this one out.^
 
-// And of a tax cut. {taxRate} is the rate now. Finance's second is for a rate past 12%, where that's who would cut it.
-120.financeOnTaxCut ^A treasury should have room for a surprise, and this would cost ours {money} a year. More homes, shops, and factories would want to come, but the city can live with {taxRate}%. I'd keep the rate where it is, {mayor}.^
+// And of a tax cut when the rate is past 12%, {taxRate} being the rate now. Finance is who would cut it there.
 121.financeOnHighTaxCut ^A tax only works when there's somebody here to pay it, and {taxRate}% keeps them away. The cut would cost {money} a year, and growth should make up some of that, given time. I'd make it, {mayor}.^
-122.planningOnTaxCut ^There's always somebody looking for a place to settle, and lower taxes will bring more of them to {city}. Homes, shops, and factories would all want in. Have land zoned and ready, {mayor}, and I'm all for it.^
-123.transportOnTaxCut ^I'm never sorry to see more passengers. More people will want to come to {city}, and they'll all need a way to get around, so let's build that before they arrive. Go ahead and cut it.^
-
-// Someone with a deal to offer, and what the advisors think of it.
-124.draxonPlea ^{mayor}! {name}, of TPaw. I hear {city} is short of money, and I happen to be short of a warehouse. I'll build it, you'll have {money} a year, and nobody has to look inside. It's toilet paper. You needn't look.^
-125.financeOnTpawWarehouse ^I read a contract from the last page. This one earns {money} a year, and the building costs us nothing. Crime and pollution go up around it, and backing out costs {fee}. I'd take it, {mayor}, but be sure first.^
-126.planningOnTpawWarehouse ^I'm uneasy about any building nobody will describe. This one raises crime and pollution around it, and the land there loses value. I'd turn it down. If we need the money, {mayor}, put it well away from homes.^
-127.transportOnTpawWarehouse ^My job is how things get in and out, so I asked. It won't change the traffic, but nobody at TPaw would say how the goods come and go. I'll sit this one out, and I'd like it noted that I asked.^
 
 // Over a petition, with one advisor's opinion of it.
 128.nextAdvisor ^Next Advisor^
 
 // In Meet, when nobody asks for anything.
 171.nobodyAsks ^Nobody is waiting^
-
-// A year that looks too short for a payment on a loan. {payment} is what's due, and {short} what's missing of it.
-159.loanHeadline ^Loan Payment Coming Up; {city} Turns Out Its Pockets^
-160.loanAdvice ^We owe {payment} on our loans at the end of the year, {mayor}, and as things stand we'll be {short} short. The loans are paid last, so that's where it will show.
-
-There's still time. A point on taxes or a smaller department would close some of the gap, and it can go back once we've paid. Missing it costs us a tenth more, and nobody will lend to us while we're behind.^
 
 // Before a loan: the one of these that fits the city, then the warning, whichever it was.
 161.borrowing ^Borrow {amount} From {lender}^

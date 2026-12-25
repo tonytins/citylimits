@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- Not for sale: it comes with a deal, offered ahead of the petitions of a city short of money, or a mayor would
+       answer those for a year before hearing of it. -->
+  <building id="tpaw-warehouse" on="hospital" name="TPaw warehouse" money="250">
+    <influences>
+      <influence effect="crime" strength="40" reach="2"/>
+      <influence effect="pollution" strength="40" reach="2"/>
+    </influences>
+    <deal petitioner="draxon" fee="500" rating="-6">
+      <petition when="budgetTrouble" priority="51"/>
+    </deal>
+    <art drawings="art/tpaw-warehouse.png"/>
+  </building>
+
+  <!-- He brings no petitions of the residents, so he has no issue. -->
+  <petitioner id="draxon" name="Draxon Tigerpaw"/>
+</definitions>

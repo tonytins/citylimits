@@ -4,6 +4,8 @@ The words the game shows are kept in tables, apart from the code, where they can
 
 The tables are in [`citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir`](../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
 
+What's part of the city rather than the window it's shown in is with the rest of [the base game](./modding/README.md#the-base-games-files), in [`Resources/Common`](../citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), kept as a mod would keep it: the ticker's lines and the city's messages in `news/english.dir`, what the advisors and petitioners say in `advisors`, `petitioners`, and `tpaw`, and the names of ordinances and buildings in their XML.
+
 A few words stay in the `.uix` documents: the tabs on a window's title bar, the rows of its sidebar, and the hint in the city's name, which UIScript only takes as they are, and the `+`, `-`, and `x` on small buttons.
 
 ## Editing a table
@@ -22,7 +24,7 @@ Tables are Caret-Separated Text, read with [swift-cst](https://github.com/tonyti
 
 Buttons, menu items, tabs, and window titles are in title case, as Apple and Gnome have it: every word begins with a capital but `a`, `an`, `and`, `or`, `the`, and the short prepositions, such as `of` and `to`, unless it's first or last: `Copy an Invite`, `Let In`. Labels, descriptions, and questions, a window's title that asks one included, are in sentence case.
 
-The ticker's headlines and the loading screen's lines, in `_21_headlines.cst`, are sets the game picks from, but for `tow`, the one that brings the main menu in. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, `{mayor}`, which is `Mayor Ann` or `Mayor` alone, and, in the population's milestone, `{count}`.
+The ticker's headlines, in `_21_headlines.cst`, and the loading screen's lines, in `_32_loading.cst`, are sets the game picks from, but for `tow`, the one that brings the main menu in. Lines with the same name are one set, so a line can be added or taken out: give a new one a number of its own. A headline is filled in by name rather than with `%s`: `{city}`, `{year}`, `{mayor}`, which is `Mayor Ann` or `Mayor` alone, and, in the population's milestone, `{count}`.
 
 The tips among the headlines are the `tip` set in the same file. One comes every few headlines, and oftener before anyone lives in the city. A tip is a plain sentence, as a tool would say it, rather than a headline: `Press Space to pause or resume.` It says how the base game works, so check that it does.
 

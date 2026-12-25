@@ -156,16 +156,11 @@ struct ModTickerTests {
     @Test func theGamesOwnTriggersAndPaceAreInCommon() throws {
         try Fixtures.withTemporaryFolder { folder in
             try SpecFolders.refreshBase(folder, build: "1")
-            let file = folder.appendingPathComponent("ticker.xml")
+            let file = folder.appendingPathComponent("news/ticker.xml")
             let text = try String(contentsOf: file, encoding: .utf8)
-            #expect(text.contains(#"<news id="highTaxes" when="taxRate" above="11" rest="12"/>"#))
+            #expect(text.contains(#"<news id="highTaxes" when="taxRate" above="11"/>"#))
             let loaded = SpecFolders.loadBase(folder)
-            #expect(loaded.ticker == ModTicker() && loaded.definitions == .base && loaded.problem == nil)
-
-            var emptied = ModTicker()
-            (emptied.triggers, emptied.pace.stories) = ([], 1)
-            try emptied.apply(SpecFile("ticker.xml", text), folder: "common")
-            #expect(emptied == ModTicker())
+            #expect(loaded.ticker == ModTicker() && loaded.definitions == .base && loaded.problems.isEmpty)
 
             try text.replacingOccurrences(of: #"stories="6""#, with: #"stories="4""#).write(to: file, atomically: true, encoding: .utf8)
             #expect(SpecFolders.loadBase(folder).ticker.pace.stories == 4)

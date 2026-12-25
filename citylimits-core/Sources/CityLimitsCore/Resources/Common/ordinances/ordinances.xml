@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- Four that earn money at some cost, and six that cost money for some good. Money is for every 1,000 people a
+       year, against a city of 10,000 collecting about $500 in taxes at 7%. Demand is in the units the tax rate
+       pushes it by, where a point of tax is 20 to 30.
+       Residents ask for power first, then safety and clean air, then money, the least painful way to raise it
+       first, and then business. -->
+  <ordinance id="salesTax" name="Sales tax" category="money" money="6">
+    <effects>
+      <effect on="commercialDemand" amount="-40"/>
+    </effects>
+    <petition when="budgetTrouble" priority="50"/>
+  </ordinance>
+  <ordinance id="incomeTax" name="Income tax" category="money" money="8">
+    <effects>
+      <effect on="residentialDemand" amount="-60"/>
+    </effects>
+    <petition when="budgetTrouble" priority="49"/>
+  </ordinance>
+  <ordinance id="legalizedGambling" name="Legalized gambling" category="money" money="10">
+    <effects>
+      <effect on="crime" amount="15"/>
+    </effects>
+    <petition when="budgetTrouble" priority="47"/>
+  </ordinance>
+  <ordinance id="parkingFines" name="Parking fines" category="money" money="2">
+    <effects>
+      <effect on="traffic" amount="-10"/>
+    </effects>
+    <petition when="budgetTrouble" priority="48"/>
+  </ordinance>
+  <ordinance id="neighbourhoodWatch" name="Neighbourhood watch" category="safety" money="-5">
+    <effects>
+      <effect on="crime" amount="-15"/>
+    </effects>
+    <petition when="crime" above="100" priority="80"/>
+    <levels base="Volunteers">
+      <level id="patrols" name="Night patrols" money="-9">
+        <effects>
+          <effect on="crime" amount="-25"/>
+        </effects>
+      </level>
+      <level id="roundTheClock" name="Round the clock" money="-14">
+        <effects>
+          <effect on="crime" amount="-35"/>
+        </effects>
+      </level>
+    </levels>
+  </ordinance>
+  <ordinance id="smokeDetectors" name="Smoke detectors" category="safety" money="-3">
+    <effects>
+      <effect on="fires" amount="-50"/>
+    </effects>
+    <petition when="fires" above="0" priority="60"/>
+  </ordinance>
+  <ordinance id="pollutionControls" name="Pollution controls" category="environment" money="-6">
+    <effects>
+      <effect on="industrialDemand" amount="-40"/>
+      <effect on="industrialPollution" amount="-30"/>
+    </effects>
+    <petition when="pollution" above="60" priority="70"/>
+    <levels base="Filters">
+      <level id="inspections" name="Inspections" money="-10">
+        <effects>
+          <effect on="industrialDemand" amount="-80"/>
+          <effect on="industrialPollution" amount="-45"/>
+        </effects>
+      </level>
+      <level id="strictLimits" name="Strict limits" money="-15">
+        <effects>
+          <effect on="industrialDemand" amount="-140"/>
+          <effect on="industrialPollution" amount="-60"/>
+        </effects>
+      </level>
+    </levels>
+  </ordinance>
+  <ordinance id="energyConservation" name="Energy conservation" category="environment" money="-4">
+    <effects>
+      <effect on="powerCapacity" amount="15"/>
+    </effects>
+    <petition when="brownout" priority="90"/>
+  </ordinance>
+  <ordinance id="tourismPromotion" name="Tourism promotion" category="business" money="-5">
+    <effects>
+      <effect on="commercialDemand" amount="50"/>
+    </effects>
+    <petition when="commercialDemand" below="-500" priority="40"/>
+  </ordinance>
+  <ordinance id="industrialPromotion" name="Industrial promotion" category="business" money="-5">
+    <effects>
+      <effect on="industrialDemand" amount="50"/>
+    </effects>
+    <petition when="industrialDemand" below="-500" priority="30"/>
+  </ordinance>
+</definitions>

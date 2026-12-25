@@ -74,6 +74,8 @@ public struct ServerRunner {
     /// The game's data with the mods in a folder, or the installed ones for nil, and what there is
     /// to say about them.
     public var definitions: (URL?) -> (definitions: CityDefinitions, problems: [String])
+    /// What's wrong with the game's own files, if they're damaged: no region can be run then.
+    public var gameProblem = BaseGame.bundled.problem
     /// The next line, or nil at the end. A region that listens calls it on a thread of its own.
     public var input: @Sendable () -> String?
     public var output: (String) -> Void
@@ -104,6 +106,7 @@ public struct ServerRunner {
         let warn = { (line: String) in self.error("warning: \(line)") }
         let folder = URL(fileURLWithPath: path)
         do throws(FormatError) {
+            if let gameProblem { throw FormatError(gameProblem) }
             let (definitions, problems) = definitions(nil)
             // A region that keeps its own rules has no use for what's installed.
             if try RegionRules.kept(in: folder) == nil { problems.forEach(warn) }

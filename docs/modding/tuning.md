@@ -39,7 +39,7 @@ The file lists only what it changes. A value you leave out keeps the base game's
 
 `version="1"` is the version of the file format, and is required. The [first mod](./README.md#writing-your-first-mod) shows the two optional lines that name the schema, [`definitions.v1.xsd`](../schemas/definitions.v1.xsd), so an editor such as VS Code can check the file and suggest names as you type; the examples below leave them out. A file may also say `requires`, followed by extensions to the format it can't do without. There are none yet, so a file that names one is refused.
 
-The base game's own spec files are in the `common` folder beside the settings, where you can read every value the game plays with, in the same format. See [Modding CityLimits](./README.md#the-base-games-files).
+The base game is kept in the same format, a folder for each part of it, in the `common` folder beside the settings. There you can read every value the game plays with, or copy a folder to start from. See [Modding CityLimits](./README.md#the-base-games-files).
 
 ## Words in tables
 
@@ -742,10 +742,10 @@ A mod can give the news ticker lines of its own, in tables named as [the game's]
 ```
 
 - Each line has a number of its own, then the name of its set. Lines with the same name are one set, and join the game's. Each is 1 to 120 characters.
-- **Headlines** go in one of the sets in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_21_headlines.cst). `flavour` is for any time, `tip` for how the game works, told in amber as a plain sentence rather than a headline, `populationMilestone` and `newYear` for those, `ratingUp25`, `ratingUp50`, `ratingUp75`, `ratingDown25`, `ratingDown50`, and `ratingDown75` for when the mayor's rating reaches 25, or -25, and so on, and each of the rest for when the city is as its name says, such as `heavyTraffic`, `winter`, or `floodSigns`. They can use `{city}`, `{mayor}`, `{year}`, and, in `populationMilestone`, `{count}`.
+- **Headlines** go in one of the sets in [the game's table](../../citylimits-core/Sources/CityLimitsCore/Resources/Common/news/english.dir/_21_headlines.cst). `flavour` is for any time, `tip` for how the game works, told in amber as a plain sentence rather than a headline, `populationMilestone` and `newYear` for those, `ratingUp25`, `ratingUp50`, `ratingUp75`, `ratingDown25`, `ratingDown50`, and `ratingDown75` for when the mayor's rating reaches 25, or -25, and so on, and each of the rest for when the city is as its name says, such as `heavyTraffic`, `winter`, or `floodSigns`. They can use `{city}`, `{mayor}`, `{year}`, and, in `populationMilestone`, `{count}`.
 - **Stories** are the lines of one name, told from first to last, a line every few headlines. A new name is a new story, and one of the game's, `ishard`, `toiletPaper`, `tigerpaw`, or `accordions`, goes on where the game's leaves off.
-- **FNN's** sets are `founded`, `renamed`, `milestone`, `largest`, `passed`, `flavour`, `rivals`, and `mayorAway`. A city played alone has `milestone`, `passed`, `flavour`, and `rivals`, and a region all but `passed`. [The game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_24_fnn.cst) says what each can use.
-- **Messages** are each given once, by the name in [the game's table](../../citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir/_19_messages.cst). They tell the player what's wrong, so they can be reworded but not taken away. When two mods word one, the later wins.
+- **FNN's** sets are `founded`, `renamed`, `milestone`, `largest`, `passed`, `flavour`, `rivals`, and `mayorAway`. A city played alone has `milestone`, `passed`, `flavour`, and `rivals`, and a region all but `passed`. [The game's table](../../citylimits-core/Sources/CityLimitsCore/Resources/Common/news/english.dir/_24_fnn.cst) says what each can use.
+- **Messages** are each given once, by the name in [the game's table](../../citylimits-core/Sources/CityLimitsCore/Resources/Common/news/english.dir/_19_messages.cst). They tell the player what's wrong, so they can be reworded but not taken away. When two mods word one, the later wins.
 - A set or message the game doesn't know is ignored, with a warning in the log.
 
 ### News of its own

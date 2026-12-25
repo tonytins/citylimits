@@ -1,0 +1,5 @@
+// What the advisors think of the deal.
+
+1.finance.opinion.deal-tpaw-warehouse ^I read a contract from the last page. This one earns {money} a year, and the building costs us nothing. Crime and pollution go up around it, and backing out costs {fee}. I'd take it, {mayor}, but be sure first.^
+2.planning.opinion.deal-tpaw-warehouse ^I'm uneasy about any building nobody will describe. This one raises crime and pollution around it, and the land there loses value. I'd turn it down. If we need the money, {mayor}, put it well away from homes.^
+3.transport.opinion.deal-tpaw-warehouse ^My job is how things get in and out, so I asked. It won't change the traffic, but nobody at TPaw would say how the goods come and go. I'll sit this one out, and I'd like it noted that I asked.^

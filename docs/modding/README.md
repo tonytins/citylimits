@@ -131,17 +131,23 @@ Mods made for 0.5, with a `mod.json` and files such as `zones.json`, stopped wor
 
 ## The base game's files
 
-The base game keeps its own numbers in spec files too, in a folder called `common` beside the settings:
+The base game is laid out as mods are, so it's the best example there is: a folder for each part of it, such as `ordinances`, `advisors`, or `solar-panels`, with its `mod.xml`, its numbers in XML, its art, and its words. [What each holds](../../citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md) is listed in a `README.md` beside them. The game puts a copy in a folder called `common` beside the settings:
 
 - **Linux:** `~/.config/CityLimits/common`
 - **Windows:** `%APPDATA%\CityLimits\common`
 - **A portable copy:** the `common` folder beside the program
 
-They are the same files a mod uses, with every value written out and one file for each kind of thing, so they show exactly what the game plays with. `ticker.xml` says when the game's own news is told, and how often; its lines are in the game's text tables. You can change them too: the game reads them when it starts, before any mod. But the game writes them again each time a new version or build of it starts, so a change you make there lasts only until you update. To keep a change, make it a mod. The JSON files earlier versions kept there are removed when the XML ones are written.
+**To change the game, copy one of the folders into `Mods`**, keep its name, and change the copy. It's a mod like any other: it has a card in the settings, can be switched off, and stays when the game updates. What sets it apart is that it goes over the game's own folder:
 
-If a file in `common` has a problem, the whole folder is skipped, the game plays with its own numbers, and the log says why. Deleting the folder is safe; the game writes it again the next time it starts with a new version, and plays with its own numbers until then.
+- Only what's different in it counts. You can delete what you don't mean to change, and the game's own stands.
+- The ticker's lines are the exception. A set of headlines, or a story, that you change takes the place of the game's, where another mod's lines would join them, and one you delete isn't told. The hints of a disaster are always told.
+- An update may change a number you left as it was. Your copy still has the old one, so it wins. Delete what you don't need from the copy to keep up with the game.
 
-Scenarios don't read `common` either: they always run on the game's own numbers.
+You can also change the files in `common` itself, to try something out. The game reads them when it starts, before any mod. But it writes them again each time a new version or build of it starts, so a change there lasts only until you update.
+
+If a folder in `common` has a problem, they're all skipped, the game plays with its own, and the log says why. Anything there that isn't the game's is left out, and the log names it: before 1.0.600, a spec file put there was read. Deleting `common` is safe; the game writes it again the next time it starts with a new version, and plays with its own until then.
+
+Scenarios read neither `common` nor your copies: they always run on the game's own numbers.
 
 ## Drawing zone types
 
@@ -151,19 +157,20 @@ A zone type uses its core zone's buildings until you give it its own. The [zone 
 
 The definitions live in `citylimits-core/Sources/CityLimitsCore/Definitions/`:
 
-- `Specs.swift` holds the specs a city runs on (`ZoneSpec`, `PlantSpec`, `ServiceSpec`, `FacilitySpec`, `BuildingSpec`, `InfrastructureSpec`, `EconomySpec`, `OrdinanceSpec`), and `CityDefinitions.swift` gathers them. `CityDefinitions.base` is the base game's, in code, so they can't go missing; a city keeps the definitions it was made with (`CitySimulation.definitions`).
-- `SpecFiles.swift` reads and checks every spec file (`SpecFile`), reporting the first problem with where it is. `CityDefinitions.applying(_:folder:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes the base game's own.
+- `Specs.swift` holds the specs a city runs on (`ZoneSpec`, `PlantSpec`, `ServiceSpec`, `FacilitySpec`, `BuildingSpec`, `InfrastructureSpec`, `EconomySpec`, `OrdinanceSpec`), and `CityDefinitions.swift` gathers them. `CityDefinitions.base` is the base game's; a city keeps the definitions it was made with (`CitySimulation.definitions`).
+- `BaseGame.swift` reads the base game from the folders in `citylimits-core/Sources/CityLimitsCore/Resources/Common`, once, in the order of `BaseGame.folderNames`, with the code that reads mods. `BaseGame.bundled` has it whole, words and art included, and `CityDefinitions.base` leaves those out, so a mod's are told from the game's. `CityDefinitions.engine` is what's there before any file is read: which zones, plants, stations, and lenders there are, and how many drawings a zone has. If a file is missing or damaged, `BaseGame.problem` says which, and the game, `--headless`, and the server open no city.
+- `SpecFiles.swift` reads and checks every spec file (`SpecFile`), reporting the first problem with where it is. `CityDefinitions.applying(_:folder:)` puts files on top of definitions, each setting only what it lists, and `specFiles()` writes definitions back as spec files.
 - `ModText.swift` reads a mod's tables of words (`ModTable`), and puts them in the definitions after its XML, so a region's rules carry them.
-- `ModTicker`, in `citylimits-core/Sources/CityLimitsCore/News/ModTicker.swift`, reads what a mod has the ticker say, apart from the definitions, as no city or region keeps it. `TickerText`, in `CityLimitsText`, puts it together with the game's own lines. `NewsTrigger.games` and `TickerPace`, in `Headlines.swift`, are what the game goes by, and `ModTicker.gamesFile` writes them into `common/`. An occasion only code can find is in `HeadlineOccasion.found`.
+- `ModTicker`, in `citylimits-core/Sources/CityLimitsCore/News/ModTicker.swift`, reads what a mod has the ticker say, apart from the definitions, as no city or region keeps it. `TickerText`, in `CityLimitsText`, puts it together with the game's own lines. `NewsTrigger.games` and `TickerPace`, in `Headlines.swift`, are what the game goes by, from `Common/news/ticker.xml`. `taking(_:brings:over:)` has a copy of `news` replace what it changed. An occasion only code can find is in `HeadlineOccasion.found`.
 - `XMLFields`, in `citylimits-core/Sources/CityLimitsCore/Formats/XML.swift`, gives a file's values by name, and keeps what wasn't read, for the log.
-- `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`). `installedMods` also says which are on, off, or skipped, for the settings' Mods page.
+- `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); copies the base game's folders into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`). `installedMods` also says which are on, off, or skipped, for the settings' Mods page.
 - `RulesFile.swift` writes definitions whole, zone types and mods included, as the one file a region keeps, and reads it back. `RegionRules`, in `citylimits-network`, gathers and checks the art that goes with it.
 - The game reads the folders `GameFolders` works out (`citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `installed(build:mods:switches:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
 
 To make something moddable:
 
 1. Put the value in a spec instead of a constant.
-2. Give it an attribute on the element it belongs to, its base value in `CityDefinitions.base`, and a line in `specTags()`, or `numbers(of:)` for a zone, so `common/` and a region's rules have it; add it to `docs/schemas/definitions.v1.xsd` too.
+2. Give it an attribute on the element it belongs to, its base value in the base game's folder it belongs to, in `Resources/Common`, and a line in `specTags()`, or `numbers(of:)` for a zone, so a region's rules have it; add it to `docs/schemas/definitions.v1.xsd` too.
 3. Check it where `SpecFiles.swift` reads it, with a range and a message that says where the problem is.
 4. Let the mod's patch change it, so a mod sets only what it lists.
 5. Add tests: that a mod can change it, and that a bad value is refused with the right message.

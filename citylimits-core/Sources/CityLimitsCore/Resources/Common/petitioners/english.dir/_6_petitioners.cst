@@ -1,0 +1,53 @@
+// What the petitioners say. Each speaks for a group, in earnest, to the mayor's face.
+// The group is under their name, the plea is what they ask, and they say thanks to a yes and grumble at a no.
+// {mayor} is what the city calls its mayor, {city} the city, and {ordinance} what they ask for.
+// A blank line starts a new paragraph.
+
+1.otis.group ^Residents Below Ground Level^
+2.otis.plea ^We've always got on fine in the dark, {mayor}. It's everybody else we're worried about. The power plants can't keep up, and people upstairs are walking into things they paid good money for.
+
+We'd like {ordinance}, so the power we have goes further. If {city} would rather live as we do, we have pamphlets.^
+3.otis.thanks ^Thank you, {mayor}. Our members have voted to celebrate with the lights off.^
+4.otis.grumble ^Very well. We'll be fine, {mayor}. It's everyone upstairs you'll be hearing on the stairs.^
+5.margo.group ^Neighbours Standing Very Still^
+6.margo.plea ^Our members watch the streets of {city} every night, {mayor}, and we have never seen so much leave by the window. Bicycles. Silverware. A piano, which we'll admit was impressive.
+
+People shouldn't have to count their spoons before bed. Give us {ordinance}, or tell us what we ought to be standing still for.^
+7.margo.thanks ^Thank you, {mayor}. We'd wave, but we have a reputation.^
+8.margo.grumble ^Then we'll go on watching, {mayor}. We'll be watching City Hall as well.^
+9.priya.group ^Concerned Breathers Of {city}^
+10.priya.plea ^We represent everyone in {city} who breathes, {mayor}, and membership is up. The smoke gets into our homes, our laundry, and our soup, and it lowers the value of the land under all three.
+
+{ordinance} would be a start. We've brought a jar of the air from downtown. Please don't open it in here.^
+11.priya.thanks ^You've made the right choice, {mayor}. We'll all take a deep breath, as soon as it's advisable.^
+12.priya.grumble ^Then we'll leave the jar with you, {mayor}. Somebody in this building is bound to open it.^
+13.fern.group ^The Dry Leaf Society^
+14.fern.plea ^There have been fires, {mayor}, and many of our members live in things that burn. So do yours. They just call it lumber.
+
+We're asking for {ordinance} before the next one and not after it. A fire engine is a fine sight, but nobody's ever glad it's stopped outside.^
+15.fern.thanks ^Thank you, {mayor}. Our members can go back to being dry without worrying about it.^
+16.fern.grumble ^We understand, {mayor}. We've written down what we'll say after the next fire. It's quite short.^
+17.clement.group ^Friends Of The Treasury^
+18.clement.plea ^{city} spends more than it earns, {mayor}, and our members can't bear to look at a vault with that much floor showing. We remember when it shone.
+
+We propose {ordinance}. It won't please everybody, but neither will an empty treasury. We'd also like to volunteer to count the money. Personally. In shifts.^
+19.clement.thanks ^Splendid, {mayor}. You'll hear it before you see it. There's no sound like a treasury filling up.^
+20.clement.grumble ^A pity, {mayor}. We'll send flowers to the vault.^
+21.rosa.group ^Main Street Merchants And Slides^
+22.rosa.plea ^Shops all over {city} have everything but customers, {mayor}. We've tried sales. We've tried slides. The sales didn't bring anyone, and the slides brought people who only wanted the slides.
+
+{ordinance} would put some life back in Main Street. Do nothing, and next year's parade will be six shopkeepers waving at each other.^
+23.rosa.thanks ^Wonderful, {mayor}! Come by the shop. There's a slide with your name on it.^
+24.rosa.grumble ^Then look for us at the parade, {mayor}. We'll be the parade.^
+25.hank.group ^Amalgamated Heavy Lifters^
+26.hank.plea ^Our members built this city, {mayor}, and carried most of it. Now the factories are quiet, and there's nothing left to lift. Some have taken office work. The offices would like it to stop.
+
+Bring us {ordinance}. We're patient people, but we're large, and we're standing in your lobby.^
+27.hank.thanks ^Good. That's what we came for, {mayor}. We'll see ourselves out, and we'll put the door back.^
+28.hank.grumble ^All right. We'll wait here, {mayor}. You'll want to use another door.^
+29.doris.group ^Taxpayers In Formation^
+30.doris.plea ^Have you opened your own tax bill lately, {mayor}? Our members have, all at the same time, and you may have heard it from here. We fly south every winter and come back every spring. This year, there's been talk about the second part.
+
+We want {ordinance}. We'd hate to leave {city}. We'd be loud about it, too.^
+31.doris.thanks ^The membership thanks you, {mayor}. You may want to cover your ears.^
+32.doris.grumble ^Then we'll take the long way south, {mayor}. Over your house.^

@@ -1,0 +1,7 @@
+// What Draxon says. {money} is what the deal earns the city in a year, and {fee} what backing out costs.
+// {name} is his name, {mayor} what the city calls its mayor, and {city} the city.
+
+1.draxon.group ^Chairman, TPaw^
+2.draxon.plea ^{mayor}! {name}, of TPaw. I hear {city} is short of money, and I happen to be short of a warehouse. I'll build it, you'll have {money} a year, and nobody has to look inside. It's toilet paper. You needn't look.^
+3.draxon.thanks ^A pleasure, {mayor}. You won't regret it. There's a clause about that.^
+4.draxon.grumble ^A shame, {mayor}. I do dislike it when people read the contract.^

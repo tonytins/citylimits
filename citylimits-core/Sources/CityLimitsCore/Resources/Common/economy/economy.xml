@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <economy startingFunds="25000" taxRate="7">
+    <!-- Behind the petitions of a city short of money, which are at 47 to 50. -->
+    <taxCut when="taxRate" above="8" priority="45"/>
+    <!-- The same terms from each. Only the amount differs. -->
+    <lender id="acorn" name="Acorn Savings" amount="1000" interest="20" years="10"/>
+    <lender id="burrow" name="Burrow &amp; Sons" amount="2500" interest="20" years="10"/>
+    <lender id="hoard" name="Hoard Capital" amount="5000" interest="20" years="10"/>
+  </economy>
+</definitions>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- Fourteen match a coal plant's power for a little less money and no smoke, on over three times the land. -->
+  <building id="solar-panel" on="smallBuilding" name="Solar panel" price="200" money="-4" power="50">
+    <art drawings="art/solar-panel.png"/>
+  </building>
+</definitions>

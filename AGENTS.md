@@ -30,8 +30,8 @@ In `citylimits-converter/`:
 
 In `citylimits-core/`:
 
-- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, and the built-in cities in its `Resources/Cities`.
-- `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of its `Resources/Text`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
+- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, the built-in cities in its `Resources/Cities`, and the base game's numbers, words, and art in its [`Resources/Common`](citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), laid out as mods are and read by the same code. Change the game there, not in Swift.
+- `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of its `Resources/Text`, and the ticker's of the core's `Resources/Common/news`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
 - `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run, the scenario command, and making a challenge of a scenario, which need no window, and the debug switches, read through swift-configuration.
 - `Tests/CityLimitsCoreTests` covers the core and the command line, and `Tests/CityLimitsTextTests` the text and its tables.
 

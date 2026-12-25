@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <ticker>
+    <!-- One headline in 6 is a running story's, 1 in 9 a tip, or 1 in 3 before anyone lives in the city, and in a region 1 in 5
+         is FNN's. Of the rest, half are for any time. -->
+    <pace stories="6" tips="9" tipsInEmptyCity="3" flavour="50" fnn="5"/>
+    <!-- What people want isn't news in a city with nobody in it, however high its demand. -->
+    <news id="highTaxes" when="taxRate" above="11"/>
+    <news id="lowTaxes" when="taxRate" below="5">
+      <and when="population" above="0"/>
+    </news>
+    <news id="housingShortage" when="residentialDemand" above="1000">
+      <and when="population" above="0"/>
+    </news>
+    <news id="emptyHomes" when="residentialDemand" below="-1000"/>
+    <news id="shopsWanted" when="commercialDemand" above="750">
+      <and when="population" above="0"/>
+    </news>
+    <news id="jobsWanted" when="industrialDemand" above="750">
+      <and when="population" above="0"/>
+    </news>
+    <news id="inTheRed" when="funds" below="0"/>
+    <news id="fundsLow" when="funds" above="-1">
+      <and when="funds" below="1000"/>
+    </news>
+    <news id="fullTreasury" when="funds" above="100000"/>
+    <news id="heavyTraffic" when="traffic" above="60"/>
+    <news id="unpowered" when="unpowered" above="0">
+      <and when="population" above="0"/>
+    </news>
+    <news id="nuclearPower" when="nuclearPlants" above="0"/>
+    <news id="fireStation" when="fireStations" above="0"/>
+    <news id="policeStation" when="policeStations" above="0"/>
+    <news id="emptyCity" when="population" below="1"/>
+    <news id="likedMayor" when="mayorRating" above="25">
+      <and when="population" above="0"/>
+    </news>
+    <news id="dislikedMayor" when="mayorRating" below="-25">
+      <and when="population" above="0"/>
+    </news>
+    <news id="winter" when="month" is="12 1 2"/>
+    <news id="summer" when="month" is="6 7 8"/>
+  </ticker>
+</definitions>

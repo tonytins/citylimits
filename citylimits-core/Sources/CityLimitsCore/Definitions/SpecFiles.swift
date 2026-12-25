@@ -867,9 +867,8 @@ extension CityDefinitions {
 
     // MARK: Writing
 
-    /// The base game's definitions as XML spec files with every value written out, as the
-    /// `common/` folder holds them. Zone types aren't the base game's, so they aren't written.
-    public func specFiles() -> [SpecFile] { specFiles(withNotes: true) }
+    /// These definitions as XML spec files with every value written out, but for zone types.
+    func specFiles() -> [SpecFile] { specFiles(withNotes: true) }
 
     private func specFiles(withNotes: Bool) -> [SpecFile] {
         specTags(withNotes: withNotes).map { name, entries in
@@ -879,7 +878,7 @@ extension CityDefinitions {
 
     private static let advisorsFile = "advisors"
 
-    /// Every value but the zone types', by the file of `common/` each kind is in. `withNotes` is
+    /// Every value but the zone types', by the kind of thing each is. `withNotes` is
     /// whether what mods say of places goes with them, and `art` gives the name a building's
     /// drawing or an advisor's portrait goes by, or nil to leave it out.
     func specTags(withNotes: Bool = true, art: (_ path: String) -> String? = { _ in nil }) -> [(file: String, entries: [XMLTag])] {

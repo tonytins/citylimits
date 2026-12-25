@@ -283,6 +283,15 @@ struct ServerRunnerTests {
         return (code, output, error)
     }
 
+    @Test func aServerWithDamagedGameFilesOpensNoRegion() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        var error: [String] = []
+        var runner = ServerRunner(version: "test", definitions: { _ in (.base, []) }, input: { nil }, output: { _ in }, error: { error.append($0) })
+        runner.gameProblem = "damaged"
+        #expect(runner.run([folder.path, "--new"]) == 1 && error == ["error: damaged"])
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+    }
+
     private static let script = [
         #"{"do":"found","city":"northwest","name":"Port Town"}"#, "",
         #"{"do":"command","city":"northwest","command":"tax 9"}"#, #"{"do":"run","steps":800}"#,

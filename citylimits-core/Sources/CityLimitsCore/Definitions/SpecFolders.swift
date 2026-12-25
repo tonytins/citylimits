@@ -69,9 +69,13 @@ public enum SpecFolders {
     public static let manifest = "mod.xml"
     /// The one file a mod's script is in, beside its `mod.xml`.
     public static let script = "script.lua"
-    /// What 0.5's mods had in its place, and the files 0.5 kept in `common/`.
+    /// What 0.5's mods had in its place.
     static let oldManifest = "mod.json"
-    private static let oldBaseFiles = ["zones.json", "power.json", "services.json", "facilities.json", "infrastructure.json", "economy.json", "ordinances.json"]
+    // What versions before 1.0.600 kept in `common/`, with no folders, and 0.5 before them.
+    private static let oldBaseFiles = [
+        "zones.json", "power.json", "services.json", "facilities.json", "infrastructure.json", "economy.json", "ordinances.json",
+        "zones.xml", "power.xml", "services.xml", "facilities.xml", "infrastructure.xml", "economy.xml", "ordinances.xml", "buildings.xml", "advisors.xml", "ticker.xml",
+    ]
     public static let versionStamp = "version.txt"
 
     /// A folder's spec files, however deep, by their paths within it, in path order: every `.xml`
@@ -181,7 +185,7 @@ public enum SpecFolders {
                 }
                 let manifest = try readManifest(mod)
                 info = manifest
-                var applied = try applying(mod, to: definitions, ticker)
+                var applied = try applying(mod, to: definitions, ticker, over: BaseGame.folderNames.contains(name) ? .bundled : nil)
                 let source = hasScript && switches.scripts ? try readBounded(scriptFile) : nil
                 let added = ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions))
                 // One with nothing but lines for the ticker leaves a city as it is, so no city keeps it. One
@@ -201,11 +205,15 @@ public enum SpecFolders {
     }
 
     /// Definitions and a ticker with a folder's spec files on top, and then the words in its tables.
-    private static func applying(
-        _ folder: URL, to definitions: CityDefinitions, _ ticker: ModTicker
+    /// For a copy of one of the base game's folders, `game` is whose it is, and what the copy says
+    /// just as the game does isn't the copy's.
+    static func applying(
+        _ folder: URL, to definitions: CityDefinitions, _ startingTicker: ModTicker, over game: BaseGame? = nil
     ) throws(FormatError) -> (definitions: CityDefinitions, ticker: ModTicker) {
         let files = try read(folder), name = folder.lastPathComponent
-        var (applied, ticker) = (try definitions.applying(files, folder: folder), ticker)
+        var applied = try definitions.applying(files, folder: folder)
+        // The lines of a copy are read apart from those there, to be told from the game's.
+        var ticker = game == nil ? startingTicker : startingTicker.withoutLines
         for file in files { try ticker.apply(file, folder: name) }
         func text(_ path: String) throws(FormatError) -> String? {
             let file = folder.appendingPathComponent(path)
@@ -214,8 +222,15 @@ public enum SpecFolders {
         for table in ModTable.allCases {
             if let text = try text(table.path) { applied = try applied.worded(by: table, text, folder: name) }
         }
+        var brings = Set<ModTicker.Table>()
         for table in ModTicker.Table.allCases {
-            if let text = try text(table.path) { try ticker.apply(table, text, folder: name) }
+            guard let text = try text(table.path) else { continue }
+            try ticker.apply(table, text, folder: name)
+            brings.insert(table)
+        }
+        if let game {
+            applied = game.withoutUnchanged(applied)
+            ticker = startingTicker.taking(ticker, brings: brings, over: game.toldTicker)
         }
         for trigger in ticker.triggers {
             guard let unknown = trigger.conditions.first(where: { !$0.condition.isKnown(to: applied) }) else { continue }
@@ -224,7 +239,7 @@ public enum SpecFolders {
         return (applied, ticker)
     }
 
-    private static func readManifest(_ mod: URL) throws(FormatError) -> ModManifest {
+    static func readManifest(_ mod: URL) throws(FormatError) -> ModManifest {
         let name = mod.lastPathComponent
         let url = mod.appendingPathComponent(manifest)
         guard FileManager.default.fileExists(atPath: url.path) else {
@@ -241,21 +256,27 @@ public enum SpecFolders {
         }
     }
 
-    /// Writes the base game's spec files into `common/`, once for each build, by the stamp in
+    /// Writes a copy of the base game's folders into `common/`, once for each build, by the stamp in
     /// `version.txt`. Returns whether it wrote them.
     @discardableResult
-    public static func refreshBase(_ folder: URL, build: String) throws(FormatError) -> Bool {
+    static func refreshBase(_ folder: URL, build: String, from game: BaseGame = .bundled) throws(FormatError) -> Bool {
+        let files = FileManager.default
         let stamp = folder.appendingPathComponent(versionStamp)
         if let written = try? String(contentsOf: stamp, encoding: .utf8), written.trimmingWhitespace == build { return false }
         do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            for file in CityDefinitions.base.specFiles() + [ModTicker.gamesFile] {
-                try file.text.write(to: folder.appendingPathComponent(file.name), atomically: true, encoding: .utf8)
+            try files.createDirectory(at: folder, withIntermediateDirectories: true)
+            for name in BaseGame.folderNames + [BaseGame.readme] {
+                // Each goes in whole, so nothing is left of a file a version before had.
+                let (new, now) = (folder.appendingPathComponent(".\(name).new"), folder.appendingPathComponent(name))
+                if files.fileExists(atPath: new.path) { try files.removeItem(at: new) }
+                try files.copyItem(at: game.folder.appendingPathComponent(name), to: new)
+                if files.fileExists(atPath: now.path) { try files.removeItem(at: now) }
+                try files.moveItem(at: new, to: now)
             }
-            // The JSON files of the versions before would only repeat the XML ones.
+            // The files of the versions before would only repeat these.
             for name in oldBaseFiles {
                 let old = folder.appendingPathComponent(name)
-                if FileManager.default.fileExists(atPath: old.path) { try FileManager.default.removeItem(at: old) }
+                if files.fileExists(atPath: old.path) { try files.removeItem(at: old) }
             }
             // Last, so a refresh cut short is tried again next time.
             try (build + "\n").write(to: stamp, atomically: true, encoding: .utf8)
@@ -265,14 +286,30 @@ public enum SpecFolders {
         return true
     }
 
-    /// The base game with its `common/` files applied, not counted as a mod. A problem skips the
-    /// whole folder, and the game plays with its own numbers.
-    public static func loadBase(_ folder: URL) -> (definitions: CityDefinitions, ticker: ModTicker, problem: String?) {
+    /// The base game with what was changed in its folders in `common/`, not counted as a mod. A
+    /// problem skips them all, and the game plays with its own.
+    static func loadBase(_ folder: URL, game: BaseGame = .bundled) -> (definitions: CityDefinitions, ticker: ModTicker, problems: [String]) {
+        var (definitions, ticker) = (game.definitions, game.ticker)
         do throws(FormatError) {
-            let applied = try applying(folder, to: .base, ModTicker())
-            return (applied.definitions, applied.ticker, nil)
+            for name in BaseGame.folderNames {
+                do throws(FormatError) {
+                    (definitions, ticker) = try applying(folder.appendingPathComponent(name), to: definitions, ticker, over: game)
+                } catch {
+                    throw FormatError("\(name): \(error.message)")
+                }
+            }
         } catch {
-            return (.base, ModTicker(), "The base game's files in '\(folder.path)' were skipped: \(error.message)")
+            return (game.definitions, game.ticker, ["The base game's files in '\(folder.path)' were skipped: \(error.message)"] + strays(in: folder))
+        }
+        return (definitions, ticker, strays(in: folder))
+    }
+
+    // What isn't the game's in `common/`. Before 1.0.600, a spec file put there was read.
+    private static func strays(in folder: URL) -> [String] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.sorted().compactMap { name in
+            let isMod = !BaseGame.folderNames.contains(name) && FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).appendingPathComponent(manifest).path)
+            return isXML(name) || isMod ? "'\(name)' in '\(folder.path)' isn't the base game's, so it's left out. A change of your own goes in the Mods folder" : nil
         }
     }
 }

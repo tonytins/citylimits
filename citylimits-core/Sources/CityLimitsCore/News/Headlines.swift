@@ -77,51 +77,30 @@ public struct NewsTrigger: Hashable, Sendable {
 }
 
 extension NewsTrigger {
-    /// When the game's own sets are news, which `common/ticker.xml` says too.
-    static let games: [NewsTrigger] = [
-        NewsTrigger(.highTaxes, when(.taxRate, .above(11))),
-        NewsTrigger(.lowTaxes, when(.taxRate, .below(5)), withPeople),
-        NewsTrigger(.housingShortage, when(.residentialDemand, .above(CityDemand.residentialLimit / 2)), withPeople),
-        NewsTrigger(.emptyHomes, when(.residentialDemand, .below(-CityDemand.residentialLimit / 2))),
-        NewsTrigger(.shopsWanted, when(.commercialDemand, .above(CityDemand.businessLimit / 2)), withPeople),
-        NewsTrigger(.jobsWanted, when(.industrialDemand, .above(CityDemand.businessLimit / 2)), withPeople),
-        NewsTrigger(.inTheRed, when(.funds, .below(0))),
-        NewsTrigger(.fundsLow, when(.funds, .above(-1)), when(.funds, .below(1_000))),
-        NewsTrigger(.fullTreasury, when(.funds, .above(100_000))),
-        NewsTrigger(.heavyTraffic, when(.traffic, .above(60))),
-        NewsTrigger(.unpowered, when(.unpowered, .above(0)), withPeople),
-        NewsTrigger(.nuclearPower, when(.nuclearPlants, .above(0))),
-        NewsTrigger(.fireStation, when(.fireStations, .above(0))),
-        NewsTrigger(.policeStation, when(.policeStations, .above(0))),
-        NewsTrigger(.emptyCity, when(.population, .below(1))),
-        NewsTrigger(.likedMayor, when(.mayorRating, .above(25)), withPeople),
-        NewsTrigger(.dislikedMayor, when(.mayorRating, .below(-25)), withPeople),
-        NewsTrigger(.winter, when(.month, .among([12, 1, 2]))),
-        NewsTrigger(.summer, when(.month, .among([6, 7, 8]))),
-    ]
-
-    // What people want isn't news in a city with nobody in it, however high its demand.
-    private static let withPeople = when(.population, .above(0))
-
-    private init(_ occasion: HeadlineOccasion, _ conditions: Condition...) { self.init(id: occasion.rawValue, conditions: conditions) }
-
-    private static func when(_ condition: CityCondition, _ limit: ConditionLimit) -> Condition { Condition(condition: condition, limit: limit) }
+    /// When the game's own sets are news, as its `news/ticker.xml` says.
+    static var games: [NewsTrigger] { BaseGame.bundled.ticker.triggers }
 }
 
 /// How the ticker shares its headlines out. A mod can change it.
 public struct TickerPace: Hashable, Sendable {
     /// Every so many headlines, one tells the next line of a running story.
-    var stories = 6
+    var stories: Int
     /// Every so many headlines, one is a tip: oftener before anyone lives here, when there's a
     /// city to start and little news of it.
-    var tips = 9
-    var tipsInEmptyCity = 3
+    var tips: Int
+    var tipsInEmptyCity: Int
     /// Of the headlines left, how many in a hundred are flavour whatever the city is going through.
-    var flavour = 50
+    var flavour: Int
     /// Every so many headlines in a region, one is FNN's, when nothing has happened there.
-    var fnn = 5
+    var fnn: Int
+}
 
-    public init() {}
+extension TickerPace {
+    /// What the game's own files are applied to.
+    static let blank = TickerPace(stories: 1, tips: 1, tipsInEmptyCity: 1, flavour: 0, fnn: 1)
+
+    /// The game's own.
+    public init() { self = BaseGame.bundled.ticker.pace }
 }
 
 /// A state the city can be in that earns it headlines. Its raw value names its lines in the

@@ -27,7 +27,7 @@ The game's name and the options are down the left, and the tower from `icon.svg`
 
 The loading screen is the same skyline without the tower, and its phrases run along the nearest rooftops, which keep a strip clear of windows for them.
 
-The menu comes in from the right behind one of those phrases, the title and options first and then the tower, with the skyline going by faster while it does. That phrase (`tow` in `_21_headlines.cst`) is in among the others, with two more after it, and nothing points it out: it's a joke for whoever catches it. It isn't in the set the others are picked from, so it never goes by without the menu behind it. A key or a click while loading starts the tow early, and another puts the menu in its place.
+The menu comes in from the right behind one of those phrases, the title and options first and then the tower, with the skyline going by faster while it does. That phrase (`tow` in `_32_loading.cst`) is in among the others, with two more after it, and nothing points it out: it's a joke for whoever catches it. It isn't in the set the others are picked from, so it never goes by without the menu behind it. A key or a click while loading starts the tow early, and another puts the menu in its place.
 
 FNN's helicopter flies past now and then: in from above on the right, across the front of the tower, and away into the sky short of the title. Tony Bark drew it (`fnn-helicopter.png`, from `fnn-helicopter.anicraft`, an AniCraft project), and `fnn-helicopter.svg` is that redrawn in the icon's colours for the game, without the rotors' blades, which `Shell/NewsHelicopter.swift` turns.
 
@@ -35,7 +35,7 @@ The rows are laid out for a window 800 pixels high and scale with it. `Shell/Sky
 
 ### Solar panels
 
-Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a Pixelorama project). The one in the game, `Resources/Assets/buildings/solar-panel.png`, is that redrawn at 32 by 32 pixels, in the tile sheet's colours and on its bare ground, so it sits among the other buildings. It keeps the lean, the white frame, and the box behind with its lamp, and stands on legs, tilted a little to face the sun.
+Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a Pixelorama project). The one in the game, `solar-panels/art/solar-panel.png` in the [base game's folders](../../citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), is that redrawn at 32 by 32 pixels, in the tile sheet's colours and on its bare ground, so it sits among the other buildings. It keeps the lean, the white frame, and the box behind with its lamp, and stands on legs, tilted a little to face the sun.
 
 ### The tools
 

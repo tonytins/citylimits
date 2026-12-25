@@ -30,7 +30,7 @@ let package = Package(
                 // A mod's words.
                 .product(name: "SwiftCST", package: "swift-cst"),
             ],
-            resources: [.copy("Resources/Scenarios"), .copy("Resources/Cities")],
+            resources: [.copy("Resources/Common"), .copy("Resources/Scenarios"), .copy("Resources/Cities")],
         ),
         // The game's text, looked up in the tables of Resources/Text.
         .target(

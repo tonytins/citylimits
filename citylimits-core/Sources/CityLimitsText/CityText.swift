@@ -12,8 +12,9 @@ extension HeadlineOccasion: TextKey {
 extension GameText {
     /// What an advisor does, and how they introduce themselves to the mayor.
     public func words(for advisor: AdvisorSpec, mayor: String, city: String) -> (role: String, introduction: String) {
-        let role = advisor.role ?? string(AdvisorText(rawValue: advisor.id + "Role") ?? .role)
-        let introduction = advisor.introduction ?? string(AdvisorText(rawValue: advisor.id + "Introduction") ?? .introduction)
+        let games = BaseGame.bundled.advisor(advisor.id)
+        let role = advisor.role ?? games?.role ?? string(AdvisorText.role)
+        let introduction = advisor.introduction ?? games?.introduction ?? string(AdvisorText.introduction)
         let filled = Self.filling(introduction, ["{name}": advisor.name, "{mayor}": mayor, "{city}": city])
         return (role, filled)
     }
@@ -24,7 +25,7 @@ extension GameText {
     public func advice(
         on topic: AdvisorTopic, in city: CitySimulation, mayor: String, opinion: (() -> MayorOpinion)? = nil
     ) -> (headline: String, advice: String)? {
-        guard let words = topic.words ?? words(of: topic.id) else { return nil }
+        guard let words = topic.words ?? BaseGame.bundled.topic(topic.id)?.words else { return nil }
         let year = city.budget.lastYear
         var values = [
             "{mayor}": mayor, "{city}": city.name, "{figure}": NewsDesk.grouped(city.figure(for: topic.condition)),
@@ -84,17 +85,12 @@ extension GameText {
         return (Self.filling(string(AdvisorText.borrowing), values), Self.filling(string(view) + "\n\n" + string(AdvisorText.loanWarning), values))
     }
 
-    private func words(of topic: String) -> AdvisorTopic.Words? {
-        guard let headline = AdvisorText(rawValue: topic + "Headline"), let advice = AdvisorText(rawValue: topic + "Advice") else { return nil }
-        return AdvisorTopic.Words(headline: string(headline), advice: string(advice))
-    }
-
     /// A petition as its window tells it: who asks, for whom if they say, for what, and in what words.
     public func words(for petition: Petition, in city: CitySimulation, mayor: String) -> (petitioner: String, group: String?, wanted: String, plea: String) {
-        let petitioner = city.definitions.petitioner(for: petition)
+        let petitioner = city.definitions.petitioner(for: petition), games = petitioner.flatMap { BaseGame.bundled.petitioner($0.id) }
         let name = petitioner?.name ?? string(AdvisorText.residents)
-        let plea = petitioner?.plea ?? string(petitioner.flatMap { AdvisorText(rawValue: $0.id + "Plea") } ?? .plea)
-        let group = petitioner.flatMap { $0.group ?? AdvisorText(rawValue: $0.id + "Group").map { string($0) } }
+        let plea = petitioner?.plea ?? games?.plea ?? string(AdvisorText.plea)
+        let group = petitioner?.group ?? games?.group
         let wanted = self.wanted(petition)
         let values = values(for: petition, from: name, in: city, mayor: mayor)
         return (name, group.map { Self.filling($0, values) }, wanted, Self.filling(plea, values))
@@ -102,11 +98,11 @@ extension GameText {
 
     /// What whoever brought a petition says once the mayor has agreed to it or turned it down.
     public func reply(to petition: Petition, agreed: Bool, in city: CitySimulation, mayor: String) -> String {
-        let petitioner = city.definitions.petitioner(for: petition)
-        let given = agreed ? petitioner?.thanks : petitioner?.grumble
-        let own = petitioner.flatMap { AdvisorText(rawValue: $0.id + (agreed ? "Thanks" : "Grumble")) }
+        let petitioner = city.definitions.petitioner(for: petition), games = petitioner.flatMap { BaseGame.bundled.petitioner($0.id) }
+        let part = agreed ? \PetitionerSpec.thanks : \.grumble
+        let given = petitioner?[keyPath: part] ?? games?[keyPath: part]
         let name = petitioner?.name ?? string(AdvisorText.residents)
-        return Self.filling(given ?? string(own ?? (agreed ? .thanks : .grumble)), values(for: petition, from: name, in: city, mayor: mayor))
+        return Self.filling(given ?? string(agreed ? AdvisorText.thanks : .grumble), values(for: petition, from: name, in: city, mayor: mayor))
     }
 
     // What a petitioner's words can tell.
@@ -133,32 +129,42 @@ extension GameText {
     /// what follows from what it does. The game's own words are only for one that does as it does in
     /// the game, so an advisor is never wrong about one a mod changed.
     public func opinion(of advisor: AdvisorSpec, on petition: Petition, in city: CitySimulation, mayor: String) -> String {
-        func given(on id: String?) -> String? { advisor.opinions.first { $0.ordinance == id }?.words }
-        func own(_ subject: String) -> String? { AdvisorText(rawValue: "\(advisor.id)On\(subject)").map { string($0) } }
-        let subjects = Self.subjects(of: petition)
+        func words(of advisor: AdvisorSpec?, on id: String?) -> String? { advisor?.opinions.first { $0.ordinance == id }?.words }
+        func general(_ trait: String) -> String? { AdvisorText(rawValue: "\(advisor.id)On\(trait)").map { string($0) } }
+        // The game's own words on this one, and what it says of any like it.
+        let own = (Self.isHighTaxCut(petition) ? general("HighTaxCut") : nil)
+            ?? (Self.isTheGames(petition) ? words(of: BaseGame.bundled.advisor(advisor.id), on: petition.id) : nil)
         let words =
-            given(on: petition.id) ?? subjects.own.lazy.compactMap(own).first ?? given(on: nil)
-            ?? subjects.general.lazy.compactMap(own).first ?? string(AdvisorText.opinion)
+            words(of: advisor, on: petition.id) ?? own ?? words(of: advisor, on: nil)
+            ?? Self.traits(of: petition).lazy.compactMap(general).first ?? string(AdvisorText.opinion)
         return Self.filling(words, Self.moneyValues(of: petition, in: city).merging([
             "{name}": advisor.name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted(petition), "{taxRate}": "\(city.budget.taxRate)",
         ]) { $1 })
     }
 
-    // What the game's words on a petition go by: those on it alone, and those on any like it.
-    private static func subjects(of petition: Petition) -> (own: [String], general: [String]) {
+    // Whether what's asked for does as it does in the game, so the game's words on it are so.
+    private static func isTheGames(_ petition: Petition) -> Bool {
         switch petition {
-        case .taxCut(let cut):
-            // Past what the city's own messages call fair, a cut is worth more than it costs.
-            return ((cut.from > CitySimulation.highestFairTax ? ["HighTaxCut"] : []) + ["TaxCut"], [])
+        case .taxCut: return true
         case .ordinance(let ordinance):
             let games = CityDefinitions.base.ordinance(ordinance.id)
-            let isTheGames = games?.money == ordinance.money && games?.effects == ordinance.effects
-            return (isTheGames ? [ordinance.id.prefix(1).uppercased() + ordinance.id.dropFirst()] : [], traits(of: ordinance))
+            return games?.money == ordinance.money && games?.effects == ordinance.effects
         case .deal(let building, let deal):
             let games = CityDefinitions.base.building(building.id)
-            let isTheGames = games?.money == building.money && games?.influences == building.influences && games?.deal?.fee == deal.fee
-            let id = building.id.split(separator: "-").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
-            return (isTheGames ? [id] : [], traits(of: building))
+            return games?.money == building.money && games?.influences == building.influences && games?.deal?.fee == deal.fee
+        }
+    }
+
+    // Past what the city's own messages call fair, a cut is worth more than it costs.
+    private static func isHighTaxCut(_ petition: Petition) -> Bool {
+        if case .taxCut(let cut) = petition { cut.from > CitySimulation.highestFairTax } else { false }
+    }
+
+    private static func traits(of petition: Petition) -> [String] {
+        switch petition {
+        case .taxCut: []
+        case .ordinance(let ordinance): traits(of: ordinance)
+        case .deal(let building, _): traits(of: building)
         }
     }
 

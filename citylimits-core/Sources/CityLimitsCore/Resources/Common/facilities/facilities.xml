@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- Seaports and airports pollute as a coal plant does, as in Micropolis. A stadium lifts the land around it, and
+       a seaport's and an airport's noise lowers it. -->
+  <facility id="stadium" name="Stadium" price="5000" upkeep="50" demandCap="500" pollution="0">
+    <influences>
+      <influence effect="landValue" strength="20" reach="2"/>
+    </influences>
+  </facility>
+  <facility id="seaport" name="Seaport" price="3000" upkeep="50" demandCap="70" pollution="100">
+    <influences>
+      <influence effect="landValue" strength="-20" reach="2"/>
+    </influences>
+  </facility>
+  <facility id="airport" name="Airport" price="10000" upkeep="150" demandCap="100" pollution="100">
+    <influences>
+      <influence effect="landValue" strength="-30" reach="3"/>
+    </influences>
+  </facility>
+</definitions>

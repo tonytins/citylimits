@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-24 · **Change:** minor (Help and tips) · **Stage:** beta
+> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-25 · **Change:** minor (The game's content as mods) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -233,8 +233,13 @@ As feature bands of their own, in this order:
   - [x] Phase 3: the rest of what a script hears: disasters, petitions, ordinances, offers, deals, loans, and what it was refused, each with its details in one table; the console's cheats; and what it prints, in the developer console. Scripts that set each other off without end are stopped.
   - [x] Phase 4: scripts in regions, run by the host, once for each city. Players who join need nothing. The region keeps the scripts with its rules, and what they remember in its log. Everyone hears of a script's cheats, once for each mod and city while the region is open.
   - [x] Phase 5: the settings' Mods page as cards, after The Sims 4's pack settings, with a switch for all mods and one for scripts, and checkboxes on every page; an example, a relief fund for a city that's short after a disaster; the modding guide; and solar panels, the game's first small building, 2 by 2 and placed by dragging, from Tony Bark's drawing. Mods get what they need too: buildings that make power, and small ones. They're the first try at buildings with more to them, ahead of unlocks.
-- [ ] **1.0.6xx: Scripting, further.** Scripts see and hear more of the city, change more of it without cheats, and speak to the mayor with headlines, questions, and windows of their own, so a mod can bring a way of playing the game doesn't have. The groundwork for unlocks goes in here, where nobody sees it.
-- [ ] **1.0.7xx: Unlocks**, buildings a mayor earns as the city grows or does well, and never loses once they're earned. The stadium and the airport start out locked.
+- [ ] **1.0.6xx: Scripting, further.** Scripts see and hear more of the city, change more of it without cheats, and speak to the mayor with headlines, questions, and windows of their own, so a mod can bring a way of playing the game doesn't have. The groundwork for unlocks goes in here, where nobody sees it. It starts at 1.0.600.
+  - [x] Phase 1: the game's content as mods. What the base game brings is a folder for each part of it, laid out as a mod is and read by the same code, to lead by example. A copy of one in the mods folder goes over the game's own.
+  - [ ] Phase 2: see and hear more of the city.
+  - [ ] Phase 3: change more of it: lines in the budget, effects that last a while, and the groundwork for unlocks, where nobody sees it.
+  - [ ] Phase 4: speak up, with headlines, questions, and a window of a mod's own. Questions are for a city played alone at first.
+  - [ ] Phase 5: a Film Commission, an example that ships with the game, switched off at first, and the several files and settings it needs.
+- [ ] **1.0.7xx: Unlocks**, buildings a mayor earns as the city grows or does well, and never loses once they're earned. The stadium, the airport, and the seaport start out locked.
 
 Left for after that:
 
@@ -503,6 +508,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-25 | minor | 1.0.6xx begins, its five phases settled with Tony Bark. Phase 1: the base game's numbers, words, and art are folders laid out as mods are, in place of tables in Swift. The seaport joins the stadium and the airport in starting out locked, in 1.0.7xx. |
 | 2026-12-25 | minor | 1.0.5xx is done, ending on solar panels, and on buildings that are small or make power for mods. Tony Bark settled what's next: 1.0.6xx is a bigger band of scripting, with the groundwork for unlocks under the hood, and unlocks move to 1.0.7xx. |
 | 2026-12-25 | minor | 1.0.5xx, phase 5: Relief Fund, an example mod with a script, and a fuller guide to scripts. What's left of the band is groundwork for 1.0.6xx, whose plan isn't agreed yet. |
 | 2026-12-25 | minor | 1.0.5xx, phase 5 begun: the Mods page as cards, with switches for all mods and for scripts, from a mock-up Tony Bark chose, and checkboxes throughout the settings. Mods no longer say `requires="scripts"`. |

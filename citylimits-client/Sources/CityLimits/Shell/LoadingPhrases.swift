@@ -10,7 +10,7 @@ final class LoadingPhrases {
     private static let followers = 2
 
     private let ticker = NewsTicker(fontSize: 20)
-    private let lines = gameText.lines(HeadlineText.loading)
+    private let lines = gameText.lines(LoadingText.loading)
     private var next = 0
     private var last: Int?
 
@@ -38,7 +38,7 @@ final class LoadingPhrases {
     /// bring in.
     func startTow() -> Tow {
         last = next + Self.followers
-        let end = ticker.add(NewsItem(gameText.string(HeadlineText.tow), kind: .headline), width: Interface.screen.x)
+        let end = ticker.add(NewsItem(gameText.string(LoadingText.tow), kind: .headline), width: Interface.screen.x)
         return Tow(distance: end + 24)
     }
 

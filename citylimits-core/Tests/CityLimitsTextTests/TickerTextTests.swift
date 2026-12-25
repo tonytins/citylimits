@@ -6,8 +6,7 @@ import Testing
 struct TickerTextTests {
     // The core names the sets a mod can add to, and the tables hold them.
     @Test func theCoreKnowsEverySetOfTheTickers() {
-        let ofTheLoadingScreen: Set = [HeadlineText.loading.rawValue, HeadlineText.tow.rawValue]
-        #expect(Headlines.setNames == Set(HeadlineText.allCases.map(\.rawValue) + HeadlineOccasion.allCases.map(\.rawValue)).subtracting(ofTheLoadingScreen))
+        #expect(Headlines.setNames == Set(HeadlineText.allCases.map(\.rawValue) + HeadlineOccasion.allCases.map(\.rawValue)))
         #expect(RegionHeadlines.setNames == Set(RegionNewsText.allCases.map(\.rawValue)))
     }
 

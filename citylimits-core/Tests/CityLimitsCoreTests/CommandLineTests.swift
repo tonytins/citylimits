@@ -78,6 +78,21 @@ final class Console {
 }
 
 struct CommandLineTests {
+    // The version, the help, and the window don't need a city, and the window says what's wrong itself.
+    @Test func damagedGameFilesStopWhatNeedsACity() {
+        func run(_ line: String) -> (Invocation, Console) {
+            let console = Console()
+            var runner = console.runner(folders: .beside(FileManager.default.temporaryDirectory))
+            runner.gameProblem = "damaged"
+            return (runner.run(line.split(separator: " ").map(String.init)), console)
+        }
+        for line in ["--headless", "scenario demo-town --headless", "challenge a.xml b.scn"] {
+            let (invocation, console) = run(line)
+            #expect(invocation == .exit(ExitCode.failure) && console.error == ["error: damaged"] && console.output.isEmpty)
+        }
+        #expect(run("--version").0 == .exit(ExitCode.success) && run("scenario list").0 == .exit(ExitCode.success) && run("").0 == .window(seed: nil))
+    }
+
     @Test func challengeWritesAFileAndReplacesOneOnlyWhenTold() throws {
         try Fixtures.withTemporaryFolder { folder in
             let source = folder.appendingPathComponent("demo.xml"), file = folder.appendingPathComponent("demo.scn").path
@@ -186,7 +201,7 @@ struct CommandLineTests {
             #expect(console.output.contains("Built a coal plant, a power line, a road, and three zones at 70, 43"))
             #expect(console.output.last == "Headless run finished: 1536 ticks, 1902-01, 9 road tiles, 3 zones, 2 developed, $21499")
             // It wrote the base game's files for this build, and played with them.
-            #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("common/zones.xml").path))
+            #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("common/zones/zones.xml").path))
         }
     }
 }

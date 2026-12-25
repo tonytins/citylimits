@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- An id is a job rather than a name, so an advisor can be renamed or replaced. What they say of themselves and of
+       each ordinance is in english.dir. -->
+  <advisor id="finance" name="Kit Welsh" portrait="art/finance.png"/>
+  <advisor id="planning" name="Ciara Diamond" portrait="art/planning.png"/>
+  <advisor id="transport" name="Zack Casey" portrait="art/transport.png"/>
+</definitions>

@@ -34,6 +34,8 @@ public struct CommandLineRunner {
     public var builtInScenarios: URL
     /// The game's text, for what the city says in a run.
     public var text: GameText
+    /// What's wrong with the game's own files, if they're damaged: no city can be run then.
+    public var gameProblem = BaseGame.bundled.problem
     public var output: (String) -> Void
     public var error: (String) -> Void
 
@@ -59,6 +61,10 @@ public struct CommandLineRunner {
         var command: any ParsableCommand
         do {
             command = try RootCommand.parseAsRoot(arguments)
+            if let gameProblem, Self.needsCity(command) {
+                error("error: \(gameProblem)")
+                return .exit(ExitCode.failure)
+            }
             switch command {
             case let scenario as ScenarioCommand:
                 return self.scenario(scenario)
@@ -73,6 +79,15 @@ public struct CommandLineRunner {
             }
         } catch {
             return finish(error)
+        }
+    }
+
+    // The window opens either way, and says so itself.
+    private static func needsCity(_ command: any ParsableCommand) -> Bool {
+        switch command {
+        case let scenario as ScenarioCommand: scenario.id != "list"
+        case let root as RootCommand: root.headless && !root.version
+        default: command is ChallengeCommand
         }
     }
 
