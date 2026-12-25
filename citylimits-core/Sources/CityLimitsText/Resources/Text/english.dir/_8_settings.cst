@@ -2,7 +2,6 @@
 
 1.fullscreenLabel ^Fullscreen^
 2.off ^Off^
-3.on ^On^
 4.autosaveLabel ^Autosave^
 5.one ^One^
 6.two ^Two^
@@ -81,3 +80,13 @@
 80.modScriptStopped ^Script stopped: %s^
 81.missingMemory ^Script memory^
 82.removeMemory ^What its script remembers is forgotten.^
+83.modsLabel ^Mods^
+84.modsAbout ^Off plays the base game alone, and keeps the choices below.^
+85.scriptsLabel ^Scripts^
+86.scriptsAbout ^Off plays mods without the scripts they bring.^
+87.modIsSkipped ^Skipped^
+88.modScriptOff ^Script off^
+89.modScriptFailed ^Script stopped^
+90.addsServices ^Services: %s^
+91.openModsFolder ^Open Mods Folder^
+92.modsFolderProblem ^%s couldn't be opened^

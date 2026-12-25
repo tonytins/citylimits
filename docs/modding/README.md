@@ -37,13 +37,13 @@ Mods are plain text, so they're safe to share. A script can only read the city i
        zones.xml
    ```
 
-3. Start the game, and open **Settings**, then **Mods**. It lists every mod in `Mods`, who made it, which have a script, and what's wrong with any that was skipped. A new one is on.
+3. Start the game, and open **Settings**, then **Mods**. It lists every mod in `Mods`, and says which have a script and which were skipped. Click one to see who made it, what it adds, and what's wrong with it. A new one is on. **Open Mods Folder** takes you to the folder.
 
-To play without a mod, switch it off there. The next city you open goes without it, and the one you're in carries on as it is. [A region](../hosting.md#its-mods) keeps the mods it has.
+To play without a mod, switch it off there. **Mods** switches all of them off at once, and **Scripts** only [the scripts](./scripts.md) they bring; each mod's own switch is kept. The next city you open goes without it, and the one you're in carries on as it is. [A region](../hosting.md#its-mods) keeps the mods it has.
 
 Older versions of CityLimits read mods from a `Mods` folder beside the program. Move any mods you had there into the new folder.
 
-To remove a mod, delete its folder. A city that used it opens without it, and keeps what it added for when it's back: its buildings stand idle, its zones play as plain ones, its ordinances are off, and what [its script](./scripts.md#what-it-remembers) remembers is kept. To clear that out for good, open the city, and choose **Remove from City** beside the mod, under **Missing** on the same page. It's there for a mod that's switched off too, once you've opened the city again.
+To remove a mod, delete its folder. A city that used it opens without it, and keeps what it added for when it's back: its buildings stand idle, its zones play as plain ones, its ordinances are off, and what [its script](./scripts.md#what-it-remembers) remembers is kept. To clear that out for good, open the city, and choose **Remove from City** on the mod, under **Missing** on the same page. It's there for a mod that's switched off too, once you've opened the city again.
 
 ## Writing your first mod
 
@@ -106,7 +106,7 @@ Every mod needs one. It names the mod; the changes go in the other files.
 | `id` | yes | The mod's id: lowercase letters, digits, and single hyphens, such as `cheap-commerce`. The mod's folder must have the same name |
 | `name` | yes | The mod's name, 1 to 80 characters |
 | `author` | no | Who made it, 1 to 80 characters. A region that uses the mod keeps this with it |
-| `requires` | no | Extensions the mod can't do without, separated by spaces. A version without one skips the mod, with a message. So far there's `scripts`, for a mod that's no use without [its script](./scripts.md#older-versions) |
+| `requires` | no | For later: parts of the format a mod can't do without. There are none yet, so a mod that names one is skipped, with a message |
 | `<description>` | no | What the mod does, up to 500 characters |
 
 ### Mods written in JSON
@@ -118,7 +118,7 @@ Mods made for 0.5, with a `mod.json` and files such as `zones.json`, stopped wor
 - **In order of id.** Mods apply one after another, sorted by id, each on top of the last. When two mods change the same value, the one whose id comes later wins.
 - **Checked first.** Every file is checked before the game uses it, and every number must be within its limits. Files over 1 MiB are refused, and at most 64 mods are read.
 - **Unknown parts are ignored.** An element or attribute the game doesn't know, because it's misspelt or meant for a later version, is left out and named in the log; the rest of the mod still works. If a change does nothing, look there first, or check the file in an editor, whose schema catches misspellings as you type.
-- **Only those switched on.** One switched off in Settings is left out, with no window too: `--headless` and `citylimits-server` read the same switches, kept as `ModsOff` in `settings.json`. A mod that builds on it, such as one that words an ordinance it adds, is skipped until it's back on.
+- **Only those switched on.** One switched off in Settings is left out, with no window too: `--headless` and `citylimits-server` read the same switches, kept in `settings.json` as `ModsOff`, with `Mods` and `Scripts` for the two over them all. A mod that builds on it, such as one that words an ordinance it adds, is skipped until it's back on.
 - **Whole or not at all.** A mod with any problem is skipped entirely, never half-applied, and the game carries on with the rest. Settings shows which mod was skipped, and why, and the log says why and in which file, as in `zones.xml: line 4, <zone> price: needs a number from 0 to 1000000, not -5.`
 - **Zone types replace each other whole.** When two mods add a zone type with the same id, the later mod's takes the earlier one's place, with nothing of the earlier one left in it. Pick an id of your own, such as `seaside-hotel`, if you don't mean to.
 - **A building changes piece by piece.** When two mods give a building with the same id, the later one changes only what it lists, as with an ordinance. An ordinance's [levels](./tuning.md#levels) go when its money or effects change.
@@ -158,7 +158,7 @@ The definitions live in `citylimits-core/Sources/CityLimitsCore/Definitions/`:
 - `XMLFields`, in `citylimits-core/Sources/CityLimitsCore/Formats/XML.swift`, gives a file's values by name, and keeps what wasn't read, for the log.
 - `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); writes the base game's files into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`). `installedMods` also says which are on, off, or skipped, for the settings' Mods page.
 - `RulesFile.swift` writes definitions whole, zone types and mods included, as the one file a region keeps, and reads it back. `RegionRules`, in `citylimits-network`, gathers and checks the art that goes with it.
-- The game reads the folders `GameFolders` works out (`citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `installed(build:mods:off:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
+- The game reads the folders `GameFolders` works out (`citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `installed(build:mods:switches:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
 
 To make something moddable:
 

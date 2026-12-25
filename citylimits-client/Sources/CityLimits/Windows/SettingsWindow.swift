@@ -8,55 +8,35 @@ import Raylib
 /// which writes them, so a crash later can't lose them.
 @MainActor
 final class SettingsWindow {
-    // A setting's controls in the document are its name with "Label", "About", and each option's number.
+    // One with more than two choices. Its buttons in the document are its name with each option's number.
     private struct Setting {
         let name: String
         let options: Int
         let get: (GameSettings) -> Int
         let set: (inout GameSettings, Int) -> Void
-
-        var controls: [String] { [name + "Label", name + "About"] + (0..<options).map { "\(name)\($0)" } }
     }
 
-    private enum Row {
-        case heading(String)
-        case setting(Setting)
-
-        var controls: [String] {
-            switch self {
-            case .heading(let name): [name]
-            case .setting(let setting): setting.controls
-            }
-        }
-    }
-
-    private static func toggle(_ name: String, _ path: WritableKeyPath<GameSettings, Bool>) -> Row {
-        .setting(Setting(name: name, options: 2, get: { $0[keyPath: path] ? 1 : 0 }, set: { $0[keyPath: path] = $1 == 1 }))
-    }
+    // One that's on or off, with a checkbox by its name, and what it does by that and "About".
+    private typealias Toggle = (name: String, path: WritableKeyPath<GameSettings, Bool>)
 
     // The one held down is the player's choice, even where the window is too small to show it.
     private static let interfaceSize = Setting(
         name: "interfaceSize", options: Interface.sizes.count,
         get: { settings in Interface.sizes.lastIndex { $0 <= settings.interfaceSize } ?? 0 }, set: { $0.interfaceSize = Interface.sizes[$1] })
 
-    private static let kindsOfDisaster: [Row] = [
-        toggle("fires", \.fires), toggle("floods", \.floods), toggle("earthquakes", \.earthquakes), toggle("meltdowns", \.meltdowns),
-        toggle("airCrashes", \.airCrashes), toggle("shipwrecks", \.shipwrecks), toggle("tornadoes", \.tornadoes), toggle("monsters", \.monsters),
+    private static let settings = [
+        Setting(name: "autosave", options: 3, get: { $0.autosaveSlots }, set: { $0.autosaveSlots = $1 }), interfaceSize,
     ]
-    private static let pages: [(name: String, rows: [Row])] = [
-        ("gamePage", [
-            .heading("savingHeading"),
-            .setting(Setting(name: "autosave", options: 3, get: { $0.autosaveSlots }, set: { $0.autosaveSlots = $1 })),
-            .heading("speedHeading"), toggle("slowForDisasters", \.slowForDisasters),
-            .heading("tipsHeading"), toggle("tipWindow", \.tipWindow), toggle("tickerTips", \.tickerTips),
-        ]),
-        ("displayPage", [
-            .heading("windowHeading"), toggle("fullscreen", \.fullscreen),
-            .heading("interfaceHeading"), .setting(interfaceSize),
-            .heading("mainMenuHeading"), toggle("movingSkyline", \.movingSkyline), toggle("skipIntro", \.skipIntro),
-        ]),
-        ("disastersPage", [.heading("randomHeading"), toggle("disasters", \.disasters), .heading("kindsHeading")] + kindsOfDisaster),
+    private static let kindsOfDisaster: [Toggle] = [
+        ("fires", \.fires), ("floods", \.floods), ("earthquakes", \.earthquakes), ("meltdowns", \.meltdowns),
+        ("airCrashes", \.airCrashes), ("shipwrecks", \.shipwrecks), ("tornadoes", \.tornadoes), ("monsters", \.monsters),
     ]
+    private static let toggles: [Toggle] = kindsOfDisaster + [
+        ("slowForDisasters", \.slowForDisasters), ("tipWindow", \.tipWindow), ("tickerTips", \.tickerTips), ("fullscreen", \.fullscreen),
+        ("movingSkyline", \.movingSkyline), ("skipIntro", \.skipIntro), ("disasters", \.disasters),
+        ("mods", \.mods.mods), ("scripts", \.mods.scripts),
+    ]
+    private static let pages = ["gamePage", "displayPage", "disastersPage", "modsPage"]
 
     let frame: WindowFrame
     private let confirm = ConfirmWindow()
@@ -66,6 +46,7 @@ final class SettingsWindow {
     private var missingMods: MissingMods?
     private var stoppedScripts: [String: String] = [:]
     private var settings = GameSettings()
+    private var wasFront = true
     var onChange: ((GameSettings) -> Void)?
     var onClose: ((GameSettings) -> Void)?
 
@@ -80,9 +61,10 @@ final class SettingsWindow {
         settings = keeper.settings
         modsFolder = keeper.mods
         (missingMods, self.stoppedScripts) = (missing, stoppedScripts)
-        modsPage.show(keeper.mods, off: settings.modsOff, missing: missing, stoppedScripts: stoppedScripts)
-        view.setSelected(true, named: Self.pages[0].name)
-        for page in Self.pages.map(\.name) + ["modsPage"] { view.scrollToTop(named: page + "Scroll") }
+        modsPage.closeAll()
+        showMods()
+        view.setSelected(true, named: Self.pages[0])
+        for page in Self.pages { view.scrollToTop(named: page + "Scroll") }
         showChoices()
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
@@ -91,8 +73,12 @@ final class SettingsWindow {
                 onClose?(settings)
             case .view(.pressed(control: "restore")):
                 askToRestore(in: windows)
+            case .view(.pressed(control: "openMods")):
+                modsPage.openFolder()
             case .view(.pressed(control: let name)):
-                if let mod = modsPage.removal(for: name) { askToRemove(mod, in: windows) } else { choose(name) }
+                if let mod = modsPage.removal(for: name) { askToRemove(mod, in: windows) } else if !modsPage.turn(name) { choose(name) }
+            case .view(.toggled(control: let name, let isOn)):
+                switchTo(isOn, name)
             default:
                 break
             }
@@ -102,21 +88,33 @@ final class SettingsWindow {
     /// Call once a frame while it's open, after the window manager's update, which scrolls the pages.
     func refresh() {
         modsPage.refresh()
+        // Mods may have come or gone while the player was in another program, such as the folder's.
+        let isFront = IsWindowFocused()
+        if isFront, !wasFront { showMods() }
+        wasFront = isFront
         for (option, size) in Interface.sizes.enumerated() {
             view.setDisabled(!Interface.fits(size, onScreen: GetScreenWidth(), GetScreenHeight()), named: "interfaceSize\(option)")
         }
     }
 
-    private static let settings: [Setting] = pages.flatMap(\.rows).compactMap { if case .setting(let setting) = $0 { setting } else { nil } }
+    private func showMods() {
+        guard let modsFolder else { return }
+        modsPage.show(modsFolder, settings.mods, missing: missingMods, stoppedScripts: stoppedScripts)
+    }
+
+    private func switchTo(_ isOn: Bool, _ name: String) {
+        if let folder = modsPage.mod(switchedBy: name) {
+            if isOn { settings.mods.off.remove(folder) } else { settings.mods.off.insert(folder) }
+        } else if let toggle = Self.toggles.first(where: { $0.name == name }) {
+            settings[keyPath: toggle.path] = isOn
+        }
+        // Switching one mod off can break another that builds on it, so they're all looked at again.
+        if view.isSelected(named: "modsPage") { showMods() }
+        showChoices()
+        onChange?(settings)
+    }
 
     private func choose(_ button: String) {
-        if let (folder, isOn) = modsPage.choice(for: button), let modsFolder {
-            if isOn { settings.modsOff.remove(folder) } else { settings.modsOff.insert(folder) }
-            // Switching one off can break another that builds on it, so they're all looked at again.
-            modsPage.show(modsFolder, off: settings.modsOff, missing: missingMods, stoppedScripts: stoppedScripts)
-            onChange?(settings)
-            return
-        }
         for setting in Self.settings {
             guard let option = (0..<setting.options).first(where: { button == "\(setting.name)\($0)" }) else { continue }
             setting.set(&settings, option)
@@ -143,9 +141,9 @@ final class SettingsWindow {
             gameText.string(SettingsText.removeTitle, ModsPage.name(of: mod)), ModsPage.losses(of: mod),
             yes: gameText.string(SettingsText.removeYes), no: gameText.string(ButtonText.cancel), in: windows
         ) { [unowned self] isSure in
-            guard isSure, let modsFolder else { return }
+            guard isSure else { return }
             missingMods?.remove(mod)
-            modsPage.show(modsFolder, off: settings.modsOff, missing: missingMods, stoppedScripts: stoppedScripts)
+            showMods()
         }
     }
 
@@ -155,10 +153,14 @@ final class SettingsWindow {
             let chosen = setting.get(settings)
             for option in 0..<setting.options { view.setSelected(option == chosen, named: "\(setting.name)\(option)") }
         }
-        // A disaster can't happen with Disasters off, whatever its own row says.
-        for row in Self.kindsOfDisaster {
-            for control in row.controls { view.setDisabled(!settings.disasters, named: control) }
-        }
+        for toggle in Self.toggles { view.setSelected(settings[keyPath: toggle.path], named: toggle.name) }
+        // A disaster can't happen with Disasters off, whatever its own row says, nor a script run without mods.
+        for kind in Self.kindsOfDisaster { setDisabled(!settings.disasters, kind.name) }
+        setDisabled(!settings.mods.mods, "scripts")
+    }
+
+    private func setDisabled(_ isDisabled: Bool, _ toggle: String) {
+        for control in [toggle, toggle + "About"] { view.setDisabled(isDisabled, named: control) }
     }
 
     /// Adds it to a city's screen, with the question it asks.

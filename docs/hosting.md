@@ -20,7 +20,7 @@ To give the region the mods you have now:
 
 1. Close it, and on the main menu choose **Online**.
 2. Pick the region and press **Mods**. It lists what the region runs on, who made each, and what you have.
-3. Press **Use My Mods**. It takes all of yours, and the prices and balance of your version with them.
+3. Press **Use My Mods**. It takes those you have switched on, with their scripts if **Scripts** is on in Settings, and the prices and balance of your version with them.
 
 Zones from a mod the region loses play as ordinary ones until it's back. It can't change while a city is in a disaster.
 

@@ -8,13 +8,10 @@ public struct ModManifest: Hashable, Sendable {
     public var author: String?
     public var description: String?
 
-    /// What a mod's `requires` may name: `scripts`, for one that's no use without its script.
-    static let extensions: Set<String> = ["scripts"]
-
     /// Reads a mod's `mod.xml`, which must name the folder it's in.
     public static func read(xml text: String, folder: String) throws(FormatError) -> ModManifest {
         let ignored = IgnoredParts()
-        var fields = try XMLFields.root(XMLTag.parse(text), "mod", extensions: extensions, ignored: ignored)
+        var fields = try XMLFields.root(XMLTag.parse(text), "mod", ignored: ignored)
         let id = try fields.requiredString("id")
         guard SpecFormat.isValidId(id), id == folder else {
             throw FormatError("\(fields.at("id")): '\(id)' must be the mod's folder name, '\(folder)', in lowercase letters, digits, and single hyphens.")
@@ -31,11 +28,23 @@ public struct ModManifest: Hashable, Sendable {
     }
 }
 
+/// What the player switched on and off about mods.
+public struct ModSwitches: Hashable, Sendable {
+    /// Whether any play at all.
+    public var mods = true
+    /// Whether those that play run the scripts they bring.
+    public var scripts = true
+    /// The mods switched off, by their folders' names.
+    public var off: Set<String> = []
+
+    public init(mods: Bool = true, scripts: Bool = true, off: Set<String> = []) { (self.mods, self.scripts, self.off) = (mods, scripts, off) }
+}
+
 /// A mod in the mods folder, whether or not the game plays with it.
 public struct InstalledMod: Equatable, Sendable {
     public enum State: Equatable, Sendable {
         case on
-        /// The player switched it off.
+        /// The player switched it off, or all of them.
         case off
         /// It has a mistake, so it's left out whole; what's wrong with it.
         case skipped(String)
@@ -48,6 +57,8 @@ public struct InstalledMod: Equatable, Sendable {
     public var state: State
     /// Whether it brings a script, on or not.
     public var hasScript = false
+    /// What it adds to the game and the mods before it, when it's on.
+    public var added = ModAdditions()
 }
 
 /// Reads spec files and mods from folders on disk.
@@ -123,7 +134,7 @@ public enum SpecFolders {
     /// Applies every valid mod in a folder, in id order, on top of `start`. A mod with any problem
     /// is skipped whole, and the problems say which and why.
     public static func loadMods(_ folder: URL, onto start: CityDefinitions) -> (definitions: CityDefinitions, problems: [String]) {
-        let loaded = installedMods(folder, onto: start, off: [])
+        let loaded = installedMods(folder, onto: start)
         return (loaded.definitions, loaded.problems + skipped(loaded.mods))
     }
 
@@ -138,9 +149,9 @@ public enum SpecFolders {
     typealias LoadedMods = (definitions: CityDefinitions, ticker: ModTicker, mods: [InstalledMod], problems: [String])
 
     /// Every mod in a folder, in id order, and `start` with those applied that have no mistake and
-    /// aren't in `off`, which names them by folder. The problems are the folder's own.
+    /// are switched on. The problems are the folder's own.
     static func installedMods(
-        _ folder: URL, onto start: CityDefinitions, ticker startingTicker: ModTicker = ModTicker(), off: Set<String>
+        _ folder: URL, onto start: CityDefinitions, ticker startingTicker: ModTicker = ModTicker(), switches: ModSwitches = ModSwitches()
     ) -> LoadedMods {
         var (definitions, ticker) = (start, startingTicker)
         var installed: [InstalledMod] = []
@@ -163,7 +174,7 @@ public enum SpecFolders {
             let hasScript = FileManager.default.fileExists(atPath: scriptFile.path)
             var info: ModManifest?
             do throws(FormatError) {
-                guard !off.contains(name) else {
+                guard switches.mods, !switches.off.contains(name) else {
                     info = try? readManifest(mod)
                     installed.append(InstalledMod(folder: name, info: info, state: .off, hasScript: hasScript))
                     continue
@@ -171,15 +182,17 @@ public enum SpecFolders {
                 let manifest = try readManifest(mod)
                 info = manifest
                 var applied = try applying(mod, to: definitions, ticker)
-                let source = hasScript ? try readBounded(scriptFile) : nil
-                // One with nothing but lines for the ticker leaves a city as it is, so no city keeps it.
+                let source = hasScript && switches.scripts ? try readBounded(scriptFile) : nil
+                let added = ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions))
+                // One with nothing but lines for the ticker leaves a city as it is, so no city keeps it. One
+                // whose script is switched off is there all the same, so a city keeps what it remembers.
                 if applied.definitions != definitions || applied.ticker == ticker || hasScript {
                     applied.definitions.mods.append(AppliedMod(
                         id: manifest.id, name: manifest.name, version: nil, author: manifest.author,
-                        added: ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions)), script: source))
+                        added: added, script: source))
                 }
                 (definitions, ticker) = applied
-                installed.append(InstalledMod(folder: name, info: info, state: .on, hasScript: hasScript))
+                installed.append(InstalledMod(folder: name, info: info, state: .on, hasScript: hasScript, added: added))
             } catch {
                 installed.append(InstalledMod(folder: name, info: info, state: .skipped(error.message), hasScript: hasScript))
             }

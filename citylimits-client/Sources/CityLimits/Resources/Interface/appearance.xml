@@ -39,6 +39,14 @@
 
   <Style name="onPhoto" textColor="#EBF0F6" fontSize="body"/>
 
+  <!-- A checkbox, whose box fills when it's on. -->
+  <Style name="check" textColor="text" highlightedTextColor="accent" disabledTextColor="#6B7A93" fontSize="body"/>
+
+  <!-- A card's top, over a pale box as tall as what's in it, and the button on it that opens it. -->
+  <Style name="card" backgroundColor="#CBD6E4"/>
+  <Style name="cardTitle" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
+  <Style name="cardTitleOff" textColor="secondaryText" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" fontSize="body"/>
+
   <Style name="list" backgroundColor="inputBackground"/>
   <!-- A box as pale as a list, for money coming in and going out. -->
   <Style name="incomePanel" backgroundColor="#E4EFE7"/>

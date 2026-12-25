@@ -199,15 +199,15 @@ struct XMLFields {
     static let version = 1
 
     /// Reads a document's root, which must be the element expected, in a version this reader knows,
-    /// and whose `requires` names none but these extensions.
-    static func root(_ tag: XMLTag, _ name: String, extensions: Set<String> = [], ignored: IgnoredParts) throws(FormatError) -> XMLFields {
+    /// and whose `requires` names nothing, since there are no extensions yet.
+    static func root(_ tag: XMLTag, _ name: String, ignored: IgnoredParts) throws(FormatError) -> XMLFields {
         guard tag.name == name else { throw FormatError("needs to be a <\(name)> file, not a <\(tag.name)> one.") }
         var fields = XMLFields(tag, ignored: ignored)
         let version = try fields.requiredInt("version", in: 1...Int.max)
         guard version == Self.version else {
             throw FormatError("\(fields.at("version")): this is version \(version); this version of CityLimits reads \(Self.version).")
         }
-        let unknown = (fields.strings("requires") ?? []).filter { !extensions.contains($0) }
+        let unknown = fields.strings("requires") ?? []
         guard unknown.isEmpty else {
             throw FormatError("\(fields.at("requires")): it needs \(unknown.joined(separator: ", ")), which this version of CityLimits doesn't have.")
         }

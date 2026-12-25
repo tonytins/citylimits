@@ -88,35 +88,35 @@ public struct GameFolders: Sendable {
     }
 
     /// The base game with `common/` written for this build and read back, then the mods applied: the
-    /// installed ones, but for those in `off`, or all those in another folder. Left out, `off` is
+    /// installed ones the player has on, or all those in another folder. Left out, `switches` is
     /// what the settings file says.
-    public func installed(build: String, mods folder: URL? = nil, off: Set<String>? = nil) -> Installed {
+    public func installed(build: String, mods folder: URL? = nil, switches: ModSwitches? = nil) -> Installed {
         if let folder {
-            let loaded = load(build: build, folder, off: [])
+            let loaded = load(build: build, folder, ModSwitches())
             return Installed(
                 definitions: loaded.definitions, ticker: loaded.ticker, problems: loaded.problems + SpecFolders.skipped(loaded.mods))
         }
         var problems: [String] = []
-        let switchedOff: Set<String>
-        if let off {
-            switchedOff = off
+        let chosen: ModSwitches
+        if let switches {
+            chosen = switches
         } else {
             let (settings, warning) = GameSettings.load(settingsFile)
-            switchedOff = settings.modsOff
+            chosen = settings.mods
             if let warning { problems.append(warning) }
         }
-        let loaded = load(build: build, modsFolder, off: switchedOff)
+        let loaded = load(build: build, modsFolder, chosen)
         return Installed(
             definitions: loaded.definitions, ticker: loaded.ticker, problems: problems + loaded.problems + SpecFolders.skipped(loaded.mods))
     }
 
-    /// The mods installed, with those in `off` switched off, and any problem that isn't one mod's.
-    public func installedMods(build: String, off: Set<String>) -> (mods: [InstalledMod], problems: [String]) {
-        let loaded = load(build: build, modsFolder, off: off)
+    /// The mods installed, as the player has them switched, and any problem that isn't one mod's.
+    public func installedMods(build: String, switches: ModSwitches) -> (mods: [InstalledMod], problems: [String]) {
+        let loaded = load(build: build, modsFolder, switches)
         return (loaded.mods, loaded.problems)
     }
 
-    private func load(build: String, _ folder: URL, off: Set<String>) -> SpecFolders.LoadedMods {
+    private func load(build: String, _ folder: URL, _ switches: ModSwitches) -> SpecFolders.LoadedMods {
         var problems: [String] = []
         do throws(FormatError) {
             try SpecFolders.refreshBase(commonFolder, build: build)
@@ -125,7 +125,7 @@ public struct GameFolders: Sendable {
         }
         let base = SpecFolders.loadBase(commonFolder)
         if let problem = base.problem { problems.append(problem) }
-        let loaded = SpecFolders.installedMods(folder, onto: base.definitions, ticker: base.ticker, off: off)
+        let loaded = SpecFolders.installedMods(folder, onto: base.definitions, ticker: base.ticker, switches: switches)
         return (loaded.definitions, loaded.ticker, loaded.mods, problems + loaded.problems)
     }
 }

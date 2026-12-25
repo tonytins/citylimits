@@ -14,7 +14,7 @@ struct ModTickerTests {
     }
 
     private static func load(_ folder: URL) -> SpecFolders.LoadedMods {
-        SpecFolders.installedMods(folder, onto: .base, off: [])
+        SpecFolders.installedMods(folder, onto: .base)
     }
 
     @Test func aModsLinesAreForTheTickerAndLeaveNoMarkOnACity() throws {

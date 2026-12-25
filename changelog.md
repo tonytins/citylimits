@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 1.0.504
+
+- **The Mods page is easier to look over.** Each mod is a line with its switch and how it's doing. Click it for who made it, what it adds, and what's wrong with it.
+- **Switch all mods off at once, or only their scripts.** Both are at the top of the page, and each mod keeps its own switch for when they're back on.
+- **Open Mods Folder** takes you straight to the folder. Mods you add are listed when you come back to the game.
+- **Settings that are on or off are checkboxes now**, on every page.
+- **For modders:** a mod can't ask for scripts with `requires="scripts"` any more, and one that does is skipped. A `script.lua` beside its `mod.xml` is all it takes.
+
 ## 1.0.503
 
 - **Mods' scripts run in regions.** The host runs them, for every city there, and nobody who joins needs anything. When one cheats, everyone reads in the chat which mod did, and where. A region takes the scripts its mods have when it begins; for one you already have, press Use My Mods.

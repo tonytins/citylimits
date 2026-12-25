@@ -150,7 +150,7 @@ struct DefinitionTests {
                 try text.write(to: file, atomically: true, encoding: .utf8)
             }
             func states(off: Set<String>) -> [String: InstalledMod.State] {
-                let (mods, problems) = folders.installedMods(build: "test", off: off)
+                let (mods, problems) = folders.installedMods(build: "test", switches: ModSwitches(off: off))
                 #expect(problems.isEmpty && mods.map(\.folder) == ["bylaws", "nights", "odd"])
                 return Dictionary(uniqueKeysWithValues: mods.map { ($0.folder, $0.state) })
             }
@@ -161,14 +161,20 @@ struct DefinitionTests {
             #expect(alone["bylaws"] == .off && alone["odd"] == unread)
             guard case .skipped(let problem)? = alone["nights"] else { Issue.record("Nights still plays"); return }
             #expect(problem.contains("nightMarket"))
-            #expect(folders.installedMods(build: "test", off: ["nights"]).mods[1].info?.author == "Ann")
+            #expect(folders.installedMods(build: "test", switches: ModSwitches(off: ["nights"])).mods[1].info?.author == "Ann")
 
             // With nothing said, it's what the settings file has, as a run with no window uses.
             var settings = GameSettings()
-            settings.modsOff = ["bylaws", "nights"]
+            settings.mods.off = ["bylaws", "nights"]
             try settings.save(to: folders.settingsFile)
             #expect(folders.installed(build: "test").definitions.mods.isEmpty)
-            #expect(folders.installed(build: "test", off: ["nights"]).definitions.mods.map(\.id) == ["bylaws"])
+            #expect(folders.installed(build: "test", switches: ModSwitches(off: ["nights"])).definitions.mods.map(\.id) == ["bylaws"])
+            // With all of them off, each keeps its own switch, and one that's broken isn't looked at.
+            settings.mods = ModSwitches(mods: false, off: ["nights"])
+            try settings.save(to: folders.settingsFile)
+            #expect(folders.installed(build: "test").definitions.mods.isEmpty)
+            #expect(folders.installedMods(build: "test", switches: settings.mods).mods.allSatisfy { $0.state == .off })
+            #expect(GameSettings.load(folders.settingsFile).settings.mods.off == ["nights"])
             // A folder named outright is used whole.
             #expect(folders.installed(build: "test", mods: folders.modsFolder).definitions.mods.map(\.id) == ["bylaws", "nights"])
         }

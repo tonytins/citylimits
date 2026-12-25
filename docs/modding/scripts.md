@@ -20,7 +20,7 @@ function on_year(now)
 end
 ```
 
-A mod can be a script and nothing else. It has the one script; other `.lua` files are left alone, and the log names them. Settings, under Mods, says which mods have one, and switching a mod off switches off its script too.
+A mod can be a script and nothing else. It has the one script; other `.lua` files are left alone, and the log names them. That file is all it takes: Settings, under Mods, says `Has a script` for each mod with one. Switching a mod off switches off its script too, and switching off **Scripts** there plays every mod without its script, from the next city opened. What they remember is kept for when they're back.
 
 ## What it hears
 
@@ -72,7 +72,7 @@ When the mod is missing, the city keeps the memory for when it's back. Remove fr
 
 ## In a region
 
-The host's computer runs the scripts, once for each city there, whoever its mayor is and whether or not they're in. Nobody who joins needs the mod, or gets its script: they see what it did. A region keeps the scripts it began with, [as it does the rest of its mods](../server.md#the-regions-rules), so a script you change isn't used there until the host picks **Use My Mods**.
+The host's computer runs the scripts, once for each city there, whoever its mayor is and whether or not they're in. Nobody who joins needs the mod, or gets its script: they see what it did. A region keeps the scripts it began with, [as it does the rest of its mods](../server.md#the-regions-rules), so a script you change isn't used there until the host picks **Use My Mods**. The Scripts switch is for the cities you play alone and the regions you start: one that has scripts goes on running them.
 
 Each city's script has a `memory` and variables of its own, and only that city to read and order. It can deal with the city next door the way its mayor can, with `send` and [`power`](../server.md#power-contracts).
 
@@ -96,4 +96,4 @@ local ok, why = pcall(city.order, "tax " .. rate)
 
 ## Older versions
 
-A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. If the mod is no use like that, put `requires="scripts"` in its `<mod>`, and they skip it with a message.
+A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503.

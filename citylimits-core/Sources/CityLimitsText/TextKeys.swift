@@ -214,6 +214,12 @@ public enum SettingsText: String, TextKey {
     case modSkipped
     case modHasScript
     case modScriptStopped
+    case off
+    case modIsSkipped
+    case modScriptOff
+    case modScriptFailed
+    case addsServices
+    case modsFolderProblem
     case missingNote
     case missingHeld
     case missingUnknown
@@ -235,7 +241,7 @@ public enum SettingsText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .noMods, .modBy, .modSkipped, .modScriptStopped, .missingZones, .missingBuildings, .missingOrdinances, .missingServices, .removeTitle: 1
+        case .noMods, .modBy, .modSkipped, .modScriptStopped, .missingZones, .missingBuildings, .missingOrdinances, .missingServices, .addsServices, .modsFolderProblem, .removeTitle: 1
         default: 0
         }
     }

@@ -55,7 +55,7 @@ struct CityLimits {
         }
         let settings = SettingsKeeper(
             file: folders.settingsFile,
-            mods: ModsFolder(path: folders.modsFolder.path) { off in folders.installedMods(build: GitVersion.version, off: off) })
+            mods: ModsFolder(path: folders.modsFolder.path) { folders.installedMods(build: GitVersion.version, switches: $0) })
 
         SetConfigFlags([.vsyncHint, .windowResizable])
         InitWindow(settings.settings.windowWidth, settings.settings.windowHeight, "CityLimits")
@@ -89,7 +89,7 @@ struct CityLimits {
         }
         // The base game with the mods switched on now, for any city opened next: a new one, a saved
         // one, or a region's.
-        let installed = { folders.installed(build: GitVersion.version, off: settings.settings.modsOff) }
+        let installed = { folders.installed(build: GitVersion.version, switches: settings.settings.mods) }
         let definitions = { installed().definitions }
         // What the ticker says is always the player's own, whatever definitions the city has. What
         // was left out of either is logged.

@@ -184,14 +184,18 @@ struct CityModsTests {
             try "<mod version=\"1\" id=\"\(id)\" name=\"\(id.capitalized)\"\(attributes)/>".write(to: place.appendingPathComponent("mod.xml"), atomically: true, encoding: .utf8)
             try script?.write(to: place.appendingPathComponent("script.lua"))
         }
-        try make("aid", " requires=\"scripts\"", script: Data("memory = 1".utf8))
+        try make("aid", script: Data("memory = 1".utf8))
         try make("broken", script: Data([0x1B, 0xFF, 0xFE]))
         try make("off", script: Data("memory = 2".utf8))
         try make("plain", script: nil)
         try make("strange", " requires=\"wings\"", script: Data())
-        let loaded = SpecFolders.installedMods(folder, onto: .base, off: ["off"])
+        let loaded = SpecFolders.installedMods(folder, onto: .base, switches: ModSwitches(off: ["off"]))
         #expect(loaded.definitions.mods.map(\.id) == ["aid", "plain"] && loaded.definitions.mods.map(\.script) == ["memory = 1", nil])
         #expect(loaded.mods.map(\.hasScript) == [true, true, true, false, true] && loaded.mods.map { $0.state == .on } == [true, false, false, true, false])
+        // Without scripts, it's there all the same, so no city takes it for missing.
+        let quiet = SpecFolders.installedMods(folder, onto: .base, switches: ModSwitches(scripts: false, off: ["off"]))
+        #expect(quiet.definitions.mods.map(\.id) == ["aid", "broken", "plain"] && quiet.definitions.mods.allSatisfy { $0.script == nil })
+        #expect(quiet.mods.map(\.hasScript) == loaded.mods.map(\.hasScript))
         #expect(SpecFolders.skipped(loaded.mods) == [
             "The mod 'broken' was skipped: script.lua is not UTF-8 text.",
             "The mod 'strange' was skipped: mod.xml: line 1, <mod> requires: it needs wings, which this version of CityLimits doesn't have.",

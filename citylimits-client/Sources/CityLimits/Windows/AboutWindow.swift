@@ -84,21 +84,8 @@ final class AboutWindow {
         }
     }
 
-    // raylib's OpenURL waits for the browser's launcher, and the game with it.
     private func openSite() {
-        let launcher = Process()
-        launcher.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        #if os(macOS)
-        launcher.arguments = ["open", "https://" + Self.site]
-        #else
-        launcher.arguments = ["xdg-open", "https://" + Self.site]
-        #endif
-        launcher.terminationHandler = { ended in
-            guard ended.terminationStatus != 0 else { return }
-            let status = ended.terminationStatus
-            Task { @MainActor in warn("the browser couldn't be opened: its launcher ended with \(status)") }
-        }
-        do { try launcher.run() } catch { warn("the browser couldn't be opened: \(error)") }
+        do { _ = try Launcher(opening: "https://" + Self.site) } catch { warn("the browser couldn't be opened: \(error)") }
     }
 
     private func show(_ work: ThankedWork) {

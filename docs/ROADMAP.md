@@ -232,7 +232,7 @@ As feature bands of their own, in this order:
   - [x] Phase 2: a mod's script in a city played alone. One `script.lua` beside `mod.xml` hears each month and year, reads the city by the names petitions go by, orders commands, and has a memory that's saved with the city. The settings say which mods have one, and one that fails is stopped and named.
   - [x] Phase 3: the rest of what a script hears: disasters, petitions, ordinances, offers, deals, loans, and what it was refused, each with its details in one table; the console's cheats; and what it prints, in the developer console. Scripts that set each other off without end are stopped.
   - [x] Phase 4: scripts in regions, run by the host, once for each city. Players who join need nothing. The region keeps the scripts with its rules, and what they remember in its log. Everyone hears of a script's cheats, once for each mod and city while the region is open.
-  - [ ] Phase 5: an example, a relief fund for a city that's short after a disaster; the modding guide; and groundwork for 1.0.6xx, if its plan is agreed.
+  - [ ] Phase 5: the settings' Mods page as cards, after The Sims 4's pack settings, with a switch for all mods and one for scripts, and checkboxes on every page; an example, a relief fund for a city that's short after a disaster; the modding guide; and groundwork for 1.0.6xx, if its plan is agreed.
 - [ ] **1.0.6xx: Unlocks**, buildings a mayor earns with a good rating, as SimCity 4's are.
 
 Left for after that:
@@ -502,6 +502,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-25 | minor | 1.0.5xx, phase 5 begun: the Mods page as cards, with switches for all mods and for scripts, from a mock-up Tony Bark chose, and checkboxes throughout the settings. Mods no longer say `requires="scripts"`. |
 | 2026-12-25 | minor | 1.0.5xx, phase 4: a region's host runs its mods' scripts, for every city there. |
 | 2026-12-25 | minor | 1.0.5xx, phase 3: a mod's script hears of disasters, petitions, ordinances, deals, and loans, may use the console's cheats, and is heard in the developer console. |
 | 2026-12-25 | minor | 1.0.5xx, phase 2: a mod can bring a script, which hears each month and year in a city played alone, orders commands, and has a memory saved with the city. |
