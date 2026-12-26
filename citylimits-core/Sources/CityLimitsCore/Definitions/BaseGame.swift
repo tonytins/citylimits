@@ -13,7 +13,7 @@ public struct BaseGame: Sendable {
     static let readme = "README.md"
 
     /// The game's own, as it was installed.
-    public static let bundled = BaseGame(folder: (Bundle.module.resourceURL ?? Bundle.module.bundleURL).appendingPathComponent("Common"))
+    public static let bundled = BaseGame(folder: ResourceFolder.core.appendingPathComponent("Common"))
 
     let folder: URL
     /// What a city runs on.
@@ -23,12 +23,18 @@ public struct BaseGame: Sendable {
     /// Both again, with everything the game says and how it looks.
     let told: CityDefinitions
     let toldTicker: ModTicker
-    /// Why the game can't open a city, when its own files are missing or damaged.
+    /// What's wrong with the game's own files, when any are missing or damaged. None of them count then: a city
+    /// runs on the engine's numbers, with no ordinances, advisors, or news.
     public let problem: String?
 
     init(folder: URL) {
         self.folder = folder
         var (told, toldTicker) = (CityDefinitions.engine, ModTicker.blank)
+        guard FileManager.default.fileExists(atPath: folder.path) else {
+            (problem, self.told, self.toldTicker) = ("The game's own files are missing: '\(folder.path)' isn't there.", told, toldTicker)
+            (definitions, ticker) = (told, toldTicker)
+            return
+        }
         do throws(FormatError) {
             for name in Self.folderNames {
                 do throws(FormatError) {
@@ -137,23 +143,52 @@ extension CityDefinitions {
         return result
     }
 
-    /// What the engine itself has, before the game's files say what any of it costs or does. A city
-    /// isn't run on this: it's what the files are applied to, and all there is when they're damaged.
+    /// What the engine itself has: Micropolis' numbers for everything it builds, which the game's files are
+    /// applied to. It's what a city runs on when they're missing, so it says the same as they do, and a test
+    /// holds it to that. Change the game in the files, and then here.
     static let engine = CityDefinitions(
         // How many levels and land-value classes a zone has goes by the drawings on the tile sheet.
-        zones: [(TileUse.residential, 4, 4), (.commercial, 5, 4), (.industrial, 4, 2)].map { use, levels, classes in
+        zones: [
             ZoneSpec(
-                id: id(of: use), use: use, name: id(of: use), price: 0, populations: Array(repeating: 0, count: levels), valueClasses: classes, houses: 0,
-                tripsTo: [use])
-        },
-        plants: [TileUse.coalPowerPlant, .nuclearPowerPlant].map { PlantSpec(id: id(of: $0), use: $0, name: id(of: $0), price: 0, capacity: 1) },
-        services: [TileUse.fireStation, .policeStation].map { ServiceSpec(id: id(of: $0), use: $0, name: id(of: $0), price: 0, upkeep: 0) },
-        facilities: [TileUse.stadium, .seaport, .airport].map { FacilitySpec(id: id(of: $0), use: $0, name: id(of: $0), price: 0, demandCap: 0, pollution: 0) },
+                id: "residential", use: .residential, name: "Residential zone", price: 100,
+                populations: [16, 24, 32, 40], valueClasses: 4, houses: 8, tripsTo: [.commercial, .industrial]),
+            ZoneSpec(
+                id: "commercial", use: .commercial, name: "Commercial zone", price: 100,
+                populations: [1, 2, 3, 4, 5], valueClasses: 4, houses: 0, tripsTo: [.residential, .commercial, .industrial]),
+            ZoneSpec(
+                id: "industrial", use: .industrial, name: "Industrial zone", price: 100,
+                populations: [1, 2, 3, 4], valueClasses: 2, houses: 0, tripsTo: [.residential]),
+        ],
+        plants: [
+            PlantSpec(id: "coal", use: .coalPowerPlant, name: "Coal power plant", price: 3000, upkeep: 60, capacity: 700),
+            PlantSpec(id: "nuclear", use: .nuclearPowerPlant, name: "Nuclear power plant", price: 5000, upkeep: 100, capacity: 2000),
+        ],
+        services: [
+            ServiceSpec(id: "fire", use: .fireStation, name: "Fire station", price: 500, upkeep: 100),
+            ServiceSpec(id: "police", use: .policeStation, name: "Police station", price: 500, upkeep: 100),
+        ],
+        facilities: [
+            FacilitySpec(
+                id: "stadium", use: .stadium, name: "Stadium", price: 5000, upkeep: 50, demandCap: 500, pollution: 0,
+                influences: [InfluenceSpec(effect: .landValue, strength: 20, reach: 2)]),
+            FacilitySpec(
+                id: "seaport", use: .seaport, name: "Seaport", price: 3000, upkeep: 50, demandCap: 70, pollution: 100,
+                influences: [InfluenceSpec(effect: .landValue, strength: -20, reach: 2)]),
+            FacilitySpec(
+                id: "airport", use: .airport, name: "Airport", price: 10000, upkeep: 150, demandCap: 100, pollution: 100,
+                influences: [InfluenceSpec(effect: .landValue, strength: -30, reach: 3)]),
+        ],
+        // Micropolis' roads carry no power, but a city built on ones that do would go dark.
         infrastructure: InfrastructureSpec(
-            road: 0, bridge: 0, rail: 0, tunnel: 0, powerLine: 0, underwaterPowerLine: 0, park: 0, bulldozer: 0, clearing: 0),
+            road: 10, bridge: 50, rail: 20, tunnel: 100, powerLine: 5, underwaterPowerLine: 25, park: 10, parkUpkeep: 5,
+            bulldozer: 1, clearing: 1, roadCarriesPower: true, railCarriesPower: false),
+        // The tax cut residents ask for is only in the files, with the rest of what they ask for.
         economy: EconomySpec(
-            startingFunds: 0, taxRate: 0, lenders: ["acorn", "burrow", "hoard"].map { LenderSpec(id: $0, name: $0, amount: 1, interest: 0, years: 1) }),
+            startingFunds: 25000, taxRate: 7,
+            lenders: [
+                LenderSpec(id: "acorn", name: "Acorn Savings", amount: 1000, interest: 20, years: 10),
+                LenderSpec(id: "burrow", name: "Burrow & Sons", amount: 2500, interest: 20, years: 10),
+                LenderSpec(id: "hoard", name: "Hoard Capital", amount: 5000, interest: 20, years: 10),
+            ]),
         ordinances: [])
-
-    private static func id(of use: TileUse) -> String { SpecFormat.id(of: use) ?? "\(use)" }
 }

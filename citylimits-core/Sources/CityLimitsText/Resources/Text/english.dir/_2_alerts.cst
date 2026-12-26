@@ -58,5 +58,8 @@
 50.settingsResetKept ^Some settings couldn't be read, and are back to their defaults. The old file is kept as %s.^
 49.settingsReset ^Some settings couldn't be read, and are back to their defaults.^
 
-// The game's own files are missing or damaged. What's wrong with them is under it.
-52.gameDamagedTitle ^No City Can Be Opened^
+// The game's own files are missing or damaged, and what's wrong with them.
+52.gameDamagedTitle ^Some Of The Game Is Missing^
+53.gameDamaged ^Cities may have no ordinances, advisors, or news. Scenarios and Online are closed.
+
+%s^

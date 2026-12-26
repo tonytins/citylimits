@@ -172,9 +172,12 @@ enum Interface {
         return frame
     }
 
+    /// Whether the main menu, or the look every window needs, is missing.
+    static var isMissing: Bool { file("appearance.xml") == nil || file("mainmenu.uix") == nil }
+
     private static func file(_ path: String) -> URL? {
-        let url = Bundle.module.resourceURL?.appendingPathComponent("Interface").appendingPathComponent(path)
-        return url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+        let url = resources.appendingPathComponent("Interface").appendingPathComponent(path)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
     // The font at the size the interface is drawn at. One that's missing or can't be loaded is reported,
@@ -248,6 +251,9 @@ enum Interface {
         return script
     }
 }
+
+/// The folder of the game's own art, documents, and licences.
+let resources = ResourceFolder.named("CityLimits_CityLimits")
 
 /// The game's text, which the core's package carries.
 let gameText = GameText.english

@@ -9,6 +9,15 @@ public struct ModAdditions: Hashable, Sendable {
         (self.zoneTypes, self.buildings, self.ordinances, self.publicServices) = (zoneTypes, buildings, ordinances, publicServices)
     }
 
+    /// What the game's own files add to what the engine has. With the files missing, it's still the
+    /// game's, and not something a mod left that can be taken out of a city. A test holds it to the files.
+    static let games = ModAdditions(
+        buildings: ["tpaw-warehouse", CityDefinitions.solarPanel],
+        ordinances: [
+            "salesTax", "incomeTax", "legalizedGambling", "parkingFines", "neighbourhoodWatch", "smokeDetectors", "pollutionControls",
+            "energyConservation", "tourismPromotion", "industrialPromotion",
+        ])
+
     /// Everything there is in some definitions.
     init(in definitions: CityDefinitions) {
         self.init(
@@ -121,7 +130,7 @@ extension CitySimulation {
         return centres
     }
 
-    // Everything in the city that its definitions don't have. What a service was paid this year isn't
+    // Everything in the city that its definitions don't have, and that isn't the game's own. What a service was paid this year isn't
     // in it, since that goes by itself when the year is settled.
     private var leftBehind: ModAdditions {
         let placed = centresByType.keys
@@ -131,7 +140,7 @@ extension CitySimulation {
             buildings: Set(placed.filter { !$0.isZone }.map(\.id)).union(refused.compactMap(Petition.buildingID(ofDeal:))),
             ordinances: Set(ordinances.missing).union(ordinances.pickedLevels.keys).union(refused.filter { Petition.buildingID(ofDeal: $0) == nil }),
             publicServices: Set(budget.publicServiceFunding.keys))
-        return used.subtracting(ModAdditions(in: definitions))
+        return used.subtracting(ModAdditions(in: definitions)).subtracting(.games)
     }
 
     /// Takes everything a missing mod left out of the city: its buildings are cleared to bare ground,

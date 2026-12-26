@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.602
+
+- **The game opens even when some of its own files are gone.** It used to stop at launch if a whole folder was missing. Now the main menu says what's missing, and you can still play your cities. If the copy in `common` beside your settings is from the same version, it stands in for them. Without it, a city runs on Micropolis' numbers, with no ordinances, advisors, or news. Whatever your city had of those is kept, and comes back with the files. Scenarios and Online are closed until then.
+- **If its text or its windows are missing**, it says so on a plain screen.
+
 ## 1.0.600
 
 - **The game is laid out like a mod.** Its zones, plants, ordinances, advisors, news, and the rest are each a folder of XML, art, and words you can read, in `common` beside your settings. Copy one into `Mods` and change it to [make the game your own](docs/modding/README.md#the-base-games-files): the copy stays when the game updates, and has a switch in the settings like any mod. Nothing plays differently.

@@ -30,7 +30,7 @@ In `citylimits-converter/`:
 
 In `citylimits-core/`:
 
-- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, the built-in cities in its `Resources/Cities`, and the base game's numbers, words, and art in its [`Resources/Common`](citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), laid out as mods are and read by the same code. Change the game there, not in Swift.
+- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, the built-in cities in its `Resources/Cities`, and the base game's numbers, words, and art in its [`Resources/Common`](citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), laid out as mods are and read by the same code. Change the game there, not in Swift; `CityDefinitions.engine` keeps a copy of Micropolis' numbers for when the files are missing, and a test holds the two together.
 - `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of its `Resources/Text`, and the ticker's of the core's `Resources/Common/news`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
 - `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run, the scenario command, and making a challenge of a scenario, which need no window, and the debug switches, read through swift-configuration.
 - `Tests/CityLimitsCoreTests` covers the core and the command line, and `Tests/CityLimitsTextTests` the text and its tables.
@@ -141,6 +141,7 @@ Hold a click or a key for a frame, such as `mousedown 1`, `sleep 0.1`, `mouseup 
 - Match the package's Swift 6 language mode and its existing naming and formatting.
 - Use the resolved raylib-swift and Hudini sources in `citylimits-client/.build/checkouts` as the reference for their APIs. Both track their `main` branches.
 - Read input and update state before `BeginDrawing`, and keep drawing free of game changes.
+- Find a target's resources with `ResourceFolder`, never `Bundle.module`, which stops the game when their folder is missing. A test looks for it.
 - Load textures and fonts once, after `InitWindow`, and unload them before `CloseWindow`. A missing asset is reported, and the game carries on.
 - Keep dependencies few.
 

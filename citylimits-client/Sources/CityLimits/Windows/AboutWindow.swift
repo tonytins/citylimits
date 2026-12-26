@@ -35,9 +35,8 @@ enum ThankedWork: String, CaseIterable {
     }
 
     func licence() throws -> String {
-        guard let folder = Bundle.module.resourceURL else { throw CocoaError(.fileNoSuchFile) }
         // The form feeds the GPL has between its pages have no shape in the font.
-        return try String(contentsOf: folder.appendingPathComponent("Licences/\(rawValue).txt"), encoding: .utf8)
+        return try String(contentsOf: resources.appendingPathComponent("Licences/\(rawValue).txt"), encoding: .utf8)
             .replacingOccurrences(of: "\u{0C}", with: "")
     }
 }

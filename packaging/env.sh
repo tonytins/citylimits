@@ -6,7 +6,7 @@
 #   ROOT         the repository's root
 #   APP          CityLimits, the name of the app, its desktop entry, and its Mac bundle
 #   EXE          citylimits, the game's executable
-#   RESOURCES    the folders SwiftPM's Bundle.module reads beside the executable, one for each
+#   RESOURCES    the folders of resources the game reads beside the executable, one for each
 #                target with resources, as "<name>:<where its files are in the repository>"
 #   SUFFIX       what those folders' names end in: resources, or bundle on a Mac
 #   DIST         where the packages go (default: $ROOT/dist/release)
@@ -71,7 +71,7 @@ build_app() {
 }
 
 # Puts what a player needs in a folder: the game; its resources (only the files git tracks, so
-# nothing local slips in), in the folders Bundle.module looks for beside the executable; the
+# nothing local slips in), in the folders the game looks for beside the executable; the
 # readme, the changelog, and the licence.
 stage() {
     local dest="$1" entry folder source file
@@ -90,10 +90,8 @@ stage() {
     done
 }
 
-# Checks a staged game's resources are where it looks for them. Bundle.module prefers a folder
-# beside the executable, and falls back to the build folder this machine built it in, so a
-# package missing them would still run here and fail for everyone else; hence the files are
-# checked, not only the game run.
+# Checks a staged game's resources are where it looks for them. It runs without most of
+# them, only with less in it, so the files are checked, not only the game run.
 check_resources() {
     local folder="$1" game="CityLimits_CityLimits.$SUFFIX" file
     for file in "$game"/{Assets/tiles.png,Assets/tower.png,Interface/newcity.uix,Interface/appearance.xml,Interface/fonts/Figtree-Medium.ttf,Interface/fonts/Figtree-Bold.ttf,Interface/fonts/OFL.txt,Licences/CityLimits.txt,Licences/Micropolis.txt} \

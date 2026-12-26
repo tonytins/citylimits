@@ -28,7 +28,7 @@ struct CityLimits {
         case .window(let seed):
             runWindow(
                 seed: seed, folders: folders, builtInScenarios: scenarios,
-                assetsFolder: Bundle.module.url(forResource: "Assets", withExtension: nil),
+                assetsFolder: resources.appendingPathComponent("Assets"),
                 recorder: switches.uiSnapshot.map(ScreenRecorder.init))
         }
     }
@@ -44,7 +44,7 @@ struct CityLimits {
     /// Opens the window: the loading screen, which loads the game, then the main menu, and the cities chosen from it,
     /// until the player quits or closes the window. A seed from the command line is what
     /// new land starts from. A recorder writes what's on the screen each frame it changes.
-    static func runWindow(seed: Int32?, folders: GameFolders, builtInScenarios: URL, assetsFolder: URL?, recorder: ScreenRecorder?) {
+    static func runWindow(seed: Int32?, folders: GameFolders, builtInScenarios: URL, assetsFolder: URL, recorder: ScreenRecorder?) {
         if let problem = folders.problem { warn(problem) }
         for folder in [folders.modsFolder, folders.scenariosFolder] {
             do {
@@ -65,6 +65,13 @@ struct CityLimits {
         }
         SetWindowMinSize(800, 600)
         SetTargetFPS(60)
+        if let missing = MissingScreen.missing {
+            for problem in gameText.problems { warn(problem) }
+            warn("\(missing) The game's own files are looked for in \(resources.path)")
+            MissingScreen.run(missing)
+            CloseWindow()
+            exit(1)
+        }
         // Escape cancels a stroke or opens the menu, so it can't also close the game.
         SetExitKey(.null)
         // Fullscreen is read at the start only; the settings say it waits for the next one.
@@ -78,7 +85,7 @@ struct CityLimits {
         let (skipsIntro, isMoving) = (settings.settings.skipIntro, settings.settings.movingSkyline)
         let loading = LoadingScreen(skyline: skyline, isMoving: isMoving, shortest: skipsIntro ? 0 : LoadingScreen.moment)
 
-        let assets = GameAssets(folder: assetsFolder ?? URL(fileURLWithPath: "Assets"))
+        let assets = GameAssets(folder: assetsFolder)
         // The game's own challenges, then the player's.
         let scenarioFolders = [builtInScenarios, folders.scenariosFolder]
         // The player's cities, then the game's own.

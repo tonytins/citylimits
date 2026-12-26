@@ -60,10 +60,19 @@ struct GameTextTests {
         ]))
     }
 
-    @Test(arguments: [nil, URL(fileURLWithPath: "/nowhere/at/all")])
-    func aMissingFolderIsReportedOnce(folder: URL?) {
-        let text = GameText(folder: folder)
-        #expect(text.problems.count == 1)
+    // The news is kept apart from the rest, and either can be there without the other.
+    @Test func theRestOfTheTextIsThereWithoutTheNews() {
+        let tables = ResourceFolder.named("CityLimitsCore_CityLimitsText").appendingPathComponent("Text/english.dir")
+        let text = GameText(folder: tables, and: URL(fileURLWithPath: "/nowhere/at/all"))
+        #expect(!text.isMissing && text.string(AlertText.notSavedTitle) == GameText.english.string(AlertText.notSavedTitle))
+        #expect(text.problems.first?.hasPrefix("The game's text couldn't be read from /nowhere/at/all") == true)
+        // A disaster is still told of, in plainer words.
+        #expect(text.ticker(with: .blank).string(.fireReported) == "Fire Reported" && text.ticker(with: .blank).headlines.flavour.isEmpty)
+    }
+
+    @Test func aMissingFolderIsReportedOnce() {
+        let text = GameText(folder: URL(fileURLWithPath: "/nowhere/at/all"))
+        #expect(text.problems.count == 1 && text.isMissing)
         #expect(text.string(AlertText.notSavedTitle) == "2.notSavedTitle")
     }
 

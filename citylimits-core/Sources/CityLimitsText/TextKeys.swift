@@ -70,10 +70,11 @@ public enum AlertText: String, TextKey {
     case settingsResetKept
     /// The game's own files are missing or damaged, so no city can be opened.
     case gameDamagedTitle
+    case gameDamaged
 
     public var variables: Int {
         switch self {
-        case .badFileName, .replaceCity, .autosaved, .settingsResetKept, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport, .backedUp, .notBackedUp, .leaveForEarlier, .scriptStopped, .lendersFirst, .lendersFirstWithBackup: 1
+        case .badFileName, .replaceCity, .autosaved, .settingsResetKept, .leaveForMenu, .hasChanges, .modsSkipped, .replaceExport, .backedUp, .notBackedUp, .leaveForEarlier, .scriptStopped, .gameDamaged, .lendersFirst, .lendersFirstWithBackup: 1
         case .challengeWon, .meetGoals, .saved, .leaveForCity, .exported, .openAutosave, .autosaveUnreadable: 2
         case .savedKeepingOld: 3
         case .challengeLost: 5

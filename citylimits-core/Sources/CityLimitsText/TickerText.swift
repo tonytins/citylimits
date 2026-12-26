@@ -11,8 +11,13 @@ public struct TickerText: Sendable {
     private let text: GameText
     private let messages: [CityMessage: String]
 
-    /// A message in a mod's words, or the game's.
-    public func string(_ message: CityMessage) -> String { messages[message] ?? text.string(message) }
+    /// A message in a mod's words, or the game's. With the game's news missing, it's what happened by its
+    /// name in the code, such as `Fire Reported`, since a disaster has to be told.
+    public func string(_ message: CityMessage) -> String { messages[message] ?? text.lines(message).first ?? Self.plain(message) }
+
+    private static func plain(_ message: CityMessage) -> String {
+        GameText.headlineCase(message.rawValue.reduce(into: "") { $0 += $1.isUppercase ? " \($1)" : "\($1)" })
+    }
 
     init(_ text: GameText, mods: ModTicker) {
         self.text = text

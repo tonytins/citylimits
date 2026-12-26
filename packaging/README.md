@@ -19,13 +19,13 @@ Swift builds for the machine it runs on, so each script runs on its own platform
 `env.sh` sets up every script. It builds the game in release, reads the version from the built game (`citylimits --version`, less its build metadata: the major.minor.patch GitVersion works out, the one the changelog uses), and stages a folder with:
 
 - the game, `citylimits`;
-- the folders SwiftPM's `Bundle.module` looks for beside the executable, one for each target with resources, holding only the files git tracks:
+- the folders SwiftPM makes for resources, one for each target that has any, which the game looks for beside the executable (`ResourceFolder`), holding only the files git tracks:
   - `CityLimits_CityLimits.resources/`, the game's art in `Assets/`, interface documents in `Interface/`, and the licences in `Licences/`;
-  - `CityLimitsCore_CityLimitsCore.resources/`, the built-in scenarios in `Scenarios/`, the cities in `Cities/`, and the base game's numbers, words, and art in `Common/`, without which no city opens;
+  - `CityLimitsCore_CityLimitsCore.resources/`, the built-in scenarios in `Scenarios/`, the cities in `Cities/`, and the base game's numbers, words, and art in `Common/`, without which a city has only what's in the code;
   - `CityLimitsCore_CityLimitsText.resources/`, the game's text in `Text/`;
 - the readme, the changelog, and the licence (`LICENSE`).
 
-Each script then checks the staged resources are there and runs the staged game with no window: its version, `scenario list`, and the Aftershock scenario, which reads a scenario and a saved city from the resources. `Bundle.module` falls back to the `.build` folder the game was built in, so a package missing its resources would still run on the machine that built it; that's why the files are checked, not only the game run. The window isn't opened. Tools are downloaded only at pinned versions, and a file whose SHA-256 isn't the published one is refused.
+Each script then checks the staged resources are there and runs the staged game with no window: its version, `scenario list`, and the Aftershock scenario, which reads a scenario and a saved city from the resources. The game runs without most of them, only with less in it, so the files are checked too. The window isn't opened. Tools are downloaded only at pinned versions, and a file whose SHA-256 isn't the published one is refused.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |

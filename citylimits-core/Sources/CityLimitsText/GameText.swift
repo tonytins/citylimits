@@ -22,29 +22,29 @@ public struct GameText: Sendable {
     /// The game's text in English, the only language so far, from the tables in `Resources/Text`, and
     /// the ticker's, which are with the rest of its news in the base game's folders.
     public static let english = GameText(
-        folder: Bundle.module.url(forResource: "english", withExtension: "dir", subdirectory: "Text"), and: BaseGame.bundled.newsTables)
+        folder: ResourceFolder.named("CityLimitsCore_CityLimitsText").appendingPathComponent("Text/english.dir"), and: BaseGame.bundled.newsTables)
 
-    /// Reads the tables in `folder`, and in `others`. Without a folder, or with one that can't be read,
-    /// all the text is missing.
-    public init(folder: URL?, and others: URL? = nil) {
-        guard let folder else {
-            self.init(directory: CSTDirectory(tables: [:]), reading: ["The game's text is missing: its folder wasn't found"])
-            return
-        }
-        do {
-            let main = try CSTDirectory(contentsOf: folder), more = try others.map { try CSTDirectory(contentsOf: $0) }
-            let directory = CSTDirectory(tables: main.tables.merging(more?.tables ?? [:]) { mine, _ in mine })
-            self.init(directory: directory, reading: (main.problems + (more?.problems ?? [])).map { problem in
-                switch problem {
-                case .repeatedTable(let id, let file): "Text/\(file) is skipped: another file is table \(id) already"
+    /// Reads the tables in `folder`, and in `others`. The text in one that can't be read is missing.
+    public init(folder: URL, and others: URL? = nil) {
+        var (tables, reading) = ([Int: CSTTable](), [String]())
+        for folder in [folder] + (others.map { [$0] } ?? []) {
+            do {
+                let directory = try CSTDirectory(contentsOf: folder)
+                tables.merge(directory.tables) { mine, _ in mine }
+                reading += directory.problems.map { problem in
+                    switch problem {
+                    case .repeatedTable(let id, let file): "Text/\(file) is skipped: another file is table \(id) already"
+                    }
                 }
-            })
-        } catch {
-            self.init(
-                directory: CSTDirectory(tables: [:]),
-                reading: ["The game's text couldn't be read from \(folder.path): \(error.localizedDescription)"])
+            } catch {
+                reading.append("The game's text couldn't be read from \(folder.path): \(error.localizedDescription)")
+            }
         }
+        self.init(directory: CSTDirectory(tables: tables), reading: reading)
     }
+
+    /// Whether the text of the game's windows and menus is missing, so there's nothing to read them by.
+    public var isMissing: Bool { directory.table(for: ButtonText.table) == nil }
 
     init(directory: CSTDirectory) { self.init(directory: directory, reading: []) }
 

@@ -116,15 +116,21 @@ public struct GameFolders: Sendable {
         return (loaded.mods, loaded.problems)
     }
 
-    private func load(build: String, _ folder: URL, _ switches: ModSwitches) -> SpecFolders.LoadedMods {
-        if let problem = BaseGame.bundled.problem { return (.base, ModTicker(), [], [problem]) }
+    // When the game's own files are missing or damaged, the copy this build wrote in `common/` stands in for
+    // them, and with none, the engine's own numbers do. The main menu says so, not the problems.
+    func load(build: String, _ folder: URL, _ switches: ModSwitches, game: BaseGame = .bundled) -> SpecFolders.LoadedMods {
         var problems: [String] = []
-        do throws(FormatError) {
-            try SpecFolders.refreshBase(commonFolder, build: build)
-        } catch {
-            problems.append(error.message)
+        var base = (definitions: game.definitions, ticker: game.ticker, problems: [String]())
+        if game.problem == nil {
+            do throws(FormatError) {
+                try SpecFolders.refreshBase(commonFolder, build: build, from: game)
+            } catch {
+                problems.append(error.message)
+            }
         }
-        let base = SpecFolders.loadBase(commonFolder)
+        if game.problem == nil || SpecFolders.isBase(commonFolder, from: build) {
+            base = SpecFolders.loadBase(commonFolder, game: game)
+        }
         problems += base.problems
         let loaded = SpecFolders.installedMods(folder, onto: base.definitions, ticker: base.ticker, switches: switches)
         return (loaded.definitions, loaded.ticker, loaded.mods, problems + loaded.problems)

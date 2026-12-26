@@ -61,6 +61,20 @@ struct CityModsTests {
         #expect(definitions.mods.map(\.added) == [Self.left, ModAdditions(zoneTypes: ["flats"])])
     }
 
+    // With the game's own files missing, Remove from City would take its buildings out for good.
+    @Test func whatTheGameAddsIsNeverAMissingMods() throws {
+        #expect(ModAdditions.games == ModAdditions(in: .base).subtracting(ModAdditions(in: .engine)))
+        let city = CitySimulation(map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 5)
+        try #require(city.perform(.build(BuildStroke(.smallBuilding, 10, 10, type: CityDefinitions.solarPanel))).wasTaken)
+        try #require(city.perform(.setOrdinance("parkingFines", enacted: true)) == .done)
+        let without = try Self.reopened(city, .engine)
+        #expect(without.notes.isEmpty && without.city.missingMods.isEmpty && !without.city.ordinances.isEnacted("parkingFines"))
+        #expect(without.city.perform(.removeMod(MissingMod.unknownID)) == .refused(.modNotMissing))
+        // They're all back with the files.
+        let back = try Self.reopened(without.city).city
+        #expect(back.ordinances.isEnacted("parkingFines") && back.definitions.building(of: back.map[10, 10], on: back.map)?.id == CityDefinitions.solarPanel)
+    }
+
     @Test func aMissingModIsNamedAndRememberedThroughSaves() throws {
         let definitions = try Self.withCampus()
         let city = try Self.city(definitions)

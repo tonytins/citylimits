@@ -182,8 +182,6 @@ final class MainMenu {
     /// Offers the autosave of a city that was open when the game closed, if there's a note of one.
     /// Call after `show`.
     func offerUnsaved(_ note: UnsavedNote) {
-        // Kept for when it can be opened.
-        guard !Self.isDamaged else { return }
         do throws(FormatError) {
             guard let name = try note.read() else { return }
             if let city = load.city(inFileNamed: name) { return unsaved = (note, city) }
@@ -194,14 +192,15 @@ final class MainMenu {
         forget(note)
     }
 
-    // With the game's own files damaged, there's no city to open, only what's wrong to read.
+    // Without the game's own files, a city is only as good as what stands in for them. A challenge or a
+    // region has to go by the game's own numbers, as others will.
     private static var isDamaged: Bool { BaseGame.bundled.problem != nil }
 
     private func tellOfDamage() {
         guard tellsOfDamage, let problem = BaseGame.bundled.problem else { return }
         tellsOfDamage = false
         warn(problem)
-        tell(gameText.string(AlertText.gameDamagedTitle), problem)
+        tell(gameText.string(AlertText.gameDamagedTitle), gameText.string(AlertText.gameDamaged, problem))
     }
 
     // Settings that couldn't be read are written over the next time they're saved, so the player hears first.
@@ -377,8 +376,8 @@ final class MainMenu {
 
     private func isEnabled(_ item: Item) -> Bool {
         switch item {
-        case .newGame, .online: !Self.isDamaged
-        case .loadGame: load.hasCities && !Self.isDamaged
+        case .online: !Self.isDamaged
+        case .loadGame: load.hasCities
         case .scenarios: scenarios.hasScenarios && !Self.isDamaged
         case .photoAlbum: album.hasPhotos
         default: true

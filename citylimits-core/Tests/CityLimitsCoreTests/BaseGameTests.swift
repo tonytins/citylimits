@@ -26,15 +26,15 @@ struct BaseGameTests {
         #expect(Set(found) == Set(BaseGame.folderNames + [BaseGame.readme]) && Set(BaseGame.folderNames).count == BaseGame.folderNames.count)
     }
 
-    // What the engine starts from is only there for the files to go over.
-    @Test func theFilesSayEverythingTheEngineLeavesOpen() {
+    // With no files to read, a city is run on what's in the code, so it has to say the same.
+    @Test func theEngineHasTheFilesNumbers() {
         let (game, engine) = (Self.bundled.definitions, CityDefinitions.engine)
-        for (use, zone) in game.zones { #expect(zone.name != engine.zone(use).name && zone.price > 0 && !zone.populations.contains(0)) }
-        for (use, plant) in game.plants { #expect(plant.name != engine.plants[use]?.name && plant.price > 0 && plant.capacity > 1) }
-        for (use, service) in game.services { #expect(service.name != engine.services[use]?.name && service.price > 0 && service.upkeep > 0) }
-        for (use, facility) in game.facilities { #expect(facility.name != engine.facilities[use]?.name && facility.price > 0) }
-        #expect(zip(game.economy.lenders, engine.economy.lenders).allSatisfy { $0.name != $1.name && $0.amount > 1 && $0.interest > 0 })
-        #expect(game.economy.startingFunds > 0 && game.economy.taxRate > 0 && game.infrastructure.road > 0 && game.infrastructure.clearing > 0)
+        #expect(engine.zones == game.zones && engine.plants == game.plants && engine.services == game.services && engine.facilities == game.facilities)
+        #expect(engine.infrastructure == game.infrastructure)
+        var economy = game.economy
+        economy.taxCut = nil
+        #expect(engine.economy == economy)
+        #expect(engine.ordinances.isEmpty && engine.buildings.isEmpty && engine.advisors.isEmpty && engine.petitioners.isEmpty)
     }
 
     // A city goes by neither, so a mod's words and art are told from the game's.
@@ -105,9 +105,10 @@ struct BaseGameTests {
         }
     }
 
-    @Test func aDamagedGameSaysWhichFileAndHasNoCities() throws {
+    @Test func aDamagedGameSaysWhichFileAndRunsOnTheEnginesNumbers() throws {
         try Fixtures.withTemporaryFolder { folder in
-            #expect(BaseGame(folder: folder.appendingPathComponent("nowhere")).problem?.contains("zones: it has no mod.xml") == true)
+            let missing = BaseGame(folder: folder.appendingPathComponent("nowhere"))
+            #expect(missing.problem?.hasPrefix("The game's own files are missing") == true && missing.definitions == .engine)
             let copy = folder.appendingPathComponent("Common")
             try FileManager.default.copyItem(at: Self.bundled.folder, to: copy)
             #expect(BaseGame(folder: copy).problem == nil && BaseGame(folder: copy).definitions == .base)
@@ -118,9 +119,54 @@ struct BaseGameTests {
             let damaged = BaseGame(folder: copy)
             #expect(damaged.problem?.contains("power: plants.xml: ") == true && damaged.definitions == .engine)
 
-            // It can still be asked for a city, which stands empty rather than stopping the game.
             let city = CitySimulation(map: TerrainGenerator.generate(seed: 1), seed: 1, definitions: damaged.definitions)
             for _ in 0..<200 { city.tick() }
         }
+    }
+
+    // The copy in `common/` has everything the game's own files did, but only this version's is as good.
+    @Test func theCopyInCommonStandsInForMissingFiles() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            let folders = GameFolders.beside(folder), missing = BaseGame(folder: folder.appendingPathComponent("nowhere"))
+            func load(_ build: String) -> SpecFolders.LoadedMods { folders.load(build: build, folders.modsFolder, ModSwitches(), game: missing) }
+            let without = load("1")
+            #expect(without.definitions == .engine && without.ticker == .blank && without.problems.isEmpty)
+
+            try SpecFolders.refreshBase(folders.commonFolder, build: "1")
+            let with = load("1")
+            #expect(with.problems.isEmpty && with.definitions.ordinances == CityDefinitions.base.ordinances && with.definitions.building("solar-panel") != nil)
+            #expect(with.definitions.advisors.allSatisfy { $0.role != nil && $0.portrait != nil } && with.ticker.messages.count == CityMessage.allCases.count)
+            #expect(load("2").definitions == .engine)
+            #expect(FileManager.default.fileExists(atPath: folders.commonFolder.appendingPathComponent("zones/zones.xml").path))
+        }
+    }
+
+    @Test func aResourceFolderIsFoundByEitherEndingOrSaidToBeMissing() throws {
+        try Fixtures.withTemporaryFolder { folder in
+            for (name, ending) in [("Mac_Mac", "bundle"), ("Linux_Linux", "resources")] {
+                let made = folder.appendingPathComponent("\(name).\(ending)")
+                try FileManager.default.createDirectory(at: made, withIntermediateDirectories: true)
+                try "here".write(to: made.appendingPathComponent("file.txt"), atomically: true, encoding: .utf8)
+                let found = ResourceFolder.find(name, in: [folder.appendingPathComponent("elsewhere"), folder])
+                #expect(try String(contentsOf: found.appendingPathComponent("file.txt"), encoding: .utf8) == "here")
+            }
+            #expect(!FileManager.default.fileExists(atPath: ResourceFolder.find("Nobody_Nobody", in: [folder]).path))
+            #expect(!FileManager.default.fileExists(atPath: ResourceFolder.find("Nobody_Nobody", in: []).path))
+        }
+    }
+
+    // It stops the game when a folder is missing, where `ResourceFolder` lets it say so.
+    @Test func nothingGoesByBundleModule() throws {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        var read = 0
+        for package in try FileManager.default.contentsOfDirectory(atPath: root.path) where package.hasPrefix("citylimits-") {
+            let sources = root.appendingPathComponent(package).appendingPathComponent("Sources")
+            for case let file as URL in try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)) where file.pathExtension == "swift" {
+                read += 1
+                #expect(try !String(contentsOf: file, encoding: .utf8).contains("Bundle.module."), "\(file.path)")
+            }
+        }
+        #expect(read > 100)
     }
 }

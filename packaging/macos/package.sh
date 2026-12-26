@@ -20,7 +20,7 @@ build_app --arch arm64 --arch x86_64
 BASENAME="citylimits-$VERSION-macos-universal"
 echo "==> $APP $VERSION for macOS (arm64 and x86_64)"
 
-# The game goes in Contents/MacOS, and everything else in Contents/Resources: Bundle.module looks for
+# The game goes in Contents/MacOS, and everything else in Contents/Resources: the game looks for
 # the folders of resources there, and codesign refuses an app with anything beside Contents.
 SUFFIX=bundle
 STAGE="$WORK/macos/$BASENAME"

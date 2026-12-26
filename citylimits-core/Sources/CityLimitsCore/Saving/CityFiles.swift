@@ -29,7 +29,7 @@ public enum CityFiles {
 
     /// The cities that come with the game. They're read and never written: a city opened from one is
     /// the player's own from then on, and saved with theirs.
-    public static let builtInFolder = (Bundle.module.resourceURL ?? Bundle.module.bundleURL).appendingPathComponent("Cities")
+    public static let builtInFolder = ResourceFolder.core.appendingPathComponent("Cities")
 
     // MARK: Writing
 

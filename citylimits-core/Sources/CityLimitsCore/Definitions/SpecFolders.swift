@@ -256,13 +256,18 @@ public enum SpecFolders {
         }
     }
 
+    /// Whether `common/` holds the copy a build wrote, by the stamp in it.
+    static func isBase(_ folder: URL, from build: String) -> Bool {
+        (try? String(contentsOf: folder.appendingPathComponent(versionStamp), encoding: .utf8))?.trimmingWhitespace == build
+    }
+
     /// Writes a copy of the base game's folders into `common/`, once for each build, by the stamp in
     /// `version.txt`. Returns whether it wrote them.
     @discardableResult
     static func refreshBase(_ folder: URL, build: String, from game: BaseGame = .bundled) throws(FormatError) -> Bool {
         let files = FileManager.default
         let stamp = folder.appendingPathComponent(versionStamp)
-        if let written = try? String(contentsOf: stamp, encoding: .utf8), written.trimmingWhitespace == build { return false }
+        if isBase(folder, from: build) { return false }
         do {
             try files.createDirectory(at: folder, withIntermediateDirectories: true)
             for name in BaseGame.folderNames + [BaseGame.readme] {
