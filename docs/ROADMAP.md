@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-26 · **Change:** minor (Scripts see and hear more) · **Stage:** beta
+> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-26 · **Change:** minor (City Limits of Tomorrow moves to 1.1) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -239,9 +239,10 @@ As feature bands of their own, in this order:
     - [x] First, a game that opens with its own files missing: on the copy in `common/`, or on Micropolis' numbers, kept in Swift for that alone.
   - [x] Phase 3: change more of it: a script has things going in a city, such as a festival, for a time or until it's lifted, with what an ordinance can change and a line in the budget. The groundwork for unlocks is in, where nobody sees it: what it takes, and what a city has earned.
   - [x] Phase 4: speak up, with headlines, questions, and a window of a mod's own. Questions are for a city played alone at first, and wait in the save until they're answered. Nothing a mod says opens by itself.
-  - [ ] Phase 5: City Limits of Tomorrow, a pack that fleshes out TPaw and gives Draxon Tigerpaw a face, sort of, made with only what any modder gets, and the several files and settings it needs. The game's tone is settled ahead of it.
+  - [ ] Phase 5: what a bigger mod needs, City Limits of Tomorrow among them: a script in several files, settings the player picks in the game, and the face of whoever is asking on a question or a mod's window.
 - [ ] **1.0.7xx: Unlocks**, buildings a mayor earns as the city grows or does well, and never loses once they're earned. The stadium, the airport, and the seaport start out locked. The band's final phase is 1.1.
-- [ ] **1.1** introduces unlocks, and with them a Film Commission, whose plan is still to be fleshed out.
+- [ ] **1.1** introduces unlocks, and with them City Limits of Tomorrow, a pack that fleshes out TPaw, made with only what any modder gets and switched off until the player turns it on. The MultiPhone sold because it was simple, and Draxon Tigerpaw can't think how to top it, so he launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. He's seen up to his grin, and no further.
+- [ ] **1.2** brings a Film Commission, whose plan is still to be fleshed out.
 
 Left for after that:
 
@@ -510,7 +511,8 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-26 | minor | 1.0.6xx, phase 4 done: mods' scripts have headlines, questions for the mayor, and a window each, in Meet and on the ticker. Questions are for a city played alone, and the rest is in regions too. What's left of the band is City Limits of Tomorrow, which Tony Bark is planning. |
+| 2026-12-26 | minor | Tony Bark changed what's next: City Limits of Tomorrow moves to 1.1, with unlocks, and the Film Commission to 1.2. 1.0.6xx ends on what a bigger mod needs instead: several script files, settings, and faces on questions. |
+| 2026-12-26 | minor | 1.0.6xx, phase 4 done: mods' scripts have headlines, questions for the mayor, and a window each, in Meet and on the ticker. Questions are for a city played alone, and the rest is in regions too. What was left of the band then was City Limits of Tomorrow. |
 | 2026-12-26 | minor | 1.0.6xx, phase 3 done: mods' scripts have effects going in a city, saved with it and paid from its budget, and none of it is a cheat. A city can keep what it has unlocked, though nothing is locked yet. |
 | 2026-12-26 | minor | 1.0.6xx, phase 2 done: scripts read and hear more of the city. Micropolis' numbers in Swift are free to differ from the game's files, as Tony Bark meant them to, and the test for them checks that a city works on them. |
 | 2026-12-26 | minor | 1.0.6xx, phase 2 begun: the game no longer stops at launch when a folder of its own files is missing. Micropolis' numbers are in Swift as a fallback, as Tony Bark asked, and roads carry power in it. Feature bands are a guide now, after how .NET uses them. |
