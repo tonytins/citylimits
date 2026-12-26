@@ -25,9 +25,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP=CityLimits
 EXE=citylimits
 RESOURCES=(
-    CityLimits_CityLimits:citylimits-client/Sources/CityLimits/Resources
-    CityLimitsCore_CityLimitsCore:citylimits-core/Sources/CityLimitsCore/Resources
-    CityLimitsCore_CityLimitsText:citylimits-core/Sources/CityLimitsText/Resources
+    CityLimits_CityLimits:src/citylimits-client/Sources/CityLimits/Resources
+    CityLimitsCore_CityLimitsCore:src/citylimits-core/Sources/CityLimitsCore/Resources
+    CityLimitsCore_CityLimitsText:src/citylimits-core/Sources/CityLimitsText/Resources
 )
 SUFFIX=resources
 export ROOT APP EXE
@@ -55,9 +55,9 @@ export BUILD_SHA
 # packages are named for the major.minor.patch, as the changelog is.
 build_app() {
     local printed
-    swift build --package-path "$ROOT/citylimits-client" -c release --product "$EXE" "$@" \
+    swift build --package-path "$ROOT/src/citylimits-client" -c release --product "$EXE" "$@" \
         || fail "couldn't build the game."
-    BIN="$(swift build --package-path "$ROOT/citylimits-client" -c release "$@" --show-bin-path)/$EXE"
+    BIN="$(swift build --package-path "$ROOT/src/citylimits-client" -c release "$@" --show-bin-path)/$EXE"
     [[ -x "$BIN" || -x "$BIN.exe" ]] || fail "the build has no $EXE in $(dirname "$BIN")."
     if [[ -n "${CITYLIMITS_VERSION:-}" ]]; then
         VERSION="$CITYLIMITS_VERSION"

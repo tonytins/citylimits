@@ -16,49 +16,49 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Trying something out in a running city, or adding a command | [docs/console.md](docs/console.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
-CityLimits is eight Swift packages side by side, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-scripts/`, mods' scripts in Lua, over the core alone, which the server and the game run; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone, with only its tests using the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
+CityLimits is eight Swift packages side by side in `src/`, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-scripts/`, mods' scripts in Lua, over the core alone, which the server and the game run; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone, with only its tests using the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
 
-In `citylimits-files/`:
+In `src/citylimits-files/`:
 
 - `Sources/CityLimitsFiles` holds the city and challenge file, its boxes and their fields, its JSON, and the Micropolis city it starts with, described in [docs/city-file.md](docs/city-file.md), and what a photo of a city says of it, described in [docs/saving.md](docs/saving.md#photos). It knows what a file holds and nothing of what it means to a city: that's the core's `Saving/`. It depends on no other package, and the core passes on its `JSON` and `FormatError`.
 - `Tests/CityLimitsFilesTests` covers it, and holds the page and the schema to the code's own list of fields.
 
-In `citylimits-converter/`:
+In `src/citylimits-converter/`:
 
 - `Sources/CityLimitsConverter` is the program, `citylimits-converter`, which turns one kind of city or challenge file into another, and those from 0.6 and 0.7 into today's, by moving what they hold. `EarlyFile.swift` is the only code that knows the early ones, whose examples are in its tests' `Fixtures/`. Anything that has to open a city belongs in the game.
 - `Tests/CityLimitsConverterTests` covers it and its command line.
 
-In `citylimits-core/`:
+In `src/citylimits-core/`:
 
-- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, the built-in cities in its `Resources/Cities`, and the base game's numbers, words, and art in its [`Resources/Common`](citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), laid out as mods are and read by the same code. Change the game there, not in Swift; `CityDefinitions.engine` has Micropolis' numbers for when the files are missing, and needn't follow them.
+- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, the built-in cities in its `Resources/Cities`, and the base game's numbers, words, and art in its [`Resources/Common`](src/citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), laid out as mods are and read by the same code. Change the game there, not in Swift; `CityDefinitions.engine` has Micropolis' numbers for when the files are missing, and needn't follow them.
 - `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of its `Resources/Text`, and the ticker's of the core's `Resources/Common/news`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
 - `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run, the scenario command, and making a challenge of a scenario, which need no window, and the debug switches, read through swift-configuration.
 - `Tests/CityLimitsCoreTests` covers the core and the command line, and `Tests/CityLimitsTextTests` the text and its tables.
 
-In `citylimits-client/`:
+In `src/citylimits-client/`:
 
 - `Sources/CityLimits` holds the game: the window, the sessions, and the drawing. `Play/CityScreen.swift` is the city on the screen that the sessions share; `Play/PlaySession.swift` and `Edit/EditorSession.swift` are the sessions, with `Land/LandSession.swift` for shaping the land before a city is on it, `Region/RegionSession.swift` for joining a region over a network, and `Region/HostSession.swift` for hosting one, which share `Region/RegionPlay.swift`, the city a player has open in it, their own or one they're visiting; `Windows/` the windows, and `Resources/Interface/` their UIScript documents.
 - `Sources/CreditsGenerator`, run by `Plugins/CreditsPlugin` in each build, writes who worked on the game from its Git history, for About CityLimits. The licences it shows are in `Resources/Licences`, gathered by [a script](packaging/README.md#the-licences).
 - `Tests/CityLimitsTests` covers what can be tested without a window: the interface documents, read as the game reads them, how people and agents are marked, and the credits and licences.
 
-In `citylimits-network/`:
+In `src/citylimits-network/`:
 
 - `Sources/CityLimitsNetwork` holds what both ends of a connection share: identities, invites, the handshake, sealed lines, the protocol inside them, and the connections that carry them, with the player's side, `RegionClient`, and `RegionLink`, which keeps it connected for the game. It's described in [docs/network.md](docs/network.md).
 - `Tests/CityLimitsNetworkTests` covers it, with conversations recorded in `Conversations/`.
 
-In `citylimits-server/`:
+In `src/citylimits-server/`:
 
 - `Sources/CityLimitsServer` holds a region of cities, the folder it's kept in, the lines of JSON that drive it, and the host who lets players in, described in [docs/server.md](docs/server.md). It's a library, and `HostedRegion` is how the game hosts with it.
 - `Sources/Main` is the program, `citylimits-server`.
 - `Tests/CityLimitsServerTests` covers the region, the host and its players, and the program, a region stopped at every point among them.
 
-In `citylimits-agent/`:
+In `src/citylimits-agent/`:
 
 - `Sources/CityLimitsAgent` holds an agent that watches a region and tells what it sees as JSON, to scripts and, over MCP, to an AI model, described in [docs/agent.md](docs/agent.md). What players or a host wrote goes under `fromPlayers` and nowhere else, errors included.
 - `Sources/AgentMain` is the program, `citylimits-agent`.
 - `Tests/CityLimitsAgentTests` hosts a region and runs the command line against it.
 
-In `citylimits-scripts/`:
+In `src/citylimits-scripts/`:
 
 - `Sources/CityLimitsScripts` runs a mod's script beside a city, in Lua, with Nightwing. `CityScript` tells one what happens and gets back orders, and `CityScripts` runs a city's, described in [docs/modding/scripts.md](docs/modding/scripts.md). No Lua goes in the core.
 - `Tests/CityLimitsScriptsTests` covers it, scripts that never end or ask for nonsense among them.
@@ -79,19 +79,19 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 ## Build and test
 
 ```sh
-swift build --package-path citylimits-client # the game and the core; must build with no new warnings
-swift test --package-path citylimits-files   # the files' tests
-swift test --package-path citylimits-converter # the converter's
-swift test --package-path citylimits-core    # the core's, nearly all of them
-swift test --package-path citylimits-client  # the game's own tests
-swift test --package-path citylimits-network # the network's
-swift test --package-path citylimits-server  # the server's
-swift test --package-path citylimits-agent   # the agent's
-swift test --package-path citylimits-scripts # the scripts'
-swift run --package-path citylimits-client   # open the window and look at it
+swift build --package-path src/citylimits-client   # the game and the core; must build with no new warnings
+swift test --package-path src/citylimits-files     # the files' tests
+swift test --package-path src/citylimits-converter # the converter's
+swift test --package-path src/citylimits-core      # the core's, nearly all of them
+swift test --package-path src/citylimits-client    # the game's own tests
+swift test --package-path src/citylimits-network   # the network's
+swift test --package-path src/citylimits-server    # the server's
+swift test --package-path src/citylimits-agent     # the agent's
+swift test --package-path src/citylimits-scripts   # the scripts'
+swift run --package-path src/citylimits-client     # open the window and look at it
 ```
 
-The command line needs the game's name before its arguments, or SwiftPM takes them as its own. From `citylimits-client/`:
+The command line needs the game's name before its arguments, or SwiftPM takes them as its own. From `src/citylimits-client/`:
 
 ```sh
 swift run citylimits --headless --ticks 768        # run a city for a year with no window and read the log
@@ -102,7 +102,7 @@ swift run citylimits scenario demo-town --headless # run one; --json for its rep
 `citylimits-converter` turns one kind of city or challenge file into another, described in [docs/saving.md](docs/saving.md#a-city-as-json):
 
 ```sh
-swift run --package-path citylimits-converter citylimits-converter Joffburg.ctyx Joffburg.ctyf
+swift run --package-path src/citylimits-converter citylimits-converter Joffburg.ctyx Joffburg.ctyf
 ```
 
 The build must finish without new warnings, and every package's tests must pass; none includes another's. Each package but the files', which has no dependencies, has a `Package.resolved`: keep a dependency they share at the same version in all of them. Passing tests do not prove the game works.
@@ -141,7 +141,7 @@ Hold a click or a key for a frame, such as `mousedown 1`, `sleep 0.1`, `mouseup 
 
 - Follow the `swift-guidelines` and `raylib-swift` skills in `.agents/skills`. Where they disagree with this file, this file wins.
 - Match the package's Swift 6 language mode and its existing naming and formatting.
-- Use the resolved raylib-swift and Hudini sources in `citylimits-client/.build/checkouts` as the reference for their APIs. Both track their `main` branches.
+- Use the resolved raylib-swift and Hudini sources in `src/citylimits-client/.build/checkouts` as the reference for their APIs. Both track their `main` branches.
 - Read input and update state before `BeginDrawing`, and keep drawing free of game changes.
 - Find a target's resources with `ResourceFolder`, never `Bundle.module`, which stops the game when their folder is missing. A test looks for it.
 - Load textures and fonts once, after `InitWindow`, and unload them before `CloseWindow`. A missing asset is reported, and the game carries on.
@@ -174,7 +174,7 @@ CityLimits' own sprites and assets, such as icons, portraits, and an example mod
 
 - New art made for CityLimits goes under CC0, and says so in the README beside it.
 - Art from elsewhere keeps its own licence, and so does anything made from it: Micropolis' art is under the GPL, however it's been recoloured or painted over, and the Figtree font is under the SIL Open Font License. It has to be compatible with the GPL version 3.
-- Say where art came from in the README beside it, and list the game's own in [its assets' README](citylimits-client/Sources/CityLimits/Resources/Assets/README.md#licensing).
+- Say where art came from in the README beside it, and list the game's own in [its assets' README](src/citylimits-client/Sources/CityLimits/Resources/Assets/README.md#licensing).
 
 ## Sessions, not modes
 

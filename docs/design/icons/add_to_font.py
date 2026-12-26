@@ -16,7 +16,7 @@ from fontTools.svgLib import SVGPath
 from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).parent
-FONTS = HERE / "../../../citylimits-client/Sources/CityLimits/Resources/Interface/fonts"
+FONTS = HERE / "../../../src/citylimits-client/Sources/CityLimits/Resources/Interface/fonts"
 # Characters for private use, which `RegionRole.icon` in the game writes.
 ICONS = {"player": 0xE000, "agent": 0xE001}
 GRID = 24

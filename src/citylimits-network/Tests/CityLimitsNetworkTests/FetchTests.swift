@@ -6,7 +6,7 @@ import Testing
 
 /// Getting a region's rules and art, and keeping the art.
 final class FetchTests {
-    private static let example = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
+    private static let example = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/modding/examples").standardized
     private let folder = FileManager.default.temporaryDirectory.appendingPathComponent("citylimits-art-\(UUID().uuidString)")
     private let rules = RegionRules(of: SpecFolders.loadMods(example, onto: .base).definitions) { _ in }
 

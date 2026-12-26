@@ -11,7 +11,7 @@ Tony Bark picked the look from four drawn side by side: a mix of the later SimCi
 - **What stands out** is what matters. A window's one big figure is 20 pixels and bold, headings and values are 14 and bold, labels and running text are 14 and medium, and notes are 12. The accent is only on what can be clicked or is chosen, and red is only a problem or money going out. A window's facts sit on pale panels, and the slate is its frame. A window keeps its size from one tab or one thing it says to the next, with its buttons at the same place, and only grows for words longer than the game's own, such as a mod's.
 - **The font** is Figtree, in medium and bold, at 12, 14, 16, and 20 pixels, with two characters of CityLimits' own: a bust for players and a robot for agents, beside their names. After changing `player.svg` or `agent.svg` in `icons/`, run `uv run docs/design/icons/add_to_font.py` to draw them into both.
 
-It's kept in `citylimits-client/Sources/CityLimits/Resources/Interface/appearance.xml`, which every window reads: change a colour or a style there and it changes everywhere. The colours of what isn't a window, such as the map and the news, are in `Rendering/Palette.swift`.
+It's kept in `src/citylimits-client/Sources/CityLimits/Resources/Interface/appearance.xml`, which every window reads: change a colour or a style there and it changes everywhere. The colours of what isn't a window, such as the map and the news, are in `Rendering/Palette.swift`.
 
 ## The loading screen, the main menu, and the game
 
@@ -35,7 +35,7 @@ The rows are laid out for a window 800 pixels high and scale with it. `Shell/Sky
 
 ### Solar panels
 
-Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a Pixelorama project). The one in the game, `solar-panels/art/solar-panel.png` in the [base game's folders](../../citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), is that redrawn at 32 by 32 pixels, in the tile sheet's colours and on its bare ground, so it sits among the other buildings. It keeps the lean, the white frame, and the box behind with its lamp, and stands on legs, tilted a little to face the sun.
+Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a Pixelorama project). The one in the game, `solar-panels/art/solar-panel.png` in the [base game's folders](../../src/citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), is that redrawn at 32 by 32 pixels, in the tile sheet's colours and on its bare ground, so it sits among the other buildings. It keeps the lean, the white frame, and the box behind with its lamp, and stands on legs, tilted a little to face the sun.
 
 ### The tools
 
@@ -51,10 +51,10 @@ Mods can add zone types, which go under the game's own zones, eight to a line. W
 
 Mods can also put buildings up for sale, and then there's a ninth group, Civic, between Safety and Leisure. The buttons left of it move over by one, so Leisure, Ports, and the demand meter stay where they are. Its row has the buildings at the size they have on the map, under the public service they're part of, with how many residents that reaches (`Play/CivicRow.swift`). Those of no service come last, under Other. The title gives a building's price and what it costs or earns a year. One with no drawing of its own looks like the hospital it stands in for, with its first letter in the corner.
 
-The buttons are round, each with a plain icon in one colour, which the game tints: navy, or white on the accent while a group is open or a tool is held. A group is ringed while one of its tools is held and its row is closed. The icons' sources are the SVGs in `icons/`. After changing one, export it at 96 by 96 pixels to `citylimits-client/Sources/CityLimits/Resources/Assets/groups/`:
+The buttons are round, each with a plain icon in one colour, which the game tints: navy, or white on the accent while a group is open or a tool is held. A group is ringed while one of its tools is held and its row is closed. The icons' sources are the SVGs in `icons/`. After changing one, export it at 96 by 96 pixels to `src/citylimits-client/Sources/CityLimits/Resources/Assets/groups/`:
 
 ```sh
-rsvg-convert -w 96 -h 96 docs/design/icons/roads.svg -o citylimits-client/Sources/CityLimits/Resources/Assets/groups/roads.png
+rsvg-convert -w 96 -h 96 docs/design/icons/roads.svg -o src/citylimits-client/Sources/CityLimits/Resources/Assets/groups/roads.png
 ```
 
 ### The news ticker and the help window

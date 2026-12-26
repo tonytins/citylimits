@@ -6,7 +6,8 @@ import PackagePlugin
 struct CreditsPlugin: BuildToolPlugin {
     func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {
         let output = context.pluginWorkDirectoryURL.appending(path: "GitCredits.swift")
-        let root = context.package.directoryURL.deletingLastPathComponent()
+        // The package is in `src/`, in the repository.
+        let root = context.package.directoryURL.deletingLastPathComponent().deletingLastPathComponent()
         let git = gitFolder(in: root)
         return [
             .buildCommand(

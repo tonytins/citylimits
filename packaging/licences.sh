@@ -5,10 +5,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CHECKOUTS="$ROOT/citylimits-client/.build/checkouts"
-LICENCES="$ROOT/citylimits-client/Sources/CityLimits/Resources/Licences"
+CHECKOUTS="$ROOT/src/citylimits-client/.build/checkouts"
+LICENCES="$ROOT/src/citylimits-client/Sources/CityLimits/Resources/Licences"
 
-swift package --package-path "$ROOT/citylimits-client" resolve
+swift package --package-path "$ROOT/src/citylimits-client" resolve
 
 cat "$ROOT/LICENSE" >"$LICENCES/CityLimits.txt"
 for package in raylib-swift Hudini GitVersion swift-cst; do

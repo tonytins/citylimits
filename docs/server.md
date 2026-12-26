@@ -7,9 +7,9 @@
 From the repository's root:
 
 ```sh
-swift run --package-path citylimits-server citylimits-server my-region --new   # start a region in a folder
-swift run --package-path citylimits-server citylimits-server my-region         # open it again
-swift run --package-path citylimits-server citylimits-server my-region --listen 4321   # open it to players
+swift run --package-path src/citylimits-server citylimits-server my-region --new   # start a region in a folder
+swift run --package-path src/citylimits-server citylimits-server my-region         # open it again
+swift run --package-path src/citylimits-server citylimits-server my-region --listen 4321   # open it to players
 ```
 
 `--year` sets the year a new region begins in, 1900 unless you say otherwise, and `--seed` what its land grows from, any unless you say. The cities run on [the rules the region keeps](#the-regions-rules), which it takes from the game data and mods on that computer when it begins.
@@ -279,4 +279,4 @@ The exit codes are 0 for done, 1 when the region couldn't be opened or kept, and
 
 ## In the code
 
-`citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `RegionRules`, in `CityLimitsNetwork`, the rules it keeps and `RulesFile` in the core their file, `RegionMove` what takes an older one to new land, `RegionDates` what brings cities at different dates together, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.
+`src/citylimits-server/Sources/CityLimitsServer/` is a library, which the game uses to host, through `HostedRegion`, the region on a thread of its own: `Region` is the cities and the clock, `RegionRules`, in `CityLimitsNetwork`, the rules it keeps and `RulesFile` in the core their file, `RegionMove` what takes an older one to new land, `RegionDates` what brings cities at different dates together, `CityJournal` a city's save and log, `RegionConsole` the lines, and `ServerRunner` the command line. `RegionHost` is everything that happens once players connect, with no sockets or clock of its own, so a test can play both sides, and `RegionServer` gives it those. `HostedRegion` runs one on a thread of its own, for a program with a window. `HostBook` is `host.json`. The player's side is `RegionClient`, in `CityLimitsNetwork`, and `RegionLink` around it connects, and connects again. `Sources/Main` is the program. The commands and the log are the core's `CityCommand` and `CommandLog`.

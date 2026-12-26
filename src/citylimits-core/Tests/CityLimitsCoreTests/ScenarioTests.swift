@@ -168,7 +168,7 @@ struct ScenarioTests {
             func check(_ schema: String, _ files: [String]) throws {
                 let lint = Process()
                 lint.executableURL = URL(fileURLWithPath: "/usr/bin/xmllint")
-                let schemas = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/schemas").standardized
+                let schemas = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/schemas").standardized
                 lint.arguments = ["--noout", "--nonet", "--schema", schemas.appendingPathComponent(schema).path] + files
                 let output = Pipe()
                 lint.standardError = output

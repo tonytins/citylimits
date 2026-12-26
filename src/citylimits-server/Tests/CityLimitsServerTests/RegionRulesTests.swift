@@ -8,7 +8,7 @@ import Testing
 /// A region goes on with the rules it has, whatever is installed later.
 struct RegionKeepsItsRulesTests {
     private let temporary = try! TemporaryFolder()
-    private static let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
+    private static let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/modding/examples").standardized
     private static let modded = SpecFolders.loadMods(examples, onto: .base).definitions
 
     private var folder: URL { temporary.url.appendingPathComponent("region") }

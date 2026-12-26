@@ -128,8 +128,8 @@ A mayor is known by a key kept on their computer, `identity.json` beside the gam
 `citylimits-server` hosts the same folder without the game, as on a computer that's always on. It isn't in the packages yet, so it's built from the source, which needs Swift:
 
 ```sh
-swift build -c release --package-path citylimits-server
-citylimits-server/.build/release/citylimits-server ~/Documents/CityLimits/Regions/Kanagawa --listen 4321
+swift build -c release --package-path src/citylimits-server
+src/citylimits-server/.build/release/citylimits-server ~/Documents/CityLimits/Regions/Kanagawa --listen 4321
 ```
 
 Close the region in the game first: only one can have it open. It keeps its mayors, its invites, and its key, so your friends need new invites only if its address changes.

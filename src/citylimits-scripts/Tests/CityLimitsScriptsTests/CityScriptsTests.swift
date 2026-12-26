@@ -62,7 +62,7 @@ struct CityScriptsTests {
         #expect(year.lowerBound < month.lowerBound)
     }
 
-    private static let modding = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding").standardized
+    private static let modding = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/modding").standardized
 
     @Test func theReliefFundHelpsACityThatsShortOnceAYear() throws {
         let source = try String(contentsOf: Self.modding.appendingPathComponent("examples/relief-fund/script.lua"), encoding: .utf8)

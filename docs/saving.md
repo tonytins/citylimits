@@ -12,7 +12,7 @@ CityLimits saves a city to a file and loads it back exactly: a loaded city runs 
 
 ## Where saves go
 
-Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder beside the game when the game is portable (see `GameFolders` in `citylimits-core/Sources/CityLimitsCore/Settings/`). A city is saved under its own name, such as `Joffburg.ctyx`; characters a file name can't hold become underscores (`CityFiles.fileName(for:)`). There is no file dialog: the game lists the folder's cities itself, newest first.
+Saved cities are files in `Documents/CityLimits/Cities`, or in a `Cities` folder beside the game when the game is portable (see `GameFolders` in `src/citylimits-core/Sources/CityLimitsCore/Settings/`). A city is saved under its own name, such as `Joffburg.ctyx`; characters a file name can't hold become underscores (`CityFiles.fileName(for:)`). There is no file dialog: the game lists the folder's cities itself, newest first.
 
 Load Game lists the newest 200 (`CityFiles.maxListed`). When a folder has more, the log says so.
 
@@ -43,7 +43,7 @@ A city saves itself every 15 minutes it's open, paused or not, since a paused ci
 - **It isn't the player saving.** Leaving a city still asks when it has changes since the player last saved it.
 - **Offered after a crash.** When the game closes while an autosave has changes the player hasn't saved, such as in a crash or when the power goes, the main menu offers to open that autosave the next time. Open opens it, and Cancel leaves it in Load Game. Which one it is stands in `unsaved.json`, beside `settings.json`, from when it's written until the player saves the city or leaves it (`UnsavedNote`). What was done since the last autosave is lost.
 - **It waits out a disaster.** One that falls due while saving is disabled is written once the disaster is over.
-- `Autosave` in `citylimits-core/Sources/CityLimitsCore/Saving/` decides when one is due and where it goes, and `AutosaveTests` covers it.
+- `Autosave` in `src/citylimits-core/Sources/CityLimitsCore/Saving/` decides when one is due and where it goes, and `AutosaveTests` covers it.
 
 ### Before a loan
 
@@ -71,7 +71,7 @@ Take a Photo, in the row the camera on the tool strip opens, or P, saves a pictu
 
 A caption is saved when the player goes to another photo or closes the album, and changes nothing else in the file, not even its date, or details a later version added. Deleting a photo there deletes its file for good, after asking, and its city's folder once that's empty.
 
-`PhotoFile` in `citylimits-files` reads and writes the details; `CityPhotos` in `citylimits-core/Sources/CityLimitsCore/Saving/` names the files and sorts them into albums.
+`PhotoFile` in `citylimits-files` reads and writes the details; `CityPhotos` in `src/citylimits-core/Sources/CityLimitsCore/Saving/` names the files and sorts them into albums.
 
 ## A city from a newer version
 
@@ -128,7 +128,7 @@ citylimits-converter Joffburg.ctyf Joffburg.ctyx    # and back
 citylimits-converter Joffburg.ctyx Joffburg.cty     # for Micropolis
 ```
 
-It's built from the source for now: `swift run --package-path citylimits-converter citylimits-converter …`, from the repository.
+It's built from the source for now: `swift run --package-path src/citylimits-converter citylimits-converter …`, from the repository.
 
 It doesn't write over a file unless given `--replace`. It doesn't read a `.cty`, which the game makes its own when it opens one: open it there and save it. A `.ctyx` and its JSON hold the same file, byte for byte, and a [city from 0.6 or 0.7](#cities-from-06-and-07) is moved on the way. A [challenge](./scenarios.md#the-challenge-file) converts the same way. JSON changed by hand has to have the shape of a city file; whether its city makes sense is for the game to say when it opens it. It exits 0 when it's done, 1 when a file couldn't be read or written, and 2 for a wrong command line.
 

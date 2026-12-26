@@ -29,7 +29,7 @@ Then get the source and run the game:
 ```sh
 git clone https://github.com/tonytins/citylimits.git
 cd citylimits
-swift run -c release --package-path citylimits-client citylimits
+swift run -c release --package-path src/citylimits-client citylimits
 ```
 
 The first build fetches what the game is built with and takes a few minutes. Clone the whole history, not `--depth 1`: the version number and the credits come from it.
@@ -51,7 +51,7 @@ Your cities, mods, and scenarios are kept in `Documents/CityLimits`.
 ## 🔧 Contributing
 
 - [How CityLimits is put together](docs/architecture.md) is the place to start: the packages, how a city runs, and where a change goes.
-- [The review guide](REVIEW.md) is what a change is checked against. Each package has its own tests, such as `swift test --package-path citylimits-core` for the simulation's.
+- [The review guide](REVIEW.md) is what a change is checked against. Each package has its own tests, such as `swift test --package-path src/citylimits-core` for the simulation's.
 - [AGENTS.md](AGENTS.md) is the rules for coding agents working on CityLimits. If you use one, have it read that first.
 - [The roadmap](docs/ROADMAP.md) says what's open, and [the rest of the documentation](docs/README.md) covers modding, scenarios, and the file formats.
 
@@ -59,6 +59,6 @@ Bugs and ideas are welcome in [the issues](https://github.com/tonytins/citylimit
 
 ## ⚖️ License
 
-I license this project under the GPL-3.0 license - see [LICENSE](LICENSE) for details. CityLimits' own art is in the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); [the assets' README](citylimits-client/Sources/CityLimits/Resources/Assets/README.md#licensing) says which that is. Micropolis' notice and additional terms, and the licences of everything else the game is built with, are in [its licences](citylimits-client/Sources/CityLimits/Resources/Licences) and in About CityLimits.
+I license this project under the GPL-3.0 license - see [LICENSE](LICENSE) for details. CityLimits' own art is in the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); [the assets' README](src/citylimits-client/Sources/CityLimits/Resources/Assets/README.md#licensing) says which that is. Micropolis' notice and additional terms, and the licences of everything else the game is built with, are in [its licences](src/citylimits-client/Sources/CityLimits/Resources/Licences) and in About CityLimits.
 
-SimCity is a trademark of Electronic Arts, who didn't make CityLimits and don't endorse it. Micropolis is a registered trademark of [Micropolis Corporation (Micropolis GmbH)](https://www.micropolis.com) and is licensed here as a courtesy of the owner under the [Micropolis Public Name License](citylimits-client/Sources/CityLimits/Resources/Licences/Micropolis.txt).
+SimCity is a trademark of Electronic Arts, who didn't make CityLimits and don't endorse it. Micropolis is a registered trademark of [Micropolis Corporation (Micropolis GmbH)](https://www.micropolis.com) and is licensed here as a courtesy of the owner under the [Micropolis Public Name License](src/citylimits-client/Sources/CityLimits/Resources/Licences/Micropolis.txt).

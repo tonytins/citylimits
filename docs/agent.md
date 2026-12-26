@@ -7,8 +7,8 @@
 It isn't in the packages yet, so it's built from the source, which needs Swift:
 
 ```sh
-swift build -c release --package-path citylimits-agent
-citylimits-agent/.build/release/citylimits-agent --help
+swift build -c release --package-path src/citylimits-agent
+src/citylimits-agent/.build/release/citylimits-agent --help
 ```
 
 It has to be the same version as the region it joins.
@@ -102,4 +102,4 @@ What the agent reads goes to whatever program you give it to. If that's a model 
 
 ## In the code
 
-`citylimits-agent/Sources/CityLimitsAgent/` is all of it: `RegionWatch` is the agent in a region, over `RegionLink`, `Report` is what it says as JSON, `AgentFolder` what it keeps, `AgentCommand` the command line, `AgentTools` the tools a model has, and `MCPServer` the protocol they're offered over. It runs its own copy of the city it reads, as a player's game does, so reading costs the host no more than a visit. The tests host a real region and run the command line against it, and an MCP client's lines.
+`src/citylimits-agent/Sources/CityLimitsAgent/` is all of it: `RegionWatch` is the agent in a region, over `RegionLink`, `Report` is what it says as JSON, `AgentFolder` what it keeps, `AgentCommand` the command line, `AgentTools` the tools a model has, and `MCPServer` the protocol they're offered over. It runs its own copy of the city it reads, as a player's game does, so reading costs the host no more than a visit. The tests host a real region and run the command line against it, and an MCP client's lines.

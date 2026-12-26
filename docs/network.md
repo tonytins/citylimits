@@ -4,7 +4,7 @@
 
 This is the protocol a player and a region's host talk over: who each is, the invite that brings them together, the lines that begin a connection and seal the rest, and what's said inside the seal. [The server](./server.md) speaks the host's side. The game speaks the player's, and the host's, from Online on its main menu.
 
-What the seal is for: nobody on the way can read what's sent, change it without its being noticed, or pass for either side. There are no certificates and no central server to trust. The code is `citylimits-network/Sources/CityLimitsNetwork/`, over Apple's swift-crypto.
+What the seal is for: nobody on the way can read what's sent, change it without its being noticed, or pass for either side. There are no certificates and no central server to trust. The code is `src/citylimits-network/Sources/CityLimitsNetwork/`, over Apple's swift-crypto.
 
 Nobody outside the project has reviewed it. The parts are standard and the handshake is a published one, but putting them together is ours.
 
@@ -172,7 +172,7 @@ The player takes nothing over the limits, 1 MB for the rules and for each file a
 
 ## Recorded conversations
 
-`citylimits-network/Tests/CityLimitsNetworkTests/Conversations/` has a whole conversation of each kind, which both sides play again in the tests. In each file:
+`src/citylimits-network/Tests/CityLimitsNetworkTests/Conversations/` has a whole conversation of each kind, which both sides play again in the tests. In each file:
 
 - `!` is something that was random or secret: `player` and `host` their identities' seeds, `once` the seed of the player's throwaway key, and each `lock` a locked secret, then the secret, in the order they were made.
 - `>` is a line the player sent, and `<` one the host did.

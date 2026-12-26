@@ -37,7 +37,7 @@ The game keeps its settings, cities, mods, and scenarios in the player's folders
 
 ## The licences
 
-About CityLimits shows the licence of everything the game is built with, from `citylimits-client/Sources/CityLimits/Resources/Licences`, so every package carries them. After adding or updating a dependency, run `packaging/licences.sh`, which gathers them from the packages' sources, and look at what changed. `Micropolis.txt` and `Figtree.txt` are kept by hand. A new dependency also needs a line in the window (`ThankedWork`), and a test fails until it has one; Apple's share theirs.
+About CityLimits shows the licence of everything the game is built with, from `src/citylimits-client/Sources/CityLimits/Resources/Licences`, so every package carries them. After adding or updating a dependency, run `packaging/licences.sh`, which gathers them from the packages' sources, and look at what changed. `Micropolis.txt` and `Figtree.txt` are kept by hand. A new dependency also needs a line in the window (`ThankedWork`), and a test fails until it has one; Apple's share theirs.
 
 The names in its credits come from the Git history when the game is built, so build from a full clone.
 

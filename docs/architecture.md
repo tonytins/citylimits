@@ -8,7 +8,7 @@ The simulation is plain Swift that knows nothing of the window, the network, or 
 
 ## The packages
 
-Eight Swift packages sit side by side, each using the ones its arrows point to.
+Eight Swift packages sit side by side in `src/`, each using the ones its arrows point to.
 
 ```mermaid
 graph TD
@@ -31,7 +31,7 @@ Only the game uses raylib, for the window and drawing, and [Hudini](https://gith
 
 ## A city
 
-`CitySimulation` is one city, in `citylimits-core/Sources/CityLimitsCore/Simulation/`. It holds the map and the parts that work on it, such as power, traffic, the budget, and the ordinances.
+`CitySimulation` is one city, in `src/citylimits-core/Sources/CityLimitsCore/Simulation/`. It holds the map and the parts that work on it, such as power, traffic, the budget, and the ordinances.
 
 - **The map is the state.** `TileMap` is a grid of tiles, 120 by 100, and the only record of what is where. There's no second list of buildings: the simulation and the drawing both read the tiles.
 - **`perform` is the way in.** Whatever a player does is a `CityCommand`, such as a stroke of road or a new tax rate. `perform` checks it, since it may have come over a network, and does it or says why not.
@@ -115,14 +115,14 @@ Only the groundwork is here, for 1.0.7xx: `CityUnlocks` keeps what a city has un
 
 | To change | Start in |
 |---|---|
-| How a city behaves | `citylimits-core/Sources/CityLimitsCore/Simulation/` |
+| How a city behaves | `src/citylimits-core/Sources/CityLimitsCore/Simulation/` |
 | A price, or something else a mod can set | Its value in the core's `Resources/Common/`, what reads it in `Definitions/`, the schema in `docs/schemas/`, and [Tuning mods](./modding/tuning.md) |
 | What a player can do | `CityCommand`, then a window or a tool that gives it |
 | What's saved | `Saving/`, [the city file](./city-file.md), and its schema |
 | What the developer console does | `ConsoleLine` in the core and `CityConsole` in the client, and [its page](./console.md) |
 | What the game says | [The text tables](./text.md) |
-| How a window looks | Its `.uix` in `citylimits-client/Sources/CityLimits/Resources/Interface/` |
-| How the map is drawn | `citylimits-client/Sources/CityLimits/Rendering/` |
-| What players and a host say to each other | `citylimits-network/`, and [its page](./network.md) |
+| How a window looks | Its `.uix` in `src/citylimits-client/Sources/CityLimits/Resources/Interface/` |
+| How the map is drawn | `src/citylimits-client/Sources/CityLimits/Rendering/` |
+| What players and a host say to each other | `src/citylimits-network/`, and [its page](./network.md) |
 
 A rule that can't be tested without a window is in the wrong place. For the simulation, [a scenario](./scenarios.md) is the quickest way to see whether a change does what you meant: a seed, some building, and what should be true after so many months, run from the command line.

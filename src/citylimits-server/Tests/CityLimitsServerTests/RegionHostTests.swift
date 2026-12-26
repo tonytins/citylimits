@@ -434,7 +434,7 @@ struct RegionHostTests {
     }
 
     @Test func aPlayerGetsTheRulesAndTheirArtFromTheHost() throws {
-        let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
+        let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/modding/examples").standardized
         let modded = SpecFolders.loadMods(examples, onto: .base).definitions
         let table = try Table(temporary.url.appendingPathComponent("region"), definitions: modded)
         let guest = try table.connect(ann, table.invite())
@@ -480,7 +480,7 @@ struct RegionHostTests {
     }
 
     @Test func aFileGoesOnceAndOnlyFromTheRules() throws {
-        let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../docs/modding/examples").standardized
+        let examples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/modding/examples").standardized
         let table = try Table(temporary.url.appendingPathComponent("region"), definitions: SpecFolders.loadMods(examples, onto: .base).definitions)
         let invite = try table.invite()
         // A player written by hand, to ask for what a real one wouldn't.
