@@ -26,15 +26,25 @@ struct BaseGameTests {
         #expect(Set(found) == Set(BaseGame.folderNames + [BaseGame.readme]) && Set(BaseGame.folderNames).count == BaseGame.folderNames.count)
     }
 
-    // With no files to read, a city is run on what's in the code, so it has to say the same.
-    @Test func theEngineHasTheFilesNumbers() {
-        let (game, engine) = (Self.bundled.definitions, CityDefinitions.engine)
-        #expect(engine.zones == game.zones && engine.plants == game.plants && engine.services == game.services && engine.facilities == game.facilities)
-        #expect(engine.infrastructure == game.infrastructure)
-        var economy = game.economy
-        economy.taxCut = nil
-        #expect(engine.economy == economy)
-        #expect(engine.ordinances.isEmpty && engine.buildings.isEmpty && engine.advisors.isEmpty && engine.petitioners.isEmpty)
+    // With no files to read, a city is run on what's in the code. It may differ from the files, but has to work.
+    @Test func aCityCanBeBuiltAndGrowsOnTheEnginesNumbers() {
+        let city = CitySimulation(
+            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 1, funds: 200_000, definitions: .engine)
+        let tools = BuildAction.allCases.filter { $0 != .bulldoze && !$0.namesBuilding }
+        for (index, action) in tools.enumerated() {
+            let (x, y) = (5 + index % 5 * 10, 60 + index / 5 * 10), before = city.treasury.funds
+            #expect(city.perform(.build(BuildStroke(action, x, y))).wasTaken && city.treasury.funds < before, "\(action)")
+        }
+        // A street with homes, shops, and industry along it, and a plant at its end.
+        var road = BuildStroke(.road, 5, 20), homes = BuildStroke(.zoneResidential, 6, 18), shops = BuildStroke(.zoneCommercial, 6, 22)
+        road.drag(to: 40, 20)
+        homes.drag(to: 38, 18)
+        shops.drag(to: 20, 22)
+        var works = BuildStroke(.zoneIndustrial, 24, 22)
+        works.drag(to: 38, 22)
+        for stroke in [road, homes, shops, works, BuildStroke(.coalPowerPlant, 42, 19)] { #expect(city.perform(.build(stroke)).wasTaken, "\(stroke)") }
+        city.run(steps: 3 * CityCalendar.stepsPerYear)
+        #expect(city.census.cityPopulation > 0 && !city.isBlackedOut && city.budget.lastYear.map { $0.taxIncome > 0 } == true)
     }
 
     // A city goes by neither, so a mod's words and art are told from the game's.

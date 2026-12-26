@@ -588,6 +588,13 @@ public final class CitySimulation {
         send(check.message)
     }
 
+    /// Whether so few of the buildings have power that the city speaks of blackouts, as of its last scan. Halfway
+    /// through one, it goes by those counted so far.
+    public var isBlackedOut: Bool {
+        let buildings = power.poweredBuildings + power.unpoweredBuildings
+        return buildings > 0 && Double(power.poweredBuildings) / Double(buildings) < Self.poweredShareBeforeBlackouts
+    }
+
     /// Whether the city is big enough to need a fire and a police station.
     var needsStations: Bool { demand.taxablePopulation > Self.peopleBeforeStationsAreNeeded }
 
@@ -606,8 +613,7 @@ public final class CitySimulation {
         case .needAirport:
             return facilities.checkAirport(census, cap: definitions.facility(.airport).demandCap)
         case .blackouts:
-            let buildings = power.poweredBuildings + power.unpoweredBuildings
-            return buildings > 0 && Double(power.poweredBuildings) / Double(buildings) < Self.poweredShareBeforeBlackouts
+            return isBlackedOut
         case .highPollution:
             return maps.pollutionAverage > Self.mostPollutionBeforeComplaints
         case .highCrime:
@@ -690,6 +696,7 @@ public final class CitySimulation {
     func ignite(_ x: Int, _ y: Int) {
         let lost = dealBuilding(x, y)
         guard let building = hazards.ignite(x, y) else { return }
+        tellOfLoss(building, x, y)
         if let lost { onEvent?(.deal(DealNews(building: lost, kind: .lost))) }
         let explodes: Bool
         switch building.use {
@@ -702,9 +709,14 @@ public final class CitySimulation {
 
     // Water takes a building whole from its centre, as fire does.
     func flood(_ x: Int, _ y: Int) {
-        let lost = dealBuilding(x, y)
+        let lost = dealBuilding(x, y), before = map.state(atOrDefault: x, y)
         hazards.flood(x, y)
+        if before.isBuildingCenter, !map[x, y].isBuildingCenter { tellOfLoss(before, x, y) }
         if let lost, !map[x, y].isBuildingCenter { onEvent?(.deal(DealNews(building: lost, kind: .lost))) }
+    }
+
+    private func tellOfLoss(_ center: TileState, _ x: Int, _ y: Int) {
+        onEvent?(.buildings(BuildingNews(kind: .lost, use: center.use, type: map.typeID(center.type), x: x, y: y)))
     }
 
     // The building here that stands by a deal, by its centre.

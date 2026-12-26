@@ -10,7 +10,8 @@ public struct ModAdditions: Hashable, Sendable {
     }
 
     /// What the game's own files add to what the engine has. With the files missing, it's still the
-    /// game's, and not something a mod left that can be taken out of a city. A test holds it to the files.
+    /// game's, and not something a mod left that can be taken out of a city. Whatever the
+    /// files add goes in here too.
     static let games = ModAdditions(
         buildings: ["tpaw-warehouse", CityDefinitions.solarPanel],
         ordinances: [

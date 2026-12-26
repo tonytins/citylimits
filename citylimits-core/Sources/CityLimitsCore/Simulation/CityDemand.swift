@@ -45,6 +45,8 @@ public final class CityDemand {
     public internal(set) var industrialPull = 0
     public internal(set) var taxPushApplied = 0
     public internal(set) var jobsPerResident = 1.0
+    /// Jobs for every hundred who want one, up to 200.
+    public var jobsPerHundred: Int { Int(min(jobsPerResident, 2) * 100) }
     public internal(set) var workersPerJob = 1.0
 
     /// Each update's demand, the latest first; only the first `historyCount` are real.

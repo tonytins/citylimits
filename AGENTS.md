@@ -30,7 +30,7 @@ In `citylimits-converter/`:
 
 In `citylimits-core/`:
 
-- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, the built-in cities in its `Resources/Cities`, and the base game's numbers, words, and art in its [`Resources/Common`](citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), laid out as mods are and read by the same code. Change the game there, not in Swift; `CityDefinitions.engine` keeps a copy of Micropolis' numbers for when the files are missing, and a test holds the two together.
+- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, the built-in cities in its `Resources/Cities`, and the base game's numbers, words, and art in its [`Resources/Common`](citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), laid out as mods are and read by the same code. Change the game there, not in Swift; `CityDefinitions.engine` has Micropolis' numbers for when the files are missing, and needn't follow them.
 - `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of its `Resources/Text`, and the ticker's of the core's `Resources/Common/news`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
 - `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run, the scenario command, and making a challenge of a scenario, which need no window, and the debug switches, read through swift-configuration.
 - `Tests/CityLimitsCoreTests` covers the core and the command line, and `Tests/CityLimitsTextTests` the text and its tables.
@@ -106,6 +106,8 @@ swift run --package-path citylimits-converter citylimits-converter Joffburg.ctyx
 ```
 
 The build must finish without new warnings, and every package's tests must pass; none includes another's. Each package but the files', which has no dependencies, has a `Package.resolved`: keep a dependency they share at the same version in all of them. Passing tests do not prove the game works.
+
+A test fails because something is broken, not because a number was changed on purpose. Don't write one that holds two things equal when they're meant to change apart, such as the base game's files and the fallback in Swift: check that each works.
 
 - Run the headless city or a focused scenario when a change affects simulation, saves, scenarios, or command-line behavior.
 - Run the game when a change affects what it does or how it responds. Passing tests do not show that a screen works.

@@ -135,7 +135,8 @@ extension CitySimulation {
     func countBuildings() -> Int { countTiles { x, y in map[x, y].isBuildingCenter } }
     func countUnpowered() -> Int { countTiles(where: isDark) }
 
-    private func countTiles(where matches: (Int, Int) -> Bool) -> Int {
+    /// How many of the map's tiles are as asked, so ask once in a while and not each frame.
+    public func countTiles(where matches: (Int, Int) -> Bool) -> Int {
         var count = 0
         for y in 0..<map.height {
             for x in 0..<map.width where matches(x, y) { count += 1 }

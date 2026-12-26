@@ -61,6 +61,25 @@ struct RegionScriptTests {
         #expect(region.cities[1].city.neighbours.money[.west]?.received == 140 && memories[1].contains("noCityThere"))
     }
 
+    /// Each time a region opens its scripts hear so, and what comes of it is in the log like the rest.
+    @Test func scriptsHearTheirRegionOpen() throws {
+        let region = try region(["""
+            memory = memory or { opened = 0, built = 0 }
+            function on_open() memory.opened = memory.opened + 1 city.order("tax " .. memory.opened) end
+            function on_built(it) memory.built = memory.built + it.count end
+            """])
+        #expect(try region.perform(CityCommand(line: "build FireStation 60 50 60 50"), in: "northwest").wasTaken)
+        try region.run(steps: 1)
+        #expect(region.cities.map(\.city.budget.taxRate) == [1, 1])
+        #expect(try region.save().isEmpty)
+        let again = try open(temporary.copy(of: region))
+        #expect(snapshots(again) == snapshots(region), "nothing has moved yet")
+        try again.run(steps: 1)
+        #expect(again.cities.map(\.city.budget.taxRate) == [2, 2])
+        let built = again.cities.map { $0.city.scriptMemories["mod0"]?.contains(#"{"name":"built","value":{"integer":1}}"#) }
+        #expect(built == [true, false], "what's in the log isn't told of again")
+    }
+
     /// The ones a kill left behind hear what they missed as they catch up.
     @Test func aCityThatCatchesUpHasItsScripts() throws {
         let region = try region(["memory = memory or 0 function on_month() memory = memory + 1 city.order('tax ' .. memory % 10) end"])

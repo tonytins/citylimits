@@ -149,7 +149,7 @@ extension CitySimulation {
         case .pollution: RatingScale.pollution.points(for: maps.pollutionAverage)
         case .traffic: RatingScale.traffic.points(for: traffic.average)
         case .taxes: RatingScale.taxes.points(for: budget.taxRate)
-        case .jobs: RatingScale.jobs.points(for: Int(min(demand.jobsPerResident, 2) * 100))
+        case .jobs: RatingScale.jobs.points(for: demand.jobsPerHundred)
         case .power: RatingScale.power.points(for: percentWithoutPower)
         case .services: max(-MayorRating.mostDisliked, expectedServices.reduce(stationPoints) { $0 + missedPoints(for: $1) })
         case .leaving: RatingScale.leaving.points(for: census.percentWhoLeft)

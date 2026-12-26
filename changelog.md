@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.603
+
+- **For modders: [scripts](docs/modding/scripts.md) see more of the city.** They can read its name and year, its jobs, how many are leaving, each topic of the mayor's rating, any ordinance and its level, how many there are of anything built, and what's on a tile.
+- **Scripts hear more of it too:** the city opening, zones and buildings placed, bulldozed, or lost to a disaster, population milestones, and blackouts.
+- **What's on that page stays**, so a script goes on working as the game is updated. A script that uses any of these needs this version.
+
 ## 1.0.602
 
 - **The game opens even when some of its own files are gone.** It used to stop at launch if a whole folder was missing. Now the main menu says what's missing, and you can still play your cities. If the copy in `common` beside your settings is from the same version, it stands in for them. Without it, a city runs on Micropolis' numbers, with no ordinances, advisors, or news. Whatever your city had of those is kept, and comes back with the files. Scenarios and Online are closed until then.

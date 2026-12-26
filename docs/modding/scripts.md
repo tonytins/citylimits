@@ -44,9 +44,15 @@ The game calls a function by its name, if the script has one, with one table of 
 
 | Function | When | Details |
 |---|---|---|
+| `on_open(now)` | The city has been opened, in the game or with its region, before anything else is told. It's told each time, so use [`memory`](#what-it-remembers) for what should be done once | `year`, and `month` from 1 to 12 |
 | `on_month(now)` | A month has begun, with its census done and its petitions and offers in | `year`, and `month` from 1 to 12 |
 | `on_year(now)` | A year has begun, with the last one's money settled. It comes before that January's `on_month` | The same |
 | `on_disaster(it)` | A disaster has struck | `kind`: `Fire`, `Explosion`, `Flood`, `Earthquake`, `Meltdown`, `PlaneCrash`, `HelicopterCrash`, `Shipwreck`, `Tornado`, or `Monster`. `x` and `y`, its tile, for one that has a place |
+| `on_built(it)` | Zones or buildings have been placed, or the bulldozer's work undone. A drag is told of once, however many it lays | `what`, by [the word `build` has for it](#whats-built), its `type`, for a mod's or one that has an id, `count`, and `x` and `y`, the centre of the first |
+| `on_bulldozed(it)` | Zones or buildings have been bulldozed, or undone. Each kind is told of once | The same |
+| `on_lost(it)` | A zone or a building has gone to a disaster. One that only lost a piece hasn't | `what`, `type`, `x`, and `y`, the same |
+| `on_milestone(it)` | The city has grown past 500 people, 1,000, 2,000, 5,000, 10,000, 20,000, 50,000, 100,000, 250,000, or 500,000. One that shrinks and grows back is told of it again | `people`, the milestone |
+| `on_blackout(it)` | A month has begun with fewer than 7 in 10 buildings powered. It's told every month until that's put right | How many are `powered` and `unpowered` |
 | `on_petition(it)` | Residents or a business ask for something, once a quarter at most | `id`, `kind`, and `money`, what it would earn in a year, or cost below zero. An `ordinance` has its `name`, a `taxCut` has `from` and `to`, and a `deal` has its `building` and `name` |
 | `on_ordinance(it)` | An ordinance has changed | `id`, `name`, and `what`: `enacted`, `repealed`, or `moved` to another level. `level`, for one that has them |
 | `on_offer(it)` | A neighbour offers a power deal, which `offer accept` takes | `side`, such as `west`, the neighbour's `name`, `kind`, which is `buy` or `sell` for what the city would do, `power` in tiles, and `money` a year |
@@ -70,7 +76,8 @@ end
 
 | | |
 |---|---|
-| `city.read(name)` | How the city stands on something, by [the names conditions have](./tuning.md#when-residents-ask-for-one): `funds`, `population`, `taxRate`, `crime`, `cover:education`, and so on. A number, or true or false for `brownout`, `budgetTrouble`, and `loanTrouble`. It's the city as it was when the function began |
+| `city.read(name)` | How the city stands on something, by [the names conditions have](./tuning.md#when-residents-ask-for-one): `funds`, `population`, `taxRate`, `crime`, `cover:education`, and so on, or by [the names below](#what-it-can-read). A number, or true or false for `brownout`, `budgetTrouble`, and `loanTrouble`. It's the city as it was when the function began |
+| `city.tile(x, y)` | [What's on a tile](#whats-on-a-tile), or nil off the map. This too is as it was when the function began |
 | `city.order(line)` | Orders something, as a line [the developer console](../console.md) takes: `tax 9`, `funding 100 60 60`, `ordinance bikeLanes on`, `build Road 10 10 12 10` |
 | `print(...)` | Writes a line to the developer console, and to the game's log |
 
@@ -80,7 +87,71 @@ The console's [cheats](../console.md#cheats) are a script's too, with no `testin
 
 A script can't order `undo`, `redo`, `mayor`, `disasters`, or `removemod`, nor what's only the console's, such as `stop`. It has Lua's `string`, `table`, `math`, and `utf8`, and nothing that reaches files, the network, or another script.
 
+### What it can read
+
+These are a script's alone. The [conditions](./tuning.md#when-residents-ask-for-one) have the rest, `month` among them.
+
+| Name | What it is |
+|---|---|
+| `name` | What the city is called |
+| `year` | The year |
+| `width`, `height` | The map's size in tiles |
+| `jobs` | How many jobs there are for every 100 residents who want one, up to 200 |
+| `leaving` | How many of last year's residents have gone, in percent. 0 for a city that's growing |
+| `rating:crime` | What residents make of the mayor on one topic, in points, below zero for what they dislike: `crime`, `pollution`, `traffic`, `taxes`, `jobs`, `power`, `services`, `leaving`, `petitions`, `deals`, or `loans`. `mayorRating` is the whole of it |
+| `ordinance:bikeLanes` | Whether an ordinance is on, by its id |
+| `level:bikeLanes` | The id of the level it's at, on or off, which is `base` for its first. Nil for one with no levels |
+| `count:FireStation` | How many there are, by [the word `build` has for it](#whats-built), or by a zone type's or a building's id, such as `count:solar-panel` |
+
+A name there's nothing by is a mistake, such as an ordinance from a mod that isn't on. [`pcall`](#when-it-goes-wrong) catches it.
+
+### What's built
+
+Zones and buildings go by the words the `build` order has: `ZoneResidential`, `ZoneCommercial`, `ZoneIndustrial`, `CoalPowerPlant`, `NuclearPowerPlant`, `FireStation`, `PoliceStation`, `Stadium`, `Seaport`, and `Airport`. A mod's building is a `Building`, or a `SmallBuilding` for one that's 2 by 2, and its id says which. So are the game's own `tpaw-warehouse` and `solar-panel`. The city puts up a `Hospital` or a `Church` by itself, so no order builds one, and `on_built` never tells of one.
+
+`Road`, `Rail`, `PowerLine`, and `Park` are counted by the tile. Building and bulldozing those isn't told of.
+
+### What's on a tile
+
+Tiles are numbered from 0 at the map's top left. `city.tile(x, y)` gives a table:
+
+| | |
+|---|---|
+| `ground` | `grass`, `water`, `trees`, or `rubble` |
+| `what` | What's built there, by [the same words](#whats-built), or nil for nothing |
+| `crosses` | What that crosses, such as `PowerLine` for a `Road` over one |
+| `type` | The id of the zone type or the building, for one that has an id |
+| `x`, `y` | The centre of the zone or building it's part of |
+| `powered` | Whether that has power |
+| `level` | How far that zone has grown, from 0 to 5 |
+| `hazard` | `fire`, `flood`, or `radiation` |
+
+This one puts a park beside each new stadium, where there's bare ground:
+
+```lua
+function on_built(it)
+  if it.what ~= "Stadium" then return end
+  local x, y = it.x + 3, it.y
+  local beside = city.tile(x, y)
+  if beside and beside.ground == "grass" and not beside.what then
+    city.order("build Park " .. x .. " " .. y .. " " .. x .. " " .. y)
+  end
+end
+```
+
+Looking at every tile takes more steps than [one function has](#when-it-goes-wrong), so count with `count:`, or look at part of the map a month.
+
 ## Some to start from
+
+Welcome the mayor once, then only say how things stand:
+
+```lua
+function on_open(now)
+  if not memory then print("Welcome to " .. city.read("name")) end
+  memory = true
+  print(city.read("population") .. " people, " .. city.read("jobs") .. " jobs for every 100 who want one")
+end
+```
 
 Sell power to any neighbour who asks, but never buy it:
 
@@ -156,4 +227,6 @@ local ok, why = pcall(city.order, "tax " .. rate)
 
 ## Older versions
 
-A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503.
+A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read).
+
+The names on this page stay, and keep their meaning, so a script goes on working as the game is updated.

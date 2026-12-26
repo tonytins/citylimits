@@ -30,6 +30,7 @@ struct ScriptEvent {
             }
             if let level = city.ordinances.choices(for: news.ordinance.id).first(where: \.isPicked) { details["level"] = .string(level.id) }
             self.init("ordinance", .table(details))
+        case .buildings(let news): self.init(news)
         case .deal(let news):
             let what: ScriptValue = switch news.kind {
             case .agreed: "agreed"
@@ -44,6 +45,20 @@ struct ScriptEvent {
             self.init("money", ["what": news.isReceived ? "received" : "sent", "side": .string(news.side.name), "name": .string(news.name), "money": .integer(news.amount)])
         default: return nil
         }
+    }
+
+    // One that's lost is told of by itself, so it has no count.
+    private init?(_ news: BuildingNews) {
+        guard let what = BuiltKind.on(news.use, hasType: news.type != nil)?.what else { return nil }
+        var details: [ScriptValue.Key: ScriptValue] = ["what": .string(what.rawValue), "x": .integer(news.x), "y": .integer(news.y)]
+        if let type = news.type { details["type"] = .string(type) }
+        if news.kind != .lost { details["count"] = .integer(news.count) }
+        let name = switch news.kind {
+        case .built: "built"
+        case .bulldozed: "bulldozed"
+        case .lost: "lost"
+        }
+        self.init(name, .table(details))
     }
 
     private init(_ petition: Petition, money: Int) {

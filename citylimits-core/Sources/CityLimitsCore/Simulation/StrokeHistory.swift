@@ -83,6 +83,7 @@ extension CitySimulation {
             map.setState(tile.x, tile.y, tile.before)
             traffic.levels[tile.y * map.width + tile.x] = tile.traffic
         }
+        tellOfBuildings(change.tiles.lazy.map { ($0.x, $0.y, $0.after, $0.before) })
         return finish(change)
     }
 
@@ -92,7 +93,28 @@ extension CitySimulation {
         guard treasury.spend(cost) else { return .refused(.notEnoughMoney) }
         guard let change = strokes.redo(at: tickCount) else { return .refused(.nothingToRedo) }
         for tile in change.tiles { map.setState(tile.x, tile.y, tile.after) }
+        tellOfBuildings(change.tiles.lazy.map { ($0.x, $0.y, $0.before, $0.after) })
         return finish(change)
+    }
+
+    /// Tells of the zones and buildings that came and went as tiles changed, each kind at once, however
+    /// many a drag laid.
+    func tellOfBuildings(_ tiles: some Sequence<(x: Int, y: Int, before: TileState, after: TileState)>) {
+        guard let onEvent else { return }
+        var news: [BuildingNews] = []
+        func add(_ kind: BuildingNews.Kind, _ center: TileState, _ x: Int, _ y: Int) {
+            let type = map.typeID(center.type)
+            guard let index = news.firstIndex(where: { $0.kind == kind && $0.use == center.use && $0.type == type }) else {
+                return news.append(BuildingNews(kind: kind, use: center.use, type: type, x: x, y: y))
+            }
+            news[index].count += 1
+            if (y, x) < (news[index].y, news[index].x) { (news[index].x, news[index].y) = (x, y) }
+        }
+        for (x, y, before, after) in tiles {
+            if before.isBuildingCenter { add(.bulldozed, before, x, y) }
+            if after.isBuildingCenter { add(.built, after, x, y) }
+        }
+        for item in news { onEvent(.buildings(item)) }
     }
 
     private func finish(_ change: StrokeChange) -> CommandResult {

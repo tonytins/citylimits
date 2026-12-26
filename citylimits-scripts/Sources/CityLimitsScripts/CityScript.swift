@@ -7,7 +7,7 @@ import Nightwing
 ///
 /// A script hears of something by having a function for it, such as `on_year` for `year`, which takes one
 /// value. In it, `city.order("tax 9")` asks for a command, written as the console takes it, and
-/// `city.read("funds")` gives what whoever made it lets it read. What's in the global `memory` is what
+/// `city.read("funds")` and `city.tile(10, 12)` give what whoever made it lets it read. What's in the global `memory` is what
 /// it remembers.
 ///
 /// One that fails is stopped for good, and `failure` says why. Nothing it asked for as it failed is done.
@@ -21,6 +21,8 @@ public final class CityScript {
     public static let mostMemory = 64 * 1024
     /// Gives it what it asks for by a name, or throws why there's nothing.
     public typealias Reader = (_ name: String) throws -> ScriptValue
+    /// Gives it what's on a tile, or nil off the map.
+    public typealias TileReader = (_ x: Int, _ y: Int) -> ScriptValue
 
     // A script runs between two frames, so it gets less than Nightwing would give it. When it's stopped for
     // taking too long, that's after a quarter of a second at the least.
@@ -47,7 +49,8 @@ public final class CityScript {
     /// Reads a script, with the text of what it remembered the last time, or nil for one that hasn't run in
     /// this city. `onPrint` is given each line it prints.
     public init(
-        name: String, source: String, savedMemory: String? = nil, read: @escaping Reader = { _ in nil }, onPrint: @escaping (String) -> Void = { _ in }
+        name: String, source: String, savedMemory: String? = nil, read: @escaping Reader = { _ in nil }, tile: @escaping TileReader = { _, _ in nil },
+        onPrint: @escaping (String) -> Void = { _ in }
     ) {
         (self.name, self.savedMemory, memory) = (name, savedMemory, nil)
         attempt {
@@ -61,11 +64,15 @@ public final class CityScript {
             }
             try lua.register("city.order") { [weak self] (line: String) in try self?.order(line) }
             try lua.register("city.read") { [weak self] (name: String) in try self?.look(up: name, read) ?? nil }
+            try lua.register("city.tile") { (x: Int, y: Int) in tile(x, y) }
             try lua.set(Self.memoryName, to: memory)
             try lua.run(source, name: name)
             try remember(lua.value(of: Self.memoryName))
         }
     }
+
+    /// Whether it has a function for something it may be told of.
+    func hears(_ event: String) -> Bool { (try? lua?.hasFunction("on_\(event)")) == true }
 
     /// Tells the script of something, and returns what it orders, in turn: the city's commands, and runs.
     /// There's nothing from one that doesn't listen for it, or has been stopped.

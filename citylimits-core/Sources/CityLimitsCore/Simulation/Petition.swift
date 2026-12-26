@@ -129,6 +129,7 @@ extension CitySimulation {
         if let change { strokes.add(change, at: tickCount) }
         // The scenario editor makes no deals.
         guard result.changed, !builder.buildsForFree else { return result }
+        if let change { tellOfBuildings(change.tiles.lazy.map { ($0.x, $0.y, $0.before, $0.after) }) }
         let after = buildingTally.kinds
         for building in definitions.buildings where building.deal != nil && before.contains(building.id) != after.contains(building.id) {
             strokes.clear()

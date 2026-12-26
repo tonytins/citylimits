@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-25 · **Change:** minor (The game's content as mods) · **Stage:** beta
+> **Last reviewed:** 2026-12-24 · **Last updated:** 2026-12-26 · **Change:** minor (Scripts see and hear more) · **Stage:** beta
 
 Where CityLimits stands and what comes next. What works today, and how it was checked, is in the [scorecard](./scorecard.md). The C# build's milestones, 0.1 to 0.5, are in [the archive](./archive/roadmap-0.5.md).
 
@@ -235,7 +235,7 @@ As feature bands of their own, in this order:
   - [x] Phase 5: the settings' Mods page as cards, after The Sims 4's pack settings, with a switch for all mods and one for scripts, and checkboxes on every page; an example, a relief fund for a city that's short after a disaster; the modding guide; and solar panels, the game's first small building, 2 by 2 and placed by dragging, from Tony Bark's drawing. Mods get what they need too: buildings that make power, and small ones. They're the first try at buildings with more to them, ahead of unlocks.
 - [ ] **1.0.6xx: Scripting, further.** Scripts see and hear more of the city, change more of it without cheats, and speak to the mayor with headlines, questions, and windows of their own, so a mod can bring a way of playing the game doesn't have. The groundwork for unlocks goes in here, where nobody sees it. It starts at 1.0.600.
   - [x] Phase 1: the game's content as mods. What the base game brings is a folder for each part of it, laid out as a mod is and read by the same code, to lead by example. A copy of one in the mods folder goes over the game's own.
-  - [ ] Phase 2: see and hear more of the city.
+  - [x] Phase 2: see and hear more of the city: its name and year, its jobs, who's leaving, what the mayor is rated on, ordinances, what's built, and tiles. The city opening, zones and buildings placed, bulldozed, or lost, milestones, and blackouts.
     - [x] First, a game that opens with its own files missing: on the copy in `common/`, or on Micropolis' numbers, kept in Swift for that alone.
   - [ ] Phase 3: change more of it: lines in the budget, effects that last a while, and the groundwork for unlocks, where nobody sees it.
   - [ ] Phase 4: speak up, with headlines, questions, and a window of a mod's own. Questions are for a city played alone at first.
@@ -510,6 +510,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-26 | minor | 1.0.6xx, phase 2 done: scripts read and hear more of the city. Micropolis' numbers in Swift are free to differ from the game's files, as Tony Bark meant them to, and the test for them checks that a city works on them. |
 | 2026-12-26 | minor | 1.0.6xx, phase 2 begun: the game no longer stops at launch when a folder of its own files is missing. Micropolis' numbers are in Swift as a fallback, as Tony Bark asked, and roads carry power in it. Feature bands are a guide now, after how .NET uses them. |
 | 2026-12-26 | minor | Tony Bark changed what's next: 1.0.6xx ends on City Limits of Tomorrow, a pack about TPaw, in place of the Film Commission, which moves to 1.1. 1.0.7xx is still unlocks, and its final phase is 1.1. |
 | 2026-12-25 | minor | 1.0.6xx begins, its five phases settled with Tony Bark. Phase 1: the base game's numbers, words, and art are folders laid out as mods are, in place of tables in Swift. The seaport joins the stadium and the airport in starting out locked, in 1.0.7xx. |

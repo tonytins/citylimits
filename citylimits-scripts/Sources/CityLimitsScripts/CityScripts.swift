@@ -5,7 +5,7 @@ import CityLimitsCore
 /// they remember is kept in the city.
 ///
 /// They're told after the step it happened in. What happens between steps, by a player's hand, waits for
-/// `catchUp`, or for the next step.
+/// `catchUp`, or for the next step. So does the city opening, which is the first thing they're told.
 ///
 /// The city's `onStep` is this one's for as long as it's here. It listens to `onEvent` along with whoever
 /// did when it was made, so set that first.
@@ -43,6 +43,8 @@ public final class CityScripts {
     // The script whose order is being carried out.
     private var ordering: Int?
     private var caused = 0
+    // How many people the city had at the last step, to tell when it grows past a milestone.
+    private var people: Int
 
     /// Reads the scripts of the mods the city runs on. `onRun` is given how many months a script would run
     /// the city on by, and says why not, or nil when it will. Left out, it's refused, as in a region, whose
@@ -52,12 +54,13 @@ public final class CityScripts {
     }
 
     init(of city: CitySimulation, _ mods: [AppliedMod], onRun: @escaping (Int) -> String? = { _ in "notHere" }, onNews: @escaping (News) -> Void) {
-        (self.city, self.onRun, self.onNews) = (city, onRun, onNews)
+        (self.city, self.onRun, self.onNews, people) = (city, onRun, onNews, city.census.cityPopulation)
         scripts = mods.compactMap { mod in
             mod.script.map { source in
                 (mod, CityScript(
                     name: SpecFolders.script, source: source, savedMemory: city.scriptMemories[mod.id],
-                    read: { [unowned city] name in try city.reading(name) }, onPrint: { onNews(.said("\(mod.name)'s script: \($0)")) }))
+                    read: { [unowned city] name in try city.reading(name) }, tile: { [unowned city] x, y in city.tile(x, y) },
+                    onPrint: { onNews(.said("\(mod.name)'s script: \($0)")) }))
             }
         }
         for index in self.scripts.indices { noteFailure(of: index) }
@@ -68,7 +71,10 @@ public final class CityScripts {
             watcher?(event)
             self?.hear(event)
         }
+        if scripts.contains(where: { $0.script.hears("open") }) { waiting.append(ScriptEvent("open", date)) }
     }
+
+    private var date: ScriptValue { ["year": .integer(city.date.year), "month": .integer(city.date.month)] }
 
     /// Tells the scripts what has happened since they were last told. Call it after a player's commands, so
     /// that a paused city's scripts answer too and nothing they've yet to hear is missing from a save.
@@ -87,12 +93,21 @@ public final class CityScripts {
     }
 
     private func hearStep() {
-        if city.hasTurnedMonth {
-            let date: ScriptValue = ["year": .integer(city.date.year), "month": .integer(city.date.month)]
-            waiting.insert(ScriptEvent("month", date), at: 0)
-            if city.hasTurnedYear { waiting.insert(ScriptEvent("year", date), at: 0) }
-        }
+        if city.hasTurnedMonth { waiting.insert(contentsOf: monthsNews, at: waiting.first?.name == "open" ? 1 : 0) }
+        people = city.census.cityPopulation
         catchUp()
+    }
+
+    // What a new month brings, before what else happened in its step, such as its petitions.
+    private var monthsNews: [ScriptEvent] {
+        var news = [ScriptEvent("month", date)]
+        if city.hasTurnedYear { news.insert(ScriptEvent("year", date), at: 0) }
+        let now = city.census.cityPopulation
+        if let passed = Headlines.populationMilestones.last(where: { people < $0 && $0 <= now }) { news.append(ScriptEvent("milestone", ["people": .integer(passed)])) }
+        if city.isBlackedOut {
+            news.append(ScriptEvent("blackout", ["unpowered": .integer(city.power.unpoweredBuildings), "powered": .integer(city.power.poweredBuildings)]))
+        }
+        return news
     }
 
     private func hear(_ event: CityEvent) {
@@ -170,15 +185,5 @@ public final class CityScripts {
         guard let failure = script.failure, failures[mod.id] == nil else { return }
         failures[mod.id] = failure
         onNews(.stopped(mod, failure))
-    }
-}
-
-extension CitySimulation {
-    /// How the city stands on something, by the name petitions and the news have for it.
-    fileprivate func reading(_ name: String) throws(FormatError) -> ScriptValue {
-        guard let condition = CityCondition(rawValue: name) else { throw FormatError("there's no '\(name)' to read") }
-        guard condition.isKnown(to: definitions) else { throw FormatError("'\(name)' isn't about a public service there is") }
-        let standing = standing(on: condition)
-        return condition.isYesOrNo ? .boolean(standing != 0) : .integer(standing)
     }
 }

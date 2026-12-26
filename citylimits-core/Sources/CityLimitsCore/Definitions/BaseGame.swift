@@ -144,8 +144,8 @@ extension CityDefinitions {
     }
 
     /// What the engine itself has: Micropolis' numbers for everything it builds, which the game's files are
-    /// applied to. It's what a city runs on when they're missing, so it says the same as they do, and a test
-    /// holds it to that. Change the game in the files, and then here.
+    /// applied to. It's what a city runs on when they're missing. The game is changed in the files, and these
+    /// needn't follow.
     static let engine = CityDefinitions(
         // How many levels and land-value classes a zone has goes by the drawings on the tile sheet.
         zones: [

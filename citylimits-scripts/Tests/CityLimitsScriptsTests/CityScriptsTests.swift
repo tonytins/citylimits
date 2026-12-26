@@ -83,10 +83,13 @@ struct CityScriptsTests {
     @Test func theGuidesScriptsRun() throws {
         let guide = try String(contentsOf: Self.modding.appendingPathComponent("scripts.md"), encoding: .utf8)
         let scripts = guide.components(separatedBy: "```lua\n").dropFirst().compactMap { $0.components(separatedBy: "\n```").first }.filter { $0.contains("function on_") }
-        #expect(scripts.count == 7)
+        #expect(scripts.count == 9)
         for script in scripts {
             let city = Self.city(["guide"]), notes = Notes()
             let running = Self.run(city, [Self.script("guide", script)], months: 0, notes)
+            #expect(city.perform(.build(BuildStroke(.stadium, 30, 30))).wasTaken)
+            running.catchUp()
+            if script.contains("build Park") { #expect(city.map[33, 30].use == .park && city.map[32, 30].use == .stadium) }
             #expect(city.perform(.setFunds(400)) == .done && city.perform(.strike(.tornado)) == .done)
             running.catchUp()
             city.run(steps: 13 * CityCalendar.stepsPerMonth)
@@ -163,6 +166,141 @@ struct CityScriptsTests {
         withExtendedLifetime(scripts) {}
     }
 
+    // What a script reads, as it would write it, by what it reads.
+    private static func reads(_ city: CitySimulation, _ expressions: [String]) throws -> [String] {
+        let lines = expressions.map { "say(\($0))" }.joined(separator: " ")
+        let source = "function on_open() memory = {} local function say(it) memory[#memory + 1] = tostring(it) end \(lines) end"
+        let notes = Notes()
+        CityScripts(of: city, [Self.script("ear", source)]) { if case .stopped(_, let reason) = $0 { notes.stopped.append(reason) } }.catchUp()
+        #expect(notes.stopped.isEmpty, "\(notes.stopped)")
+        return try heard(city)
+    }
+
+    @Test func aScriptReadsTheCity() throws {
+        let city = Self.city(["ear"])
+        let levelled = try #require(city.definitions.ordinances.first { $0.levels != nil }?.id), plain = try #require(city.definitions.ordinances.first { $0.levels == nil }?.id)
+        var farm = BuildStroke(.smallBuilding, 10, 10, type: CityDefinitions.solarPanel), homes = BuildStroke(.zoneResidential, 21, 11)
+        farm.drag(to: 13, 10)
+        homes.drag(to: 26, 11)
+        let line = BuildStroke(.powerLine, 40, 9)
+        for command: CityCommand in [
+            .rename("Joffburg"), .setOrdinance(levelled, enacted: true), .build(farm), .build(homes), .build(BuildStroke(.fireStation, 31, 11)),
+            .build(line), .build(BuildStroke(.powerLine, 40, 10)), .build(BuildStroke(.powerLine, 40, 11)),
+            .build(BuildStroke(.road, 39, 10)), .build(BuildStroke(.road, 40, 10)), .build(BuildStroke(.road, 41, 10)),
+        ] { #expect(city.perform(command).wasTaken, "\(command)") }
+        let expected = [
+            ("city.read('name')", "Joffburg"), ("city.read('year')", "1950"), ("city.read('month')", "1"), ("city.read('width')", "120"),
+            ("city.read('height')", "100"), ("city.read('jobs')", "\(city.demand.jobsPerHundred)"), ("city.read('leaving')", "0"),
+            ("city.read('ordinance:\(levelled)')", "true"), ("city.read('ordinance:\(plain)')", "false"),
+            ("city.read('level:\(levelled)')", "base"), ("city.read('level:\(plain)')", "nil"),
+            ("city.read('count:SmallBuilding')", "2"), ("city.read('count:solar-panel')", "2"), ("city.read('count:tpaw-warehouse')", "0"),
+            ("city.read('count:ZoneResidential')", "2"), ("city.read('count:FireStation')", "1"), ("city.read('count:Hospital')", "0"),
+            ("city.read('count:Road')", "3"), ("city.read('count:PowerLine')", "3"),
+            ("city.tile(0, 0).ground", "grass"), ("city.tile(0, 0).what", "nil"), ("city.tile(-1, 0)", "nil"), ("city.tile(120, 0)", "nil"),
+            ("city.tile(40, 10).what", "Road"), ("city.tile(40, 10).crosses", "PowerLine"), ("city.tile(40, 9).what", "PowerLine"),
+            ("city.tile(20, 10).what", "ZoneResidential"), ("city.tile(20, 10).x", "21"), ("city.tile(20, 10).y", "11"), ("city.tile(20, 10).level", "0"),
+            ("city.tile(20, 10).powered", "false"), ("city.tile(10, 10).type", "solar-panel"), ("city.tile(10, 10).powered", "true"),
+        ]
+        #expect(try Self.reads(city, expected.map(\.0)) == expected.map(\.1))
+        let topics = RatingTopic.allCases.map { ("city.read('rating:\($0.rawValue)')", "\(city.ratingPoints(on: $0))") }
+        #expect(try Self.reads(city, topics.map(\.0)) == topics.map(\.1))
+    }
+
+    /// Everything an order can build has a word to count and tell it by, and every kind of tile can be told of.
+    @Test func theWordsForWhatsBuiltAreTheOrders() {
+        for action in BuildAction.allCases where action != .bulldoze { #expect(BuiltKind(rawValue: action.fileName) != nil, "\(action)") }
+        for action in BuildAction.allCases where action.use != .none {
+            #expect(BuiltKind.on(action.use, hasType: action.namesBuilding)?.what.rawValue == action.fileName, "\(action)")
+        }
+    }
+
+    @Test func aTileTellsOfItsHazard() throws {
+        let city = Self.city(["ear"])
+        city.hazards.ignite(5, 5)
+        city.hazards.flood(6, 5)
+        city.hazards.contaminate(7, 5)
+        let hazards = (4...7).map { "city.tile(\($0), 5).hazard" }
+        #expect(try Self.reads(city, hazards) == ["nil", "fire", "flood", "radiation"])
+    }
+
+    @Test(arguments: ["rating:charm", "ordinance:none", "level:none", "count:Castle", "count:", "rating", ":", "Name"]) func whatIsntThereCantBeRead(name: String) throws {
+        #expect(try Self.reads(Self.city(["ear"]), ["pcall(city.read, '\(name)')"]) == ["false"])
+    }
+
+    @Test func scriptsHearTheCityOpenBeforeAnythingElse() throws {
+        let city = Self.city(["ear", "deaf"]), notes = Notes()
+        let first = Self.run(city, [Self.script("ear", Self.builder), Self.script("deaf", "memory = 1")], months: 0, notes)
+        #expect(city.scriptMemories.isEmpty, "not until whoever made them is ready")
+        #expect(city.perform(.build(BuildStroke(.fireStation, 10, 10))).wasTaken)
+        first.catchUp()
+        first.catchUp()
+        #expect(try Self.heard(city) == ["open month=1 year=1950", "built count=1 what=FireStation x=10 y=10"])
+        let again = Self.run(city, [Self.script("ear", Self.builder)], months: 0, notes)
+        again.catchUp()
+        #expect(try Self.heard(city).last == "open month=1 year=1950" && notes.stopped.isEmpty)
+        // One that doesn't listen for it leaves a city that's only been opened as it was.
+        let quiet = Self.city(["deaf"])
+        Self.run(quiet, [Self.script("deaf", "memory = 1")], months: 0, notes).catchUp()
+        #expect(quiet.scriptMemories.isEmpty)
+        withExtendedLifetime(first) {}
+    }
+
+    @Test func scriptsHearWhatsBuiltBulldozedAndLost() throws {
+        let city = Self.city(["ear"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("ear", Self.builder)], months: 0, notes)
+        var homes = BuildStroke(.zoneResidential, 24, 11), farm = BuildStroke(.smallBuilding, 10, 10, type: CityDefinitions.solarPanel), sweep = BuildStroke(.bulldoze, 8, 8)
+        homes.drag(to: 21, 11)
+        farm.drag(to: 13, 10)
+        sweep.drag(to: 30, 14)
+        for command: CityCommand in [
+            .build(homes), .build(BuildStroke(.road, 5, 20)), .build(farm), .undo, .redo, .build(sweep), .undo, .build(BuildStroke(.stadium, 50, 50)),
+        ] { #expect(city.perform(command).wasTaken, "\(command)") }
+        #expect(!city.perform(.build(BuildStroke(.stadium, 50, 50))).wasTaken)
+        city.ignite(50, 50)
+        city.flood(21, 11)
+        // An outer tile alone isn't the building.
+        city.ignite(25, 12)
+        scripts.catchUp()
+        let (zones, panels) = ("count=2 what=ZoneResidential x=21 y=11", "count=2 type=solar-panel what=SmallBuilding x=10 y=10")
+        let heard = try Self.heard(city)
+        #expect(heard == [
+            "open month=1 year=1950", "built \(zones)", "built \(panels)", "bulldozed \(panels)", "built \(panels)", "bulldozed \(panels)", "bulldozed \(zones)",
+            "built \(panels)", "built \(zones)", "built count=1 what=Stadium x=50 y=50", "lost what=Stadium x=50 y=50", "lost what=ZoneResidential x=21 y=11",
+        ], "\(heard)")
+        #expect(notes.stopped.isEmpty)
+    }
+
+    /// The same whether it's played on or saved and opened again along the way.
+    @Test func scriptsHearAMilestoneOnceAndABlackoutWhileItLasts() throws {
+        let source = """
+            memory = memory or { people = {}, dark = 0 }
+            function on_milestone(it) memory.people[#memory.people + 1] = it.people end
+            function on_blackout(it) memory.dark = memory.dark + 1 assert(it.unpowered > it.powered) end
+            """
+        let city = Self.city(["ear"]), notes = Notes()
+        #expect(city.perform(.setFunds(100_000)).wasTaken)
+        var road = BuildStroke(.road, 5, 20), homes = BuildStroke(.zoneResidential, 6, 18), works = BuildStroke(.zoneIndustrial, 6, 22)
+        road.drag(to: 62, 20)
+        homes.drag(to: 60, 18)
+        works.drag(to: 60, 22)
+        for stroke in [road, homes, works] { #expect(city.perform(.build(stroke)).wasTaken) }
+        var scripts = Self.run(city, [Self.script("ear", source)], months: 6, notes)
+        #expect(city.scriptMemories["ear"]?.contains(#"{"name":"dark","value":{"integer":5}}"#) == true, "\(city.scriptMemories)")
+        #expect(city.perform(.build(BuildStroke(.coalPowerPlant, 64, 19))).wasTaken)
+        city.run(steps: 3 * CityCalendar.stepsPerMonth)
+        var now = city
+        for _ in 0..<60 {
+            now.run(steps: CityCalendar.stepsPerMonth / 2 + 1)
+            now = try CitySnapshot(of: now).city(definitions: Self.definitions(["ear"])).city
+            scripts = Self.run(now, [Self.script("ear", source)], months: 0, notes)
+        }
+        #expect(now.census.cityPopulation >= 2000 && !now.isBlackedOut && notes.stopped.isEmpty, "\(now.census.cityPopulation) \(notes.stopped)")
+        let kept = try #require(now.scriptMemories["ear"])
+        let told = Headlines.populationMilestones.filter { kept.contains(#"{"integer":\#($0)}"#) }
+        #expect(!told.isEmpty && told.last == Headlines.populationMilestones.last { $0 <= now.census.cityPopulation }, "\(kept)")
+        withExtendedLifetime(scripts) {}
+    }
+
     @Test func aScriptMayReadOnlyWhatThereIs() {
         let city = Self.city(["nosy"]), notes = Notes()
         _ = Self.run(city, [Self.script("nosy", "function on_month() memory = { pcall(city.read, 'cover:magic'), pcall(city.read, 'secrets') } end")], months: 2, notes)
@@ -203,6 +341,9 @@ struct CityScriptsTests {
         end end
         for _, name in ipairs { "disaster", "petition", "ordinance", "offer", "deal", "contract", "money", "loan", "refused" } do _G["on_" .. name] = note(name) end
         """
+
+    // The same for the city opening and what stands in it.
+    private static let builder = listener.replacing("\"disaster\"", with: "\"open\", \"built\", \"bulldozed\", \"lost\"")
 
     // What it wrote down.
     private static func heard(_ city: CitySimulation, by mod: String = "ear") throws -> [String] {

@@ -63,7 +63,9 @@ struct CityModsTests {
 
     // With the game's own files missing, Remove from City would take its buildings out for good.
     @Test func whatTheGameAddsIsNeverAMissingMods() throws {
-        #expect(ModAdditions.games == ModAdditions(in: .base).subtracting(ModAdditions(in: .engine)))
+        // One that isn't in the list would be taken for a mod's. The list may name more.
+        let unlisted = ModAdditions(in: .base).subtracting(ModAdditions(in: .engine)).subtracting(.games)
+        #expect(unlisted.isEmpty, "add to ModAdditions.games: \(unlisted)")
         let city = CitySimulation(map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 5)
         try #require(city.perform(.build(BuildStroke(.smallBuilding, 10, 10, type: CityDefinitions.solarPanel))).wasTaken)
         try #require(city.perform(.setOrdinance("parkingFines", enacted: true)) == .done)

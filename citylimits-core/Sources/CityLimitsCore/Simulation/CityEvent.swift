@@ -42,6 +42,25 @@ public enum Disaster: CaseIterable, Sendable {
     case monster
 }
 
+/// Zones or buildings of one kind that a player's stroke put up or took down, or one that a disaster took.
+public struct BuildingNews: Hashable, Sendable {
+    /// Undoing a stroke that built is `bulldozed`, and undoing the bulldozer's is `built`.
+    public enum Kind: Sendable { case built, bulldozed, lost }
+
+    public var kind: Kind
+    public var use: TileUse
+    /// The id of the zone type or the building it is, as the map names it, or nil for one of the game's own kinds.
+    public var type: String?
+    public var count = 1
+    /// The centre of the first, from the top left.
+    public var x: Int
+    public var y: Int
+
+    public init(kind: Kind, use: TileUse, type: String? = nil, count: Int = 1, x: Int, y: Int) {
+        (self.kind, self.use, self.type, self.count, self.x, self.y) = (kind, use, type, count, x, y)
+    }
+}
+
 /// What happened in the city during a step, for whoever is watching: the game shows it, a
 /// headless run logs it, and a test checks it.
 public enum CityEvent: Sendable {
@@ -57,6 +76,7 @@ public enum CityEvent: Sendable {
     /// The mayor is asked for something.
     case petition(Petition)
     case ordinance(OrdinanceNews)
+    case buildings(BuildingNews)
     case deal(DealNews)
     case neighbour(NeighbourNews)
     case money(MoneyNews)
