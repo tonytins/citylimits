@@ -1250,4 +1250,56 @@ struct RegionHostTests {
         let copy = try temporary.copy(of: table.region)
         #expect(try Region(opening: copy, definitions: .base) { _ in }.city("northwest").city.scriptMemories == ["thrift": #"{"string":"smokeDetectors"}"#])
     }
+
+    private static let office = """
+        memory = memory or 0
+        local function show()
+          city.window { title = "Office " .. memory, buttons = { { id = "invite", text = "Invite" }, { id = "close", text = "Close" }, { id = "never", text = "Never", enabled = false } } }
+        end
+        function on_open() show() city.ask("q", { title = "Q", buttons = { { id = "ok", text = "OK" } } }) end
+        function on_press(it)
+          if it.id == "close" then return city.window(nil) end
+          memory = memory + 1
+          show()
+          city.headline("Crew " .. memory .. " Arrives")
+          city.order("tax " .. memory)
+        end
+        function on_month() for i = 1, 40 do city.headline("Line " .. i) end end
+        """
+
+    /// The mayor has their mods' windows and presses their buttons, and whoever is looking hears the headlines.
+    @Test func scriptsSpeakUpToWhoeverIsThere() throws {
+        let table = try Table(temporary.url.appendingPathComponent("region"), definitions: Self.modded([("office", Self.office)]))
+        let mayor = try table.settled(ann), guest = try table.settled(bob, name: "Bob", city: "Hill Town", in: .southeast)
+        // A script is first told of its city once the clock moves.
+        try table.host.set(speed: .normal)
+        try table.wait(1)
+        try table.host.set(speed: .paused)
+        try table.wait(1)
+        #expect(mayor.client.modWindows.mapValues(\.title) == ["office": "Office 0"] && guest.client.modWindows.count == 1)
+        #expect(try table.region.city("northwest").city.modQuestions.isEmpty, "nobody may be there to answer")
+
+        guest.client.visit(.northwest)
+        table.settle()
+        #expect(guest.client.modWindows.isEmpty, "it's another mayor's")
+        let refused = guest.client.press("invite", of: "office"), pressed = mayor.client.press("invite", of: "office"), never = mayor.client.press("never", of: "office"), other = mayor.client.press("invite", of: "other")
+        table.settle()
+        #expect(guest.answers[refused] == "notOpen" && mayor.answers[never] == "noButton" && mayor.answers[other] == "noButton", "\(guest.answers) \(mayor.answers)")
+        #expect(mayor.answers[pressed] == "taken" && mayor.client.modWindows["office"]?.title == "Office 1" && mayor.client.city?.budget.taxRate == 1)
+        for player in [mayor, guest] { #expect(player.news.contains(.headline(.northwest, mod: "office", "Crew 1 Arrives"))) }
+
+        // A visit's end brings the player's own back, and a window that's closed goes.
+        guest.client.endVisit()
+        table.settle()
+        #expect(guest.client.modWindows["office"]?.title == "Office 0")
+        mayor.client.press("close", of: "office")
+        table.settle()
+        #expect(mayor.client.modWindows.isEmpty)
+        // A script that never stops talking is cut short.
+        try table.host.set(speed: .superFast)
+        try table.wait(4)
+        let lines = mayor.news.filter { if case .headline(_, _, let text) = $0 { text.hasPrefix("Line") } else { false } }
+        #expect(!lines.isEmpty && lines.count.isMultiple(of: NewsQueue.capacity) && lines.last == .headline(.northwest, mod: "office", "Line 40"), "\(lines.count)")
+        #expect(try table.isAlike(mayor))
+    }
 }

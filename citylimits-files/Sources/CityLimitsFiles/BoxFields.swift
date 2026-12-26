@@ -2,9 +2,14 @@
 enum BoxFields {
     static let mod: [(String, Shape)] = [("id", .string), ("name", .string), ("version", .string)]
     static let unlock: [(String, Shape)] = [("name", .string), ("months", .int32)]
+    static let modFigure: [(String, Shape)] = [("label", .string), ("value", .string)]
+    static let modButton: [(String, Shape)] = [("id", .string), ("text", .string), ("enabled", .bool)]
+    static let modQuestion: [(String, Shape)] = [
+        ("id", .string), ("title", .string), ("text", .string), ("figures", .list(.fixed(modFigure))), ("buttons", .list(.group(modButton, sameBy: ["id"]))),
+    ]
     static let usedMod: [(String, Shape)] = mod + [
         ("zoneTypes", .list(.string)), ("buildings", .list(.string)), ("ordinances", .list(.string)), ("publicServices", .list(.string)),
-        ("memory", .added(.string, default: .null)),
+        ("memory", .added(.string, default: .null)), ("questions", .added(.list(.group(modQuestion, sameBy: ["id"])), default: .array([]))),
     ]
     static let city: [(String, Shape)] = [
         ("name", .string), ("seed", .int32), ("founded", .int32), ("id", .string), ("mods", .list(.group(mod, sameBy: ["id"]))),

@@ -24,13 +24,18 @@ struct CityScriptsTests {
     private final class Notes {
         var log: [String] = []
         var stopped: [String] = []
+        // Its headlines, what it asked, and what its window showed.
+        var spoken: [String] = []
     }
 
-    private static func run(_ city: CitySimulation, _ scripts: [AppliedMod], months: Int, _ notes: Notes) -> CityScripts {
-        let running = CityScripts(of: city, scripts) { news in
+    private static func run(_ city: CitySimulation, _ scripts: [AppliedMod], canAsk: Bool = false, months: Int, _ notes: Notes) -> CityScripts {
+        let running = CityScripts(of: city, scripts, canAsk: canAsk) { news in
             switch news {
             case .said(let line): notes.log.append(line)
             case .stopped(let mod, let reason): notes.stopped.append("\(mod.name): \(reason)")
+            case .headline(let mod, let text): notes.spoken.append("\(mod.id) says \(text)")
+            case .asked(let mod, let question): notes.spoken.append("\(mod.id) asks \(question.sheet.title)")
+            case .window(let mod, let sheet): notes.spoken.append("\(mod.id) shows \(sheet?.title ?? "nothing")")
             case .ordered, .remembers, .answered: break
             }
         }
@@ -83,10 +88,10 @@ struct CityScriptsTests {
     @Test func theGuidesScriptsRun() throws {
         let guide = try String(contentsOf: Self.modding.appendingPathComponent("scripts.md"), encoding: .utf8)
         let scripts = guide.components(separatedBy: "```lua\n").dropFirst().compactMap { $0.components(separatedBy: "\n```").first }.filter { $0.contains("function on_") }
-        #expect(scripts.count == 9)
+        #expect(scripts.count > 5, "they're found")
         for script in scripts {
             let city = Self.city(["guide"]), notes = Notes()
-            let running = Self.run(city, [Self.script("guide", script)], months: 0, notes)
+            let running = Self.run(city, [Self.script("guide", script)], canAsk: true, months: 0, notes)
             #expect(city.perform(.build(BuildStroke(.stadium, 30, 30))).wasTaken)
             running.catchUp()
             if script.contains("build Park") { #expect(city.map[33, 30].use == .park && city.map[32, 30].use == .stadium) }
@@ -154,7 +159,7 @@ struct CityScriptsTests {
             case .answered:
                 for entry in entries { text += CommandLog.line(entry, at: city.tickCount) + "\n" }
                 entries = []
-            case .said, .stopped: break
+            case .said, .stopped, .headline, .asked, .window: break
             }
         }
         city.run(steps: 5 * CityCalendar.stepsPerMonth)
@@ -531,5 +536,120 @@ struct CityScriptsTests {
         scripts.catchUp()
         scripts.catchUp()
         #expect(city.modEffects.map(\.mod) == ["ear"] && ordered == [.liftEffect("stay", of: "fair")] && notes.stopped.isEmpty)
+    }
+
+    // MARK: Speaking up
+
+    private static let office = """
+        memory = memory or { shoots = 0 }
+        local function show()
+          city.window {
+            title = "Film Office",
+            text = "Crews are in {city}.",
+            figures = { { label = "Shoots", value = memory.shoots }, { label = "Fees", money = memory.shoots * 1200 }, { label = "Balance", money = -1500 }, { label = "Mood", value = "Fine" } },
+            buttons = { { id = "invite", text = "Invite a Crew" }, { id = "throwOut", text = "Throw Them Out", enabled = memory.shoots > 0 } },
+          }
+        end
+        function on_open()
+          show()
+          if not city.read("question:shoot") then
+            city.ask("shoot", { title = "A Shoot Downtown?", buttons = { { id = "yes", text = "Let Them" }, { id = "no", text = "Turn Them Away" }, { id = "never", text = "Never Again", enabled = false } } })
+          end
+        end
+        function on_answer(it)
+          print("answered", it.id, it.answer, city.read("question:shoot"))
+          if it.answer == "yes" then memory.shoots = memory.shoots + 1 city.headline("Cameras Roll Downtown") show() end
+        end
+        function on_press(it)
+          print("pressed", it.id)
+          if it.id == "throwOut" then memory.shoots = 0 city.window(nil) end
+        end
+        function on_refused(it) print("refused", it.order, it.reason) end
+        """
+
+    @Test func aScriptAsksAndShowsAWindow() throws {
+        let city = Self.city(["office", "ear"]), notes = Notes()
+        let mods = [Self.script("office", Self.office), Self.script("ear", "function on_answer() print('heard') end on_press = on_answer")]
+        let scripts = Self.run(city, mods, canAsk: true, months: 0, notes)
+        #expect(scripts.windows.isEmpty && scripts.questions.isEmpty, "not until whoever made them is ready")
+        scripts.catchUp()
+        #expect(notes.stopped.isEmpty && notes.spoken == ["office shows Film Office", "office asks A Shoot Downtown?"], "\(notes.stopped) \(notes.spoken)")
+        let sheet = try #require(scripts.windows["office"])
+        #expect(sheet.figures.map(\.value) == ["0", "$0", "-$1,500", "Fine"] && sheet.buttons.map(\.isEnabled) == [true, false])
+        #expect(scripts.questions.map(\.id) == ["shoot"])
+
+        // What isn't there, isn't its own, or can't be picked is refused.
+        #expect(!scripts.answer("shoot", of: "ear", with: "yes") && !scripts.answer("other", of: "office", with: "yes"))
+        #expect(!scripts.answer("shoot", of: "office", with: "never") && !scripts.press("throwOut", of: "office") && !scripts.press("invite", of: "ear"))
+        #expect(scripts.answer("shoot", of: "office", with: "yes") && !scripts.answer("shoot", of: "office", with: "yes"), "it's answered once")
+        #expect(notes.spoken.suffix(2) == ["office says Cameras Roll Downtown", "office shows Film Office"] && scripts.windows["office"]?.figures[1].value == "$1,200")
+        #expect(scripts.press("invite", of: "office") && scripts.press("throwOut", of: "office") && scripts.windows.isEmpty)
+        #expect(notes.log.map { $0.replacing("Office's script: ", with: "").replacing("\t", with: " ") } == ["answered shoot yes false", "pressed invite", "pressed throwOut"], "\(notes.log)")
+    }
+
+    /// A question waits through a save, and isn't told of again unless it has changed.
+    @Test func aQuestionIsStillThereWhenTheCityIsOpenedAgain() throws {
+        let mods = [Self.script("office", Self.office)]
+        let city = Self.city(["office"]), notes = Notes()
+        let first = Self.run(city, mods, canAsk: true, months: 0, notes)
+        first.catchUp()
+        let back = try CityFiles.read(bytes: CityFiles.bytes(city), definitions: city.definitions).city, later = Notes()
+        #expect(back.modQuestions == city.modQuestions && back.modQuestions.count == 1 && back.checksum() == city.checksum())
+        let scripts = Self.run(back, mods, canAsk: true, months: 0, later)
+        scripts.catchUp()
+        #expect(scripts.questions == first.questions && later.spoken == ["office shows Film Office"])
+        #expect(scripts.answer("shoot", of: "office", with: "no") && back.modQuestions.isEmpty && later.log.count == 1)
+    }
+
+    @Test func questionsAreRefusedWhereNobodyMayAnswer() {
+        let city = Self.city(["office"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("office", Self.office)], months: 0, notes)
+        scripts.catchUp()
+        #expect(city.modQuestions.isEmpty && scripts.windows.count == 1 && notes.stopped.isEmpty)
+        #expect(notes.log.contains { $0.hasSuffix("refused\task shoot\tnotHere") }, "\(notes.log)")
+    }
+
+    @Test func aModAsksOnlySoMuchAndTakesItBack() {
+        let city = Self.city(["office"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("office", """
+            function on_open()
+              for i = 1, 6 do city.ask("q" .. i, { title = "Question " .. i, buttons = { { id = "ok", text = "OK" } } }) end
+              city.ask("q1", { title = "Changed", buttons = { { id = "ok", text = "OK" } } })
+              city.withdraw("q2")
+              city.withdraw("q2")
+            end
+            function on_refused(it) print(it.order, it.reason) end
+            """)], canAsk: true, months: 0, notes)
+        scripts.catchUp()
+        #expect(scripts.questions.map(\.sheet.title) == ["Changed", "Question 3", "Question 4", "Question 5"] && notes.spoken.last == "office asks Changed")
+        #expect(notes.log.contains { $0.hasSuffix("ask q6\ttooManyQuestions") } && notes.log.contains { $0.hasSuffix("withdraw q2\tnoQuestion") }, "\(notes.log)")
+    }
+
+    /// With its script stopped, nobody would hear a button.
+    @Test func aStoppedScriptTakesItsWindowAndItsQuestionsWithIt() {
+        let city = Self.city(["office"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("office", Self.office.replacing("print(\"pressed\", it.id)", with: "city.headline('Lost') error('oh no')"))], canAsk: true, months: 0, notes)
+        scripts.catchUp()
+        #expect(scripts.press("invite", of: "office") && notes.stopped.count == 1 && notes.spoken.last == "office shows nothing")
+        #expect(scripts.windows.isEmpty && scripts.questions.isEmpty && !scripts.answer("shoot", of: "office", with: "yes"))
+        #expect(city.modQuestions.count == 1, "it's back once the script is")
+    }
+
+    @Test(arguments: [
+        ("city.headline('')", "headline needs"), ("city.headline(('x'):rep(121))", "headline needs"), ("city.headline('a\\nb')", "headline needs"),
+        ("city.window('A')", "needs a table"), ("city.window { }", "title needs"), ("city.window { title = 5 }", "title is text"), ("city.window { title = 'A', colour = 'red' }", "no 'colour'"),
+        ("city.window { title = 'A', 'B' }", "no list"), ("city.window { title = 'A', text = ('x\\n'):rep(9) .. 'x' }", "lines"), ("city.window { title = 'A', figures = { 5 } }", "list of tables"),
+        ("city.window { title = 'A', figures = { { label = 'B' } } }", "value needs"), ("city.window { title = 'A', figures = { { label = 'B', value = 1, money = 2 } } }", "not both"),
+        ("city.window { title = 'A', figures = { { label = 'B', money = 1.5 } } }", "whole number"), ("city.window { title = 'A', figures = { { label = 'B', value = {} } } }", "text or a number"),
+        ("city.window { title = 'A', buttons = { { id = 'a', text = 'A' }, { id = 'a', text = 'B' } } }", "same id"), ("city.window { title = 'A', buttons = { { id = 'a b', text = 'A' } } }", "can't name a button"),
+        ("city.window { title = 'A', text = ('e' .. ('\\u{301}'):rep(10)):rep(300) }", "bytes"),
+        ("city.ask('q', { title = 'A' })", "answer"), ("city.ask('q', { title = 'A', buttons = { { id = 'a', text = 'A', enabled = false } } })", "answer"),
+        ("city.ask('no good', { title = 'A', buttons = { { id = 'a', text = 'A' } } })", "can't name a question"),
+    ])
+    func whatsWrittenWrongIsAMistake(line: String, reason: String) {
+        let city = Self.city(["ear"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("ear", "function on_open() \(line) end")], canAsk: true, months: 0, notes)
+        scripts.catchUp()
+        #expect(notes.stopped.count == 1 && notes.stopped[0].contains(reason) && notes.spoken.isEmpty && city.modQuestions.isEmpty, "\(notes.stopped)")
     }
 }

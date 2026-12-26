@@ -1100,8 +1100,8 @@ public enum AdvisorText: String, TextKey {
     /// What an advisor with no lines of their own is, and what's said of them.
     case role
     case introduction
-    /// Above the open petitions, and the answers to one.
-    case petitions
+    /// In Meet, above the open petitions and what mods have, and the answers to a petition.
+    case appointments
     case enact
     case turnDown
     case ask

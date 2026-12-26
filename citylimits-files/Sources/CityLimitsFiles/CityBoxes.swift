@@ -24,7 +24,7 @@ public enum CityBoxes {
     public static let rating = BoxShape("RATE", "rating", fields: [("value", .int32), ("petitions", .int32), ("deals", .int32), ("loans", .int32)])
     /// What the city has unlocked, by name, and how many months in a row it has met what the rest need.
     public static let unlocks = BoxShape("UNLK", "unlocks", fields: [("earned", .list(.string)), ("months", .list(.group(BoxFields.unlock, sameBy: ["name"])))])
-    /// The mods the city has used, the ids of what each adds, and what its script remembers, so a mod
+    /// The mods the city has used, the ids of what each adds, and what its script remembers and has asked, so a mod
     /// that's missing can be named, and what it left taken out.
     public static let mods = BoxShape("USED", "usedMods", fields: [("mods", .list(.group(BoxFields.usedMod, sameBy: ["id"])))])
     /// Where the simulation had got to, so the city runs on step for step. Without it, what it

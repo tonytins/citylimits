@@ -4,8 +4,8 @@ import Hudini
 import Raylib
 
 /// Who the mayor can meet (`Interface/meet.uix`): the city's advisors, by their portraits, over the
-/// petitions. Each opens in a window of its own. This one keeps its size, stays open beside the map, and
-/// minimizes.
+/// petitions, listed with what mods ask and the windows they have. Each opens in a window of its own.
+/// This one keeps its size, stays open beside the map, and minimizes.
 @MainActor
 final class MeetWindow {
     // Out of the middle, and clear of the Query window's corner.
@@ -23,7 +23,8 @@ final class MeetWindow {
     // The advisor under the pointer, by their place.
     private var hovered: Int?
     private var asked: [Petition] = []
-    // The petitions as they're listed, so the list is only filled when they change.
+    private var fromMods: [ModDesk.Row] = []
+    // The rows as they're listed, so the list is only filled when they change.
     private var shown: [String]?
     /// What the city calls its mayor, whom they speak to.
     var mayorTitle: () -> String = { "" }
@@ -35,6 +36,11 @@ final class MeetWindow {
     var onAdvisor: ((AdvisorSpec) -> Void)?
     /// Told when the player picks a petition.
     var onPetition: ((Petition) -> Void)?
+
+    /// What mods ask, and the windows they have, listed after the petitions.
+    var modRows: () -> [ModDesk.Row] = { [] }
+    /// Told the link of one of those that the player picks.
+    var onMod: ((String) -> Void)?
 
     private var city: CitySimulation { orders.city }
     private var advisors: [AdvisorSpec] { city.definitions.advisors }
@@ -75,7 +81,7 @@ final class MeetWindow {
         if isShown(in: windows) { windows.close(frame) } else { open(in: windows) }
     }
 
-    private func open(in windows: WindowManager) {
+    func open(in windows: WindowManager) {
         refresh(in: windows)
         windows.open(frame, at: Self.start) { [unowned self, unowned windows] event in
             switch event {
@@ -101,7 +107,11 @@ final class MeetWindow {
     private func openPicked() {
         guard let list = view.list(named: "petitions"), let row = list.selectedIndex else { return }
         list.selectedIndex = nil
-        if asked.indices.contains(row) { onPetition?(asked[row]) }
+        if asked.indices.contains(row) {
+            onPetition?(asked[row])
+        } else if fromMods.indices.contains(row - asked.count) {
+            onMod?(fromMods[row - asked.count].link)
+        }
     }
 
     /// Puts it in step with the city. Call while it's on the screen.
@@ -113,8 +123,9 @@ final class MeetWindow {
         }
         speaking = Set(topics().map(\.advisor))
         asked = petitions()
+        fromMods = modRows()
         let mayor = mayorTitle()
-        let now = asked.map { gameText.words(for: $0, in: city, mayor: mayor) }.map { "\($0.petitioner): \($0.wanted)" }
+        let now = asked.map { gameText.words(for: $0, in: city, mayor: mayor) }.map { "\($0.petitioner): \($0.wanted)" } + fromMods.map(\.text)
         guard now != shown else { return }
         shown = now
         let room = (view.bounds(named: "petitions", at: .zero)?.width ?? 0) - Self.rowInset

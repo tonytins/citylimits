@@ -856,9 +856,53 @@
               "buildings": { "type": "array", "items": { "type": "string" } },
               "ordinances": { "type": "array", "items": { "type": "string" } },
               "publicServices": { "type": "array", "items": { "type": "string" } },
-              "memory": { "description": "What the mod's script remembers, as text only the game reads. Added in 1.0.501.", "type": ["string", "null"] }
+              "memory": { "description": "What the mod's script remembers, as text only the game reads. Added in 1.0.501.", "type": ["string", "null"] },
+              "questions": {
+                "description": "What the mod's script has asked the mayor and nobody has answered. Added in 1.0.605.",
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+                    "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+                    "text": { "type": "string", "maxLength": 320 },
+                    "figures": {
+                      "type": "array",
+                      "maxItems": 8,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+                          "value": { "type": "string", "minLength": 1, "maxLength": 32 }
+                        },
+                        "required": ["label", "value"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "buttons": {
+                      "description": "The answers.",
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+                          "text": { "type": "string", "minLength": 1, "maxLength": 24 },
+                          "enabled": { "type": "boolean" }
+                        },
+                        "required": ["id", "text", "enabled"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["id", "title", "text", "figures", "buttons"],
+                  "additionalProperties": false
+                }
+              }
             },
-            "required": ["id", "name", "version", "zoneTypes", "buildings", "ordinances", "publicServices", "memory"],
+            "required": ["id", "name", "version", "zoneTypes", "buildings", "ordinances", "publicServices", "memory", "questions"],
             "additionalProperties": false
           }
         }

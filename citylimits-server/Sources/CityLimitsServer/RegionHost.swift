@@ -113,6 +113,9 @@ public final class RegionHost {
     private var connections: [Int: Connection] = [:]
     // The first cheat of each mod's script in each city, for those who come later to hear of too.
     private var scriptCheats: [(quarter: RegionLand.Quarter, mod: String, command: CityCommand)] = []
+    // The scripts' headlines and the mods whose windows have changed, by city, since players were last told.
+    private var untoldHeadlines: [String: [(mod: String, text: String)]] = [:]
+    private var changedWindows: [String: Set<String>] = [:]
     // What came of scripts since the host was last told.
     private var scriptNotices: [Notice] = []
 
@@ -285,8 +288,34 @@ public final class RegionHost {
             guard let quarter = RegionLand.Quarter(rawValue: id), !scriptCheats.contains(where: { $0.quarter == quarter && $0.mod == mod.id }) else { return }
             scriptCheats.append((quarter, mod.id, command))
             for connection in connections.values where connection.isHere { say(.scriptCheated(quarter, mod: mod.id, command), to: connection) }
-        case .ordered, .remembers, .answered: break
+        case .headline(let mod, let text):
+            untoldHeadlines[id, default: []].append((mod.id, text))
+            // As many as a ticker keeps.
+            if untoldHeadlines[id]!.count > NewsQueue.capacity { untoldHeadlines[id]!.removeFirst() }
+        case .window(let mod, _): changedWindows[id, default: []].insert(mod.id)
+        case .ordered, .asked, .remembers, .answered: break
         }
+    }
+
+    // However often scripts speak up while the clock runs, players hear it once, as it is by then.
+    private func tellOfScripts() {
+        let (headlines, windows) = (untoldHeadlines, changedWindows)
+        (untoldHeadlines, changedWindows) = ([:], [:])
+        for (id, lines) in headlines {
+            guard let quarter = RegionLand.Quarter(rawValue: id) else { continue }
+            for (mod, text) in lines { tell(.headline(quarter, mod: mod, text), ofCity: id) }
+        }
+        for (id, mods) in windows {
+            for connection in connections.values where hasOwnOpen(id, connection) { sendWindows(of: mods, in: id, to: connection) }
+        }
+    }
+
+    private func hasOwnOpen(_ id: String, _ connection: Connection) -> Bool { connection.open == id && connection.isMayor && city(of: connection) == id }
+
+    private func sendWindows(of mods: some Collection<String>, in id: String, to connection: Connection) {
+        guard let quarter = RegionLand.Quarter(rawValue: id) else { return }
+        let windows = region.modWindows(in: quarter)
+        for mod in mods.sorted() { say(.window(quarter, mod: mod, windows[mod]), to: connection) }
     }
 
     /// Founds a city nobody has yet, for the host to have someone elected or moved to.
@@ -488,6 +517,7 @@ public final class RegionHost {
             try settleDisasters(for: connection)
             try send(city, to: connection)
             say(.took(number), to: connection)
+            if hasOwnOpen(city, connection), let quarter = RegionLand.Quarter(rawValue: city) { sendWindows(of: region.modWindows(in: quarter).keys, in: city, to: connection) }
         case .close:
             connection.open = nil
         case .say(let number, let text):
@@ -505,6 +535,15 @@ public final class RegionHost {
             guard spend(Self.requestCost, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
             for city in region.cities { show(city, to: connection) }
             say(.took(number), to: connection)
+        case .press(let number, let mod, let button):
+            guard spend(1, connection) else { return say(.refused(number, reason: "tooFast"), to: connection) }
+            guard connection.isMayor else { return say(.refused(number, reason: "spectator"), to: connection) }
+            guard let city = city(of: connection) else { return say(.refused(number, reason: "noCity"), to: connection) }
+            guard connection.open == city else { return say(.refused(number, reason: "notOpen"), to: connection) }
+            let wasPressed = try region.press(button, of: mod, in: city)
+            // What it came to is on its way first.
+            tellOfScripts()
+            say(wasPressed ? .took(number) : .refused(number, reason: "noButton"), to: connection)
         case .bye: break
         }
     }
@@ -609,6 +648,7 @@ public final class RegionHost {
                 }
             }
         }
+        tellOfScripts()
         if let failure = region.failure { throw failure }
     }
 

@@ -201,6 +201,7 @@ extension CitySimulation {
                 ("zoneTypes", list(mod.added.zoneTypes)), ("buildings", list(mod.added.buildings)),
                 ("ordinances", list(mod.added.ordinances)), ("publicServices", list(mod.added.publicServices)),
                 ("memory", scriptMemories[mod.id].map(JSON.string) ?? .null),
+                ("questions", .array(modQuestions.filter { $0.mod == mod.id }.map { .object([("id", .string($0.id))] + $0.sheet.fields) })),
             ])
         }))])
     }

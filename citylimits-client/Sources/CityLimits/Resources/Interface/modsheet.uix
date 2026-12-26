@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What a mod's script has to show: a question for the mayor, whose buttons are the answers, or a window
+     of the mod's own. The title is the script's. The game fills in the words, up to 8 figures, and up to
+     6 buttons, hides the places left over, and makes the window as high as what's in it. No button answers
+     to Enter, as what one does is the mod's to say. -->
+<UIScript version="1">
+  <Window width="440" height="200" minWidth="440" minHeight="80"/>
+
+  <Box name="figuresPanel" around="figuresPart"/>
+
+  <VStack name="page" x="12" y="12" width="416" spacing="12">
+    <Text name="words" style="figure" overflow="wrap"/>
+    <VStack name="figuresPart" spacing="10">
+      <VStack name="top"/>
+      <HStack name="figuresRow" spacing="0">
+        <VStack name="left" width="10"/>
+        <VStack name="figures" spacing="6">
+          <HStack name="figure1" spacing="12">
+            <Text name="label1" width="150" style="dim" overflow="shorten"/>
+            <Text name="value1" style="value" overflow="shorten"/>
+          </HStack>
+          <HStack name="figure2" spacing="12">
+            <Text name="label2" width="150" style="dim" overflow="shorten"/>
+            <Text name="value2" style="value" overflow="shorten"/>
+          </HStack>
+          <HStack name="figure3" spacing="12">
+            <Text name="label3" width="150" style="dim" overflow="shorten"/>
+            <Text name="value3" style="value" overflow="shorten"/>
+          </HStack>
+          <HStack name="figure4" spacing="12">
+            <Text name="label4" width="150" style="dim" overflow="shorten"/>
+            <Text name="value4" style="value" overflow="shorten"/>
+          </HStack>
+          <HStack name="figure5" spacing="12">
+            <Text name="label5" width="150" style="dim" overflow="shorten"/>
+            <Text name="value5" style="value" overflow="shorten"/>
+          </HStack>
+          <HStack name="figure6" spacing="12">
+            <Text name="label6" width="150" style="dim" overflow="shorten"/>
+            <Text name="value6" style="value" overflow="shorten"/>
+          </HStack>
+          <HStack name="figure7" spacing="12">
+            <Text name="label7" width="150" style="dim" overflow="shorten"/>
+            <Text name="value7" style="value" overflow="shorten"/>
+          </HStack>
+          <HStack name="figure8" spacing="12">
+            <Text name="label8" width="150" style="dim" overflow="shorten"/>
+            <Text name="value8" style="value" overflow="shorten"/>
+          </HStack>
+        </VStack>
+        <VStack name="right" width="10"/>
+      </HStack>
+      <VStack name="bottom"/>
+    </VStack>
+    <VStack name="buttons" spacing="8">
+      <HStack name="buttons1" spacing="8">
+        <Button name="button1" width="204" height="24" style="button" overflow="shorten"/>
+        <Button name="button2" width="204" height="24" style="button" overflow="shorten"/>
+      </HStack>
+      <HStack name="buttons2" spacing="8">
+        <Button name="button3" width="204" height="24" style="button" overflow="shorten"/>
+        <Button name="button4" width="204" height="24" style="button" overflow="shorten"/>
+      </HStack>
+      <HStack name="buttons3" spacing="8">
+        <Button name="button5" width="204" height="24" style="button" overflow="shorten"/>
+        <Button name="button6" width="204" height="24" style="button" overflow="shorten"/>
+      </HStack>
+    </VStack>
+  </VStack>
+</UIScript>

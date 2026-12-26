@@ -30,14 +30,3 @@ extension ModEffect {
         if let problem { throw LuaError.badValue("effect '\(id)': \(problem)") }
     }
 }
-
-extension ScriptValue {
-    /// It as a whole number, `6.0` too, as Lua's division gives, or nil for anything else.
-    fileprivate var wholeNumber: Int? {
-        switch self {
-        case .integer(let number): number
-        case .number(let number): Int(exactly: number)
-        default: nil
-        }
-    }
-}

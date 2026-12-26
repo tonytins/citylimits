@@ -10,6 +10,20 @@ struct ScriptEvent {
 
     init(_ name: String, _ details: ScriptValue) { (self.name, self.details) = (name, details) }
 
+    /// The mayor's answer to a question of a mod's.
+    static func answer(_ button: String, to question: ModQuestion) -> ScriptEvent {
+        var event = ScriptEvent("answer", ["id": .string(question.id), "answer": .string(button)])
+        event.mod = question.mod
+        return event
+    }
+
+    /// A button pressed in a mod's window.
+    static func press(_ button: String, of mod: String) -> ScriptEvent {
+        var event = ScriptEvent("press", ["id": .string(button)])
+        event.mod = mod
+        return event
+    }
+
     /// A disaster, and where it struck, for one that has a place.
     init(_ disaster: CityMessage, at place: (x: Int, y: Int)?) {
         let name = disaster.rawValue.replacing("Reported", with: "")

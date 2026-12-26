@@ -55,6 +55,8 @@ public final class RegionClient {
         case cheated(RegionLand.Quarter, CityCommand)
         /// A mod's script did, by the mod's id.
         case scriptCheated(RegionLand.Quarter, mod: String, CityCommand)
+        /// One in the open city has a headline.
+        case headline(RegionLand.Quarter, mod: String, String)
     }
 
     private enum Pending {
@@ -101,6 +103,8 @@ public final class RegionClient {
     public private(set) var settled: [RegionLand.Quarter: String] = [:]
     /// How each city looked when `look` last asked.
     public private(set) var sights: [RegionLand.Quarter: CitySight] = [:]
+    /// What each mod's window in the player's own city shows, by the mod's id, while that city is open.
+    public private(set) var modWindows: [String: ModSheet] = [:]
     public let keyExchange: KeyExchange
     /// Told what became of a request. For one that was taken, that's once this copy of the city
     /// has done it too.
@@ -200,7 +204,7 @@ public final class RegionClient {
         visiting = nil
         if let cityID { return open(cityID) }
         say(.close)
-        (city, opening, stage) = (nil, 0, .withoutCity)
+        (city, opening, modWindows, stage) = (nil, 0, [:], .withoutCity)
     }
 
     /// Asks the host for a command. The answer comes with the number returned.
@@ -228,6 +232,16 @@ public final class RegionClient {
         let number = number()
         apart.insert(number)
         say(.look(number))
+        return number
+    }
+
+    /// Presses a button in a mod's window. The answer comes with the number returned, and what the window
+    /// shows then comes by itself.
+    @discardableResult
+    public func press(_ button: String, of mod: String) -> Int {
+        let number = number()
+        apart.insert(number)
+        say(.press(number, mod: mod, button: button))
         return number
     }
 
@@ -367,8 +381,14 @@ public final class RegionClient {
         case .elected(let name, let city): onNews?(.elected(name, city: city))
         case .cheated(let quarter, let command): onNews?(.cheated(quarter, command))
         case .scriptCheated(let quarter, let mod, let command): onNews?(.scriptCheated(quarter, mod: mod, command))
+        // The player may have gone on to another city since.
+        case .headline(let quarter, let mod, let text): if quarter == openQuarter { onNews?(.headline(quarter, mod: mod, text)) }
+        case .window(let quarter, let mod, let sheet): if quarter == openQuarter, visiting == nil { modWindows[mod] = sheet }
         }
     }
+
+    // Whose city is open, or on its way.
+    private var openQuarter: RegionLand.Quarter? { opening == 0 ? nil : visiting ?? cityID.flatMap(RegionLand.Quarter.init(rawValue:)) }
 
     private func finishLooking() {
         guard let (quarter, people, mayor, picture, _) = lookingAt else { return }
@@ -423,6 +443,8 @@ public final class RegionClient {
 
     private func open(_ id: String) {
         stage = .receiving(0)
+        // They come again with the city.
+        modWindows = [:]
         opening = number()
         openings.append(opening)
         say(.open(opening, city: id))

@@ -1,3 +1,4 @@
+import CityLimitsCore
 import CityLimitsText
 import Foundation
 import Hudini
@@ -82,9 +83,15 @@ struct InterfaceTests {
         }
     }
 
+    @Test func aModsWindowHasEveryPlaceItsScriptCanFill() throws {
+        let names = Set(try Self.script("modsheet").controls.map(\.name))
+        for index in 1...ModSheet.mostFigures { #expect(names.isSuperset(of: ["label\(index)", "value\(index)"])) }
+        for index in 1...ModSheet.mostButtons { #expect(names.contains("button\(index)")) }
+    }
+
     // Enter pressed out of habit mustn't delete, spend, or agree to anything.
     @Test func enterAnswersNoQuestionThatCostsSomething() throws {
-        for name in ["confirm", "changemods", "deal", "deletephoto", "elect", "loan", "petition"] {
+        for name in ["confirm", "changemods", "deal", "deletephoto", "elect", "loan", "modsheet", "petition"] {
             let script = try Self.script(name)
             #expect(script.forms.allSatisfy { $0.defaultButton == nil }, "\(name).uix")
         }

@@ -167,6 +167,8 @@ final class RegionWatch {
         case .cheated(let quarter, let command): onNews?(.object([("news", .string("cheated")), ("city", .string(quarter.rawValue)), ("command", .string(command.line))]))
         case .scriptCheated(let quarter, let mod, let command):
             onNews?(.object([("news", .string("cheated")), ("city", .string(quarter.rawValue)), ("mod", .string(mod)), ("command", .string(command.line))]))
+        case .headline(let quarter, let mod, let text):
+            onNews?(.object([("news", .string("headline")), ("city", .string(quarter.rawValue)), ("mod", .string(mod)), Report.fromPlayers([("text", text)])]))
         case .watching(let name, let role): onNews?(.object([("news", .string("watching")), ("role", .string(role.rawValue)), Report.fromPlayers([("name", name)])]))
         }
     }

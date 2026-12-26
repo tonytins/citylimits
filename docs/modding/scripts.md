@@ -61,6 +61,8 @@ The game calls a function by its name, if the script has one, with one table of 
 | `on_money(it)` | Money has crossed the border, which only happens in a region | `what`: `received` or `sent`, with `side`, the city's `name`, and `money` |
 | `on_loan(it)` | Something about a loan | `what`: `taken` and `paidOff` have the `lender` and `money`; `paidUp`, by its yearly payments, has the `lender`; `missed` has `money` and its `fee`; `comesFirst`, when lenders are paid before anything else, and `caughtUp` have nothing more |
 | `on_over(it)` | One of this script's own [effects](#effects) has run its months. One it lifted itself isn't told of | `id` and `name` |
+| `on_answer(it)` | The mayor has answered one of this script's own [questions](#questions) | `id`, the question's, and `answer`, the button's id |
+| `on_press(it)` | The mayor has pressed a button in [the mod's window](#a-window) | `id`, the button's |
 | `on_refused(it)` | The city didn't do what this script ordered | `order`, and `reason`, by its name in the code, such as `taxRateOutOfRange` |
 
 A script hears of things in the order they happen, whoever did them, itself included. The month and the year a city is founded in aren't told of. What's refused as a script answers `on_refused` is only logged.
@@ -82,9 +84,13 @@ end
 | `city.order(line)` | Orders something, as a line [the developer console](../console.md) takes: `tax 9`, `funding 100 60 60`, `ordinance bikeLanes on`, `build Road 10 10 12 10` |
 | `city.effect(id, what)` | Sets [something of the mod's going](#effects) in the city, for a time or until it's lifted, with a line in the budget |
 | `city.lift(id)` | Ends it |
+| `city.headline(text)` | Puts [a headline](#headlines) on the news ticker |
+| `city.ask(id, what)` | Asks the mayor [a question](#questions), whose answer comes to `on_answer` |
+| `city.withdraw(id)` | Takes a question back |
+| `city.window(what)` | Shows [the mod's window](#a-window), or takes it away with `city.window(nil)` |
 | `print(...)` | Writes a line to the developer console, and to the game's log |
 
-Orders are carried out once the function is done, in turn, by the rules a mayor plays by. One the city can't do, such as a road through a building, is left out: `on_refused` hears why, and the console and the log say so. Only orders given in a function the game calls count: `city.order` anywhere else is a mistake, and so are `city.effect` and `city.lift`, which wait their turn with the rest.
+Orders are carried out once the function is done, in turn, by the rules a mayor plays by. One the city can't do, such as a road through a building, is left out: `on_refused` hears why, and the console and the log say so. Only orders given in a function the game calls count: `city.order` anywhere else is a mistake, and so is everything else in the table that asks for something. They all wait their turn together.
 
 The console's [cheats](../console.md#cheats) are a script's too, with no `testingcheats` first: `funds`, `rating`, `disaster`, and `run`. A `run` goes on after the script is done, and is refused while another is going. Nothing marks a city a script has cheated in, so say in the mod's description if yours does. In a region `run` is refused, as `notHere`, and [everyone hears](#in-a-region) of the rest.
 
@@ -123,6 +129,81 @@ They go with the script. When the mod is missing, they wait, with the months the
 
 In the developer console, `status` lists what's going.
 
+### Headlines
+
+```lua
+function on_built(it)
+  if it.what == "Stadium" then city.headline("{city} Opens Stadium; {mayor} Takes Credit") end
+end
+```
+
+It's 1 to 120 characters, with `{city}`, `{mayor}`, and `{year}` filled in as in [the ticker's other lines](./tuning.md#the-news-ticker). It takes its place among the other headlines, and a disaster holds it back. The ticker keeps 16 lines at most, so one that comes late in a long queue may never be seen: ask a question about what matters. When the mod has [a window](#a-window), clicking the headline opens it.
+
+### Questions
+
+A question waits until the mayor answers it. Its title goes on the ticker, and it's listed in the Meet window, under **Appointments**, with the petitions. It never opens by itself.
+
+```lua
+function on_milestone(it)
+  city.ask("shoot", {
+    title = "Film Crew Wants To Close Main Street",
+    text = "{mayor}, we'd like Main Street for three weeks.\n\nWe'll put it back.",
+    figures = { { label = "Fee", money = 1200 }, { label = "Traffic", value = "+15% for 3 months" } },
+    buttons = { { id = "yes", text = "Let Them Shoot" }, { id = "no", text = "Turn Them Away" } },
+  })
+end
+
+function on_answer(it)
+  if it.id == "shoot" and it.answer == "yes" then
+    city.effect("shoot", { name = "Film Shoot", money = 4800, traffic = 15, months = 3 })
+  end
+end
+```
+
+| In the table | What it is | Limits |
+|---|---|---|
+| `title` | The window's title, and the line on the ticker. It has to have one | 1 to 40 characters |
+| `text` | What's said. `\n` starts a new line | 320 characters, on up to 5 lines |
+| `figures` | A list, each with a `label` and a `value`, which is text or a number, or `money`, a whole number of dollars. The game puts in the commas | 8, with 24 characters for a label and 32 for a value |
+| `buttons` | A list of the answers, in twos, each with an `id`, letters and digits, and its `text`. One with `enabled = false` is there but can't be picked | 1 to 6 for a question, with 24 characters each. One at least has to be enabled |
+
+- **Closing it isn't an answer.** The question goes on waiting, so say no with a button.
+- **It's saved with the city**, so don't ask again as the city opens: `city.read("question:shoot")` says whether one is waiting. When the mod is missing it waits for that too, and Remove from City forgets it.
+- **Asking one by the same id** takes its place, wherever the mayor had got to. `city.withdraw("shoot")` takes it back, for one that's too late.
+- **Each mod has 5 at most** waiting at once. The 6th is refused, as `tooManyQuestions`, and withdrawing one that isn't there as `noQuestion`.
+- **Say who's asking**, in the text. The question itself doesn't name the mod, though its line in the Meet window does.
+- **Say what an answer costs** in the figures, since the game can't.
+
+### A window
+
+A mod can have one window of its own, for how things stand and what the mayor can do about it. It has the same table as a question, and its buttons are optional. It's under **Appointments** too, after the petitions and questions, and stays open beside the map while the city runs.
+
+```lua
+memory = memory or { crews = 0 }
+
+local function show()
+  city.window {
+    title = "Film Office",
+    figures = { { label = "Crews in town", value = memory.crews } },
+    buttons = {
+      { id = "invite", text = "Invite a Crew" },
+      { id = "throwOut", text = "Throw Them Out", enabled = memory.crews > 0 },
+    },
+  }
+end
+
+on_open = show
+
+function on_press(it)
+  memory.crews = it.id == "invite" and memory.crews + 1 or 0
+  show()
+end
+```
+
+Unlike a question, it isn't saved, so show it in `on_open`, and again whenever it changes: what's on the screen follows. Pressing a button leaves the window open.
+
+A window looks like one of the game's own, and says nothing of mods. When a script is stopped, its window closes, and its questions wait until the city is opened again.
+
 ### What it can read
 
 These are a script's alone. The [conditions](./tuning.md#when-residents-ask-for-one) have the rest, `month` among them.
@@ -138,6 +219,7 @@ These are a script's alone. The [conditions](./tuning.md#when-residents-ask-for-
 | `ordinance:bikeLanes` | Whether an ordinance is on, by its id |
 | `level:bikeLanes` | The id of the level it's at, on or off, which is `base` for its first. Nil for one with no levels |
 | `effect:festival` | Whether one of this script's own [effects](#effects) is going |
+| `question:shoot` | Whether one of this script's own [questions](#questions) is waiting |
 | `count:FireStation` | How many there are, by [the word `build` has for it](#whats-built), or by a zone type's or a building's id, such as `count:solar-panel` |
 
 A name there's nothing by is a mistake, such as an ordinance from a mod that isn't on. [`pcall`](#when-it-goes-wrong) catches it.
@@ -247,6 +329,8 @@ Each city's script has a `memory` and variables of its own, and only that city t
 - **Cheats are told to everyone.** The first time a mod's script cheats in a city, the chat says which mod, where, and how. It's once for each while the region is open, however often it cheats.
 - **What's printed is the host's to read**, in the server's log. When the game hosts, the developer console shows what the scripts of the host's own city print.
 - **`run` is refused**, since the clock is everyone's.
+- **So are questions**, as `notHere`, since the mayor may be away. Use the window there.
+- **The window is the city's mayor's.** Someone visiting doesn't see it, and nobody presses its buttons for them. Everyone looking at the city sees its headlines.
 
 ## When it goes wrong
 
@@ -264,6 +348,6 @@ local ok, why = pcall(city.order, "tax " .. rate)
 
 ## Older versions
 
-A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read). One before 1.0.604 stops a script that uses `city.effect` or `city.lift`, and never calls `on_over`; a city with something going plays without it there, and has it again back in a newer version.
+A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read). One before 1.0.604 stops a script that uses `city.effect` or `city.lift`, and never calls `on_over`; a city with something going plays without it there, and has it again back in a newer version. One before 1.0.605 stops a script that uses `city.headline`, `city.ask`, `city.withdraw`, or `city.window`, and forgets the questions that were waiting.
 
 The names on this page stay, and keep their meaning, so a script goes on working as the game is updated.

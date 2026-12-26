@@ -24,6 +24,12 @@ public final class CityScripts {
         case ordered(AppliedMod, CityCommand)
         /// What a script remembers from now on, or nil for nothing.
         case remembers(AppliedMod, String?)
+        /// One has a headline for the ticker.
+        case headline(AppliedMod, String)
+        /// One has asked the mayor something, or changed what it asked.
+        case asked(AppliedMod, ModQuestion)
+        /// A mod's window shows this from now on, or is gone, for nil.
+        case window(AppliedMod, ModSheet?)
         /// They've all had their say, for now.
         case answered
     }
@@ -31,10 +37,14 @@ public final class CityScripts {
     /// Why each script that was stopped was, by its mod's id.
     public private(set) var failures: [String: String] = [:]
 
+    /// What each mod's window shows, by the mod's id. It isn't saved, so a script shows it again as its city opens.
+    public private(set) var windows: [String: ModSheet] = [:]
+
     private let city: CitySimulation
     private let scripts: [(mod: AppliedMod, script: CityScript)]
     private let onNews: (News) -> Void
     private let onRun: (Int) -> String?
+    private let canAsk: Bool
 
     private var waiting: [ScriptEvent] = []
     // Where the disaster struck that the next message reports.
@@ -50,13 +60,17 @@ public final class CityScripts {
 
     /// Reads the scripts of the mods the city runs on. `onRun` is given how many months a script would run
     /// the city on by, and says why not, or nil when it will. Left out, it's refused, as in a region, whose
-    /// clock is everyone's.
-    public convenience init(of city: CitySimulation, onRun: @escaping (Int) -> String? = { _ in "notHere" }, onNews: @escaping (News) -> Void) {
-        self.init(of: city, city.definitions.mods, onRun: onRun, onNews: onNews)
+    /// clock is everyone's. So are questions unless they `canAsk`, as nobody may be there to answer.
+    public convenience init(
+        of city: CitySimulation, canAsk: Bool = false, onRun: @escaping (Int) -> String? = { _ in "notHere" }, onNews: @escaping (News) -> Void
+    ) {
+        self.init(of: city, city.definitions.mods, canAsk: canAsk, onRun: onRun, onNews: onNews)
     }
 
-    init(of city: CitySimulation, _ mods: [AppliedMod], onRun: @escaping (Int) -> String? = { _ in "notHere" }, onNews: @escaping (News) -> Void) {
-        (self.city, self.onRun, self.onNews, people) = (city, onRun, onNews, city.census.cityPopulation)
+    init(
+        of city: CitySimulation, _ mods: [AppliedMod], canAsk: Bool = false, onRun: @escaping (Int) -> String? = { _ in "notHere" }, onNews: @escaping (News) -> Void
+    ) {
+        (self.city, self.canAsk, self.onRun, self.onNews, people) = (city, canAsk, onRun, onNews, city.census.cityPopulation)
         scripts = mods.compactMap { mod in
             mod.script.map { source in
                 (mod, CityScript(
@@ -95,6 +109,36 @@ public final class CityScripts {
         }
         onNews(.answered)
     }
+
+    // MARK: The mayor's side
+
+    /// The questions that wait for an answer. One whose script isn't running is left out, as nobody would hear the
+    /// answer, and is back once the script is.
+    public var questions: [ModQuestion] {
+        guard canAsk, !city.modQuestions.isEmpty else { return [] }
+        let running = Set(scripts.filter { $0.script.failure == nil }.map(\.mod.id))
+        return city.modQuestions.filter { running.contains($0.mod) }
+    }
+
+    /// Answers a question with one of its buttons, and tells the script. False when the question is gone, or has
+    /// no such answer to pick.
+    public func answer(_ id: String, of mod: String, with button: String) -> Bool {
+        guard let question = questions.first(where: { $0.mod == mod && $0.id == id }), question.sheet.canPress(button) else { return false }
+        city.withdrawQuestion(id, of: mod)
+        waiting.append(.answer(button, to: question))
+        catchUp()
+        return true
+    }
+
+    /// Presses a button in a mod's window, and tells the script. False when there's no such button to press.
+    public func press(_ button: String, of mod: String) -> Bool {
+        guard windows[mod]?.canPress(button) == true else { return false }
+        waiting.append(.press(button, of: mod))
+        catchUp()
+        return true
+    }
+
+    // MARK: Telling them
 
     // Whoever switched a mod's scripts off, or took its script away, would have its effects for good.
     private func liftAbandoned() {
@@ -156,7 +200,7 @@ public final class CityScripts {
         }
     }
 
-    private func answer(of index: Int, to event: ScriptEvent) -> [ConsoleLine] {
+    private func answer(of index: Int, to event: ScriptEvent) -> [ScriptOrder] {
         let script = scripts[index].script
         guard script.failure == nil else { return [] }
         let orders = script.tell(event.name, event.details)
@@ -165,7 +209,7 @@ public final class CityScripts {
     }
 
     // Gives back what to tell the script of the orders that were refused.
-    private func carryOut(_ orders: [ConsoleLine], of index: Int) -> [ScriptEvent] {
+    private func carryOut(_ orders: [ScriptOrder], of index: Int) -> [ScriptEvent] {
         ordering = index
         defer { ordering = nil }
         let mod = scripts[index].mod
@@ -179,7 +223,7 @@ public final class CityScripts {
     }
 
     // Does it, or says why it wasn't done, by the names the console and the server's lines give.
-    private func refusal(of order: ConsoleLine, by mod: AppliedMod) -> (line: String, reason: String)? {
+    private func refusal(of order: ScriptOrder, by mod: AppliedMod) -> (line: String, reason: String)? {
         switch order {
         case .run(let months): return onRun(months).map { ("run \(months)", $0) }
         case .city(let command):
@@ -190,9 +234,27 @@ public final class CityScripts {
             case .built(let built): return built.changed ? nil : (command.line, "\(built.reason)")
             case .refused(let reason): return (command.line, "\(reason)")
             }
-        // `CityScript` takes no other.
-        default: return nil
+        case .headline(let text):
+            onNews(.headline(mod, text))
+            return nil
+        case .ask(let question):
+            guard canAsk else { return ("ask \(question.id)", "notHere") }
+            let isNew = !city.modQuestions.contains(question)
+            guard city.ask(question) else { return ("ask \(question.id)", "tooManyQuestions") }
+            if isNew { onNews(.asked(mod, question)) }
+            return nil
+        case .withdraw(let id):
+            return city.withdrawQuestion(id, of: mod.id) ? nil : ("withdraw \(id)", "noQuestion")
+        case .window(let sheet):
+            show(sheet, of: mod)
+            return nil
         }
+    }
+
+    private func show(_ sheet: ModSheet?, of mod: AppliedMod) {
+        guard windows[mod.id] != sheet else { return }
+        windows[mod.id] = sheet
+        onNews(.window(mod, sheet))
     }
 
     private func noteFailure(of index: Int) {
@@ -200,5 +262,7 @@ public final class CityScripts {
         guard let failure = script.failure, failures[mod.id] == nil else { return }
         failures[mod.id] = failure
         onNews(.stopped(mod, failure))
+        // Its buttons would do nothing.
+        show(nil, of: mod)
     }
 }

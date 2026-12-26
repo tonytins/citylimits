@@ -57,7 +57,7 @@ extension CitySimulation {
         if var rating = try fields("rating") { city.rating = try rating.readRating() }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
         if var unlocks = try fields("unlocks") { city.unlocks = try unlocks.readUnlocks() }
-        if var mods = try fields("usedMods") { (city.keptMods, city.scriptMemories) = try mods.readUsedMods() }
+        if var mods = try fields("usedMods") { (city.keptMods, city.scriptMemories, city.modQuestions) = try mods.readUsedMods() }
         if resume == nil { city.tracePowerNow() }
         try resume?.restoreRunning(city)
         notes = modNotes(city, playedWith) + notes
@@ -125,10 +125,10 @@ private extension JSONFields {
         return mods
     }
 
-    mutating func readUsedMods() throws(FormatError) -> (mods: [CityMod], memories: [String: String]) {
+    mutating func readUsedMods() throws(FormatError) -> (mods: [CityMod], memories: [String: String], questions: [ModQuestion]) {
         let items = try requiredArray("mods")
         guard items.count <= Self.mostSavedMods else { throw FormatError("\(at("mods")): lists \(items.count) mods; the most is \(Self.mostSavedMods).") }
-        var mods: [CityMod] = [], memories: [String: String] = [:]
+        var mods: [CityMod] = [], memories: [String: String] = [:], questions: [ModQuestion] = []
         for (index, item) in items.enumerated() {
             var fields = try JSONFields(item, at: "\(at("mods"))[\(index)]")
             let id = try fields.requiredString("id"), name = try fields.requiredString("name").trimmingWhitespace
@@ -140,13 +140,29 @@ private extension JSONFields {
             }
             // Missing in a city from 1.0.500.
             memories[id] = try fields.string("memory")
+            questions += try Self.questions(of: id, in: &fields)
             mods.append(CityMod(
                 id: id, name: name, version: try fields.string("version"),
                 added: ModAdditions(
                     zoneTypes: Set(try fields.strings("zoneTypes") ?? []), buildings: Set(try fields.strings("buildings") ?? []),
                     ordinances: Set(try fields.strings("ordinances") ?? []), publicServices: Set(try fields.strings("publicServices") ?? []))))
         }
-        return (mods, memories)
+        return (mods, memories, questions)
+    }
+
+    // Missing in a city from before 1.0.605.
+    private static func questions(of mod: String, in fields: inout JSONFields) throws(FormatError) -> [ModQuestion] {
+        let items = try fields.array("questions") ?? []
+        guard items.count <= ModQuestion.mostPerMod else { throw FormatError("\(fields.at("questions")): lists \(items.count) questions; the most is \(ModQuestion.mostPerMod).") }
+        var questions: [ModQuestion] = []
+        for (index, item) in items.enumerated() {
+            var question = try JSONFields(item, at: "\(fields.at("questions"))[\(index)]")
+            let read = ModQuestion(mod: mod, id: try question.requiredString("id"), try ModSheet(&question))
+            if let problem = read.problem { throw FormatError("\(question.path): \(problem).") }
+            guard !questions.contains(where: { $0.id == read.id }) else { throw FormatError("\(question.path): '\(read.id)' is there twice.") }
+            questions.append(read)
+        }
+        return questions
     }
 
     // Those installed, and those kept from before, which can outnumber what a mods folder holds.

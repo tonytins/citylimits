@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Who the mayor can meet: the advisors, by their portraits, over the petitions, which scroll. An
-     advisor opens in a window of their own (advisor.uix), and so does a petition (petition.uix).
-     There's a button for each of up to 16 advisors, seven to a row, and the game hides the ones
-     nobody has. The window keeps its size: the game gives the petitions the room under the last row. -->
+<!-- Who the mayor can meet: the advisors, by their portraits, over the appointments, which scroll:
+     petitions, and what mods ask and show. An advisor opens in a window of their own (advisor.uix), and so
+     does a petition (petition.uix). There's a button for each of up to 16 advisors, seven to a row, and the
+     game hides the ones nobody has. The window keeps its size: the game gives the appointments the room
+     under the last row. -->
 <UIScript version="1">
   <Window width="452" height="400"/>
 
   <String name="advisors" table="26" index="170"/>
-  <String name="petitions" table="26" index="24"/>
+  <String name="appointments" table="26" index="24"/>
   <String name="nobodyAsks" table="26" index="171"/>
 
   <Text name="advisorsLabel" x="12" y="12" width="428" height="14" style="heading" string="advisors"/>
@@ -29,7 +30,7 @@
     <Button name="advisor15"/>
     <Button name="advisor16"/>
   </Grid>
-  <Text name="petitionsLabel" x="12" y="112" width="428" height="14" style="heading" string="petitions"/>
+  <Text name="petitionsLabel" x="12" y="112" width="428" height="14" style="heading" string="appointments"/>
   <List name="petitions" x="12" y="132" width="428" height="256" style="list" selectable="true"/>
   <Text name="nobodyAsks" x="18" y="138" width="408" height="14" style="dim" string="nobodyAsks"/>
 </UIScript>

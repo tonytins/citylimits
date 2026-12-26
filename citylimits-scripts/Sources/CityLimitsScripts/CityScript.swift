@@ -1,7 +1,7 @@
 import CityLimitsCore
 import Nightwing
 
-/// A mod's script beside a city. It's told what happens, and answers with commands for whoever runs the
+/// A mod's script beside a city. It's told what happens, and answers with orders for whoever runs the
 /// city to give it, as they'd give a player's, or the developer console's cheats. It never touches the city, so a replay or another player's
 /// copy needs only the commands.
 ///
@@ -10,13 +10,18 @@ import Nightwing
 /// `city.read("funds")` and `city.tile(10, 12)` give what whoever made it lets it read. What's in the global `memory` is what
 /// it remembers. `city.effect("festival", { ... })` sets something of its mod's going, and `city.lift("festival")` ends it.
 ///
+/// It speaks to the mayor with `city.headline("...")`, `city.ask("shoot", { ... })`, whose answer comes to `on_answer`, and
+/// `city.window({ ... })`, whose buttons come to `on_press`.
+///
 /// One that fails is stopped for good, and `failure` says why. Nothing it asked for as it failed is done.
 public final class CityScript {
-    /// How many commands one answer may have.
+    /// How many orders one answer may have.
     public static let mostOrders = 100
     /// How many lines one answer may print, and how long each may be. The rest is dropped.
     public static let mostLines = 100
     public static let longestLine = 1000
+    /// How long a headline may be, as in a mod's files.
+    public static let longestHeadline = 120
     /// How much it may remember, in bytes of the text that's saved.
     public static let mostMemory = 64 * 1024
     /// Gives it what it asks for by a name, or throws why there's nothing.
@@ -42,7 +47,7 @@ public final class CityScript {
 
     private var lua: Lua?
     // What it has asked for and printed in the answer it's giving. It has no orders while it's being read.
-    private var orders: [ConsoleLine]?
+    private var orders: [ScriptOrder]?
     private var lines = 0
     // What it has read in the answer it's giving. The city stands still for that long, so nothing is
     // worked out twice, however often it asks.
@@ -73,6 +78,22 @@ public final class CityScript {
                 guard let self else { return }
                 try self.add(.city(.liftEffect(id, of: self.mod)))
             }
+            try lua.register("city.headline") { [weak self] (text: String) in
+                guard ModSheet.isLine(text, upTo: Self.longestHeadline) else {
+                    throw LuaError.badValue("a headline needs 1 to \(Self.longestHeadline) characters, on one line, with no space around it")
+                }
+                try self?.add(.headline(text))
+            }
+            try lua.register("city.ask") { [weak self] (id: String, what: ScriptValue) in
+                guard let self else { return }
+                let question = ModQuestion(mod: self.mod, id: id, try ModSheet(what, for: "question '\(id)'"))
+                if let problem = question.problem { throw LuaError.badValue("question '\(id)': \(problem)") }
+                try self.add(.ask(question))
+            }
+            try lua.register("city.withdraw") { [weak self] (id: String) in try self?.add(.withdraw(id)) }
+            try lua.register("city.window") { [weak self] (what: ScriptValue) in
+                try self?.add(.window(what == nil ? nil : ModSheet(what, for: "city.window")))
+            }
             try lua.register("city.read") { [weak self] (name: String) in try self?.look(up: name, read) ?? nil }
             try lua.register("city.tile") { (x: Int, y: Int) in tile(x, y) }
             try lua.set(Self.memoryName, to: memory)
@@ -84,10 +105,10 @@ public final class CityScript {
     /// Whether it has a function for something it may be told of.
     func hears(_ event: String) -> Bool { (try? lua?.hasFunction("on_\(event)")) == true }
 
-    /// Tells the script of something, and returns what it orders, in turn: the city's commands, and runs.
+    /// Tells the script of something, and returns what it orders, in turn.
     /// There's nothing from one that doesn't listen for it, or has been stopped.
-    public func tell(_ event: String, _ details: ScriptValue = nil) -> [ConsoleLine] {
-        var asked: [ConsoleLine] = []
+    public func tell(_ event: String, _ details: ScriptValue = nil) -> [ScriptOrder] {
+        var asked: [ScriptOrder] = []
         attempt {
             let function = "on_\(event)"
             guard let lua, try lua.hasFunction(function) else { return }
@@ -102,12 +123,14 @@ public final class CityScript {
 
     // What it throws, the script can catch.
     private func order(_ line: String) throws {
-        let order = try ConsoleLine(line)
-        guard Self.isAllowed(order) else { throw LuaError.badValue("a script can't order '\(line)'") }
-        try add(order)
+        switch try ConsoleLine(line) {
+        case .run(let months): try add(.run(months))
+        case .city(let command) where Self.isAllowed(command): try add(.city(command))
+        default: throw LuaError.badValue("a script can't order '\(line)'")
+        }
     }
 
-    private func add(_ order: ConsoleLine) throws {
+    private func add(_ order: ScriptOrder) throws {
         // A city runs the script again each time it's opened, and would be given these each time.
         guard let orders else { throw LuaError.badValue("a script can only order things in a function that's told of something") }
         guard orders.count < Self.mostOrders else { throw LuaError.badValue("a script can't order more than \(Self.mostOrders) things at once") }
@@ -116,10 +139,7 @@ public final class CityScript {
 
     // What a player could do in a region too, and every cheat. Its effects have functions of their own, so that one
     // mod can't give another's.
-    private static func isAllowed(_ order: ConsoleLine) -> Bool {
-        if case .city(let command) = order { return command.isCheat || !command.isHostOnly && !command.isOfflineOnly }
-        return order.isCheat
-    }
+    private static func isAllowed(_ command: CityCommand) -> Bool { command.isCheat || !command.isHostOnly && !command.isOfflineOnly }
 
     /// Stops it for something it did that it can't see itself.
     func stop(_ reason: String) { fail("\(name): \(reason)") }

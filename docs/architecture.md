@@ -100,6 +100,8 @@ A mod's script is a `CityScript`, in `citylimits-scripts`. It runs beside a city
 
 What a script has going, such as a festival, is a `ModEffect`, and it's the city's own once a command sets it: it's paid, runs out, and is saved with no script there, so a player's copy of a region's city needs none. It's the ordinances' effects under another owner, and `CitySimulation.effect(_:)` adds the two up for whatever asks. Only a script gives those commands, with its mod's id put on by `CityScript`, so one mod can't reach another's. `CityScripts` lifts those of a mod that's on with no script. [Scripts](./modding/scripts.md) is the page for modders.
 
+What a script says to the mayor changes nothing in the city, so it's no command. A question and a mod's window are both a `ModSheet`, in the core: a title, words, figures, and buttons. `CityScripts` has the windows and the questions that wait, and takes what the mayor presses, with `answer` and `press`. A question is saved with the city beside its script's memory, and out of the checksum, and a window isn't. In the game, `ModDesk` shows them, given a `ModTalk` by whoever runs the scripts: the session of a city played alone, or, in a region, the link to the host, who sends headlines and windows as lines of [the network's](./network.md#inside-the-seal) own.
+
 ## Unlocks
 
 Only the groundwork is here, for 1.0.7xx: `CityUnlocks` keeps what a city has unlocked, and `UnlockSpec` says what it takes, in the conditions petitions use. No spec file can say one yet, so nothing is locked.

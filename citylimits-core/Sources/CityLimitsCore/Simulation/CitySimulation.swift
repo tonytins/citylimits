@@ -146,6 +146,8 @@ public final class CitySimulation {
     public internal(set) var scriptMemories: [String: String] = [:]
     /// What mods' scripts have going, in the order they were set.
     public internal(set) var modEffects: [ModEffect] = []
+    /// What mods' scripts have asked the mayor, in the order they asked. Those of a mod that's missing wait for it.
+    public internal(set) var modQuestions: [ModQuestion] = []
     var unlocks = CityUnlocks()
     private let growth: ZoneGrowth
     // What came of the vehicles' last move, kept so a step doesn't make a list.

@@ -240,7 +240,18 @@ final class RegionPlay {
             case .scriptCheated(let quarter, let mod, let command):
                 let name = link.mods?.first { $0.id == mod }?.name ?? mod
                 hearSaid(gameText.string(RegionText.scriptCheated, name, link.settled[quarter] ?? quarter.rawValue, command.line))
+            // One that comes before its city's screen is up is old by then.
+            case .headline(let quarter, let mod, let text): if shown == quarter { screen?.tellHeadline(text, of: mod) }
             }
+        }
+    }
+
+    private func press(_ button: String, of mod: String) {
+        link.press(button, of: mod) { [weak self] heard in
+            // The window has changed since if there's no such button, and the progress window says when the
+            // connection breaks.
+            guard case .refused(let reason) = heard, reason != "noButton" else { return }
+            self?.screen?.advise(reason == "tooFast" ? gameText.string(RegionText.tooFast) : gameText.string(RegionText.notDone, reason))
         }
     }
 
@@ -345,6 +356,9 @@ final class RegionPlay {
         opened.cableNews = { [unowned self] in nextRegionNews() }
         opened.onEscape = { [unowned self] in onEscape?() }
         opened.onLink = { [unowned self] link in if link == Self.chatLink { openChat() } else { onLink?(link) } }
+        if visiting == nil {
+            opened.listenToMods(ModTalk(windows: { [unowned self] in link.modWindows }, press: { [unowned self] button, mod in press(button, of: mod) }))
+        }
         opened.add(founding.frame, dims: true)
         opened.add(notice.frame, dims: true)
         opened.add(leaveWindow.frame, dims: true)

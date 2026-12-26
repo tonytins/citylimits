@@ -68,6 +68,8 @@ public final class RegionLink {
     public var settled: [RegionLand.Quarter: String] { client?.settled ?? [:] }
     /// How each city looked when `look` last asked.
     public var sights: [RegionLand.Quarter: CitySight] { client?.sights ?? [:] }
+    /// What each mod's window in the player's own city shows, by the mod's id, while that city is open.
+    public var modWindows: [String: ModSheet] { client?.modWindows ?? [:] }
     /// The speed the host has set, whether or not a city is open here.
     public var regionSpeed: GameSpeed { client?.speed ?? .paused }
     /// The host's speed, or paused while there's no host to hear it from.
@@ -138,6 +140,12 @@ public final class RegionLink {
     public func chat(_ text: String, then answer: @escaping (RegionClient.Answer?) -> Void) {
         guard isIn, let client else { return answer(nil) }
         answers[client.chat(text)] = answer
+    }
+
+    /// Presses a button in a mod's window, in the player's own city.
+    public func press(_ button: String, of mod: String, then answer: @escaping (RegionClient.Answer?) -> Void) {
+        guard stage == .playing, visiting == nil, let client else { return answer(nil) }
+        answers[client.press(button, of: mod)] = answer
     }
 
     /// Whether the host has let the player in and can be asked things now.

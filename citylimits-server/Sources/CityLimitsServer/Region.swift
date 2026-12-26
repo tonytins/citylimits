@@ -374,13 +374,27 @@ public final class Region {
         scripts[city.quarter] = CityScripts(of: city.city) { [unowned self] news in hear(news, from: city) }
     }
 
+    /// What each mod's window shows in a city, by the mod's id.
+    func modWindows(in quarter: RegionLand.Quarter) -> [String: ModSheet] { scripts[quarter]?.windows ?? [:] }
+
+    /// Presses a button in a mod's window in a city, at the step it's at. False when there's none to press.
+    func press(_ button: String, of mod: String, in id: String) throws(FormatError) -> Bool {
+        if let failure { throw failure }
+        let wasPressed = scripts[try city(id).quarter]?.press(button, of: mod) == true
+        if let failure { throw failure }
+        try tellOthersOfScripts()
+        return wasPressed
+    }
+
     private func hear(_ news: CityScripts.News, from city: RegionCity) {
         switch news {
         case .ordered(_, let command): scripted.append(.command(command))
         case .remembers(let mod, let memory): return scripted.append(.memory(mod: mod.id, memory))
         case .answered: return writeDownScripts(of: city)
         case .stopped(let mod, let reason): warn("\(city.id): \(mod.name)'s script was stopped: \(reason)")
-        case .said: break
+        // Whoever comes in is sent the windows there are, and nobody was here for the headlines.
+        case .headline, .window: if onScripts == nil { return }
+        case .said, .asked: break
         }
         if let onScripts { onScripts(city.id, news) } else if untoldNews.count < Self.mostUntoldNews { untoldNews.append((city.id, news)) }
     }

@@ -9,7 +9,8 @@
 3.introduction ^{name} advises the mayor of {city}.^
 
 170.advisors ^Advisors^
-24.petitions ^Petitions^
+// In Meet, over whoever waits on the mayor, and the windows mods have.
+24.appointments ^Appointments^
 25.enact ^Enact^
 26.turnDown ^Turn Down^
 29.ask ^Ask an Advisor^

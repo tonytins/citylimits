@@ -60,7 +60,7 @@ In `citylimits-agent/`:
 
 In `citylimits-scripts/`:
 
-- `Sources/CityLimitsScripts` runs a mod's script beside a city, in Lua, with Nightwing. `CityScript` tells one what happens and gets back commands, and `CityScripts` runs a city's, described in [docs/modding/scripts.md](docs/modding/scripts.md). No Lua goes in the core.
+- `Sources/CityLimitsScripts` runs a mod's script beside a city, in Lua, with Nightwing. `CityScript` tells one what happens and gets back orders, and `CityScripts` runs a city's, described in [docs/modding/scripts.md](docs/modding/scripts.md). No Lua goes in the core.
 - `Tests/CityLimitsScriptsTests` covers it, scripts that never end or ask for nonsense among them.
 
 At the root:

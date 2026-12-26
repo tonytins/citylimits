@@ -23,6 +23,8 @@ public enum PlayerLine: Equatable, Sendable {
     case say(Int, String)
     /// Asks how every city looks just now.
     case look(Int)
+    /// Presses a button in a mod's window, in the player's own city.
+    case press(Int, mod: String, button: String)
     case bye
 
     public var line: String {
@@ -35,6 +37,7 @@ public enum PlayerLine: Equatable, Sendable {
         case .command(let number, let command): "do \(number) \(command.line)"
         case .say(let number, let text): "say \(number) \(text)"
         case .look(let number): "look \(number)"
+        case .press(let number, let mod, let button): "press \(number) \(mod) \(button)"
         case .bye: "bye"
         }
     }
@@ -56,6 +59,10 @@ public enum PlayerLine: Equatable, Sendable {
         case "look":
             self = .look(try words.number())
             guard words.rest.isEmpty else { throw Words.problem }
+        case "press":
+            let (number, mod, button) = (try words.number(), words.next(), words.rest)
+            guard SpecFormat.isValidId(mod), SpecFormat.isValidOrdinanceId(button) else { throw Words.problem }
+            self = .press(number, mod: mod, button: button)
         case "bye" where words.rest.isEmpty: self = .bye
         default: throw Words.problem
         }
@@ -118,6 +125,11 @@ public enum HostLine: Equatable, Sendable {
     /// A mod's script cheated in a city, by the mod's id. It comes once for each script and city while a
     /// region is open, with the first cheat, and to a newcomer too.
     case scriptCheated(RegionLand.Quarter, mod: String, CityCommand)
+    /// A mod's script in the open city has a headline, by the mod's id.
+    case headline(RegionLand.Quarter, mod: String, String)
+    /// A mod's window in the player's own city shows this from now on, or is gone, for nil. Each there is comes
+    /// after the city does.
+    case window(RegionLand.Quarter, mod: String, ModSheet?)
 
     /// The most bytes a `data`, `picture`, or `tiles` line carries, in whole base64.
     public static let dataBytes = 6138
@@ -156,6 +168,8 @@ public enum HostLine: Equatable, Sendable {
         case .elected(let name, let city): "elected \(name.utf8.count) \(name) \(city)"
         case .cheated(let quarter, let command): "cheated \(quarter.rawValue) \(command.line)"
         case .scriptCheated(let quarter, let mod, let command): "scriptcheated \(quarter.rawValue) \(mod) \(command.line)"
+        case .headline(let quarter, let mod, let text): "headline \(quarter.rawValue) \(mod) \(text)"
+        case .window(let quarter, let mod, let sheet): "window \(quarter.rawValue) \(mod) \(sheet?.json.line() ?? "none")"
         }
     }
 
@@ -231,6 +245,14 @@ public enum HostLine: Equatable, Sendable {
             let command = try CityCommand(line: words.rest)
             guard SpecFormat.isValidId(mod), command.isCheat else { throw Words.problem }
             self = .scriptCheated(quarter, mod: mod, command)
+        case "headline":
+            let (quarter, mod) = (try words.quarter(), words.next())
+            guard SpecFormat.isValidId(mod), ModSheet.isLine(words.rest, upTo: ChatText.maxLength) else { throw Words.problem }
+            self = .headline(quarter, mod: mod, words.rest)
+        case "window":
+            let (quarter, mod) = (try words.quarter(), words.next())
+            guard SpecFormat.isValidId(mod) else { throw Words.problem }
+            self = .window(quarter, mod: mod, words.rest == "none" ? nil : try ModSheet(JSON.parse(words.rest)))
         default: throw Words.problem
         }
     }

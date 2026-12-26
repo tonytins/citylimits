@@ -95,7 +95,7 @@ struct CityScriptTests {
         let script = CityScript(name: "cheat.lua", mod: "test", source: """
             function on_year() for _, line in ipairs { 'funds 5000', 'rating -5', 'disaster PlaneCrash', 'run 3' } do city.order(line) end end
             """)
-        #expect(script.tell("year") == [.city(.setFunds(5000)), .city(.setRating(-5)), .city(.strike(.planeCrash)), .run(months: 3)])
+        #expect(script.tell("year") == [.city(.setFunds(5000)), .city(.setRating(-5)), .city(.strike(.planeCrash)), .run(3)])
         #expect(script.failure == nil)
     }
 

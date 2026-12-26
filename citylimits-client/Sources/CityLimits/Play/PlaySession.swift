@@ -100,7 +100,7 @@ final class PlaySession {
             screen.advise(gameText.string(AlertText.meetGoals, challenge.name, challenge.ends))
         }
         self.scripts = CityScripts(
-            of: city, onRun: { [unowned self] months in screen.runAhead(months: months) }
+            of: city, canAsk: true, onRun: { [unowned self] months in screen.runAhead(months: months) }
         ) { [unowned self] news in
             switch news {
             case .said(let line):
@@ -111,10 +111,17 @@ final class PlaySession {
                 warn(line)
                 screen.sayInConsole(line)
                 advise(gameText.string(AlertText.scriptStopped, mod.name))
-            // The city has them, and nobody else needs to hear.
-            case .ordered, .remembers, .answered: break
+            case .headline(let mod, let text): screen.tellHeadline(text, of: mod.id)
+            case .asked(_, let question): screen.tellOfQuestion(question)
+            // The city has them, or the screen looks for itself, and nobody else needs to hear.
+            case .ordered, .remembers, .window, .answered: break
             }
         }
+        screen.listenToMods(ModTalk(
+            windows: { [unowned self] in scripts?.windows ?? [:] },
+            press: { [unowned self] button, mod in _ = scripts?.press(button, of: mod) },
+            questions: { [unowned self] in scripts?.questions ?? [] },
+            answer: { [unowned self] question, button in _ = scripts?.answer(question.id, of: question.mod, with: button) }))
     }
 
     /// Shows a tip over the city, and says whether it did: not when the player has turned them off,

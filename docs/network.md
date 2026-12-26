@@ -92,6 +92,7 @@ The player says:
 | `do <number> <command>` | Asks for one of [the commands](./server.md#lines) |
 | `say <number> <text>` | Says something to everyone in the region: one line, of 1 to 200 characters and at most 800 bytes |
 | `look <number>` | Asks how every city in the region looks just now |
+| `press <number> <mod> <button>` | Presses a button in [a mod's window](./modding/scripts.md#a-window) in the player's own city, which has to be the one that's open, by the mod's id and the button's |
 | `bye` | Leaves |
 
 The numbers are the player's own, and come back in the answer.
@@ -125,6 +126,8 @@ The host says:
 | `elected <length> <name> <city's name>` | The host gave that city to that player. If it's this one, a `welcome` with the city follows. |
 | `cheated <city> <command>` | The host used [a cheat](./console.md#cheats) in that city, such as `cheated northwest funds 50000` |
 | `scriptcheated <city> <mod> <command>` | A mod's script used one there, such as `scriptcheated northwest thrift funds 50000`, with the mod by its id. It comes the first time for each mod and city since the region opened, and to a newcomer for each so far. |
+| `headline <city> <mod> <text>` | A mod's script in the open city has a headline, up to 200 characters. A city sends the latest 16 at most each time the host's clock moves. |
+| `window <city> <mod> <JSON or none>` | What a mod's window in the player's own city shows from now on, or that it's gone: `{"title": "Film Office", "text": "", "figures": [{"label": "Fees", "value": "$1,200"}], "buttons": [{"id": "invite", "text": "Invite a Crew", "enabled": true}]}`. The windows there are come after the city does, and only to its mayor. A line that has more than [a window can](./modding/scripts.md#a-window) ends the connection. |
 | `no <reason>` | Ends the connection |
 
 A command's `at` comes before its `took`. A player runs the city up to the last `run`, and does each `at` and `check` once the copy is at its step, in the order they came. A joining player does the same with the log, which is written as [the server keeps it](./server.md#the-regions-folder). If a checksum differs, the player opens the city again. If a fresh copy can't follow its own log, the two computers don't play alike, and the player leaves.
@@ -161,7 +164,7 @@ The player takes nothing over the limits, 1 MB for the rules and for each file a
 - A code belongs to the first player to use it. They can come back with it while they wait, and nobody else can.
 - Everyone in the region may see each city from above, with its name, its people, and its mayor. Anyone who's in may also open it, and then has a whole copy of it, with its funds, its taxes, and its news.
 - A player changes only the city that's theirs, which they founded or were given, and only while it's the one they have open. Which disasters may strike is the host's to set, and none strike a city whose mayor is away or visiting another. The region alone says who's next door, with `nextdoor <side> <people> <what joins them> <name>`, or `nextdoor <side> none`. What joins them is `none`, or `road`, `rail`, and `power` with commas between. It alone says what money has arrived, with `receive <side> <total>`. A player sends some with `send <side> <total>`, where the total is everything sent there so far, so the same line twice sends it once. Players agree on power with [`power`](./server.md#power-contracts), and the region tells each city the rest with `power <side>` and one of these: `asked <offer>` or `asked none`, `declined`, `agreed <number> <offer>`, `broken <number>`, `bill <month> <tiles>` for the buyer, and `supply <tiles> <paid in all>` for the seller.
-- One player can ask for about 20 commands a second, and a burst of 60. Founding, opening, or looking at cities, or saying something, counts as ten. Past that the answer is `refused <number> tooFast`.
+- One player can ask for about 20 commands a second, and a burst of 60. Founding, opening, or looking at cities, or saying something, counts as ten. Past that the answer is `refused <number> tooFast`. Pressing a button counts as one, and one that isn't there, or can't be pressed, is `refused <number> noButton`.
 - A spectator has no city. They may open and look at any, and talk, and a command or a founding from them is refused. The clock runs only while a mayor is there.
 - An agent is a spectator that says it's a program, and it's let in only with an agent's invite, while the host allows agents. It may talk only if the host allows that too: a line every 10 seconds, the first of them 10 seconds after it comes. Everyone is told that it's an agent, from what it was let in as and not from its name. A program that claims to be a person can't be told from one, so who gets an invite is still the host's to judge.
 - What's said goes to the players who are in, not to those still waiting. A name in it is only what its player calls themselves.

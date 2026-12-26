@@ -190,6 +190,29 @@ struct CityModsTests {
         #expect(CitySnapshot(of: without.city).parts["usedMods"] == nil)
     }
 
+    /// So is what it has asked, and a file can't hold a question that couldn't be asked.
+    @Test func whatAScriptHasAskedIsKeptUntilItsModIsRemoved() throws {
+        let definitions = try Self.withCampus()
+        let city = CitySimulation(
+            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 5, definitions: definitions)
+        let checksum = city.checksum()
+        let sheet = ModSheet(title: "Quad?", text: "One line.\nAnother.", figures: [.init("Cost", "$100")], buttons: [.init("yes", "Yes"), .init("no", "No", isEnabled: false)])
+        #expect(city.ask(ModQuestion(mod: "campus", id: "quad", sheet)) && !city.ask(ModQuestion(mod: "campus", id: "quad", ModSheet(title: "No answers"))))
+        #expect(city.checksum() == checksum && city.modQuestions.map(\.sheet) == [sheet] && city.missingMods.isEmpty)
+
+        let without = try Self.reopened(Self.reopened(city).city).city
+        #expect(without.missingMods.map(\.id) == ["campus"] && without.missingMods.first?.hasMemory == true)
+        #expect(try Self.reopened(without, definitions).city.modQuestions == city.modQuestions)
+        #expect(without.perform(.removeMod("campus")) == .done && without.modQuestions.isEmpty && without.missingMods.isEmpty)
+
+        let json = sheet.json.line()
+        #expect(try ModSheet(JSON.parse(json)) == sheet)
+        for (from, to) in [("Quad?", ""), ("\"yes\"", "\"no\""), ("$100", "a\\nb"), ("\"text\":\"Yes\"", "\"words\":\"Yes\"")] {
+            #expect(json.contains(from))
+            #expect(throws: FormatError.self) { try ModSheet(JSON.parse(json.replacing(from, with: to))) }
+        }
+    }
+
     /// One with nothing but a script is a mod a city keeps, and one that isn't text is left out whole.
     @Test func aModsScriptIsReadWithIt() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("script-mods-\(UUID().uuidString)")

@@ -44,6 +44,7 @@ final class CityScreen {
     private let offer: PowerOfferWindow
     private let help = HelpWindow()
     private let mayorWindow: MayorWindow
+    private let mods: ModDesk
     // Only where the session offers it.
     private var console: ConsoleWindow?
 
@@ -148,6 +149,7 @@ final class CityScreen {
         sendMoney = SendMoneyWindow(orders: orders)
         offer = PowerOfferWindow(orders: orders)
         mayorWindow = MayorWindow(orders: orders)
+        mods = ModDesk(city: city)
         budgetTrouble = city.budget.lastYear?.trouble
         newsDesk = NewsDesk(city: city, headlines: words.headlines)
         staying = [confirm.frame]
@@ -181,6 +183,9 @@ final class CityScreen {
         advisor.mayorTitle = { [unowned self] in mayorTitle }
         advisor.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
         drawers[ObjectIdentifier(advisor.frame)] = { [unowned self] bounds in advisor.draw(in: bounds) }
+        mods.mayorTitle = { [unowned self] in mayorTitle }
+        meet.modRows = { [unowned self] in mods.questions + mods.windows }
+        meet.onMod = { [unowned self] link in _ = mods.open(link, in: windows) }
         meet.onPetition = { [unowned self] in petition.open(on: $0, in: windows) }
         petition.mayorTitle = { [unowned self] in mayorTitle }
         petition.petitions = { [unowned self] in playerTime.openPetitions(in: city) }
@@ -245,6 +250,18 @@ final class CityScreen {
         guard let console else { return CityConsole.notHere }
         return console.console.run(months: months)
     }
+
+    /// Shows the mayor what mods' scripts have to say, and tells of the questions that were waiting already.
+    func listenToMods(_ talk: ModTalk) {
+        mods.talk = talk
+        for question in talk.questions() { tellOfQuestion(question) }
+    }
+
+    /// Puts a mod's script's headline on the ticker.
+    func tellHeadline(_ text: String, of mod: String) { status.ticker.post(mods.headline(text, of: mod)) }
+
+    /// Tells of a mod's question on the ticker, whose line opens it.
+    func tellOfQuestion(_ question: ModQuestion) { status.ticker.post(mods.line(for: question)) }
 
     /// Leaves out the advisors, the petitioners, and the lenders, for a city that's only being edited.
     func leaveOutAdvisors() { (tools.onMeet, advisors, budget.lends) = (nil, nil, false) }
@@ -635,6 +652,7 @@ final class CityScreen {
         if windows.isOpen(petition.frame) { petition.refresh(in: windows) }
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
+        mods.refresh(in: windows)
         hintLeft = max(0, hintLeft - elapsed)
         view.aim = aim()
         view.update(covered: Float(GetScreenHeight()) - mapBottomPixels)
@@ -687,6 +705,12 @@ final class CityScreen {
         if item.kind == .disaster {
             view.cancelStroke()
             if let place = item.link.flatMap(CityMessage.init(rawValue:)).flatMap(place) { view.look(at: place, bottom: mapBottomPixels) }
+            return
+        }
+        if let link = item.link, ModDesk.isLink(link) {
+            view.cancelStroke()
+            // One that's been answered or taken away since. What's left is there.
+            if !mods.open(link, in: windows) { meet.open(in: windows) }
             return
         }
         if item.kind == .notice {

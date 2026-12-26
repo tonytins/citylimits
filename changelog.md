@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 1.0.605
+
+- **Mods can speak up.** One with a script can put its own headlines on the ticker, ask you a question, and have a window of its own with figures and buttons.
+- **Meet has them all**, under Appointments, which was Petitions. A mod's questions are listed with the petitions, and wait there until you answer, even after you save and leave. Mods' windows come after them in the same list. None opens by itself.
+- **In a region**, you have the windows of the host's mods for your own city, and hear the headlines of the city you're looking at. Questions are for cities you play alone.
+- **For modders: [headlines, questions, and windows](docs/modding/scripts.md#headlines)** are in the guide, with an example of each.
+
 ## 1.0.604
 
 - **For modders: [scripts can have things going in a city](docs/modding/scripts.md#effects)**, such as a festival that brings shoppers and traffic for three months. One can change what an ordinance can, for a time or until it's lifted, and isn't a cheat.
