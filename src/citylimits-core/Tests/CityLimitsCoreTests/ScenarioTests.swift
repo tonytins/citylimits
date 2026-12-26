@@ -1,3 +1,4 @@
+import CityLimitsContent
 import CityLimitsFiles
 import Foundation
 import Testing
@@ -6,7 +7,7 @@ import Testing
 
 struct ScenarioTests {
     /// The game's built-in scenarios, beside the game's sources.
-    static let builtIn = ScenarioCatalog.builtInFolder
+    static let builtIn = GameContent.bundled.scenarios
 
     static let catalog = ScenarioCatalog(folders: [builtIn])
 
@@ -183,7 +184,7 @@ struct ScenarioTests {
                 return file.path
             }
             try check("definitions.v1.xsd", CityDefinitions.base.specFiles().map { try write($0.name, $0.text) })
-            let common = try BaseGame.folderNames.map { BaseGame.bundled.folder.appendingPathComponent($0) }.map { mod in (mod, try SpecFolders.read(mod)) }
+            let common = try GameContent.baseGameFolders.map { BaseGame.bundled.folder.appendingPathComponent($0) }.map { mod in (mod, try SpecFolders.read(mod)) }
             try check("definitions.v1.xsd", common.flatMap { mod, files in files.map { mod.appendingPathComponent($0.name).path } })
             try check("mod.v1.xsd", common.map { $0.0.appendingPathComponent("mod.xml").path })
             let examples = ZoneTypeTests.modding.appendingPathComponent("examples")

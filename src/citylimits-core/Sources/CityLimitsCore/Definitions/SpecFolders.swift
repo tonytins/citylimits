@@ -1,3 +1,4 @@
+import CityLimitsContent
 import Foundation
 
 /// A mod's `mod.xml`: who the mod is.
@@ -240,7 +241,7 @@ public enum SpecFolders {
                 }
                 let manifest = try readManifest(mod)
                 info = manifest
-                var applied = try applying(mod, to: definitions, ticker, over: BaseGame.folderNames.contains(name) ? .bundled : nil)
+                var applied = try applying(mod, to: definitions, ticker, over: GameContent.baseGameFolders.contains(name) ? .bundled : nil)
                 let source = hasScript && switches.scripts ? try readBounded(scriptFile) : nil
                 let parts = source == nil ? [:] : try scriptParts(of: mod)
                 let added = ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions))
@@ -327,7 +328,7 @@ public enum SpecFolders {
         if isBase(folder, from: build) { return false }
         do {
             try files.createDirectory(at: folder, withIntermediateDirectories: true)
-            for name in BaseGame.folderNames + [BaseGame.readme] {
+            for name in GameContent.baseGameFolders + [GameContent.baseGameReadme] {
                 // Each goes in whole, so nothing is left of a file a version before had.
                 let (new, now) = (folder.appendingPathComponent(".\(name).new"), folder.appendingPathComponent(name))
                 if files.fileExists(atPath: new.path) { try files.removeItem(at: new) }
@@ -353,7 +354,7 @@ public enum SpecFolders {
     static func loadBase(_ folder: URL, game: BaseGame = .bundled) -> (definitions: CityDefinitions, ticker: ModTicker, problems: [String]) {
         var (definitions, ticker) = (game.definitions, game.ticker)
         do throws(FormatError) {
-            for name in BaseGame.folderNames {
+            for name in GameContent.baseGameFolders {
                 do throws(FormatError) {
                     (definitions, ticker) = try applying(folder.appendingPathComponent(name), to: definitions, ticker, over: game)
                 } catch {
@@ -370,7 +371,7 @@ public enum SpecFolders {
     private static func strays(in folder: URL) -> [String] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
         return names.sorted().compactMap { name in
-            let isMod = !BaseGame.folderNames.contains(name) && FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).appendingPathComponent(manifest).path)
+            let isMod = !GameContent.baseGameFolders.contains(name) && FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).appendingPathComponent(manifest).path)
             return isXML(name) || isMod ? "'\(name)' in '\(folder.path)' isn't the base game's, so it's left out. A change of your own goes in the Mods folder" : nil
         }
     }

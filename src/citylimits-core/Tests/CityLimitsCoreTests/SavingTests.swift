@@ -1,3 +1,4 @@
+import CityLimitsContent
 import Foundation
 import Testing
 
@@ -58,7 +59,7 @@ struct SavingTests {
     /// Bridgeport is what a player sees of an old city, and what the interface is checked with, so
     /// nothing in it may need a mod, and its yearly budget has to come out ahead.
     @Test func theBuiltInCitiesOpenWithNothingToSayAndPayTheirWay() throws {
-        let cities = CityFiles.list(CityFiles.builtInFolder)
+        let cities = CityFiles.list(GameContent.bundled.cities)
         #expect(cities.map(\.name) == ["Bridgeport"])
         for summary in cities {
             #expect(summary.isBuiltIn && !summary.isUnreadable)

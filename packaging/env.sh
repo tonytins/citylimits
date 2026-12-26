@@ -26,8 +26,7 @@ APP=CityLimits
 EXE=citylimits
 RESOURCES=(
     CityLimits_CityLimits:src/citylimits-client/Sources/CityLimits/Resources
-    CityLimitsCore_CityLimitsCore:src/citylimits-core/Sources/CityLimitsCore/Resources
-    CityLimitsCore_CityLimitsText:src/citylimits-core/Sources/CityLimitsText/Resources
+    CityLimitsContent_CityLimitsContent:src/citylimits-content/Sources/CityLimitsContent/Resources
 )
 SUFFIX=resources
 export ROOT APP EXE
@@ -95,8 +94,7 @@ stage() {
 check_resources() {
     local folder="$1" game="CityLimits_CityLimits.$SUFFIX" file
     for file in "$game"/{Assets/tiles.png,Assets/tower.png,Interface/newcity.uix,Interface/appearance.xml,Interface/fonts/Figtree-Medium.ttf,Interface/fonts/Figtree-Bold.ttf,Interface/fonts/OFL.txt,Licences/CityLimits.txt,Licences/Micropolis.txt} \
-        "CityLimitsCore_CityLimitsCore.$SUFFIX"/{Scenarios/aftershock.scn,Scenarios/rail.xml,Cities/Bridgeport.ctyx,Common/README.md,Common/zones/zones.xml,Common/advisors/art/finance.png,Common/news/english.dir/_21_headlines.cst} \
-        "CityLimitsCore_CityLimitsText.$SUFFIX/Text/english.dir/_1_buttons.cst"; do
+        "CityLimitsContent_CityLimitsContent.$SUFFIX"/{Scenarios/aftershock.scn,Scenarios/rail.xml,Cities/Bridgeport.ctyx,Common/README.md,Common/zones/zones.xml,Common/advisors/art/finance.png,Common/news/english.dir/_21_headlines.cst,Text/english.dir/_1_buttons.cst}; do
         [[ -f "$folder/$file" ]] || fail "the package has no $file in $folder."
     done
 }

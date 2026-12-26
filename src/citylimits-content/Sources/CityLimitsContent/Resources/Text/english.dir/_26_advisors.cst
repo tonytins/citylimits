@@ -1,5 +1,5 @@
 // The Meet window, petitions, and the advice before a loan. Who the advisors and the petitioners are, and what
-// each of them says, is with the rest of the base game, in CityLimitsCore's Resources/Common: these are the
+// each of them says, is with the rest of the base game, in Resources/Common: these are the
 // words for one who has none of their own.
 // {name} is the advisor's or the petitioner's name, {mayor} what the city calls its mayor, and {city} its name.
 // A blank line starts a new paragraph.

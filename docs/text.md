@@ -2,9 +2,9 @@
 
 The words the game shows are kept in tables, apart from the code, where they can be read and edited on their own.
 
-The tables are in [`src/citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir`](../src/citylimits-core/Sources/CityLimitsText/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
+The tables are in [`src/citylimits-content/Sources/CityLimitsContent/Resources/Text/english.dir`](../src/citylimits-content/Sources/CityLimitsContent/Resources/Text/english.dir), a file for each window or kind of text. Each begins with a comment saying what it holds.
 
-What's part of the city rather than the window it's shown in is with the rest of [the base game](./modding/README.md#the-base-games-files), in [`Resources/Common`](../src/citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), kept as a mod would keep it: the ticker's lines and the city's messages in `news/english.dir`, what the advisors and petitioners say in `advisors`, `petitioners`, and `tpaw`, and the names of ordinances and buildings in their XML.
+What's part of the city rather than the window it's shown in is with the rest of [the base game](./modding/README.md#the-base-games-files), in [`Resources/Common`](../src/citylimits-content/Sources/CityLimitsContent/Resources/Common/README.md), kept as a mod would keep it: the ticker's lines and the city's messages in `news/english.dir`, what the advisors and petitioners say in `advisors`, `petitioners`, and `tpaw`, and the names of ordinances and buildings in their XML.
 
 A few words stay in the `.uix` documents: the tabs on a window's title bar, the rows of its sidebar, and the hint in the city's name, which UIScript only takes as they are, and the `+`, `-`, and `x` on small buttons.
 

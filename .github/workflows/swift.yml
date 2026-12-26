@@ -31,6 +31,8 @@ jobs:
         run: swift test --package-path src/citylimits-files
       - name: Test the converter's package
         run: swift test --package-path src/citylimits-converter
+      - name: Test the content's package
+        run: swift test --package-path src/citylimits-content
       - name: Test the core's package
         run: swift test --package-path src/citylimits-core
       - name: Build the game

@@ -16,7 +16,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Trying something out in a running city, or adding a command | [docs/console.md](docs/console.md) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
-CityLimits is eight Swift packages side by side in `src/`, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-scripts/`, mods' scripts in Lua, over the core alone, which the server and the game run; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone, with only its tests using the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
+CityLimits is nine Swift packages side by side in `src/`, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-content/`, what's in the game that isn't code, and where to find it; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-scripts/`, mods' scripts in Lua, over the core alone, which the server and the game run; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone, with only its tests using the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
 
 In `src/citylimits-files/`:
 
@@ -28,10 +28,15 @@ In `src/citylimits-converter/`:
 - `Sources/CityLimitsConverter` is the program, `citylimits-converter`, which turns one kind of city or challenge file into another, and those from 0.6 and 0.7 into today's, by moving what they hold. `EarlyFile.swift` is the only code that knows the early ones, whose examples are in its tests' `Fixtures/`. Anything that has to open a city belongs in the game.
 - `Tests/CityLimitsConverterTests` covers it and its command line.
 
+In `src/citylimits-content/`:
+
+- `Sources/CityLimitsContent` holds the game's content in its `Resources/`, and depends on no other package. `Common/` is the base game's numbers, words, and art, [a folder for each part](src/citylimits-content/Sources/CityLimitsContent/Resources/Common/README.md), laid out as mods are and read by the same code. `Scenarios/` and `Cities/` are the built-in ones, and `Text/` the `.cst` tables. `GameContent` says where each is, and `ResourceFolder` finds a target's files. What they mean is for whoever reads them, mostly the core.
+- `Tests/CityLimitsContentTests` checks that everything is where it says.
+
 In `src/citylimits-core/`:
 
-- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. The built-in scenarios are in its `Resources/Scenarios`, the built-in cities in its `Resources/Cities`, and the base game's numbers, words, and art in its [`Resources/Common`](src/citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md), laid out as mods are and read by the same code. Change the game there, not in Swift; `CityDefinitions.engine` has Micropolis' numbers for when the files are missing, and needn't follow them.
-- `Sources/CityLimitsText` looks up the game's text in the `.cst` tables of its `Resources/Text`, and the ticker's of the core's `Resources/Common/news`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
+- `Sources/CityLimitsCore` holds the world and the simulation: plain Swift with no raylib, no window, and no clock. It logs through swift-log's API, and the program it runs in decides where the log goes. Change the game in the content's `Resources/Common`, not in Swift; `CityDefinitions.engine` has Micropolis' numbers for when the files are missing, and needn't follow them.
+- `Sources/CityLimitsText` looks up the game's text in the content's `.cst` tables, those in `Resources/Text` and the ticker's in `Resources/Common/news`, described in [docs/text.md](docs/text.md), and puts the city's news, messages, and tiles into words.
 - `Sources/CityLimitsCommands` holds the command line, on swift-argument-parser: the headless run, the scenario command, and making a challenge of a scenario, which need no window, and the debug switches, read through swift-configuration.
 - `Tests/CityLimitsCoreTests` covers the core and the command line, and `Tests/CityLimitsTextTests` the text and its tables.
 
@@ -82,6 +87,7 @@ As of 0.6, CityLimits is written in Swift, ported from C#. The C# build lives on
 swift build --package-path src/citylimits-client   # the game and the core; must build with no new warnings
 swift test --package-path src/citylimits-files     # the files' tests
 swift test --package-path src/citylimits-converter # the converter's
+swift test --package-path src/citylimits-content   # the content's
 swift test --package-path src/citylimits-core      # the core's, nearly all of them
 swift test --package-path src/citylimits-client    # the game's own tests
 swift test --package-path src/citylimits-network   # the network's
@@ -105,7 +111,7 @@ swift run citylimits scenario demo-town --headless # run one; --json for its rep
 swift run --package-path src/citylimits-converter citylimits-converter Joffburg.ctyx Joffburg.ctyf
 ```
 
-The build must finish without new warnings, and every package's tests must pass; none includes another's. Each package but the files', which has no dependencies, has a `Package.resolved`: keep a dependency they share at the same version in all of them. Passing tests do not prove the game works.
+The build must finish without new warnings, and every package's tests must pass; none includes another's. Each package but the files' and the content's, which have no dependencies, has a `Package.resolved`: keep a dependency they share at the same version in all of them. Passing tests do not prove the game works.
 
 A test fails because something is broken, not because a number was changed on purpose. Don't write one that holds two things equal when they're meant to change apart, such as the base game's files and the fallback in Swift: check that each works.
 

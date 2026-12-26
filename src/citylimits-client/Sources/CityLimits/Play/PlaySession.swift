@@ -1,3 +1,4 @@
+import CityLimitsContent
 import CityLimitsCore
 import CityLimitsScripts
 import CityLimitsText
@@ -53,7 +54,7 @@ final class PlaySession {
         screen = CityScreen(city: city, assets: assets, speed: settings.settings.speed, words: words)
         screen.photosFolder = photosFolder
         tipWindow = TipWindow(assets: assets)
-        load = LoadWindow(folders: [citiesFolder, CityFiles.builtInFolder], definitions: definitions)
+        load = LoadWindow(folders: [citiesFolder, GameContent.bundled.cities], definitions: definitions)
         self.settings = settings
         self.citiesFolder = citiesFolder
         self.exportsFolder = exportsFolder

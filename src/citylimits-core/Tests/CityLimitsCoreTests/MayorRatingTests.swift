@@ -1,3 +1,4 @@
+import CityLimitsContent
 import CityLimitsFiles
 import Foundation
 import Testing
@@ -83,7 +84,7 @@ struct MayorRatingTests {
 
     // Fewer people make less crime, traffic, and pollution, which once won back all that the taxes lost.
     @Test func aCityTaxedEmptyDoesntComeToLikeItsMayor() throws {
-        let city = try CityFiles.read(CityFiles.builtInFolder.appendingPathComponent("Bridgeport.ctyx")).city
+        let city = try CityFiles.read(GameContent.bundled.cities.appendingPathComponent("Bridgeport.ctyx")).city
         city.perform(.setDisasters([]))
         let before = city.census.cityPopulation
         city.perform(.setTaxRate(20))

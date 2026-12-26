@@ -9,6 +9,7 @@ let package = Package(
         .executable(name: "citylimits", targets: ["CityLimits"]),
     ],
     dependencies: [
+        .package(path: "../citylimits-content"),
         .package(path: "../citylimits-core"),
         .package(path: "../citylimits-network"),
         .package(path: "../citylimits-server"),
@@ -23,6 +24,7 @@ let package = Package(
         .executableTarget(
             name: "CityLimits",
             dependencies: [
+                .product(name: "CityLimitsContent", package: "citylimits-content"),
                 .product(name: "CityLimitsCore", package: "citylimits-core"),
                 .product(name: "CityLimitsCommands", package: "citylimits-core"),
                 .product(name: "CityLimitsText", package: "citylimits-core"),

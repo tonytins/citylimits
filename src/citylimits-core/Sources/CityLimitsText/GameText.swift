@@ -1,3 +1,4 @@
+import CityLimitsContent
 import CityLimitsCore
 import Foundation
 import SwiftCST
@@ -19,10 +20,8 @@ public struct GameText: Sendable {
     /// What's wrong with the tables, for the log: one line each.
     public let problems: [String]
 
-    /// The game's text in English, the only language so far, from the tables in `Resources/Text`, and
-    /// the ticker's, which are with the rest of its news in the base game's folders.
-    public static let english = GameText(
-        folder: ResourceFolder.named("CityLimitsCore_CityLimitsText").appendingPathComponent("Text/english.dir"), and: BaseGame.bundled.newsTables)
+    /// The game's text in English, the only language so far, with the ticker's.
+    public static let english = GameText(folder: GameContent.bundled.text, and: GameContent.bundled.newsText)
 
     /// Reads the tables in `folder`, and in `others`. The text in one that can't be read is missing.
     public init(folder: URL, and others: URL? = nil) {

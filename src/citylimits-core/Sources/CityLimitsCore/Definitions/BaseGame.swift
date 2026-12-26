@@ -1,19 +1,14 @@
+import CityLimitsContent
 import Foundation
 
 /// The base game's own content: its numbers, words, art, and news, which it keeps as mods are kept,
-/// a folder each in `Resources/Common`, and reads with the same code.
+/// a folder each in `GameContent.baseGame`, and reads with the same code.
 ///
 /// What a city runs on, `CityDefinitions.base`, has none of the words or art, so a mod's stand out
 /// as the mod's. The game's are here, for whoever shows them.
 public struct BaseGame: Sendable {
-    /// The folders, in the order they're read. Something can only be changed or named by one after it.
-    static let folderNames = [
-        "zones", "infrastructure", "power", "services", "facilities", "economy", "ordinances", "petitioners", "advisors", "tpaw", "solar-panels", "news",
-    ]
-    static let readme = "README.md"
-
     /// The game's own, as it was installed.
-    public static let bundled = BaseGame(folder: ResourceFolder.core.appendingPathComponent("Common"))
+    public static let bundled = BaseGame(folder: GameContent.bundled.baseGame)
 
     let folder: URL
     /// What a city runs on.
@@ -36,7 +31,7 @@ public struct BaseGame: Sendable {
             return
         }
         do throws(FormatError) {
-            for name in Self.folderNames {
+            for name in GameContent.baseGameFolders {
                 do throws(FormatError) {
                     let mod = folder.appendingPathComponent(name)
                     _ = try SpecFolders.readManifest(mod)
@@ -66,9 +61,6 @@ public struct BaseGame: Sendable {
     /// The game's drawings of its buildings and its advisors' portraits, by their ids.
     public var drawings: [(id: String, name: String, file: URL)] { told.buildings.compactMap { each in each.drawing.map { (each.id, each.name, URL(fileURLWithPath: $0)) } } }
     public var portraits: [(id: String, name: String, file: URL)] { told.advisors.compactMap { each in each.portrait.map { (each.id, each.name, URL(fileURLWithPath: $0)) } } }
-
-    /// The folder of a table of the ticker's lines, for the game's text to read.
-    public var newsTables: URL { folder.appendingPathComponent("news/english.dir") }
 
     // MARK: A copy of one of its folders
 

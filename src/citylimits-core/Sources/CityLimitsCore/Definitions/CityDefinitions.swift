@@ -188,6 +188,6 @@ extension CityDefinitions {
     public static let solarPanel = "solar-panel"
 
     /// The base game, with Micropolis' numbers; ordinances and influences are CityLimits' own, as
-    /// Tony Bark chose them. They're in its files, `Resources/Common`, laid out as a mod's are.
+    /// Tony Bark chose them. They're in its files, in `citylimits-content`, laid out as a mod's are.
     public static var base: CityDefinitions { BaseGame.bundled.definitions }
 }

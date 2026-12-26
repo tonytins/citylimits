@@ -1,6 +1,6 @@
 import Foundation
 
-/// Finds the folder of files a target brings, such as the core's `Common`. SwiftPM's own way,
+/// Finds the folder of files a target brings, such as the game's art. SwiftPM's own way,
 /// `Bundle.module`, stops the program when the folder isn't there, before anyone can be told.
 public enum ResourceFolder {
     // The code's own bundle, which is the tests' when they run it.
@@ -24,7 +24,4 @@ public enum ResourceFolder {
         }
         return (places.last ?? URL(fileURLWithPath: ".")).appendingPathComponent(name)
     }
-
-    /// The core's.
-    static let core = named("CityLimitsCore_CityLimitsCore")
 }

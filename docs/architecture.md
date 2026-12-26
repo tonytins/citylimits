@@ -8,7 +8,7 @@ The simulation is plain Swift that knows nothing of the window, the network, or 
 
 ## The packages
 
-Eight Swift packages sit side by side in `src/`, each using the ones its arrows point to.
+Nine Swift packages sit side by side in `src/`, each using the ones its arrows point to.
 
 ```mermaid
 graph TD
@@ -24,10 +24,14 @@ graph TD
     scripts[citylimits-scripts<br>mods' scripts] --> core
     client --> scripts
     core --> files[citylimits-files<br>the city file]
+    core --> content[citylimits-content<br>numbers, words, art, scenarios]
+    client --> content
     converter[citylimits-converter<br>turns one file into another] --> files
 ```
 
 Only the game uses raylib, for the window and drawing, and [Hudini](https://github.com/tonytins/Hudini), for its interface. The rest builds and runs with no display.
+
+`citylimits-content` is what isn't code. Its `GameContent` says where each kind of thing is, and knows nothing of what's in them: the core reads the base game's folders with the code that reads mods, and finds out there if any are missing.
 
 ## A city
 
@@ -108,7 +112,7 @@ Only the groundwork is here, for 1.0.7xx: `CityUnlocks` keeps what a city has un
 
 ## Rules, files, and mods
 
-- **The rules are data.** Prices, sizes, and effects are in `CityDefinitions`, which starts with the game's own, from the folders in the core's `Resources/Common`, and takes in each [mod's](./modding/README.md) XML. A mod with a mistake is left out whole, and the player is told.
+- **The rules are data.** Prices, sizes, and effects are in `CityDefinitions`, which starts with the game's own, from the folders in `citylimits-content`'s `Resources/Common`, and takes in each [mod's](./modding/README.md) XML. A mod with a mistake is left out whole, and the player is told.
 - **A saved city** is a `CitySnapshot`, all that has to last from one step to the next, which `CityWriting` and `CityReading` turn into [the city file](./city-file.md) and back. `citylimits-files` knows how the file is laid out, and nothing of what it means. A file is read whole and checked before there's a city.
 
 ## Where a change goes
@@ -116,7 +120,7 @@ Only the groundwork is here, for 1.0.7xx: `CityUnlocks` keeps what a city has un
 | To change | Start in |
 |---|---|
 | How a city behaves | `src/citylimits-core/Sources/CityLimitsCore/Simulation/` |
-| A price, or something else a mod can set | Its value in the core's `Resources/Common/`, what reads it in `Definitions/`, the schema in `docs/schemas/`, and [Tuning mods](./modding/tuning.md) |
+| A price, or something else a mod can set | Its value in `citylimits-content`'s `Resources/Common/`, what reads it in `Definitions/`, the schema in `docs/schemas/`, and [Tuning mods](./modding/tuning.md) |
 | What a player can do | `CityCommand`, then a window or a tool that gives it |
 | What's saved | `Saving/`, [the city file](./city-file.md), and its schema |
 | What the developer console does | `ConsoleLine` in the core and `CityConsole` in the client, and [its page](./console.md) |

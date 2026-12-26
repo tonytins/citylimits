@@ -1,3 +1,4 @@
+import CityLimitsContent
 import Foundation
 import SwiftCST
 import Testing
@@ -62,8 +63,7 @@ struct GameTextTests {
 
     // The news is kept apart from the rest, and either can be there without the other.
     @Test func theRestOfTheTextIsThereWithoutTheNews() {
-        let tables = ResourceFolder.named("CityLimitsCore_CityLimitsText").appendingPathComponent("Text/english.dir")
-        let text = GameText(folder: tables, and: URL(fileURLWithPath: "/nowhere/at/all"))
+        let text = GameText(folder: GameContent.bundled.text, and: URL(fileURLWithPath: "/nowhere/at/all"))
         #expect(!text.isMissing && text.string(AlertText.notSavedTitle) == GameText.english.string(AlertText.notSavedTitle))
         #expect(text.problems.first?.hasPrefix("The game's text couldn't be read from /nowhere/at/all") == true)
         // A disaster is still told of, in plainer words.

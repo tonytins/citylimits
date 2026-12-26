@@ -21,8 +21,7 @@ Swift builds for the machine it runs on, so each script runs on its own platform
 - the game, `citylimits`;
 - the folders SwiftPM makes for resources, one for each target that has any, which the game looks for beside the executable (`ResourceFolder`), holding only the files git tracks:
   - `CityLimits_CityLimits.resources/`, the game's art in `Assets/`, interface documents in `Interface/`, and the licences in `Licences/`;
-  - `CityLimitsCore_CityLimitsCore.resources/`, the built-in scenarios in `Scenarios/`, the cities in `Cities/`, and the base game's numbers, words, and art in `Common/`, without which a city has only what's in the code;
-  - `CityLimitsCore_CityLimitsText.resources/`, the game's text in `Text/`;
+  - `CityLimitsContent_CityLimitsContent.resources/`, the base game's numbers, words, and art in `Common/`, without which a city has only what's in the code, the built-in scenarios in `Scenarios/`, the cities in `Cities/`, and the game's text in `Text/`;
 - the readme, the changelog, and the licence (`LICENSE`).
 
 Each script then checks the staged resources are there and runs the staged game with no window: its version, `scenario list`, and the Aftershock scenario, which reads a scenario and a saved city from the resources. The game runs without most of them, only with less in it, so the files are checked too. The window isn't opened. Tools are downloaded only at pinned versions, and a file whose SHA-256 isn't the published one is refused.

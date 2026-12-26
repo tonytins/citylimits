@@ -64,7 +64,7 @@ citylimits scenario demo-town --headless --verbose      # every tile each action
 
 Scenarios run only with the global `--headless` flag, and a run without it is refused, so a script written today keeps its meaning once a scenario can open in a window. `scenario list` opens no window, so it doesn't need the flag.
 
-Built-in scenarios are the files in `src/citylimits-core/Sources/CityLimitsCore/Resources/Scenarios/`, copied into the core's resources, plus `demo-town`, which is defined in code, where it can't go missing, as the town this document's examples describe. A file scenario's id is its file name without `.scn` or `.xml`; with both, the `.scn` is read. A scenario that can't be read says why and runs nothing, with exit code 1; nothing ever runs in its place. An id may contain only lowercase letters, digits, and hyphens, so an id can never name a path outside that folder.
+Built-in scenarios are the files in `src/citylimits-content/Sources/CityLimitsContent/Resources/Scenarios/`, plus `demo-town`, which is defined in code, where it can't go missing, as the town this document's examples describe. A file scenario's id is its file name without `.scn` or `.xml`; with both, the `.scn` is read. A scenario that can't be read says why and runs nothing, with exit code 1; nothing ever runs in its place. An id may contain only lowercase letters, digits, and hyphens, so an id can never name a path outside that folder.
 
 ### Exit codes
 
@@ -360,10 +360,10 @@ A challenge's report also says whether it was won, how each goal stood, and how 
 | The runner and the report | `src/citylimits-core/Sources/CityLimitsCore/Scenarios/ScenarioRunner.swift` |
 | The writer and the editor's rules | `src/citylimits-core/Sources/CityLimitsCore/Scenarios/ScenarioEdit.swift` |
 | The command | `src/citylimits-core/Sources/CityLimitsCommands/`, on swift-argument-parser, which loads, runs, logs, and writes the report |
-| The built-in scenarios | `src/citylimits-core/Sources/CityLimitsCore/Resources/Scenarios/`, the challenges as `.scn` and the test scripts as `.xml`, and `demo-town` in `Scenario.swift` |
+| The built-in scenarios | `src/citylimits-content/Sources/CityLimitsContent/Resources/Scenarios/`, the challenges as `.scn` and the test scripts as `.xml`, and `demo-town` in `Scenario.swift` |
 | The tests | `src/citylimits-core/Tests/CityLimitsCoreTests/`: the loader, the runner, the editor, and one test that runs every built-in scenario and expects it to pass |
 
-The runner lives in the core library, not in the game, so the tests can run a scenario exactly as the command does, and the command lives in the core's package too. A bug found with a scenario becomes a regression test by adding the file. The built-in files are the core's resources, and the tests never import the game.
+The runner lives in the core library, not in the game, so the tests can run a scenario exactly as the command does, and the command lives in the core's package too. A bug found with a scenario becomes a regression test by adding the file. The built-in files are in `citylimits-content`, and the tests never import the game.
 
 The runner takes no logger. It returns the report and raises an event per action, disaster, and check, and the command turns those into the run's log lines, which are the command's own output, so their format doesn't depend on how swift-log's log is set up.
 

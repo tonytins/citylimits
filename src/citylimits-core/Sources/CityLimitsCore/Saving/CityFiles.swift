@@ -1,3 +1,4 @@
+import CityLimitsContent
 import CityLimitsFiles
 import Foundation
 
@@ -26,10 +27,6 @@ public enum CityFiles {
     /// The folder beside a city's file that keeps what was there when a city is saved over
     /// one that can't be read. Load Game doesn't look in it.
     public static let oldSavesFolder = "Old saves"
-
-    /// The cities that come with the game. They're read and never written: a city opened from one is
-    /// the player's own from then on, and saved with theirs.
-    public static let builtInFolder = ResourceFolder.core.appendingPathComponent("Cities")
 
     // MARK: Writing
 
@@ -157,7 +154,7 @@ public enum CityFiles {
             .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
             .sorted { $0.1 > $1.1 }
         if cities.count > maxListed { coreLog.warning("\(folder.path) has \(cities.count) cities, and only the newest \(maxListed) are listed") }
-        let isBuiltIn = folder == builtInFolder
+        let isBuiltIn = folder == GameContent.bundled.cities
         return cities.prefix(maxListed).map { file, saved in
             var city = summary(file, saved: saved)
             city.isBuiltIn = isBuiltIn

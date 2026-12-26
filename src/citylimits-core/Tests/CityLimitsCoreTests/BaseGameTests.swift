@@ -1,3 +1,4 @@
+import CityLimitsContent
 import Foundation
 import Testing
 
@@ -20,10 +21,8 @@ struct BaseGameTests {
         try text.replacingOccurrences(of: from, with: to).write(to: file, atomically: true, encoding: .utf8)
     }
 
-    @Test func everyFolderIsReadAndHasNoMistake() throws {
+    @Test func everyFolderIsReadAndHasNoMistake() {
         #expect(Self.bundled.problem == nil)
-        let found = try FileManager.default.contentsOfDirectory(atPath: Self.bundled.folder.path).filter { !$0.hasPrefix(".") }
-        #expect(Set(found) == Set(BaseGame.folderNames + [BaseGame.readme]) && Set(BaseGame.folderNames).count == BaseGame.folderNames.count)
     }
 
     // With no files to read, a city is run on what's in the code. It may differ from the files, but has to work.
@@ -55,7 +54,7 @@ struct BaseGameTests {
         #expect((Self.bundled.portraits + Self.bundled.drawings).allSatisfy { FileManager.default.fileExists(atPath: $0.file.path) })
     }
 
-    @Test(arguments: BaseGame.folderNames) func anUnchangedCopyChangesNothing(name: String) throws {
+    @Test(arguments: GameContent.baseGameFolders) func anUnchangedCopyChangesNothing(name: String) throws {
         try Fixtures.withTemporaryFolder { folder in
             try Self.copy(name, to: folder)
             let loaded = SpecFolders.installedMods(folder, onto: .base)
@@ -149,34 +148,5 @@ struct BaseGameTests {
             #expect(load("2").definitions == .engine)
             #expect(FileManager.default.fileExists(atPath: folders.commonFolder.appendingPathComponent("zones/zones.xml").path))
         }
-    }
-
-    @Test func aResourceFolderIsFoundByEitherEndingOrSaidToBeMissing() throws {
-        try Fixtures.withTemporaryFolder { folder in
-            for (name, ending) in [("Mac_Mac", "bundle"), ("Linux_Linux", "resources")] {
-                let made = folder.appendingPathComponent("\(name).\(ending)")
-                try FileManager.default.createDirectory(at: made, withIntermediateDirectories: true)
-                try "here".write(to: made.appendingPathComponent("file.txt"), atomically: true, encoding: .utf8)
-                let found = ResourceFolder.find(name, in: [folder.appendingPathComponent("elsewhere"), folder])
-                #expect(try String(contentsOf: found.appendingPathComponent("file.txt"), encoding: .utf8) == "here")
-            }
-            #expect(!FileManager.default.fileExists(atPath: ResourceFolder.find("Nobody_Nobody", in: [folder]).path))
-            #expect(!FileManager.default.fileExists(atPath: ResourceFolder.find("Nobody_Nobody", in: []).path))
-        }
-    }
-
-    // It stops the game when a folder is missing, where `ResourceFolder` lets it say so.
-    @Test func nothingGoesByBundleModule() throws {
-        var root = URL(fileURLWithPath: #filePath)
-        for _ in 0..<4 { root.deleteLastPathComponent() }
-        var read = 0
-        for package in try FileManager.default.contentsOfDirectory(atPath: root.path) where package.hasPrefix("citylimits-") {
-            let sources = root.appendingPathComponent(package).appendingPathComponent("Sources")
-            for case let file as URL in try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)) where file.pathExtension == "swift" {
-                read += 1
-                #expect(try !String(contentsOf: file, encoding: .utf8).contains("Bundle.module."), "\(file.path)")
-            }
-        }
-        #expect(read > 100)
     }
 }

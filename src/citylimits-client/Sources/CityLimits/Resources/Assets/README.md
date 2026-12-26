@@ -44,7 +44,7 @@ sprites/obj6-0.png   the tornado; obj6-1 and obj6-2 the rest of its spin
 ## The advisors and the buildings
 
 The advisors' portraits and the drawings of the buildings the game adds to the engine's own aren't here. They're with the
-rest of what they're of, in the [base game's folders](../../../../../citylimits-core/Sources/CityLimitsCore/Resources/Common/README.md),
+rest of what they're of, in the [base game's folders](../../../../../citylimits-content/Sources/CityLimitsContent/Resources/Common/README.md),
 where a mod would have them: `advisors/art/`, `tpaw/art/`, and `solar-panels/art/`.
 
 A portrait is 100 by 100 pixels, pixel art at twice its size. The Meet window draws them at 54 by 68, smoothed, with about a

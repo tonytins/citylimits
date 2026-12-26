@@ -1,3 +1,4 @@
+import CityLimitsContent
 import CityLimitsCommands
 import CityLimitsCore
 import CityLimitsNetwork
@@ -14,7 +15,7 @@ struct CityLimits {
         let switches = DebugSwitches()
         switches.bootstrapLogging()
         let programFolder = Bundle.main.executableURL?.deletingLastPathComponent() ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        let scenarios = ScenarioCatalog.builtInFolder
+        let scenarios = GameContent.bundled.scenarios
         let runner = CommandLineRunner(
             version: GitVersion.version, folders: GameFolders.detect(programFolder: programFolder), builtInScenarios: scenarios,
             text: gameText,
@@ -67,7 +68,7 @@ struct CityLimits {
         SetTargetFPS(60)
         if let missing = MissingScreen.missing {
             for problem in gameText.problems { warn(problem) }
-            warn("\(missing) The game's own files are looked for in \(resources.path)")
+            warn("\(missing) They're looked for in \((gameText.isMissing ? GameContent.bundled.text : resources).path)")
             MissingScreen.run(missing)
             CloseWindow()
             exit(1)
@@ -89,7 +90,7 @@ struct CityLimits {
         // The game's own challenges, then the player's.
         let scenarioFolders = [builtInScenarios, folders.scenariosFolder]
         // The player's cities, then the game's own.
-        let cityFolders = [folders.citiesFolder, CityFiles.builtInFolder]
+        let cityFolders = [folders.citiesFolder, GameContent.bundled.cities]
         // A folder full of cities takes long enough to read to stop the skyline.
         let found = InBackground {
             MainMenu.Found(cities: cityFolders.flatMap(CityFiles.list), challenges: ScenarioCatalog(folders: scenarioFolders).challenges())
