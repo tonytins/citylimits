@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What the player picks about one mod, over the settings: up to 8 settings, each a checkbox or a pop-up
+     list, with what it's for under it. The game fills in the words, hides the places left over, and makes
+     the window as high as what's in it. A pick applies at once, so there's nothing to confirm. -->
+<UIScript version="1">
+  <Window width="440" height="200" minWidth="440" minHeight="80"/>
+
+  <String name="note" table="8" index="42"/>
+
+  <VStack name="page" x="12" y="12" width="416" spacing="12">
+    <VStack name="setting0" spacing="2">
+      <Checkbox name="switch0" width="416" height="20" style="check"/>
+      <HStack name="choice0" spacing="12" alignment="center">
+        <Text name="name0" width="224" style="figure" overflow="shorten"/>
+        <Popup name="pick0" width="180" height="20" style="pick"/>
+      </HStack>
+      <Text name="about0" style="small" overflow="wrap"/>
+    </VStack>
+    <VStack name="setting1" spacing="2">
+      <Checkbox name="switch1" width="416" height="20" style="check"/>
+      <HStack name="choice1" spacing="12" alignment="center">
+        <Text name="name1" width="224" style="figure" overflow="shorten"/>
+        <Popup name="pick1" width="180" height="20" style="pick"/>
+      </HStack>
+      <Text name="about1" style="small" overflow="wrap"/>
+    </VStack>
+    <VStack name="setting2" spacing="2">
+      <Checkbox name="switch2" width="416" height="20" style="check"/>
+      <HStack name="choice2" spacing="12" alignment="center">
+        <Text name="name2" width="224" style="figure" overflow="shorten"/>
+        <Popup name="pick2" width="180" height="20" style="pick"/>
+      </HStack>
+      <Text name="about2" style="small" overflow="wrap"/>
+    </VStack>
+    <VStack name="setting3" spacing="2">
+      <Checkbox name="switch3" width="416" height="20" style="check"/>
+      <HStack name="choice3" spacing="12" alignment="center">
+        <Text name="name3" width="224" style="figure" overflow="shorten"/>
+        <Popup name="pick3" width="180" height="20" style="pick"/>
+      </HStack>
+      <Text name="about3" style="small" overflow="wrap"/>
+    </VStack>
+    <VStack name="setting4" spacing="2">
+      <Checkbox name="switch4" width="416" height="20" style="check"/>
+      <HStack name="choice4" spacing="12" alignment="center">
+        <Text name="name4" width="224" style="figure" overflow="shorten"/>
+        <Popup name="pick4" width="180" height="20" style="pick"/>
+      </HStack>
+      <Text name="about4" style="small" overflow="wrap"/>
+    </VStack>
+    <VStack name="setting5" spacing="2">
+      <Checkbox name="switch5" width="416" height="20" style="check"/>
+      <HStack name="choice5" spacing="12" alignment="center">
+        <Text name="name5" width="224" style="figure" overflow="shorten"/>
+        <Popup name="pick5" width="180" height="20" style="pick"/>
+      </HStack>
+      <Text name="about5" style="small" overflow="wrap"/>
+    </VStack>
+    <VStack name="setting6" spacing="2">
+      <Checkbox name="switch6" width="416" height="20" style="check"/>
+      <HStack name="choice6" spacing="12" alignment="center">
+        <Text name="name6" width="224" style="figure" overflow="shorten"/>
+        <Popup name="pick6" width="180" height="20" style="pick"/>
+      </HStack>
+      <Text name="about6" style="small" overflow="wrap"/>
+    </VStack>
+    <VStack name="setting7" spacing="2">
+      <Checkbox name="switch7" width="416" height="20" style="check"/>
+      <HStack name="choice7" spacing="12" alignment="center">
+        <Text name="name7" width="224" style="figure" overflow="shorten"/>
+        <Popup name="pick7" width="180" height="20" style="pick"/>
+      </HStack>
+      <Text name="about7" style="small" overflow="wrap"/>
+    </VStack>
+    <Text name="note" style="small" overflow="wrap" string="note"/>
+  </VStack>
+</UIScript>

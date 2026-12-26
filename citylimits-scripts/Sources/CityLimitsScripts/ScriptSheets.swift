@@ -2,7 +2,7 @@ import CityLimitsCore
 import Nightwing
 
 extension ModSheet {
-    /// One as a script writes it, for its window or a question: its `title`, `text`, `figures`, and `buttons`. What it
+    /// One as a script writes it, for its window or a question: its `title`, who it's `from`, `text`, `figures`, and `buttons`. What it
     /// throws, the script can catch.
     init(_ what: ScriptValue, for user: String) throws {
         guard case .table(let entries) = what else { throw LuaError.badValue("\(user) needs a table") }
@@ -10,10 +10,11 @@ extension ModSheet {
         for (key, value) in entries {
             switch key {
             case "title": title = try value.words(user, "title")
+            case "from": from = try value.words(user, "from")
             case "text": text = try value.words(user, "text")
             case "figures": figures = try value.rows(user, "figures").map { try Figure($0, for: user) }
             case "buttons": buttons = try value.rows(user, "buttons").map { try Button($0, for: user) }
-            default: throw LuaError.badValue("\(user) has no \(key.asWritten); it has title, text, figures, and buttons")
+            default: throw LuaError.badValue("\(user) has no \(key.asWritten); it has title, from, text, figures, and buttons")
             }
         }
         if let problem { throw LuaError.badValue("\(user): \(problem)") }

@@ -341,7 +341,7 @@ It has the mods the city was last played with, and any from before that are miss
 
 `memory` is JSON inside the text, up to 64 KB, and nothing in the city goes by it. A value is a group with one field, named for its type: `boolean`, `integer`, `number`, `string`, or `table`. A table is a list of entries in order of key, each with a `value`, and its key as `index`, a whole number, or `name`, text: `{"table":[{"name":"grants","value":{"integer":1}}]}`. When it can't be read, the script is stopped, and the text stays as it is.
 
-A question has its `id`, `title`, and `text`, text; `figures`, a list of up to 8 groups with a `label` and a `value`, text; and `buttons`, the answers, 1 to 6 groups with an `id` and `text`, text, and `enabled`, yes or no, at least one of them yes. No two have the same `id`, and a mod has 5 at most. [Scripts](./modding/scripts.md#questions) has how long each may be. Nothing in the city goes by them.
+A question has its `id`, `title`, and `text`, text; `from`, text, the id of the petitioner or the advisor who asks, which may be missing, added in 1.0.607; `figures`, a list of up to 8 groups with a `label` and a `value`, text; and `buttons`, the answers, 1 to 6 groups with an `id` and `text`, text, and `enabled`, yes or no, at least one of them yes. No two have the same `id`, and a mod has 5 at most. [Scripts](./modding/scripts.md#questions) has how long each may be. Nothing in the city goes by them.
 
 A version that doesn't know the box keeps it as it was, so a mod can be listed that has nothing left in the city. It's dropped at the next save.
 

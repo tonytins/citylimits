@@ -7,6 +7,8 @@ public struct ModManifest: Hashable, Sendable {
     /// Who made it, if the mod says.
     public var author: String?
     public var description: String?
+    /// What the player can pick about it.
+    public var settings: [ModSetting] = []
 
     /// Reads a mod's `mod.xml`, which must name the folder it's in.
     public static func read(xml text: String, folder: String) throws(FormatError) -> ModManifest {
@@ -22,9 +24,10 @@ public struct ModManifest: Hashable, Sendable {
         if let description, description.count > SpecFormat.maxDescriptionLength {
             throw FormatError("\(fields.at("description")): needs at most \(SpecFormat.maxDescriptionLength) characters, not \(description.count).")
         }
+        let settings = try ModSetting.read(&fields)
         fields.finish()
         ignored.log("\(folder)/\(SpecFolders.manifest)")
-        return ModManifest(id: id, name: name, author: author, description: description)
+        return ModManifest(id: id, name: name, author: author, description: description, settings: settings)
     }
 }
 
@@ -36,8 +39,23 @@ public struct ModSwitches: Hashable, Sendable {
     public var scripts = true
     /// The mods switched off, by their folders' names.
     public var off: Set<String> = []
+    /// What the player picked of each mod's settings, by its folder's name and then the setting's id. What's as the
+    /// mod has it isn't here.
+    public var picks: [String: [String: String]] = [:]
 
-    public init(mods: Bool = true, scripts: Bool = true, off: Set<String> = []) { (self.mods, self.scripts, self.off) = (mods, scripts, off) }
+    public init(mods: Bool = true, scripts: Bool = true, off: Set<String> = [], picks: [String: [String: String]] = [:]) {
+        (self.mods, self.scripts, self.off, self.picks) = (mods, scripts, off, picks)
+    }
+
+    /// What a mod's setting is.
+    public func value(of setting: ModSetting, in folder: String) -> String { setting.value(picked: picks[folder]?[setting.id]) }
+
+    /// Picks one of a mod's settings.
+    public mutating func pick(_ value: String, for setting: ModSetting, in folder: String) {
+        guard setting.allows(value) else { return }
+        picks[folder, default: [:]][setting.id] = value == setting.standard ? nil : value
+        if picks[folder]?.isEmpty == true { picks[folder] = nil }
+    }
 }
 
 /// A mod in the mods folder, whether or not the game plays with it.
@@ -67,8 +85,11 @@ public enum SpecFolders {
     public static let maxFiles = 64
     public static let maxDepth = 8
     public static let manifest = "mod.xml"
-    /// The one file a mod's script is in, beside its `mod.xml`.
+    /// The file a mod's script starts in, beside its `mod.xml`.
     public static let script = "script.lua"
+    private static let scriptType = ".lua"
+    /// How many other files a script may have.
+    public static let maxScriptParts = 32
     /// What 0.5's mods had in its place.
     static let oldManifest = "mod.json"
     // What versions before 1.0.600 kept in `common/`, with no folders, and 0.5 before them.
@@ -98,8 +119,6 @@ public enum SpecFolders {
                     try walk(entry, path, depth: depth + 1)
                 } else if name.lowercased().hasSuffix(".cst"), !name.hasPrefix("."), !tables.contains(path) {
                     coreLog.warning("\(folder.lastPathComponent)/\(path): isn't a table this version knows, so it's ignored. It knows \(tables.joined(separator: ", ")).")
-                } else if name.lowercased().hasSuffix(".lua"), !name.hasPrefix("."), path != script {
-                    coreLog.warning("\(folder.lastPathComponent)/\(path): isn't run. A mod has one script, \(script), beside its \(manifest).")
                 } else if isXML(name) && path != manifest {
                     paths.append(path)
                     guard paths.count <= maxFiles else { throw FormatError("it holds more than \(maxFiles) spec files.") }
@@ -113,6 +132,42 @@ public enum SpecFolders {
             files.append(SpecFile(path, try readBounded(folder.appendingPathComponent(path))))
         }
         return files
+    }
+
+    /// The files of a mod's script but the first, by the names it asks for them by: `launches.lua` is
+    /// `launches`, and `people/milo.lua` is `people.milo`.
+    static func scriptParts(of mod: URL) throws(FormatError) -> [String: String] {
+        var parts: [String: String] = [:]
+        func walk(_ directory: URL, _ names: [String]) throws(FormatError) {
+            guard names.count <= maxDepth else { return }
+            let entries = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+            for entry in entries.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+                let name = entry.lastPathComponent
+                guard !name.hasPrefix(".") else { continue }
+                if (try? entry.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                    try walk(entry, names + [name])
+                } else if name.lowercased().hasSuffix(scriptType), !(names.isEmpty && name == script) {
+                    let part = (names + [String(name.dropLast(scriptType.count))]).joined(separator: ".")
+                    guard name.hasSuffix(scriptType), (names + [String(name.dropLast(scriptType.count))]).allSatisfy(isScriptPartName) else {
+                        coreLog.warning("\(mod.lastPathComponent)/\((names + [name]).joined(separator: "/")): no script can ask for it, so it's ignored. Its name needs letters, digits, - or _, and \(scriptType).")
+                        continue
+                    }
+                    guard parts.count < maxScriptParts else { throw FormatError("its script has more than \(maxScriptParts) other files.") }
+                    parts[part] = try readBounded(entry)
+                }
+            }
+        }
+        try walk(mod, [])
+        return parts
+    }
+
+    private static func isScriptPartName(_ name: String) -> Bool {
+        !name.isEmpty && name.utf8.allSatisfy { (0x30...0x39).contains($0) || (0x41...0x5A).contains($0) || (0x61...0x7A).contains($0) || $0 == 0x2D || $0 == 0x5F }
+    }
+
+    /// Whether a script could ask for a file of its by this name.
+    static func isScriptPart(_ name: String) -> Bool {
+        name.utf8.count <= 200 && name.split(separator: ".", omittingEmptySubsequences: false).allSatisfy { isScriptPartName(String($0)) }
     }
 
     // Hidden files are left alone, as macOS leaves a `._zones.xml` beside a `zones.xml` it copies.
@@ -187,13 +242,15 @@ public enum SpecFolders {
                 info = manifest
                 var applied = try applying(mod, to: definitions, ticker, over: BaseGame.folderNames.contains(name) ? .bundled : nil)
                 let source = hasScript && switches.scripts ? try readBounded(scriptFile) : nil
+                let parts = source == nil ? [:] : try scriptParts(of: mod)
                 let added = ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions))
                 // One with nothing but lines for the ticker leaves a city as it is, so no city keeps it. One
                 // whose script is switched off is there all the same, so a city keeps what it remembers.
                 if applied.definitions != definitions || applied.ticker == ticker || hasScript {
                     applied.definitions.mods.append(AppliedMod(
                         id: manifest.id, name: manifest.name, version: nil, author: manifest.author,
-                        added: added, script: source))
+                        added: added, script: source, scriptParts: parts,
+                        settings: Dictionary(uniqueKeysWithValues: manifest.settings.map { ($0.id, switches.value(of: $0, in: name)) })))
                 }
                 (definitions, ticker) = applied
                 installed.append(InstalledMod(folder: name, info: info, state: .on, hasScript: hasScript, added: added))

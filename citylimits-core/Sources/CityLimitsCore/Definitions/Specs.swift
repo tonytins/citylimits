@@ -462,4 +462,8 @@ public struct AppliedMod: Hashable, Sendable {
     /// Its script, as its file has it. The core only carries it, and `citylimits-scripts` runs it. A
     /// player's copy of a region's rules has none.
     public var script: String?
+    /// The other files of its script, by the names it asks for them by.
+    public var scriptParts: [String: String] = [:]
+    /// What each of its settings is, by its id, as the player has picked.
+    public var settings: [String: String] = [:]
 }

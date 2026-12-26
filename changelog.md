@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.607
+
+- **Mods can have settings of their own.** Open a mod's card in Settings, under Mods, and press Settings. A change waits for the next city you open, and a region keeps its host's.
+- **You can see who's asking.** A mod's question or window can have the portrait and the name of a petitioner or an advisor beside the words.
+- **For modders: a script can be in [several files](docs/modding/scripts.md#several-files)**, called in with `require`. How to add [settings](docs/modding/scripts.md#settings) and [say who's speaking](docs/modding/scripts.md#whos-speaking) is in the guide too. A script that uses any of these needs this version.
+
 ## 1.0.605
 
 - **Mods can speak up.** One with a script can put its own headlines on the ticker, ask you a question, and have a window of its own with figures and buttons.

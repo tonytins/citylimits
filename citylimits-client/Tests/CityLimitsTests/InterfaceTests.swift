@@ -84,9 +84,16 @@ struct InterfaceTests {
     }
 
     @Test func aModsWindowHasEveryPlaceItsScriptCanFill() throws {
-        let names = Set(try Self.script("modsheet").controls.map(\.name))
+        let script = try Self.script("modsheet")
+        let names = Set(script.controls.map(\.name)), visuals = script.visuals.map(\.name)
         for index in 1...ModSheet.mostFigures { #expect(names.isSuperset(of: ["label\(index)", "value\(index)"])) }
         for index in 1...ModSheet.mostButtons { #expect(names.contains("button\(index)")) }
+        #expect(names.isSuperset(of: ["name", "role"]) && visuals.contains("portrait"))
+    }
+
+    @Test func aModsSettingsHaveEveryPlaceItsFileCanFill() throws {
+        let names = Set(try Self.script("modsettings").controls.map(\.name))
+        for index in 0..<ModSetting.mostPerMod { for part in ["switch", "name", "pick", "about"] { #expect(names.contains("\(part)\(index)"), "\(part)\(index)") } }
     }
 
     // Enter pressed out of habit mustn't delete, spend, or agree to anything.

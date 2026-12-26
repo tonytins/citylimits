@@ -34,7 +34,7 @@ extension CityDefinitions {
                 "zoneType", [("id", type.id), ("on", SpecFormat.id(of: type.use))] + Self.numbers(of: type),
                 children: (files.contains { $0.1 != nil } ? [XMLTag("art", files)] : []) + type.notes.tags)
         }
-        let applied = mods.map { XMLTag("mod", [("id", $0.id), ("name", $0.name), ("author", $0.author), ("version", $0.version), ("script", $0.script.flatMap(script))] + $0.added.attributes) }
+        let applied = mods.map { XMLTag("mod", [("id", $0.id), ("name", $0.name), ("author", $0.author), ("version", $0.version), ("script", $0.script.flatMap(script))] + $0.added.attributes, children: Self.tags(of: $0, script: script)) }
         let definitions = XMLTag("definitions", children: specTags(art: art).flatMap(\.entries) + types)
         return XMLTag("rules", SchemaLinks.attributes(for: "rules"), children: applied + [definitions]).document()
     }
@@ -59,8 +59,10 @@ extension CityDefinitions {
             guard let name = try mod.shortText("name") else { throw FormatError("\(mod.at("name")): is required.") }
             let file = mod.string("script")
             guard file.map(RulesFile.isScriptName) != false else { throw FormatError("\(mod.at("script")): doesn't go by its hash.") }
-            mods.append(AppliedMod(
-                id: id, name: name, version: try mod.shortText("version"), author: try mod.shortText("author"), added: ModAdditions(of: &mod), script: file.flatMap(script)))
+            var applied = AppliedMod(
+                id: id, name: name, version: try mod.shortText("version"), author: try mod.shortText("author"), added: ModAdditions(of: &mod), script: file.flatMap(script))
+            try applied.readParts(&mod, script: script)
+            mods.append(applied)
             mod.finish()
         }
         guard var definitions = try root.object("definitions") else { throw FormatError("they have no <definitions>.") }
@@ -73,6 +75,12 @@ extension CityDefinitions {
             }
         }
         ignored.log("rules")
+    }
+
+    // The other files of a mod's script, and its settings.
+    private static func tags(of mod: AppliedMod, script: (_ source: String) -> String?) -> [XMLTag] {
+        mod.scriptParts.sorted { $0.key < $1.key }.compactMap { name, source in script(source).map { XMLTag("part", [("name", name), ("file", $0)]) } }
+            + mod.settings.sorted { $0.key < $1.key }.map { XMLTag("setting", [("id", $0.key), ("value", $0.value)]) }
     }
 
     /// A zone's or zone type's name and numbers, as its attributes.
@@ -111,6 +119,29 @@ extension CityDefinitions {
         } + buildings.compactMap { building in building.drawing.map { Art(path: $0, owner: building.name, layout: .building(on: building.standsOn)) } }
             + advisors.compactMap { advisor in advisor.portrait.map { Art(path: $0, owner: advisor.name) } }
             + petitioners.compactMap { petitioner in petitioner.portrait.map { Art(path: $0, owner: petitioner.name) } }
+    }
+}
+
+extension AppliedMod {
+    // One missing a part of its script plays without it, as one missing the first file does.
+    fileprivate mutating func readParts(_ fields: inout XMLFields, script read: (_ name: String) -> String?) throws(FormatError) {
+        let parts = fields.elements("part"), values = fields.elements("setting")
+        guard parts.count <= SpecFolders.maxScriptParts, values.count <= ModSetting.mostPerMod else {
+            throw FormatError("\(fields.path): has more parts or settings than a mod can.")
+        }
+        for var part in parts {
+            let name = try part.requiredString("name"), file = try part.requiredString("file")
+            guard SpecFolders.isScriptPart(name), scriptParts[name] == nil else { throw FormatError("\(part.at("name")): '\(name)' can't name a part of a script, or is there twice.") }
+            guard RulesFile.isScriptName(file) else { throw FormatError("\(part.at("file")): doesn't go by its hash.") }
+            part.finish()
+            guard script != nil else { continue }
+            if let source = read(file) { scriptParts[name] = source } else { script = nil }
+        }
+        if script == nil { scriptParts = [:] }
+        for var value in values {
+            settings[try value.requiredString("id")] = try value.requiredString("value")
+            value.finish()
+        }
     }
 }
 

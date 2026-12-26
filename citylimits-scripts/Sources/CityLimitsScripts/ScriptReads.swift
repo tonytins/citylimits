@@ -34,6 +34,9 @@ extension CitySimulation {
             return ordinances.choices(for: id).first(where: \.isPicked).map { .string($0.id) } ?? nil
         case "effect":
             return .boolean(modEffects.contains { $0.mod == mod && $0.id == id })
+        case "setting":
+            guard let value = definitions.mods.first(where: { $0.id == mod })?.settings[id] else { throw FormatError("the mod has no setting '\(id)'") }
+            return [ModSetting.on, ModSetting.off].contains(value) ? .boolean(value == ModSetting.on) : .string(value)
         case "question":
             return .boolean(modQuestions.contains { $0.mod == mod && $0.id == id })
         case "count":

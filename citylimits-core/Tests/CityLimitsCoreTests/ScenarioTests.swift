@@ -206,7 +206,10 @@ struct ScenarioTests {
                 }
             }
             try check("scenario.v1.xsd", scenarios)
-            try check("mod.v1.xsd", [try write("mod.xml", #"<mod version="1" id="a" name="A" author="C"><description>B</description></mod>"#)])
+            try check("mod.v1.xsd", [try write("mod.xml", #"<mod version="1" id="a" name="A" author="C"><description>B</description><setting id="loudNews" name="Loud" default="on"/><setting id="pace" name="Pace" default="few"><description>D</description><option id="few" name="Few"/><option id="many" name="Many"/></setting></mod>"#)])
+            var scripted = CityDefinitions.base
+            scripted.mods = [AppliedMod(id: "big", name: "Big", script: "a", scriptParts: ["people.milo": "b"], settings: ["loudNews": "on"])]
+            try check("rules.v1.xsd", [try write("scripted-rules.xml", scripted.rules(art: { _ in nil }) { _ in String(repeating: "0", count: 64) + ".lua" })])
             try check("rules.v1.xsd", [try write("base-rules.xml", CityDefinitions.base.rules { _ in nil }), try write("rules.xml", RulesFileTests.changed().rules { _ in RulesFileTests.art })])
         }
     }

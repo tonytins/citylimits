@@ -866,6 +866,7 @@
                   "properties": {
                     "id": { "type": "string", "minLength": 1, "maxLength": 64 },
                     "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+                    "from": { "description": "The id of the petitioner or the advisor who asks. Added in 1.0.607.", "type": ["string", "null"] },
                     "text": { "type": "string", "maxLength": 320 },
                     "figures": {
                       "type": "array",
@@ -897,7 +898,7 @@
                       }
                     }
                   },
-                  "required": ["id", "title", "text", "figures", "buttons"],
+                  "required": ["id", "title", "from", "text", "figures", "buttons"],
                   "additionalProperties": false
                 }
               }

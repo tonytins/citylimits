@@ -34,12 +34,14 @@ public struct ModSheet: Hashable, Sendable {
     public static let maxBytes = 6000
 
     public var title: String
+    /// The id of the petitioner or the advisor who's speaking, for their name and portrait, or nil for nobody.
+    public var from: String?
     public var text: String
     public var figures: [Figure]
     public var buttons: [Button]
 
-    public init(title: String, text: String = "", figures: [Figure] = [], buttons: [Button] = []) {
-        (self.title, self.text, self.figures, self.buttons) = (title, text, figures, buttons)
+    public init(title: String, from: String? = nil, text: String = "", figures: [Figure] = [], buttons: [Button] = []) {
+        (self.title, self.from, self.text, self.figures, self.buttons) = (title, from, text, figures, buttons)
     }
 
     /// Whether it has a button by this id that can be pressed.
@@ -57,6 +59,7 @@ public struct ModSheet: Hashable, Sendable {
     /// What's wrong with it, or nil when it can be shown.
     public var problem: String? {
         guard Self.isLine(title, upTo: Self.maxTitleLength) else { return "its title needs 1 to \(Self.maxTitleLength) characters, on one line" }
+        guard from.map(SpecFormat.isValidOrdinanceId) != false else { return "'\(from ?? "")' can't name a petitioner or an advisor" }
         guard text.count <= Self.maxTextLength, text.count(where: { $0 == "\n" }) < Self.mostLines, text == text.trimmingWhitespace,
             !text.unicodeScalars.contains(where: { $0 != "\n" && Self.isBreak($0) })
         else { return "its text can have \(Self.maxTextLength) characters, on up to \(Self.mostLines) lines, with no space around it" }
@@ -81,8 +84,8 @@ public struct ModSheet: Hashable, Sendable {
     public var json: JSON { .object(fields) }
 
     var fields: [(key: String, value: JSON)] {
-        [
-            ("title", .string(title)), ("text", .string(text)),
+        [("title", .string(title))] + (from.map { [("from", .string($0))] } ?? []) + [
+            ("text", .string(text)),
             ("figures", .array(figures.map { .object([("label", .string($0.label)), ("value", .string($0.value))]) })),
             ("buttons", .array(buttons.map { .object([("id", .string($0.id)), ("text", .string($0.text)), ("enabled", .bool($0.isEnabled))]) })),
         ]
@@ -96,6 +99,7 @@ public struct ModSheet: Hashable, Sendable {
 
     init(_ fields: inout JSONFields) throws(FormatError) {
         title = try fields.requiredString("title")
+        from = try fields.string("from")
         text = try fields.requiredString("text")
         (figures, buttons) = ([], [])
         for (index, item) in try fields.requiredArray("figures").enumerated() {

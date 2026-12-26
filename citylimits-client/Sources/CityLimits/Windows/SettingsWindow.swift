@@ -40,6 +40,7 @@ final class SettingsWindow {
 
     let frame: WindowFrame
     private let confirm = ConfirmWindow()
+    private let modSettings = ModSettingsWindow()
     private let view = Interface.view("settings", fallbackSize: Vector2(x: 470, y: 408))
     private let modsPage: ModsPage
     private var modsFolder: ModsFolder?
@@ -76,7 +77,13 @@ final class SettingsWindow {
             case .view(.pressed(control: "openMods")):
                 modsPage.openFolder()
             case .view(.pressed(control: let name)):
-                if let mod = modsPage.removal(for: name) { askToRemove(mod, in: windows) } else if !modsPage.turn(name) { choose(name) }
+                if let mod = modsPage.removal(for: name) {
+                    askToRemove(mod, in: windows)
+                } else if let mod = modsPage.settings(for: name) {
+                    openSettings(of: mod, in: windows)
+                } else if !modsPage.turn(name) {
+                    choose(name)
+                }
             case .view(.toggled(control: let name, let isOn)):
                 switchTo(isOn, name)
             default:
@@ -112,6 +119,14 @@ final class SettingsWindow {
         if view.isSelected(named: "modsPage") { showMods() }
         showChoices()
         onChange?(settings)
+    }
+
+    private func openSettings(of mod: InstalledMod, in windows: WindowManager) {
+        guard let info = mod.info else { return }
+        modSettings.open(info, values: settings.mods.picks[mod.folder] ?? [:], in: windows) { [unowned self] setting, value in
+            settings.mods.pick(value, for: setting, in: mod.folder)
+            onChange?(settings)
+        }
     }
 
     private func choose(_ button: String) {
@@ -166,6 +181,7 @@ final class SettingsWindow {
     /// Adds it to a city's screen, with the question it asks.
     func add(to screen: CityScreen) {
         screen.add(frame, dims: true)
+        screen.add(modSettings.frame, dims: true)
         screen.add(confirm.frame, dims: true, closesWithEscape: false)
     }
 }

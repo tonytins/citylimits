@@ -34,6 +34,35 @@ public final class CityScript {
     private static let limits = Lua.Limits(steps: 100_000, memory: 1 << 20)
     private static let memoryName = "memory"
 
+    private static let partName = "scriptPart"
+    // Lua's own, but over the mod's files alone: each is run once, the first time it's asked for, and what it
+    // returns is kept.
+    private static let require = """
+        do
+          local find, load, pcall, error, type, gsub = scriptPart, load, pcall, error, type, string.gsub
+          local kept, running = {}, {}
+          scriptPart = nil
+          function require(name)
+            if type(name) ~= "string" then error("require needs the name of a file", 2) end
+            if kept[name] ~= nil then return kept[name] end
+            if running[name] then error("'" .. name .. "' needs itself, by way of what it requires", 2) end
+            local text = find(name)
+            if not text then error("this mod has no file for '" .. name .. "'", 2) end
+            local run, problem = load(text, "=" .. gsub(name, "%.", "/") .. ".lua")
+            if not run then error(problem, 0) end
+            running[name] = true
+            local worked, result = pcall(run, name)
+            running[name] = nil
+            if not worked then error(result, 0) end
+            if result == nil then result = true end
+            kept[name] = result
+            return result
+          end
+        end
+        """
+
+    // What errors in its other files start with.
+    private let partFiles: [String]
     // The id of the mod whose it is, which its effects go by.
     private let mod: String
     /// What errors call it, such as its mod and its file.
@@ -53,13 +82,14 @@ public final class CityScript {
     // worked out twice, however often it asks.
     private var known: [String: ScriptValue] = [:]
 
-    /// Reads a script, with the text of what it remembered the last time, or nil for one that hasn't run in
+    /// Reads a script, with the other `parts` it can `require`, by name, and the text of what it remembered the last time, or nil for one that hasn't run in
     /// this city. `onPrint` is given each line it prints.
     public init(
-        name: String, mod: String, source: String, savedMemory: String? = nil, read: @escaping Reader = { _ in nil }, tile: @escaping TileReader = { _, _ in nil },
+        name: String, mod: String, source: String, parts: [String: String] = [:], savedMemory: String? = nil, read: @escaping Reader = { _ in nil }, tile: @escaping TileReader = { _, _ in nil },
         onPrint: @escaping (String) -> Void = { _ in }
     ) {
         (self.name, self.mod, self.savedMemory, memory) = (name, mod, savedMemory, nil)
+        partFiles = parts.keys.map { $0.split(separator: ".").joined(separator: "/") + ".lua" }
         attempt {
             if let savedMemory { memory = try ScriptValue(saved: savedMemory) }
             let lua = try Lua(limits: Self.limits)
@@ -96,6 +126,8 @@ public final class CityScript {
             }
             try lua.register("city.read") { [weak self] (name: String) in try self?.look(up: name, read) ?? nil }
             try lua.register("city.tile") { (x: Int, y: Int) in tile(x, y) }
+            try lua.register(Self.partName) { (name: String) in parts[name] }
+            try lua.run(Self.require, name: "require")
             try lua.set(Self.memoryName, to: memory)
             try lua.run(source, name: name)
             try remember(lua.value(of: Self.memoryName))
@@ -165,7 +197,9 @@ public final class CityScript {
             var reason = "\(error)"
             // Nightwing has no words for one that's stopped as it asks for a lot of memory at once.
             if reason.isEmpty { reason = "too many steps" }
-            fail(reason.hasPrefix(name) ? reason : "\(name): \(reason)")
+            // One in another file starts with that file's name.
+            let isPlaced = reason.hasPrefix(name) || partFiles.contains { reason.hasPrefix($0 + ":") }
+            fail(isPlaced ? reason : "\(name): \(reason)")
         }
     }
 

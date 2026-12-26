@@ -96,6 +96,11 @@ extension GameText {
         return (name, group.map { Self.filling($0, values) }, wanted, Self.filling(plea, values))
     }
 
+    /// Who a petitioner speaks for, in a city, or nil when nothing says.
+    public func group(of petitioner: PetitionerSpec, city: String) -> String? {
+        (petitioner.group ?? BaseGame.bundled.petitioner(petitioner.id)?.group).map { Self.filling($0, ["{city}": city]) }
+    }
+
     /// What whoever brought a petition says once the mayor has agreed to it or turned it down.
     public func reply(to petition: Petition, agreed: Bool, in city: CitySimulation, mayor: String) -> String {
         let petitioner = city.definitions.petitioner(for: petition), games = petitioner.flatMap { BaseGame.bundled.petitioner($0.id) }

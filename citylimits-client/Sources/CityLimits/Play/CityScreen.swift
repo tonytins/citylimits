@@ -149,7 +149,7 @@ final class CityScreen {
         sendMoney = SendMoneyWindow(orders: orders)
         offer = PowerOfferWindow(orders: orders)
         mayorWindow = MayorWindow(orders: orders)
-        mods = ModDesk(city: city)
+        mods = ModDesk(city: city, portraits: portraits)
         budgetTrouble = city.budget.lastYear?.trouble
         newsDesk = NewsDesk(city: city, headlines: words.headlines)
         staying = [confirm.frame]
@@ -916,7 +916,7 @@ final class CityScreen {
             }
             if let drawer = drawers[ObjectIdentifier(frame)] {
                 drawer(bounds)
-            } else {
+            } else if !mods.draw(frame, in: bounds) {
                 frame.draw(in: bounds)
             }
         }

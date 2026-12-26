@@ -6,15 +6,15 @@ import Testing
 
 /// Mods' scripts beside a running city.
 struct CityScriptsTests {
-    private static func definitions(_ mods: [String]) -> CityDefinitions {
+    private static func definitions(_ mods: [String], settings: [String: String] = [:]) -> CityDefinitions {
         var definitions = CityDefinitions.base
-        definitions.mods = mods.map { AppliedMod(id: $0, name: $0.capitalized) }
+        definitions.mods = mods.map { AppliedMod(id: $0, name: $0.capitalized, settings: settings) }
         return definitions
     }
 
-    private static func city(_ mods: [String], startYear: Int = 1950) -> CitySimulation {
+    private static func city(_ mods: [String], settings: [String: String] = [:], startYear: Int = 1950) -> CitySimulation {
         CitySimulation(
-            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 7, funds: 9000, definitions: definitions(mods),
+            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 7, funds: 9000, definitions: definitions(mods, settings: settings),
             startYear: startYear)
     }
 
@@ -87,11 +87,13 @@ struct CityScriptsTests {
     /// The guide's own scripts, each heard out for a while in a city that has what they answer.
     @Test func theGuidesScriptsRun() throws {
         let guide = try String(contentsOf: Self.modding.appendingPathComponent("scripts.md"), encoding: .utf8)
-        let scripts = guide.components(separatedBy: "```lua\n").dropFirst().compactMap { $0.components(separatedBy: "\n```").first }.filter { $0.contains("function on_") }
+        let examples = guide.components(separatedBy: "```lua\n").dropFirst().compactMap { $0.components(separatedBy: "\n```").first }
+        let scripts = examples.filter { $0.contains("function on_") }
+        let milo = try #require(examples.first { $0.hasPrefix("-- people/milo.lua") })
         #expect(scripts.count > 5, "they're found")
         for script in scripts {
             let city = Self.city(["guide"]), notes = Notes()
-            let running = Self.run(city, [Self.script("guide", script)], canAsk: true, months: 0, notes)
+            let running = Self.run(city, [AppliedMod(id: "guide", name: "Guide", script: script, scriptParts: ["people.milo": milo])], canAsk: true, months: 0, notes)
             #expect(city.perform(.build(BuildStroke(.stadium, 30, 30))).wasTaken)
             running.catchUp()
             if script.contains("build Park") { #expect(city.map[33, 30].use == .park && city.map[32, 30].use == .stadium) }
@@ -99,6 +101,7 @@ struct CityScriptsTests {
             running.catchUp()
             city.run(steps: 13 * CityCalendar.stepsPerMonth)
             #expect(notes.stopped.isEmpty, "\(script)")
+            if script.contains("require") { #expect(notes.spoken.contains { $0.contains("Milo: MultiPhone 1951") }, "\(notes.spoken)") }
             if script.contains("borrow acorn") { #expect(city.scriptMemories["guide"] != nil && city.treasury.funds > 400, "\(notes.log) \(city.treasury.funds)") }
         }
     }
@@ -623,6 +626,69 @@ struct CityScriptsTests {
         scripts.catchUp()
         #expect(scripts.questions.map(\.sheet.title) == ["Changed", "Question 3", "Question 4", "Question 5"] && notes.spoken.last == "office asks Changed")
         #expect(notes.log.contains { $0.hasSuffix("ask q6\ttooManyQuestions") } && notes.log.contains { $0.hasSuffix("withdraw q2\tnoQuestion") }, "\(notes.log)")
+    }
+
+    @Test func someoneTheGameKnowsCanAsk() throws {
+        let city = Self.city(["office"]), notes = Notes()
+        let someone = try #require(city.definitions.petitioners.first).id, advisor = try #require(city.definitions.advisors.first).id
+        let scripts = Self.run(city, [Self.script("office", """
+            function on_open()
+              city.window { title = "One", from = "\(advisor)" }
+              city.window { title = "Two", from = "nobody" }
+              city.ask("a", { title = "Three", from = "\(someone)", buttons = { { id = "ok", text = "OK" } } })
+              city.ask("b", { title = "Four", from = "nobody", buttons = { { id = "ok", text = "OK" } } })
+            end
+            function on_refused(it) print(it.order, it.reason) end
+            """)], canAsk: true, months: 0, notes)
+        scripts.catchUp()
+        #expect(scripts.windows["office"]?.title == "One" && scripts.windows["office"]?.from == advisor && scripts.questions.map(\.sheet.from) == [someone])
+        #expect(notes.log.contains { $0.hasSuffix("window\tnobodyThere") } && notes.log.contains { $0.hasSuffix("ask b\tnobodyThere") } && notes.stopped.isEmpty, "\(notes.log) \(notes.stopped)")
+    }
+
+    // MARK: A bigger script
+
+    @Test func aScriptReadsItsSettings() {
+        let city = Self.city(["office"], settings: ["tweets": "off", "loud": "on", "pace": "few"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("office", """
+            function on_open()
+              print(city.read("setting:tweets"), city.read("setting:loud"), city.read("setting:pace"), pcall(city.read, "setting:gone"))
+            end
+            """)], months: 0, notes)
+        scripts.catchUp()
+        #expect(notes.stopped.isEmpty && notes.log.count == 1 && notes.log[0].contains("false\ttrue\tfew\tfalse\t") && notes.log[0].contains("no setting 'gone'"), "\(notes.log) \(notes.stopped)")
+    }
+
+    private static func parts(_ source: String, _ parts: [String: String], _ notes: Notes) -> CityScripts {
+        let scripts = run(city(["big"]), [AppliedMod(id: "big", name: "Big", script: source, scriptParts: parts)], months: 0, notes)
+        scripts.catchUp()
+        return scripts
+    }
+
+    @Test func aScriptIsInSeveralFiles() {
+        let notes = Notes()
+        withExtendedLifetime(Self.parts("""
+            local milo, launches = require("people.milo"), require("launches")
+            function on_open() print(milo.name, launches, require("launches"), runs, require("people.milo") == milo) end
+            """, ["people.milo": "runs = (runs or 0) + 1 return { name = 'Milo' }", "launches": "runs = (runs or 0) + 1"], notes)) {}
+        #expect(notes.log == ["Big's script: Milo\ttrue\ttrue\t2\ttrue"] && notes.stopped.isEmpty, "\(notes.log) \(notes.stopped)")
+    }
+
+    @Test(arguments: [
+        ("require('gone')", "this mod has no file for 'gone'"),
+        ("require('../milo')", "this mod has no file for '../milo'"),
+        ("require(5)", "needs the name of a file"),
+        ("require('people.milo')", "Big: people/milo.lua:2:"),
+        ("require('unread')", "Big: unread.lua:1:"),
+        ("require('a')", "needs itself"),
+        ("require('forever')", "Big: forever.lua:1: too many steps"),
+        ("scriptPart('a')", "script.lua:1:"),
+    ])
+    func aMistakeInAnyOfThemStopsItAndIsNamed(source: String, reason: String) {
+        let notes = Notes()
+        withExtendedLifetime(Self.parts(source, [
+            "people.milo": "local a = 1\na.b.c = 2", "unread": "this isn't Lua", "a": "require('b')", "b": "require('a')", "forever": "while true do end",
+        ], notes)) {}
+        #expect(notes.stopped.count == 1 && notes.stopped.first?.contains(reason) == true, "\(notes.stopped)")
     }
 
     /// With its script stopped, nobody would hear a button.

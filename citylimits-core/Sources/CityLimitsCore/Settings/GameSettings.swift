@@ -67,6 +67,7 @@ public struct GameSettings: Equatable, Sendable {
     }
 
     private static let modsOffName = "ModsOff"
+    private static let modPicksName = "ModSettings"
 
     private var switches: [Bool] { Self.switchNames.map { self[keyPath: $0.path] } }
 
@@ -134,6 +135,18 @@ public struct GameSettings: Equatable, Sendable {
                     if case .string(let folder) = name { settings.mods.off.insert(folder) }
                 }
                 if !names.allSatisfy({ if case .string = $0 { true } else { false } }) { refused.append("a name in \(key) that isn't text") }
+            } else if key == modPicksName {
+                guard case .object(let mods) = value else {
+                    if value != .null { refused.append("\(key) that aren't settings") }
+                    continue
+                }
+                for (folder, value) in mods {
+                    guard case .object(let picks) = value, picks.allSatisfy({ if case .string = $0.value { true } else { false } }) else {
+                        refused.append("\(key) for '\(folder)' that aren't text")
+                        continue
+                    }
+                    for case (let setting, .string(let pick)) in picks { settings.mods.picks[folder, default: [:]][setting] = pick }
+                }
             } else {
                 settings.kept.append((key, value))
             }
@@ -151,6 +164,11 @@ public struct GameSettings: Equatable, Sendable {
         ]
         fields += Self.switchNames.map { ($0.name, .bool(self[keyPath: $0.path])) }
         fields.append((Self.modsOffName, .array(mods.off.sorted().map(JSON.string))))
+        if !mods.picks.isEmpty {
+            fields.append((Self.modPicksName, .object(mods.picks.sorted { $0.key < $1.key }.map { folder, picks in
+                (folder, .object(picks.sorted { $0.key < $1.key }.map { ($0.key, .string($0.value)) }))
+            })))
+        }
         fields += kept
         return JSON.object(fields).text()
     }

@@ -241,6 +241,133 @@ struct CityModsTests {
         ])
     }
 
+    // MARK: A bigger mod's files and settings
+
+    private static func withMods(_ body: (URL) throws -> Void) throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("bigger-mods-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try body(folder)
+    }
+
+    private static func write(_ text: String, _ path: String, in folder: URL) throws {
+        let file = folder.appendingPathComponent(path)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try text.write(to: file, atomically: true, encoding: .utf8)
+    }
+
+    @Test func aScriptsOtherFilesComeWithIt() throws {
+        try Self.withMods { folder in
+            try Self.write("<mod version=\"1\" id=\"big\" name=\"Big\"/>", "big/mod.xml", in: folder)
+            for (path, text) in [
+                ("script.lua", "first"), ("launches.lua", "a"), ("people/milo.lua", "b"), ("people/script.lua", "c"),
+                ("two words.lua", "d"), ("people/v1.5.lua", "e"), ("._launches.lua", "f"), ("notes.txt", "g"),
+            ] { try Self.write(text, "big/" + path, in: folder) }
+            func mod(_ switches: ModSwitches = ModSwitches()) -> AppliedMod? { SpecFolders.installedMods(folder, onto: .base, switches: switches).definitions.mods.first }
+            #expect(mod()?.script == "first" && mod()?.scriptParts == ["launches": "a", "people.milo": "b", "people.script": "c"])
+            #expect(mod(ModSwitches(scripts: false))?.scriptParts == [:])
+
+            for index in 0..<SpecFolders.maxScriptParts { try Self.write("", "big/more/part\(index).lua", in: folder) }
+            let loaded = SpecFolders.installedMods(folder, onto: .base)
+            #expect(loaded.definitions.mods.isEmpty && SpecFolders.skipped(loaded.mods) == ["The mod 'big' was skipped: its script has more than 32 other files."])
+        }
+    }
+
+    private static let settings = """
+        <setting id="tweets" name="Milo's Tweets" default="on"><description>How he takes it.</description></setting>
+        <setting id="pace" name="Launches" default="some"><option id="few" name="Every Few Years"/><option id="some" name="Every Year"/></setting>
+        """
+
+    @Test func aModsSettingsAreAsThePlayerPicked() throws {
+        try Self.withMods { folder in
+            try Self.write("<mod version=\"1\" id=\"big\" name=\"Big\">\(Self.settings)</mod>", "big/mod.xml", in: folder)
+            func loaded(_ switches: ModSwitches) -> [String: String]? { SpecFolders.installedMods(folder, onto: .base, switches: switches).definitions.mods.first?.settings }
+            try Self.write("", "big/script.lua", in: folder)
+            let known = try #require(SpecFolders.installedMods(folder, onto: .base).mods.first?.info?.settings)
+            #expect(known.map(\.description) == ["How he takes it.", nil])
+            #expect(known.map(\.id) == ["tweets", "pace"] && known.map(\.isSwitch) == [true, false] && known[1].options.map(\.name) == ["Every Few Years", "Every Year"])
+
+            var switches = ModSwitches()
+            #expect(loaded(switches) == ["tweets": "on", "pace": "some"])
+            switches.pick("off", for: known[0], in: "big")
+            switches.pick("few", for: known[1], in: "big")
+            switches.pick("lots", for: known[1], in: "big")
+            #expect(loaded(switches) == ["tweets": "off", "pace": "few"])
+
+            // They're kept, and Restore Defaults, which is about the game, leaves them.
+            var kept = GameSettings()
+            kept.mods = switches
+            #expect(GameSettings.read(kept.text()).settings == kept && kept.withDefaults.mods.picks == switches.picks)
+
+            // Only what differs from the mod's own is kept, and one from an older version of it is passed over.
+            switches.pick("on", for: known[0], in: "big")
+            switches.pick("some", for: known[1], in: "big")
+            #expect(switches.picks.isEmpty)
+            #expect(loaded(ModSwitches(picks: ["big": ["pace": "weekly", "gone": "on"]])) == ["tweets": "on", "pace": "some"])
+        }
+    }
+
+    @Test func picksThatArentTextArePassedOver() {
+        let (some, warning) = GameSettings.read(#"{"ModSettings": {"big": {"pace": "few"}, "odd": {"pace": 3}, "worse": 1}, "AutosaveSlots": 2}"#)
+        #expect(some.mods.picks == ["big": ["pace": "few"]] && some.autosaveSlots == 2 && warning?.contains("'odd'") == true && warning?.contains("'worse'") == true)
+        #expect(GameSettings.read(#"{"ModSettings": [1]}"#).warning?.contains("ModSettings") == true)
+    }
+
+    @Test(arguments: [
+        (#"<setting id="a b" name="A" default="on"/>"#, "'a b' needs to be"),
+        (#"<setting id="a" name="" default="on"/>"#, "name"),
+        (#"<setting id="a" name="A name that is far too long to fit on a line" default="on"/>"#, "needs 1 to 32 characters"),
+        (#"<setting id="a" name="A"/>"#, "default"),
+        (#"<setting id="a" name="A" default="yes"/>"#, "'yes' isn't on or off"),
+        (#"<setting id="a" name="A" default="b"><option id="b" name="B"/></setting>"#, "has 1 options"),
+        (#"<setting id="a" name="A" default="d"><option id="b" name="B"/><option id="c" name="C"/></setting>"#, "'d' isn't one of its options"),
+        (#"<setting id="a" name="A" default="b"><option id="b" name="B"/><option id="b" name="C"/></setting>"#, "'b' is there twice"),
+        (#"<setting id="a" name="A" default="on"><option id="on" name="B"/><option id="c" name="C"/></setting>"#, "'on' is a switch's"),
+        (#"<setting id="a" name="A" default="on"/><setting id="a" name="B" default="on"/>"#, "'a' is there twice"),
+        ("<setting id=\"a\" name=\"A\" default=\"on\"><description>\(String(repeating: "x", count: 121))</description></setting>", "needs 1 to 120 characters"),
+        ((0...8).map { "<setting id=\"a\($0)\" name=\"A\" default=\"on\"/>" }.joined(), "a mod can have 8 settings"),
+    ])
+    func aSettingWrittenWrongSkipsTheMod(settings: String, reason: String) {
+        do {
+            _ = try ModManifest.read(xml: "<mod version=\"1\" id=\"big\" name=\"Big\">\(settings)</mod>", folder: "big")
+            Issue.record("it was read")
+        } catch { #expect("\(error)".contains(reason), "\(error)") }
+    }
+
+    @Test func rulesCarryAScriptsOtherFilesAndSettings() throws {
+        var definitions = CityDefinitions.base
+        definitions.mods = [AppliedMod(id: "big", name: "Big", script: "first", scriptParts: ["people.milo": "b", "launches": "a"], settings: ["pace": "few", "tweets": "off"])]
+        // Scripts go by their hash, and these by a made-up one.
+        var kept: [String: String] = [:]
+        let rules = definitions.rules(art: { _ in nil }) { source in
+            let name = String(repeating: "\(kept.count)", count: 64) + ".lua"
+            kept[name] = source
+            return name
+        }
+        func read(_ rules: String, without gone: String? = nil) throws -> AppliedMod? {
+            try CityDefinitions(rules: rules, art: URL(fileURLWithPath: "/art")) { kept[$0] == gone ? nil : kept[$0] }.mods.first
+        }
+        #expect(try read(rules) == definitions.mods[0])
+        // Without one of its files it would only fail, so it plays without any.
+        let partial = try #require(try read(rules, without: "b"))
+        #expect(partial.script == nil && partial.scriptParts.isEmpty && partial.settings == definitions.mods[0].settings)
+        for (from, to) in [("people.milo", "../milo"), ("people.milo", "launches"), ("name=\"launches\" ", "")] {
+            #expect(rules.contains(from))
+            #expect(throws: FormatError.self) { try read(rules.replacing(from, with: to)) }
+        }
+    }
+
+    @Test func whoAsksIsKeptWithTheQuestion() throws {
+        let city = try Self.city(Self.withCampus())
+        let sheet = ModSheet(title: "Quad?", from: "draxon", buttons: [.init("yes", "Yes")])
+        #expect(city.ask(ModQuestion(mod: "campus", id: "quad", sheet)))
+        #expect(try Self.reopened(city).city.modQuestions.map(\.sheet) == [sheet])
+        #expect(try ModSheet(JSON.parse(sheet.json.line())) == sheet)
+        // It's an id, and a line from before it reads as from nobody.
+        #expect(ModSheet(title: "Quad?", from: "../draxon").problem != nil)
+        #expect(!ModSheet(title: "Quad?").json.line().contains("from"))
+    }
+
     @Test func aRegionsRulesSayWhatEachModAdds() throws {
         let definitions = try Self.withCampus()
         #expect(try CityDefinitions(rules: definitions.rules { _ in nil }, art: URL(fileURLWithPath: "/art")).mods == definitions.mods)

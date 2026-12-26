@@ -87,7 +87,7 @@ They are `rules.xml`, every value written out, as [tuning mods](./modding/tuning
 
 Art is in `art/`, each file named by its SHA-256 hash, so no name from the mods' folders is in there. That goes for a building's drawing, and an advisor's or a petitioner's `portrait`, too. Players [get both](./network.md#rules-and-art) when they join. It has to be PNG, at most 1 MB a file and 16 MB in all, and an icon at most 512 by 512 pixels. What doesn't fit is left out with a warning, and the zone type looks like its core zone.
 
-[Scripts](./modding/scripts.md#in-a-region) are in `scripts/`, named the same way, and a `<mod>` with one names it: `script="<hash>.lua"`. The server runs one of each for every city, and players aren't sent them. If one is missing or was changed, its mod plays without it, and a warning says so.
+[Scripts](./modding/scripts.md#in-a-region) are in `scripts/`, named the same way, and a `<mod>` with one names it: `script="<hash>.lua"`. Its other files are each a `<part name="people.milo" file="<hash>.lua"/>` in the `<mod>`, and what [its settings](./modding/scripts.md#settings) were on the computer that took the mods is a `<setting id="pace" value="few"/>`. Both were added in 1.0.607. The server runs one of each for every city, and players aren't sent them. If one is missing or was changed, its mod plays without its script, and a warning says so.
 
 ## Lines
 

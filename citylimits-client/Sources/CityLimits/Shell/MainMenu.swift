@@ -430,6 +430,8 @@ final class MainMenu {
                 frame.draw(in: bounds)
             }
         }
+        // An open list goes over every window.
+        if let front = windows.frontWindow, let bounds = windows.bounds(of: front) { front.drawPopup(in: bounds) }
         windows.drawTooltip()
     }
 }

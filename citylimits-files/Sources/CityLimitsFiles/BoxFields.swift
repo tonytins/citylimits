@@ -5,7 +5,7 @@ enum BoxFields {
     static let modFigure: [(String, Shape)] = [("label", .string), ("value", .string)]
     static let modButton: [(String, Shape)] = [("id", .string), ("text", .string), ("enabled", .bool)]
     static let modQuestion: [(String, Shape)] = [
-        ("id", .string), ("title", .string), ("text", .string), ("figures", .list(.fixed(modFigure))), ("buttons", .list(.group(modButton, sameBy: ["id"]))),
+        ("id", .string), ("title", .string), ("from", .added(.string, default: .null)), ("text", .string), ("figures", .list(.fixed(modFigure))), ("buttons", .list(.group(modButton, sameBy: ["id"]))),
     ]
     static let usedMod: [(String, Shape)] = mod + [
         ("zoneTypes", .list(.string)), ("buildings", .list(.string)), ("ordinances", .list(.string)), ("publicServices", .list(.string)),

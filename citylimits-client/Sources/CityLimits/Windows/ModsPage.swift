@@ -27,7 +27,7 @@ struct MissingMods {
 @MainActor
 final class ModsPage {
     nonisolated static let places = 14
-    nonisolated static let parts = ["Card", "Head", "Switch", "Open", "Name", "State", "About", "Problem", "Remove"]
+    nonisolated static let parts = ["Card", "Head", "Switch", "Open", "Name", "State", "About", "Problem", "Remove", "Settings"]
     private static let wide: Float = 432
     private static let left: Float = 14
     private static let headHeight: Float = 30
@@ -37,6 +37,7 @@ final class ModsPage {
     private static let missingIndent: Float = 10
     private static let removeWidth: Float = 124
     private static let removeHeight: Float = 26
+    private static let settingsWidth: Float = 100
     private static let gap: Float = 4
     private static let noteTop: Float = 126
     // Where the first checkbox is on the page.
@@ -63,7 +64,13 @@ final class ModsPage {
         @MainActor private var leastInside: Float { if case .missing = kind { ModsPage.removeHeight } else { 0 } }
 
         @MainActor var height: Float {
-            headHeight + (isOpen ? max(leastInside, ModsPage.height(of: about + problem, size: smallSize)) + 2 * padding : 0)
+            headHeight + (isOpen ? max(leastInside, ModsPage.height(of: about + problem, size: smallSize)) + 2 * padding + (hasSettings ? removeHeight + padding : 0) : 0)
+        }
+
+        /// Only a script knows what they're for, so a mod with none has none to pick.
+        var hasSettings: Bool {
+            guard case .installed(let mod) = kind else { return false }
+            return mod.hasScript && mod.info?.settings.isEmpty == false
         }
     }
 
@@ -267,6 +274,7 @@ final class ModsPage {
         let inside = row.top + Self.headHeight + Self.padding
         let aboutHeight = self.place(row.isOpen ? row.about : [], size: Self.smallSize, x: Self.left + indent, at: inside, width: width, named: named("About"))
         _ = self.place(row.isOpen ? row.problem : [], size: Self.smallSize, x: Self.left + indent, at: inside + aboutHeight, width: width, named: named("Problem"))
+        set("Settings", x: Self.left + indent, y: row.height - Self.removeHeight - Self.padding, width: Self.settingsWidth, height: Self.removeHeight, isShown: row.isOpen && row.hasSettings)
         set("Remove", x: Self.left + Self.wide - Self.removeWidth - Self.padding, y: Self.headHeight + Self.padding, width: Self.removeWidth, height: Self.removeHeight, isShown: !isInstalled)
         view.setDisabled(isHeld, named: named("Remove"))
         if case .installed(let mod) = row.kind {
@@ -305,6 +313,12 @@ final class ModsPage {
     func mod(switchedBy checkbox: String) -> String? {
         guard case .installed(let mod)? = installedRow(for: checkbox, "Switch")?.kind else { return nil }
         return mod.folder
+    }
+
+    /// The mod whose Settings a button is, or nil for any other button.
+    func settings(for button: String) -> InstalledMod? {
+        guard case .installed(let mod)? = installedRow(for: button, "Settings")?.kind else { return nil }
+        return mod
     }
 
     /// Opens or closes the card a button is the top of, and returns false for any other button.

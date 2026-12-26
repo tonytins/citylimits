@@ -20,7 +20,7 @@ function on_year(now)
 end
 ```
 
-A mod can be a script and nothing else. It has the one script; other `.lua` files are left alone, and the log names them. That file is all it takes: Settings, under Mods, says `Has a script` for each mod with one. Switching a mod off switches off its script too, and switching off **Scripts** there plays every mod without its script, from the next city opened. What they remember is kept for when they're back.
+A mod can be a script and nothing else, and `script.lua` is all it takes. A longer one can be in [several files](#several-files). Settings, under Mods, says `Has a script` for each mod with one. Switching a mod off switches off its script too, and switching off **Scripts** there plays every mod without its script, from the next city opened. What they remember is kept for when they're back.
 
 ## Trying it out
 
@@ -163,6 +163,7 @@ end
 | In the table | What it is | Limits |
 |---|---|---|
 | `title` | The window's title, and the line on the ticker. It has to have one | 1 to 40 characters |
+| `from` | [Who's speaking](#whos-speaking), by a petitioner's or an advisor's id. Left out, it's nobody | |
 | `text` | What's said. `\n` starts a new line | 320 characters, on up to 5 lines |
 | `figures` | A list, each with a `label` and a `value`, which is text or a number, or `money`, a whole number of dollars. The game puts in the commas | 8, with 24 characters for a label and 32 for a value |
 | `buttons` | A list of the answers, in twos, each with an `id`, letters and digits, and its `text`. One with `enabled = false` is there but can't be picked | 1 to 6 for a question, with 24 characters each. One at least has to be enabled |
@@ -171,12 +172,12 @@ end
 - **It's saved with the city**, so don't ask again as the city opens: `city.read("question:shoot")` says whether one is waiting. When the mod is missing it waits for that too, and Remove from City forgets it.
 - **Asking one by the same id** takes its place, wherever the mayor had got to. `city.withdraw("shoot")` takes it back, for one that's too late.
 - **Each mod has 5 at most** waiting at once. The 6th is refused, as `tooManyQuestions`, and withdrawing one that isn't there as `noQuestion`.
-- **Say who's asking**, in the text. The question itself doesn't name the mod, though its line in the Meet window does.
+- **Say who's asking**, with [`from`](#whos-speaking) or in the text. The question itself doesn't name the mod, though its line in the Meet window does.
 - **Say what an answer costs** in the figures, since the game can't.
 
 ### A window
 
-A mod can have one window of its own, for how things stand and what the mayor can do about it. It has the same table as a question, and its buttons are optional. It's under **Appointments** too, after the petitions and questions, and stays open beside the map while the city runs.
+A mod can have one window of its own, for how things stand and what the mayor can do about it. It has the same table as a question, `from` included, and its buttons are optional. It's under **Appointments** too, after the petitions and questions, and stays open beside the map while the city runs.
 
 ```lua
 memory = memory or { crews = 0 }
@@ -204,6 +205,23 @@ Unlike a question, it isn't saved, so show it in `on_open`, and again whenever i
 
 A window looks like one of the game's own, and says nothing of mods. When a script is stopped, its window closes, and its questions wait until the city is opened again.
 
+### Who's speaking
+
+A question, or the mod's window, can come from somebody. Put a petitioner's or an advisor's id in `from`, and their portrait, their name, and what they do are beside the words:
+
+```lua
+function on_year()
+  city.ask("launch", {
+    from = "draxon",
+    title = "TPaw Announces MultiPhone Seven",
+    text = "{mayor}! Six did calls, mail, and maps. Seven has a drawbridge.",
+    buttons = { { id = "yes", text = "Let Him Launch It" }, { id = "no", text = "Turn Him Away" } },
+  })
+end
+```
+
+It can be one of the game's or the mod's own, and [a petitioner](./tuning.md#petitioners) needs no issue to bring. One nobody goes by is refused, as `nobodyThere`. If they're gone by the time the city is opened again, the question is there without them.
+
 ### What it can read
 
 These are a script's alone. The [conditions](./tuning.md#when-residents-ask-for-one) have the rest, `month` among them.
@@ -219,6 +237,7 @@ These are a script's alone. The [conditions](./tuning.md#when-residents-ask-for-
 | `ordinance:bikeLanes` | Whether an ordinance is on, by its id |
 | `level:bikeLanes` | The id of the level it's at, on or off, which is `base` for its first. Nil for one with no levels |
 | `effect:festival` | Whether one of this script's own [effects](#effects) is going |
+| `setting:reviews` | What one of the mod's own [settings](#settings) is: true or false for a switch, or the option's id |
 | `question:shoot` | Whether one of this script's own [questions](#questions) is waiting |
 | `count:FireStation` | How many there are, by [the word `build` has for it](#whats-built), or by a zone type's or a building's id, such as `count:solar-panel` |
 
@@ -259,6 +278,69 @@ end
 ```
 
 Looking at every tile takes more steps than [one function has](#when-it-goes-wrong), so count with `count:`, or look at part of the map a month.
+
+## Settings
+
+A mod can leave some of it to the player: up to 8 settings, in its `mod.xml`.
+
+```xml
+<mod version="1" id="launches" name="Launches" author="Ann">
+  <setting id="reviews" name="Reviews on the ticker" default="on"/>
+  <setting id="pace" name="Launches" default="year">
+    <description>How often there's a new one.</description>
+    <option id="few" name="Every Few Years"/>
+    <option id="year" name="Every Year"/>
+  </setting>
+</mod>
+```
+
+| In `<setting>` | Required | Meaning |
+|---|---|---|
+| `id` | yes | What the script calls it: 1 to 64 letters and digits, starting with a letter |
+| `name` | yes | What the player sees, 1 to 32 characters |
+| `default` | yes | What it is until they pick: `on` or `off` for a switch, or an option's `id` |
+| `<description>` | no | What it's for, up to 120 characters |
+| `<option>` | no | One of 2 to 8 choices, each with an `id` and a `name` by the same rules. With none, the setting is a switch |
+
+The player finds them in Settings, under Mods, with the mod's card open. The script reads one by its id: `city.read("setting:reviews")` is true or false for a switch, and `city.read("setting:pace")` is the option's id, such as `year`.
+
+- **They're the player's**, kept in the game's settings and the same for every city. A change waits for the next city opened, so reading one gives the same answer for as long as a city is open.
+- **A region keeps the host's**, as they were when it began, like the rest of its mods. **Use My Mods** brings them up to date.
+- **Change one with care.** A pick the mod no longer has goes back to the default.
+
+## Several files
+
+`script.lua` is where a script starts. It can call in the mod's other `.lua` files with Lua's own `require`, by their names without the `.lua`, and with a period for each folder:
+
+```
+launches/
+  mod.xml
+  script.lua
+  people/
+    milo.lua
+```
+
+```lua
+-- people/milo.lua
+local milo = {}
+
+function milo.review(phone) city.headline("Milo: " .. phone .. " Has Everything; I Wanted A Phone") end
+
+return milo
+```
+
+```lua
+-- script.lua
+local milo = require("people.milo")
+
+function on_year(now) milo.review("MultiPhone " .. now.year) end
+```
+
+- **Each is run once**, the first time it's asked for, and what it returns is kept. One that returns nothing gives `true`. One no other asks for isn't run.
+- **They share everything**: `memory`, `city`, and any variable that isn't `local`. An `on_month` in any of them counts, but there's one of each, so the last one run is the one that's called.
+- **Names are letters, digits, `-`, and `_`.** The log names any file that can't be asked for. A mod can have 32 beside `script.lua`, each up to 1 MiB, in folders up to 8 deep.
+- **Two can't ask for each other** while they're being read. Ask inside a function for that.
+- **A mistake names its file**, such as `people/milo.lua:3:`.
 
 ## Some to start from
 
@@ -348,6 +430,6 @@ local ok, why = pcall(city.order, "tax " .. rate)
 
 ## Older versions
 
-A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read). One before 1.0.604 stops a script that uses `city.effect` or `city.lift`, and never calls `on_over`; a city with something going plays without it there, and has it again back in a newer version. One before 1.0.605 stops a script that uses `city.headline`, `city.ask`, `city.withdraw`, or `city.window`, and forgets the questions that were waiting.
+A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read). One before 1.0.604 stops a script that uses `city.effect` or `city.lift`, and never calls `on_over`; a city with something going plays without it there, and has it again back in a newer version. One before 1.0.605 stops a script that uses `city.headline`, `city.ask`, `city.withdraw`, or `city.window`, and forgets the questions that were waiting. One before 1.0.607 has no `require`, `from`, or `setting:`, so it stops a script that uses them; it ignores the settings in `mod.xml`, and shows a question that was waiting without who asked it.
 
 The names on this page stay, and keep their meaning, so a script goes on working as the game is updated.

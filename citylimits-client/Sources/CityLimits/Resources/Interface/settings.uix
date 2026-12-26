@@ -68,6 +68,7 @@
   <String name="modsHeading" table="8" index="41"/>
   <String name="missingHeading" table="8" index="61"/>
   <String name="removeMod" table="8" index="70"/>
+  <String name="modSettings" table="8" index="95"/>
 
   <Pane name="gamePage" title="Game">
     <Scroll name="gamePageScroll" x="0" y="0" width="470" height="360">
@@ -151,6 +152,7 @@
       <Text name="modAbout0" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem0" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove0" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings0" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard1" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead1" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch1" x="22" y="149" width="24" height="20" style="check"/>
@@ -160,6 +162,7 @@
       <Text name="modAbout1" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem1" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove1" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings1" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard2" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead2" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch2" x="22" y="149" width="24" height="20" style="check"/>
@@ -169,6 +172,7 @@
       <Text name="modAbout2" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem2" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove2" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings2" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard3" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead3" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch3" x="22" y="149" width="24" height="20" style="check"/>
@@ -178,6 +182,7 @@
       <Text name="modAbout3" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem3" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove3" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings3" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard4" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead4" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch4" x="22" y="149" width="24" height="20" style="check"/>
@@ -187,6 +192,7 @@
       <Text name="modAbout4" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem4" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove4" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings4" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard5" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead5" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch5" x="22" y="149" width="24" height="20" style="check"/>
@@ -196,6 +202,7 @@
       <Text name="modAbout5" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem5" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove5" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings5" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard6" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead6" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch6" x="22" y="149" width="24" height="20" style="check"/>
@@ -205,6 +212,7 @@
       <Text name="modAbout6" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem6" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove6" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings6" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard7" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead7" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch7" x="22" y="149" width="24" height="20" style="check"/>
@@ -214,6 +222,7 @@
       <Text name="modAbout7" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem7" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove7" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings7" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard8" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead8" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch8" x="22" y="149" width="24" height="20" style="check"/>
@@ -223,6 +232,7 @@
       <Text name="modAbout8" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem8" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove8" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings8" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard9" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead9" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch9" x="22" y="149" width="24" height="20" style="check"/>
@@ -232,6 +242,7 @@
       <Text name="modAbout9" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem9" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove9" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings9" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard10" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead10" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch10" x="22" y="149" width="24" height="20" style="check"/>
@@ -241,6 +252,7 @@
       <Text name="modAbout10" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem10" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove10" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings10" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard11" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead11" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch11" x="22" y="149" width="24" height="20" style="check"/>
@@ -250,6 +262,7 @@
       <Text name="modAbout11" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem11" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove11" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings11" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard12" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead12" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch12" x="22" y="149" width="24" height="20" style="check"/>
@@ -259,6 +272,7 @@
       <Text name="modAbout12" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem12" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove12" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings12" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Box name="modCard13" x="14" y="144" width="432" height="30" style="list"/>
       <Box name="modHead13" x="14" y="144" width="432" height="30" style="card"/>
       <Checkbox name="modSwitch13" x="22" y="149" width="24" height="20" style="check"/>
@@ -268,6 +282,7 @@
       <Text name="modAbout13" x="46" y="182" width="388" height="12" style="small"/>
       <Text name="modProblem13" x="46" y="198" width="388" height="12" style="smallWarning"/>
       <Button name="modRemove13" x="314" y="180" width="124" height="26" style="button" string="removeMod"/>
+      <Button name="modSettings13" x="46" y="180" width="100" height="26" style="button" string="modSettings"/>
       <Text name="missingHeading" x="14" y="60" width="432" height="14" style="heading" string="missingHeading"/>
       <Text name="missingNote" x="14" y="78" width="432" height="12" style="small"/>
       <Text name="modsEnd" x="14" y="60" width="1" height="1" style="small"/>

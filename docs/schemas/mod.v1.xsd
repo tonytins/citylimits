@@ -2,10 +2,30 @@
 <!-- A mod's mod.xml: who the mod is. docs/modding/README.md explains it. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:include schemaLocation="definitions.v1.xsd"/>
+  <xs:simpleType name="settingWords">
+    <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="32"/></xs:restriction>
+  </xs:simpleType>
   <xs:element name="mod">
     <xs:complexType>
       <xs:sequence>
         <xs:element name="description" type="xs:string" minOccurs="0"/>
+        <!-- What the player picks, for the mod's script. One with no options is a switch, on or off. Added in 1.0.607. -->
+        <xs:element name="setting" minOccurs="0" maxOccurs="8">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string" minOccurs="0"/>
+              <xs:element name="option" minOccurs="0" maxOccurs="8">
+                <xs:complexType>
+                  <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+                  <xs:attribute name="name" type="settingWords" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+            <xs:attribute name="name" type="settingWords" use="required"/>
+            <xs:attribute name="default" type="lettersAndDigits" use="required"/>
+          </xs:complexType>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:positiveInteger" use="required" fixed="1"/>
       <xs:attribute name="requires" type="names"/>

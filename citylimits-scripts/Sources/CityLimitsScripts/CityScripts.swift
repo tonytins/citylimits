@@ -74,7 +74,7 @@ public final class CityScripts {
         scripts = mods.compactMap { mod in
             mod.script.map { source in
                 (mod, CityScript(
-                    name: SpecFolders.script, mod: mod.id, source: source, savedMemory: city.scriptMemories[mod.id],
+                    name: SpecFolders.script, mod: mod.id, source: source, parts: mod.scriptParts, savedMemory: city.scriptMemories[mod.id],
                     read: { [unowned city] name in try city.reading(name, by: mod.id) }, tile: { [unowned city] x, y in city.tile(x, y) },
                     onPrint: { onNews(.said("\(mod.name)'s script: \($0)")) }))
             }
@@ -239,6 +239,7 @@ public final class CityScripts {
             return nil
         case .ask(let question):
             guard canAsk else { return ("ask \(question.id)", "notHere") }
+            guard isSomeone(question.sheet.from) else { return ("ask \(question.id)", "nobodyThere") }
             let isNew = !city.modQuestions.contains(question)
             guard city.ask(question) else { return ("ask \(question.id)", "tooManyQuestions") }
             if isNew { onNews(.asked(mod, question)) }
@@ -246,10 +247,14 @@ public final class CityScripts {
         case .withdraw(let id):
             return city.withdrawQuestion(id, of: mod.id) ? nil : ("withdraw \(id)", "noQuestion")
         case .window(let sheet):
+            guard isSomeone(sheet?.from) else { return ("window", "nobodyThere") }
             show(sheet, of: mod)
             return nil
         }
     }
+
+    // Whether who a sheet is from is in the city's definitions. One from nobody is fine.
+    private func isSomeone(_ id: String?) -> Bool { id.map(city.definitions.hasSomeone) ?? true }
 
     private func show(_ sheet: ModSheet?, of mod: AppliedMod) {
         guard windows[mod.id] != sheet else { return }

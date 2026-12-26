@@ -51,6 +51,9 @@ public struct CityDefinitions: Hashable, Sendable {
     /// before the game's.
     public func petitioner(for issue: CityCondition) -> PetitionerSpec? { petitioners.last { $0.issue == issue } }
 
+    /// Whether there's a petitioner or an advisor by this id, for a mod's script to speak as.
+    public func hasSomeone(_ id: String) -> Bool { petitioners.contains { $0.id == id } || advisors.contains { $0.id == id } }
+
     /// Who brings a petition: for a deal, whoever offers it.
     public func petitioner(for petition: Petition) -> PetitionerSpec? {
         if case .deal(_, let deal) = petition, let offering = petitioners.first(where: { $0.id == deal.petitioner }) { return offering }

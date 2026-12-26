@@ -92,3 +92,5 @@
 90.addsServices ^Services: %s^
 91.openModsFolder ^Open Mods Folder^
 92.modsFolderProblem ^%s couldn't be opened^
+// On a mod's card.
+95.modSettings ^Settings^

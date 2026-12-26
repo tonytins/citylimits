@@ -1,6 +1,7 @@
 import CityLimitsCore
 import CityLimitsText
 import Hudini
+import Raylib
 
 /// Where a city's screen gets what mods' scripts have to say to its mayor, and sends what the mayor makes of it.
 /// Whoever runs the scripts fills it in: the session of a city played alone, or a region's host.
@@ -29,6 +30,7 @@ final class ModDesk {
     private static let questionLink = "modquestion:"
 
     private let city: CitySimulation
+    private let portraits: AdvisorPortraits
     private let question = ModSheetWindow()
     // The question that's open, or was last.
     private var asked: ModQuestion?
@@ -37,8 +39,8 @@ final class ModDesk {
     /// What the city calls its mayor.
     var mayorTitle: () -> String = { "" }
 
-    init(city: CitySimulation) {
-        self.city = city
+    init(city: CitySimulation, portraits: AdvisorPortraits) {
+        (self.city, self.portraits) = (city, portraits)
         question.onPress = { [unowned self] button in if let asked { talk?.answer(asked, button) } }
     }
 
@@ -52,6 +54,17 @@ final class ModDesk {
         for index in sheet.figures.indices { (sheet.figures[index].label, sheet.figures[index].value) = (filled(sheet.figures[index].label), filled(sheet.figures[index].value)) }
         for index in sheet.buttons.indices { sheet.buttons[index].text = filled(sheet.buttons[index].text) }
         return sheet
+    }
+
+    // Nobody, when whoever it was has gone since, as with a mod that's changed.
+    private func speaker(of sheet: ModSheet) -> ModSheetWindow.Speaker? {
+        guard let id = sheet.from else { return nil }
+        if let petitioner = city.definitions.petitioners.first(where: { $0.id == id }) {
+            return .init(name: petitioner.name, role: gameText.group(of: petitioner, city: city.name), portrait: portraits.portrait(of: petitioner))
+        }
+        return city.definitions.advisors.first { $0.id == id }.map { advisor in
+            .init(name: advisor.name, role: gameText.words(for: advisor, mayor: mayorTitle(), city: city.name).role, portrait: portraits.portrait(of: advisor))
+        }
     }
 
     private static func link(to question: ModQuestion) -> String { "\(questionLink)\(question.mod)/\(question.id)" }
@@ -89,14 +102,21 @@ final class ModDesk {
             let window = mods[mod] ?? ModSheetWindow()
             window.onPress = { [unowned self] button in talk?.press(button, mod) }
             mods[mod] = window
-            window.show(filled(sheet))
+            window.show(filled(sheet), from: speaker(of: sheet))
             window.open(in: manager)
             return true
         }
         guard let found = talk?.questions().first(where: { Self.link(to: $0) == link }) else { return false }
         asked = found
-        question.show(filled(found.sheet))
+        question.show(filled(found.sheet), from: speaker(of: found.sheet))
         question.open(in: manager)
+        return true
+    }
+
+    /// Draws one of its windows, and returns false for any other.
+    func draw(_ frame: WindowFrame, in bounds: Rectangle) -> Bool {
+        guard let window = ([question] + mods.values).first(where: { $0.frame === frame }) else { return false }
+        window.draw(in: bounds)
         return true
     }
 
@@ -105,7 +125,7 @@ final class ModDesk {
         if manager.isOpen(question.frame), let last = asked {
             if let now = talk?.questions().first(where: { $0.mod == last.mod && $0.id == last.id }) {
                 asked = now
-                question.show(filled(now.sheet))
+                question.show(filled(now.sheet), from: speaker(of: now.sheet))
             } else {
                 manager.close(question.frame)
             }
@@ -113,7 +133,7 @@ final class ModDesk {
         guard mods.values.contains(where: { manager.isOpen($0.frame) }) else { return }
         let sheets = talk?.windows() ?? [:]
         for (mod, window) in mods where manager.isOpen(window.frame) {
-            if let sheet = sheets[mod] { window.show(filled(sheet)) } else { manager.close(window.frame) }
+            if let sheet = sheets[mod] { window.show(filled(sheet), from: speaker(of: sheet)) } else { manager.close(window.frame) }
         }
     }
 }

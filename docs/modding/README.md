@@ -13,7 +13,7 @@ A mod can:
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
 - **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them, and when and how often each is told.
 - **Add buildings**, with a price, money, effects, and a drawing of their own, bought from the Civic group of the tools or offered as [a deal](./tuning.md#deals).
-- **Bring [a script](./scripts.md)** that hears what happens in the city, gives it orders, has things going in it, such as a festival with a line in the budget, and speaks to the mayor with headlines, questions, and a window of its own.
+- **Bring [a script](./scripts.md)** that hears what happens in the city, gives it orders, has things going in it, such as a festival with a line in the budget, and speaks to the mayor with headlines, questions, and a window of its own. It can have settings for the player to pick.
 - **Add public services**, such as education or health, which your buildings provide, with a line in the budget and a map in the data views.
 
 It can't change how the city itself works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
@@ -37,7 +37,7 @@ Mods are plain text, so they're safe to share. A script can only read the city i
        zones.xml
    ```
 
-3. Start the game, and open **Settings**, then **Mods**. It lists every mod in `Mods`, and says which have a script and which were skipped. Click one to see who made it, what it adds, and what's wrong with it. A new one is on. **Open Mods Folder** takes you to the folder.
+3. Start the game, and open **Settings**, then **Mods**. It lists every mod in `Mods`, and says which have a script and which were skipped. Click one to see who made it, what it adds, and what's wrong with it. A new one is on. One with settings of its own has a **Settings** button there. **Open Mods Folder** takes you to the folder.
 
 To play without a mod, switch it off there. **Mods** switches all of them off at once, and **Scripts** only [the scripts](./scripts.md) they bring; each mod's own switch is kept. The next city you open goes without it, and the one you're in carries on as it is. [A region](../hosting.md#its-mods) keeps the mods it has.
 
@@ -108,6 +108,7 @@ Every mod needs one. It names the mod; the changes go in the other files.
 | `author` | no | Who made it, 1 to 80 characters. A region that uses the mod keeps this with it |
 | `requires` | no | For later: parts of the format a mod can't do without. There are none yet, so a mod that names one is skipped, with a message |
 | `<description>` | no | What the mod does, up to 500 characters |
+| `<setting>` | no | Something the player picks, for [the mod's script](./scripts.md#settings). 8 at most |
 
 ### Mods written in JSON
 

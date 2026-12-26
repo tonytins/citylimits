@@ -64,6 +64,23 @@ struct RegionRulesTests {
         }
     }
 
+    @Test func aRegionKeepsAllOfABiggerModsScript() throws {
+        try withFolder { folder in
+            var installed = CityDefinitions.base
+            installed.mods = [AppliedMod(id: "big", name: "Big", script: "require('launches')", scriptParts: ["launches": "a = 1", "people.milo": "b = 2"], settings: ["pace": "few"])]
+            try RegionRules(of: installed) { Issue.record("\($0)") }.keep(in: folder)
+            #expect(try RegionRules.kept(in: folder) { Issue.record("\($0)") }?.definitions == installed)
+            let scripts = folder.appendingPathComponent("scripts")
+            let names = try FileManager.default.contentsOfDirectory(atPath: scripts.path)
+            #expect(names.count == 3)
+            let gone = try #require(try names.first { try String(contentsOf: scripts.appendingPathComponent($0), encoding: .utf8) == "b = 2" })
+            try FileManager.default.removeItem(at: scripts.appendingPathComponent(gone))
+            var warnings: [String] = []
+            let mod = try RegionRules.kept(in: folder) { warnings.append($0) }?.definitions.mods.first
+            #expect(mod?.script == nil && mod?.scriptParts == [:] && mod?.settings == ["pace": "few"] && warnings.count == 1, "\(warnings)")
+        }
+    }
+
     @Test func aBuildingsDrawingComesAlongWhenItsTheRightSize() throws {
         // A PNG's header is all that's looked at here.
         func png(_ side: UInt8) -> Data { Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13] + Array("IHDR".utf8) + [0, 0, 0, side, 0, 0, 0, side]) }

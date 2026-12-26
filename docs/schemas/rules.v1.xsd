@@ -8,8 +8,25 @@
       <xs:sequence>
         <xs:element name="mod" minOccurs="0" maxOccurs="64">
           <xs:complexType>
+            <xs:sequence>
+              <!-- The script's other files, by the names it asks for them by, and what each of its settings is. Added in 1.0.607. -->
+              <xs:element name="part" minOccurs="0" maxOccurs="32">
+                <xs:complexType>
+                  <xs:attribute name="name" type="xs:string" use="required"/>
+                  <xs:attribute name="file" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="setting" minOccurs="0" maxOccurs="8">
+                <xs:complexType>
+                  <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+                  <xs:attribute name="value" type="lettersAndDigits" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
             <xs:attribute name="id" type="id" use="required"/>
             <xs:attribute name="name" type="words" use="required"/>
+            <!-- Its script's first file, by its SHA-256 hash and .lua. Added in 1.0.503. -->
+            <xs:attribute name="script" type="xs:string"/>
             <xs:attribute name="author" type="words"/>
             <xs:attribute name="version" type="words"/>
             <!-- What it adds, by id. Added in 1.0.500. -->
