@@ -1,8 +1,8 @@
 # Scorecard, 0.1 to 0.5
 
-What the C# build did, and how each part was checked. Its code and tests are on the `legacy/csharp` branch. Some rows, such as UI-1 and UI-5, also tell what 0.6 to 0.8 changed, from when this was part of [the scorecard](../scorecard.md).
+What the C# build did, and how each part was checked. Its code and tests are on the `legacy/csharp` branch. Some rows, such as UI-1 and UI-5, also tell what 0.6 to 0.8 changed, from when this was part of [the scorecard](./scorecard-0.9.md).
 
-None of this has been gone through again row by row on the Swift build, which was checked as a whole when it was [ported](../scorecard.md#the-swift-port-06).
+None of this has been gone through again row by row on the Swift build, which was checked as a whole when it was [ported](./scorecard-0.9.md#the-swift-port-06).
 
 ## Summary
 

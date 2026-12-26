@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.610
+
+- **Two of your advisors have new names.** Scott Yates looks after the money, and Ciara Bellum plans the city. They're who Kit Welsh and Ciara Diamond were, with the same jobs and portraits.
+- **Ciara speaks for herself.** She's drier now, and has seen how these things go. What she recommends hasn't changed.
+
 ## 1.0.607
 
 - **Mods can have settings of their own.** Open a mod's card in Settings, under Mods, and press Settings. A change waits for the next city you open, and a region keeps its host's.

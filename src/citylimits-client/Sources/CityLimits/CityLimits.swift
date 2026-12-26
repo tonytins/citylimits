@@ -68,7 +68,7 @@ struct CityLimits {
         SetTargetFPS(60)
         if let missing = MissingScreen.missing {
             for problem in gameText.problems { warn(problem) }
-            warn("\(missing) They're looked for in \((gameText.isMissing ? GameContent.bundled.text : resources).path)")
+            warn("\(missing) Looked in \((gameText.isMissing ? GameContent.bundled.text : resources).path)")
             MissingScreen.run(missing)
             CloseWindow()
             exit(1)

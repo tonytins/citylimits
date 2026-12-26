@@ -1,6 +1,6 @@
 # Roadmap, 0.1 to 0.5
 
-The roadmap of the C# build, from the first window on 2026-10-20 to Senri's last disasters on 2026-10-28. Its milestones, checklists, and history are as they were written; paths such as `CityLimits.Core/` are on the `legacy/csharp` branch. [The roadmap](../ROADMAP.md) has 0.6 on, and [the old scorecard](./scorecard-0.5.md) the evidence.
+The roadmap of the C# build, from the first window on 2026-10-20 to Senri's last disasters on 2026-10-28. Its milestones, checklists, and history are as they were written; paths such as `CityLimits.Core/` are on the `legacy/csharp` branch. [The next one](./roadmap-0.9.md) has 0.6 to 0.9, and [the old scorecard](./scorecard-0.5.md) the evidence.
 
 Milestones up to Kyoto are named after the cities Micropolis ships with; from Senri on, after Japanese cities and towns.
 

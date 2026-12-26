@@ -25,17 +25,18 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 - [The developer console](./console.md): commands to type in a running city, to try things out and test changes.
 - [Playing over a network](./network.md): invites, how a connection is sealed, and what a player and a host say to each other.
 - [Schemas](./schemas/README.md): for editors such as VS Code to check a file as it is written.
-- [Archive](./archive/README.md): everything from before 0.6: the older formats, the roadmap, the scorecard, and the changelog.
+- [Archive](./archive/README.md): the formats and the changelog from before 0.6, and the roadmaps and scorecards from before 1.0.
 
 ## Where it's going
 
-- [Roadmap](./ROADMAP.md): what's open now, the release lines, and the milestones since 0.6.
-- [Scorecard](./scorecard.md): what is done, checked against the code, a build, or a run, with the evidence for each.
+- [Roadmap](./ROADMAP.md): what's done, what's next, and what's open.
+- [Scorecard](./scorecard.md): what 1.0 does, checked against the code, a build, or a run, with the evidence for each.
 - [Changelog](../changelog.md): what changed in each version, from 0.6 on.
 
 ## Design
 
 - [Design](./design/README.md): Tony Bark's mock-ups of how the game should look.
+- [City Limits Universe](./verse.md): the world the game takes place in, for anyone writing for it.
 
 ## Working on the code
 

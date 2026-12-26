@@ -1,4 +1,4 @@
-# Project Guidelines
+# Project Guidelines for Coding Agents
 
 ## Project structure
 
@@ -14,6 +14,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
 | The server, a region's folder, the network, or the agent | [docs/server.md](docs/server.md), [docs/network.md](docs/network.md), [docs/agent.md](docs/agent.md) |
 | Trying something out in a running city, or adding a command | [docs/console.md](docs/console.md) |
+| Headlines, advice, petitions, or anyone in the city | [docs/verse.md](docs/verse.md) and [Game](#game) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
 CityLimits is nine Swift packages side by side in `src/`, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-content/`, what's in the game that isn't code, and where to find it; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-scripts/`, mods' scripts in Lua, over the core alone, which the server and the game run; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone, with only its tests using the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
@@ -264,21 +265,25 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 
 **The game** is what's in-universe, where the player is the mayor and the city speaks for itself. Most of it is on the news ticker, which also carries the tool's notices, such as `Autosaved Joffburg`, and its tips. Both are plain sentences in the tool's voice, in a [colour of their own](docs/text.md#editing-a-table).
 
-- Where the text isn't hardcoded, treat the agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the final lore to the user.
-- Tony Bark's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
+Who lives in it, and what's been going on, is in [City Limits Universe](docs/verse.md). Read it before writing a line.
+
+- **If it's on that page, it's settled. If it's only in the game's text, it's provisional**, and nothing has to agree with it. When a line needs a fact the page doesn't have, keep it vague or ask. Don't add to the page unless Tony Bark asks, and never say who Ishard is or what Draxon looks like above his grin. A mod needn't follow any of it.
+- Treat an agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the lore to Tony Bark.
 - Write it as a newspaper's headline, in the present tense and in title case: `Police Department Underfunded; Officers Share One Car, One Hat`. That goes for the city's messages, disasters, and deals with neighbours too.
 - A disaster's headline is serious. It says what struck, then what it's doing or what residents are told, and has to be so wherever it strikes and for as long as it lasts.
 - A headline about the mayor's action names the mayor, as in `Mayor Ann Backs Out Of Deal`, by what the game calls them, which is `Mayor` alone for one with no name. It's the mayor's action when the player chose it and could have chosen otherwise, such as taking, refusing, or breaking a deal. What follows from the choice, or happens by itself, is the city's or its residents', as in `TPaw Warehouse Opens In Joffburg`, and so is what the calendar or a disaster ends.
 - An advisor briefs the mayor, and is the one voice in the game that says what to do. Two short paragraphs: what's happening and why, then what to do about it, with what each choice costs. The headline has the joke, so the advice is plain. Their character is in what they recommend, such as Zack Casey's trains, with a dry line at most.
-- An advisor's opinion of a petition is one short paragraph that opens with what they believe or care about, says what it means for the city, and ends with their verdict: `Small change adds up, and this adds up to $60 a year. Shops will be slower to open, but we can carry that better than a shortfall. I'd sign it.` Kit Welsh starts from the money, Ciara Diamond from the land, and Zack Casey from the trip.
+- An advisor's opinion of a petition is one short paragraph that opens with what they believe or care about, says what it means for the city, and ends with their verdict: `Small change adds up, and this adds up to $60 a year. Shops will be slower to open, but we can carry that better than a shortfall. I'd sign it.` Scott Yates starts from the money, Ciara Bellum from the land, and Zack Casey from the trip.
 - Advisors are biased and never wrong. Check what they say against the simulation, and use the city's own figures.
 - A petitioner speaks for a group, in earnest, to the mayor's face. The group's name and what they argue are the joke, not stories about themselves. Two short paragraphs again: what's wrong in the city, then what they want and what comes of not getting it.
 - News that needs the player's attention says what's wrong first, and jokes after, if at all.
 - Foreshadow with an ordinary story. `Campfire Season Opens In Woods Beside New Homes` never mentions a fire to come.
-- The citizens are animals, and they're people: nobody is a pet, and a species is only who someone is, as in `Penguin Arrives At Beach Party Overdressed, As Usual`.
 - The whole game is comically serious. Nobody in it knows they're funny, so nobody winks, and the joke is how seriously they take it. Disasters are only serious.
-- Report nonsense with a straight face. The *Pawprint Press* is dignified about trifles, its rival the *Scratching Post* prints first and checks later, and a raccoon has a column. FNN, the cable news, covers the neighbours, or a region's cities. It's on day and night, and its jokes are about filling the time; ordinary news is the papers', and a disaster is never FNN's, since the game's own alerts take the ticker over.
-- Write new lines rather than borrowing another game's.
+- The citizens are animals, and they're people, with jobs and mortgages. Nobody is a pet or owns one, and a species is only who someone is, as in `Penguin Arrives At Beach Party Overdressed, As Usual`.
+- The world is much like ours. Being familiar matters more than being realistic.
+- The mayor and the city are the player's. Never decide the mayor's character or past, or the city's history.
+- Report nonsense with a straight face, in the manner of whoever is reporting it. FNN's lines are about the neighbours, or a region's cities, and about filling the time. Ordinary news is the papers', and a disaster is never FNN's, since the game's own alerts take the ticker over.
+- Write new lines rather than borrowing another game's. A nod is fine.
 
 ### Credits
 
@@ -320,8 +325,9 @@ A band is one part of a release, such as its scripting, that's worth having with
 Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit. `GitVersion.txt` holds the base version, and every commit counts up the patch number. See [Versions and feature bands](#versions-and-feature-bands). `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
-- `docs/ROADMAP.md` and `docs/scorecard.md`: tick what landed or take it off the open list, with evidence, and add a revision-history line. Both cover 0.6 on, with no percentages or estimates. 0.9 is for the advisors, the petitioners, and polish. Leave scope decisions to Tony Bark.
-- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, `docs/console.md`, and the schemas when a format or a command changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats, roadmap, scorecard, and changelog from before 0.6, and stays as it is.
+- `docs/ROADMAP.md` and `docs/scorecard.md`: keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has 1.0's rows, with evidence, and whatever isn't finished; one from before 1.0 is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to Tony Bark.
+- `docs/verse.md`: only when Tony Bark asks.
+- `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, `docs/console.md`, and the schemas when a format or a command changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and changelog from before 0.6, and the roadmaps and scorecards from before 1.0, and stays as it is.
 - `docs/architecture.md` when a package, a session, or the way a city or a region runs changes.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 

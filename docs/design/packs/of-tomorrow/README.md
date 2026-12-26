@@ -1,9 +1,18 @@
-# City Limits of Tomorrow
+# City Limits of Tomorrow (WIP)
 
 City Limits of Tomorrow is a game pack or mini-expansion that fleshes out TPaw.
 
-Draxon gets a face, sort of. You see his smile and his suit that he constantly adjusts in your presence. TPaw is a LexCorp-style giant whose bestselling product was the MultiPhone. 
+## Premise
 
-Since then, Draxon's products have grown as ridiculously elaborate as his plans to win over the mayor's approval.
+TPaw's MultiPhone was such a smash hit that Draxon Tigerpaw doesn't know how to top it. His attempts to outdo himself are just as elaborate as his everyday schemes to win over the mayor.
 
-The news ticker becomes tweets.
+Aside from his big shiny teeth, Draxon is basically faceless. This is both intentional and not. I've never really figured out what he actually looks like, but I also think this works in the game's favour because it leaves the player to guess.
+
+Tweets replace the Ishard filler with a new tech reviewer turned film and TV show critic, Milo, because TPaw got into the entertainment business.
+
+## Features
+
+- New sprites: TPaw Tower and Store.
+	- The Micropolis sprite used for TPaw's Warehouse is replaced with Of Tomorrow's, for everyone, with or without the pack.
+- Product launches galore: MultiPhone 2000, 3000, … XP? You never know what the next model will be named, let alone what it'll do.
+	- The whole "Multi" family: MultiTab, MultiWatch, MultiSpeaker, and that's just the tip of the iceberg.

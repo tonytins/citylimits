@@ -94,10 +94,10 @@ We'd like {ordinance}. Please hurry, before somebody changes their mind.^
 110.financeOnEarner ^Money coming in is the pleasant half of my job, and this brings in {money} a year. If you can live with what else it does, {mayor}, so can the budget. I'm for it.^
 111.financeOnCost ^I'm slow to agree to a bill that comes back, and this costs {money} a year, every year. If you want what it does more than you want the money, {mayor}, I'll make room for it. Otherwise, I'd pass.^
 112.financeOnFree ^I judge these by what they do to the budget, and this costs nothing. I've no objection.^
-113.planningOnHelp ^A change should leave {city} better than it found it. I've looked at what this one does, and all of it helps. I'm for it.^
+113.planningOnHelp ^Everything is sold as an improvement. I've looked at what this one does, and for once, all of it is. I'm for it.^
 114.planningOnHarm ^Set the money aside, and look at what's left. All this does is make something in {city} worse, {mayor}, and I can't support that.^
-115.planningOnMixed ^Very little comes to a city without a cost. This helps one thing and hurts another, so it comes down to which matters more to {city} now. That one's yours to decide, {mayor}.^
-116.planningOnNoEffect ^I look at what a change does to the city around it, and I can't see that this does anything. I've no view on it.^
+115.planningOnMixed ^Nobody mentions the cost first, so I will. This hurts one thing and helps another, and it comes down to which matters more to {city} now. That one's yours to decide, {mayor}.^
+116.planningOnNoEffect ^I've looked, and I can't see that this does anything. That puts it ahead of some. I've no view on it.^
 117.transportOnLessTraffic ^Every car off the road makes room for somebody else. This takes traffic off the roads, and that's most of what I ask for. I'm for it.^
 118.transportOnMoreTraffic ^It's much easier to add traffic than to get rid of it. This puts more on the roads, {mayor}, and we'd have to build to make up for it. I'd turn it down.^
 119.transportOnSameTraffic ^I ask the same thing about everything: how will people get around? This doesn't change the answer. I'll sit this one out.^

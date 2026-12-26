@@ -1,10 +1,10 @@
 # Archive
 
-What's left of the C# build, 0.1 to 0.5: its file formats, its roadmap and scorecard, its changelog, and its first top bar.
+What's been put away: the C# build's file formats, roadmap, scorecard, changelog, and first top bar, from 0.1 to 0.5, and the roadmap and scorecard of 0.6 to 0.9, the Swift build before 1.0.
 
-**The numbers look backwards.** City format 2.0 is older than version 1. Version 1 isn't an update to 2.0; it's a new format that starts its own count, with names of its own: `.ctyx` and `.ctyf` in place of `.cl` and `.fcl`. The names came in shortly before the format, so [a few 2.0 saves](./saves-2.0.md) have them too.
+**The formats' numbers look backwards.** City format 2.0 is older than version 1. Version 1 isn't an update to 2.0; it's a new format that starts its own count, with names of its own: `.ctyx` and `.ctyf` in place of `.cl` and `.fcl`. The names came in shortly before the format, so [a few 2.0 saves](./saves-2.0.md) have them too.
 
-## What happened
+## What happened to the formats
 
 Anyone who mods games knows the headache: the game updates, and everything made for it breaks. CityLimits set out to lessen that with forward compatibility, where an older version of the game can still make sense of a newer file.
 
@@ -18,8 +18,15 @@ What it came down to: **compatibility comes from how a file is laid out, not fro
 
 ## What's here
 
-- [Roadmap, 0.1 to 0.5](./roadmap-0.5.md): the milestones from New Dullsville to Senri, and their history. [The roadmap](../ROADMAP.md) has 0.6 on.
-- [Scorecard, 0.1 to 0.5](./scorecard-0.5.md): what that build did, with the evidence. [The scorecard](../scorecard.md) has today's.
+From 0.6 to 0.9:
+
+- [Roadmap, 0.6 to 0.9](./roadmap-0.9.md): the port to Swift, online play, the files, and the advisors and petitioners, with 1.0's first six bands. [The roadmap](../ROADMAP.md) has what's next.
+- [Scorecard, 0.6 to 0.9](./scorecard-0.9.md): what those versions did, with the evidence. [The scorecard](../scorecard.md) has 1.0's.
+
+From 0.1 to 0.5:
+
+- [Roadmap, 0.1 to 0.5](./roadmap-0.5.md): the milestones from New Dullsville to Senri, and their history.
+- [Scorecard, 0.1 to 0.5](./scorecard-0.5.md): what that build did, with the evidence.
 - [City saves, formats 1.0 to 2.0](./saves-2.0.md): the `.cl` and `.fcl` files. Formats 1.x are from before 0.5, and 2.0 from 0.5 until 0.6.301. Today's are in [The city file](../city-file.md).
 - [JSON scenarios, formats 1.0 to 3.0](./scenarios-3.0.md): today's are in [Scenarios](../scenarios.md).
 - [Changelog, 0.1 to 0.5](./changelog-0.5.md): the C# build. [The changelog](../../changelog.md) has 0.6 on.

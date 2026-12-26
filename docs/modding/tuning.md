@@ -653,8 +653,8 @@ The game's own:
 
 | Advisor | Topics |
 |---|---|
-| `finance`, Kit Welsh | `loan`, `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime`, `safeStreets` |
-| `planning`, Ciara Diamond | `power`, `pollution`, `unpopular`, `housing`, `shops`, `jobs`, `cleanAir`, `popular` |
+| `finance`, Scott Yates | `loan`, `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime`, `safeStreets` |
+| `planning`, Ciara Bellum | `power`, `pollution`, `unpopular`, `housing`, `shops`, `jobs`, `cleanAir`, `popular` |
 | `transport`, Zack Casey | `traffic`, `roads`, `clearRoads` |
 
 `safeStreets`, `cleanAir`, `clearRoads`, and `popular` are good news, for a city of 5000 people or more.
@@ -678,7 +678,7 @@ An `<opinion>` is `on` an ordinance, by its id, a tax cut, as `taxCut`, or [a bu
 
 An opinion reads best when it starts with what the advisor believes or cares about, and ends with where they stand on this one, as the game's do.
 
-The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. They have words on the game's one deal, too. Kit Welsh judges any other by its money, Ciara Diamond by whether its effects help or hurt, and Zack Casey by its traffic, so a mod's ordinance or deal needs no opinions of its own. An advisor from a mod without any has no strong view.
+The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. They have words on the game's one deal, too. Scott Yates judges any other by its money, Ciara Bellum by whether its effects help or hurt, and Zack Casey by its traffic, so a mod's ordinance or deal needs no opinions of its own. An advisor from a mod without any has no strong view.
 
 Advisors change nothing in a city.
 

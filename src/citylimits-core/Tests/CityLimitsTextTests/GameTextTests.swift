@@ -221,7 +221,7 @@ struct GameTextTests {
         #expect(Self.opinion(finance, tax).contains("costs $24 a year, every year"))
         func naps(_ money: Int, _ effects: [OrdinanceEffect: Int]) -> OrdinanceSpec { OrdinanceSpec(id: "naps", name: "Naps", money: money, effects: effects) }
         #expect(Self.opinion(finance, naps(3, [:])).contains("brings in $12 a year") && Self.opinion(finance, naps(0, [:])).contains("costs nothing"))
-        #expect(Self.opinion(planning, naps(0, [.crime: -5, .powerCapacity: 5])).contains("all of it helps"))
+        #expect(Self.opinion(planning, naps(0, [.crime: -5, .powerCapacity: 5])).contains("all of it is"))
         #expect(Self.opinion(planning, naps(0, [.crime: 5, .powerCapacity: -5])).contains("I can't support that"))
         #expect(Self.opinion(planning, naps(0, [.crime: 5, .powerCapacity: 5])).contains("yours to decide"))
         #expect(Self.opinion(planning, naps(0, [.crime: 0])).contains("I've no view"))
@@ -257,7 +257,7 @@ struct GameTextTests {
         let deal = try #require(warehouse.deal)
         func offered() -> Petition { .deal(warehouse, deal) }
         let told = GameText.english.words(for: offered(), in: city, mayor: "Mayor Ann")
-        #expect(told.petitioner == "Draxon Tigerpaw" && told.group == "Chairman, TPaw" && told.wanted == "TPaw Warehouse")
+        #expect(told.petitioner == "Draxon Tigerpaw" && told.group == "CEO, TPaw" && told.wanted == "TPaw Warehouse")
         #expect(told.plea.contains("Mayor Ann") && told.plea.contains("$250 a year") && !told.plea.contains("{") && told.plea.count <= 400)
         #expect(GameText.english.yearlyMoney(of: offered(), in: city) == "$250 a year")
         #expect(GameText.english.nearby(warehouse) == "crime +40, pollution +40")
@@ -269,7 +269,7 @@ struct GameTextTests {
         warehouse.money = -20
         warehouse.influences = [InfluenceSpec(effect: .crime, strength: -10, reach: 1)]
         let changed = opinions()
-        #expect(changed[0].contains("costs $20 a year") && changed[1].contains("all of it helps") && changed[2].contains("doesn't change the answer"))
+        #expect(changed[0].contains("costs $20 a year") && changed[1].contains("all of it is") && changed[2].contains("doesn't change the answer"))
         var moss = AdvisorSpec(id: "moss", name: "Moss")
         moss.opinions = [.init(ordinance: "deal-tpaw-warehouse", words: "{fee} to leave.")]
         #expect(GameText.english.opinion(of: moss, on: offered(), in: city, mayor: "") == "$500 to leave.")

@@ -417,11 +417,11 @@ struct DefinitionTests {
     @Test func theAdvisorsFormerIDsStillFindThem() throws {
         let base = CityDefinitions.base
         let changed = try base.applying([Self.xml("""
-            <advisor id="kit" role="Banker"/><advisor id="ciara" name="Ciara Diamond"/><advisor id="zack" name="Casey"/>
+            <advisor id="kit" role="Banker"/><advisor id="ciara" name="Ciara Bellum"/><advisor id="zack" name="Casey"/>
             <topic id="crime" advisor="zack"/>
             """)])
         #expect(changed.advisors.map(\.id) == ["finance", "planning", "transport"])
-        #expect(changed.advisors.map(\.name) == ["Kit Welsh", "Ciara Diamond", "Casey"] && changed.advisors[0].role == "Banker")
+        #expect(changed.advisors.map(\.name) == ["Scott Yates", "Ciara Bellum", "Casey"] && changed.advisors[0].role == "Banker")
         #expect(changed.advisorTopics.first { $0.id == "crime" }?.advisor == "transport")
         // A region's rules name every advisor and whose each topic is.
         var rules = base.rules { $0 }
@@ -447,7 +447,7 @@ struct DefinitionTests {
                 Mind the  gap.
             </introduction></advisor>
             """)])
-        #expect(changed.advisors.map(\.name) == ["Kit", "Ciara Diamond", "Zack Casey", "Moss"])
+        #expect(changed.advisors.map(\.name) == ["Kit", "Ciara Bellum", "Zack Casey", "Moss"])
         let traffic = try #require(changed.advisorTopics.first { $0.id == "traffic" })
         #expect(traffic == AdvisorTopic(id: "traffic", advisor: "moss", condition: .traffic, limit: .above(60)))
         #expect(changed.advisorTopics.first { $0.id == "taxes" } == AdvisorTopic(id: "taxes", advisor: "finance", condition: .taxRate, limit: .above(9)))

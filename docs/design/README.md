@@ -96,7 +96,7 @@ It's laid out for the smallest window, 800 wide, and its figures widen with the 
 - a pause and play button
 - the date, as a month and a year (`MM/YYYY`), since the calendar counts quarters of a month and not days
 - three speed buttons that double as a meter: one lit is Normal, two Fast, three Super fast
-- a face for the [mayor rating](../ROADMAP.md#09-the-advisors-and-the-petitioners), whose mouth changes as well as its colour. Pointing at it gives the rating, and a click opens the city panel
+- a face for the [mayor rating](../archive/roadmap-0.9.md#09-the-advisors-and-the-petitioners), whose mouth changes as well as its colour. Pointing at it gives the rating, and a click opens the city panel
 - the city's name, which opens the city panel: an overview, the ordinances, and a challenge's goals, on tabs in one size of window
 - the funds, and what the year comes to if nothing changes, green for a gain and red for a loss; they open the budget, as its button at the right end does
 - a residential, commercial, and industrial demand meter, with a letter under each bar, in the zones' own colours, whose bars rise above or fall below a middle line; it opens the demand chart

@@ -60,7 +60,7 @@
     <advice>
       {city} has outgrown its power supply. Buildings in the dark: {figure}. New lines won't help, because there's no more power to send down them.
 
-      We need another plant. Coal is cheaper, but it pollutes what's around it. Nuclear powers far more, with a small risk of something much worse. A neighbour may have power to sell, if we'd rather not build. Whichever you choose, {mayor}, choose soon.
+      We need another plant. Coal is cheaper, and whoever lives beside it pays the difference. Nuclear powers far more, with a small risk of something much worse. A neighbour may have power to sell, if we'd rather not build. Pick one, {mayor}. Waiting won't help.
     </advice>
   </topic>
   <topic id="pollution" advisor="planning" when="pollution" above="60">
@@ -68,14 +68,14 @@
     <advice>
       Pollution averages {figure} out of 255. Most of it comes from industry and coal plants, with traffic adding to it, and it lowers the value of the land it reaches.
 
-      We can choose where it goes. Keep new industry away from homes, near the edge of the map if there's room. It's worth planning now, {mayor}. A factory is much harder to move than to place.
+      It has to go somewhere, {mayor}, and we get to choose where. Keep new industry away from homes, near the edge of the map if there's room. Choose now. Nobody has ever talked a factory into moving.
     </advice>
   </topic>
   <!-- {grievance} is what residents mind the most, and {remedy} what to do about it. -->
   <topic id="unpopular" advisor="planning" when="mayorRating" below="-25">
     <headline>Residents Asked To Rate {mayor}; Several Request Smaller Numbers</headline>
     <advice>
-      Our rating is {figure}, {mayor}. I'm out in the neighbourhoods most days, and people tell me why before I've asked. What they mind most is {grievance}.
+      Our rating is {figure}, {mayor}. People won't say this to your face, so they say it to mine. What they mind most is {grievance}.
 
       {remedy} A rating moves slowly, so give it a year or two.
     </advice>
@@ -83,9 +83,9 @@
   <topic id="housing" advisor="planning" when="residentialDemand" above="1000">
     <headline>Homes Run Short; Otter Family Of Five Rents Bathtub</headline>
     <advice>
-      More people want to live in {city} than we have homes for. If they can't find one here, they'll settle somewhere else.
+      More people want to live in {city} than we have homes for. They won't wait for us. They'll settle somewhere else.
 
-      Zone more residential land, with power and a road that leads to work. Choose somewhere away from the smoke, {mayor}, since clean, green land grows into better neighbourhoods. The people who move in will be here a long time. Let's give them a good view.
+      Zone more residential land, with power and a road that leads to work. Choose somewhere away from the smoke, {mayor}, since clean, green land grows into better neighbourhoods. Put them beside a smokestack, and we'll have this talk again about something else.
     </advice>
   </topic>
   <topic id="shops" advisor="planning" when="commercialDemand" above="750">
@@ -93,15 +93,15 @@
     <advice>
       Residents have money to spend and not enough places to spend it. Shops want to open in {city}, and they're waiting for land.
 
-      Zone more commercial land, as close to the centre of town as you can, because that's where it does best. If the centre is full, {mayor}, take the next streets out before you try the edge of town.
+      Zone more commercial land, as close to the centre of town as you can, because that's where it does best. If the centre is full, {mayor}, take the next streets out before you try the edge of town. Somebody always wants to try the edge of town.
     </advice>
   </topic>
   <topic id="jobs" advisor="planning" when="industrialDemand" above="750">
     <headline>Factories Seek Land; Smokestack Waits In Moving Van</headline>
     <advice>
-      Industry is ready to come to {city}, and there's nowhere to put it. Factories bring work, and work brings people.
+      Industry is ready to come to {city}, and there's nowhere to put it. Factories bring work, and work brings people. Then the people complain about the factories.
 
-      Zone industrial land with power and a road that workers can reach. It will bring pollution as well, {mayor}, so leave some distance between it and the nearest homes. A park in between would be a kindness to both.
+      Zone industrial land with power and a road that workers can reach. It will bring pollution as well, {mayor}, so leave some distance between it and the nearest homes. Put a park in between. It won't fool anybody, but they'll be glad of it.
     </advice>
   </topic>
   <topic id="traffic" advisor="transport" when="traffic" above="60">
@@ -135,16 +135,16 @@
     <advice>
       Pollution averages {figure} out of 255, and {city} is a better place to live for it. Clean land is worth more, and it keeps crime down.
 
-      It won't stay this way by itself. As we grow, {mayor}, keep industry together and away from homes. On a day like this, you can see right to the edge of the map. I'd like to keep it that way.
+      Enjoy it, {mayor}, but don't trust it. The next factory will ask to be the exception, and so will the one after that. Keep industry together and away from homes, and it can stay this way.
     </advice>
   </topic>
   <!-- {praise} is what residents like the most. -->
   <topic id="popular" advisor="planning" when="mayorRating" above="50" people="5000">
     <headline>Stranger Thanks {mayor}; Officials Find No Motive</headline>
     <advice>
-      Our rating is {figure}, {mayor}, and I hear it in every neighbourhood I visit. What people like most is {praise}.
+      Our rating is {figure}, {mayor}. I asked around twice, and people really do mean it. What they like most is {praise}.
 
-      It won't keep by itself. Whoever moves in next will expect the same, so bring roads, power, and stations along as {city} grows. We've earned some patience. I'd rather not spend it.
+      It won't keep by itself. Whoever moves in next will expect the same and thank nobody for it, so bring roads, power, and stations along as {city} grows.
     </advice>
   </topic>
   <topic id="clearRoads" advisor="transport" when="traffic" below="20" people="5000">
