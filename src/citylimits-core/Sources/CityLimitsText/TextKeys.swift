@@ -1171,9 +1171,16 @@ public enum AdvisorText: String, TextKey {
     case planningOnHarm
     case planningOnMixed
     case planningOnNoEffect
-    case transportOnLessTraffic
-    case transportOnMoreTraffic
-    case transportOnSameTraffic
+    case lessTraffic
+    case moreTraffic
+    case fewerFires
+    case moreFires
+    case moreDemand
+    case lessDemand
+    case morePower
+    case lessPower
+    /// Of one that changes nothing they look after.
+    case sitsOut
     /// And of a tax cut, when the rate is so high that a cut is worth more than it costs.
     case financeOnHighTaxCut
     /// What an advisor with no words on it says.

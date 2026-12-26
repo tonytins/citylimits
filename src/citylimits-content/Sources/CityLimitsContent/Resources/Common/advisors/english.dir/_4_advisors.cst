@@ -1,16 +1,17 @@
 // Who the advisors are, and what they think of each petition: what they believe or care about first, and where
-// they stand on it last. Finance starts from the money, planning from the land, and transportation from the trip.
+// they stand on it last. Finance starts from the money, planning from the land, and the community's, whose id
+// is still transport, from the people.
 // {name} is the advisor, {mayor} what the city calls its mayor, and {city} the city. {money} is what an ordinance
 // earns or costs the city in a year, and {taxRate} the tax rate now.
 // The game only says these while the ordinance does what it does here, so an advisor is never wrong about one
 // that's been changed. Then they judge it by what it does.
 
 1.finance.role ^Financial Advisor^
-2.finance.introduction ^Hello, {mayor}. I'm {name}, your financial advisor. I know what {city} earns, what it spends, and which of those is winning. The police and the fire department send me their bills, too.^
+2.finance.introduction ^Hello, {mayor}. I'm {name}, your financial advisor. I know what {city} earns, what it spends, and which of those is winning. I look after the power, too. Nobody thinks about it until it goes out, which is how most people feel about a budget.^
 3.planning.role ^City Planner^
-4.planning.introduction ^{mayor}. I'm {name}, your city planner. Zoning, power, and clean air are mine. So is whatever gets built in the wrong place, which is why I'd like to be asked first.^
-5.transport.role ^Transportation Advisor^
-6.transport.introduction ^Hey, {mayor}. {name}, transportation. I look after the roads, the rails, and everyone stuck between them. For the record, no train has ever circled the block looking for parking.^
+4.planning.introduction ^{mayor}. I'm {name}, your city planner. Zoning, industry, and clean air are mine, and so are the police. So is whatever gets built in the wrong place, which is why I'd like to be asked first.^
+5.transport.role ^Community Advisor^
+6.transport.introduction ^Hey, {mayor}. {name}, community. I look after the fire department, the homes, the shops, and how people get between them. I also play keyboards, so I'm used to setting up and waiting to see who comes.^
 
 // What they think of each ordinance, and of a tax cut.
 7.finance.opinion.salesTax ^Small change adds up, and this adds up to {money} a year. Shops will be slower to open, but we can carry that better than a shortfall. I'd sign it.^
@@ -35,14 +36,27 @@
 26.planning.opinion.tourismPromotion ^People will visit anywhere once. Shops are what bring them back, and this would bring more shops. Zone some commercial land near the centre for them, {mayor}, and I'll support it.^
 27.planning.opinion.industrialPromotion ^Everybody wants the factory, and nobody wants to live beside it. More of them will come, and they'll bring pollution, so pick the place first, well away from homes. I've seen how it goes without a plan. With one, {mayor}, I can support this.^
 28.planning.opinion.taxCut ^Nobody stays for the view if the taxes are bad. Lower them, and homes, shops, and factories will all want in at once, and none of them will wait politely. Have land zoned and ready, {mayor}, and I'm for it.^
-29.transport.opinion.salesTax ^I checked, and it won't change how anybody gets to the shops. I'll sit this one out.^
-30.transport.opinion.incomeTax ^Fewer people will want to move here, and I'll admit that means fewer cars. It's the wrong way to get them. I'd rather give people a train than a reason to stay away, {mayor}. I'm against it.^
+29.transport.opinion.salesTax ^I've played to empty rooms, and nobody ever tells you why they stayed home. This gives shops a reason to open somewhere else, and streets are livelier with shops on them. I'd find the money another way, {mayor}.^
+30.transport.opinion.incomeTax ^A city is whoever decides to stay. Fewer people will want to move here while this lasts, and the ones who go elsewhere won't write to say why. I'm against it, {mayor}.^
 31.transport.opinion.legalizedGambling ^The trip to work should be the dull part of the day. Crime would go up everywhere, and that includes the streets people take to get there. I'd say no.^
 32.transport.opinion.parkingFines ^I've never met a road that was improved by a parked car. This takes traffic off every one in {city}, and it pays {money} a year. Sign it, {mayor}. If you're wondering what to spend the money on, I have a map with some rail on it.^
 33.transport.opinion.neighbourhoodWatch ^People should feel safe on the way to work, however they get there. This brings crime down on every street between here and the office. That's good enough for me.^
-34.transport.opinion.smokeDetectors ^I looked for the traffic in this one, and there isn't any. Fewer fires will start, though, and I can't think of a reason to say no to that. Enact it, {mayor}, and we'll get back to the trains.^
+34.transport.opinion.smokeDetectors ^I come from emergency services on both sides, {mayor}, and the best call is the one nobody has to make. Half as many fires will start by themselves. It doesn't put out the other half, so keep building stations. Sign it.^
 35.transport.opinion.pollutionControls ^Smoke is smoke, whether it comes from a chimney or a tailpipe. This cuts what industry gives off, and does nothing about traffic's share. It's a start, and I'm for it. You know what I'd suggest next, {mayor}.^
 36.transport.opinion.energyConservation ^I like getting more out of what's already running. This does it with power, and a full train does it with people. No objections here.^
-37.transport.opinion.tourismPromotion ^Every new shop is another trip somebody has to make. This brings more of them, so if the centre is busy already, {mayor}, lay the rail first. Then I'm for it.^
+37.transport.opinion.tourismPromotion ^You can't fill a room nobody's heard of. This gets the word out, and more shops will want to open in {city}. They'll need somewhere to do it, {mayor}, so have commercial land ready near the centre. Then I'm for it.^
 38.transport.opinion.industrialPromotion ^Factories bring work, and everybody goes to work at the same time. The roads will feel this one first, every morning. Run some rail to the gate, and you have my support.^
-39.transport.opinion.taxCut ^I'm never sorry to see more passengers. More people will want to come to {city}, and they'll all need a way to get around, so let's build that before they arrive. Go ahead and cut it.^
+39.transport.opinion.taxCut ^It's easier to draw a crowd when the door is cheap. Lower the rate, and more people and shops will want in. They'll need land to settle on and a way to get around, so let's have both ready. Go ahead and cut it, {mayor}.^
+
+// What they say in passing now and then, in place of their introduction, when there's nothing to advise on.
+// All of it is about the gazebo, which was in another city, before this one. What happened is never told, and no
+// two of them remember it the same way.
+40.finance.aside.gazebo ^I've nothing for you today, {mayor}. I'm reading a contract, from start to finish. I've read them all that way since the gazebo.^
+41.finance.aside.gazeboInvoice ^I keep the invoice for the gazebo in my desk, {mayor}. Whenever a bill looks high to me, I take it out and have another look.^
+42.finance.aside.gazeboAgreement ^We agreed not to talk about the gazebo, {mayor}. It was another city and another mayor, and it's paid for.^
+43.planning.aside.gazebo ^Nothing from me today, {mayor}. If something comes up, I'll handle it. I handled the gazebo.^
+44.planning.aside.gazeboFault ^You'll hear that the gazebo was nobody's fault, {mayor}. I let people say so. It's easier on them.^
+45.planning.aside.gazeboPermit ^I'll approve most things if they're in the right place, {mayor}. I don't approve gazebos.^
+46.transport.aside.gazebo ^For the record, {mayor}, no train was anywhere near the gazebo.^
+47.transport.aside.gazeboQuiet ^Quiet in here today, {mayor}. It was quiet before the gazebo, too.^
+48.transport.aside.gazeboStation ^Somebody once asked me for a gazebo beside a station, {mayor}. I said no before they'd finished the word.^

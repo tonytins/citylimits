@@ -19,6 +19,14 @@ extension GameText {
         return (role, filled)
     }
 
+    /// What an advisor might say in passing in place of an introduction: the game's asides, as a mod has
+    /// them, and then the mod's own.
+    public func asides(of advisor: AdvisorSpec, mayor: String, city: String) -> [String] {
+        let games = BaseGame.bundled.advisor(advisor.id)?.asides ?? []
+        let kept = games.filter { aside in !advisor.asides.contains { $0.id == aside.id } }
+        return (kept + advisor.asides).map { Self.filling($0.words, ["{name}": advisor.name, "{mayor}": mayor, "{city}": city]) }
+    }
+
     /// What an advisor says of a topic: its headline, and the advice it opens into, in a
     /// mod's words or the game's. Nil for a topic with neither. `opinion` is what residents think of the
     /// mayor, asked for only when the words tell of it; whoever asks each frame gives one it kept.
@@ -130,18 +138,51 @@ extension GameText {
         }
     }
 
+    /// Whose opinions of a petition are worth hearing, by where they are among the city's advisors: whoever
+    /// looks after what it's about, then anyone else with a stake in what it does, or words of a mod's on it.
+    public static func advisorsToAsk(about petition: Petition, in city: CitySimulation) -> [Int] {
+        let advisors = city.definitions.advisors
+        let issue = petition.spec?.condition
+        // The game has no topic on fires themselves, so they go to whoever has the department.
+        let owner = city.definitions.advisorTopics.first { $0.condition == issue }?.advisor
+            ?? (issue == .fires ? advisors.first { $0.departments.contains(.fire) }?.id : nil)
+        let touched = departments(touchedBy: petition, in: city)
+        let concerned = advisors.indices.filter { index in
+            !advisors[index].departments.isDisjoint(with: touched) || advisors[index].opinions.contains { $0.ordinance == petition.id || $0.ordinance == nil }
+        }
+        guard let first = advisors.firstIndex(where: { $0.id == owner }) ?? concerned.first ?? advisors.indices.first else { return [] }
+        return [first] + concerned.filter { $0 != first }
+    }
+
+    // Whose work a petition changes. Money matters while there isn't enough of it, or wouldn't be after a yes.
+    private static func departments(touchedBy petition: Petition, in city: CitySimulation) -> Set<AdvisorDepartment> {
+        let money = city.yearlyMoney(of: petition), cash = city.estimateBudget().cashFlow
+        let short: Set<AdvisorDepartment> = money != 0 && min(cash, cash + money) < 0 ? [.finance] : []
+        switch petition {
+        // It brings industry too, but it's asked for by those who live and shop here.
+        case .taxCut: return short.union([.community])
+        case .ordinance(let ordinance): return short.union(ordinance.effects.filter { $0.value != 0 }.map(\.key.department))
+        case .deal(let building, _): return short.union(building.influences.filter { $0.strength != 0 }.map { influence in
+            switch influence.effect {
+            case .landValue: .planning
+            case .crime: .police
+            case .pollution: .environment
+            }
+        })
+        }
+    }
+
     /// What an advisor thinks of a petition: a mod's words on it, the game's, a mod's on any, or
     /// what follows from what it does. The game's own words are only for one that does as it does in
     /// the game, so an advisor is never wrong about one a mod changed.
     public func opinion(of advisor: AdvisorSpec, on petition: Petition, in city: CitySimulation, mayor: String) -> String {
         func words(of advisor: AdvisorSpec?, on id: String?) -> String? { advisor?.opinions.first { $0.ordinance == id }?.words }
-        func general(_ trait: String) -> String? { AdvisorText(rawValue: "\(advisor.id)On\(trait)").map { string($0) } }
-        // The game's own words on this one, and what it says of any like it.
-        let own = (Self.isHighTaxCut(petition) ? general("HighTaxCut") : nil)
+        // The game's own words on this one, and what its department says of any like it.
+        let own = (Self.isHighTaxCut(petition) && advisor.departments.contains(.finance) ? string(AdvisorText.financeOnHighTaxCut) : nil)
             ?? (Self.isTheGames(petition) ? words(of: BaseGame.bundled.advisor(advisor.id), on: petition.id) : nil)
         let words =
             words(of: advisor, on: petition.id) ?? own ?? words(of: advisor, on: nil)
-            ?? Self.traits(of: petition).lazy.compactMap(general).first ?? string(AdvisorText.opinion)
+            ?? string(Self.stockOpinion(of: advisor, on: petition))
         return Self.filling(words, Self.moneyValues(of: petition, in: city).merging([
             "{name}": advisor.name, "{mayor}": mayor, "{city}": city.name, "{ordinance}": wanted(petition), "{taxRate}": "\(city.budget.taxRate)",
         ]) { $1 })
@@ -165,22 +206,54 @@ extension GameText {
         if case .taxCut(let cut) = petition { cut.from > CitySimulation.highestFairTax } else { false }
     }
 
-    private static func traits(of petition: Petition) -> [String] {
-        switch petition {
-        case .taxCut: []
-        case .ordinance(let ordinance): traits(of: ordinance)
-        case .deal(let building, _): traits(of: building)
+    // What's said by whoever has the first of an advisor's departments with something to say of it.
+    private static func stockOpinion(of advisor: AdvisorSpec, on petition: Petition) -> AdvisorText {
+        let theirs = AdvisorDepartment.allCases.filter(advisor.departments.contains)
+        if let words = theirs.lazy.compactMap({ stockOpinion(of: $0, on: petition) }).first { return words }
+        return theirs.contains { ![.health, .education].contains($0) } ? .sitsOut : .opinion
+    }
+
+    private static func stockOpinion(of department: AdvisorDepartment, on petition: Petition) -> AdvisorText? {
+        let effects: [OrdinanceEffect: Int] = switch petition {
+        case .ordinance(let ordinance): ordinance.effects
+        case .taxCut(let cut): cut.effects
+        case .deal: [:]
+        }
+        func on(_ effect: OrdinanceEffect, more: AdvisorText, less: AdvisorText) -> AdvisorText? {
+            effects[effect].flatMap { $0 == 0 ? nil : $0 > 0 ? more : less }
+        }
+        switch department {
+        case .finance: return money(of: petition) == 0 ? .financeOnFree : money(of: petition) > 0 ? .financeOnEarner : .financeOnCost
+        case .utilities: return on(.powerCapacity, more: .morePower, less: .lessPower)
+        case .transportation: return on(.traffic, more: .moreTraffic, less: .lessTraffic)
+        case .fire: return on(.fires, more: .moreFires, less: .fewerFires)
+        case .community:
+            // One that trades homes for shops has no plain answer.
+            let demand = Set([on(.residentialDemand, more: .moreDemand, less: .lessDemand), on(.commercialDemand, more: .moreDemand, less: .lessDemand)].compactMap { $0 })
+            return demand.count == 1 ? demand.first : nil
+        case .planning, .environment, .police:
+            let improvements = Set(improvements(of: petition))
+            return improvements.count == 2 ? .planningOnMixed : improvements.first.map { $0 ? .planningOnHelp : .planningOnHarm } ?? .planningOnNoEffect
+        case .health, .education: return nil
         }
     }
 
-    // As an ordinance's, by the building's money and what it does to the land around it. It has no traffic of its own.
-    private static func traits(of building: BuildingSpec) -> [String] {
-        let influences = building.influences.filter { $0.strength != 0 }
-        let good = influences.contains { ($0.strength > 0) == ($0.effect == .landValue) }, bad = influences.contains { ($0.strength > 0) != ($0.effect == .landValue) }
-        return [
-            building.money == 0 ? "Free" : building.money > 0 ? "Earner" : "Cost", "SameTraffic",
-            good && bad ? "Mixed" : good ? "Help" : bad ? "Harm" : "NoEffect",
-        ]
+    // What the city would earn from it, or less than nothing for one that costs.
+    private static func money(of petition: Petition) -> Int {
+        switch petition {
+        case .ordinance(let ordinance): ordinance.money
+        case .deal(let building, _): building.money
+        case .taxCut: -1
+        }
+    }
+
+    // Whether each thing it changes is for the better.
+    private static func improvements(of petition: Petition) -> [Bool] {
+        switch petition {
+        case .ordinance(let ordinance): ordinance.effects.filter { $0.value != 0 }.map { ($0.value > 0) == $0.key.isGood }
+        case .taxCut(let cut): cut.effects.filter { $0.value != 0 }.map { ($0.value > 0) == $0.key.isGood }
+        case .deal(let building, _): building.influences.filter { $0.strength != 0 }.map { ($0.strength > 0) == ($0.effect == .landValue) }
+        }
     }
 
     /// What a building does to the land around it, in a line, or nil for nothing.
@@ -190,19 +263,6 @@ extension GameText {
             return "\(name) \(influence.strength > 0 ? "+" : "")\(influence.strength)"
         }
         return around.isEmpty ? nil : around.joined(separator: ", ")
-    }
-
-    // What an advisor can go by when they've no words on an ordinance: each of the game's has words
-    // on one of the three, so which one they care about is up to the text.
-    private static func traits(of ordinance: OrdinanceSpec) -> [String] {
-        let traffic = ordinance.amount(of: .traffic)
-        let effects = ordinance.effects.filter { $0.value != 0 }
-        let good = effects.contains { ($0.value > 0) == $0.key.isGood }, bad = effects.contains { ($0.value > 0) != $0.key.isGood }
-        return [
-            ordinance.money == 0 ? "Free" : ordinance.money > 0 ? "Earner" : "Cost",
-            traffic == 0 ? "SameTraffic" : traffic < 0 ? "LessTraffic" : "MoreTraffic",
-            good && bad ? "Mixed" : good ? "Help" : bad ? "Harm" : "NoEffect",
-        ]
     }
 
     /// What a tax cut changes, such as "12% to 10%".

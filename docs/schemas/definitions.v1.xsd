@@ -345,14 +345,46 @@
           </xs:sequence>
         </xs:complexType>
       </xs:element>
+      <!-- What they say now and then in place of their introduction. One with the id of the game's replaces it. -->
+      <xs:element name="asides" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="aside" minOccurs="0" maxOccurs="16">
+              <xs:complexType>
+                <xs:simpleContent>
+                  <xs:extension base="speech"><xs:attribute name="id" type="lettersAndDigits" use="required"/></xs:extension>
+                </xs:simpleContent>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
     </xs:all>
     <xs:attribute name="id" type="lettersAndDigits" use="required"/>
     <xs:attribute name="name" type="words"/>
     <xs:attribute name="role" type="words"/>
     <!-- A PNG in the mod's folder, 50 by 50 or 100 by 100 pixels. -->
     <xs:attribute name="portrait" type="xs:string"/>
+    <!-- What they look after, taken from whoever had it. -->
+    <xs:attribute name="departments">
+      <xs:simpleType><xs:list itemType="department"/></xs:simpleType>
+    </xs:attribute>
   </xs:complexType>
-  <!-- One of the game's, such as traffic, to change it, or a new one, which needs an advisor, a when, a
+  <xs:simpleType name="department">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="finance"/>
+      <xs:enumeration value="utilities"/>
+      <xs:enumeration value="transportation"/>
+      <xs:enumeration value="fire"/>
+      <xs:enumeration value="community"/>
+      <xs:enumeration value="planning"/>
+      <xs:enumeration value="environment"/>
+      <xs:enumeration value="police"/>
+      <xs:enumeration value="health"/>
+      <xs:enumeration value="education"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <!-- One of the game's, such as traffic, to change it, or a new one, which needs a department, a when, a
        headline, and advice. The headline and the advice go together. -->
   <xs:complexType name="topic">
     <xs:all>
@@ -360,6 +392,9 @@
       <xs:element name="advice" type="speech" minOccurs="0"/>
     </xs:all>
     <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+    <!-- Whose it is: whoever has a department, or an advisor by their id. Each takes the other's names too,
+         and with both, the department counts, and the advisor is for versions before 1.0.611. -->
+    <xs:attribute name="department" type="lettersAndDigits"/>
     <xs:attribute name="advisor" type="lettersAndDigits"/>
     <xs:attribute name="when" type="condition"/>
     <xs:attribute name="above" type="xs:integer"/>

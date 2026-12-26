@@ -17,7 +17,7 @@ A release is split into [feature bands](../AGENTS.md#versions-and-feature-bands)
 | 1.0.3xx | Hudini's new parts: windows and a main menu that work from the keyboard, and a larger interface |
 | 1.0.4xx | Public services from mods, such as education, and what a building would reach before it's placed |
 | 1.0.5xx | [Scripts](./modding/scripts.md) for mods, in Lua, and solar panels |
-| 1.0.6xx | Scripts that see, change, and say more, and the base game laid out as mods are. It ended on the packages moving into `src/` and the game's content getting one of its own |
+| 1.0.6xx | Scripts that see, change, and say more, and the base game laid out as mods are. It ended on the packages moving into `src/`, [a page for the lore](./verse.md), and advisors who speak up only when they've a stake |
 
 The phases of 1.0's bands up to here are in [the archive](./archive/roadmap-0.9.md#10-a-new-cycle-up-to-106xx) too.
 

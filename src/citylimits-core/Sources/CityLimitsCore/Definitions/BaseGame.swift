@@ -79,6 +79,7 @@ public struct BaseGame: Sendable {
         switch path {
         case .advisor(let id, let part): advisor(id)?[keyPath: part]
         case .opinion(let id, let ordinance): advisor(id)?.opinions.first { $0.ordinance == ordinance }?.words
+        case .aside(let id, let aside): advisor(id)?.asides.first { $0.id == aside }?.words
         case .petitioner(let id, let part): petitioner(id)?[keyPath: part]
         case .topic(let id): topic(id)?.words.map { "\($0.headline)\n\($0.advice)" }
         case .building(let id): told.building(id)?.drawing
@@ -96,6 +97,7 @@ extension CityDefinitions {
     enum WordsPath {
         case advisor(String, KeyPath<AdvisorSpec, String?>)
         case opinion(String, of: String?)
+        case aside(String, id: String)
         case petitioner(String, KeyPath<PetitionerSpec, String?>)
         case topic(String)
         case building(String)
@@ -116,6 +118,7 @@ extension CityDefinitions {
             }
             if let file = advisors[index].portrait, isLeftOut(.art(file, .advisor(id, \.portrait))) { result.advisors[index].portrait = nil }
             result.advisors[index].opinions.removeAll { isLeftOut(.words($0.words, .opinion(id, of: $0.ordinance))) }
+            result.advisors[index].asides.removeAll { isLeftOut(.words($0.words, .aside(id, id: $0.id))) }
         }
         for index in petitioners.indices {
             let id = petitioners[index].id

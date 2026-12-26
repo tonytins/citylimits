@@ -5,7 +5,7 @@ import Raylib
 
 /// One of the city's advisors (`Interface/advisor.uix`), and their advice: on what's in the headline
 /// the player followed, or else on the first of their topics there's something to say about. With
-/// nothing to say, they introduce themselves. It stays open beside the map while the city runs, and
+/// nothing to say, they introduce themselves, or now and then say something in passing. It stays open beside the map while the city runs, and
 /// minimizes.
 @MainActor
 final class AdvisorWindow {
@@ -30,6 +30,13 @@ final class AdvisorWindow {
     // What they're advising on, by its topic's id, for as long as it holds.
     private var openTopic: String?
     private var shown: Shown?
+    // How many visits there are to each one that finds an advisor with something to say in passing.
+    private static let visitsPerAside = 6
+    // Who has introduced themselves, which comes before anything in passing.
+    private var introduced: Set<String> = []
+    // What they say in passing on this visit, and what was said last.
+    private var aside: String?
+    private var lastAside: String?
     // What residents thought of the mayor, and when, as asking takes some counting on the map.
     private var opinion: (at: OpinionMoment, MayorOpinion)?
     /// What the city calls its mayor, whom they speak to.
@@ -56,11 +63,20 @@ final class AdvisorWindow {
     }
 
     private func open(_ advisor: AdvisorSpec, topic: String?, in windows: WindowManager) {
-        (self.advisor, openTopic, opinion) = (advisor, topic, nil)
+        (self.advisor, openTopic, opinion, aside) = (advisor, topic, nil, pickAside(of: advisor))
         refresh()
         windows.open(frame) { [unowned self, unowned windows] event in
             if case .view(.pressed(control: "ok")) = event { windows.close(frame) } else { closeOrMinimize(event, frame, in: windows) }
         }
+    }
+
+    // It's only for show, so it needn't come out the same twice.
+    private func pickAside(of advisor: AdvisorSpec) -> String? {
+        guard !topics().contains(where: { $0.advisor == advisor.id }), !introduced.insert(advisor.id).inserted else { return nil }
+        guard Int.random(in: 0..<Self.visitsPerAside) == 0 else { return nil }
+        let picked = gameText.asides(of: advisor, mayor: mayorTitle(), city: city.name).filter { $0 != lastAside }.randomElement()
+        lastAside = picked ?? lastAside
+        return picked
     }
 
     /// Puts what they say in step with the city. Call each frame while it's open.
@@ -74,7 +90,8 @@ final class AdvisorWindow {
         let words = gameText.words(for: advisor, mayor: mayor, city: city.name)
         // Every topic has words: the game's, or its mod's.
         let advice = topic.flatMap { gameText.advice(on: $0, in: city, mayor: mayor, opinion: currentOpinion) }
-        let now = Shown(advisor: advisor.id, role: words.role, headline: advice?.headline, words: advice?.advice ?? words.introduction)
+        let passing = city.disastersUnderWay.isEmpty ? aside : nil
+        let now = Shown(advisor: advisor.id, role: words.role, headline: advice?.headline, words: advice?.advice ?? passing ?? words.introduction)
         guard now != shown else { return }
         shown = now
         frame.title = now.role

@@ -262,6 +262,7 @@ struct DefinitionTests {
                 3.moss.opinion ^Later.^
                 4.moss.opinion.salesTax ^Never.^
                 5.finance.opinion.deal-vault ^Is it locked?^
+                6.moss.aside.snail ^I won.^
                 """)
             try mod("a-good", "_5_topics", "1.greenery.advice ^Lay a park^\n2.traffic.headline ^Cars!^\n3.traffic.advice ^Fewer.^")
             try mod("a-good", "_6_petitioners", "1.fern.plea ^Please, {mayor}.^\n2.fern.name ^Fern H.^\n3.fern.group ^Leaves^\n4.fern.thanks ^Ta.^\n5.fern.grumble ^Hm.^")
@@ -289,7 +290,7 @@ struct DefinitionTests {
             #expect(definitions.infrastructure.notes["road"]?.description == "Goes places" && definitions.infrastructure.notes["bulldozer"] == nil)
             let moss = try #require(definitions.advisors.first { $0.id == "moss" })
             #expect(moss.name == "Moss" && moss.role == "Parks" && moss.introduction == "No hurry, {mayor}.")
-            #expect(moss.opinions == [.init(ordinance: nil, words: "Later."), .init(ordinance: "salesTax", words: "Never.")])
+            #expect(moss.opinions == [.init(ordinance: nil, words: "Later."), .init(ordinance: "salesTax", words: "Never.")] && moss.asides == [.init(id: "snail", words: "I won.")])
             #expect(definitions.advisors.first { $0.id == "finance" }?.opinions == [.init(ordinance: "deal-vault", words: "Is it locked?")])
             func topic(_ id: String) -> AdvisorTopic.Words? { definitions.advisorTopics.first { $0.id == id }?.words }
             #expect(topic("greenery") == .init(headline: "Trees Wanted", advice: "Lay a park") && topic("traffic") == .init(headline: "Cars!", advice: "Fewer."))
@@ -317,7 +318,7 @@ struct DefinitionTests {
           <zoneType id="hotel" on="commercial" name="Hotels"/>
           <building id="vault" on="hospital" name="Vault"><deal petitioner="fern" fee="300"><petition when="budgetTrouble"/></deal></building>
           <publicService id="education" name="Education"/>
-          <advisor id="moss" name="Moss"/>
+          <advisor id="moss" name="Moss"><asides><aside id="snail">We raced.</aside></asides></advisor>
           <topic id="greenery" advisor="moss" when="crime" above="60"><headline>Trees Wanted</headline><advice>Plant some</advice></topic>
         </definitions>
         """
@@ -425,12 +426,55 @@ struct DefinitionTests {
         #expect(changed.advisorTopics.first { $0.id == "crime" }?.advisor == "transport")
         // A region's rules name every advisor and whose each topic is.
         var rules = base.rules { $0 }
-        for (now, then) in [("finance", "kit"), ("planning", "ciara"), ("transport", "zack")] { rules = rules.replacingOccurrences(of: "\"\(now)\"", with: "\"\(then)\"") }
+        for (now, then) in [("finance", "kit"), ("planning", "ciara"), ("transport", "zack")] {
+            for attribute in ["advisor", "<advisor id"] { rules = rules.replacingOccurrences(of: "\(attribute)=\"\(now)\"", with: "\(attribute)=\"\(then)\"") }
+        }
         #expect(rules.contains("\"kit\""))
         #expect(try CityDefinitions(rules: rules, art: URL(fileURLWithPath: "/none")) == base)
         // The same advisor by both ids is one written twice.
         #expect(throws: FormatError.self) { try base.applying([Self.xml("<advisor id=\"kit\"/><advisor id=\"finance\"/>")]) }
     }
+
+    @Test func aDepartmentGoesToWhoeverTakesItLast() throws {
+        let base = CityDefinitions.base
+        func topic(_ id: String, _ definitions: CityDefinitions) throws -> AdvisorTopic { try #require(definitions.advisorTopics.first { $0.id == id }) }
+        // Every department has one advisor, and every topic of the game's has a department.
+        for department in AdvisorDepartment.allCases { #expect(base.advisors.filter { $0.departments.contains(department) }.count == 1, "\(department)") }
+        #expect(base.advisorTopics.allSatisfy { $0.department != nil })
+        let changed = try base.applying([Self.xml(#"<advisor id="moss" name="Moss" departments="environment police"/><advisor id="fern" name="Fern" departments="environment"/>"#)])
+        #expect(changed.advisors.map(\.departments) == [[.finance, .utilities], [.planning], base.advisors[2].departments, [.police], [.environment]])
+        #expect(try topic("pollution", changed).advisor == "fern" && topic("crime", changed).advisor == "moss" && topic("jobs", changed).advisor == "planning")
+        // A later mod's topic goes to whoever has it by then, and what's written out reads the same.
+        let back = try changed.applying([Self.xml(#"<advisor id="planning" departments="environment"/>"#)])
+        #expect(try topic("cleanAir", back).advisor == "planning")
+        for definitions in [changed, back] {
+            #expect(try base.applying(definitions.specFiles()) == definitions)
+            #expect(try CityDefinitions(rules: definitions.rules { $0 }, art: URL(fileURLWithPath: "/none")) == definitions)
+        }
+    }
+
+    /// A region hosted before there were departments says whose each topic is, and nothing else.
+    @Test func aRegionWithNoDepartmentsKeepsItsAdvisorsTopics() throws {
+        let base = CityDefinitions.base
+        let rules = base.rules { $0 }.replacing(/\ departments?="[^"]*"/, with: "").replacing(/(<topic id="crime" advisor=)"planning"/) { "\($0.1)\"finance\"" }
+        #expect(!rules.contains("department"))
+        let read = try CityDefinitions(rules: rules, art: URL(fileURLWithPath: "/none"))
+        #expect(read.advisorTopics.map(\.advisor) == base.advisorTopics.map { $0.id == "crime" ? "finance" : $0.advisor })
+    }
+
+    /// Each of a topic's two attributes takes the other's names, after its own.
+    @Test(arguments: [
+        (#"department="police""#, AdvisorDepartment.police, "planning"), (#"advisor="police""#, .police, "planning"),
+        (#"advisor="finance""#, nil, "finance"), (#"department="finance""#, .finance, "finance"),
+        (#"department="transport""#, nil, "transport"), (#"department="zack""#, nil, "transport"),
+        (#"department="education" advisor="finance""#, .education, "transport"),
+    ] as [(String, AdvisorDepartment?, String)])
+    func aTopicNamesADepartmentOrAnAdvisor(_ owner: String, department: AdvisorDepartment?, advisor: String) throws {
+        let changed = try CityDefinitions.base.applying([Self.xml("<topic id=\"traffic\" \(owner)/>")])
+        let topic = try #require(changed.advisorTopics.first { $0.id == "traffic" })
+        #expect(topic.department == department && topic.advisor == advisor)
+    }
+
     @Test func aModAddsAnAdvisorWhoTakesATopicOver() throws {
         let base = CityDefinitions.base
         let changed = try base.applying([Self.xml("""
@@ -450,10 +494,10 @@ struct DefinitionTests {
         #expect(changed.advisors.map(\.name) == ["Kit", "Ciara Bellum", "Zack Casey", "Moss"])
         let traffic = try #require(changed.advisorTopics.first { $0.id == "traffic" })
         #expect(traffic == AdvisorTopic(id: "traffic", advisor: "moss", condition: .traffic, limit: .above(60)))
-        #expect(changed.advisorTopics.first { $0.id == "taxes" } == AdvisorTopic(id: "taxes", advisor: "finance", condition: .taxRate, limit: .above(9)))
+        #expect(changed.advisorTopics.first { $0.id == "taxes" } == AdvisorTopic(id: "taxes", advisor: "finance", department: .finance, condition: .taxRate, limit: .above(9)))
         #expect(changed.advisorTopics.last == AdvisorTopic(id: "grid", advisor: "moss", condition: .fireFunding, limit: .below(50), people: 300, words: .init(headline: "Trucks Idle", advice: "At {figure}%.")))
         // Changed by what the entry gives, and no more.
-        #expect(changed.advisors[2] == AdvisorSpec(id: "transport", name: "Zack Casey", role: "Conductor", introduction: "All aboard.\n\nMind the gap."))
+        #expect(changed.advisors[2] == AdvisorSpec(id: "transport", name: "Zack Casey", role: "Conductor", introduction: "All aboard.\n\nMind the gap.", departments: base.advisors[2].departments))
         #expect(changed.advisorTopics.count == base.advisorTopics.count + 1)
         #expect(try base.applying(changed.specFiles()) == changed)
         // They change nothing in a city, so a region's log replays without them.
@@ -599,13 +643,17 @@ struct DefinitionTests {
         (#"<ordinance id="salesTax"><levels base="Low"/><levels base="Low"/></ordinance>"#, "line 2, <levels>: is given twice."),
         (#"<advisor id="moss"/>"#, "line 2, <advisor> id: 'moss' isn't an advisor yet. A new one needs a name."),
         (#"<advisor id="finance" portrait="finance.png"/>"#, "line 2, <advisor> portrait: only definitions read from a file can name art."),
+        (#"<advisor id="finance" departments="money"/>"#, "line 2, <advisor> departments: 'money' is not one of finance, utilities, transportation, fire, community, planning, environment, police, health, education."),
+        (#"<topic id="crime" department="money"/>"#, "line 2, <topic> department: 'money' is not one of finance, utilities, transportation, fire, community, planning, environment, police, health, education."),
         (#"<advisor id="finance"><introduction> </introduction></advisor>"#, "line 2, <introduction>: needs 1 to 400 characters, not 0."),
+        (#"<advisor id="finance"><asides><aside>Hm.</aside></asides></advisor>"#, "line 2, <aside> id: is required."),
+        (#"<advisor id="finance"><asides><aside id="a">Hm.</aside><aside id="a">Hm.</aside></asides></advisor>"#, "line 2, <aside>: 'a' is given twice."),
         (#"<topic id="traffic"><headline>Jam</headline></topic>"#, "line 2, <topic>: needs its headline and its advice together."),
-        (#"<topic id="grid" advisor="finance" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs an advisor, a when, a headline, and advice."),
+        (#"<topic id="grid" advisor="finance" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs a department or an advisor, a when, a headline, and advice."),
         (#"<advisor id="Mr Moss" name="Moss"/>"#, "line 2, <advisor> id: 'Mr Moss' needs 1 to 64 letters and digits, starting with a letter."),
-        (#"<topic id="traffic" advisor="moss"/>"#, "line 2, <topic> advisor: 'moss' isn't an advisor."),
+        (#"<topic id="traffic" advisor="moss"/>"#, "line 2, <topic> advisor: 'moss' isn't an advisor or a department."),
         (#"<topic id="traffic" people="-1"/>"#, "line 2, <topic> people: needs a number from 0 to 10000000, not -1."),
-        (#"<topic id="grid" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs an advisor, a when, a headline, and advice."),
+        (#"<topic id="grid" when="brownout"/>"#, "line 2, <topic> id: 'grid' isn't a topic yet. A new one needs a department or an advisor, a when, a headline, and advice."),
         (#"<topic id="traffic" above="9"/>"#, "line 2, <topic> when: is required with above, below, or is."),
         (#"<topic id="traffic" when="never"/>"#, "line 2, <topic> when: 'never' is not one of brownout, crime, pollution, fires, budgetTrouble, loanTrouble, residentialDemand, commercialDemand, industrialDemand, taxRate, population, traffic, roadFunding, fireFunding, policeFunding, funds, month, powerPlants, nuclearPlants, fireStations, policeStations, unpowered, mayorRating, cover:<public service>."),
         (#"<topic id="traffic" when="roadFunding" below="101"/>"#, "line 2, <topic> below: needs a number from 0 to 100, not 101."),

@@ -44,6 +44,7 @@ public enum SpecFormat {
     public static let maxAdvisorTopics = 64
     /// The most opinions one advisor has: one for each ordinance there can be, and one for the rest.
     public static let maxOpinions = maxOrdinances + 1
+    static let maxAsides = 16
     public static let maxPetitioners = 32
     static let maxPetitionFires = 1000
     static let maxTrafficAverage = 1000
@@ -159,6 +160,18 @@ extension AdvisorSpec {
             throw FormatError("\(place): '\(id)' has \(SpecFormat.maxOpinions) opinions, the most there can be.")
         }
         opinions.append(Opinion(ordinance: ordinance, words: words))
+    }
+
+    /// Gives them an aside, in place of any they had by its id.
+    mutating func mention(_ words: String, as id: String, at place: String) throws(FormatError) {
+        if let index = asides.firstIndex(where: { $0.id == id }) {
+            asides[index].words = words
+            return
+        }
+        guard asides.count < SpecFormat.maxAsides else {
+            throw FormatError("\(place): '\(self.id)' has \(SpecFormat.maxAsides) asides, the most there can be.")
+        }
+        asides.append(Aside(id: id, words: words))
     }
 }
 
@@ -639,7 +652,7 @@ extension CityDefinitions {
 
     private static func id(_ entry: inout XMLFields) throws(FormatError) -> String { try validId(try entry.requiredString("id"), at: entry.at("id")) }
 
-    private static func validId(_ id: String, at place: String) throws(FormatError) -> String {
+    static func validId(_ id: String, at place: String) throws(FormatError) -> String {
         guard SpecFormat.isValidOrdinanceId(id) else {
             throw FormatError("\(place): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
         }
@@ -655,13 +668,21 @@ extension CityDefinitions {
             if let introduction = try entry.speech("introduction") { advisor.introduction = introduction }
             if let portrait = try Self.artFile(&entry, "portrait", folder) { advisor.portrait = portrait }
             try Self.addOpinions(to: &advisor, &entry)
+            try Self.addAsides(to: &advisor, &entry)
+        }
+        // Each department has one advisor, so whoever is given one takes it from whoever had it.
+        func give(_ departments: Set<AdvisorDepartment>, to id: String) {
+            for index in advisors.indices {
+                if advisors[index].id == id { advisors[index].departments.formUnion(departments) } else { advisors[index].departments.subtract(departments) }
+            }
         }
         func id(_ entry: inout XMLFields) throws(FormatError) -> String { AdvisorSpec.currentID(try Self.id(&entry)) }
         try Self.each(entries, ids: id) { (entry: inout XMLFields, id: String) throws(FormatError) in
-            let name = try Self.name(&entry)
+            let name = try Self.name(&entry), departments = try Self.departments(&entry)
             if let index = advisors.firstIndex(where: { $0.id == id }) {
                 if let name { advisors[index].name = name }
                 try change(&advisors[index], &entry)
+                give(departments, to: id)
                 return
             }
             guard let name else { throw FormatError("\(entry.at("id")): '\(id)' isn't an advisor yet. A new one needs a name.") }
@@ -671,8 +692,22 @@ extension CityDefinitions {
             var advisor = AdvisorSpec(id: id, name: name)
             try change(&advisor, &entry)
             advisors.append(advisor)
+            give(departments, to: id)
         }
         self.advisors = advisors
+    }
+
+    private static func departments(_ entry: inout XMLFields) throws(FormatError) -> Set<AdvisorDepartment> {
+        var departments = Set<AdvisorDepartment>()
+        for name in entry.strings("departments") ?? [] {
+            guard let department = AdvisorDepartment(rawValue: name) else { throw FormatError("\(entry.at("departments")): \(notADepartment(name))") }
+            departments.insert(department)
+        }
+        return departments
+    }
+
+    private static func notADepartment(_ name: String) -> String {
+        "'\(name)' is not one of \(AdvisorDepartment.allCases.map(\.rawValue).joined(separator: ", "))."
     }
 
     // An opinion replaces the one there on the same ordinance and leaves the rest, so mods can each
@@ -689,21 +724,36 @@ extension CityDefinitions {
         }
     }
 
+    private static func addAsides(to advisor: inout AdvisorSpec, _ entry: inout XMLFields) throws(FormatError) {
+        var seen = Set<String>()
+        for var each in try entry.entries("asides", of: "aside") ?? [] {
+            let id = try id(&each)
+            guard seen.insert(id).inserted else { throw FormatError("\(each.path): '\(id)' is given twice.") }
+            each.finish()
+            try advisor.mention(try SpecFormat.speech(each.tag.text, at: each.path), as: id, at: each.path)
+        }
+    }
+
+    private static func names(of departments: Set<AdvisorDepartment>) -> String? {
+        departments.isEmpty ? nil : AdvisorDepartment.allCases.filter(departments.contains).map(\.rawValue).joined(separator: " ")
+    }
+
     /// What an opinion can be of: an ordinance, a tax cut, or a building's deal.
     static func opinionId(_ id: String, at place: String) throws(FormatError) -> String {
         Petition.buildingID(ofDeal: id) == nil ? try validId(id, at: place) : id
     }
 
     // A topic the definitions have is changed by what an entry gives, as when it goes to another
-    // advisor. One they don't is added, and needs an advisor, a condition, and its words, as the
-    // game has none for it.
+    // advisor. One they don't is added, and needs a department or an advisor, a condition, and its
+    // words, as the game has none for it.
     private mutating func applyTopics(_ entries: [XMLFields]) throws(FormatError) {
         var topics = advisorTopics
         let advisors = self.advisors
+        func runner(of department: AdvisorDepartment) -> String? { advisors.first { $0.departments.contains(department) }?.id }
         try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
-            let advisor = entry.string("advisor").map(AdvisorSpec.currentID)
-            if let advisor, !advisors.contains(where: { $0.id == advisor }) {
-                throw FormatError("\(entry.at("advisor")): '\(advisor)' isn't an advisor.")
+            let owner = try Self.topicOwner(&entry, among: advisors)
+            if let department = owner?.department, runner(of: department) == nil {
+                throw FormatError("\(entry.at("department")): no advisor has '\(department.rawValue)'.")
             }
             let when: (condition: CityCondition, limit: ConditionLimit)? = if entry.has("when") { try Self.condition(&entry) } else { nil }
             let people = try entry.int("people", in: 0...SpecFormat.maxPetitionPopulation)
@@ -712,21 +762,46 @@ extension CityDefinitions {
                 throw FormatError("\(entry.at("when")): is required with above, below, or is.")
             }
             if let index = topics.firstIndex(where: { $0.id == id }) {
-                if let advisor { topics[index].advisor = advisor }
+                if let owner {
+                    topics[index].department = owner.department
+                    if let advisor = owner.advisor { topics[index].advisor = advisor }
+                }
                 if let when { (topics[index].condition, topics[index].limit) = when }
                 if let people { topics[index].people = people }
                 if let words { topics[index].words = words }
                 return
             }
-            guard let advisor, let when, let words else {
-                throw FormatError("\(entry.at("id")): '\(id)' isn't a topic yet. A new one needs an advisor, a when, a headline, and advice.")
+            guard let owner, let when, let words else {
+                throw FormatError("\(entry.at("id")): '\(id)' isn't a topic yet. A new one needs a department or an advisor, a when, a headline, and advice.")
             }
             guard topics.count < SpecFormat.maxAdvisorTopics else {
                 throw FormatError("\(entry.at("id")): '\(id)' would be topic \(topics.count + 1); the most is \(SpecFormat.maxAdvisorTopics).")
             }
-            topics.append(AdvisorTopic(id: id, advisor: advisor, condition: when.condition, limit: when.limit, people: people ?? 0, words: words))
+            topics.append(
+                AdvisorTopic(id: id, advisor: owner.advisor ?? "", department: owner.department, condition: when.condition, limit: when.limit, people: people ?? 0, words: words))
+        }
+        // A department may have changed hands, here or in an <advisor>.
+        for index in topics.indices {
+            if let advisor = topics[index].department.flatMap(runner) { topics[index].advisor = advisor }
         }
         advisorTopics = topics
+    }
+
+    // Whose an entry says a topic is, or nil when it doesn't. Each attribute takes the other's names after
+    // its own. The department counts when there are both: the advisor is then for versions before
+    // departments, which ignore them.
+    private static func topicOwner(_ entry: inout XMLFields, among advisors: [AdvisorSpec]) throws(FormatError) -> (department: AdvisorDepartment?, advisor: String?)? {
+        func advisor(_ name: String) -> String? { advisors.first { $0.id == AdvisorSpec.currentID(name) }?.id }
+        let department = entry.string("department"), named = entry.string("advisor")
+        if let department {
+            if let known = AdvisorDepartment(rawValue: department) { return (known, nil) }
+            guard let advisor = advisor(department) else { throw FormatError("\(entry.at("department")): \(notADepartment(department))") }
+            return (nil, advisor)
+        }
+        guard let named else { return nil }
+        if let advisor = advisor(named) { return (nil, advisor) }
+        guard let known = AdvisorDepartment(rawValue: named) else { throw FormatError("\(entry.at("advisor")): '\(named)' isn't an advisor or a department.") }
+        return (known, nil)
     }
 
     // A petitioner the definitions have is changed by what an entry gives. One they don't is added,
@@ -945,12 +1020,14 @@ extension CityDefinitions {
             }),
             (Self.advisorsFile, advisors.map { advisor in
                 XMLTag(
-                    "advisor", [("id", advisor.id), ("name", advisor.name), ("role", advisor.role), ("portrait", advisor.portrait.flatMap(art))],
+                    "advisor", [("id", advisor.id), ("name", advisor.name), ("role", advisor.role), ("portrait", advisor.portrait.flatMap(art)), ("departments", Self.names(of: advisor.departments))],
                     children: (advisor.introduction.map { [XMLTag("introduction", text: $0)] } ?? []) + (advisor.opinions.isEmpty ? [] : [
                         XMLTag("opinions", children: advisor.opinions.map { XMLTag("opinion", [("on", $0.ordinance)], text: $0.words) })
+                    ]) + (advisor.asides.isEmpty ? [] : [
+                        XMLTag("asides", children: advisor.asides.map { XMLTag("aside", [("id", $0.id)], text: $0.words) })
                     ]))
             } + advisorTopics.map { topic in
-                XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit), ("people", "\(topic.people)")], children: topic.words.map {
+                XMLTag("topic", [("id", topic.id), ("advisor", topic.advisor), ("department", topic.department?.rawValue), ("when", topic.condition.rawValue), Self.attribute(of: topic.limit), ("people", "\(topic.people)")], children: topic.words.map {
                     [XMLTag("headline", text: $0.headline), XMLTag("advice", text: $0.advice)]
                 } ?? [])
             } + petitioners.map { petitioner in

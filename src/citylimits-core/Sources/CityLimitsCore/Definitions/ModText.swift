@@ -24,7 +24,7 @@ enum ModTable: String, CaseIterable {
         case .ordinances: ("an ordinance", "name, description, or petition")
         case .zones: ("a zone", "name or description")
         case .places: ("a building or infrastructure", "name, description, or petition")
-        case .advisors: ("an advisor", "name, role, introduction, or opinion")
+        case .advisors: ("an advisor", "name, role, introduction, opinion, or aside")
         case .topics: ("a topic", "headline or advice")
         case .petitioners: ("a petitioner", "name, group, plea, thanks, or grumble")
         case .services: ("a public service", "name")
@@ -200,7 +200,8 @@ extension CityDefinitions {
         return .used
     }
 
-    // `opinion` is what they think of any ordinance, and `opinion.` and an id, what they think of one.
+    // `opinion` is what they think of any ordinance, `opinion.` and an id, what they think of one, and
+    // `aside.` and an id, something they say in passing.
     private mutating func wordAdvisor(_ words: ModWords) throws(FormatError) -> Wording {
         guard let index = advisors.firstIndex(where: { $0.id == AdvisorSpec.currentID(words.id) }) else { throw words.isNot("an advisor") }
         switch words.part {
@@ -211,6 +212,9 @@ extension CityDefinitions {
         case let part where part.hasPrefix("opinion."):
             let id = try Self.opinionId(String(part.dropFirst("opinion.".count)), at: words.entry)
             try advisors[index].think(try words.speech(), of: id, at: words.entry)
+        case let part where part.hasPrefix("aside."):
+            let id = try Self.validId(String(part.dropFirst("aside.".count)), at: words.entry)
+            try advisors[index].mention(try words.speech(), as: id, at: words.entry)
         default: return .unknownPart
         }
         return .used

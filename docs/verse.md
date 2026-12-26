@@ -8,13 +8,30 @@ The City Limits Universe is a separate continuity from the Casey Universe, which
 
 My characters as advisors. They started out as simple placeholders (reusing some old assets) in an early prototype but became the stars of the show when the project restarted. What they do on the side is closer to their canonical selves.
 
-Ciara is as old as Zack, and partly based on Ms. Bellum from *The Powerpuff Girls*. She was faceless in her first appearance, as a homage, but more so because of the limits of my style at the time.
+There are only three of them for now, so each looks after more than one advisor should.
 
-| Advisor | Job | Starts from | Known for |
-| --- | --- | --- | --- |
-| Scott Yates | Financial advisor | The money | Reads contracts from start to finish, much to Draxon's frustration. You often hear of him making new astronomical discoveries. His street smarts have gotten him out of plenty of random situations. |
-| Ciara Bellum | City planner | The land | Looks after zoning, power, and clean air. She's an accomplished martial artist. Cynical, but handles situations better than most. |
-| Zack Casey | Transportation advisor | The trip | Loves trains, and can get from any subject to rail. He moonlights as a keyboardist with his twin, who's a guitarist. His soft-spoken nature is matched only by his occasional deadpan deliveries. |
+### Scott Yates
+
+Financial Advisor. He looks after the budget, taxes, loans, and power, and starts from the money.
+
+- **On the side:** You often hear of him making new astronomical discoveries. His street smarts have gotten him out of plenty of random situations.
+- **At work:** He reads contracts from start to finish, much to Draxon's frustration.
+
+### Ciara Bellum
+
+City Planner. She looks after zoning, industry, pollution, the police, and crime, and starts from the land.
+
+- **Background:** She's as old as Zack, and partly based on Ms. Bellum from *The Powerpuff Girls*. She was faceless in her first appearance, as a homage, but more so because of the limits of my style at the time.
+- **On the side:** She's an accomplished martial artist.
+- **At work:** Cynical, but handles situations better than most.
+
+### Zack Casey
+
+Community Advisor. He looks after the fire department, homes, shops, roads, and rail, along with health and education when a city has them, and starts from the people.
+
+- **Background:** He comes from emergency services on both sides of the family, and has a twin.
+- **On the side:** He moonlights as a keyboardist with his twin, who's a guitarist. He also loves trains, though they aren't all he talks about.
+- **At work:** His soft-spoken nature is matched only by his occasional deadpan deliveries.
 
 ## TPaw
 

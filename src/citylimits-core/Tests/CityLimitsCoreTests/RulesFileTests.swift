@@ -30,7 +30,7 @@ struct RulesFileTests {
                 <art drawings="a.png" icon="b.png" selectedIcon="c.png"/>
                 <readings><reading label="Rooms" levels="1 2 3 4 5"/></readings>
               </zoneType>
-              <advisor id="moss" name="Moss &amp; Co" role="Gardener" portrait="d.png"><introduction>I'm {name}</introduction></advisor>
+              <advisor id="moss" name="Moss &amp; Co" role="Gardener" portrait="d.png"><introduction>I'm {name}</introduction><asides><aside id="snail">Slow &amp; steady</aside></asides></advisor>
               <advisor id="finance" portrait="e.png"/>
               <topic id="weeds" advisor="moss" when="crime" above="29" people="30"><headline>Weeds &lt;Up&gt;</headline><advice>{figure} of them</advice></topic>
               <zoneType id="cabin" on="residential" name="Cabins" houses="3"/>

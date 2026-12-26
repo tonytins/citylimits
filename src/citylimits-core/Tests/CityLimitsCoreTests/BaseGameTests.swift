@@ -48,7 +48,7 @@ struct BaseGameTests {
 
     // A city goes by neither, so a mod's words and art are told from the game's.
     @Test func whatACityRunsOnHasNoWordsOrArt() {
-        #expect(Self.bundled.definitions.advisors.allSatisfy { $0.role == nil && $0.portrait == nil && $0.opinions.isEmpty })
+        #expect(Self.bundled.definitions.advisors.allSatisfy { $0.role == nil && $0.portrait == nil && $0.opinions.isEmpty && $0.asides.isEmpty })
         #expect(Self.bundled.definitions.buildings.allSatisfy { $0.drawing == nil } && Self.bundled.definitions.advisorTopics.allSatisfy { $0.words == nil })
         #expect(Self.bundled.portraits.count == 3 && Self.bundled.drawings.map(\.id) == ["tpaw-warehouse", "solar-panel"])
         #expect((Self.bundled.portraits + Self.bundled.drawings).allSatisfy { FileManager.default.fileExists(atPath: $0.file.path) })

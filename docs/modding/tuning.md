@@ -51,7 +51,7 @@ Words can go in the XML, beside the numbers, or in tables of their own, as [the 
 | `_2_zones.cst` | A zone's, or a zone type's | `name`, `description` |
 | `_3_places.cst` | A power plant's, service's, facility's, or building's | `name`, `description`, and for a building with [a deal](#deals), `petition` |
 | | Infrastructure's | `description` |
-| `_4_advisors.cst` | An advisor's | `name`, `role`, `introduction`, `opinion` for any ordinance, and `opinion.` with an id for one, such as `opinion.bikeLanes` |
+| `_4_advisors.cst` | An advisor's | `name`, `role`, `introduction`, `opinion` for any ordinance, and `opinion.` with an id for one, such as `opinion.bikeLanes`, and `aside.` with an id, such as `aside.gazebo` |
 | `_5_topics.cst` | A topic's | `headline`, `advice` |
 | `_6_petitioners.cst` | A petitioner's | `name`, `group`, `plea`, `thanks`, `grumble` |
 | `_7_services.cst` | A [public service's](#public-services) | `name` |
@@ -610,20 +610,23 @@ An `<advisor>` with a new id adds one, who needs a `name`. One with the id of an
 | `id` | Who to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
 | `name` | What they're called | 1 to 80 characters |
 | `role` | What they do, under their name. A new one's is `Advisor` | 1 to 80 characters |
+| `departments` | [What they look after](#departments), separated by spaces | From the table below |
 | `portrait` | Their portrait, a PNG in the mod's folder. Without one, a new advisor is a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 54 by 68 in the Meet window, where about a tenth is cut from each side, and at 100 by 100 in their own and beside their opinion |
 | `<introduction>` | What they say when they have no advice open, with `{name}`, `{mayor}`, and `{city}` | 1 to 400 characters |
 | `<opinions>` | [What they think of ordinances](#what-they-think-of-a-petition), an `<opinion>` each | 1 to 400 characters each, 65 in all |
+| `<asides>` | [What they say in passing](#what-they-say-in-passing), an `<aside>` each, with an `id` | 1 to 400 characters each, 16 in all |
 
 In what an advisor or a petitioner says, a blank line starts a new paragraph, and any other line break is a space.
 
 A portrait that is missing or the wrong size doesn't skip the mod: the news ticker names it, and the game's own, or a silhouette, stands in.
 
-A `<topic>` is something one of them raises once it has lasted 30 seconds of play, whatever the speed; in a run with no window, that's two months. The same one isn't raised again for 192 seconds, a year at normal speed, and only if it stopped in between. One with the id of a topic there already changes what it gives, so the example's first hands `traffic` to Moss, who says what Zack Casey would, unless it gives words too. One with a new id adds a topic, and needs an `advisor`, a `when`, a `<headline>`, and `<advice>`. There can be 64 in all.
+A `<topic>` is something one of them raises once it has lasted 30 seconds of play, whatever the speed; in a run with no window, that's two months. The same one isn't raised again for 192 seconds, a year at normal speed, and only if it stopped in between. One with the id of a topic there already changes what it gives, so the example's first hands `traffic` to Moss, who says what Zack Casey would, unless it gives words too. One with a new id adds a topic, and needs a `department` or an `advisor`, a `when`, a `<headline>`, and `<advice>`. There can be 64 in all.
 
 | In `<topic>` | What it changes | Limits |
 |---|---|---|
 | `id` | Which topic to change, from the table below, or a new one's | 1 to 64 letters and digits, starting with a letter |
-| `advisor` | Whose it is | An advisor's id |
+| `department` | Whose it is, by [department](#departments) | One in the table below |
+| `advisor` | Whose it is, by name | An advisor's id |
 | `when`, `above`, `below`, `is` | When it's raised | As [a petition's](#when-residents-ask-for-one), without `never` |
 | `people` | The fewest people a city has before it's raised, so a village with no crime isn't news. A new topic's is 0 | 0 to 10 000 000 |
 | `<headline>` | What's on the ticker, and in the advisor's window, which shortens one too wide for it. It goes with `<advice>` | 1 to 120 characters |
@@ -649,21 +652,68 @@ Three more go in the advice, about the mayor's rating:
 
 Anything else in braces is left as it is.
 
-The game's own:
+### Departments
 
-| Advisor | Topics |
-|---|---|
-| `finance`, Scott Yates | `loan`, `budget`, `taxes`, `fireFunding`, `policeFunding`, `crime`, `safeStreets` |
-| `planning`, Ciara Bellum | `power`, `pollution`, `unpopular`, `housing`, `shops`, `jobs`, `cleanAir`, `popular` |
-| `transport`, Zack Casey | `traffic`, `roads`, `clearRoads` |
+An advisor looks after some departments, and each department's topics go to whoever has it. Giving yours one is all it takes to hand them its topics, and its petitions:
+
+```xml
+<advisor id="moss" name="Moss" departments="environment"/>
+<topic id="noSchools" department="education" when="cover:education" below="40">
+  <headline>Pupils Sent Home; No Home Room Found</headline>
+  <advice>Schools reach {figure}% of residents, {mayor}. Build one where the most people go without.</advice>
+</topic>
+```
+
+| Department | The game's topics | Whose it is |
+|---|---|---|
+| `finance` | `loan`, `budget`, `taxes` | Scott Yates |
+| `utilities` | `power` | Scott Yates |
+| `planning` | `unpopular`, `jobs`, `popular` | Ciara Bellum |
+| `environment` | `pollution`, `cleanAir` | Ciara Bellum |
+| `police` | `policeFunding`, `crime`, `safeStreets` | Ciara Bellum |
+| `fire` | `fireFunding` | Zack Casey |
+| `transportation` | `traffic`, `roads`, `clearRoads` | Zack Casey |
+| `community` | `housing`, `shops` | Zack Casey |
+| `health`, `education` | None. They're for mods' [public services](#public-services) | Zack Casey |
+
+- A department has one advisor. Whoever is given one takes it, and with two mods, the later has it. `departments` never takes one away from the advisor it's on.
+- They say the game's words on its topics unless your mod has its own.
+- `advisor` still gives a topic to one person, who keeps it whoever has its department.
+- Each attribute takes the other's names too, after its own: `advisor="police"` is the department, as no advisor has that id, and `department="moss"` is Moss.
+- Departments were added in 1.0.611, and older versions ignore them. For a new topic to load there, give it an `advisor` the game has as well: with both, the department counts from 1.0.611 on.
 
 `safeStreets`, `cleanAir`, `clearRoads`, and `popular` are good news, for a city of 5000 people or more.
 
 An advisor's window has one piece of advice at a time: what the headline was about, or, opened from Meet, the first of their topics that holds, in the order they're written, the game's before a mod's. With none, they introduce themselves.
 
+### What they say in passing
+
+```xml
+<advisor id="moss">
+  <asides>
+    <aside id="snail">I raced a snail once, {mayor}. We're still not sure who won.</aside>
+  </asides>
+</advisor>
+```
+
+An advisor with nothing to advise on sometimes says one of these instead of introducing themselves, about one visit in six. It never happens the first time they're met, or during a disaster. An `<aside>` can use `{name}`, `{mayor}`, and `{city}`. It joins those the advisor has, or replaces the one with its `id`. The base game's are in `advisors/english.dir`.
+
 ### What they think of a petition
 
-With a petition open, the mayor can ask the advisors about it, one after another, starting with whoever looks after its issue.
+With a petition open, the mayor can ask an advisor about it. The first is whoever looks after its issue. Next Advisor brings in anyone else with a stake in it, and isn't there when nobody has one:
+
+| Department | Has a stake in |
+|---|---|
+| `finance` | Money, when the city is losing it, or would be after a yes |
+| `utilities` | What the power plants can power |
+| `planning` | Industry's demand, and land value |
+| `environment` | Pollution |
+| `police` | Crime |
+| `fire` | Fires |
+| `transportation` | Traffic |
+| `community` | Homes' and shops' demand, and a tax cut |
+
+So does anyone a mod gives an opinion on it. An opinion with no `on` counts for every petition.
 
 ```xml
 <advisor id="finance">
@@ -678,7 +728,7 @@ An `<opinion>` is `on` an ordinance, by its id, a tax cut, as `taxCut`, or [a bu
 
 An opinion reads best when it starts with what the advisor believes or cares about, and ends with where they stand on this one, as the game's do.
 
-The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. They have words on the game's one deal, too. Scott Yates judges any other by its money, Ciara Bellum by whether its effects help or hurt, and Zack Casey by its traffic, so a mod's ordinance or deal needs no opinions of its own. An advisor from a mod without any has no strong view.
+The game's three have words on each of its ten ordinances, for as long as those do what they do in the game. They have words on the game's one deal, too. Any other is judged by what it does, in the words of the first department of an advisor's with something to say of it, so a mod's ordinance, deal, or advisor needs no opinions of its own. An advisor with no department that has a say, or only `health` and `education`, has no strong view.
 
 Advisors change nothing in a city.
 

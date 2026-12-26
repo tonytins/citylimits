@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 1.0.611
+
+- **Zack Casey is your Community Advisor.** He looks after the fire department and the demand for homes and shops, as well as the roads and rail. The police and crime are Ciara Bellum's now, and power is Scott Yates'.
+- **Ask an Advisor gets to the point.** You hear from whoever looks after the matter. Next Advisor is only there when someone else has a stake in it, such as Zack Casey when it changes the traffic.
+- **Your advisors go back a while.** When one has nothing to report, they may mention something from before your time. They'd rather not explain.
+- **For modders: advisors have [departments](docs/modding/tuning.md#departments)**, such as `environment` or `education`. Give yours one, and they have its topics and petitions. Topics can name a department in place of an advisor, and mods that name an advisor still work.
+- **For modders: advisors can say things [in passing](docs/modding/tuning.md#what-they-say-in-passing)** too, and an opinion you write for an advisor is always heard.
+
 ## 1.0.610
 
 - **Two of your advisors have new names.** Scott Yates looks after the money, and Ciara Bellum plans the city. They're who Kit Welsh and Ciara Diamond were, with the same jobs and portraits.

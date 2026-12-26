@@ -170,6 +170,59 @@ struct GameTextTests {
         #expect(all[0].contains("$24 a year"))
     }
 
+    /// Whoever looks after the issue is asked, and anyone else only with a stake in it.
+    @Test func onlyThoseWithAStakeAreAskedAboutAPetition() throws {
+        func asked(_ petition: Petition, losing: Bool = false, _ change: (inout CityDefinitions) -> Void = { _ in }) -> [String] {
+            var definitions = CityDefinitions.base
+            change(&definitions)
+            let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1, definitions: definitions)
+            city.census.cityPopulation = 4000
+            city.demand.taxablePopulation = losing ? 0 : 4000
+            city.maps.landValueAverage = 120
+            return GameText.advisorsToAsk(about: petition, in: city).map { definitions.advisors[$0].id }
+        }
+        func games(_ id: String) throws -> Petition { .ordinance(try #require(CityDefinitions.base.ordinance(id))) }
+        #expect(try asked(games("smokeDetectors")) == ["transport"])
+        #expect(try asked(games("parkingFines")) == ["finance", "transport"])
+        #expect(try asked(games("salesTax")) == ["finance", "transport"])
+        #expect(try asked(games("legalizedGambling")) == ["finance", "planning"])
+        #expect(try asked(games("neighbourhoodWatch")) == ["planning"])
+        #expect(try asked(games("tourismPromotion")) == ["transport"])
+        #expect(try asked(.taxCut(#require(TaxCut(from: 9, spec: PetitionSpec(condition: .taxRate))))) == ["finance", "transport"])
+        #expect(try asked(games("energyConservation")) == ["finance"])
+        #expect(try asked(games("smokeDetectors"), losing: true) == ["transport", "finance"])
+        let warehouse = try #require(CityDefinitions.base.building("tpaw-warehouse")), deal = try #require(warehouse.deal)
+        #expect(asked(.deal(warehouse, deal)) == ["finance", "planning"])
+        // A mod's words on it, or on any, are there to be heard, and one with neither isn't asked.
+        for (ordinance, heard) in [("smokeDetectors", true), (nil, true), ("salesTax", false)] as [(String?, Bool)] {
+            let all = try asked(games("smokeDetectors")) { $0.advisors.append(AdvisorSpec(id: "moss", name: "Moss", opinions: [.init(ordinance: ordinance, words: "No.")])) }
+            #expect(all == (heard ? ["transport", "moss"] : ["transport"]))
+        }
+        #expect(try asked(games("salesTax")) { $0.advisors = [] } == [])
+        // And one a mod gives a department is asked as the game's are, and has its words.
+        let moss = AdvisorSpec(id: "moss", name: "Moss", departments: [.utilities]), watch = try #require(CityDefinitions.base.ordinance("energyConservation"))
+        #expect(try asked(games("energyConservation")) { definitions in
+            definitions.advisors[0].departments = [.finance]
+            definitions.advisors.append(moss)
+        } == ["finance", "moss"])
+        #expect(Self.opinion(moss, watch).contains("gets more out of those we have"))
+        #expect(Self.opinion(AdvisorSpec(id: "moss", name: "Moss", departments: [.health]), watch).contains("no strong view"))
+    }
+
+    @Test func advisorsHaveSomethingToSayInPassing() {
+        for advisor in CityDefinitions.base.advisors {
+            let said = GameText.english.asides(of: advisor, mayor: "Mayor Ann", city: "Senri")
+            #expect(!said.isEmpty && said.allSatisfy { !$0.contains("{") })
+        }
+        let games = GameText.english.asides(of: CityDefinitions.base.advisors[0], mayor: "", city: "").count
+        // A mod's joins the game's, or takes the place of one.
+        var finance = CityDefinitions.base.advisors[0]
+        finance.asides = [.init(id: "gazebo", words: "What gazebo, {mayor}?"), .init(id: "snail", words: "{name} of {city}")]
+        let said = GameText.english.asides(of: finance, mayor: "Mayor Ann", city: "Senri")
+        #expect(said.count == games + 1 && said.suffix(2) == ["What gazebo, Mayor Ann?", "\(finance.name) of Senri"])
+        #expect(GameText.english.asides(of: AdvisorSpec(id: "moss", name: "Moss"), mayor: "", city: "").isEmpty)
+    }
+
     /// Before a loan, the advice goes by the city's figures and every one of them is filled in.
     @Test func aLoanIsWarnedAgainstInTheCitysFigures() throws {
         let lender = try #require(CityDefinitions.base.lender("acorn"))
@@ -226,7 +279,12 @@ struct GameTextTests {
         #expect(Self.opinion(planning, naps(0, [.crime: 5, .powerCapacity: 5])).contains("yours to decide"))
         #expect(Self.opinion(planning, naps(0, [.crime: 0])).contains("I've no view"))
         #expect(Self.opinion(transport, naps(0, [.traffic: -5])).contains("I'm for it") && Self.opinion(transport, naps(0, [.traffic: 5])).contains("I'd turn it down"))
-        #expect(Self.opinion(transport, naps(0, [.fires: -5])).contains("sit this one out"))
+        for (effects, words) in [
+            ([.fires: -5], "Fewer fires"), ([.fires: 5], "More fires"), ([.commercialDemand: 5], "more of them will want"), ([.residentialDemand: -5], "fewer of them will want"),
+            ([.residentialDemand: 5, .commercialDemand: -5], "sit this one out"), ([.crime: -5], "sit this one out"),
+        ] as [([OrdinanceEffect: Int], String)] {
+            #expect(Self.opinion(transport, naps(0, effects)).contains(words), "\(words)")
+        }
     }
 
     @Test func aTaxCutIsAskedForAndJudgedInWords() throws {
@@ -269,7 +327,7 @@ struct GameTextTests {
         warehouse.money = -20
         warehouse.influences = [InfluenceSpec(effect: .crime, strength: -10, reach: 1)]
         let changed = opinions()
-        #expect(changed[0].contains("costs $20 a year") && changed[1].contains("all of it is") && changed[2].contains("doesn't change the answer"))
+        #expect(changed[0].contains("costs $20 a year") && changed[1].contains("all of it is") && changed[2].contains("sit this one out"))
         var moss = AdvisorSpec(id: "moss", name: "Moss")
         moss.opinions = [.init(ordinance: "deal-tpaw-warehouse", words: "{fee} to leave.")]
         #expect(GameText.english.opinion(of: moss, on: offered(), in: city, mayor: "") == "$500 to leave.")

@@ -41,6 +41,8 @@ final class PetitionWindow {
     private var petition: Petition?
     // The advisor whose opinion is shown, or was last.
     private var asked = 0
+    // Whose opinions there are to hear, settled when the player asks, so nobody comes or goes meanwhile.
+    private var toAsk: [Int] = []
     private var shown: Shown?
     private var shownOpinion: Opinion?
     /// What the city calls its mayor, whom they speak to.
@@ -62,7 +64,6 @@ final class PetitionWindow {
         opinionFrame = Interface.frame(opinionView)
         reply = ReplyWindow(portraits: portraits)
         view.setHidden(advisors.isEmpty, named: "ask")
-        opinionView.setHidden(advisors.count < 2, named: "next")
     }
 
     /// Opens it on a petition, in place of the one it had.
@@ -94,7 +95,9 @@ final class PetitionWindow {
             }
         case "turnDown": answer(.declinePetition(petition.id), to: petition, agreed: false, in: windows)
         case "ask":
-            asked = firstToAsk(about: petition)
+            toAsk = GameText.advisorsToAsk(about: petition, in: city)
+            asked = toAsk.first ?? 0
+            opinionView.setHidden(toAsk.count < 2, named: "next")
             refreshOpinion()
             windows.open(opinionFrame, over: frame) { [unowned self, unowned windows] event in hear(event, in: windows) }
         default: break
@@ -118,16 +121,10 @@ final class PetitionWindow {
         switch event {
         case .closeRequested, .view(.pressed(control: "ok")): windows.close(opinionFrame)
         case .view(.pressed(control: "next")):
-            asked = (asked + 1) % max(advisors.count, 1)
+            asked = toAsk.firstIndex(of: asked).map { toAsk[($0 + 1) % toAsk.count] } ?? asked
             refreshOpinion()
         default: break
         }
-    }
-
-    // Whoever looks after what the petition is about, or else the first of them.
-    private func firstToAsk(about petition: Petition) -> Int {
-        let topic = city.definitions.advisorTopics.first { $0.condition == petition.spec?.condition }
-        return advisors.firstIndex { $0.id == topic?.advisor } ?? 0
     }
 
     /// Puts what they say in step with the city. Call each frame while it's open.

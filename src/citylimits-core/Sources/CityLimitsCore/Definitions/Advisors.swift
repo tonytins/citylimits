@@ -1,3 +1,36 @@
+/// What an advisor can look after. Each has one advisor at a time, who has its topics and is asked about
+/// petitions that change it.
+public enum AdvisorDepartment: String, CaseIterable, Sendable {
+    case finance
+    case utilities
+    case transportation
+    case fire
+    /// Who wants to live or open a shop in the city.
+    case community
+    /// Industry, land value, and the mayor's rating.
+    case planning
+    case environment
+    case police
+    /// The game has nothing on these two. They're for mods' public services.
+    case health
+    case education
+}
+
+extension OrdinanceEffect {
+    /// Who looks after what it changes.
+    public var department: AdvisorDepartment {
+        switch self {
+        case .residentialDemand, .commercialDemand: .community
+        case .industrialDemand: .planning
+        case .crime: .police
+        case .industrialPollution: .environment
+        case .fires: .fire
+        case .powerCapacity: .utilities
+        case .traffic: .transportation
+        }
+    }
+}
+
 /// Someone who advises the mayor. Mods can change the game's and add their own.
 public struct AdvisorSpec: Hashable, Sendable {
     /// Their job rather than their name for the game's own, so one can be renamed or replaced.
@@ -10,6 +43,10 @@ public struct AdvisorSpec: Hashable, Sendable {
     public var portrait: String?
     /// What they think of ordinances, in a mod's words, one to an ordinance.
     public var opinions: [Opinion] = []
+    /// What they say now and then in place of their introduction, in a mod's words, besides the game's own.
+    public var asides: [Aside] = []
+    /// What they look after.
+    public var departments: Set<AdvisorDepartment> = []
 
     /// The game's advisors went by their first names before 0.9.926, and regions and mods from then
     /// still say so.
@@ -24,6 +61,14 @@ public struct AdvisorSpec: Hashable, Sendable {
         public var words: String
 
         public init(ordinance: String?, words: String) { (self.ordinance, self.words) = (ordinance, words) }
+    }
+
+    /// Something said in passing, which has an id so a mod can reword one and leave the rest.
+    public struct Aside: Hashable, Sendable {
+        public var id: String
+        public var words: String
+
+        public init(id: String, words: String) { (self.id, self.words) = (id, words) }
     }
 }
 
@@ -49,8 +94,9 @@ public struct PetitionerSpec: Hashable, Sendable {
 /// one the game has to another advisor.
 public struct AdvisorTopic: Hashable, Sendable {
     public var id: String
-    /// The id of the advisor whose it is.
+    /// The id of the advisor whose it is: whoever has its department, when it has one.
     public var advisor: String
+    public var department: AdvisorDepartment?
     public var condition: CityCondition
     public var limit: ConditionLimit = .isSo
     /// The fewest people a city has before it's worth a word, as a village with no crime isn't.

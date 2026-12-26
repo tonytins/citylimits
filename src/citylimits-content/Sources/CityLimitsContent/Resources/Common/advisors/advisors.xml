@@ -3,8 +3,8 @@
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
   <!-- An id is a job rather than a name, so an advisor can be renamed or replaced. What they say of themselves and of
-       each ordinance is in english.dir. -->
-  <advisor id="finance" name="Scott Yates" portrait="art/finance.png"/>
-  <advisor id="planning" name="Ciara Bellum" portrait="art/planning.png"/>
-  <advisor id="transport" name="Zack Casey" portrait="art/transport.png"/>
+       each ordinance is in english.dir. Whoever has a department has its topics. -->
+  <advisor id="finance" name="Scott Yates" portrait="art/finance.png" departments="finance utilities"/>
+  <advisor id="planning" name="Ciara Bellum" portrait="art/planning.png" departments="planning environment police"/>
+  <advisor id="transport" name="Zack Casey" portrait="art/transport.png" departments="transportation fire community health education"/>
 </definitions>
