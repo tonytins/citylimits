@@ -238,8 +238,9 @@ As feature bands of their own, in this order:
   - [ ] Phase 2: see and hear more of the city.
   - [ ] Phase 3: change more of it: lines in the budget, effects that last a while, and the groundwork for unlocks, where nobody sees it.
   - [ ] Phase 4: speak up, with headlines, questions, and a window of a mod's own. Questions are for a city played alone at first.
-  - [ ] Phase 5: a Film Commission, an example that ships with the game, switched off at first, and the several files and settings it needs.
-- [ ] **1.0.7xx: Unlocks**, buildings a mayor earns as the city grows or does well, and never loses once they're earned. The stadium, the airport, and the seaport start out locked.
+  - [ ] Phase 5: City Limits of Tomorrow, a pack that fleshes out TPaw and gives Draxon Tigerpaw a face, sort of, made with only what any modder gets, and the several files and settings it needs. The game's tone is settled ahead of it.
+- [ ] **1.0.7xx: Unlocks**, buildings a mayor earns as the city grows or does well, and never loses once they're earned. The stadium, the airport, and the seaport start out locked. The band's final phase is 1.1.
+- [ ] **1.1** introduces unlocks, and with them a Film Commission, whose plan is still to be fleshed out.
 
 Left for after that:
 
@@ -508,6 +509,7 @@ Ported in phases, each checked against the C# build, as the scorecard's [port se
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-26 | minor | Tony Bark changed what's next: 1.0.6xx ends on City Limits of Tomorrow, a pack about TPaw, in place of the Film Commission, which moves to 1.1. 1.0.7xx is still unlocks, and its final phase is 1.1. |
 | 2026-12-25 | minor | 1.0.6xx begins, its five phases settled with Tony Bark. Phase 1: the base game's numbers, words, and art are folders laid out as mods are, in place of tables in Swift. The seaport joins the stadium and the airport in starting out locked, in 1.0.7xx. |
 | 2026-12-25 | minor | 1.0.5xx is done, ending on solar panels, and on buildings that are small or make power for mods. Tony Bark settled what's next: 1.0.6xx is a bigger band of scripting, with the groundwork for unlocks under the hood, and unlocks move to 1.0.7xx. |
 | 2026-12-25 | minor | 1.0.5xx, phase 5: Relief Fund, an example mod with a script, and a fuller guide to scripts. What's left of the band is groundwork for 1.0.6xx, whose plan isn't agreed yet. |

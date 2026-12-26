@@ -267,6 +267,7 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 - News that needs the player's attention says what's wrong first, and jokes after, if at all.
 - Foreshadow with an ordinary story. `Campfire Season Opens In Woods Beside New Homes` never mentions a fire to come.
 - The citizens are animals, and they're people: nobody is a pet, and a species is only who someone is, as in `Penguin Arrives At Beach Party Overdressed, As Usual`.
+- The whole game is comically serious. Nobody in it knows they're funny, so nobody winks, and the joke is how seriously they take it. Disasters are only serious.
 - Report nonsense with a straight face. The *Pawprint Press* is dignified about trifles, its rival the *Scratching Post* prints first and checks later, and a raccoon has a column. FNN, the cable news, covers the neighbours, or a region's cities. It's on day and night, and its jokes are about filling the time; ordinary news is the papers', and a disaster is never FNN's, since the game's own alerts take the ticker over.
 - Write new lines rather than borrowing another game's.
 
@@ -292,17 +293,18 @@ If none of these environments are available, stop and say so.
 
 ## Versions and feature bands
 
-In a version such as `0.8.213`, `0.8` is the release, the `2` is the feature band, and `13` counts the commits since the band began.
+In a version such as `1.0.213`, `1.0` is the release, the `2` is the feature band, and `13` counts the commits since the band began. Releases before 1.0 had bands too, and 0.9 used up all nine, so in a new project they start at 1.0.
 
-A band is one part of a release, such as its advisors, that's worth having without the parts after it. Bands split a release into parts small enough to plan, try, and review one at a time.
+A band is one part of a release, such as its scripting, that's worth having without the parts after it. Bands split a release into parts small enough to plan, try, and review one at a time. They're a guide to that, and bend when the work does: .NET, which they're after, defines a band by the quarter, but gives each release as many as it needs, and has the next release under way before the last band is out.
 
-- **Plan in bands, then in phases.** A large piece of work is split into bands, each listed in [the roadmap](docs/ROADMAP.md) with what it's for. A band is split into three to five phases, numbered from 1 in each band, and each phase leaves the game working. Work that fits in one or two commits needs no band of its own, and goes in the one that's open.
-- **Bands go in order**: `1xx`, then `2xx`, and so on, with one open at a time. Set `GitVersion.txt` to the next hundred, such as `0.8.200`, in the commit that starts a band. The last band ends there, however few numbers it used, and later fixes to it go in the open one.
-- **A band ends whole.** Its phases are done, or moved to another band, the packages' tests pass, and the game has been run. What's left over is written on the roadmap.
+- **Plan in bands, then in phases.** A large piece of work is split into bands, each listed in [the roadmap](docs/ROADMAP.md) with what it's for. A band is split into phases, usually three to five, numbered from 1 in each band, and each phase leaves the game working. Work that fits in one or two commits needs no band of its own, and goes in the one that's open.
+- **Bands go in order**: `1xx`, then `2xx`, and so on, with one open at a time. Set `GitVersion.txt` to the next hundred, such as `1.0.200`, in the commit that starts a band. The last band ends there, however few numbers it used, and later fixes to it go in the open one. A release has as many bands as it needs, up to nine.
+- **A band ends working.** The packages' tests pass, and the game has been run. Its phases are done, or moved to another band or the next release, and the roadmap says which.
+- **A band can lead into the next release.** Its final phase can be what opens that release, as 1.0.7xx's opens 1.1. `GitVersion.txt` then goes to the release's first band, such as `1.1.100`, in that phase's first commit.
 - **End a band on the next one's scaffold.** Once Tony Bark has agreed the next band's plan, the last phase of the open band lays its groundwork: types, formats, and checks that change nothing a player would notice. The next band then opens on its first working piece, as its phase 1. Skip it when there's nothing to lay, and take it out if the plan changes.
 - **Split a band that outgrows its theme** rather than stretch it. It has 100 numbers at most.
-- **Name the band and the phase** at the end of a commit's subject, such as `(0.8.2xx, phase 1)`.
-- **Tony Bark decides** what the bands are and when a new release, such as `0.9.100`, begins.
+- **Name the band and the phase** at the end of a commit's subject, such as `(1.0.2xx, phase 1)`.
+- **Tony Bark decides** what the bands are and when a new release, such as `1.1.100`, begins.
 
 ## Keeping docs current
 
