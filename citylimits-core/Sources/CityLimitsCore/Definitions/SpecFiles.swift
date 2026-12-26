@@ -137,6 +137,17 @@ public enum SpecFormat {
     }
 }
 
+extension OrdinanceEffect {
+    /// One by its name in spec files, such as `crime`.
+    public init?(name: String) {
+        guard let effect = SpecFormat.ordinanceEffects.first(where: { $0.key == name })?.value else { return nil }
+        self = effect
+    }
+
+    /// Their names, for telling a modder.
+    public static var names: [String] { SpecFormat.ordinanceEffects.map(\.key) }
+}
+
 extension AdvisorSpec {
     /// Gives them words on an ordinance, in place of any they had on it.
     mutating func think(_ words: String, of ordinance: String?, at place: String) throws(FormatError) {

@@ -82,6 +82,8 @@ public enum CityEvent: Sendable {
     case money(MoneyNews)
     case contract(ContractNews)
     case loan(LoanNews)
+    /// A mod's effect has run its time. One that's lifted isn't told of.
+    case effectOver(ModEffect)
     /// A challenge reached its end date, and its goals were judged.
     case challengeFinished(won: Bool, goals: [GoalReport])
 }

@@ -49,6 +49,23 @@
     <Text name="dealsEarnSoFar" x="326" y="88" width="90" height="14" style="figure" alignment="right"/>
     <Text name="dealsEarnYearEnd" x="428" y="88" width="90" height="14" style="value" alignment="right"/>
     <Text name="dealsEarnYearEndNone" x="428" y="88" width="90" height="14" style="dim" alignment="right"/>
+    <!-- What mods' scripts have going. The game shows as many as there are, and makes room for them. -->
+    <Text name="modEarns1Label" x="22" y="111" width="300" height="14" style="figure"/>
+    <Text name="modEarns1SoFar" x="326" y="111" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="modEarns1YearEnd" x="428" y="111" width="90" height="14" style="value" alignment="right"/>
+    <Text name="modEarns1YearEndNone" x="428" y="111" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="modEarns2Label" x="22" y="111" width="300" height="14" style="figure"/>
+    <Text name="modEarns2SoFar" x="326" y="111" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="modEarns2YearEnd" x="428" y="111" width="90" height="14" style="value" alignment="right"/>
+    <Text name="modEarns2YearEndNone" x="428" y="111" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="modEarns3Label" x="22" y="111" width="300" height="14" style="figure"/>
+    <Text name="modEarns3SoFar" x="326" y="111" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="modEarns3YearEnd" x="428" y="111" width="90" height="14" style="value" alignment="right"/>
+    <Text name="modEarns3YearEndNone" x="428" y="111" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="modEarns4Label" x="22" y="111" width="300" height="14" style="figure"/>
+    <Text name="modEarns4SoFar" x="326" y="111" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="modEarns4YearEnd" x="428" y="111" width="90" height="14" style="value" alignment="right"/>
+    <Text name="modEarns4YearEndNone" x="428" y="111" width="90" height="14" style="dim" alignment="right"/>
     <Visual name="incomeRule" x="22" y="111" width="496" height="1"/>
     <Text name="incomeLabel" x="22" y="120" width="300" height="14" style="heading" string="income"/>
     <Text name="incomeSoFar" x="326" y="120" width="90" height="14" style="value" alignment="right"/>
@@ -145,6 +162,23 @@
     <Text name="dealsCostSoFar" x="326" y="180" width="90" height="14" style="figure" alignment="right"/>
     <Text name="dealsCostYearEnd" x="428" y="180" width="90" height="14" style="value" alignment="right"/>
     <Text name="dealsCostYearEndNone" x="428" y="180" width="90" height="14" style="dim" alignment="right"/>
+    <!-- What mods' scripts have going. The game shows as many as there are, and makes room for them. -->
+    <Text name="modCosts1Label" x="22" y="203" width="300" height="14" style="figure"/>
+    <Text name="modCosts1SoFar" x="326" y="203" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="modCosts1YearEnd" x="428" y="203" width="90" height="14" style="value" alignment="right"/>
+    <Text name="modCosts1YearEndNone" x="428" y="203" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="modCosts2Label" x="22" y="203" width="300" height="14" style="figure"/>
+    <Text name="modCosts2SoFar" x="326" y="203" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="modCosts2YearEnd" x="428" y="203" width="90" height="14" style="value" alignment="right"/>
+    <Text name="modCosts2YearEndNone" x="428" y="203" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="modCosts3Label" x="22" y="203" width="300" height="14" style="figure"/>
+    <Text name="modCosts3SoFar" x="326" y="203" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="modCosts3YearEnd" x="428" y="203" width="90" height="14" style="value" alignment="right"/>
+    <Text name="modCosts3YearEndNone" x="428" y="203" width="90" height="14" style="dim" alignment="right"/>
+    <Text name="modCosts4Label" x="22" y="203" width="300" height="14" style="figure"/>
+    <Text name="modCosts4SoFar" x="326" y="203" width="90" height="14" style="figure" alignment="right"/>
+    <Text name="modCosts4YearEnd" x="428" y="203" width="90" height="14" style="value" alignment="right"/>
+    <Text name="modCosts4YearEndNone" x="428" y="203" width="90" height="14" style="dim" alignment="right"/>
     <Text name="loansLabel" x="22" y="203" width="300" height="14" style="figure" string="loans"/>
     <Text name="loansSoFar" x="326" y="203" width="90" height="14" style="figure" alignment="right"/>
     <Text name="loansYearEnd" x="428" y="203" width="90" height="14" style="value" alignment="right"/>

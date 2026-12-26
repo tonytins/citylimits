@@ -48,7 +48,7 @@ extension CitySimulation {
 
         if var budget = try fields("budget") { try budget.restoreBudget(city) }
         for id in refusedDeals { _ = city.ordinances.quiet(id) }
-        city.applyOrdinances()
+        city.applyEffects()
         let leveled = city.ordinances.withoutTheirLevels
         if !leveled.isEmpty {
             notes.append("Its ordinances \(leveled.joined(separator: ", ")) were at levels the installed mods don't have, so they're at their first until the mods are back.")
@@ -56,6 +56,7 @@ extension CitySimulation {
         if var neighbours = try fields("neighbours") { try neighbours.restoreNeighbours(city) }
         if var rating = try fields("rating") { city.rating = try rating.readRating() }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
+        if var unlocks = try fields("unlocks") { city.unlocks = try unlocks.readUnlocks() }
         if var mods = try fields("usedMods") { (city.keptMods, city.scriptMemories) = try mods.readUsedMods() }
         if resume == nil { city.tracePowerNow() }
         try resume?.restoreRunning(city)
@@ -260,6 +261,7 @@ private extension JSONFields {
             result.loanCost = try fields.int("loanCost", in: 0...Int(Int32.max)) ?? 0
             result.loanMissed = try fields.int("loanMissed", in: 0...Int(Int32.max)) ?? 0
             result.publicServices = try fields.readPublicServicePay()
+            result.mods = try fields.readModPay("modPay", most: Int(Int32.max))
             return result
         }
         budget.taxEffect = try requiredInt("taxEffect", in: 0...CityBudget.maxTaxRate)
@@ -307,6 +309,70 @@ private extension JSONFields {
             if paid > 0 { budget.publicServiceFunds[id] = paid }
             if effect < CityBudget.fullServiceEffect { budget.publicServiceEffects[id] = effect }
         }
+        city.modEffects = try readModEffects()
+        budget.modFunds = try readModPay("modPay", most: Int.max)
+    }
+
+    // Missing in a city from before 1.0.604, as are the lines in the budget they have.
+    private mutating func readModEffects() throws(FormatError) -> [ModEffect] {
+        var effects: [ModEffect] = []
+        for (index, item) in (try array("modEffects") ?? []).enumerated() {
+            let at = "budget.modEffects[\(index)]"
+            var fields = try JSONFields(item, at: at)
+            var changes: [OrdinanceEffect: Int] = [:]
+            for (index, item) in (try fields.array("changes") ?? []).enumerated() {
+                var change = try JSONFields(item, at: "\(at).changes[\(index)]")
+                let name = try change.requiredString("effect")
+                guard let effect = OrdinanceEffect(name: name), changes[effect] == nil else {
+                    throw FormatError("\(change.at("effect")): '\(name)' isn't something an effect changes, or is there twice.")
+                }
+                changes[effect] = try change.requiredInt("amount")
+            }
+            var effect = ModEffect(
+                mod: try fields.requiredString("mod"), id: try fields.requiredString("id"), name: try fields.requiredString("name"),
+                money: try fields.requiredInt("money"), changes: changes)
+            effect.countsLeft = try fields.int("countsLeft")
+            if let problem = effect.problem { throw FormatError("\(at): \(problem).") }
+            guard !effects.contains(where: { $0.mod == effect.mod && $0.id == effect.id }), effects.count(where: { $0.mod == effect.mod }) < ModEffect.mostPerMod else {
+                throw FormatError("\(at): '\(effect.mod)' has '\(effect.id)' twice, or more than \(ModEffect.mostPerMod) effects.")
+            }
+            guard effects.count < Self.mostSavedMods * ModEffect.mostPerMod else { throw FormatError("\(at): there are more effects than mods could have.") }
+            effects.append(effect)
+        }
+        return effects
+    }
+
+    private mutating func readModPay(_ list: String, most: Int) throws(FormatError) -> [BudgetYear.ModPay] {
+        let items = try array(list) ?? []
+        // Every mod may have a new one each count.
+        let mostLines = Self.mostSavedMods * ModEffect.mostPerMod * CityBudget.countsPerYear
+        guard items.count <= mostLines else { throw FormatError("\(at(list)): lists \(items.count) lines; the most is \(mostLines).") }
+        var lines: [BudgetYear.ModPay] = [], seen = Set<BudgetYear.ModPay.Line>()
+        for (index, item) in items.enumerated() {
+            var fields = try JSONFields(item, at: "\(at(list))[\(index)]")
+            let line = BudgetYear.ModPay(
+                mod: try fields.requiredString("mod"), id: try fields.requiredString("id"), name: try fields.requiredString("name"),
+                income: try fields.requiredInt("income", in: 0...most), cost: try fields.requiredInt("cost", in: 0...most))
+            if let problem = ModEffect(mod: line.mod, id: line.id, name: line.name).problem { throw FormatError("\(fields.path): \(problem).") }
+            guard seen.insert(line.line).inserted else { throw FormatError("\(fields.path): '\(line.mod)' has '\(line.id)' twice.") }
+            lines.append(line)
+        }
+        return lines
+    }
+
+    // Missing in a city that has nothing to unlock, or hasn't begun to.
+    mutating func readUnlocks() throws(FormatError) -> CityUnlocks {
+        func check(_ name: String, _ place: String) throws(FormatError) -> String {
+            guard SpecFormat.isValidId(name) || BuildAction.allCases.contains(where: { $0.fileName == name }) else { throw FormatError("\(place): '\(name)' can't name something to unlock.") }
+            return name
+        }
+        var unlocks = CityUnlocks()
+        for name in try strings("earned") ?? [] { unlocks.earned.insert(try check(name, at("earned"))) }
+        for (index, item) in (try array("months") ?? []).enumerated() {
+            var fields = try JSONFields(item, at: "\(at("months"))[\(index)]")
+            unlocks.months[try check(try fields.requiredString("name"), fields.at("name"))] = try fields.requiredInt("months", in: 1...Int(Int32.max))
+        }
+        return unlocks
     }
 
     private mutating func readPublicServicePay() throws(FormatError) -> [BudgetYear.PublicServicePay] {

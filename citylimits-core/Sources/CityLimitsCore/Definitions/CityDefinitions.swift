@@ -23,6 +23,8 @@ public struct CityDefinitions: Hashable, Sendable {
     public internal(set) var advisorTopics: [AdvisorTopic]
     /// Who brings the residents' petitions.
     public internal(set) var petitioners: [PetitionerSpec]
+    /// What a city has to be to have some things, by the name `CityUnlocks` has for each. There are none yet.
+    var unlocks: [String: UnlockSpec] = [:]
     /// The mods applied, in order; empty for the base game.
     public var mods: [AppliedMod] = []
 

@@ -27,6 +27,7 @@
 28.frameRateOff ^The frame rate is hidden^
 29.notHere ^Not in a region^
 30.regionsAlone ^Only a region gives that^
+31.scriptsAlone ^Only a mod's script gives that^
 
 // A run, and how the city is.
 40.running ^Running %s months^
@@ -38,3 +39,5 @@
 52.statusRating ^Rating %s, going towards %s^
 53.statusTopic ^%s %s^
 54.statusService ^%s: %s%% of residents reached, %s%% funded^
+55.statusEffect ^%s, from %s, until it's lifted^
+56.statusEffectMonths ^%s, from %s, months left: %s^

@@ -65,6 +65,8 @@ public struct MissingMod: Hashable, Sendable {
     public var buildings: Int
     /// Whether its script remembers something of the city.
     public var hasMemory = false
+    /// How many effects of its are waiting for it.
+    public var effects = 0
 }
 
 extension CitySimulation {
@@ -79,8 +81,11 @@ extension CitySimulation {
             }
             return CityMod(id: mod.id, name: mod.name, version: mod.version, added: added)
         }
-        return installed + keptMods.filter { mod in !isInstalled(mod.id) && (!mod.added.intersection(left).isEmpty || scriptMemories[mod.id] != nil) }
+        return installed + keptMods.filter { mod in !isInstalled(mod.id) && (!mod.added.intersection(left).isEmpty || hasMore(of: mod)) }
     }
+
+    // Whether the city has something of a mod's that isn't one of its additions.
+    func hasMore(of mod: CityMod) -> Bool { scriptMemories[mod.id] != nil || modEffects.contains { $0.mod == mod.id } }
 
     /// The mods that are missing and left something in the city, and last, what's left of any it
     /// doesn't know.
@@ -90,18 +95,18 @@ extension CitySimulation {
     /// is there too, if it has dropped something the city uses.
     var leftovers: [MissingMod] {
         var unclaimed = leftBehind
-        guard !unclaimed.isEmpty || !scriptMemories.isEmpty else { return [] }
+        guard !unclaimed.isEmpty || !scriptMemories.isEmpty || !modEffects.isEmpty else { return [] }
         let standing = centresByType
         func entry(_ id: String, _ name: String?, _ left: ModAdditions) -> MissingMod {
             func count(_ ids: Set<String>, zones: Bool) -> Int { ids.reduce(0) { $0 + (standing[PlacedType(id: $1, isZone: zones)]?.count ?? 0) } }
             return MissingMod(
                 id: id, name: name, left: left, zones: count(left.zoneTypes, zones: true), buildings: count(left.buildings, zones: false),
-                hasMemory: !isInstalled(id) && scriptMemories[id] != nil)
+                hasMemory: !isInstalled(id) && scriptMemories[id] != nil, effects: isInstalled(id) ? 0 : modEffects.count { $0.mod == id })
         }
         var leftovers: [MissingMod] = []
         for mod in mods {
             let left = mod.added.intersection(unclaimed), found = entry(mod.id, mod.name, left)
-            guard !left.isEmpty || found.hasMemory else { continue }
+            guard !left.isEmpty || found.hasMemory || found.effects > 0 else { continue }
             unclaimed = unclaimed.subtracting(left)
             leftovers.append(found)
         }
@@ -145,9 +150,8 @@ extension CitySimulation {
     }
 
     /// Takes everything a missing mod left out of the city: its buildings are cleared to bare ground,
-    /// its zones become the zones they stand on, and its ordinances, its funding, and what its script
-    /// remembers are forgotten. An
-    /// installed one is refused, since the city runs on it.
+    /// its zones become the zones they stand on, and its ordinances, its funding, its effects, and what its
+    /// script remembers are forgotten. An installed one is refused, since the city runs on it.
     func removeMod(_ id: String) -> CommandResult {
         guard let mod = missingMods.first(where: { $0.id == id }) else { return .refused(.modNotMissing) }
         // A building that's burning can't be cleared.
@@ -167,6 +171,7 @@ extension CitySimulation {
         ordinances.forget(mod.left.ordinances.union(mod.left.buildings.map(Petition.dealID)))
         for service in mod.left.publicServices { budget.publicServiceFunding[service] = nil }
         scriptMemories[id] = nil
+        modEffects.removeAll { $0.mod == id }
         keptMods.removeAll { $0.id == id }
         // What was built may have been cleared, so it can't be taken back.
         strokes.clear()

@@ -12,6 +12,7 @@ extension CitySimulation {
         if let zoneTypes = typesPart("types", places: "zones", of: \.isZone) { parts.append((CityBoxes.zoneTypes, zoneTypes)) }
         if let buildings = buildingsPart() { parts.append((CityBoxes.buildings, buildings)) }
         if rating != MayorRating() { parts.append((CityBoxes.rating, ratingPart())) }
+        if unlocks != CityUnlocks() { parts.append((CityBoxes.unlocks, unlocksPart())) }
         if let mods = modsPart() { parts.append((CityBoxes.mods, mods)) }
         parts.append((CityBoxes.resume, resumePart()))
         return parts
@@ -30,6 +31,9 @@ extension CitySimulation {
     }
 
     private func budgetPart() -> JSON {
+        func modPay(_ lines: [BudgetYear.ModPay]) -> JSON {
+            .array(lines.map { .object([("mod", .string($0.mod)), ("id", .string($0.id)), ("name", .string($0.name)), ("income", .int($0.income)), ("cost", .int($0.cost))]) })
+        }
         func year(_ year: BudgetYear?) -> JSON {
             guard let year else { return .null }
             return .object([
@@ -43,6 +47,7 @@ extension CitySimulation {
                 ("publicServices", .array(year.publicServices.map {
                     .object([("service", .string($0.service)), ("request", .int($0.request)), ("funded", .int($0.funded))])
                 })),
+                ("modPay", modPay(year.mods)),
             ])
         }
         return .object([
@@ -72,6 +77,16 @@ extension CitySimulation {
             ("publicServicePay", .array(Set(budget.publicServiceFunds.keys).union(budget.publicServiceEffects.keys).sorted().map { id in
                 .object([("service", .string(id)), ("paid", .int(budget.publicServiceFunds[id] ?? 0)), ("effect", .int(budget.effect(ofPublicService: id)))])
             })),
+            ("modEffects", .array(modEffects.map { effect in
+                .object([
+                    ("mod", .string(effect.mod)), ("id", .string(effect.id)), ("name", .string(effect.name)), ("money", .int(effect.money)),
+                    ("countsLeft", effect.countsLeft.map(JSON.int) ?? .null),
+                    ("changes", .array(SpecFormat.ordinanceEffects.compactMap { name, change in
+                        effect.changes[change].map { .object([("effect", .string(name)), ("amount", .int($0))]) }
+                    })),
+                ])
+            })),
+            ("modPay", modPay(budget.modFunds)),
         ])
     }
 
@@ -175,10 +190,10 @@ extension CitySimulation {
         return .object([("kinds", kinds ?? .array([])), ("turnedDown", .array(refused.map(JSON.string)))])
     }
 
-    // One that adds nothing a city could use, and whose script remembers nothing, has nothing to keep.
+    // One that adds nothing a city could use, and whose script remembers nothing and has nothing going, has nothing to keep.
     private func modsPart() -> JSON? {
         func list(_ ids: Set<String>) -> JSON { .array(ids.sorted().map(JSON.string)) }
-        let used = mods.filter { !$0.added.isEmpty || scriptMemories[$0.id] != nil }
+        let used = mods.filter { !$0.added.isEmpty || hasMore(of: $0) }
         guard !used.isEmpty else { return nil }
         return .object([("mods", .array(used.map { mod in
             .object([
@@ -188,6 +203,13 @@ extension CitySimulation {
                 ("memory", scriptMemories[mod.id].map(JSON.string) ?? .null),
             ])
         }))])
+    }
+
+    private func unlocksPart() -> JSON {
+        .object([
+            ("earned", .array(unlocks.earned.sorted().map(JSON.string))),
+            ("months", .array(unlocks.months.sorted { $0.key < $1.key }.map { .object([("name", .string($0.key)), ("months", .int($0.value))]) })),
+        ])
     }
 
     private func ratingPart() -> JSON {

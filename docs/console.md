@@ -28,12 +28,12 @@ That lasts until you leave the city, or type `testingcheats false`. On its own, 
 | Command | |
 |---|---|
 | `help` | Lists the commands |
-| `status` | The date, the tick, people, money, taxes, and the rating, with where it's going and what each topic adds to it; and for each public service from a mod, how many residents it reaches and how well it's funded |
+| `status` | The date, the tick, people, money, taxes, and the rating, with where it's going and what each topic adds to it; and for each public service from a mod, how many residents it reaches and how well it's funded; and what [mods' scripts](./modding/scripts.md#effects) have going, with the months left |
 | `stop` | Ends a run |
 | `fps` | Shows or hides the frame rate, which a debug build shows from the start |
 | `clear` | Empties the console |
 
-The rest are the city's own, the same as [the server's](./server.md#lines): `tax 9`, `funding 100 60 60`, `build Road 112 10 119 10`, and so on. They follow the rules of play, so they aren't cheats. `undo`, `redo`, `mayor <name>`, and `removemod <id>`, which is the settings' Remove from City, work outside a region. A command written wrong says how it's written.
+The rest are the city's own, the same as [the server's](./server.md#lines): `tax 9`, `funding 100 60 60`, `build Road 112 10 119 10`, and so on. They follow the rules of play, so they aren't cheats. `undo`, `redo`, `mayor <name>`, and `removemod <id>`, which is the settings' Remove from City, work outside a region. `effect` and `lift` are only for mods' scripts. A command written wrong says how it's written.
 
 Spaces and capitals don't matter, except in names and ids. A command that was refused gives the reason by its name in the code, such as `taxRateOutOfRange`.
 

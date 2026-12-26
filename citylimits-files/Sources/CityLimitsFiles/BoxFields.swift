@@ -1,6 +1,7 @@
 /// The fields of the bigger boxes, and of what's inside them, in the order they're written.
 enum BoxFields {
     static let mod: [(String, Shape)] = [("id", .string), ("name", .string), ("version", .string)]
+    static let unlock: [(String, Shape)] = [("name", .string), ("months", .int32)]
     static let usedMod: [(String, Shape)] = mod + [
         ("zoneTypes", .list(.string)), ("buildings", .list(.string)), ("ordinances", .list(.string)), ("publicServices", .list(.string)),
         ("memory", .added(.string, default: .null)),
@@ -11,6 +12,12 @@ enum BoxFields {
     ]
 
     static let publicServiceYear: [(String, Shape)] = [("service", .string), ("request", .int32), ("funded", .int32)]
+    static func modPay(_ money: Shape) -> [(String, Shape)] { [("mod", .string), ("id", .string), ("name", .string), ("income", money), ("cost", money)] }
+    static let modChange: [(String, Shape)] = [("effect", .string), ("amount", .int32)]
+    static let modEffect: [(String, Shape)] = [
+        ("mod", .string), ("id", .string), ("name", .string), ("money", .int32), ("countsLeft", .optional(.int32)),
+        ("changes", .list(.group(modChange, sameBy: ["effect"]))),
+    ]
     static let budgetYear: [(String, Shape)] = [
         ("taxRate", .int32), ("taxIncome", .int32), ("roadRequest", .int32), ("roadFunded", .int32),
         ("fireRequest", .int32), ("fireFunded", .int32), ("policeRequest", .int32), ("policeFunded", .int32), ("cut", .bool),
@@ -18,6 +25,7 @@ enum BoxFields {
         ("powerCost", .added(.int32, default: .int(0))), ("venueCost", .added(.int32, default: .int(0))),
         ("loanCost", .added(.int32, default: .int(0))), ("loanMissed", .added(.int32, default: .int(0))),
         ("publicServices", .added(.list(.group(publicServiceYear, sameBy: ["service"])), default: .array([]))),
+        ("modPay", .added(.list(.group(modPay(.int32), sameBy: ["mod", "id"])), default: .array([]))),
     ]
     static let loan: [(String, Shape)] = [("lender", .string), ("owed", .int32), ("payment", .int32), ("overdue", .int32), ("waits", .bool)]
     static let ordinanceLevel: [(String, Shape)] = [("ordinance", .string), ("level", .string)]
@@ -34,6 +42,8 @@ enum BoxFields {
         ("ordinanceLevels", .added(.list(.group(ordinanceLevel, sameBy: ["ordinance"])), default: .array([]))),
         ("publicServiceFunding", .added(.list(.group(publicServiceFunding, sameBy: ["service"])), default: .array([]))),
         ("publicServicePay", .added(.list(.group(publicServicePay, sameBy: ["service"])), default: .array([]))),
+        ("modEffects", .added(.list(.group(modEffect, sameBy: ["mod", "id"])), default: .array([]))),
+        ("modPay", .added(.list(.group(modPay(.int64), sameBy: ["mod", "id"])), default: .array([]))),
     ]
     static let census: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32),

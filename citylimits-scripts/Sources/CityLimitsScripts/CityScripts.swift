@@ -39,6 +39,8 @@ public final class CityScripts {
     private var waiting: [ScriptEvent] = []
     // Where the disaster struck that the next message reports.
     private var struck: (message: CityMessage, x: Int, y: Int)?
+    // The mods with something going in the city and no script now to end it, until `catchUp` does.
+    private var abandoned: [AppliedMod] = []
     private var isTelling = false
     // The script whose order is being carried out.
     private var ordering: Int?
@@ -58,12 +60,13 @@ public final class CityScripts {
         scripts = mods.compactMap { mod in
             mod.script.map { source in
                 (mod, CityScript(
-                    name: SpecFolders.script, source: source, savedMemory: city.scriptMemories[mod.id],
-                    read: { [unowned city] name in try city.reading(name) }, tile: { [unowned city] x, y in city.tile(x, y) },
+                    name: SpecFolders.script, mod: mod.id, source: source, savedMemory: city.scriptMemories[mod.id],
+                    read: { [unowned city] name in try city.reading(name, by: mod.id) }, tile: { [unowned city] x, y in city.tile(x, y) },
                     onPrint: { onNews(.said("\(mod.name)'s script: \($0)")) }))
             }
         }
         for index in self.scripts.indices { noteFailure(of: index) }
+        abandoned = mods.filter { mod in mod.script == nil && city.modEffects.contains { $0.mod == mod.id } }
         guard !self.scripts.isEmpty else { return }
         city.onStep = { [weak self] in self?.hearStep() }
         let watcher = city.onEvent
@@ -79,10 +82,11 @@ public final class CityScripts {
     /// Tells the scripts what has happened since they were last told. Call it after a player's commands, so
     /// that a paused city's scripts answer too and nothing they've yet to hear is missing from a save.
     public func catchUp() {
-        guard !isTelling, !waiting.isEmpty else { return }
+        guard !isTelling, !waiting.isEmpty || !abandoned.isEmpty else { return }
         isTelling = true
         defer { isTelling = false }
         caused = 0
+        liftAbandoned()
         // What their orders bring about joins the end, until `mostCaused`.
         while !waiting.isEmpty { tell(waiting.removeFirst()) }
         for (mod, script) in scripts where script.savedMemory != city.scriptMemories[mod.id] {
@@ -90,6 +94,17 @@ public final class CityScripts {
             onNews(.remembers(mod, script.savedMemory))
         }
         onNews(.answered)
+    }
+
+    // Whoever switched a mod's scripts off, or took its script away, would have its effects for good.
+    private func liftAbandoned() {
+        for mod in abandoned {
+            for effect in city.modEffects where effect.mod == mod.id {
+                let lift = CityCommand.liftEffect(effect.id, of: mod.id)
+                if city.perform(lift).wasTaken { onNews(.ordered(mod, lift)) }
+            }
+        }
+        abandoned = []
     }
 
     private func hearStep() {
@@ -134,7 +149,7 @@ public final class CityScripts {
     }
 
     private func tell(_ event: ScriptEvent) {
-        for index in scripts.indices {
+        for index in scripts.indices where event.mod == nil || event.mod == scripts[index].mod.id {
             let refused = carryOut(answer(of: index, to: event), of: index)
             // What's refused as it answers these is only logged, or it could go on forever.
             for refusal in refused { _ = carryOut(answer(of: index, to: refusal), of: index) }

@@ -33,6 +33,9 @@ public enum CityCommand: Hashable, Sendable {
     case setMayor(String?)
     /// Takes what a mod that isn't installed left in the city out of it, by the mod's id.
     case removeMod(String)
+    /// Sets something of a mod's going, or lifts it, by the mod's id and its own. Only the mod's script gives these.
+    case setEffect(ModEffect)
+    case liftEffect(String, of: String)
     /// Which disasters may strike on their own.
     case setDisasters(Set<Disaster>)
     /// Which of a region's cities is on a side, or none. The region gives it, never a player.
@@ -61,7 +64,7 @@ public enum CityCommand: Hashable, Sendable {
     public var isHostOnly: Bool {
         switch self {
         case .setDisasters, .withdrawOffer, .allowPetition: true
-        default: isRegionOnly || isCheat
+        default: isRegionOnly || isScriptOnly || isCheat
         }
     }
 
@@ -69,6 +72,14 @@ public enum CityCommand: Hashable, Sendable {
     public var isCheat: Bool {
         switch self {
         case .setFunds, .setRating, .strike: true
+        default: false
+        }
+    }
+
+    /// Whether it's a mod's script's to give, and nobody else's.
+    public var isScriptOnly: Bool {
+        switch self {
+        case .setEffect, .liftEffect: true
         default: false
         }
     }
@@ -123,6 +134,12 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case nothingToRedo
     /// The mod is installed, or left nothing in the city.
     case modNotMissing
+    /// The effect is one no city could have, or its mod isn't one this city runs on.
+    case badEffect
+    /// The mod has as many going as it may.
+    case tooManyEffects
+    /// The mod has none by that id.
+    case noEffect
     case fundsOutOfRange
     case ratingOutOfRange
     /// The city has nothing that disaster could strike.
@@ -204,6 +221,10 @@ extension CitySimulation {
             return setMayor(name) ? .done : .refused(.badName)
         case .removeMod(let id):
             return removeMod(id)
+        case .setEffect(let effect):
+            return setEffect(effect).map(CommandResult.refused) ?? .done
+        case .liftEffect(let id, let mod):
+            return liftEffect(id, of: mod).map(CommandResult.refused) ?? .done
         case .setDisasters(let disasters):
             randomDisasters = disasters
             return .done
@@ -300,6 +321,11 @@ extension CityCommand {
             return name.map { "mayor \($0.trimmingWhitespace)" } ?? "mayor"
         case .removeMod(let id):
             return "removemod \(id)"
+        case .setEffect(let effect):
+            let changes = SpecFormat.ordinanceEffects.compactMap { name, change in effect.changes[change].map { "\(name)=\($0)" } }.joined(separator: ",")
+            return "effect \(effect.mod) \(effect.id) \(effect.monthsLeft.map(String.init) ?? "none") \(effect.money) \(changes.isEmpty ? "none" : changes) \(effect.name)"
+        case .liftEffect(let id, let mod):
+            return "lift \(mod) \(id)"
         case .setDisasters(let disasters):
             let names = Disaster.allCases.filter(disasters.contains).map(\.fileName)
             return "disasters \(names.isEmpty ? "none" : names.joined(separator: " "))"
@@ -420,6 +446,17 @@ extension CityCommand {
         case "removemod":
             try expect(1...1, "removemod <mod>")
             self = .removeMod(values[0])
+        case "effect":
+            let usage = "effect <mod> <id> <months, or none> <money a year> <what it changes, or none> <name>"
+            guard values.count >= 6 else { throw FormatError("'effect' is written: \(usage)") }
+            let effect = ModEffect(
+                mod: values[0], id: values[1], name: values[5...].joined(separator: " "), money: try number(3),
+                changes: values[4] == "none" ? [:] : try Self.changes(values[4]), months: values[2] == "none" ? nil : try number(2))
+            if let problem = effect.problem { throw FormatError("effect: \(problem).") }
+            self = .setEffect(effect)
+        case "lift":
+            try expect(2...2, "lift <mod> <id>")
+            self = .liftEffect(values[1], of: values[0])
         case "disasters":
             try expect(1...Disaster.allCases.count, "disasters none, or the disasters that may strike")
             var disasters: Set<Disaster> = []
@@ -459,5 +496,18 @@ extension CityCommand {
         default:
             throw FormatError("'\(words[0])' is not a command.")
         }
+    }
+
+    // Such as `traffic=15,crime=-3`, each at most once.
+    private static func changes(_ text: String) throws(FormatError) -> [OrdinanceEffect: Int] {
+        var changes: [OrdinanceEffect: Int] = [:]
+        for part in text.split(separator: ",", omittingEmptySubsequences: false) {
+            let pair = part.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+            guard pair.count == 2, let amount = Int(pair[1]), let effect = OrdinanceEffect(name: pair[0]), changes[effect] == nil else {
+                throw FormatError("effect: '\(part)' isn't something it can change and by how much, such as traffic=15, or is there twice.")
+            }
+            changes[effect] = amount
+        }
+        return changes
     }
 }

@@ -4,8 +4,8 @@ import CityLimitsCore
 /// names, so one that's here stays, and keeps its meaning.
 extension CitySimulation {
     /// How the city stands on something: a condition's name, as petitions and the news have it, or one of
-    /// a script's own.
-    func reading(_ name: String) throws(FormatError) -> ScriptValue {
+    /// a script's own. `mod` is the id of the script's mod.
+    func reading(_ name: String, by mod: String) throws(FormatError) -> ScriptValue {
         switch name {
         case "name": return .string(self.name)
         case "year": return .integer(date.year)
@@ -32,6 +32,8 @@ extension CitySimulation {
         case "level":
             guard definitions.ordinance(id) != nil else { throw FormatError("there's no ordinance '\(id)'") }
             return ordinances.choices(for: id).first(where: \.isPicked).map { .string($0.id) } ?? nil
+        case "effect":
+            return .boolean(modEffects.contains { $0.mod == mod && $0.id == id })
         case "count":
             return .integer(try count(of: id))
         default:

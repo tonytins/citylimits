@@ -5,6 +5,8 @@ import CityLimitsCore
 struct ScriptEvent {
     let name: String
     let details: ScriptValue
+    /// The id of the mod whose script alone is told, or nil for all of them.
+    var mod: String?
 
     init(_ name: String, _ details: ScriptValue) { (self.name, self.details) = (name, details) }
 
@@ -43,6 +45,9 @@ struct ScriptEvent {
         case .contract(let news): self.init(news)
         case .money(let news):
             self.init("money", ["what": news.isReceived ? "received" : "sent", "side": .string(news.side.name), "name": .string(news.name), "money": .integer(news.amount)])
+        case .effectOver(let effect):
+            self.init("over", ["id": .string(effect.id), "name": .string(effect.name)])
+            mod = effect.mod
         default: return nil
         }
     }

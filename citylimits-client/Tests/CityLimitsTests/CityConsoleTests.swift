@@ -1,4 +1,4 @@
-import CityLimitsCore
+@testable import CityLimitsCore
 import CityLimitsText
 import Testing
 
@@ -41,6 +41,24 @@ struct CityConsoleTests {
         #expect(console.lines.last == "'dance' is not a command.")
         console.take("receive west 5")
         #expect(console.lines.last == text(.regionsAlone))
+    }
+
+    @Test func onlyAScriptGivesEffects() {
+        let console = console()
+        for line in ["effect fair rides none 0 none Rides", "lift fair rides"] {
+            console.take(line)
+            #expect(console.lines.last == text(.scriptsAlone), "\(line)")
+        }
+    }
+
+    @Test func statusListsWhatModsHaveGoing() {
+        var definitions = CityDefinitions.base
+        definitions.mods = [AppliedMod(id: "fair", name: "County Fair")]
+        let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1, definitions: definitions)
+        let console = CityConsole(city: city, isAlone: true) { command, answer in answer(city.perform(command)) }
+        for effect in [ModEffect(mod: "fair", id: "rides", name: "Rides", months: 6), ModEffect(mod: "fair", id: "tents", name: "Tents")] { #expect(city.perform(.setEffect(effect)) == .done) }
+        console.take("status")
+        #expect(console.lines.suffix(2) == ["Rides, from County Fair, months left: 6", "Tents, from County Fair, until it's lifted"])
     }
 
     @Test func aRunGoesOnUntilItsDoneOrStopped() {

@@ -13,7 +13,7 @@ A mod can:
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
 - **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them, and when and how often each is told.
 - **Add buildings**, with a price, money, effects, and a drawing of their own, bought from the Civic group of the tools or offered as [a deal](./tuning.md#deals).
-- **Bring [a script](./scripts.md)** that hears of each month and year, and gives the city orders.
+- **Bring [a script](./scripts.md)** that hears what happens in the city, gives it orders, and has things going in it, such as a festival with a line in the budget.
 - **Add public services**, such as education or health, which your buildings provide, with a line in the budget and a map in the data views.
 
 It can't change how the city itself works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
@@ -43,7 +43,7 @@ To play without a mod, switch it off there. **Mods** switches all of them off at
 
 Older versions of CityLimits read mods from a `Mods` folder beside the program. Move any mods you had there into the new folder.
 
-To remove a mod, delete its folder. A city that used it opens without it, and keeps what it added for when it's back: its buildings stand idle, its zones play as plain ones, its ordinances are off, and what [its script](./scripts.md#what-it-remembers) remembers is kept. To clear that out for good, open the city, and choose **Remove from City** on the mod, under **Missing** on the same page. It's there for a mod that's switched off too, once you've opened the city again.
+To remove a mod, delete its folder. A city that used it opens without it, and keeps what it added for when it's back: its buildings stand idle, its zones play as plain ones, its ordinances are off, [what its script had going](./scripts.md#effects) waits, and what [that remembers](./scripts.md#what-it-remembers) is kept. To clear that out for good, open the city, and choose **Remove from City** on the mod, under **Missing** on the same page. It's there for a mod that's switched off too, once you've opened the city again.
 
 ## Writing your first mod
 

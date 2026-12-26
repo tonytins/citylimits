@@ -55,6 +55,7 @@
           { "$ref": "#/$defs/boxZTYP" },
           { "$ref": "#/$defs/boxBLDG" },
           { "$ref": "#/$defs/boxRATE" },
+          { "$ref": "#/$defs/boxUNLK" },
           { "$ref": "#/$defs/boxUSED" },
           { "$ref": "#/$defs/boxRSME" },
           { "$ref": "#/$defs/unknownBox" }
@@ -166,6 +167,16 @@
         "rating": { "$ref": "#/$defs/rating" }
       },
       "required": ["type", "flags", "rating"],
+      "additionalProperties": false
+    },
+    "boxUNLK": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "UNLK" },
+        "flags": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "unlocks": { "$ref": "#/$defs/unlocks" }
+      },
+      "required": ["type", "flags", "unlocks"],
       "additionalProperties": false
     },
     "boxUSED": {
@@ -297,9 +308,25 @@
                 "required": ["service", "request", "funded"],
                 "additionalProperties": false
               }
+            },
+            "modPay": {
+              "description": "What each of the mods' effects earned and cost. Added in 1.0.604.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mod": { "description": "The mod's id.", "type": "string" },
+                  "id": { "description": "The effect's id.", "type": "string" },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+                  "income": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+                  "cost": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+                },
+                "required": ["mod", "id", "name", "income", "cost"],
+                "additionalProperties": false
+              }
             }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "publicServices"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "publicServices", "modPay"],
           "additionalProperties": false
         },
         "estimated": {
@@ -336,9 +363,25 @@
                 "required": ["service", "request", "funded"],
                 "additionalProperties": false
               }
+            },
+            "modPay": {
+              "description": "What each of the mods' effects earned and cost. Added in 1.0.604.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mod": { "description": "The mod's id.", "type": "string" },
+                  "id": { "description": "The effect's id.", "type": "string" },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+                  "income": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+                  "cost": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+                },
+                "required": ["mod", "id", "name", "income", "cost"],
+                "additionalProperties": false
+              }
             }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "publicServices"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "publicServices", "modPay"],
           "additionalProperties": false
         },
         "ordinances": {
@@ -409,9 +452,56 @@
             "required": ["service", "paid", "effect"],
             "additionalProperties": false
           }
+        },
+        "modEffects": {
+          "description": "What mods' scripts have going, in the order they were set. Added in 1.0.604.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mod": { "description": "The mod's id.", "type": "string" },
+              "id": { "description": "What the mod calls it by.", "type": "string" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+              "money": { "description": "What it earns in a year, or costs below zero.", "type": "integer", "minimum": -100000, "maximum": 100000 },
+              "countsLeft": { "description": "How many counts it lasts, 4 to a month, or null for until it's lifted.", "type": ["integer", "null"], "minimum": 1, "maximum": 4800 },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "effect": {
+                      "enum": ["residentialDemand", "commercialDemand", "industrialDemand", "crime", "industrialPollution", "fires", "powerCapacity", "traffic"],
+                      "type": "string"
+                    },
+                    "amount": { "type": "integer", "minimum": -2000, "maximum": 2000 }
+                  },
+                  "required": ["effect", "amount"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["mod", "id", "name", "money", "countsLeft", "changes"],
+            "additionalProperties": false
+          }
+        },
+        "modPay": {
+          "description": "What each of the mods' effects has earned and cost this year, 48 times what it comes to. Added in 1.0.604.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mod": { "description": "The mod's id.", "type": "string" },
+              "id": { "description": "The effect's id.", "type": "string" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+              "income": { "type": "integer", "minimum": 0 },
+              "cost": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["mod", "id", "name", "income", "cost"],
+            "additionalProperties": false
+          }
         }
       },
-      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels", "publicServiceFunding", "publicServicePay"],
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels", "publicServiceFunding", "publicServicePay", "modEffects", "modPay"],
       "additionalProperties": false
     },
     "neighbours": {
@@ -725,6 +815,28 @@
         "loans": { "type": "integer", "minimum": 0, "maximum": 400 }
       },
       "required": ["value", "petitions", "deals", "loans"],
+      "additionalProperties": false
+    },
+    "unlocks": {
+      "description": "What the city has unlocked, and how it's doing on the rest. Added in 1.0.604.",
+      "type": "object",
+      "properties": {
+        "earned": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "months": {
+          "description": "For how many months in a row the city has met what the rest need.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "months": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+            },
+            "required": ["name", "months"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["earned", "months"],
       "additionalProperties": false
     },
     "usedMods": {

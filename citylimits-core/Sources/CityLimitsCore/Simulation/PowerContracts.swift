@@ -144,7 +144,7 @@ extension CitySimulation {
         for y in 0..<map.height {
             for x in 0..<map.width where map[x, y].isBuildingCenter { made += definitions.power(of: map[x, y], on: map) ?? 0 }
         }
-        return made * max(0, ordinances.scaled(.powerCapacity, 100)) / 100
+        return made * max(0, scaled(.powerCapacity, 100)) / 100
     }
 
     /// The power left to sell across a side, after what's sold on the others.

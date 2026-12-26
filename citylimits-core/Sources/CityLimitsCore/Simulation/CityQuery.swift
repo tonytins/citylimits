@@ -159,7 +159,7 @@ public struct CityQuery: Hashable, Sendable {
         if state.use.isPowerPlant {
             return .plant(
                 upkeep: definitions.plant(state.use).upkeep,
-                supplies: max(0, city.ordinances.scaled(.powerCapacity, definitions.plant(state.use).capacity)),
+                supplies: max(0, city.scaled(.powerCapacity, definitions.plant(state.use).capacity)),
                 used: city.power.poweredTileCount, capacity: city.power.capacity)
         }
         if state.use.isService {
@@ -176,7 +176,7 @@ public struct CityQuery: Hashable, Sendable {
                 service: part(of: building, isPowered: state.powered, isReached: isReached ?? false, in: city),
                 power: building.power > 0
                     ? PowerPart(
-                        supplies: max(0, city.ordinances.scaled(.powerCapacity, building.power)), used: city.power.poweredTileCount, capacity: city.power.capacity)
+                        supplies: max(0, city.scaled(.powerCapacity, building.power)), used: city.power.poweredTileCount, capacity: city.power.capacity)
                     : nil)
         }
         switch state.use {

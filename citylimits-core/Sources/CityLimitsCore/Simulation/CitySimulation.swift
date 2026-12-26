@@ -144,6 +144,9 @@ public final class CitySimulation {
     var keptMods: [CityMod] = []
     /// What the mods' scripts remember of the city, by the mods' ids.
     public internal(set) var scriptMemories: [String: String] = [:]
+    /// What mods' scripts have going, in the order they were set.
+    public internal(set) var modEffects: [ModEffect] = []
+    var unlocks = CityUnlocks()
     private let growth: ZoneGrowth
     // What came of the vehicles' last move, kept so a step doesn't make a list.
     private var vehicleEvents: [VehicleEvent] = []
@@ -284,6 +287,7 @@ public final class CitySimulation {
                 petitionMayor()
                 dealWithNeighbours()
                 rateMayor()
+                earnUnlocks()
             }
             collectTaxes()
         case Self.messagePhase:
@@ -291,7 +295,7 @@ public final class CitySimulation {
             traffic.fade()
             sendMessages()
         case Self.powerPhase:
-            power.trace(map, definitions: definitions, capacityPercent: ordinances.scaled(.powerCapacity, 100), traded: neighbours.powerTraded(), entries: neighbours.powerEntries())
+            power.trace(map, definitions: definitions, capacityPercent: scaled(.powerCapacity, 100), traded: neighbours.powerTraded(), entries: neighbours.powerEntries())
             if power.isBrownedOut { send(.brownouts) }
         case Self.landValuePhase:
             influences.update(.landValue, funding: budget.effect(ofPublicService:))
@@ -300,7 +304,7 @@ public final class CitySimulation {
         case Self.policePhase:
             services.spreadPolice()
             influences.update(.crime, funding: budget.effect(ofPublicService:))
-            maps.updateCrime(services: services, influences: influences, ordinances: ordinances.effect(.crime))
+            maps.updateCrime(services: services, influences: influences, ordinances: effect(.crime))
         case Self.densityPhase:
             maps.updateDensity()
         case Self.firePhase:
@@ -338,14 +342,14 @@ public final class CitySimulation {
         send(message)
     }
 
-    // What demand is nudged by each time it moves: the ordinances and the roads and rail to
+    // What demand is nudged by each time it moves: the ordinances, the mods' effects, and the roads and rail to
     // neighbours, CityLimits' own.
     private func demandNudge() -> (residential: Int, commercial: Int, industrial: Int) {
         let roads = neighbours.demandNudge()
         return (
-            roads.residential + ordinances.effect(.residentialDemand),
-            roads.commercial + ordinances.effect(.commercialDemand),
-            roads.industrial + ordinances.effect(.industrialDemand))
+            roads.residential + effect(.residentialDemand),
+            roads.commercial + effect(.commercialDemand),
+            roads.industrial + effect(.industrialDemand))
     }
 
     // MARK: The scan
@@ -470,6 +474,7 @@ public final class CitySimulation {
             tell(of: loans)
             onEvent?(.yearSettled(year))
         }
+        passEffects()
     }
 
     private func tell(of loans: LoanYear) {
@@ -492,7 +497,8 @@ public final class CitySimulation {
             fireStations: budgetedFireStations, policeStations: budgetedPoliceStations, funds: treasury.funds,
             powerUpkeep: upkeep.power, venueUpkeep: upkeep.venues,
             ordinanceIncome: ordinanceMoney.income, ordinanceCost: ordinanceMoney.cost,
-            dealIncome: dealMoney.income + buildingMoney.income, dealCost: dealMoney.cost + buildingMoney.cost, publicServices: buildingTally.serviceUpkeep)
+            dealIncome: dealMoney.income + buildingMoney.income, dealCost: dealMoney.cost + buildingMoney.cost, publicServices: buildingTally.serviceUpkeep,
+            mods: effectsAtWork.filter { $0.money != 0 }.map { BudgetYear.ModPay(mod: $0.mod, id: $0.id, name: $0.name, income: max(0, $0.money), cost: max(0, -$0.money)) })
     }
 
     /// How this year is going, and how it ends at the levels set or at others.
@@ -500,7 +506,8 @@ public final class CitySimulation {
         let left = taxCountsLeft
         let contracts = neighbours.contractMoney()
         let funds = treasury.funds + (contracts.income - contracts.cost) * left / CityBudget.countsPerYear
-        let yearEnd = budget.withLoans(budget.year(after: left, at: estimateBudget(at: levels)), funds: funds, countingNew: isInFirstCount)
+        let lasting = Dictionary(uniqueKeysWithValues: effectsAtWork.compactMap { effect in effect.countsLeft.map { (BudgetYear.ModPay.Line(mod: effect.mod, id: effect.id), $0) } })
+        let yearEnd = budget.withLoans(budget.year(after: left, at: estimateBudget(at: levels), lasting: lasting), funds: funds, countingNew: isInFirstCount)
         return BudgetOutlook(soFar: budget.year(), yearEnd: yearEnd, fundsAtYearEnd: funds + yearEnd.cashFlow)
     }
 
@@ -524,7 +531,7 @@ public final class CitySimulation {
     @discardableResult
     func setOrdinance(_ id: String, enacted: Bool) -> Bool {
         guard ordinances.set(id, enacted: enacted), let spec = definitions.ordinance(id) else { return false }
-        applyOrdinances()
+        applyEffects()
         onEvent?(.ordinance(OrdinanceNews(ordinance: spec, kind: enacted ? .enacted : .repealed)))
         return true
     }
@@ -532,7 +539,7 @@ public final class CitySimulation {
     /// Picks an ordinance's level, and says whether anything changed.
     func setOrdinanceLevel(_ id: String, to level: String) -> Bool {
         guard ordinances.setLevel(of: id, to: level), let spec = definitions.ordinance(id) else { return false }
-        applyOrdinances()
+        applyEffects()
         // One that's off does nothing at any level.
         if ordinances.isEnacted(id), let picked = ordinances.choices(for: id).first(where: \.isPicked) {
             onEvent?(.ordinance(OrdinanceNews(ordinance: spec, kind: .moved(to: picked.name))))
@@ -540,10 +547,10 @@ public final class CitySimulation {
         return true
     }
 
-    // The settings other parts of the city read from the ordinances, set again when they change.
-    func applyOrdinances() {
-        traffic.tripPercent = ordinances.scaled(.traffic, 100)
-        maps.industryPollutionPercent = ordinances.scaled(.industrialPollution, 100)
+    // The settings other parts of the city read from the ordinances and the mods' effects, set again when they change.
+    func applyEffects() {
+        traffic.tripPercent = scaled(.traffic, 100)
+        maps.industryPollutionPercent = scaled(.industrialPollution, 100)
     }
 
     // Each quarter the city asks for what it most wants, as SimCity 3000's petitions do.
@@ -647,7 +654,7 @@ public final class CitySimulation {
             let (x, y) = (random.next(in: 0..<map.width), random.next(in: 0..<map.height))
             // Smoke detectors stop some fires breaking out: a die is rolled only while they are
             // enacted, so a city without them rolls as it always did.
-            let prevented = ordinances.effect(.fires)
+            let prevented = effect(.fires)
             if randomDisasters.contains(.fire) && isArsonable(x, y) && (prevented == 0 || random.next(in: 0..<100) >= -prevented) {
                 ignite(x, y)
                 send(.fireReported, at: x, y)

@@ -143,10 +143,11 @@ Boxes can be in any order, with one of each type at most. They are the only list
 | [`ZTYP`](#ztyp) | The zones of a type a mod adds | Every zone is its core zone |
 | [`BLDG`](#bldg) | The buildings the game or a mod adds | Every one is a hospital, or a square of power lines |
 | [`RATE`](#rate) | What residents make of the mayor | They've no opinion yet, and hold nothing against them |
+| [`UNLK`](#unlk) | What the city has unlocked | It has unlocked what stands in it |
 | [`USED`](#used) | The mods the city has used, and what each adds | What a missing mod left has no name to it |
 | [`RSME`](#rsme) | Where the simulation had got to | Worked out again, as when Micropolis opens a city |
 
-`CHAL`, `ZTYP`, `BLDG`, `RATE`, and `USED` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
+`CHAL`, `ZTYP`, `BLDG`, `RATE`, `UNLK`, and `USED` are left out when there's nothing to say. Only `SCEN` is critical, so a Micropolis city with a signature, a version, the spare bytes, and a checksum after it is a whole `.ctyx`.
 
 ### Names that are taken
 
@@ -217,7 +218,7 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `taxFund`, `roadFund`, `fireFund`, `policeFund` | 64-bit numbers | The year's money so far. Each count adds a whole year's worth, so a year ends at 48 times the real amount |
 | `ordinanceIncomeFund`, `ordinanceCostFund`, `dealIncomeFund`, `dealCostFund` | 64-bit numbers | What the ordinances have earned and cost this year, and then the neighbours' deals and [the buildings](#bldg) together, counted the same way |
 | `cut` | yes or no | Whether something went unpaid this year |
-| `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers; `cut`, yes or no; then `ordinanceIncome`, `ordinanceCost`, `dealIncome`, `dealCost`, `powerCost`, `venueCost`, `loanCost`, and `loanMissed`, numbers. `powerCost` and `venueCost` were added in 0.9.919, and the last two, what was paid on the loans and what was due and wasn't, in 0.9.921. Last is `publicServices`, a list of groups added in 1.0.400: `service`, text, a public service's id; and `request` and `funded`, numbers, what its buildings cost at full funding and what they were paid. All five may be missing. The groups are missing in a city too young to have one |
+| `lastYear`, `estimated` | groups | Last year, and the latest estimate of a full one: `taxRate`, `taxIncome`, `roadRequest`, `roadFunded`, `fireRequest`, `fireFunded`, `policeRequest`, and `policeFunded`, numbers; `cut`, yes or no; then `ordinanceIncome`, `ordinanceCost`, `dealIncome`, `dealCost`, `powerCost`, `venueCost`, `loanCost`, and `loanMissed`, numbers. `powerCost` and `venueCost` were added in 0.9.919, and the last two, what was paid on the loans and what was due and wasn't, in 0.9.921. Last is `publicServices`, a list of groups added in 1.0.400: `service`, text, a public service's id; and `request` and `funded`, numbers, what its buildings cost at full funding and what they were paid. After it is `modPay`, added in 1.0.604: what each of the [mods' effects](./modding/scripts.md#effects) earned and cost, as the list of that name below has it, but in real amounts. All six may be missing. The groups are missing in a city too young to have one |
 | `ordinances` | list of text | The ids of the ordinances in force. One that no installed definitions have, such as a missing mod's, is kept and written back, and is off until it's installed again |
 | `turnedDown` | list of text | The ids of the petitions the mayor turned down, which residents don't bring until the refusal is over: an ordinance's, or `taxCut`, which is here after a cut the mayor agreed to as well. How long it has left isn't saved, so it's a whole year of play again when the city is opened. May be missing. Added in 0.9.200 |
 | `powerFund`, `venueFund` | 64-bit numbers | What the power plants have cost this year, and then the parks, stadiums, seaports, and airports, counted as the other money is. May be missing. Added in 0.9.919 |
@@ -226,8 +227,10 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `ordinanceLevels` | list of groups | The [level](./schemas/definitions.v1.xsd) each ordinance is at, in force or not, for those not at their first: `ordinance` and `level`, text, their ids. One that no installed definitions have is kept and written back, and the ordinance is at its first level until they do. May be missing. Added in 1.0.200 |
 | `publicServiceFunding` | list of groups | The funding of each [public service](./schemas/definitions.v1.xsd) from a mod that isn't at full: `service`, text, its id, and `percent`, a number from 0 to 99. One that no installed definitions have is kept and written back. May be missing. Added in 1.0.306 |
 | `publicServicePay` | list of groups | For each public service paid something this year or short of full funding: `service`, text, its id; `paid`, a 64-bit number, this year's money so far, counted as the other money is; and `effect`, a number from 0 to 1000, how well it was funded at the last count. May be missing. Added in 1.0.400 |
+| `modEffects` | list of groups | What [mods' scripts](./modding/scripts.md#effects) have going, in the order they were set: `mod`, text, the mod's id; `id` and `name`, text, what the mod and the budget call it; `money`, a number, what it earns in a year, or costs below zero; `countsLeft`, a number that may be missing: how many counts it lasts, 4 to a month, or none for one that lasts until it's lifted; and `changes`, a list of groups with `effect`, text, one of the names an [ordinance's effects](./modding/tuning.md) have, and `amount`, a number. 10 a mod at most, with no two of its ids alike. Those of a mod that isn't installed are kept as they are, and do nothing until it's back. May be missing. Added in 1.0.604 |
+| `modPay` | list of groups | What each effect has earned and cost this year, whether or not it's still going: `mod`, `id`, and `name`, text, and `income` and `cost`, 64-bit numbers, counted as the other money is. May be missing. Added in 1.0.604 |
 
-`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans`, `ordinanceLevels`, `publicServiceFunding`, `publicServicePay`, and `publicServices` while they're empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, `yearsBehind`, and `RSME`'s `buildingCapacity` while they're 0. [`RATE`](#rate) is never in it, nor is the mayor's name.
+`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans`, `ordinanceLevels`, `publicServiceFunding`, `publicServicePay`, `publicServices`, `modEffects`, and `modPay` while they're empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, `yearsBehind`, and `RSME`'s `buildingCapacity` while they're 0. [`RATE`](#rate) is never in it, nor is the mayor's name.
 
 ### NBRS
 
@@ -317,6 +320,15 @@ Added in 0.9.928.
 
 Nothing in the city goes by it, so a version that doesn't know it plays the city as well, and writes it back as it was.
 
+### UNLK
+
+Added in 1.0.604. By name, `unlocks`. It's groundwork: nothing in the game has to be unlocked yet, so no city has one.
+
+| Field | Kind | Meaning |
+|---|---|---|
+| `earned` | list of text | What has been unlocked, by the name the `build` command has for it, such as `Stadium`, or a building's id |
+| `months` | list of groups | How the city is doing on the rest: `name`, text, and `months`, a number, for how many in a row it has met what that needs |
+
 ### USED
 
 Added in 1.0.500. By name, `usedMods`.
@@ -325,7 +337,7 @@ Added in 1.0.500. By name, `usedMods`.
 |---|---|---|
 | `mods` | list of groups | `id`, `name`, and `version`, text, as in `CITY`; then what the mod adds, each a list of text, by id: `zoneTypes`, `buildings`, `ordinances`, and `publicServices`; then `memory`, text, what [the mod's script](./modding/scripts.md) remembers. That may be missing. Added in 1.0.501 |
 
-It has the mods the city was last played with, and any from before that are missing, for as long as something of theirs is in the city: a zone or a building on the map, an ordinance in force, at a level, or turned down, a service's funding, or a script's memory. Those but the last are where they always were, in the other boxes; this only says whose they are. A mod that adds none of these isn't listed. 256 mods at most, with no two alike.
+It has the mods the city was last played with, and any from before that are missing, for as long as something of theirs is in the city: a zone or a building on the map, an ordinance in force, at a level, or turned down, a service's funding, an effect of its script's, or a script's memory. Those but the last are where they always were, in the other boxes; this only says whose they are. A mod that adds none of these isn't listed. 256 mods at most, with no two alike.
 
 `memory` is JSON inside the text, up to 64 KB, and nothing in the city goes by it. A value is a group with one field, named for its type: `boolean`, `integer`, `number`, `string`, or `table`. A table is a list of entries in order of key, each with a `value`, and its key as `index`, a whole number, or `name`, text: `{"table":[{"name":"grants","value":{"integer":1}}]}`. When it can't be read, the script is stopped, and the text stays as it is.
 

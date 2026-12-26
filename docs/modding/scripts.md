@@ -60,6 +60,7 @@ The game calls a function by its name, if the script has one, with one table of 
 | `on_contract(it)` | Something about a power contract with another city, which only a region has | `side`, the city's `name`, `kind`, which is `buy` or `sell` for what this city does, `power`, `money` a year, `years`, and `what`: `asked`, `withdrawn`, `signed`, `declined`, `ended`, `broken`, `short`, with the tiles of power that `arrives`, `whole` once it all does again, or `unpaid` |
 | `on_money(it)` | Money has crossed the border, which only happens in a region | `what`: `received` or `sent`, with `side`, the city's `name`, and `money` |
 | `on_loan(it)` | Something about a loan | `what`: `taken` and `paidOff` have the `lender` and `money`; `paidUp`, by its yearly payments, has the `lender`; `missed` has `money` and its `fee`; `comesFirst`, when lenders are paid before anything else, and `caughtUp` have nothing more |
+| `on_over(it)` | One of this script's own [effects](#effects) has run its months. One it lifted itself isn't told of | `id` and `name` |
 | `on_refused(it)` | The city didn't do what this script ordered | `order`, and `reason`, by its name in the code, such as `taxRateOutOfRange` |
 
 A script hears of things in the order they happen, whoever did them, itself included. The month and the year a city is founded in aren't told of. What's refused as a script answers `on_refused` is only logged.
@@ -79,13 +80,48 @@ end
 | `city.read(name)` | How the city stands on something, by [the names conditions have](./tuning.md#when-residents-ask-for-one): `funds`, `population`, `taxRate`, `crime`, `cover:education`, and so on, or by [the names below](#what-it-can-read). A number, or true or false for `brownout`, `budgetTrouble`, and `loanTrouble`. It's the city as it was when the function began |
 | `city.tile(x, y)` | [What's on a tile](#whats-on-a-tile), or nil off the map. This too is as it was when the function began |
 | `city.order(line)` | Orders something, as a line [the developer console](../console.md) takes: `tax 9`, `funding 100 60 60`, `ordinance bikeLanes on`, `build Road 10 10 12 10` |
+| `city.effect(id, what)` | Sets [something of the mod's going](#effects) in the city, for a time or until it's lifted, with a line in the budget |
+| `city.lift(id)` | Ends it |
 | `print(...)` | Writes a line to the developer console, and to the game's log |
 
-Orders are carried out once the function is done, in turn, by the rules a mayor plays by. One the city can't do, such as a road through a building, is left out: `on_refused` hears why, and the console and the log say so. Only orders given in a function the game calls count: `city.order` anywhere else is a mistake.
+Orders are carried out once the function is done, in turn, by the rules a mayor plays by. One the city can't do, such as a road through a building, is left out: `on_refused` hears why, and the console and the log say so. Only orders given in a function the game calls count: `city.order` anywhere else is a mistake, and so are `city.effect` and `city.lift`, which wait their turn with the rest.
 
 The console's [cheats](../console.md#cheats) are a script's too, with no `testingcheats` first: `funds`, `rating`, `disaster`, and `run`. A `run` goes on after the script is done, and is refused while another is going. Nothing marks a city a script has cheated in, so say in the mod's description if yours does. In a region `run` is refused, as `notHere`, and [everyone hears](#in-a-region) of the rest.
 
 A script can't order `undo`, `redo`, `mayor`, `disasters`, or `removemod`, nor what's only the console's, such as `stop`. It has Lua's `string`, `table`, `math`, and `utf8`, and nothing that reaches files, the network, or another script.
+
+### Effects
+
+A script can have things going in a city, such as a festival or a strike. Each does what [an ordinance](./tuning.md#ordinances) can, and has a line of its own in the budget. It isn't a cheat.
+
+```lua
+function on_month(now)
+  if now.month == 6 then
+    city.effect("festival", { name = "Film Festival", money = -600, commercialDemand = 40, traffic = 15, months = 3 })
+  end
+end
+
+function on_over(it)
+  if it.id == "festival" then print("That's the festival over for the year") end
+end
+```
+
+| In the table | What it is | Limits |
+|---|---|---|
+| `name` | What the budget calls it. It has to have one | 1 to 32 characters |
+| `money` | What it earns in a year, or costs below zero, a bit at a time. With `months = 12`, that's what it comes to; with 3, a quarter of it. It's the same whatever the city's size | -100 000 to 100 000 |
+| `months` | How long it lasts. Left out, it's until the script lifts it | 1 to 1 200 |
+| `crime`, `traffic`, and the rest | What it changes, by [the names an ordinance's effects have](./tuning.md#ordinances), and in the same numbers | The same |
+
+- **The id is the script's own**, letters and digits. Setting one that's going takes its place, months and all, so that's how to change or renew it. `city.lift("festival")` ends it early.
+- **Each mod has its own**, 10 at most at once. The 11th is refused, as `tooManyEffects`, and lifting one that isn't there as `noEffect`.
+- **They add to the ordinances**, and to other mods'. All the mods' together go no further than one ordinance may.
+- **Money is paid last**, before the loans, so a city that runs out leaves it unpaid. The effect goes on.
+- **They're the city's**, saved with it, so a script needn't set them again each time it opens. `city.read("effect:festival")` says whether one is going.
+
+They go with the script. When the mod is missing, they wait, with the months they had left, and Remove from City lifts them. When the mod is on but its script isn't, because Scripts is off or `script.lua` is gone, they're lifted as the city opens, since nothing could end them. A script that was stopped for a mistake leaves its effects as they are until the city is opened again.
+
+In the developer console, `status` lists what's going.
 
 ### What it can read
 
@@ -101,6 +137,7 @@ These are a script's alone. The [conditions](./tuning.md#when-residents-ask-for-
 | `rating:crime` | What residents make of the mayor on one topic, in points, below zero for what they dislike: `crime`, `pollution`, `traffic`, `taxes`, `jobs`, `power`, `services`, `leaving`, `petitions`, `deals`, or `loans`. `mayorRating` is the whole of it |
 | `ordinance:bikeLanes` | Whether an ordinance is on, by its id |
 | `level:bikeLanes` | The id of the level it's at, on or off, which is `base` for its first. Nil for one with no levels |
+| `effect:festival` | Whether one of this script's own [effects](#effects) is going |
 | `count:FireStation` | How many there are, by [the word `build` has for it](#whats-built), or by a zone type's or a building's id, such as `count:solar-panel` |
 
 A name there's nothing by is a mistake, such as an ordinance from a mod that isn't on. [`pcall`](#when-it-goes-wrong) catches it.
@@ -227,6 +264,6 @@ local ok, why = pcall(city.order, "tax " .. rate)
 
 ## Older versions
 
-A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read).
+A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read). One before 1.0.604 stops a script that uses `city.effect` or `city.lift`, and never calls `on_over`; a city with something going plays without it there, and has it again back in a newer version.
 
 The names on this page stay, and keep their meaning, so a script goes on working as the game is updated.

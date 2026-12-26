@@ -232,6 +232,7 @@ public enum SettingsText: String, TextKey {
     case missingServices
     case missingPetitions
     case missingMemory
+    case missingEffects
     case removeTitle
     case removeBuildings
     case removeZones
@@ -239,12 +240,13 @@ public enum SettingsText: String, TextKey {
     case removeFunding
     case removePetitions
     case removeMemory
+    case removeEffects
     case removeForGood
     case removeYes
 
     public var variables: Int {
         switch self {
-        case .noMods, .modBy, .modSkipped, .modScriptStopped, .missingZones, .missingBuildings, .missingOrdinances, .missingServices, .addsServices, .modsFolderProblem, .removeTitle: 1
+        case .noMods, .modBy, .modSkipped, .modScriptStopped, .missingZones, .missingBuildings, .missingOrdinances, .missingServices, .missingEffects, .addsServices, .modsFolderProblem, .removeTitle: 1
         default: 0
         }
     }
@@ -305,6 +307,7 @@ public enum BudgetText: String, TextKey {
     case noLoansWhileEditing
     case lendersFirst
     case couldntBorrow
+    case moreFromMods
 
     public var variables: Int {
         switch self {
@@ -1279,6 +1282,7 @@ public enum ConsoleText: String, TextKey {
     case frameRateOff
     case notHere
     case regionsAlone
+    case scriptsAlone
     case running
     case ran
     case stopped
@@ -1288,11 +1292,13 @@ public enum ConsoleText: String, TextKey {
     case statusRating
     case statusTopic
     case statusService
+    case statusEffect
+    case statusEffectMonths
 
     public var variables: Int {
         switch self {
-        case .statusTime, .statusMoney, .statusService: 3
-        case .statusRating, .statusTopic: 2
+        case .statusTime, .statusMoney, .statusService, .statusEffectMonths: 3
+        case .statusRating, .statusTopic, .statusEffect: 2
         case .echo, .built, .refused, .running, .ran, .stopped: 1
         default: 0
         }

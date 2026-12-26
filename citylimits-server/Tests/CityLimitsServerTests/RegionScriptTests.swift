@@ -31,10 +31,12 @@ struct RegionScriptTests {
             function on_month(now)
               memory.heard = memory.heard + 1
               city.order("tax " .. memory.heard % 10)
+              city.effect("fair", { name = "Fair", money = memory.heard * 100, traffic = 10, months = 1 + now.month % 3 })
               if now.month == 3 then city.order("send " .. (city.read("funds") > 100 and "east " or "west ") .. memory.heard * 10) end
             end
             function on_ordinance(it) memory[it.id] = it.what city.order("funding 90 80 70") end
             function on_refused(it) memory.refused = it.reason end
+            function on_over(it) memory.over = (memory.over or 0) + 1 end
             """])
         let script: [(steps: Int, id: String, line: String?)] = [
             (0, "northwest", "ordinance smokeDetectors on"), (9, "northwest", nil), (1, "northeast", nil), (55, "northeast", "tax 3"), (200, "northwest", "ordinance smokeDetectors off"),

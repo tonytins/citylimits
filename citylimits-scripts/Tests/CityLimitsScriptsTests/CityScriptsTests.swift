@@ -467,4 +467,69 @@ struct CityScriptsTests {
         city.run(steps: 2 * CityCalendar.stepsPerMonth)
         #expect(scripts.failures["good"] == nil && city.scriptMemories["good"] != nil)
     }
+
+    // MARK: Effects
+
+    private static let fair = """
+        function on_open()
+          city.effect("fair", { name = "Spring Fair", money = -600, traffic = 6 / 2, commercialDemand = 5, months = 2 })
+          city.effect("stay", { name = "Bunting" })
+        end
+        function on_month(now) print(now.month, city.read("effect:fair"), city.read("effect:stay"), city.read("effect:other")) end
+        function on_over(it) print("over", it.id, it.name) city.lift("stay") end
+        function on_refused(it) print("refused", it.order, it.reason) end
+        """
+
+    @Test func aScriptSetsEffectsAndHearsItsOwnEnd() throws {
+        let city = Self.city(["fair", "ear"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("fair", Self.fair), Self.script("ear", "function on_over(it) print('heard', it.id) end")], months: 0, notes)
+        scripts.catchUp()
+        #expect(city.modEffects == [
+            ModEffect(mod: "fair", id: "fair", name: "Spring Fair", money: -600, changes: [.traffic: 3, .commercialDemand: 5], months: 2),
+            ModEffect(mod: "fair", id: "stay", name: "Bunting"),
+        ])
+        city.run(steps: 3 * CityCalendar.stepsPerMonth)
+        #expect(notes.stopped.isEmpty && city.modEffects.isEmpty, "\(notes.stopped)")
+        #expect(notes.log.map { $0.replacing("Fair's script: ", with: "").replacing("\t", with: " ") }.contains("over fair Spring Fair"), "\(notes.log)")
+        #expect(!notes.log.contains { $0.contains("heard") || $0.contains("refused") }, "\(notes.log)")
+        withExtendedLifetime(scripts) {}
+    }
+
+    @Test(arguments: [
+        ("{ }", "needs a name"), ("{ name = 5 }", "name is text"), ("{ name = 'A', luck = 1 }", "has no 'luck'"), ("{ name = 'A', traffic = 1.5 }", "whole number"),
+        ("{ name = 'A', months = 0 }", "months need"), ("{ name = 'A', traffic = 1000 }", "traffic needs"), ("{ name = 'A', money = 1e9 }", "money needs"), ("'A'", "table"), ("{ 'A' }", "no list"),
+    ])
+    func anEffectWrittenWrongIsAMistake(what: String, reason: String) throws {
+        let city = Self.city(["ear"]), notes = Notes()
+        let scripts = Self.run(city, [Self.script("ear", "function on_open() city.effect('fair', \(what)) end")], months: 0, notes)
+        scripts.catchUp()
+        #expect(notes.stopped.count == 1 && notes.stopped[0].contains(reason) && city.modEffects.isEmpty, "\(notes.stopped)")
+    }
+
+    @Test func aScriptOnlyHasItsOwnEffects() throws {
+        let city = Self.city(["fair", "ear"]), notes = Notes()
+        #expect(city.perform(.setEffect(ModEffect(mod: "fair", id: "fair", name: "Fair"))) == .done)
+        let scripts = Self.run(city, [Self.script("fair", ""), Self.script("ear", """
+            function on_open()
+              print(pcall(city.order, "lift fair fair"))
+              print(pcall(city.order, "effect fair fair none 0 none Mine"))
+              city.lift("fair")
+            end
+            function on_refused(it) print(it.reason) end
+            """)], months: 0, notes)
+        scripts.catchUp()
+        #expect(city.modEffects.map(\.name) == ["Fair"] && notes.log.filter { $0.contains("false") }.count == 2 && notes.log.last?.hasSuffix("noEffect") == true, "\(notes.log)")
+    }
+
+    /// With its script switched off, nothing would ever end a mod's effects.
+    @Test func effectsGoWithTheScript() {
+        let city = Self.city(["fair", "ear"]), notes = Notes()
+        for mod in ["fair", "ear"] { #expect(city.perform(.setEffect(ModEffect(mod: mod, id: "stay", name: "Stay"))) == .done) }
+        var ordered: [CityCommand] = []
+        let scripts = CityScripts(of: city, [AppliedMod(id: "fair", name: "Fair"), Self.script("ear", "")]) { if case .ordered(_, let command) = $0 { ordered.append(command) } }
+        #expect(city.modEffects.count == 2, "not until whoever made them is ready")
+        scripts.catchUp()
+        scripts.catchUp()
+        #expect(city.modEffects.map(\.mod) == ["ear"] && ordered == [.liftEffect("stay", of: "fair")] && notes.stopped.isEmpty)
+    }
 }

@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.604
+
+- **For modders: [scripts can have things going in a city](docs/modding/scripts.md#effects)**, such as a festival that brings shoppers and traffic for three months. One can change what an ordinance can, for a time or until it's lifted, and isn't a cheat.
+- **What a mod earns or costs has its own line in the budget**, by the name the mod gives it.
+- **Your city keeps them when the mod is gone**, waiting for it to come back. Remove from City lifts them, and so does switching off Scripts.
+
 ## 1.0.603
 
 - **For modders: [scripts](docs/modding/scripts.md) see more of the city.** They can read its name and year, its jobs, how many are leaving, each topic of the mayor's rating, any ordinance and its level, how many there are of anything built, and what's on a tile.

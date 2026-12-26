@@ -22,6 +22,8 @@ public enum CityBoxes {
     ])
     /// What residents make of the mayor, and what they still hold against them, in tenths of a point.
     public static let rating = BoxShape("RATE", "rating", fields: [("value", .int32), ("petitions", .int32), ("deals", .int32), ("loans", .int32)])
+    /// What the city has unlocked, by name, and how many months in a row it has met what the rest need.
+    public static let unlocks = BoxShape("UNLK", "unlocks", fields: [("earned", .list(.string)), ("months", .list(.group(BoxFields.unlock, sameBy: ["name"])))])
     /// The mods the city has used, the ids of what each adds, and what its script remembers, so a mod
     /// that's missing can be named, and what it left taken out.
     public static let mods = BoxShape("USED", "usedMods", fields: [("mods", .list(.group(BoxFields.usedMod, sameBy: ["id"])))])
@@ -29,7 +31,7 @@ public enum CityBoxes {
     /// holds is worked out again.
     public static let resume = BoxShape("RSME", "resume", fields: BoxFields.resume)
 
-    public static let all = [city, budget, neighbours, challenge, zoneTypes, buildings, rating, mods, resume]
+    public static let all = [city, budget, neighbours, challenge, zoneTypes, buildings, rating, unlocks, mods, resume]
 
     /// The challenge a `.scn` is, as the XML a test script is written in. The rest of the file is
     /// the city it starts from, so the XML doesn't say. Critical: without it, it's only a city.

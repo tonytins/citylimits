@@ -80,6 +80,8 @@
 80.modScriptStopped ^Script stopped: %s^
 81.missingMemory ^Script memory^
 82.removeMemory ^What its script remembers is forgotten.^
+93.missingEffects ^Effects waiting: %s^
+94.removeEffects ^Its effects are lifted.^
 83.modsLabel ^Mods^
 84.modsAbout ^Off plays the base game alone, and keeps the choices below.^
 85.scriptsLabel ^Scripts^

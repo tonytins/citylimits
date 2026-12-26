@@ -19,6 +19,8 @@
 26.taxes ^Taxes^
 27.ordinances ^Ordinances^
 28.deals ^Deals and buildings^
+// The rest of what mods earn or cost, past the few with a line each.
+58.moreFromMods ^More from mods^
 29.roads ^Roads and rail^
 30.fire ^Fire^
 31.police ^Police^

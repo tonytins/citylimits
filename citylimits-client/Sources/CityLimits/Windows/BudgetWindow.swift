@@ -38,13 +38,16 @@ final class BudgetWindow {
     private static let cards = ["first", "second", "third"]
     private static let rows = ["One", "Two", "Three"]
 
-    // The expenses' lines, from the top, a little closer together when mods bring many services. Then
-    // what's under them, and under the page, which moves with them.
+    // The lines, from the top, a little closer together when mods bring many to the expenses. Then what's under
+    // them, and under the page, which moves with them.
     private static let firstLine: Float = 42
     private static let lineHeight: Float = 23
     private static let closeLineHeight: Float = 20
-    private static let mostRoomyServices = 3
+    private static let mostRoomyLines = 11
     private static let mostServices = 8
+    // As many as fit in the smallest window, with the eight that are always there.
+    private static let mostExpenses = 18
+    private static let ownExpenses = 8
     private static let lineParts = ["Label", "", "Percent", "SoFar", "YearEnd", "YearEndNone"]
     private static let totals = [
         "reason", "fundsLabel", "funds", "fundsWarning", "thisYearLabel", "thisYear", "thisYearGood", "thisYearWarning", "lastYearLabel", "lastYear",
@@ -56,6 +59,12 @@ final class BudgetWindow {
     private let orders: CityOrders
     private var city: CitySimulation { orders.city }
     private var reason = ""
+    // What mods earn and cost, a line for each, and how many there was last room made for.
+    private var modLines: (earns: [ModLine], costs: [ModLine]) = ([], [])
+    private var laidOut: (earns: Int, costs: Int)?
+    // Where the document has the line under the expenses' total, and how far down it is now.
+    private var contractsTop: Float = 0
+    private var stretched: Float = 0
     // What the sliders show while one is dragged, and until the city has what it was let go at.
     private var levels: BudgetLevels?
     /// Told when the player asks for a loan, and of anything that couldn't be done.
@@ -67,6 +76,8 @@ final class BudgetWindow {
     init(orders: CityOrders) {
         self.orders = orders
         frame = Interface.frame(view, title: gameText.string(BudgetText.title))
+        contractsTop = view.bounds(named: "expensesContracts", at: .zero)?.y ?? 0
+        nameServices()
         layOut()
     }
 
@@ -75,30 +86,41 @@ final class BudgetWindow {
         city.definitions.publicServices.prefix(Self.mostServices).enumerated().map { ("service\($0.offset + 1)", $0.element) }
     }
 
-    // Makes room for the public services' lines, and with none leaves the document as it is.
+    // Makes room for the lines there are on each page, and leaves out the document's others.
     private func layOut() {
-        let services = services
-        for index in services.count..<Self.mostServices {
-            for part in Self.lineParts { view.setHidden(true, named: "service\(index + 1)" + part) }
-        }
-        guard !services.isEmpty else { return }
-        nameServices()
-        let height = services.count > Self.mostRoomyServices ? Self.closeLineHeight : Self.lineHeight
-        let lines = ["roads", "fire", "police"] + services.map(\.name) + ["power", "venues", "ordinancesCost", "dealsCost", "loans"]
-        for (index, line) in lines.enumerated() {
-            for part in Self.lineParts { move(line + part) { $0.y = Self.firstLine + Float(index) * height } }
-        }
-        let rule = Self.firstLine + Float(lines.count) * height
-        move("expensesRule") { $0.y = rule }
-        for name in ["expensesLabel", "expensesSoFar", "expensesYearEnd"] { move(name) { $0.y = rule + 9 } }
+        let services = services.map(\.name)
+        let (earns, costs) = (Self.names("modEarns", modLines.earns), Self.names("modCosts", modLines.costs))
+        let spare = (services.count..<Self.mostServices).map { "service\($0 + 1)" }
+            + (earns.count..<ModLine.most).map { "modEarns\($0 + 1)" } + (costs.count..<ModLine.most).map { "modCosts\($0 + 1)" }
+        for line in spare { for part in Self.lineParts { view.setHidden(true, named: line + part) } }
+        for line in earns + costs { for part in ["Label", "SoFar"] { view.setHidden(false, named: line + part) } }
+
+        place(["taxes", "ordinancesEarn", "dealsEarn"] + earns, over: "income")
+        let end = place(["roads", "fire", "police"] + services + ["power", "venues", "ordinancesCost", "dealsCost"] + costs + ["loans"], over: "expenses")
 
         // The contracts' line is under the total, and the page ends a little below it.
-        guard let contracts = view.bounds(named: "expensesContracts", at: .zero) else { return }
-        let down = max(0, rule + 9 + Self.lineHeight - contracts.y)
+        let down = max(0, end + Self.lineHeight - contractsTop) - stretched
+        guard down != 0 else { return }
+        stretched += down
         for name in ["incomeContracts", "expensesContracts"] + Self.totals { move(name) { $0.y += down } }
         for name in ["incomePanel", "expensesPanel"] { move(name) { $0.height += down } }
         view.setWindowSize(Vector2(x: view.windowSize.x, y: view.windowSize.y + down))
     }
+
+    // Puts a page's lines from its top and its total under them, and says where that is.
+    @discardableResult
+    private func place(_ lines: [String], over total: String) -> Float {
+        let height = lines.count > Self.mostRoomyLines ? Self.closeLineHeight : Self.lineHeight
+        for (index, line) in lines.enumerated() {
+            for part in Self.lineParts { move(line + part) { $0.y = Self.firstLine + Float(index) * height } }
+        }
+        let rule = Self.firstLine + Float(lines.count) * height
+        move(total + "Rule") { $0.y = rule }
+        for name in ["Label", "SoFar", "YearEnd"] { move(total + name) { $0.y = rule + 9 } }
+        return rule + 9
+    }
+
+    private static func names(_ prefix: String, _ lines: [ModLine]) -> [String] { lines.indices.map { "\(prefix)\($0 + 1)" } }
 
     private func move(_ name: String, _ change: (inout Rectangle) -> Void) {
         guard var place = view.bounds(named: name, at: .zero) else { return }
@@ -108,10 +130,51 @@ final class BudgetWindow {
 
     // A mod's name can be too long for its line.
     private func nameServices() {
+        guard !services.isEmpty else { return }
         Interface.whenResized(view, "services") { [weak self] _ in self?.nameServices() }
-        for (name, service) in services {
-            let room = view.bounds(named: name + "Label", at: .zero)?.width ?? 0
-            view.setText(Interface.shortened(service.name, size: Interface.theme.textSizes.body, to: room, theme: Interface.theme), named: name + "Label")
+        for (name, service) in services { label(name, service.name) }
+    }
+
+    private func label(_ line: String, _ text: String) {
+        let room = view.bounds(named: line + "Label", at: .zero)?.width ?? 0
+        view.setText(Interface.shortened(text, size: Interface.theme.textSizes.body, to: room, theme: Interface.theme), named: line + "Label")
+    }
+
+    /// Something of a mod's in the budget: what it's called, and its money so far and by the year's end.
+    struct ModLine: Equatable {
+        /// How many the document has on each page.
+        static let most = 4
+
+        var name: String
+        var soFar: Int
+        var yearEnd: Int
+
+        /// A line for each that earned or cost something, and the last for the rest when there are too many.
+        static func all(in outlook: BudgetOutlook, _ money: KeyPath<BudgetYear.ModPay, Int>, most: Int = most) -> [ModLine] {
+            // By the year's end there's all there is so far, in the same order.
+            let lines = outlook.yearEnd.mods.map { line in
+                ModLine(
+                    name: line.name, soFar: outlook.soFar.mods.first { $0.line == line.line }?[keyPath: money] ?? 0, yearEnd: line[keyPath: money])
+            }.filter { $0.yearEnd != 0 }
+            guard lines.count > most else { return lines }
+            let rest = lines[(most - 1)...]
+            return lines.prefix(most - 1) + [ModLine(
+                name: gameText.string(BudgetText.moreFromMods), soFar: rest.reduce(0) { $0 + $1.soFar }, yearEnd: rest.reduce(0) { $0 + $1.yearEnd })]
+        }
+    }
+
+    // A script can start or end something while the window is open in a region, whose clock goes on.
+    private func showMods(_ outlook: BudgetOutlook) {
+        modLines = (ModLine.all(in: outlook, \.income), ModLine.all(in: outlook, \.cost, most: min(ModLine.most, Self.mostExpenses - Self.ownExpenses - services.count)))
+        if laidOut?.earns != modLines.earns.count || laidOut?.costs != modLines.costs.count {
+            layOut()
+            laidOut = (modLines.earns.count, modLines.costs.count)
+        }
+        for (prefix, lines) in [("modEarns", modLines.earns), ("modCosts", modLines.costs)] {
+            for (name, line) in zip(Self.names(prefix, lines), lines) {
+                label(name, line.name)
+                show(name, line.soFar, line.yearEnd)
+            }
         }
     }
 
@@ -197,6 +260,7 @@ final class BudgetWindow {
             show(name, outlook.soFar.paid(toPublicService: service.id), outlook.yearEnd.paid(toPublicService: service.id))
             showSlider(name, at: levels[publicService: service.id])
         }
+        showMods(outlook)
         showLoans()
 
         let contracts = city.neighbours.contractMoney()

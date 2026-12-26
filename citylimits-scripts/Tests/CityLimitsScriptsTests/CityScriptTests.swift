@@ -17,14 +17,14 @@ struct CityScriptTests {
     private static let kept = #"{"table":[{"name":"kept","value":{"integer":1}}]}"#
 
     @Test func aScriptAnswersWhatItsToldWithCommands() {
-        let script = CityScript(name: "taxes.lua", source: Self.taxes)
+        let script = CityScript(name: "taxes.lua", mod: "test", source: Self.taxes)
         #expect(script.tell("year", ["funds": 5000]) == [])
         #expect(script.tell("year", ["funds": 500]) == [.city(.setTaxRate(9)), .city(.setFunding(roads: 100, fire: 60, police: 60))])
         #expect(script.tell("fire") == [], "it doesn't listen for that")
         #expect(script.failure == nil && script.memory == ["years": 2])
 
         // Another reads what it remembered, and goes on from there.
-        let again = CityScript(name: "taxes.lua", source: Self.taxes, savedMemory: script.savedMemory)
+        let again = CityScript(name: "taxes.lua", mod: "test", source: Self.taxes, savedMemory: script.savedMemory)
         #expect(again.memory == ["years": 2])
         _ = again.tell("year", ["funds": 0])
         #expect(again.memory == ["years": 3])
@@ -35,7 +35,7 @@ struct CityScriptTests {
         func city() -> CitySimulation {
             CitySimulation(map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 7, funds: 900)
         }
-        let played = city(), script = CityScript(name: "taxes.lua", source: Self.taxes)
+        let played = city(), script = CityScript(name: "taxes.lua", mod: "test", source: Self.taxes)
         var log = CommandLog(of: played)
         played.onCommand = { log.record($0, at: played.tickCount) }
         for _ in 0..<2 {
@@ -65,7 +65,7 @@ struct CityScriptTests {
         ("memory = {} memory.me = memory", "memory"),
     ])
     func oneThatCantBeReadIsStopped(source: String, reason: String) {
-        let script = CityScript(name: "bad.lua", source: source + "\nfunction on_year() city.order('tax 9') end", savedMemory: Self.kept)
+        let script = CityScript(name: "bad.lua", mod: "test", source: source + "\nfunction on_year() city.order('tax 9') end", savedMemory: Self.kept)
         let failure = script.failure ?? ""
         #expect(failure.hasPrefix("bad.lua") && failure.contains(reason), "\(failure)")
         #expect(script.tell("year") == [] && script.memory == ["kept": 1] && script.savedMemory == Self.kept)
@@ -78,7 +78,7 @@ struct CityScriptTests {
         "city.order('tax 8\\ntax 9')",
     ])
     func oneThatFailsIsStoppedAndNothingItAskedForIsDone(failing: String) {
-        let script = CityScript(name: "bad.lua", source: """
+        let script = CityScript(name: "bad.lua", mod: "test", source: """
             memory = { good = 0 }
             function on_good() memory.good = memory.good + 1 city.order('tax 9') end
             function on_bad() memory.good = -1 city.order('tax 9') \(failing) end
@@ -92,7 +92,7 @@ struct CityScriptTests {
 
     /// The cheats need no `testingcheats` first.
     @Test func itMayCheat() {
-        let script = CityScript(name: "cheat.lua", source: """
+        let script = CityScript(name: "cheat.lua", mod: "test", source: """
             function on_year() for _, line in ipairs { 'funds 5000', 'rating -5', 'disaster PlaneCrash', 'run 3' } do city.order(line) end end
             """)
         #expect(script.tell("year") == [.city(.setFunds(5000)), .city(.setRating(-5)), .city(.strike(.planeCrash)), .run(months: 3)])
@@ -100,13 +100,13 @@ struct CityScriptTests {
     }
 
     @Test func oneThatGrowsALittleEachTimeIsStoppedToo() {
-        let script = CityScript(name: "hoarder.lua", source: "local kept = {} function on_year(year) kept[year] = ('x'):rep(50000) .. year end")
+        let script = CityScript(name: "hoarder.lua", mod: "test", source: "local kept = {} function on_year(year) kept[year] = ('x'):rep(50000) .. year end")
         let years = (1...100).prefix { _ = script.tell("year", .integer($0)); return script.failure == nil }.count
         #expect((10..<30).contains(years) && script.failure == "hoarder.lua: not enough memory", "\(years) \(script.failure ?? "")")
     }
 
     @Test func oneCanCatchItsOwnMistake() {
-        let script = CityScript(name: "careful.lua", source: """
+        let script = CityScript(name: "careful.lua", mod: "test", source: """
             function on_year()
               local ok, why = pcall(city.order, 'tax seven')
               if not ok then memory = why city.order('tax 7') end
@@ -118,7 +118,7 @@ struct CityScriptTests {
 
     @Test func whatItPrintsIsHeardAndHasAnEnd() {
         var lines: [String] = []
-        let script = CityScript(name: "chatty.lua", source: """
+        let script = CityScript(name: "chatty.lua", mod: "test", source: """
             print('hello', 7)
             function on_year() print(('x'):rep(2000)) for i = 1, 500 do print(i) end end
             """, onPrint: { lines.append($0) })
@@ -133,7 +133,7 @@ struct CityScriptTests {
 
     @Test func whatItReadsIsWorkedOutOnceAnAnswer() {
         var asked: [String] = []
-        let script = CityScript(name: "reader.lua", source: """
+        let script = CityScript(name: "reader.lua", mod: "test", source: """
             function on_year() for i = 1, 1000 do memory = city.read('funds') end end
             function on_month() memory = pcall(city.read, 'nonsense') end
             function on_bad() city.read('nonsense') end
@@ -153,7 +153,7 @@ struct CityScriptTests {
     }
 
     @Test func oneThatRemembersTooMuchIsStopped() throws {
-        let script = CityScript(name: "elephant.lua", source: """
+        let script = CityScript(name: "elephant.lua", mod: "test", source: """
             function on_year(size) memory = ('x'):rep(size) city.order('tax 9') end
             """)
         #expect(script.tell("year", 60_000) == [.city(.setTaxRate(9))])
@@ -163,13 +163,13 @@ struct CityScriptTests {
 
     @Test(arguments: ["", "nonsense", #"{"function":1}"#, "[]"])
     func memoryThatCantBeReadStopsIt(saved: String) {
-        let script = CityScript(name: "script.lua", source: "memory = 5", savedMemory: saved)
+        let script = CityScript(name: "script.lua", mod: "test", source: "memory = 5", savedMemory: saved)
         #expect(script.failure == "script.lua: what it remembers of this city can't be read" && script.savedMemory == saved)
     }
 
     @Test func scriptsCantReachEachOther() {
-        let first = CityScript(name: "a.lua", source: "shared = 1 string.rep = nil memory = 1")
-        let second = CityScript(name: "b.lua", source: "memory = { shared == nil, string.rep ~= nil }")
+        let first = CityScript(name: "a.lua", mod: "test", source: "shared = 1 string.rep = nil memory = 1")
+        let second = CityScript(name: "b.lua", mod: "test", source: "memory = { shared == nil, string.rep ~= nil }")
         #expect(first.failure == nil && second.memory == [true, true])
     }
 }

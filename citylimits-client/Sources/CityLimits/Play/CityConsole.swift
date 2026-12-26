@@ -57,6 +57,7 @@ final class CityConsole {
 
     private func order(_ command: CityCommand) {
         guard !command.isRegionOnly else { return say(.regionsAlone) }
+        guard !command.isScriptOnly else { return say(.scriptsAlone) }
         guard isAlone || !command.isOfflineOnly else { return say(.notHere) }
         carryOut(command) { [weak self] result in
             switch result {
@@ -104,6 +105,10 @@ final class CityConsole {
         say(opinion.topics.map { gameText.string(ConsoleText.statusTopic, gameText.string(CityPanelWindow.name(of: $0.topic)), $0.points) }.joined(separator: ", "))
         for service in city.definitions.publicServices {
             say(gameText.string(ConsoleText.statusService, service.name, city.cover(of: service.id), city.budget.funding(ofPublicService: service.id)))
+        }
+        for effect in city.effectsAtWork {
+            let mod = city.definitions.mods.first { $0.id == effect.mod }?.name ?? effect.mod
+            say(effect.monthsLeft.map { gameText.string(ConsoleText.statusEffectMonths, effect.name, mod, $0) } ?? gameText.string(ConsoleText.statusEffect, effect.name, mod))
         }
     }
 

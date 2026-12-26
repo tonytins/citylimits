@@ -183,6 +183,7 @@ final class ModsPage {
             (.missingServices, mod.left.publicServices.count),
         ]
         let left = counts.filter { $0.1 > 0 }.map { gameText.string($0.0, Figures.count($0.1)) }
+            + (mod.effects > 0 ? [gameText.string(SettingsText.missingEffects, Figures.count(mod.effects))] : [])
             + (mod.hasMemory ? [gameText.string(SettingsText.missingMemory)] : [])
         return Row(
             kind: .missing(mod), top: top, name: fitted(name(of: mod), beside: ""), state: "",
@@ -198,6 +199,7 @@ final class ModsPage {
         if mod.zones > 0 { losses.append(.removeZones) }
         if !mod.left.ordinances.isEmpty { losses.append(.removeOrdinances) }
         if !mod.left.publicServices.isEmpty { losses.append(.removeFunding) }
+        if mod.effects > 0 { losses.append(.removeEffects) }
         if mod.hasMemory { losses.append(.removeMemory) }
         if losses.isEmpty { losses.append(.removePetitions) }
         return (losses + [.removeForGood]).map { gameText.string($0) }.joined(separator: " ")

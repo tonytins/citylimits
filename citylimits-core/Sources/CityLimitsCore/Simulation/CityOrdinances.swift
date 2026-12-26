@@ -85,11 +85,6 @@ public final class CityOrdinances {
     /// What the ordinances in force add up to for one effect.
     public func effect(_ effect: OrdinanceEffect) -> Int { effects[effect] ?? 0 }
 
-    /// A value scaled by a percentage effect: 100 with energy conservation's 15 is 115.
-    public func scaled(_ effect: OrdinanceEffect, _ value: Int) -> Int {
-        max(0, value * (100 + self.effect(effect)) / 100)
-    }
-
     /// What the ordinances in force earn and cost in a year, for a city of this size.
     public func yearlyMoney(population: Int) -> (income: Int, cost: Int) {
         var (income, cost) = (0, 0)

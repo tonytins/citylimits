@@ -8,7 +8,7 @@ import Nightwing
 /// A script hears of something by having a function for it, such as `on_year` for `year`, which takes one
 /// value. In it, `city.order("tax 9")` asks for a command, written as the console takes it, and
 /// `city.read("funds")` and `city.tile(10, 12)` give what whoever made it lets it read. What's in the global `memory` is what
-/// it remembers.
+/// it remembers. `city.effect("festival", { ... })` sets something of its mod's going, and `city.lift("festival")` ends it.
 ///
 /// One that fails is stopped for good, and `failure` says why. Nothing it asked for as it failed is done.
 public final class CityScript {
@@ -29,6 +29,8 @@ public final class CityScript {
     private static let limits = Lua.Limits(steps: 100_000, memory: 1 << 20)
     private static let memoryName = "memory"
 
+    // The id of the mod whose it is, which its effects go by.
+    private let mod: String
     /// What errors call it, such as its mod and its file.
     public let name: String
     /// Why it was stopped, starting with its name, or nil while it's running.
@@ -49,10 +51,10 @@ public final class CityScript {
     /// Reads a script, with the text of what it remembered the last time, or nil for one that hasn't run in
     /// this city. `onPrint` is given each line it prints.
     public init(
-        name: String, source: String, savedMemory: String? = nil, read: @escaping Reader = { _ in nil }, tile: @escaping TileReader = { _, _ in nil },
+        name: String, mod: String, source: String, savedMemory: String? = nil, read: @escaping Reader = { _ in nil }, tile: @escaping TileReader = { _, _ in nil },
         onPrint: @escaping (String) -> Void = { _ in }
     ) {
-        (self.name, self.savedMemory, memory) = (name, savedMemory, nil)
+        (self.name, self.mod, self.savedMemory, memory) = (name, mod, savedMemory, nil)
         attempt {
             if let savedMemory { memory = try ScriptValue(saved: savedMemory) }
             let lua = try Lua(limits: Self.limits)
@@ -63,6 +65,14 @@ public final class CityScript {
                 onPrint(String(line.prefix(Self.longestLine)))
             }
             try lua.register("city.order") { [weak self] (line: String) in try self?.order(line) }
+            try lua.register("city.effect") { [weak self] (id: String, what: ScriptValue) in
+                guard let self else { return }
+                try self.add(.city(.setEffect(ModEffect(id, of: self.mod, what))))
+            }
+            try lua.register("city.lift") { [weak self] (id: String) in
+                guard let self else { return }
+                try self.add(.city(.liftEffect(id, of: self.mod)))
+            }
             try lua.register("city.read") { [weak self] (name: String) in try self?.look(up: name, read) ?? nil }
             try lua.register("city.tile") { (x: Int, y: Int) in tile(x, y) }
             try lua.set(Self.memoryName, to: memory)
@@ -92,15 +102,20 @@ public final class CityScript {
 
     // What it throws, the script can catch.
     private func order(_ line: String) throws {
-        // A city runs the script again each time it's opened, and would be given these each time.
-        guard let orders else { throw LuaError.badValue("city.order only works in a function that's told of something") }
-        guard orders.count < Self.mostOrders else { throw LuaError.badValue("a script can't order more than \(Self.mostOrders) things at once") }
         let order = try ConsoleLine(line)
         guard Self.isAllowed(order) else { throw LuaError.badValue("a script can't order '\(line)'") }
+        try add(order)
+    }
+
+    private func add(_ order: ConsoleLine) throws {
+        // A city runs the script again each time it's opened, and would be given these each time.
+        guard let orders else { throw LuaError.badValue("a script can only order things in a function that's told of something") }
+        guard orders.count < Self.mostOrders else { throw LuaError.badValue("a script can't order more than \(Self.mostOrders) things at once") }
         self.orders?.append(order)
     }
 
-    // What a player could do in a region too, and every cheat.
+    // What a player could do in a region too, and every cheat. Its effects have functions of their own, so that one
+    // mod can't give another's.
     private static func isAllowed(_ order: ConsoleLine) -> Bool {
         if case .city(let command) = order { return command.isCheat || !command.isHostOnly && !command.isOfflineOnly }
         return order.isCheat
