@@ -42,6 +42,12 @@ final class CityScreen {
     private let deal: DealWindow
     private let sendMoney: SendMoneyWindow
     private let offer: PowerOfferWindow
+    private let sign: SignWindow
+    private let milestones: MilestonesWindow
+    // What the city has unlocked, until its sign can go up.
+    private var waitingForSign: [String] = []
+    // What the city was already big enough for when it was opened, as with a new mod, which isn't news of its growth.
+    private let outgrown: Set<String>
     private let help = HelpWindow()
     private let mayorWindow: MayorWindow
     private let mods: ModDesk
@@ -150,10 +156,13 @@ final class CityScreen {
         offer = PowerOfferWindow(orders: orders)
         mayorWindow = MayorWindow(orders: orders)
         mods = ModDesk(city: city, portraits: portraits)
+        outgrown = Set(city.definitions.unlockNames.filter { !city.isUnlocked($0) && city.milestone(among: [$0]) != nil })
+        sign = SignWindow(city: city, buildingArt: buildingArt)
+        milestones = MilestonesWindow(city: city, buildingArt: buildingArt, canBuild: orders.canBeGiven)
         budgetTrouble = city.budget.lastYear?.trouble
         newsDesk = NewsDesk(city: city, headlines: words.headlines)
         staying = [confirm.frame]
-        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame, mayorWindow.frame]
+        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame, mayorWindow.frame, sign.frame, milestones.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
         drawers[ObjectIdentifier(demand.frame)] = { [unowned self] bounds in
             demand.frame.draw(in: bounds)
@@ -203,6 +212,17 @@ final class CityScreen {
             advisors = AdvisorDesk(topics: city.definitions.advisorTopics)
             tools.onMeet = { [unowned self] in meet.toggle(in: windows) }
         }
+        // The scenario editor, which builds for free, has nothing locked and nothing to unlock.
+        status.opensMilestones = { [unowned self] in !self.city.builder.buildsForFree && !self.city.definitions.unlocks.isEmpty }
+        status.nextMilestone = { [unowned self] in self.city.nextMilestone.map { [gameText.milestone($0)] } ?? [] }
+        tools.isLocked = { [unowned self] in !self.city.builder.buildsForFree && !self.city.isUnlocked($0) }
+        tools.needs = { [unowned self] name in
+            guard let progress = self.city.unlockProgress(of: name), let tool = PaletteTool.unlocked(by: name, self.city.definitions) else { return [] }
+            return gameText.lockedLines(progress, name: tool.name, in: self.city.definitions)
+        }
+        sign.onBuild = { [unowned self] in pickUp($0) }
+        sign.onMilestones = { [unowned self] in milestones.open(in: windows) }
+        milestones.onBuild = { [unowned self] in pickUp($0) }
         tools.cover = { [unowned self] in self.city.cover(of: $0) }
         tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
@@ -378,12 +398,34 @@ final class CityScreen {
             } else if let item = CityNews.budget(year, city: city.name) {
                 ticker.post(item)
             }
+        case .unlocked(let names):
+            guard !city.builder.buildsForFree else { return }
+            let reached = reached(with: names)
+            if let item = CityNews.unlocked(names, in: city, reached: reached, opensSign: orders.canBeGiven) { ticker.post(item) }
+            // The sign goes up by itself only for the city's growth, and where the city can wait for it.
+            if orders.canBeGiven, pace.waitsForWindows, reached != nil { waitingForSign += names }
         case .challengeFinished(let won, let goals):
             showResult(won: won, goals: goals)
         default:
             break
         }
     }
+
+    // The sign goes up once the player's hands are free: no stroke under way, no window to answer, and nothing
+    // on fire. What was unlocked while it waited goes up with it.
+    private func putUpSign() {
+        guard !waitingForSign.isEmpty, view.stroke == nil, !windows.hasModal, !isTyping(), !isRunningAhead, city.disastersUnderWay.isEmpty else { return }
+        openSign(waitingForSign)
+        waitingForSign = []
+    }
+
+    // The people the city has grown to by unlocking these, if that's how it did.
+    private func reached(with names: [String]) -> Int? { city.milestone(among: names.filter { !outgrown.contains($0) }) }
+
+    private func openSign(_ names: [String]) { sign.open(names, reached: reached(with: names), canBuild: orders.canBeGiven, in: windows) }
+
+    // Holds the tool, for the player to pick a place. Nothing is spent until then.
+    private func pickUp(_ tool: PaletteTool) { tools.take(tool, open: nil) }
 
     // The challenge's result, on the ticker and in a notice. Win or lose, the city plays on.
     private func showResult(won: Bool, goals: [GoalReport]) {
@@ -623,6 +665,7 @@ final class CityScreen {
         case .speed(let chosen): pace.choose(chosen)
         case .funds: openBudget()
         case .demand: demand.open(in: windows)
+        case .population: milestones.open(in: windows)
         case .help: help.toggle(in: windows)
         case .cityName: openCityPanel()
         case .rating: openCityPanel(.city)
@@ -653,6 +696,9 @@ final class CityScreen {
         if windows.isOpen(offer.frame) { offer.refresh() }
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         mods.refresh(in: windows)
+        putUpSign()
+        if windows.isOpen(sign.frame) { sign.refresh(elapsed, in: windows) }
+        if windows.isOpen(milestones.frame) { milestones.refresh() }
         hintLeft = max(0, hintLeft - elapsed)
         view.aim = aim()
         view.update(covered: Float(GetScreenHeight()) - mapBottomPixels)
@@ -705,6 +751,12 @@ final class CityScreen {
         if item.kind == .disaster {
             view.cancelStroke()
             if let place = item.link.flatMap(CityMessage.init(rawValue:)).flatMap(place) { view.look(at: place, bottom: mapBottomPixels) }
+            return
+        }
+        if let link = item.link, link.hasPrefix(CityNews.unlockedLink) {
+            view.cancelStroke()
+            let names = link.dropFirst(CityNews.unlockedLink.count).split(separator: " ").map(String.init)
+            openSign(names)
             return
         }
         if let link = item.link, ModDesk.isLink(link) {

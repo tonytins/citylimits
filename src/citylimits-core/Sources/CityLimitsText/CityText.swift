@@ -9,6 +9,10 @@ extension HeadlineOccasion: TextKey {
     public static let table = HeadlineText.table
 }
 
+extension CityCondition: TextKey {
+    public static let table = MilestoneText.table
+}
+
 extension GameText {
     /// What an advisor does, and how they introduce themselves to the mayor.
     public func words(for advisor: AdvisorSpec, mayor: String, city: String) -> (role: String, introduction: String) {

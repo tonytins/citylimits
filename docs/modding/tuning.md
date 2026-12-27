@@ -271,7 +271,7 @@ The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTroub
 
 ```xml
 <building id="clock-tower" on="hospital" name="Clock tower" price="400">
-  <unlock when="population" above="4999" months="12">
+  <unlock when="population" above="4999" months="12" plate="A Year Of Very Little Crime">
     <and when="crime" below="40"/>
   </unlock>
 </building>
@@ -284,8 +284,17 @@ An `<unlock>` keeps a building locked until the city has earned it: here, with a
 | `when`, `above`, `below`, `is` | What has to be so of the city | As [a petition's](#when-residents-ask-for-one), without `never`. `always` takes away a lock that's there |
 | `months` | For how many months in a row | 1 to 120; 1 when left out |
 | `<and>` | Something else that has to be so at the same time, with a `when` of its own | 8 conditions in all |
+| `plate` | What the plate on the town's sign says once it's earned, in title case. `Clock Tower Approved` when left out. Added in 1.0.701 | 1 to 40 characters |
 
 The city looks once a month, and a month that falls short starts the count over. What's unlocked stays so, whatever becomes of the city. An `<unlock>` replaces the whole of the one there, and an entry without one leaves it alone.
+
+Until then, the building's tool is grey with a padlock, and says what it needs and how the city is doing when the pointer is over it. The Milestones window, opened by clicking the population, lists every one. When it's earned:
+
+- One that waits only for `population` to be `above` a number, with no `months`, is a milestone of growth. The town's sign goes up in a window by itself, once the mayor is done drawing.
+- Any other is a headline, which opens the sign when it's clicked.
+- In a region, both are a headline.
+
+To see it without waiting, open the [console](../console.md), type `testingcheats true`, then `unlock` and the building's id, such as `unlock clock-tower`. It comes as a headline when the city hasn't the people a milestone takes.
 
 - An empty town has no crime, pollution, or traffic, so give those an `<and when="population" above="4999"/>` too.
 - A city that has the building when it's opened has unlocked it, so your mod doesn't lock what someone has built.

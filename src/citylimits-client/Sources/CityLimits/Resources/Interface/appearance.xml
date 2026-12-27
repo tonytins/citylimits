@@ -76,6 +76,8 @@
   <!-- The bar's figures, which are buttons. -->
   <Style name="barName" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
   <Style name="barFunds" textColor="text" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
+  <!-- Disabled when there's nothing to open, and no less worth reading then. -->
+  <Style name="barPopulation" textColor="text" highlightedTextColor="accent" disabledTextColor="text" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
   <Style name="barDebt" textColor="#96101A" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
 
   <!-- The main menu, over the sky. The small ones are for a small window. -->

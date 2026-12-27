@@ -15,7 +15,7 @@ struct CityCommandTests {
         (.build(stroke(.road, 2, 10, 61, 10)), "build Road 2 10 61 10"),
         (.build(stroke(.zoneResidential, -1, 4, 9, 4, type: "row-houses")), "build ZoneResidential -1 4 9 4 row-houses"),
         (.undo, "undo"), (.redo, "redo"),
-        (.setFunds(-20_000), "funds -20000"), (.setRating(-60), "rating -60"), (.strike(.planeCrash), "disaster PlaneCrash"),
+        (.setFunds(-20_000), "funds -20000"), (.setRating(-60), "rating -60"), (.strike(.planeCrash), "disaster PlaneCrash"), (.unlock("clock-tower"), "unlock clock-tower"),
         (.setTaxRate(9), "tax 9"), (.cutTax(to: 8), "taxcut 8"),
         (.setFunding(roads: 100, fire: 0, police: 50), "funding 100 0 50"),
         (.setPublicServiceFunding("night-school", 60), "funding night-school 60"),
@@ -90,7 +90,7 @@ struct CityCommandTests {
     @Test(arguments: [
         (CityCommand.setTaxRate(-1), CommandRefusal.taxRateOutOfRange), (.setTaxRate(.max), .taxRateOutOfRange), (.cutTax(to: 5), .noPetition),
         (.undo, .nothingToUndo), (.redo, .nothingToRedo), (.removeMod("education"), .modNotMissing), (.removeMod("?"), .modNotMissing),
-        (.setFunds(.max), .fundsOutOfRange), (.setFunds(.min), .fundsOutOfRange), (.setRating(101), .ratingOutOfRange), (.strike(.meltdown), .nothingToStrike),
+        (.setFunds(.max), .fundsOutOfRange), (.setFunds(.min), .fundsOutOfRange), (.setRating(101), .ratingOutOfRange), (.strike(.meltdown), .nothingToStrike), (.unlock("Stadium"), .notLocked), (.unlock("moon-base"), .notLocked),
         (.borrow("shark"), .noLender), (.payOff("acorn"), .noLoan),
         (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setPublicServiceFunding("education", 50), .noService), (.setPublicServiceFunding("fire", 50), .noService), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),
         (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.setOrdinanceLevel("smokeDetectors", "loud"), .ordinanceUnchanged),

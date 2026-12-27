@@ -173,6 +173,36 @@ struct PaletteTool: Hashable {
     /// In title case, as any button's, whoever wrote it.
     var name: String { GameText.headlineCase(zoneType?.name ?? building?.name ?? tool.name) }
 
+    /// The name a building of it is unlocked by, or nil for what can't be locked. One the city was offered is
+    /// unlocked already.
+    var unlockName: String? {
+        guard !isOffered, let action else { return nil }
+        return action.namesBuilding ? building?.id : UnlockSpec.name(of: action.use)
+    }
+
+    /// The tool of something that has to be unlocked, by its name, or nil for what there's no such building of.
+    static func unlocked(by name: String, _ definitions: CityDefinitions) -> PaletteTool? {
+        Tool.allCases.first { PaletteTool($0).unlockName == name }.map(PaletteTool.init) ?? definitions.building(name).map(PaletteTool.init(building:))
+    }
+
+    /// Whether the player can pick it up: a building with no price only comes with a deal.
+    var isForSale: Bool { building == nil || building?.price != nil }
+
+    /// What it costs to build, and to run in a year, in a line.
+    func costs(_ definitions: CityDefinitions) -> String {
+        guard isForSale else { return gameText.string(MilestoneText.inADeal) }
+        let price = Figures.money(building?.price ?? action.map(definitions.cost) ?? 0), yearly = yearlyCost(definitions)
+        if yearly == 0 { return gameText.string(MilestoneText.toBuild, price) }
+        return gameText.string(yearly > 0 ? MilestoneText.toBuildAndRun : .toBuildAndEarns, price, Figures.money(abs(yearly)))
+    }
+
+    /// What it costs to run in a year, below zero for one that makes money.
+    func yearlyCost(_ definitions: CityDefinitions) -> Int {
+        if let building { return -building.money }
+        guard let use = action?.use else { return 0 }
+        return definitions.plants[use]?.upkeep ?? definitions.services[use]?.upkeep ?? definitions.facilities[use]?.upkeep ?? 0
+    }
+
     /// A few letters, for a button whose icon is missing.
     var shortName: String { (zoneType?.name ?? building?.name).map { String($0.prefix(3)) } ?? tool.shortName }
 

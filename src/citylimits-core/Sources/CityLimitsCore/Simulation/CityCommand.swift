@@ -46,10 +46,12 @@ public enum CityCommand: Hashable, Sendable {
     case receiveMoney(Side, total: Int)
     /// Something about a power contract with the real city on a side.
     case power(Side, PowerCommand)
-    /// Cheats, for trying things out: the city's money, the mayor's rating, and a disaster now.
+    /// Cheats, for trying things out: the city's money, the mayor's rating, a disaster now, and unlocking something,
+    /// by the name the `build` order has for it, or a building's id.
     case setFunds(Int)
     case setRating(Int)
     case strike(Disaster)
+    case unlock(String)
 
     /// Whether it's only for a city outside a region, which knows its mayors by its players, keeps
     /// its own mods, and whose clock doesn't wait for one of them to change their mind.
@@ -71,7 +73,7 @@ public enum CityCommand: Hashable, Sendable {
     /// Whether it gives a city what no play could, so a region tells everyone of it.
     public var isCheat: Bool {
         switch self {
-        case .setFunds, .setRating, .strike: true
+        case .setFunds, .setRating, .strike, .unlock: true
         default: false
         }
     }
@@ -144,6 +146,8 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case ratingOutOfRange
     /// The city has nothing that disaster could strike.
     case nothingToStrike
+    /// There's no such thing to unlock, or the city has it already.
+    case notLocked
 }
 
 /// What came of a command. One that wasn't taken changed nothing.
@@ -256,6 +260,8 @@ extension CitySimulation {
             // What was built may be gone, so it can't be taken back.
             strokes.clear()
             return .done
+        case .unlock(let name):
+            return unlock(name) ? .done : .refused(.notLocked)
         }
     }
 
@@ -345,6 +351,8 @@ extension CityCommand {
             return "rating \(value)"
         case .strike(let disaster):
             return "disaster \(disaster.fileName)"
+        case .unlock(let name):
+            return "unlock \(name)"
         }
     }
 
@@ -493,6 +501,9 @@ extension CityCommand {
         case "disaster":
             try expect(1...1, "disaster \(Disaster.allCases.map(\.fileName).joined(separator: "|"))")
             self = .strike(try Disaster.named(values[0], at: "disaster"))
+        case "unlock":
+            try expect(1...1, "unlock <tool, or a building's id>")
+            self = .unlock(values[0])
         default:
             throw FormatError("'\(words[0])' is not a command.")
         }

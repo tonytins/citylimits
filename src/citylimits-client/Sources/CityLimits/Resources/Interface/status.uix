@@ -4,7 +4,7 @@
      the tools, widens the name, the funds, and the population, and puts Help at the screen's edge
      and the ticker across it. A region ending in Panel is the pale ground of what's on it. The game
      draws those, the pause button, the speed arrows, the residents' face, the demand meter, the help
-     button, and the ticker, and answers clicks on them. The demand meter stands above the bar's
+     button, and the ticker, and answers clicks on them. The population is a button only in a city with something to unlock. The demand meter stands above the bar's
      edge, as the tools do. -->
 <UIScript version="1">
   <Panel width="800" height="82" edge="bottom"/>
@@ -28,7 +28,7 @@
   <Region name="demand" x="556" y="-6" width="72" height="60"/>
 
   <Region name="populationPanel" x="636" y="25" width="122" height="26"/>
-  <Text name="population" x="636" y="31" width="122" height="14" style="value" alignment="center"/>
+  <Button name="population" x="636" y="25" width="122" height="26" style="barPopulation"/>
   <Region name="help" x="770" y="28" width="20" height="20"/>
 
   <Region name="ticker" x="0" y="58" width="800" height="24"/>

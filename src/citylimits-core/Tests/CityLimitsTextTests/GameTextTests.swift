@@ -373,4 +373,19 @@ struct GameTextTests {
         #expect(GameText.placeholders(in: "100%% of 5% in %s, %d, and %.3d") == 3)
         #expect(GameText.placeholders(in: "Plain") == 0)
     }
+
+    @Test func whatAnUnlockTakesIsSaidWithHowTheCityStands() throws {
+        let unlock = """
+            <definitions version="1"><facility id="airport"><unlock when="population" above="4999" months="12"><and when="taxRate" below="8"/>
+            <and when="funds" above="-500"/><and when="brownout"/><and when="month" is="1 2"/></unlock></facility></definitions>
+            """
+        let definitions = try CityDefinitions.base.applying([SpecFile("unlock.xml", unlock)])
+        let city = CitySimulation(map: TileMap(width: 12, height: 12, terrain: Array(repeating: .grass, count: 144)), seed: 1, definitions: definitions)
+        let progress = try #require(city.unlockProgress(of: "Airport"))
+        #expect(GameText.english.words(for: progress.spec, in: definitions) == [
+            "5,000 people or more", "Taxes below 8%", "City funds above -$500", "Not enough power", "The month at 1, 2", "For 12 months in a row",
+        ])
+        #expect(GameText.english.standing(progress) == ["0 so far", "7% now", "$\(NewsDesk.grouped(city.treasury.funds)) now", "", "1 now", "0 so far"])
+        #expect(GameText.english.list(["A"]) == "A" && GameText.english.list(["A", "B"]) == "A And B" && GameText.english.list(["A", "B", "C"]) == "A And 2 More")
+    }
 }

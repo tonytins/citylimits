@@ -328,6 +328,10 @@
     <xs:attribute name="months" default="1">
       <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="120"/></xs:restriction></xs:simpleType>
     </xs:attribute>
+    <!-- What the plate on the town's sign says once it's earned. -->
+    <xs:attribute name="plate">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="40"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
   </xs:complexType>
   <!-- What a petition, an advisor's topic, a mod's news, or an unlock can wait for. -->
   <xs:simpleType name="condition">

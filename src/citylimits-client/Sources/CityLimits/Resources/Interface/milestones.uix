@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What the city can unlock, a modal window opened from the population on the bar. The game draws the
+     town's sign, with a plate for each thing earned, in `sign`, and has a card for each thing beside it:
+     what's on the way, and then what's earned. There are as many cards as show at once, and they move to
+     the things in view as the page scrolls. A card's `art` is its picture, its marks, and its bar, which
+     the game draws. Build only picks up the tool. -->
+<UIScript version="1">
+  <Window width="744" height="440"/>
+
+  <String name="onTheWay" table="33" index="2"/>
+  <String name="earned" table="33" index="3"/>
+  <String name="build" table="33" index="4"/>
+
+  <Region name="sign" x="12" y="12" width="228" height="416"/>
+  <Scroll name="page" x="252" y="0" width="492" height="440">
+    <Region name="top" x="0" y="0" width="1" height="1"/>
+    <Text name="onTheWayHeading" x="0" y="12" width="470" height="14" style="heading" string="onTheWay"/>
+    <Text name="earnedHeading" x="0" y="12" width="470" height="14" style="heading" string="earned"/>
+
+    <Box name="card0" x="0" y="34" width="470" height="84" style="list"/>
+    <Region name="art0" x="0" y="34" width="470" height="84"/>
+    <Text name="name0" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
+    <Text name="price0" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
+    <Text name="cost0" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
+    <Text name="needs0" x="108" y="68" width="230" height="14" style="figure"/>
+    <Text name="standing0" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
+    <Button name="build0" x="378" y="61" width="80" height="30" string="build" style="button"/>
+
+    <Box name="card1" x="0" y="34" width="470" height="84" style="list"/>
+    <Region name="art1" x="0" y="34" width="470" height="84"/>
+    <Text name="name1" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
+    <Text name="price1" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
+    <Text name="cost1" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
+    <Text name="needs1" x="108" y="68" width="230" height="14" style="figure"/>
+    <Text name="standing1" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
+    <Button name="build1" x="378" y="61" width="80" height="30" string="build" style="button"/>
+
+    <Box name="card2" x="0" y="34" width="470" height="84" style="list"/>
+    <Region name="art2" x="0" y="34" width="470" height="84"/>
+    <Text name="name2" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
+    <Text name="price2" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
+    <Text name="cost2" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
+    <Text name="needs2" x="108" y="68" width="230" height="14" style="figure"/>
+    <Text name="standing2" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
+    <Button name="build2" x="378" y="61" width="80" height="30" string="build" style="button"/>
+
+    <Box name="card3" x="0" y="34" width="470" height="84" style="list"/>
+    <Region name="art3" x="0" y="34" width="470" height="84"/>
+    <Text name="name3" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
+    <Text name="price3" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
+    <Text name="cost3" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
+    <Text name="needs3" x="108" y="68" width="230" height="14" style="figure"/>
+    <Text name="standing3" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
+    <Button name="build3" x="378" y="61" width="80" height="30" string="build" style="button"/>
+
+    <Box name="card4" x="0" y="34" width="470" height="84" style="list"/>
+    <Region name="art4" x="0" y="34" width="470" height="84"/>
+    <Text name="name4" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
+    <Text name="price4" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
+    <Text name="cost4" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
+    <Text name="needs4" x="108" y="68" width="230" height="14" style="figure"/>
+    <Text name="standing4" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
+    <Button name="build4" x="378" y="61" width="80" height="30" string="build" style="button"/>
+
+    <Box name="card5" x="0" y="34" width="470" height="84" style="list"/>
+    <Region name="art5" x="0" y="34" width="470" height="84"/>
+    <Text name="name5" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
+    <Text name="price5" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
+    <Text name="cost5" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
+    <Text name="needs5" x="108" y="68" width="230" height="14" style="figure"/>
+    <Text name="standing5" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
+    <Button name="build5" x="378" y="61" width="80" height="30" string="build" style="button"/>
+
+    <Box name="card6" x="0" y="34" width="470" height="84" style="list"/>
+    <Region name="art6" x="0" y="34" width="470" height="84"/>
+    <Text name="name6" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
+    <Text name="price6" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
+    <Text name="cost6" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
+    <Text name="needs6" x="108" y="68" width="230" height="14" style="figure"/>
+    <Text name="standing6" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
+    <Button name="build6" x="378" y="61" width="80" height="30" string="build" style="button"/>
+
+    <Box name="card7" x="0" y="34" width="470" height="84" style="list"/>
+    <Region name="art7" x="0" y="34" width="470" height="84"/>
+    <Text name="name7" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
+    <Text name="price7" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
+    <Text name="cost7" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
+    <Text name="needs7" x="108" y="68" width="230" height="14" style="figure"/>
+    <Text name="standing7" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
+    <Button name="build7" x="378" y="61" width="80" height="30" string="build" style="button"/>
+
+    <Region name="end" x="0" y="120" width="1" height="1"/>
+  </Scroll>
+</UIScript>

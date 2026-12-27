@@ -238,7 +238,7 @@ extension CommandRefusal {
         case .noCityThere: .noCityThere
         case .badName, .taxRateOutOfRange, .fundingOutOfRange, .noService, .ordinanceUnchanged, .noPetition, .badNeighbour, .badAmount, .treasuryFull, .badTerms,
             .noLender, .loanStanding, .loanOverdue, .disasterUnderWay, .noLoan, .nothingToUndo, .nothingToRedo, .modNotMissing, .badEffect, .tooManyEffects, .noEffect,
-            .fundsOutOfRange, .ratingOutOfRange, .nothingToStrike: nil
+            .fundsOutOfRange, .ratingOutOfRange, .nothingToStrike, .notLocked: nil
         }
         return text.map { gameText.string($0) }
     }

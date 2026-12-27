@@ -876,12 +876,14 @@ public enum NewsText: String, TextKey {
     case stillCut
     case lendersFirst
     case loansCaughtUp
+    case unlocked
+    case unlockedByGrowth
 
     public var variables: Int {
         switch self {
         case .lendersFirst, .loansCaughtUp, .stillCut: 1
-        case .petition, .ordinanceMoved, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed: 3
-        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent: 2
+        case .petition, .ordinanceMoved, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed, .unlockedByGrowth: 3
+        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent, .unlocked: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }
@@ -1310,6 +1312,51 @@ public enum ConsoleText: String, TextKey {
         case .statusRating, .statusTopic, .statusEffect: 2
         case .echo, .built, .refused, .running, .ran, .stopped: 1
         default: 0
+        }
+    }
+}
+
+/// What a city unlocks: the Milestones window, the town's sign, and what a locked tool says.
+public enum MilestoneText: String, TextKey {
+    public static let table = 33
+
+    case title
+    case onTheWay
+    case earned
+    case build
+    case buildNamed
+    case signPopulation
+    case nothingEarned
+    case peopleAtLeast
+    case peopleAbove
+    case peopleBelow
+    case above
+    case below
+    case among
+    case months
+    case soFar
+    case now
+    case unlocksWith
+    case needNow
+    case next
+    /// A public service's. The rest of the conditions are `CityCondition`'s own keys.
+    case cover
+    case reaches
+    case approvedIn
+    case approved
+    case andMore
+    case both
+    case oneAndMore
+    case toBuild
+    case toBuildAndRun
+    case toBuildAndEarns
+    case inADeal
+
+    public var variables: Int {
+        switch self {
+        case .title, .onTheWay, .earned, .build, .signPopulation, .nothingEarned, .inADeal: 0
+        case .buildNamed, .peopleAtLeast, .peopleAbove, .peopleBelow, .months, .soFar, .now, .unlocksWith, .cover, .approved, .andMore, .toBuild: 1
+        case .above, .below, .among, .needNow, .next, .reaches, .approvedIn, .both, .oneAndMore, .toBuildAndRun, .toBuildAndEarns: 2
         }
     }
 }

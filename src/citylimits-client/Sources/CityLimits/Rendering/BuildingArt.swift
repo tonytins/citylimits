@@ -44,8 +44,26 @@ final class BuildingArt {
             DrawTexturePro(drawing, Rectangle(x: 0, y: 0, width: Float(drawing.width), height: Float(drawing.height)), area, .zero, 0, .white)
             return true
         }
-        guard let sheet = assets.tileSheet, !small.contains(id), let first = MicropolisTiles.firstTile(of: .hospital) else { return false }
-        let size = TileUse.hospital.footprint, tile = Vector2(x: area.width / Float(size), y: area.height / Float(size))
+        return !small.contains(id) && drawGames(.hospital, in: area)
+    }
+
+    /// Draws what a tool places whole: a building, or one of the game's own.
+    func draw(_ tool: PaletteTool, in area: Rectangle) -> Bool {
+        if let id = tool.building?.id { return draw(id, in: area) }
+        return tool.action.map { drawGames($0.use, in: area) } ?? false
+    }
+
+    /// Draws what a tool places in the middle of an area, as large as fits. The drawings are pixels, so they're only
+    /// ever made whole times bigger, unless the area has no room for even one.
+    func drawWhole(_ tool: PaletteTool, in area: Rectangle) -> Bool {
+        let own = Float((tool.building?.standsOn ?? tool.action?.use ?? .hospital).footprint * ZoneArtLayout.tilePixels)
+        let room = min(area.width, area.height), side = room < own ? room : (room / own).rounded(.down) * own
+        return draw(tool, in: Rectangle(x: (area.x + (area.width - side) / 2).rounded(), y: (area.y + (area.height - side) / 2).rounded(), width: side, height: side))
+    }
+
+    private func drawGames(_ use: TileUse, in area: Rectangle) -> Bool {
+        guard let sheet = assets.tileSheet, let first = MicropolisTiles.firstTile(of: use) else { return false }
+        let size = use.footprint, tile = Vector2(x: area.width / Float(size), y: area.height / Float(size))
         for part in 0..<(size * size) {
             let place = Rectangle(x: area.x + Float(part % size) * tile.x, y: area.y + Float(part / size) * tile.y, width: tile.x, height: tile.y)
             DrawTexturePro(sheet, TileAtlas.source(first + part), place, .zero, 0, .white)

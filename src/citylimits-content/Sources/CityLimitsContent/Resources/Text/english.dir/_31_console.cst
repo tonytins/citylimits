@@ -11,6 +11,7 @@
 12.help ^funds 50000: cheat, the city's money^
 13.help ^rating 60: cheat, the mayor rating, from -100 to 100^
 14.help ^disaster fire: cheat, strikes now; disaster alone lists them^
+19.help ^unlock stadium: cheat, unlocks a building, by its id for a mod's^
 15.help ^run 12: cheat, that many months at once; stop ends it^
 16.help ^fps: shows or hides the frame rate^
 17.help ^clear: empties the console^

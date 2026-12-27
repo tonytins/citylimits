@@ -19,6 +19,7 @@ That lasts until you leave the city, or type `testingcheats false`. On its own, 
 | `funds <money>` | Sets the city's money, from -1,000,000,000 to 1,000,000,000 |
 | `rating <number>` | Sets the mayor rating, from -100 to 100. It goes on moving to where residents' opinion takes it |
 | `disaster <name>` | Starts one now: `Fire`, `Flood`, `Earthquake`, `Meltdown`, `PlaneCrash`, `Shipwreck`, `Tornado`, or `Monster`. Refused when there's nothing for it to strike, such as a meltdown with no nuclear plant |
+| `unlock <name>` | Unlocks a building the city has yet to earn, by its name, such as `Stadium`, or by its id for a mod's. Refused when it isn't locked |
 | `run <months>` | Runs the city on by as much as 1,200 months, as fast as it goes, paused or not. It waits while a window holds the city. Not in a region, whose clock is everyone's |
 
 **A cheat can't be undone, and nothing marks the city or a challenge won with one.** Save first if you want to keep the city as it was. In a region, everyone reads in the chat which city the host cheated in, and how. They read of a script's too, once for each mod and city.

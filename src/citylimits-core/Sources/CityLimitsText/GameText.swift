@@ -13,7 +13,7 @@ public struct GameText: Sendable {
         DemandText.self, CityPanelText.self, NeighbourText.self, DealText.self, DataText.self, StatusText.self, SharedText.self,
         ToolText.self, EditorText.self, RegionText.self,
         TileText.self, LandText.self, QueryText.self, AdvisorText.self, CityMessage.self, NewsText.self, LoadingText.self, HeadlineText.self, HeadlineOccasion.self, StoryText.self, RegionNewsText.self,
-        AboutText.self,
+        AboutText.self, MilestoneText.self, CityCondition.self,
     ]
 
     private let directory: CSTDirectory

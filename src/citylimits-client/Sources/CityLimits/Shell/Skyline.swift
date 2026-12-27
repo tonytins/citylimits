@@ -143,13 +143,14 @@ final class Skyline {
                 guard x < Float(screenWidth) else { break }
                 let right = left + (Float(building.x + building.width) * scale).rounded()
                 guard right > -20 * scale else { continue }
-                draw(building, from: x, to: right, ground: Float(screenHeight), scale: scale, color: layer.color)
+                Self.draw(building, from: x, to: right, ground: Float(screenHeight), scale: scale, color: layer.color)
             }
             left += width.rounded()
         }
     }
 
-    private func draw(_ building: SkylineBuilding, from left: Float, to right: Float, ground: Float, scale: Float, color: Color) {
+    /// Draws one building standing on `ground`.
+    static func draw(_ building: SkylineBuilding, from left: Float, to right: Float, ground: Float, scale: Float, color: Color) {
         let top = ground - (Float(building.height) * scale).rounded()
         let (width, middle) = (right - left, (left + right) / 2)
         func box(_ x: Float, _ above: Float, _ width: Float, _ height: Float) {

@@ -130,6 +130,10 @@ final class ToolStrip {
     var onBudget: (() -> Void)?
     /// The share of the city's residents a public service reaches, in percent, for the Civic row.
     var cover: (_ service: String) -> Int = { _ in 0 }
+    /// Whether something has yet to be unlocked, by its name.
+    var isLocked: (_ name: String) -> Bool = { _ in false }
+    /// What it takes to unlock something, and how the city stands, in a line or more.
+    var needs: (_ name: String) -> [String] = { _ in [] }
     /// Whether the Meet window is on the screen, which lights its button.
     var showsMeet: () -> Bool = { false }
     /// Whether the Neighbours map is on the screen, which lights its button.
@@ -385,8 +389,12 @@ final class ToolStrip {
     /// Closes the row, and leaves the tool held.
     func closeRow() { (open, isPhotoRowOpen) = (nil, false) }
 
-    /// Picks a tool, or puts it down when it's already held.
+    private func isLocked(_ tool: PaletteTool) -> Bool { tool.unlockName.map(isLocked) == true }
+
+    /// Picks a tool, or puts it down when it's already held. One that's locked says why under the pointer, and
+    /// isn't picked.
     private func toggle(_ tool: PaletteTool) {
+        guard !isLocked(tool) else { return }
         selected = selected == tool ? nil : tool
     }
 
@@ -417,7 +425,7 @@ final class ToolStrip {
         }
         let row = row(bottom: bottom)?.tools.map { tool, bounds in
             ControlSnapshot(
-                name: tool.type ?? "\(tool.tool)", kind: .button, bounds: Interface.scale.pixels(under: bounds), text: heading(tool), isSelected: selected == tool)
+                name: tool.type ?? "\(tool.tool)", kind: .button, bounds: Interface.scale.pixels(under: bounds), text: heading(tool), isDisabled: isLocked(tool), isSelected: selected == tool)
         }
         let photos = photoRow(bottom: bottom)?.buttons.map { button, bounds in
             ControlSnapshot(name: button.name, kind: .button, bounds: Interface.scale.pixels(under: bounds), text: button.title)
@@ -516,6 +524,13 @@ final class ToolStrip {
                 theme.drawText(tool.shortName, x: Int(button.x) + 3, y: Int(button.y) + 3, size: 10, color: theme.secondaryText)
                 if isSelected { DrawRectangleLinesEx(button, 2, theme.accent) }
             }
+            if isLocked(tool) {
+                DrawRectangleRec(button, Fade(theme.panel, 0.65))
+                Padlock.draw(onCornerOf: button)
+            }
+        }
+        if let pointer, let (tool, button) = row.tools.first(where: { CheckCollisionPointRec(pointer, $0.bounds) }), isLocked(tool), let name = tool.unlockName {
+            HoverText.draw(needs(name), over: button, top: row.bounds.y)
         }
     }
 

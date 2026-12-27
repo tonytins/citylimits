@@ -71,6 +71,18 @@ enum Palette {
     /// and the rest.
     static let dataBands = [rgb(62, 84, 160), rgb(200, 70, 90), rgb(240, 150, 50), rgb(255, 235, 140)]
 
+    /// The town's sign and what's around it, which are under the skyline's sky.
+    static let sign = rgb(23, 96, 58)
+    static let signText = rgb(255, 255, 255)
+    static let post = rgb(140, 147, 163)
+    static let postLight = rgb(180, 186, 200)
+    static let verge = rgb(47, 122, 59)
+    static let road = rgb(58, 61, 69)
+    static let roadEdge = rgb(217, 220, 226)
+    static let roadLine = rgb(242, 194, 48)
+    static let wheel = rgb(18, 23, 46)
+    static let billboard = rgb(32, 40, 79)
+
     static let flood = rgb(60, 110, 200)
     static let radiation = rgb(200, 230, 40)
     static let fire = rgb(255, 110, 20)

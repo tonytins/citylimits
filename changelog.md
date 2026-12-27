@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 1.0.701
+
+- **See what your city can earn.** A mod's locked building is grey with a padlock, and tells you what it needs and how far along you are. Click the population for Milestones, which has them all.
+- **The town's sign goes up** when growth unlocks something, with the city paused behind it. It waits until you've finished drawing, and Build hands you the tool without spending anything. What you earn by doing well is a headline to click, and in a region it's always a headline.
+- **A new [cheat](docs/console.md#cheats)**: `unlock`, and the name of a building.
+- **For modders: write your own [plate](docs/modding/tuning.md#unlocks)** for the sign, such as `A Year Of Very Little Crime`.
+
 ## 1.0.700
 
 - **For modders: buildings can be [earned](docs/modding/tuning.md#unlocks).** Say what a city has to be before it can build one, such as 5,000 people and a year of little crime. It stays unlocked after that. The game's own buildings are as open as they were.

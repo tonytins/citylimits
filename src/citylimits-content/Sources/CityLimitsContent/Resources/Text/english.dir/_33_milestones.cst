@@ -1,0 +1,63 @@
+// What a city unlocks: the Milestones window, the town's sign, and what a locked tool says.
+
+1.title ^Milestones^
+2.onTheWay ^On the Way^
+3.earned ^Earned^
+4.build ^Build^
+5.buildNamed ^Build %s^
+6.signPopulation ^Population^
+7.nothingEarned ^Nothing yet^
+
+// What it takes. The first is a name or a number of people, then the number it's held to.
+10.peopleAtLeast ^%s people or more^
+11.peopleAbove ^More than %s people^
+12.peopleBelow ^Fewer than %s people^
+13.above ^%s above %s^
+14.below ^%s below %s^
+15.among ^%s at %s^
+16.months ^For %s months in a row^
+17.soFar ^%s so far^
+18.now ^%s now^
+19.unlocksWith ^%s unlocks with:^
+20.needNow ^%s, %s^
+21.next ^Next: %s, at %s people^
+
+// What a city is judged on, as a petition or an unlock names it.
+30.brownout ^Not enough power^
+31.crime ^Crime^
+32.pollution ^Pollution^
+33.fires ^Tiles on fire^
+34.budgetTrouble ^A budget in trouble^
+35.loanTrouble ^Loan payments out of reach^
+36.residentialDemand ^Residential demand^
+37.commercialDemand ^Commercial demand^
+38.industrialDemand ^Industrial demand^
+39.taxRate ^Taxes^
+40.population ^People^
+41.traffic ^Traffic^
+42.roadFunding ^Road funding^
+43.fireFunding ^Fire funding^
+44.policeFunding ^Police funding^
+45.funds ^City funds^
+46.month ^The month^
+47.powerPlants ^Power plants^
+48.nuclearPlants ^Nuclear plants^
+49.fireStations ^Fire stations^
+50.policeStations ^Police stations^
+51.unpowered ^Buildings with no power^
+52.mayorRating ^Mayor rating^
+53.cover ^Residents reached by %s^
+
+// The town's sign, and the plate under it for each thing unlocked.
+60.reaches ^%s Reaches %s People^
+61.approvedIn ^%s Approved In %s^
+62.approved ^%s Approved^
+63.andMore ^And %s More^
+64.both ^%s And %s^
+65.oneAndMore ^%s And %s More^
+
+// What a building costs, on its card and on the sign.
+70.toBuild ^%s to build^
+71.toBuildAndRun ^%s to build, %s a year^
+72.toBuildAndEarns ^%s to build, makes %s a year^
+73.inADeal ^Only in a deal^

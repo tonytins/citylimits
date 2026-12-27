@@ -33,6 +33,7 @@ final class StatusBar {
         case rating
         case demand
         case funds
+        case population
         case help
         case link(NewsItem)
     }
@@ -51,6 +52,10 @@ final class StatusBar {
     private static let yearlyWidth: Float = 260
 
     private let words: TickerText
+    /// Whether the population opens the Milestones window, as it does where there's something to unlock.
+    var opensMilestones: () -> Bool = { false }
+    /// What's said over the population, a line or more.
+    var nextMilestone: () -> [String] = { [] }
     let ticker: NewsTicker
     private let view: UIView
     // Where the document has each control.
@@ -108,6 +113,7 @@ final class StatusBar {
     /// given, moves the ticker on, and answers a click.
     func update(city: CitySimulation, name: String? = nil, speed: GameSpeed, elapsed: Float, takesInput: Bool) -> Action? {
         layOut()
+        view.setDisabled(!opensMilestones(), named: "population")
         let date = city.date
         view.setText(Figures.month(date), named: "date")
         view.setText(name ?? city.name, named: "cityName")
@@ -135,6 +141,7 @@ final class StatusBar {
             switch name {
             case "cityName": action = .cityName
             case "funds", "debt": action = .funds
+            case "population": action = .population
             default: break
             }
         }
@@ -215,6 +222,8 @@ final class StatusBar {
             HoverText.draw([gameText.string(StatusText.mayorRating, DemandWindow.signed(city.rating.value))], over: face, top: top)
         } else if !saysYearly, let balance = bounds("balance"), CheckCollisionPointRec(pointer, balance) {
             HoverText.draw([gameText.string(StatusText.yearly, Figures.change(city.budgetOutlook().yearEnd.cashFlow))], over: balance, top: top)
+        } else if opensMilestones(), let population = bounds("populationPanel"), CheckCollisionPointRec(pointer, population) {
+            HoverText.draw([gameText.string(MilestoneText.title)] + nextMilestone(), over: population, top: top)
         }
     }
 

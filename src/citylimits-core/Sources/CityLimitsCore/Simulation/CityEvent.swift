@@ -84,6 +84,9 @@ public enum CityEvent: Sendable {
     case loan(LoanNews)
     /// A mod's effect has run its time. One that's lifted isn't told of.
     case effectOver(ModEffect)
+    /// The city has unlocked these, by their names, in the order `CityDefinitions.unlockNames` has them. What only
+    /// counts as unlocked because it stands already isn't told of.
+    case unlocked([String])
     /// A challenge reached its end date, and its goals were judged.
     case challengeFinished(won: Bool, goals: [GoalReport])
 }

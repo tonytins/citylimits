@@ -206,6 +206,23 @@ enum CityNews {
         NewsItem(words.string(message), kind: .disaster, link: hasPlace ? message.rawValue : nil)
     }
 
+    /// What the link of a line about something unlocked starts with, before the names of all it's about.
+    static let unlockedLink = "unlocked:"
+
+    /// What the city has unlocked, and the people it `reached`, if it did by growing. It opens the town's sign where there's one to open. Nil for what the city's
+    /// rules no longer have.
+    static func unlocked(_ names: [String], in city: CitySimulation, reached: Int?, opensSign: Bool) -> NewsItem? {
+        let definitions = city.definitions, called = names.compactMap { PaletteTool.unlocked(by: $0, definitions)?.name }
+        guard !called.isEmpty else { return nil }
+        let list = gameText.list(called)
+        let text = if let reached {
+            gameText.string(NewsText.unlockedByGrowth, city.name, Figures.count(reached), list)
+        } else {
+            gameText.string(NewsText.unlocked, list, city.name)
+        }
+        return NewsItem(text, kind: .ordinance, link: opensSign ? unlockedLink + names.joined(separator: " ") : nil)
+    }
+
     /// What a line about the year's money opens.
     static let budgetLink = "budget"
 

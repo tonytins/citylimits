@@ -65,6 +65,7 @@ public enum ConsoleLine: Hashable, Sendable {
         let names: [String] = switch command {
         case "disaster", "disasters": Disaster.allCases.map(\.fileName) + ["none"]
         case "build" where index == 0: BuildAction.allCases.map(\.fileName)
+        case "unlock": TileUse.allCases.compactMap(UnlockSpec.name)
         default: []
         }
         return names.first { $0.lowercased() == value.lowercased() } ?? value

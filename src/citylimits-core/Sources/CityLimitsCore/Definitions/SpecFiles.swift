@@ -64,6 +64,8 @@ public enum SpecFormat {
     /// The most conditions an unlock can have, and months in a row it can want them for.
     static let maxUnlockNeeds = 8
     static let unlockMonths = 1...120
+    /// The longest the words on the town's sign can be, to fit on it.
+    static let maxPlateLength = 40
     static let maxNameLength = 80
     static let maxDescriptionLength = 500
     /// The longest an ordinance's description or its petition's headline may be.
@@ -563,8 +565,10 @@ extension CityDefinitions {
             throw FormatError("\(fields.path): has \(needs.count) conditions; the most is \(SpecFormat.maxUnlockNeeds).")
         }
         let months = try fields.int("months", in: SpecFormat.unlockMonths) ?? 1
+        var plate: String?
+        if let words = fields.string("plate") { plate = try SpecFormat.line(words, atMost: SpecFormat.maxPlateLength, at: fields.at("plate")) }
         fields.finish()
-        unlocks[name] = UnlockSpec(needs: needs.map { .init($0.condition, $0.limit) }, months: months)
+        unlocks[name] = UnlockSpec(needs: needs.map { .init($0.condition, $0.limit) }, months: months, plate: plate)
     }
 
     // A given deal replaces the whole. Nil when an entry has none, which leaves it as it is, and a
@@ -1132,7 +1136,7 @@ extension CityDefinitions {
     private func unlockTags(_ name: String) -> [XMLTag] {
         guard let unlock = unlocks[name] else { return [] }
         func attributes(_ need: UnlockSpec.Need) -> [(String, String?)] { [("when", need.condition.rawValue), Self.attribute(of: need.limit)] }
-        return [XMLTag("unlock", attributes(unlock.needs[0]) + [("months", "\(unlock.months)")], children: unlock.needs.dropFirst().map { XMLTag("and", attributes($0)) })]
+        return [XMLTag("unlock", attributes(unlock.needs[0]) + [("months", "\(unlock.months)"), ("plate", unlock.plate)], children: unlock.needs.dropFirst().map { XMLTag("and", attributes($0)) })]
     }
 
     private func unlockTags(of use: TileUse) -> [XMLTag] { UnlockSpec.name(of: use).map(unlockTags) ?? [] }
