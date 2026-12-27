@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.707
+
+- **A new [cheat](docs/console.md#cheats)**: `autorenew true` has your deals with the neighbours start again by themselves when their ten years are up.
+
 ## 1.0.706
 
 - **Milestones slides in from the left**, and the city goes on beside it. It's the town's sign now, with a plate for each thing you can earn. Click a plate for what it takes and what it costs. It opens from a button beside the Neighbours map's, or from the population, when there's something to earn.

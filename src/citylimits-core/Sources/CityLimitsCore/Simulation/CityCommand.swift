@@ -46,12 +46,13 @@ public enum CityCommand: Hashable, Sendable {
     case receiveMoney(Side, total: Int)
     /// Something about a power contract with the real city on a side.
     case power(Side, PowerCommand)
-    /// Cheats, for trying things out: the city's money, the mayor's rating, a disaster now, and unlocking something,
-    /// by the name the `build` order has for it, or a building's id.
+    /// Cheats, for trying things out: the city's money, the mayor's rating, a disaster now, unlocking something,
+    /// by the name the `build` order has for it, or a building's id, and whether the neighbours' deals renew themselves.
     case setFunds(Int)
     case setRating(Int)
     case strike(Disaster)
     case unlock(String)
+    case setAutoRenew(Bool)
 
     /// Whether it's only for a city outside a region, which knows its mayors by its players, keeps
     /// its own mods, and whose clock doesn't wait for one of them to change their mind.
@@ -73,7 +74,7 @@ public enum CityCommand: Hashable, Sendable {
     /// Whether it gives a city what no play could, so a region tells everyone of it.
     public var isCheat: Bool {
         switch self {
-        case .setFunds, .setRating, .strike, .unlock: true
+        case .setFunds, .setRating, .strike, .unlock, .setAutoRenew: true
         default: false
         }
     }
@@ -262,6 +263,9 @@ extension CitySimulation {
             return .done
         case .unlock(let name):
             return unlock(name) ? .done : .refused(.notLocked)
+        case .setAutoRenew(let isOn):
+            neighbours.renewsDeals = isOn
+            return .done
         }
     }
 
@@ -353,6 +357,8 @@ extension CityCommand {
             return "disaster \(disaster.fileName)"
         case .unlock(let name):
             return "unlock \(name)"
+        case .setAutoRenew(let isOn):
+            return "autorenew \(isOn)"
         }
     }
 
@@ -504,6 +510,10 @@ extension CityCommand {
         case "unlock":
             try expect(1...1, "unlock <tool, or a building's id>")
             self = .unlock(values[0])
+        case "autorenew":
+            try expect(1...1, "autorenew true|false")
+            guard let isOn = Bool(values[0]) else { throw FormatError("autorenew: '\(values[0])' is neither true nor false.") }
+            self = .setAutoRenew(isOn)
         default:
             throw FormatError("'\(words[0])' is not a command.")
         }

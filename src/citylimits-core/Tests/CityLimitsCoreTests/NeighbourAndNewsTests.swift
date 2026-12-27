@@ -65,6 +65,27 @@ struct NeighbourTests {
         #expect(neighbours.expire(at: deal.endStep) == [deal])
         #expect(neighbours.deals.isEmpty)
     }
+
+    /// The `autorenew` cheat, which a save keeps, and which a region's older versions don't notice while it's off.
+    @Test func aDealRenewsItselfWithTheCheat() throws {
+        let city = CitySimulation(map: RegionLand(seed: 2000).map(of: .northwest), seed: 7)
+        let (plain, end) = (city.checksum(), city.tickCount + 5)
+        #expect(city.perform(.setAutoRenew(true)) == .done && city.checksum() != plain)
+        let deal = Deal(side: .east, kind: .citySells, power: 400, money: 160, endStep: end)
+        city.neighbours.deals = [deal]
+        let opened = try CityFiles.read(bytes: CityFiles.bytes(city), definitions: .base).city
+        for neighbours in [city.neighbours, opened.neighbours] {
+            #expect(neighbours.expire(at: end - 1).isEmpty && neighbours.deals == [deal])
+            #expect(neighbours.expire(at: end + 3).isEmpty)
+            let renewed = try #require(neighbours.deals.first)
+            #expect(renewed.endStep == end + CityNeighbours.termYears * CityCalendar.stepsPerYear && renewed.money == 160 && renewed.power == 400)
+            // A real city there has made no such deal, so it ends.
+            neighbours.nextDoor[.east] = CityNextDoor(name: "Hill Town", people: 5, joined: [])
+            #expect(neighbours.expire(at: renewed.endStep) == [renewed] && neighbours.deals.isEmpty)
+            neighbours.nextDoor = [:]
+        }
+        #expect(city.perform(.setAutoRenew(false)) == .done && city.checksum() == plain)
+    }
 }
 
 struct CityNextDoorTests {

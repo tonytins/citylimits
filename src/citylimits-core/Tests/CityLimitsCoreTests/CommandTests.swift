@@ -15,7 +15,7 @@ struct CityCommandTests {
         (.build(stroke(.road, 2, 10, 61, 10)), "build Road 2 10 61 10"),
         (.build(stroke(.zoneResidential, -1, 4, 9, 4, type: "row-houses")), "build ZoneResidential -1 4 9 4 row-houses"),
         (.undo, "undo"), (.redo, "redo"),
-        (.setFunds(-20_000), "funds -20000"), (.setRating(-60), "rating -60"), (.strike(.planeCrash), "disaster PlaneCrash"), (.unlock("clock-tower"), "unlock clock-tower"),
+        (.setFunds(-20_000), "funds -20000"), (.setRating(-60), "rating -60"), (.strike(.planeCrash), "disaster PlaneCrash"), (.unlock("clock-tower"), "unlock clock-tower"), (.setAutoRenew(true), "autorenew true"),
         (.setTaxRate(9), "tax 9"), (.cutTax(to: 8), "taxcut 8"),
         (.setFunding(roads: 100, fire: 0, police: 50), "funding 100 0 50"),
         (.setPublicServiceFunding("night-school", 60), "funding night-school 60"),

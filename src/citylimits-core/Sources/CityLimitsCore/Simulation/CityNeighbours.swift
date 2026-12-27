@@ -180,6 +180,8 @@ public final class CityNeighbours {
     public internal(set) var deals: [Deal] = []
     public internal(set) var offer: Offer?
     var grudgeUntil = [0, 0, 0, 0]
+    /// Whether a deal whose term is up starts another on the same terms, which is a cheat.
+    public internal(set) var renewsDeals = false
     /// The region's cities, on the sides that have one.
     public internal(set) var nextDoor: [Side: CityNextDoor] = [:]
     /// What has been sent and received, on the sides where anything has.
@@ -291,8 +293,15 @@ public final class CityNeighbours {
         return (income, cost)
     }
 
-    /// Ends the deals whose term is up.
+    /// Ends the deals whose term is up. One that renews itself goes on, unless a real city has taken the neighbour's place.
     func expire(at step: Int) -> [Deal] {
+        if renewsDeals {
+            for index in deals.indices where step >= deals[index].endStep && nextDoor[deals[index].side] == nil {
+                // From the day it was up, not the day it's noticed, unless that was longer ago than a whole term.
+                let term = Self.termYears * CityCalendar.stepsPerYear
+                deals[index].endStep = max(deals[index].endStep, step - term + 1) + term
+            }
+        }
         let ended = deals.filter { step >= $0.endStep }
         deals.removeAll { step >= $0.endStep }
         return ended

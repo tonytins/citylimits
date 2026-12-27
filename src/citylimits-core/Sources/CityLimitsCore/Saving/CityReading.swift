@@ -529,6 +529,7 @@ private extension JSONFields {
         neighbours.nextDoor = try readNextDoor()
         neighbours.money = try readMoney()
         neighbours.power = try readContracts()
+        neighbours.renewsDeals = try bool("renewsDeals") ?? false
     }
 
     mutating func readNextDoor() throws(FormatError) -> [Side: CityNextDoor] {

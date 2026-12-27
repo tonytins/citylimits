@@ -8,7 +8,7 @@ struct ConsoleTests {
         ("testingcheats", .testingCheats(nil)), ("TestingCheats  True", .testingCheats(true)), ("testingcheats false", .testingCheats(false)),
         ("run 12", .run(months: 12)), ("Tax   9", .city(.setTaxRate(9))), ("funds -500", .city(.setFunds(-500))),
         ("disaster planecrash", .city(.strike(.planeCrash))), ("disasters fire FLOOD", .city(.setDisasters([.fire, .flood]))),
-        ("rename Port Town", .city(.rename("Port Town"))), ("unlock stadium", .city(.unlock("Stadium"))), ("Unlock clock-tower", .city(.unlock("clock-tower"))),
+        ("rename Port Town", .city(.rename("Port Town"))), ("unlock stadium", .city(.unlock("Stadium"))), ("Unlock clock-tower", .city(.unlock("clock-tower"))), ("autorenew TRUE", .city(.setAutoRenew(true))),
     ])
     func aLineIsReadHoweverItsTyped(text: String, line: ConsoleLine) throws {
         #expect(try ConsoleLine(text) == line)
@@ -16,7 +16,7 @@ struct ConsoleTests {
 
     @Test(arguments: [
         "", "  ", "dance", "help me", "testingcheats yes", "testingcheats true false", "run", "run 0", "run -1", "run 1201", "run a", "run 99999999999999999999",
-        "disaster", "disaster rain", "disaster fire flood", "funds", "funds lots", "rating high", "unlock", "unlock Stadium Airport",
+        "disaster", "disaster rain", "disaster fire flood", "funds", "funds lots", "rating high", "unlock", "unlock Stadium Airport", "autorenew", "autorenew maybe",
     ])
     func whatIsNoCommandIsRefused(text: String) {
         #expect(throws: FormatError.self) { try ConsoleLine(text) }
@@ -26,7 +26,7 @@ struct ConsoleTests {
         for text in ["funds 5", "rating 5", "disaster fire", "run 1", "unlock stadium"] { #expect(try ConsoleLine(text).isCheat, "\(text)") }
         for text in ["tax 5", "disasters fire", "status", "testingcheats true", "stop"] { #expect(try !ConsoleLine(text).isCheat, "\(text)") }
         // A player who joins a region has none of them.
-        for command in [CityCommand.setFunds(5), .setRating(5), .strike(.fire), .unlock("Stadium")] { #expect(command.isCheat && command.isHostOnly && !command.isRegionOnly) }
+        for command in [CityCommand.setFunds(5), .setRating(5), .strike(.fire), .unlock("Stadium"), .setAutoRenew(true)] { #expect(command.isCheat && command.isHostOnly && !command.isRegionOnly) }
     }
 
     @Test func aCheatDoesWhatItSays() {

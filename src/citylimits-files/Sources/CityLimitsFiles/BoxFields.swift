@@ -102,7 +102,7 @@ enum BoxFields {
     static let neighbours: [(String, Shape)] = [
         ("deals", .list(.fixed(deal))), ("offer", .fixed(offer)), ("grudgeUntil", .list(.int64)),
         ("nextDoor", .list(.group(nextDoor, sameBy: ["side"]))), ("money", .list(.group(money, sameBy: ["side"]))),
-        ("contracts", .list(.group(contracts, sameBy: ["side"]))),
+        ("contracts", .list(.group(contracts, sameBy: ["side"]))), ("renewsDeals", .added(.bool, default: .bool(false))),
     ]
     static let zoneType: [(String, Shape)] = [("id", .string), ("core", .string), ("zones", .ints)]
     static let building: [(String, Shape)] = [("id", .string), ("core", .string), ("centres", .ints)]

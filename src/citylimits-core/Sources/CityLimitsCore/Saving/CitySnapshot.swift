@@ -57,6 +57,8 @@ public struct CitySnapshot: Equatable, Sendable {
             for name in ["publicServiceFunding", "publicServicePay", "publicServices", "modEffects", "modPay"] { part = part.without(name, when: .array([])) }
             // Numbers that are 0 without them, the last for the power buildings make, before 1.0.506.
             for name in ["powerCost", "venueCost", "powerFund", "venueFund", "loanCost", "loanMissed", "yearsBehind", "buildingCapacity"] { part = part.without(name, when: .int(0)) }
+            // And for deals that renew themselves, before 1.0.707.
+            part = part.without("renewsDeals", when: .bool(false))
             for byte in "\(box.type)\(part.line())".utf8 { hash.add(byte) }
         }
         add([funds, floodCyclesLeft])

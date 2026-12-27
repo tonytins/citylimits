@@ -66,6 +66,7 @@ public enum ConsoleLine: Hashable, Sendable {
         case "disaster", "disasters": Disaster.allCases.map(\.fileName) + ["none"]
         case "build" where index == 0: BuildAction.allCases.map(\.fileName)
         case "unlock": TileUse.allCases.compactMap(UnlockSpec.name)
+        case "autorenew": ["true", "false"]
         default: []
         }
         return names.first { $0.lowercased() == value.lowercased() } ?? value
