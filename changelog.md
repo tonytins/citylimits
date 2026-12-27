@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.705
+
+- **Tabs and sidebars work from the keyboard.** Tab stops at them before the rest of a window. Left and Right switch tabs, Up and Down switch a sidebar's pages, such as those in Settings, and Home and End go to the first and last.
+
 ## 1.0.704
 
 - **Every building is on one shelf.** The tools are down to five buttons: Query, Bulldozer, Lines, Zones, and Buildings. Buildings opens a shelf beside the mini map with a tab for each kind, such as Power and Safety, and it stays open while you build. Mods' buildings are on it with the game's own, under their public service, in place of Civic.
