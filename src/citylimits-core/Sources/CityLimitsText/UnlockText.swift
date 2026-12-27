@@ -16,6 +16,16 @@ extension GameText {
         } + (progress.spec.months > 1 ? [string(MilestoneText.soFar, progress.months)] : [])
     }
 
+    /// How far along a city is, in a word or two: by the months when it takes several, or else by the need that's
+    /// furthest off. `40,800 of 60,000`.
+    public func summary(_ progress: UnlockProgress) -> String {
+        if progress.spec.months > 1 { return string(MilestoneText.monthsOf, progress.months, progress.spec.months) }
+        guard let each = progress.needs.min(by: { $0.share < $1.share }), !each.need.condition.isYesOrNo else { return "" }
+        let standing = Self.figure(each.standing, for: each.need.condition)
+        guard case .above(let limit) = each.need.limit, each.need.condition == .population else { return string(MilestoneText.now, standing) }
+        return string(MilestoneText.of, standing, NewsDesk.grouped(UnlockSpec.goal(above: limit)))
+    }
+
     private func words(for need: UnlockSpec.Need, in definitions: CityDefinitions) -> String {
         let condition = need.condition
         let name = if case .cover(let id) = condition { string(MilestoneText.cover, definitions.publicService(id)?.name ?? id) } else { string(condition) }

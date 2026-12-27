@@ -52,7 +52,7 @@ final class StatusBar {
     private static let yearlyWidth: Float = 260
 
     private let words: TickerText
-    /// Whether the population opens the Milestones window, as it does where there's something to unlock.
+    /// Whether the population opens Milestones, as it does where there's something to unlock.
     var opensMilestones: () -> Bool = { false }
     /// What's said over the population, a line or more.
     var nextMilestone: () -> [String] = { [] }

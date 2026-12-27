@@ -81,7 +81,7 @@ enum Palette {
     static let roadEdge = rgb(217, 220, 226)
     static let roadLine = rgb(242, 194, 48)
     static let wheel = rgb(18, 23, 46)
-    static let billboard = rgb(32, 40, 79)
+    static let emptyPlate = rgb(27, 36, 89, 232)
 
     static let flood = rgb(60, 110, 200)
     static let radiation = rgb(200, 230, 40)

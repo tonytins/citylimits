@@ -1321,17 +1321,15 @@ public enum ConsoleText: String, TextKey {
     }
 }
 
-/// What a city unlocks: the Milestones window, the town's sign, and what a locked tool says.
+/// What a city unlocks: Milestones, the town's sign, and what a locked tool says.
 public enum MilestoneText: String, TextKey {
     public static let table = 33
 
     case title
-    case onTheWay
     case earned
     case build
     case buildNamed
     case signPopulation
-    case nothingEarned
     case peopleAtLeast
     case peopleAbove
     case peopleBelow
@@ -1344,12 +1342,13 @@ public enum MilestoneText: String, TextKey {
     case unlocksWith
     case needNow
     case next
+    case of
+    case monthsOf
     /// A public service's. The rest of the conditions are `CityCondition`'s own keys.
     case cover
     case reaches
     case approvedIn
     case approved
-    case andMore
     case both
     case oneAndMore
     case toBuild
@@ -1364,9 +1363,9 @@ public enum MilestoneText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .title, .onTheWay, .earned, .build, .signPopulation, .nothingEarned, .inADeal, .freeToBuild, .standing: 0
-        case .buildNamed, .peopleAtLeast, .peopleAbove, .peopleBelow, .months, .soFar, .now, .unlocksWith, .cover, .approved, .andMore, .toBuild, .freeToBuildAndRun, .freeToBuildAndEarns: 1
-        case .above, .below, .among, .needNow, .next, .reaches, .approvedIn, .both, .oneAndMore, .toBuildAndRun, .toBuildAndEarns: 2
+        case .title, .earned, .build, .signPopulation, .inADeal, .freeToBuild, .standing: 0
+        case .buildNamed, .peopleAtLeast, .peopleAbove, .peopleBelow, .months, .soFar, .now, .unlocksWith, .cover, .approved, .toBuild, .freeToBuildAndRun, .freeToBuildAndEarns: 1
+        case .above, .below, .among, .needNow, .next, .of, .monthsOf, .reaches, .approvedIn, .both, .oneAndMore, .toBuildAndRun, .toBuildAndEarns: 2
         }
     }
 }

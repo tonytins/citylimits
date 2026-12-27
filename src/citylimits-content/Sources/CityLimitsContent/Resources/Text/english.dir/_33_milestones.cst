@@ -1,12 +1,10 @@
-// What a city unlocks: the Milestones window, the town's sign, and what a locked tool says.
+// What a city unlocks: Milestones, the town's sign, and what a locked tool says.
 
 1.title ^Milestones^
-2.onTheWay ^On the Way^
 3.earned ^Earned^
 4.build ^Build^
 5.buildNamed ^Build %s^
 6.signPopulation ^Population^
-7.nothingEarned ^Nothing yet^
 
 // What it takes. The first is a name or a number of people, then the number it's held to.
 10.peopleAtLeast ^%s people or more^
@@ -21,6 +19,9 @@
 19.unlocksWith ^%s unlocks with:^
 20.needNow ^%s, %s^
 21.next ^Next: %s, at %s people^
+// How far along, beside its name.
+22.of ^%s of %s^
+23.monthsOf ^%s of %s months^
 
 // What a city is judged on, as a petition or an unlock names it.
 30.brownout ^Not enough power^
@@ -51,15 +52,14 @@
 56.needsSeaport ^Growth waiting on a seaport^
 53.cover ^Residents reached by %s^
 
-// The town's sign, and the plate under it for each thing unlocked.
+// The headlines, and the plate under the town's sign for each thing unlocked.
 60.reaches ^%s Reaches %s People^
 61.approvedIn ^%s Approved In %s^
 62.approved ^%s Approved^
-63.andMore ^And %s More^
 64.both ^%s And %s^
 65.oneAndMore ^%s And %s More^
 
-// What a building costs, on its card and on the sign.
+// What a building costs, on its plate.
 70.toBuild ^%s to build^
 71.toBuildAndRun ^%s to build, %s a year^
 72.toBuildAndEarns ^%s to build, makes %s a year^

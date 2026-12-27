@@ -6,7 +6,7 @@ import Testing
 struct SettingsTests {
     @Test func restoringDefaultsLeavesWhatTheWindowDoesNotShow() {
         let changed = GameSettings.read(
-            #"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "AutosaveSlots": 2, "Fullscreen": true, "Disasters": false, "Fires": false, "Monsters": false, "MovingSkyline": false, "SkipIntro": true, "SlowForDisasters": false, "ModsOff": ["bylaws"], "Mods": false, "Scripts": false, "SaveOlderFormats": true}"#
+            #"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "AutosaveSlots": 2, "Fullscreen": true, "Disasters": false, "Fires": false, "Monsters": false, "SlidingMenus": false, "MovingSkyline": false, "SkipIntro": true, "SlowForDisasters": false, "ModsOff": ["bylaws"], "Mods": false, "Scripts": false, "SaveOlderFormats": true}"#
         ).settings
         let restored = changed.withDefaults
         let expected = GameSettings.read(#"{"WindowWidth": 1600, "WindowHeight": 900, "Speed": 3, "ModsOff": ["bylaws"], "Mods": false, "Scripts": false, "SaveOlderFormats": true}"#).settings
@@ -89,8 +89,9 @@ struct SettingsTests {
 
     @Test func theIntroPlaysAndTheSkylineMovesUntilTheyreTurnedOff() {
         let usual = GameSettings.read("{}").settings
-        #expect(usual.movingSkyline && !usual.skipIntro)
+        #expect(usual.slidingMenus && usual.movingSkyline && !usual.skipIntro)
         var settings = GameSettings()
+        settings.slidingMenus = false
         settings.movingSkyline = false
         settings.skipIntro = true
         #expect(GameSettings.read(settings.text()).settings == settings)

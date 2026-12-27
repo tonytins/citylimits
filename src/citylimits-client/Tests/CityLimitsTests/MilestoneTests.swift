@@ -47,7 +47,7 @@ struct MilestoneTests {
         let city = CitySimulation(map: TileMap(width: 20, height: 20, terrain: Array(repeating: .grass, count: 400)), seed: 1, definitions: definitions)
         #expect(city.perform(.unlock("college")) == .done && !city.hasReward("college"))
         #expect(city.perform(.build(BuildStroke(.building, 5, 5, type: "college"))).wasTaken && city.hasReward("college"))
-        let cards = MilestonesWindow.cards(of: city)
+        let cards = MilestonesDrawer.cards(of: city)
         #expect(cards.map(\.isPlaced) == [false, true] && cards.map(\.progress.name) == ["mint", "college"])
         #expect(CityNews.grew(to: 2000, money: 500, city: "Joffburg").text == "Joffburg Reaches 2,000 People; City Receives $500")
     }
@@ -79,25 +79,46 @@ struct MilestoneTests {
         #expect(city.milestone(among: ["Stadium", "tower"]) == nil)
     }
 
-    @Test func cardsPutWhatsEarnedLast() throws {
+    @Test func whatWasJustEarnedComesFirstAndTheRestThatsEarnedLast() throws {
         let city = try Self.city()
-        #expect(city.perform(.unlock("gift")) == .done)
-        let cards = MilestonesWindow.cards(of: city)
-        #expect(cards.map(\.progress.name) == ["Stadium", "Airport", "tower", "gift"])
-        #expect(cards[2].needs.count == 2 && cards[2].met == [false, false] && cards[2].standing.count == 2 && cards[2].height > cards[0].height)
-        for card in cards { #expect(card.height >= card.picture.y + card.picture.height) }
+        #expect(city.perform(.unlock("gift")) == .done && city.perform(.unlock("Stadium")) == .done)
+        #expect(MilestonesDrawer.cards(of: city).map(\.name) == ["Airport", "tower", "gift", "Stadium"])
+        // One that isn't earned, or isn't there, is no news.
+        let cards = MilestonesDrawer.cards(of: city, fresh: ["gift", "tower", "gone"])
+        #expect(cards.map(\.name) == ["gift", "Airport", "tower", "Stadium"])
+        #expect(cards[2].needs.count == 2 && cards[2].met == [false, false] && cards[2].standing.count == 2)
     }
 
-    @Test func theDocumentHasEveryPlaceTheWindowFills() throws {
-        let view = Interface.view("milestones", fallbackSize: Vector2(x: 0, y: 0))
-        for place in 0..<MilestonesWindow.places {
-            for part in MilestonesWindow.parts { #expect(view.bounds(named: "\(part)\(place)", at: .zero) != nil, "\(part)\(place)") }
+    @Test func anOpenPlateHasRoomForAllItSays() throws {
+        let city = try Self.city()
+        #expect(city.perform(.unlock("gift")) == .done)
+        for var card in MilestonesDrawer.cards(of: city) {
+            let closed = card.height
+            card.isOpen = true
+            #expect(card.height > closed && card.height >= card.picture.y + card.picture.height)
+            #expect(card.progress.isEarned || card.height >= card.barTop + 4 && card.barTop >= card.needsTop + 18)
+            (card.plateLines, card.canBuild) = (2, true)
+            #expect(!card.progress.isEarned || card.height >= card.costTop + 22 + 28)
         }
     }
 
-    @Test func platesThatDontFitAreCounted() {
-        #expect(SignWindow.plates(["a", "b", "c"]) == ["a", "b", "c"])
-        #expect(SignWindow.plates(["a", "b", "c", "d", "e"]) == ["a", "b", "And 3 More"])
+    @Test func aClosedPlateSaysHowFarAlongTheCityIs() throws {
+        let city = try Self.city()
+        func summary(_ name: String) throws -> String { gameText.summary(try #require(city.unlockProgress(of: name))) }
+        #expect(try summary("Stadium") == "0 of 8,000" && summary("tower") == "0 of 12 months")
+    }
+
+    @Test func theDocumentHasEveryPlaceTheDrawerFills() throws {
+        let view = Interface.view("milestones", fallbackSize: Vector2(x: 0, y: 0))
+        for place in 0..<MilestonesDrawer.places {
+            for part in MilestonesDrawer.parts { #expect(view.bounds(named: "\(part)\(place)", at: .zero) != nil, "\(part)\(place)") }
+        }
+        #expect(view.bounds(named: "page", at: .zero) != nil && view.bounds(named: "board", at: .zero) != nil)
+    }
+
+    @Test func aPlatesWordsAreBrokenBetweenThem() {
+        func lines(_ words: String) -> Int { MilestonesDrawer.lines(of: words, in: 10) { Float($0.count) } }
+        #expect(lines("A Quiet") == 1 && lines("A Quiet Year") == 2 && lines("Extraordinarily") == 1 && lines("") == 1)
     }
 
     @Test func theSignIsStillOnceItsUp() {

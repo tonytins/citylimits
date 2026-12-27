@@ -42,6 +42,9 @@ enum Interface {
     /// room for, until it's bigger.
     static var chosenSize = 100
 
+    /// Whether menus slide in from the side and what's on them moves, which the player can turn off.
+    static var slidesMenus = true
+
     /// How much larger than its documents the interface is drawn. What's in the interface goes by its
     /// own units, and the city by the screen's pixels.
     static private(set) var scale = InterfaceScale.normal

@@ -23,7 +23,9 @@ final class ToolStrip {
         case photoAlbum
         /// Opens the Neighbours map, at the strip's left end.
         case neighbours
-        /// Opens the host's window, beside the Neighbours map's button.
+        /// Slides Milestones in or out, beside the Neighbours map's button.
+        case milestones
+        /// Opens the host's window, after those two.
         case hosting
         /// Opens the data views.
         case data
@@ -39,6 +41,7 @@ final class ToolStrip {
             case .takePhoto: "takePhoto"
             case .photoAlbum: "photoAlbum"
             case .neighbours: "neighbours"
+            case .milestones: "milestones"
             case .hosting: "hosting"
             case .data: "data"
             case .budget: "budget"
@@ -62,6 +65,7 @@ final class ToolStrip {
             case .takePhoto: gameText.string(PhotoText.take)
             case .photoAlbum: gameText.string(PhotoText.album)
             case .neighbours: gameText.string(NeighbourText.title)
+            case .milestones: gameText.string(MilestoneText.title)
             case .hosting: gameText.string(RegionText.mayorsAndInvites)
             case .data: gameText.string(DataText.title)
             case .budget: gameText.string(BudgetText.title)
@@ -94,8 +98,8 @@ final class ToolStrip {
     private var endButtons: [Button] {
         [.budget, .data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
     }
-    // Those at its left end, which are for what's beyond the city: from the edge of the screen inwards.
-    private var startButtons: [Button] { [.neighbours] + (onHosting == nil ? [] : [.hosting]) }
+    // Those at its left end: from the edge of the screen inwards.
+    private var startButtons: [Button] { [.neighbours] + (hasMilestones() ? [.milestones] : []) + (onHosting == nil ? [] : [.hosting]) }
     private static let photoButtons: [Button] = [.takePhoto, .photoAlbum]
     private static let endSize: Float = 30
     private static let endStep: Float = 38
@@ -111,6 +115,14 @@ final class ToolStrip {
     var onData: (() -> Void)?
     /// Told when the Neighbours map is asked for.
     var onNeighbours: (() -> Void)?
+    /// Told when Milestones is asked for, or asked to go.
+    var onMilestones: (() -> Void)?
+    /// Whether there's anything to unlock, without which Milestones has no button.
+    var hasMilestones: () -> Bool = { false }
+    /// Whether Milestones is on the screen, which lights its button.
+    var showsMilestones: () -> Bool = { false }
+    /// Told when the player takes up a tool or opens a group of them, as they're about to build.
+    var onTakeUp: (() -> Void)?
     /// Told when the host's window is asked for. The button is there only when this is set, as only a
     /// host has one.
     var onHosting: (() -> Void)?
@@ -133,10 +145,16 @@ final class ToolStrip {
     var showsData: () -> Bool = { false }
 
     /// The tool held, or nil for none.
-    private(set) var selected: PaletteTool?
+    private(set) var selected: PaletteTool? {
+        didSet { if selected != nil, selected != oldValue { onTakeUp?() } }
+    }
     /// The group that's open, or nil when none is.
     private(set) var open: ToolGroup? {
-        didSet { if open != nil { isPhotoRowOpen = false } }
+        didSet {
+            guard open != nil else { return }
+            isPhotoRowOpen = false
+            if open != oldValue { onTakeUp?() }
+        }
     }
     // Whether the camera's row is open, which a group's takes the place of.
     private var isPhotoRowOpen = false
@@ -313,6 +331,7 @@ final class ToolStrip {
             closeRow()
             onAlbum?()
         case .neighbours: onNeighbours?()
+        case .milestones: onMilestones?()
         case .hosting: onHosting?()
         case .data: onData?()
         case .budget: onBudget?()
@@ -367,6 +386,7 @@ final class ToolStrip {
             case .camera: isPhotoRowOpen
             case .takePhoto, .photoAlbum, .budget: false
             case .neighbours: showsNeighbours()
+            case .milestones: showsMilestones()
             case .hosting: showsHosting()
             case .data: showsData()
             }
@@ -421,6 +441,7 @@ final class ToolStrip {
         case .camera: (isPhotoRowOpen, false)
         case .takePhoto, .photoAlbum, .budget: (false, false)
         case .neighbours: (showsNeighbours(), false)
+        case .milestones: (showsMilestones(), false)
         case .hosting: (showsHosting(), false)
         case .data: (showsData(), false)
         }

@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 1.0.706
+
+- **Milestones slides in from the left**, and the city goes on beside it. It's the town's sign now, with a plate for each thing you can earn. Click a plate for what it takes and what it costs. It opens from a button beside the Neighbours map's, or from the population, when there's something to earn.
+- **When your city grows into something new, the sign comes in by itself**, with the new plate dropping into place, and no longer pauses the game. It waits until you've finished drawing and your tools are closed, and it does the same in a region. Building something, or opening your tools, puts it away.
+- **Sliding menus**, in the settings' Display tab, turns the sliding off.
+- **Windows open above the tools**, and can't be dragged down behind the bar.
+
 ## 1.0.705
 
 - **Tabs and sidebars work from the keyboard.** Tab stops at them before the rest of a window. Left and Right switch tabs, Up and Down switch a sidebar's pages, such as those in Settings, and Home and End go to the first and last.

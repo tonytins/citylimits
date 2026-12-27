@@ -14,6 +14,8 @@ import Raylib
 final class CityScreen {
     // How long what a stroke came to stays beside the pointer once it's let go.
     private static let hintSeconds: Float = 3
+    // How long a drawer takes to slide in or out.
+    private static let slideSeconds: Float = 0.2
     private static let iconSize = Vector2(x: 110, y: 22)
     // Between the shelf and the mini map.
     private static let shelfGap: Float = 8
@@ -44,9 +46,8 @@ final class CityScreen {
     private let deal: DealWindow
     private let sendMoney: SendMoneyWindow
     private let offer: PowerOfferWindow
-    private let sign: SignWindow
-    private let milestones: MilestonesWindow
-    // What the city has unlocked, until its sign can go up.
+    private let milestones: MilestonesDrawer
+    // What the city has unlocked, until there's a moment to show it.
     private var waitingForSign: [String] = []
     // What the city was already big enough for when it was opened, as with a new mod, which isn't news of its growth.
     private let outgrown: Set<String>
@@ -159,12 +160,11 @@ final class CityScreen {
         mayorWindow = MayorWindow(orders: orders)
         mods = ModDesk(city: city, portraits: portraits)
         outgrown = Set(city.definitions.unlockNames.filter { !city.isUnlocked($0) && city.milestone(among: [$0]) != nil })
-        sign = SignWindow(city: city, buildingArt: buildingArt)
-        milestones = MilestonesWindow(city: city, buildingArt: buildingArt, canBuild: orders.canBeGiven)
+        milestones = MilestonesDrawer(city: city, buildingArt: buildingArt, canBuild: orders.canBeGiven)
         budgetTrouble = city.budget.lastYear?.trouble
         newsDesk = NewsDesk(city: city, headlines: words.headlines)
         staying = [confirm.frame]
-        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame, mayorWindow.frame, sign.frame, milestones.frame]
+        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame, mayorWindow.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
         drawers[ObjectIdentifier(demand.frame)] = { [unowned self] bounds in
             demand.frame.draw(in: bounds)
@@ -215,7 +215,8 @@ final class CityScreen {
             tools.onMeet = { [unowned self] in meet.toggle(in: windows) }
         }
         // The scenario editor, which builds for free, has nothing locked and nothing to unlock.
-        status.opensMilestones = { [unowned self] in !self.city.builder.buildsForFree && !self.city.definitions.unlocks.isEmpty }
+        let hasMilestones = { [unowned self] in !self.city.builder.buildsForFree && !self.city.definitions.unlocks.isEmpty }
+        (status.opensMilestones, tools.hasMilestones) = (hasMilestones, hasMilestones)
         status.nextMilestone = { [unowned self] in self.city.nextMilestone.map { [gameText.milestone($0)] } ?? [] }
         tools.shelf.end = { [unowned self] in miniMap.bounds(bottom: mapBottom).x - Self.shelfGap }
         tools.shelf.standing.isLocked = { [unowned self] in !self.city.builder.buildsForFree && !self.city.isUnlocked($0) }
@@ -225,9 +226,12 @@ final class CityScreen {
             if progress.isEarned { return [gameText.string(ToolText.oneToACity)] }
             return gameText.lockedLines(progress, name: tool.name, in: self.city.definitions)
         }
-        sign.onBuild = { [unowned self] in pickUp($0) }
-        sign.onMilestones = { [unowned self] in milestones.open(in: windows) }
         milestones.onBuild = { [unowned self] in pickUp($0) }
+        // Escape drops a stroke first, as it does everywhere.
+        milestones.onClose = { [unowned self] in if view.stroke != nil { view.cancelStroke() } else { windows.closeDrawer() } }
+        tools.onMilestones = { [unowned self] in toggleMilestones() }
+        tools.showsMilestones = { [unowned self] in milestones.isOpen(in: windows) }
+        tools.onTakeUp = { [unowned self] in windows.closeDrawer() }
         tools.shelf.standing.cover = { [unowned self] in self.city.cover(of: $0) }
         tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
@@ -408,8 +412,8 @@ final class CityScreen {
             guard !city.builder.buildsForFree else { return }
             let reached = reached(with: names)
             if let item = CityNews.unlocked(names, in: city, reached: reached, opensSign: orders.canBeGiven) { ticker.post(item) }
-            // The sign goes up by itself only for the city's growth, and where the city can wait for it.
-            if orders.canBeGiven, pace.waitsForWindows, reached != nil { waitingForSign += names }
+            // The sign comes in by itself only for the city's growth.
+            if orders.canBeGiven, reached != nil { waitingForSign += names }
         case .grew(let people, let money):
             ticker.post(CityNews.grew(to: people, money: money, city: city.name))
         case .challengeFinished(let won, let goals):
@@ -419,21 +423,34 @@ final class CityScreen {
         }
     }
 
-    // The sign goes up once the player's hands are free: no stroke under way, no window to answer, and nothing
-    // on fire. What was unlocked while it waited goes up with it.
+    // The sign comes in once the player's hands are free: no stroke under way, no tools open, no window to answer,
+    // and nothing on fire. What was unlocked while it waited comes with it.
     private func putUpSign() {
-        guard !waitingForSign.isEmpty, view.stroke == nil, !windows.hasModal, !isTyping(), !isRunningAhead, city.disastersUnderWay.isEmpty else { return }
-        openSign(waitingForSign)
-        waitingForSign = []
+        guard !waitingForSign.isEmpty, view.stroke == nil, !tools.hasRow, !windows.hasModal, !isTyping(), !isTypingInConsole, !isRunningAhead, city.disastersUnderWay.isEmpty else { return }
+        openMilestones(on: waitingForSign)
     }
 
     // The people the city has grown to by unlocking these, if that's how it did.
     private func reached(with names: [String]) -> Int? { city.milestone(among: names.filter { !outgrown.contains($0) }) }
 
-    private func openSign(_ names: [String]) { sign.open(names, reached: reached(with: names), canBuild: orders.canBeGiven, in: windows) }
+    // Slides it in from the left, where the tools make room for it.
+    private func openMilestones(on earned: [String] = []) {
+        tools.closeRow()
+        milestones.open(earned: earned, isMoving: Interface.slidesMenus, in: windows)
+        waitingForSign = []
+    }
 
-    // Holds the tool, for the player to pick a place. Nothing is spent until then.
-    private func pickUp(_ tool: PaletteTool) { tools.take(tool, open: tools.open == .buildings ? .buildings : nil) }
+    // The player's own way to it. What's waiting to be shown is shown.
+    private func toggleMilestones() {
+        view.cancelStroke()
+        if milestones.isOpen(in: windows) { windows.closeDrawer() } else { openMilestones(on: waitingForSign) }
+    }
+
+    // Holds the tool, for the player to pick a place, and clears the way to it. Nothing is spent until then.
+    private func pickUp(_ tool: PaletteTool) {
+        tools.take(tool, open: nil)
+        windows.closeDrawer()
+    }
 
     // The challenge's result, on the ticker and in a notice. Win or lose, the city plays on.
     private func showResult(won: Bool, goals: [GoalReport]) {
@@ -569,8 +586,13 @@ final class CityScreen {
     // The same in the screen's pixels, which the map is in, whatever size the interface is.
     private var mapBottomPixels: Float { mapBottom * Interface.scale.factor }
 
+    // The drawer stops above the tools, and its road goes on between their buttons, down to the bar.
+    private var drawerFoot: Rectangle? {
+        windows.drawerBounds.map { Rectangle(x: $0.x, y: mapBottom, width: $0.width, height: status.origin.y - mapBottom) }
+    }
+
     private func isOverInterface(_ point: Vector2) -> Bool {
-        windows.contains(point) || minimizedIcon(at: point) != nil
+        windows.contains(point) || drawerFoot.map { CheckCollisionPointRec(point, $0) } == true || minimizedIcon(at: point) != nil
             || tools.contains(point, bottom: status.origin.y) || CheckCollisionPointRec(point, miniMap.bounds(bottom: mapBottom)) || status.contains(point)
     }
 
@@ -594,6 +616,10 @@ final class CityScreen {
     func handleInput(_ elapsed: Float) {
         // Where the pointer is on the interface. The map goes by the screen's pixels.
         let pointer = Interface.pointer
+        // The room above the tools, which windows open in and the drawer fills.
+        let room = Rectangle(x: 0, y: 0, width: Interface.screen.x, height: mapBottom)
+        if windows.workArea != room { windows.workArea = room }
+        windows.drawerSlideTime = Interface.slidesMenus ? Self.slideSeconds : 0
         let isOverWindow = windows.contains(pointer)
         // While a name is typed, Escape drops the edit, not the window.
         let wasTyping = isTyping() || cityPanel.isTyping
@@ -618,7 +644,7 @@ final class CityScreen {
         // Nor do letters typed in a window that leaves the city be.
         let isTyping = isTyping() || isTypingInConsole
         if !isTyping {
-            view.panWithKeys(elapsed: elapsed, arrows: windows.frontWindow?.view?.focusedControl == nil)
+            view.panWithKeys(elapsed: elapsed, arrows: (windows.frontWindow ?? windows.drawer)?.view?.focusedControl == nil)
             view.zoomWithKeys(at: Vector2(x: Float(GetScreenWidth()) / 2, y: mapBottomPixels / 2))
         }
 
@@ -636,6 +662,8 @@ final class CityScreen {
                 windows.close(front)
             } else if tools.hasRow {
                 tools.closeRow()
+            } else if windows.drawer != nil {
+                windows.closeDrawer()
             } else if tools.selected != nil {
                 tools.putDown()
             } else {
@@ -680,7 +708,7 @@ final class CityScreen {
         case .speed(let chosen): pace.choose(chosen)
         case .funds: openBudget()
         case .demand: demand.open(in: windows)
-        case .population: milestones.open(in: windows)
+        case .population: toggleMilestones()
         case .help: help.toggle(in: windows)
         case .cityName: openCityPanel()
         case .rating: openCityPanel(.city)
@@ -712,8 +740,7 @@ final class CityScreen {
         if windows.isOpen(mayorWindow.frame) { mayorWindow.refresh() }
         mods.refresh(in: windows)
         putUpSign()
-        if windows.isOpen(sign.frame) { sign.refresh(elapsed, in: windows) }
-        if windows.isOpen(milestones.frame) { milestones.refresh() }
+        if milestones.isOpen(in: windows) { milestones.refresh(elapsed, in: windows) }
         hintLeft = max(0, hintLeft - elapsed)
         view.aim = aim()
         view.update(covered: Float(GetScreenHeight()) - mapBottomPixels)
@@ -771,7 +798,7 @@ final class CityScreen {
         if let link = item.link, link.hasPrefix(CityNews.unlockedLink) {
             view.cancelStroke()
             let names = link.dropFirst(CityNews.unlockedLink.count).split(separator: " ").map(String.init)
-            openSign(names)
+            openMilestones(on: names)
             return
         }
         if let link = item.link, ModDesk.isLink(link) {
@@ -915,7 +942,9 @@ final class CityScreen {
         let minimized = windows.minimizedWindows.enumerated().map { index, frame in
             ControlSnapshot(name: frame.title, kind: .button, bounds: Interface.scale.pixels(under: iconBounds(index)), text: frame.title)
         }
-        return [
+        // Once it's in, so that where its controls are is where they stay.
+        let drawer = windows.drawerProgress == 1 ? windows.drawerSnapshot() : nil
+        return (drawer.map { [ScreenSnapshot.Panel(name: "milestones", controls: $0.controls)] } ?? []) + [
             ScreenSnapshot.Panel(name: "tools", controls: tools.snapshot(bottom: status.origin.y)),
             ScreenSnapshot.Panel(name: "status", controls: status.snapshot(speed: shownSpeed)),
             ScreenSnapshot.Panel(name: "miniMap", controls: miniMap.snapshot(bottom: mapBottom)),
@@ -948,6 +977,8 @@ final class CityScreen {
         miniMap.draw(view, bottom: mapBottom)
         status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
         drawMinimizedIcons(pointer)
+        windows.drawDrawer()
+        if let foot = drawerFoot { DrawRectangleRec(foot, Palette.road) }
         tools.draw(pointer: windows.hasModal || windows.contains(pointer) ? nil : pointer, bottom: status.origin.y)
         status.drawHover(windows.hasModal || windows.contains(pointer) || tools.contains(pointer, bottom: status.origin.y) ? nil : pointer, city: city, top: mapBottom)
         drawWindows()

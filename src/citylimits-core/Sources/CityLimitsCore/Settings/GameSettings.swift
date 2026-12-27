@@ -38,6 +38,8 @@ public struct GameSettings: Equatable, Sendable {
     public var tickerTips = true
     /// The tip the tip window opens on next, counted from 0.
     public var nextTip = 0
+    /// Whether menus such as Milestones slide in from the side, rather than being there at once.
+    public var slidingMenus = true
     /// Whether the city behind the main menu scrolls by.
     public var movingSkyline = true
     /// Whether the main menu comes up as soon as the game has loaded.
@@ -61,7 +63,7 @@ public struct GameSettings: Equatable, Sendable {
             ("Fullscreen", \.fullscreen), ("Disasters", \.disasters), ("Fires", \.fires), ("Floods", \.floods),
             ("Earthquakes", \.earthquakes), ("Meltdowns", \.meltdowns), ("AirCrashes", \.airCrashes),
             ("Shipwrecks", \.shipwrecks), ("Tornadoes", \.tornadoes), ("Monsters", \.monsters),
-            ("MovingSkyline", \.movingSkyline), ("SkipIntro", \.skipIntro), ("SlowForDisasters", \.slowForDisasters),
+            ("SlidingMenus", \.slidingMenus), ("MovingSkyline", \.movingSkyline), ("SkipIntro", \.skipIntro), ("SlowForDisasters", \.slowForDisasters),
             ("TipWindow", \.tipWindow), ("TickerTips", \.tickerTips), ("Mods", \.mods.mods), ("Scripts", \.mods.scripts),
         ]
     }

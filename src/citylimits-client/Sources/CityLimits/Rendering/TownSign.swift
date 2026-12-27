@@ -17,7 +17,7 @@ enum TownSign {
         /// How far the digit `place` from the right has turned over, from 0 to 1.
         static func turn(_ place: Int, at time: Float) -> Float { eased((time - 0.05 - Float(place) * digitStep) / digit) }
         /// How far a plate has dropped.
-        static func drop(_ index: Int, at time: Float) -> Float { eased((time - 1.4 - Float(index) * 0.15) / 0.35) }
+        static func drop(_ index: Int, at time: Float) -> Float { eased((time - 0.4 - Float(index) * 0.15) / 0.35) }
         /// How far the car has come.
         static func drive(at time: Float) -> Float { eased(time / 1.6) }
 
@@ -101,29 +101,37 @@ enum TownSign {
     }
 
     /// A white plate under the sign, which has dropped as far as `dropped`, from 0 to 1.
-    static func drawPlate(_ plate: Rectangle, _ text: String, dropped: Float = 1) {
-        guard dropped > 0 else { return }
-        let shown = Rectangle(x: plate.x, y: plate.y, width: plate.width, height: plate.height * dropped)
-        DrawRectangleRounded(shown, 0.25, 8, Palette.signText)
-        DrawRectangleRoundedLinesEx(Rectangle(x: shown.x + 2, y: shown.y + 2, width: shown.width - 4, height: max(0, shown.height - 4)), 0.25, 8, 1.5, Palette.sign)
-        guard dropped == 1 else { return }
-        let bold = Interface.boldTheme
-        var size = Int(plate.height * 0.5)
-        while size > 11, Float(bold.textWidth(of: text, size: size)) > plate.width - 16 { size -= 1 }
-        let words = Interface.shortened(text, size: size, to: plate.width - 16, theme: bold)
-        bold.drawText(words, x: Int(plate.x + plate.width / 2) - bold.textWidth(of: words, size: size) / 2, y: Int(plate.y + (plate.height - Float(size)) / 2), size: size, color: Palette.sign)
+    static func drawPlate(_ plate: Rectangle, dropped: Float = 1) {
+        let height = plate.height * dropped
+        guard height > 8 else { return }
+        DrawRectangleRounded(Rectangle(x: plate.x, y: plate.y, width: plate.width, height: height), corner(6, of: plate.width, height), 8, Palette.signText)
+        let edge = Rectangle(x: plate.x + 2, y: plate.y + 2, width: plate.width - 4, height: height - 4)
+        DrawRectangleRoundedLinesEx(edge, corner(4, of: edge.width, edge.height), 8, 1.5, Palette.sign)
     }
 
-    /// Where the next plate goes.
+    // A corner's radius as raylib takes it, so that every plate has the same, whatever its size.
+    private static func corner(_ radius: Float, of width: Float, _ height: Float) -> Float { min(1, radius * 2 / max(1, min(width, height))) }
+
+    /// Where a plate goes once it's earned.
     static func drawEmptyPlate(_ plate: Rectangle) {
-        let color = Fade(Palette.signText, 0.6), dash: Float = 5
-        for x in stride(from: plate.x, to: plate.x + plate.width, by: dash * 2) {
-            let width = min(dash, plate.x + plate.width - x)
+        DrawRectangleRounded(plate, corner(5, of: plate.width, plate.height), 8, Palette.emptyPlate)
+        let color = Fade(Palette.signText, 0.7), dash: Float = 5
+        for x in stride(from: plate.x + dash, to: plate.x + plate.width - dash, by: dash * 2) {
+            let width = min(dash, plate.x + plate.width - dash - x)
             for y in [plate.y, plate.y + plate.height - 1.5] { DrawRectangleRec(Rectangle(x: x, y: y, width: width, height: 1.5), color) }
         }
-        for y in stride(from: plate.y, to: plate.y + plate.height, by: dash * 2) {
-            let height = min(dash, plate.y + plate.height - y)
+        for y in stride(from: plate.y + dash, to: plate.y + plate.height - dash, by: dash * 2) {
+            let height = min(dash, plate.y + plate.height - dash - y)
             for x in [plate.x, plate.x + plate.width - 1.5] { DrawRectangleRec(Rectangle(x: x, y: y, width: 1.5, height: height), color) }
+        }
+    }
+
+    /// The road past the sign, lit along its edge.
+    static func drawRoad(_ road: Rectangle) {
+        DrawRectangleRec(road, Palette.road)
+        DrawRectangleRec(Rectangle(x: road.x, y: road.y, width: road.width, height: 1.5), Palette.roadEdge)
+        for x in stride(from: road.x + 6, to: road.x + road.width, by: 40) {
+            DrawRectangleRec(Rectangle(x: x, y: road.y + 19, width: min(22, road.x + road.width - x), height: 3), Palette.roadLine)
         }
     }
 

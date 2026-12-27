@@ -34,6 +34,8 @@
   <String name="size125" table="8" index="58"/>
   <String name="size150" table="8" index="59"/>
   <String name="size200" table="8" index="60"/>
+  <String name="slidingMenusLabel" table="8" index="96"/>
+  <String name="slidingMenusAbout" table="8" index="97"/>
   <String name="mainMenuHeading" table="8" index="35"/>
   <String name="movingSkylineLabel" table="8" index="29"/>
   <String name="movingSkylineAbout" table="8" index="30"/>
@@ -101,11 +103,13 @@
       <Button name="interfaceSize2" x="322" y="116" width="60" height="26" style="option" string="size150"/>
       <Button name="interfaceSize3" x="386" y="116" width="60" height="26" style="option" string="size200"/>
       <Text name="interfaceSizeAbout" x="14" y="150" width="432" height="12" style="small" string="interfaceSizeAbout"/>
-      <Text name="mainMenuHeading" x="14" y="184" width="432" height="14" style="heading" string="mainMenuHeading"/>
-      <Checkbox name="movingSkyline" x="14" y="205" width="240" height="20" style="check" string="movingSkylineLabel"/>
-      <Text name="movingSkylineAbout" x="40" y="226" width="406" height="12" style="small" string="movingSkylineAbout"/>
-      <Checkbox name="skipIntro" x="14" y="249" width="240" height="20" style="check" string="skipIntroLabel"/>
-      <Text name="skipIntroAbout" x="40" y="270" width="406" height="12" style="small" string="skipIntroAbout"/>
+      <Checkbox name="slidingMenus" x="14" y="173" width="240" height="20" style="check" string="slidingMenusLabel"/>
+      <Text name="slidingMenusAbout" x="40" y="194" width="406" height="12" style="small" string="slidingMenusAbout"/>
+      <Text name="mainMenuHeading" x="14" y="228" width="432" height="14" style="heading" string="mainMenuHeading"/>
+      <Checkbox name="movingSkyline" x="14" y="249" width="240" height="20" style="check" string="movingSkylineLabel"/>
+      <Text name="movingSkylineAbout" x="40" y="270" width="406" height="12" style="small" string="movingSkylineAbout"/>
+      <Checkbox name="skipIntro" x="14" y="293" width="240" height="20" style="check" string="skipIntroLabel"/>
+      <Text name="skipIntroAbout" x="40" y="314" width="406" height="12" style="small" string="skipIntroAbout"/>
     </Scroll>
   </Pane>
 

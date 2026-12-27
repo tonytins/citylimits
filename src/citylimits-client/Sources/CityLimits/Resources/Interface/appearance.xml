@@ -80,6 +80,14 @@
   <Style name="barPopulation" textColor="text" highlightedTextColor="accent" disabledTextColor="text" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
   <Style name="barDebt" textColor="#96101A" highlightedTextColor="text" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
 
+  <!-- The plates under the town's sign: white once they're earned, and dark on the way. -->
+  <Style name="plateName" textColor="#17603A" highlightedTextColor="accent" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
+  <Style name="plateText" textColor="#3B5546" fontSize="body"/>
+  <Style name="plateBuild" textColor="#FFFFFF" highlightedTextColor="#FFD84A" backgroundColor="#17603A" borderColor="#17603A" font="bold" fontSize="body"/>
+  <Style name="wayName" textColor="#FFFFFF" highlightedTextColor="#FFD84A" backgroundColor="#00000000" borderColor="#00000000" font="bold" fontSize="body"/>
+  <Style name="wayNeeds" textColor="#FFFFFF" fontSize="body"/>
+  <Style name="wayText" textColor="#DCE3FA" fontSize="body"/>
+
   <!-- The main menu, over the sky. The small ones are for a small window. -->
   <Style name="menuTitle" textColor="#FFFFFF" font="display" fontSize="60"/>
   <Style name="smallMenuTitle" textColor="#FFFFFF" font="display" fontSize="44"/>

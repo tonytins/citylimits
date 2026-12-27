@@ -57,7 +57,7 @@ public struct UnlockProgress: Hashable, Sendable {
         public var isMet: Bool { need.limit.isMet(by: standing) }
 
         /// How near it is to being met, from 0 to 1, which only one that's met is.
-        var share: Double {
+        public var share: Double {
             if isMet { return 1 }
             let share: Double = switch need.limit {
             case .above(let limit) where limit > 0: Double(standing) / Double(limit)

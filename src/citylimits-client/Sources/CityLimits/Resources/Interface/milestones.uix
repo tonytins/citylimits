@@ -1,94 +1,163 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- What the city can unlock, a modal window opened from the population on the bar. The game draws the
-     town's sign, with a plate for each thing earned, in `sign`, and has a card for each thing beside it:
-     what's on the way, and then what's earned. There are as many cards as show at once, and they move to
-     the things in view as the page scrolls. A card's `art` is its picture, its marks, and its bar, which
-     the game draws. Build only picks up the tool. -->
+<!-- What the city can unlock, a drawer on the left, opened from its button, from the population on the bar,
+     or by itself when the city earns something by growing. It's the town's sign: the game draws the skyline,
+     the posts, and the road behind it, and the sign itself in `board`. The page under it has a plate for each
+     thing, 16 at most, which move to those in view as it scrolls. A plate's `art` is the plate, its picture,
+     its marks, and its bar, which the game draws, and `open` is its name, which shows the rest of it. Build
+     only picks up the tool. -->
 <UIScript version="1">
-  <Window width="744" height="440"/>
+  <Drawer width="300" height="500" minWidth="300" minHeight="240" edge="left"/>
 
-  <String name="onTheWay" table="33" index="2"/>
-  <String name="earned" table="33" index="3"/>
   <String name="build" table="33" index="4"/>
 
-  <Region name="sign" x="12" y="12" width="228" height="416"/>
-  <Scroll name="page" x="252" y="0" width="492" height="440">
+  <Region name="board" x="20" y="14" width="260" height="92"/>
+  <Scroll name="page" x="0" y="112" width="299" height="336" edgeOffsetTop="112" edgeOffsetBottom="52">
     <Region name="top" x="0" y="0" width="1" height="1"/>
-    <Text name="onTheWayHeading" x="0" y="12" width="470" height="14" style="heading" string="onTheWay"/>
-    <Text name="earnedHeading" x="0" y="12" width="470" height="14" style="heading" string="earned"/>
 
-    <Box name="card0" x="0" y="34" width="470" height="84" style="list"/>
-    <Region name="art0" x="0" y="34" width="470" height="84"/>
-    <Text name="name0" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
-    <Text name="price0" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
-    <Text name="cost0" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
-    <Text name="needs0" x="108" y="68" width="230" height="14" style="figure"/>
-    <Text name="standing0" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
-    <Button name="build0" x="378" y="61" width="80" height="30" string="build" style="button"/>
+    <Region name="art0" x="20" y="8" width="260" height="36"/>
+    <Button name="open0" x="32" y="9" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary0" x="160" y="14" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate0" x="98" y="42" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost0" x="98" y="42" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs0" x="54" y="70" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing0" x="170" y="70" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build0" x="208" y="14" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
 
-    <Box name="card1" x="0" y="34" width="470" height="84" style="list"/>
-    <Region name="art1" x="0" y="34" width="470" height="84"/>
-    <Text name="name1" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
-    <Text name="price1" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
-    <Text name="cost1" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
-    <Text name="needs1" x="108" y="68" width="230" height="14" style="figure"/>
-    <Text name="standing1" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
-    <Button name="build1" x="378" y="61" width="80" height="30" string="build" style="button"/>
+    <Region name="art1" x="20" y="51" width="260" height="36"/>
+    <Button name="open1" x="32" y="52" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary1" x="160" y="57" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate1" x="98" y="85" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost1" x="98" y="85" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs1" x="54" y="113" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing1" x="170" y="113" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build1" x="208" y="57" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
 
-    <Box name="card2" x="0" y="34" width="470" height="84" style="list"/>
-    <Region name="art2" x="0" y="34" width="470" height="84"/>
-    <Text name="name2" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
-    <Text name="price2" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
-    <Text name="cost2" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
-    <Text name="needs2" x="108" y="68" width="230" height="14" style="figure"/>
-    <Text name="standing2" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
-    <Button name="build2" x="378" y="61" width="80" height="30" string="build" style="button"/>
+    <Region name="art2" x="20" y="94" width="260" height="36"/>
+    <Button name="open2" x="32" y="95" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary2" x="160" y="100" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate2" x="98" y="128" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost2" x="98" y="128" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs2" x="54" y="156" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing2" x="170" y="156" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build2" x="208" y="100" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
 
-    <Box name="card3" x="0" y="34" width="470" height="84" style="list"/>
-    <Region name="art3" x="0" y="34" width="470" height="84"/>
-    <Text name="name3" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
-    <Text name="price3" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
-    <Text name="cost3" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
-    <Text name="needs3" x="108" y="68" width="230" height="14" style="figure"/>
-    <Text name="standing3" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
-    <Button name="build3" x="378" y="61" width="80" height="30" string="build" style="button"/>
+    <Region name="art3" x="20" y="137" width="260" height="36"/>
+    <Button name="open3" x="32" y="138" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary3" x="160" y="143" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate3" x="98" y="171" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost3" x="98" y="171" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs3" x="54" y="199" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing3" x="170" y="199" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build3" x="208" y="143" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
 
-    <Box name="card4" x="0" y="34" width="470" height="84" style="list"/>
-    <Region name="art4" x="0" y="34" width="470" height="84"/>
-    <Text name="name4" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
-    <Text name="price4" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
-    <Text name="cost4" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
-    <Text name="needs4" x="108" y="68" width="230" height="14" style="figure"/>
-    <Text name="standing4" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
-    <Button name="build4" x="378" y="61" width="80" height="30" string="build" style="button"/>
+    <Region name="art4" x="20" y="180" width="260" height="36"/>
+    <Button name="open4" x="32" y="181" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary4" x="160" y="186" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate4" x="98" y="214" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost4" x="98" y="214" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs4" x="54" y="242" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing4" x="170" y="242" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build4" x="208" y="186" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
 
-    <Box name="card5" x="0" y="34" width="470" height="84" style="list"/>
-    <Region name="art5" x="0" y="34" width="470" height="84"/>
-    <Text name="name5" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
-    <Text name="price5" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
-    <Text name="cost5" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
-    <Text name="needs5" x="108" y="68" width="230" height="14" style="figure"/>
-    <Text name="standing5" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
-    <Button name="build5" x="378" y="61" width="80" height="30" string="build" style="button"/>
+    <Region name="art5" x="20" y="223" width="260" height="36"/>
+    <Button name="open5" x="32" y="224" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary5" x="160" y="229" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate5" x="98" y="257" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost5" x="98" y="257" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs5" x="54" y="285" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing5" x="170" y="285" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build5" x="208" y="229" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
 
-    <Box name="card6" x="0" y="34" width="470" height="84" style="list"/>
-    <Region name="art6" x="0" y="34" width="470" height="84"/>
-    <Text name="name6" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
-    <Text name="price6" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
-    <Text name="cost6" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
-    <Text name="needs6" x="108" y="68" width="230" height="14" style="figure"/>
-    <Text name="standing6" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
-    <Button name="build6" x="378" y="61" width="80" height="30" string="build" style="button"/>
+    <Region name="art6" x="20" y="266" width="260" height="36"/>
+    <Button name="open6" x="32" y="267" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary6" x="160" y="272" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate6" x="98" y="300" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost6" x="98" y="300" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs6" x="54" y="328" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing6" x="170" y="328" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build6" x="208" y="272" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
 
-    <Box name="card7" x="0" y="34" width="470" height="84" style="list"/>
-    <Region name="art7" x="0" y="34" width="470" height="84"/>
-    <Text name="name7" x="86" y="44" width="180" height="14" style="value" overflow="shorten"/>
-    <Text name="price7" x="270" y="46" width="188" height="12" style="small" alignment="right" overflow="shorten"/>
-    <Text name="cost7" x="86" y="73" width="280" height="12" style="small" overflow="shorten"/>
-    <Text name="needs7" x="108" y="68" width="230" height="14" style="figure"/>
-    <Text name="standing7" x="340" y="68" width="118" height="14" style="dim" alignment="right"/>
-    <Button name="build7" x="378" y="61" width="80" height="30" string="build" style="button"/>
+    <Region name="art7" x="20" y="309" width="260" height="36"/>
+    <Button name="open7" x="32" y="310" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary7" x="160" y="315" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate7" x="98" y="343" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost7" x="98" y="343" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs7" x="54" y="371" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing7" x="170" y="371" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build7" x="208" y="315" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
 
-    <Region name="end" x="0" y="120" width="1" height="1"/>
+    <Region name="art8" x="20" y="352" width="260" height="36"/>
+    <Button name="open8" x="32" y="353" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary8" x="160" y="358" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate8" x="98" y="386" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost8" x="98" y="386" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs8" x="54" y="414" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing8" x="170" y="414" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build8" x="208" y="358" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
+
+    <Region name="art9" x="20" y="395" width="260" height="36"/>
+    <Button name="open9" x="32" y="396" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary9" x="160" y="401" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate9" x="98" y="429" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost9" x="98" y="429" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs9" x="54" y="457" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing9" x="170" y="457" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build9" x="208" y="401" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
+
+    <Region name="art10" x="20" y="438" width="260" height="36"/>
+    <Button name="open10" x="32" y="439" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary10" x="160" y="444" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate10" x="98" y="472" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost10" x="98" y="472" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs10" x="54" y="500" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing10" x="170" y="500" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build10" x="208" y="444" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
+
+    <Region name="art11" x="20" y="481" width="260" height="36"/>
+    <Button name="open11" x="32" y="482" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary11" x="160" y="487" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate11" x="98" y="515" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost11" x="98" y="515" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs11" x="54" y="543" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing11" x="170" y="543" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build11" x="208" y="487" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
+
+    <Region name="art12" x="20" y="524" width="260" height="36"/>
+    <Button name="open12" x="32" y="525" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary12" x="160" y="530" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate12" x="98" y="558" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost12" x="98" y="558" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs12" x="54" y="586" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing12" x="170" y="586" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build12" x="208" y="530" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
+
+    <Region name="art13" x="20" y="567" width="260" height="36"/>
+    <Button name="open13" x="32" y="568" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary13" x="160" y="573" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate13" x="98" y="601" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost13" x="98" y="601" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs13" x="54" y="629" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing13" x="170" y="629" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build13" x="208" y="573" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
+
+    <Region name="art14" x="20" y="610" width="260" height="36"/>
+    <Button name="open14" x="32" y="611" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary14" x="160" y="616" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate14" x="98" y="644" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost14" x="98" y="644" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs14" x="54" y="672" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing14" x="170" y="672" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build14" x="208" y="616" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
+
+    <Region name="art15" x="20" y="653" width="260" height="36"/>
+    <Button name="open15" x="32" y="654" width="120" height="24" alignment="left" overflow="shorten" style="wayName"/>
+    <Text name="summary15" x="160" y="659" width="108" height="14" alignment="right" style="wayText"/>
+    <Text name="plate15" x="98" y="687" width="174" height="18" overflow="wrap" style="plateText"/>
+    <Text name="cost15" x="98" y="687" width="170" height="14" overflow="shorten" style="plateText"/>
+    <Text name="needs15" x="54" y="715" width="160" height="14" style="wayNeeds"/>
+    <Text name="standing15" x="170" y="715" width="98" height="14" alignment="right" style="wayText"/>
+    <Button name="build15" x="208" y="659" width="62" height="24" string="build" overflow="shorten" style="plateBuild"/>
+
+    <Region name="end" x="0" y="8" width="1" height="1"/>
   </Scroll>
 </UIScript>

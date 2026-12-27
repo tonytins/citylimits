@@ -440,7 +440,7 @@ final class MainMenu {
 @MainActor
 final class SettingsKeeper {
     var settings: GameSettings {
-        didSet { Interface.chosenSize = settings.interfaceSize }
+        didSet { Self.apply(settings) }
     }
     let file: URL
     let mods: ModsFolder
@@ -451,11 +451,14 @@ final class SettingsKeeper {
     /// Told what went wrong when the settings couldn't be saved.
     var onProblem: ((String) -> Void)?
 
+    // What the interface goes by.
+    private static func apply(_ settings: GameSettings) { (Interface.chosenSize, Interface.slidesMenus) = (settings.interfaceSize, settings.slidingMenus) }
+
     init(file: URL, mods: ModsFolder) {
         (self.file, self.mods) = (file, mods)
         let (loaded, warning) = GameSettings.load(file)
         settings = loaded
-        Interface.chosenSize = loaded.interfaceSize
+        Self.apply(loaded)
         wasReset = warning != nil
         guard let warning else {
             damagedCopy = nil

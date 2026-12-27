@@ -45,7 +45,7 @@ Pointing at a button says what it is, in the black on yellow Query uses for a ti
 
 At the right end are the four that aren't tools: the camera, Meet, for the advisors, the data views, and the budget. The camera opens a row of its own, to take a photo or open the album. Meet isn't there in a city that's only visited or edited, and the camera isn't in the scenario editor. The settings are in the menu Escape opens.
 
-At the left end is what's beyond the city: the Neighbours map's button, in every kind of game, and beside it the one for the host's window, while hosting a region. It opens the window and puts it away.
+At the left end is what's beyond the city: the Neighbours map's button, in every kind of game, then the one for Milestones, when there's something to earn, and the one for the host's window, while hosting a region. Each opens its own and puts it away.
 
 Mods can add zone types, which go under the game's own zones, eight to a line. When there are too many for the screen, the lines get longer, and then the buttons smaller, so nothing has to scroll.
 
@@ -117,6 +117,12 @@ The whole city is on a small map at the bottom right, at a pixel a tile, with wh
 
 The data views' colours run from low to high with no figures, since the simulation's scores have no unit. They go from dark to bright, so they can be read without telling the hues apart. A mod's public service has a button after the game's own, and its map leaves out where the service doesn't reach. While a building is held, the city itself is outlined as far as its service would go, a station's too, and tinted where that's new. One that provides none is outlined where it would change pollution, crime, or land value, the first of those it does, in red where that's harm, and the pointer names them all. Power is pale blue where there is some and red where there's none.
 
+### Milestones
+
+What a city can earn is on the town's sign, in a drawer that slides in from the left (`Windows/MilestonesDrawer.swift`), while the city goes on beside it. The sign, its posts, and the road stay put, and the plates scroll. What's on the way is a dark plate with a dashed edge and a bar, and what's earned is a white one with a button to build it. One plate is open at a time, and says the rest.
+
+When growth earns something, the drawer comes in by itself: the population turns over, the new plate drops in at the top, and a car drives past. It only comes in when the player's hands are free, and it never comes in over the tools: they share that part of a small screen, so opening either puts the other away. With Sliding menus off in the settings, it's there at once and nothing on it moves.
+
 ### The Neighbours map
 
 The first button at the left end of the strip opens the city among its neighbours, each a third of the map across. The land past the border is made up to suit the city's own, and is only for show. The neighbour chosen is outlined, with what joins it to the city and any deal below, and one that has made an offer or has a deal says so on the map.
@@ -127,7 +133,7 @@ A player with no city on the screen, such as a new mayor or a spectator, has the
 
 ### Windows
 
-A window can be dragged partly off the screen, and stays there. It's brought back whole when it's opened again or the game's window changes size. Minimized windows wait at the bottom right, beside the mini map. Every window fits at 800 by 600, the smallest the game's window goes.
+A window opens in the middle of the room above the tools. It can be dragged partly off the screen, and stays there, but its title bar can't go behind the bar. It's brought back whole when it's opened again or the game's window changes size. Minimized windows wait at the bottom right, beside the mini map. Every window fits at 800 by 600, the smallest the game's window goes.
 
 ## Credits
 

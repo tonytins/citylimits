@@ -26,6 +26,8 @@
 25.tornadoesAbout ^Tornadoes cross the city.^
 26.monstersAbout ^A monster comes out of the water, drawn to pollution.^
 27.autosaveAbout ^Saves a separate copy every 15 minutes, paused or not.^
+96.slidingMenusLabel ^Sliding menus^
+97.slidingMenusAbout ^Milestones slides in from the side, and its sign moves.^
 29.movingSkylineLabel ^Moving skyline^
 30.movingSkylineAbout ^The skyline scrolls, and a helicopter flies past the main menu.^
 31.skipIntroLabel ^Skip intro^

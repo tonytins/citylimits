@@ -76,7 +76,7 @@ final class GameAssets {
                 Wanted(file: tools.appendingPathComponent("\(icon)hi.png"), name: "The \(tool.name) tool's highlighted icon") { $0.selectedIcons[tool] = $1 })
         }
         let groups = folder.appendingPathComponent("groups")
-        for name in ["query", "bulldozer", "meet", "camera", "album", "neighbours", "hosting", "data", "budget"] + ToolGroup.allCases.map(\.rawValue) {
+        for name in ["query", "bulldozer", "meet", "camera", "album", "neighbours", "milestones", "hosting", "data", "budget"] + ToolGroup.allCases.map(\.rawValue) {
             wanted.append(Wanted(file: groups.appendingPathComponent("\(name).png"), name: "The \(name) button's icon", isSmooth: true) { $0.stripIcons[name] = $1 })
         }
         // The rest is with what it's of, in the base game's folders.

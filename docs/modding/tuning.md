@@ -289,11 +289,11 @@ An `<unlock>` keeps a building locked until the city has earned it: here, with a
 
 The city looks once a month, and a month that falls short starts the count over. What's unlocked stays so, whatever becomes of the city. An `<unlock>` replaces the whole of the one there, and an entry without one leaves it alone.
 
-Until then, the building's tool is grey with a padlock, and says what it needs and how the city is doing when the pointer is over it. The Milestones window, opened by clicking the population, lists every one. When it's earned:
+Until then, the building's tool is grey with a padlock, and says what it needs and how the city is doing when the pointer is over it. Milestones, opened from its button beside the Neighbours map's or by clicking the population, has a plate for every one. When it's earned:
 
-- One that waits only for `population` to be `above` a number, with no `months`, is a milestone of growth. The town's sign goes up in a window by itself, once the mayor is done drawing.
-- Any other is a headline, which opens the sign when it's clicked.
-- In a region, both are a headline.
+- One that waits only for `population` to be `above` a number, with no `months`, is a milestone of growth. The town's sign slides in by itself, once the mayor is done drawing, and there's a headline.
+- Any other is only a headline. Clicking either headline opens the sign.
+- It's the same in a region. Before 1.0.706, both were only a headline there.
 - [A script](./scripts.md#what-it-hears) hears of either, in `on_unlocked`.
 
 To see it without waiting, open the [console](../console.md), type `testingcheats true`, then `unlock` and the building's id, such as `unlock clock-tower`. It comes as a headline when the city hasn't the people a milestone takes.

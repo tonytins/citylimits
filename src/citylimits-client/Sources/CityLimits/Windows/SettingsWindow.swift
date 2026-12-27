@@ -33,7 +33,7 @@ final class SettingsWindow {
     ]
     private static let toggles: [Toggle] = kindsOfDisaster + [
         ("slowForDisasters", \.slowForDisasters), ("tipWindow", \.tipWindow), ("tickerTips", \.tickerTips), ("fullscreen", \.fullscreen),
-        ("movingSkyline", \.movingSkyline), ("skipIntro", \.skipIntro), ("disasters", \.disasters),
+        ("slidingMenus", \.slidingMenus), ("movingSkyline", \.movingSkyline), ("skipIntro", \.skipIntro), ("disasters", \.disasters),
         ("mods", \.mods.mods), ("scripts", \.mods.scripts),
     ]
     private static let pages = ["gamePage", "displayPage", "disastersPage", "modsPage"]

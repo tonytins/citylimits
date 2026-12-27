@@ -2,14 +2,14 @@ import Hudini
 import Raylib
 
 /// The keys Hudini leaves to the game. Tab does nothing else here, so its first press goes to the window in
-/// front even while the city runs behind it, and Ctrl+Tab goes to that window's next tab or page. Shift
+/// front, or else the drawer, even while the city runs behind it, and Ctrl+Tab goes to that window's next tab or page. Shift
 /// goes the other way.
 @MainActor
 enum WindowKeys {
     /// Call each frame, after the windows have had their input.
     static func update(_ windows: WindowManager) {
-        guard !windows.tookInput, IsKeyPressed(.tab), let front = windows.frontWindow, !front.isEditingTitle, let view = front.view,
-            let controls = windows.snapshot().last(where: \.isFront)?.controls
+        guard !windows.tookInput, IsKeyPressed(.tab), let front = windows.frontWindow ?? windows.drawer, !front.isEditingTitle, let view = front.view,
+            let controls = (windows.frontWindow == nil ? windows.drawerSnapshot() : windows.snapshot().last(where: \.isFront))?.controls
         else { return }
         func isHeld(_ keys: KeyboardKey...) -> Bool { keys.contains { IsKeyDown($0) } }
         let isBackward = isHeld(.leftShift, .rightShift)

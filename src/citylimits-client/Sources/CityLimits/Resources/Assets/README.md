@@ -24,7 +24,7 @@ tools/icstad.png     stadium
 tools/icseap.png     seaport
 tools/icairp.png     airport
 groups/              the round buttons' icons, white, which the game tints: query, bulldozer, data
-                     (the data views), neighbours (their map), hosting (the host's window),
+                     (the data views), neighbours (their map), milestones, hosting (the host's window),
                      meet (the advisors), camera (photos), album (their album), budget, and
                      the groups, lines, zones, and buildings
 tower.png            the main menu's tower
