@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.709
+
+- **A new city to look around**: Gingerbread Village, a young town of 7,220 beside a river, which runs on solar panels. It's in Load Game with Bridgeport.
+
 ## 1.0.708
 
 - **Neighbours slides in from the left**, and the city goes on beside it. Choose a neighbour on the map for its people, what joins it to your city, and its deal: what's bought or sold, what it comes to in a year, and when it ends.

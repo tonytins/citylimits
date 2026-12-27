@@ -42,7 +42,7 @@ Choose **New Game**, shape the land, and start. A city needs three things to get
 2. Residential, commercial, and industrial zones, each beside a road.
 3. Power lines from the plant to the zones. Zones that touch pass power along.
 
-The three bars on the status bar show which kind of zone the city wants. F1 opens the help, with every key and what each button does. To look around a city that's already going, open Bridgeport from **Load Game**.
+The three bars on the status bar show which kind of zone the city wants. F1 opens the help, with every key and what each button does. To look around a city that's already going, open Bridgeport or Gingerbread Village, which is younger and smaller, from **Load Game**.
 
 Your cities, mods, and scenarios are kept in `Documents/CityLimits`.
 

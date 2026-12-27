@@ -12,7 +12,7 @@ struct GameContentTests {
         let content = GameContent.bundled
         #expect(try Self.names(in: content.baseGame) == Set(GameContent.baseGameFolders + [GameContent.baseGameReadme]))
         #expect(Set(GameContent.baseGameFolders).count == GameContent.baseGameFolders.count)
-        #expect(try Self.names(in: content.scenarios).contains("aftershock.scn") && Self.names(in: content.cities).contains("Bridgeport.ctyx"))
+        #expect(try Self.names(in: content.scenarios).contains("aftershock.scn") && Self.names(in: content.cities).isSuperset(of: ["Bridgeport.ctyx", "Gingerbread Village.ctyx"]))
         for tables in [content.text, content.newsText] {
             let names = try Self.names(in: tables)
             #expect(!names.isEmpty && names.allSatisfy { $0.hasSuffix(".cst") }, "\(tables.path)")

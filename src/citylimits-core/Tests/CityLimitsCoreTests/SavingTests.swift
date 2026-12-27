@@ -56,11 +56,11 @@ struct SavingTests {
         #expect(without.checksum() == before)
     }
 
-    /// Bridgeport is what a player sees of an old city, and what the interface is checked with, so
-    /// nothing in it may need a mod, and its yearly budget has to come out ahead.
+    /// Bridgeport is what a player sees of an old city, and Gingerbread Village of a young one. The interface is checked
+    /// with them, so nothing in either may need a mod, and their yearly budgets have to come out ahead.
     @Test func theBuiltInCitiesOpenWithNothingToSayAndPayTheirWay() throws {
         let cities = CityFiles.list(GameContent.bundled.cities)
-        #expect(cities.map(\.name) == ["Bridgeport"])
+        #expect(Set(cities.map(\.name)) == ["Bridgeport", "Gingerbread Village"])
         for summary in cities {
             #expect(summary.isBuiltIn && !summary.isUnreadable)
             let loaded = try CityFiles.read(summary.file)
