@@ -216,7 +216,7 @@ The base game's are CityLimits' own, not Micropolis': a stadium raises land valu
 </definitions>
 ```
 
-A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. One with a `price` is for sale, in the **Civic** group of the tools, which is there only when something is, or in the **Power** group when it makes power. One without can come by [a deal](#deals), a [scenario](../scenarios.md#actions), or [a command](../server.md). Before 1.0.401 there was no Civic group, and every building looked like a hospital.
+A `<building>` is one the engine doesn't have. Give an `id` of your own to add one, or one that's there to change what you list. One with a `price` is for sale, on the building shelf the **Buildings** button opens: under its public service when it provides one, under **Power** when it makes power, or else under **Other**. A [reward](#unlocks) of no service is under **Landmarks**. One without can come by [a deal](#deals), a [scenario](../scenarios.md#actions), or [a command](../server.md). Before 1.0.401 none was among the tools, and every building looked like a hospital.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
@@ -225,7 +225,7 @@ A `<building>` is one the engine doesn't have. Give an `id` of your own to add o
 | `name` | Its name, as the tile readout shows it. A new one needs one | 1 to 80 characters |
 | `price` | What one costs to build. One without a price isn't for sale | 0 to 1 000 000 |
 | `money` | What one earns each year, or below zero what it costs. One without power earns nothing, but costs as much. It's with the deals in the budget, or for one that provides [a public service](#public-services), what it costs is that service's. What one that makes power costs is with the power plants. 0 when left out | -100 000 to 100 000 |
-| `power` | How many tiles one can power. It always has power itself, and counts as a power plant wherever the game asks for one. One that provides a public service stays in the **Civic** group. An older CityLimits leaves this out, so its building makes none. 0 when left out. Added in 1.0.506 | 0 to 100 000 |
+| `power` | How many tiles one can power. It always has power itself, and counts as a power plant wherever the game asks for one. It's under **Power** on the building shelf, unless it provides a public service. An older CityLimits leaves this out, so its building makes none. 0 when left out. Added in 1.0.506 | 0 to 100 000 |
 | `<influences>` | What a powered one does to the land around it, as [a facility's](#facilities) do. The list replaces the one there | Each effect at most once |
 | `<provides>` | What it does for [a public service](#public-services) | At most one |
 | `<art>` | How it looks on the map, on its button, and in the Query window: `drawings` names a PNG in the mod's folder, 48 by 48 pixels, or 32 by 32 for a `smallBuilding`. Without one it looks like a hospital, or a small one like a solar panel, with its first letter on the button. An empty `<art/>` takes it away | At most one |
@@ -338,7 +338,7 @@ A `<publicService>` is one the engine doesn't have, such as education or health,
 | In `<publicService>` | What it changes | Limits |
 |---|---|---|
 | `id` | The service's id. Saved cities keep its funding by it | Lowercase letters, digits, and single hyphens, with a letter in it, and not `fire` or `police` |
-| `name` | Its name, in the budget, the data views, and the Civic group. A new one needs one | 1 to 80 characters, though a button has room for about 12 |
+| `name` | Its name, in the budget, the data views, and its tab of the building shelf. A new one needs one | 1 to 80 characters, though a button has room for about 12 |
 | `expectedFrom` | How many people a city has before its residents mind being without the service. Below 60% of them reached, it starts to cost the mayor's rating, up to 15 points for none. Without it, nobody minds | 0 to 10 000 000 |
 
 | In a building's `<provides>` | What it changes | Limits |

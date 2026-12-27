@@ -43,7 +43,7 @@ struct MilestoneTests {
             """)])
         let college = try #require(PaletteTool.unlocked(by: "college", definitions)), mint = try #require(PaletteTool.unlocked(by: "mint", definitions))
         #expect(college.costs(definitions) == "Free, $250 a year" && mint.costs(definitions) == "Free, makes $90 a year")
-        #expect(college.price(definitions) == gameText.string(ToolText.free) && ToolGroup.civic.tools(definitions).contains(mint))
+        #expect(college.price(definitions) == gameText.string(ToolText.free) && ToolGroup.buildings.tools(definitions).contains(mint))
         let city = CitySimulation(map: TileMap(width: 20, height: 20, terrain: Array(repeating: .grass, count: 400)), seed: 1, definitions: definitions)
         #expect(city.perform(.unlock("college")) == .done && !city.hasReward("college"))
         #expect(city.perform(.build(BuildStroke(.building, 5, 5, type: "college"))).wasTaken && city.hasReward("college"))

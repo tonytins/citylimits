@@ -4,9 +4,9 @@ import CityLimitsText
 /// A tool the player can hold: one that builds, or Query, which reads what a tile is. They're
 /// in the order their groups show them.
 enum Tool: CaseIterable, Hashable {
-    case query, bulldozer, road, rail, residential, commercial, industrial
-    case powerLine, coalPowerPlant, nuclearPowerPlant, fireStation, policeStation, park, stadium, seaport, airport
-    /// Places one of the definitions' buildings: one for sale, in the Civic row or the Power one, or one the city was
+    case query, bulldozer, road, rail, powerLine, residential, commercial, industrial
+    case coalPowerPlant, nuclearPowerPlant, fireStation, policeStation, park, stadium, seaport, airport
+    /// Places one of the definitions' buildings: one for sale, on the building shelf, or one the city was
     /// offered, which the Meet window hands over.
     case building
 
@@ -14,12 +14,9 @@ enum Tool: CaseIterable, Hashable {
     var group: ToolGroup? {
         switch self {
         case .query, .bulldozer, .building: nil
-        case .road, .rail: .roads
+        case .road, .rail, .powerLine: .lines
         case .residential, .commercial, .industrial: .zones
-        case .powerLine, .coalPowerPlant, .nuclearPowerPlant: .power
-        case .fireStation, .policeStation: .safety
-        case .park, .stadium: .leisure
-        case .seaport, .airport: .ports
+        case .coalPowerPlant, .nuclearPowerPlant, .fireStation, .policeStation, .park, .stadium, .seaport, .airport: .buildings
         }
     }
 
@@ -117,7 +114,7 @@ enum Tool: CaseIterable, Hashable {
 
     /// What it costs, as its button says, before clearing the ground.
     func price(_ definitions: CityDefinitions) -> String {
-        action.map { gameText.string(ToolText.price, definitions.cost(of: $0)) } ?? gameText.string(ToolText.free)
+        action.map { Figures.money(definitions.cost(of: $0)) } ?? gameText.string(ToolText.free)
     }
 }
 
@@ -158,10 +155,23 @@ struct PaletteTool: Hashable {
 
     var action: BuildAction? { building.map(BuildAction.init(placing:)) ?? tool.action }
 
-    /// The group whose row it's in, or nil for one with a button of its own, or none.
-    var group: ToolGroup? {
-        guard let building, !isOffered else { return tool.group }
-        return building.isPowerSource ? .power : .civic
+    /// The group that opens on it, or nil for one with a button of its own, or none.
+    var group: ToolGroup? { building != nil && !isOffered ? .buildings : tool.group }
+
+    /// The tab of the building shelf it's under, or nil for what isn't on the shelf.
+    func shelfTab(_ definitions: CityDefinitions) -> ShelfTab? {
+        guard group == .buildings else { return nil }
+        guard let building else {
+            return switch tool {
+            case .coalPowerPlant, .nuclearPowerPlant: .power
+            case .fireStation, .policeStation: .safety
+            case .seaport, .airport: .ports
+            default: .leisure
+            }
+        }
+        if building.isPowerSource { return .power }
+        if let service = building.provides?.service { return .service(service) }
+        return isReward(definitions) ? .landmarks : .other
     }
 
     /// The building held for a place, when it's one the city was offered.
@@ -218,44 +228,53 @@ struct PaletteTool: Hashable {
     /// stands on.
     var badge: String? { (zoneType?.name ?? building?.name)?.first.map { String($0).uppercased() } }
 
+    /// Its name and price, and what it costs or earns a year when it's one the definitions have.
+    func heading(_ definitions: CityDefinitions) -> String {
+        if let building, !isOffered, building.money != 0 {
+            let key: ToolText = building.money < 0 ? .namePriceAndCost : .namePriceAndIncome
+            return gameText.string(key, name, price(definitions), Figures.money(abs(building.money)))
+        }
+        return gameText.string(ToolText.nameAndPrice, name, price(definitions))
+    }
+
+    /// Its name in the screen's snapshot: its tool's case, or a zone type's or a building's id.
+    var snapshotName: String { type ?? "\(tool)" }
+
     func price(_ definitions: CityDefinitions) -> String {
         if isReward(definitions) { return gameText.string(ToolText.free) }
         if let building {
-            return building.price.flatMap { isOffered ? nil : gameText.string(ToolText.price, $0) } ?? gameText.string(ToolText.free)
+            return building.price.flatMap { isOffered ? nil : Figures.money($0) } ?? gameText.string(ToolText.free)
         }
-        return zoneType.map { gameText.string(ToolText.price, $0.price) } ?? tool.price(definitions)
+        return zoneType.map { Figures.money($0.price) } ?? tool.price(definitions)
     }
 }
 
-/// A button on the strip that opens several tools. Its raw value is its region's name in
-/// `Interface/tools.uix` and its icon's in `Assets/groups`.
+/// A button on the strip that opens several tools: a row of them, or the building shelf. Its raw value is its
+/// region's name in `Interface/tools.uix` and its icon's in `Assets/groups`.
 enum ToolGroup: String, CaseIterable {
-    case roads, zones, power, safety, civic, leisure, ports
+    case lines, zones, buildings
 
     var name: String {
         switch self {
-        case .roads: gameText.string(ToolText.roadsGroup)
+        case .lines: gameText.string(ToolText.linesGroup)
         case .zones: gameText.string(ToolText.zonesGroup)
-        case .power: gameText.string(ToolText.powerGroup)
-        case .safety: gameText.string(ToolText.safetyGroup)
-        case .civic: gameText.string(ToolText.civicGroup)
-        case .leisure: gameText.string(ToolText.leisureGroup)
-        case .ports: gameText.string(ToolText.portsGroup)
+        case .buildings: gameText.string(ToolText.buildingsGroup)
         }
     }
 
-    /// Its tools, and after the zones the definitions' zone types: residential's first, then
-    /// commercial's, then industrial's, each by name. The buildings for sale are the Civic group's, or come
-    /// after the power plants when they make power.
+    /// Its tools, the game's own first. After the zones come the definitions' zone types: residential's, then
+    /// commercial's, then industrial's, each by name. After the buildings come those the definitions put up for sale.
     func tools(_ definitions: CityDefinitions) -> [PaletteTool] {
-        if self == .civic { return CivicGroup.all(in: definitions).flatMap(\.buildings).map(PaletteTool.init(building:)) }
         let own = Tool.allCases.filter { $0.group == self }.map(PaletteTool.init)
-        if self == .power { return own + definitions.buildings.filter { definitions.isForSale($0) && $0.isPowerSource }.map(PaletteTool.init(building:)) }
-        guard self == .zones else { return own }
-        let order: [TileUse] = [.residential, .commercial, .industrial]
-        let types = definitions.zoneTypes.values
-            .sorted { (order.firstIndex(of: $0.use) ?? 0, $0.name, $0.id) < (order.firstIndex(of: $1.use) ?? 0, $1.name, $1.id) }
-        return own + types.compactMap(PaletteTool.init(zoneType:))
+        switch self {
+        case .lines: return own
+        case .buildings: return own + definitions.buildings.filter(definitions.isForSale).map(PaletteTool.init(building:))
+        case .zones:
+            let order: [TileUse] = [.residential, .commercial, .industrial]
+            let types = definitions.zoneTypes.values
+                .sorted { (order.firstIndex(of: $0.use) ?? 0, $0.name, $0.id) < (order.firstIndex(of: $1.use) ?? 0, $1.name, $1.id) }
+            return own + types.compactMap(PaletteTool.init(zoneType:))
+        }
     }
 }
 

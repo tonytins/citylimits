@@ -9,7 +9,7 @@
   <publicService id="education" name="Education" expectedFrom="5000"/>
 
   <!--
-    A building with a price is for sale, in the Civic group of the tools. The money is below zero, so
+    A building with a price is for sale, on the building shelf. The money is below zero, so
     it's what one costs a year. A school covers as much as a fire station does.
   -->
   <building id="school" on="hospital" name="School" price="500" money="-100">

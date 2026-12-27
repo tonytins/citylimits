@@ -12,7 +12,7 @@ A mod can:
 - **Add zone types**: your own kinds of residential, commercial, or industrial zone, such as hotels on commercial land, with a name, a price, a button among the zones, and, if you like, buildings you drew.
 - **Add ordinances**: your own city-wide rules, such as bike lanes, with what they cost and do, when residents ask for them, and the headline when they do.
 - **Write the news**: headlines, for any time or for when the city is as you say, tips, running stories, and FNN's lines for [the news ticker](./tuning.md#the-news-ticker), beside the game's or in place of them, and when and how often each is told.
-- **Add buildings**, with a price, money, effects, and a drawing of their own, bought from the Civic group of the tools or offered as [a deal](./tuning.md#deals).
+- **Add buildings**, with a price, money, effects, and a drawing of their own, bought from the building shelf or offered as [a deal](./tuning.md#deals).
 - **Bring [a script](./scripts.md)** that hears what happens in the city, gives it orders, has things going in it, such as a festival with a line in the budget, and speaks to the mayor with headlines, questions, and a window of its own. It can have settings for the player to pick.
 - **Add public services**, such as education or health, which your buildings provide, with a line in the budget and a map in the data views.
 

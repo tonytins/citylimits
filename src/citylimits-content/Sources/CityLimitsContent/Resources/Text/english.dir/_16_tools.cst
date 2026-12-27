@@ -2,7 +2,8 @@
 
 1.tile ^Tile %s, %s^
 2.nameAndPrice ^%s · %s^
-3.roadsGroup ^Roads^
+// The button for what runs across the map: roads, rail, and power lines.
+3.linesGroup ^Lines^
 4.query ^Query^
 5.road ^Road^
 6.residential ^Residential^
@@ -82,10 +83,12 @@
 102.oneToACity ^One to a city^
 80.builtBuilding ^Built it %s^
 
-// The buildings mods bring, by their service: what one costs to build, then what it costs or earns a
+// The building shelf. Other is what's of no other kind. Then what a building costs to build, then what it costs or earns a
 // year, and how many residents a service reaches.
-86.civicGroup ^Civic^
+86.buildingsGroup ^Buildings^
 87.otherBuildings ^Other^
+103.allBuildings ^All^
+104.landmarks ^Landmarks^
 88.namePriceAndCost ^%s · %s · %s a year^
 89.namePriceAndIncome ^%s · %s · earns %s a year^
 90.serviceReaches ^%s reaches %s%% of residents^

@@ -39,9 +39,9 @@ Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a
 
 ### The tools
 
-The tools stand across the bar's top edge, and the map shows, and can be clicked, between them. Query and the bulldozer have buttons of their own, and the rest are in six groups. A group's button opens its tools in a row above it.
+The tools stand across the bar's top edge, and the map shows, and can be clicked, between them. There are five: Query, the bulldozer, Lines, Zones, and Buildings. Lines, for roads, rail, and power lines, and Zones open their tools in a row above the button. Buildings opens the building shelf.
 
-Pointing at a button says what it is, in the black on yellow Query uses for a tile (`Play/HoverText.swift`). The tool held is named beside the groups with its price, or by its name alone when the window is too narrow for both, and pointing at that gives the price.
+Pointing at a button says what it is, in the black on yellow Query uses for a tile (`Play/HoverText.swift`), and names the tool held from it, with its price.
 
 At the right end are the four that aren't tools: the camera, Meet, for the advisors, the data views, and the budget. The camera opens a row of its own, to take a photo or open the album. Meet isn't there in a city that's only visited or edited, and the camera isn't in the scenario editor. The settings are in the menu Escape opens.
 
@@ -49,12 +49,18 @@ At the left end is what's beyond the city: the Neighbours map's button, in every
 
 Mods can add zone types, which go under the game's own zones, eight to a line. When there are too many for the screen, the lines get longer, and then the buttons smaller, so nothing has to scroll.
 
-Mods can also put buildings up for sale, and then there's a ninth group, Civic, between Safety and Leisure. The buttons left of it move over by one, so Leisure, Ports, and the demand meter stay where they are. Its row has the buildings at the size they have on the map, under the public service they're part of, with how many residents that reaches (`Play/CivicRow.swift`). Those of no service come last, under Other. The title gives a building's price and what it costs or earns a year. One with no drawing of its own looks like the hospital it stands in for, with its first letter in the corner.
+**The building shelf** has everything that's placed whole, the game's own and what mods bring, over the bar and beside the mini map (`Play/BuildingShelf.swift`, laid out by `Play/ShelfLayout.swift`). It's as tall as the mini map however much is on it, so the smallest window keeps most of its map, and it's as wide as its buildings need, up to the room there is. What doesn't fit scrolls into view a row at a time, with the wheel or the bar at its right.
 
-The buttons are round, each with a plain icon in one colour, which the game tints: navy, or white on the accent while a group is open or a tool is held. A group is ringed while one of its tools is held and its row is closed. The icons' sources are the SVGs in `icons/`. After changing one, export it at 96 by 96 pixels to `src/citylimits-client/Sources/CityLimits/Resources/Assets/groups/`:
+A tab for each kind runs along the top: All, Power, Safety, one for each public service, Leisure, Ports, Landmarks for rewards that are part of no service, and Other. A tab with nothing under it isn't there, and when there are too many, an arrow at either end brings in the rest. Pointing at a service's tab says how many residents it reaches.
+
+A building has a card with its picture and price, and pointing at it gives its name and what it costs or earns a year. One with no drawing of its own looks like what it stands in for, with its first letter in the corner. One that's locked keeps its place, greyed with a padlock, and says what it needs.
+
+The shelf stays open while buildings are placed, until its button, its ×, or Escape closes it, and opens again at the tab it was left at. Minimized windows wait above it.
+
+The buttons are round, each with a plain icon in one colour, which the game tints: navy, or white on the accent while a group is open or a tool is held. A group is ringed while one of its tools is held and it's closed. The icons' sources are the SVGs in `icons/`, where those of the groups the shelf took the place of, such as `power.svg`, are kept too. After changing one, export it at 96 by 96 pixels to `src/citylimits-client/Sources/CityLimits/Resources/Assets/groups/`:
 
 ```sh
-rsvg-convert -w 96 -h 96 docs/design/icons/roads.svg -o src/citylimits-client/Sources/CityLimits/Resources/Assets/groups/roads.png
+rsvg-convert -w 96 -h 96 docs/design/icons/lines.svg -o src/citylimits-client/Sources/CityLimits/Resources/Assets/groups/lines.png
 ```
 
 ### The news ticker and the help window

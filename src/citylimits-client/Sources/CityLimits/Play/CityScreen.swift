@@ -15,6 +15,8 @@ final class CityScreen {
     // How long what a stroke came to stays beside the pointer once it's let go.
     private static let hintSeconds: Float = 3
     private static let iconSize = Vector2(x: 110, y: 22)
+    // Between the shelf and the mini map.
+    private static let shelfGap: Float = 8
 
     let city: CitySimulation
     let view: CityView
@@ -215,9 +217,10 @@ final class CityScreen {
         // The scenario editor, which builds for free, has nothing locked and nothing to unlock.
         status.opensMilestones = { [unowned self] in !self.city.builder.buildsForFree && !self.city.definitions.unlocks.isEmpty }
         status.nextMilestone = { [unowned self] in self.city.nextMilestone.map { [gameText.milestone($0)] } ?? [] }
-        tools.isLocked = { [unowned self] in !self.city.builder.buildsForFree && !self.city.isUnlocked($0) }
-        tools.isPlaced = { [unowned self] in self.city.hasReward($0) }
-        tools.needs = { [unowned self] name in
+        tools.shelf.end = { [unowned self] in miniMap.bounds(bottom: mapBottom).x - Self.shelfGap }
+        tools.shelf.standing.isLocked = { [unowned self] in !self.city.builder.buildsForFree && !self.city.isUnlocked($0) }
+        tools.shelf.standing.isPlaced = { [unowned self] in self.city.hasReward($0) }
+        tools.shelf.standing.needs = { [unowned self] name in
             guard let progress = self.city.unlockProgress(of: name), let tool = PaletteTool.unlocked(by: name, self.city.definitions) else { return [] }
             if progress.isEarned { return [gameText.string(ToolText.oneToACity)] }
             return gameText.lockedLines(progress, name: tool.name, in: self.city.definitions)
@@ -225,7 +228,7 @@ final class CityScreen {
         sign.onBuild = { [unowned self] in pickUp($0) }
         sign.onMilestones = { [unowned self] in milestones.open(in: windows) }
         milestones.onBuild = { [unowned self] in pickUp($0) }
-        tools.cover = { [unowned self] in self.city.cover(of: $0) }
+        tools.shelf.standing.cover = { [unowned self] in self.city.cover(of: $0) }
         tools.showsMeet = { [unowned self] in meet.isShown(in: windows) }
         tools.showsData = { [unowned self] in data.isShown(in: windows) }
         status.ticker.filler = { [unowned self] in cableNews?() ?? newsDesk.next(for: city, mayor: mayorTitle, givesTips: showsTips(), random: &newsRandom) }
@@ -326,15 +329,16 @@ final class CityScreen {
         fileprivate let center: Vector2
         fileprivate let tool: PaletteTool?
         fileprivate let group: ToolGroup?
+        fileprivate let tab: ShelfTab
     }
 
-    var look: Look { Look(zoom: view.camera.zoom, center: view.camera.centerPoint, tool: tools.selected, group: tools.open) }
+    var look: Look { Look(zoom: view.camera.zoom, center: view.camera.centerPoint, tool: tools.selected, group: tools.open, tab: tools.shelf.tab) }
 
     /// Looks at the map as another screen of the same city did, as when this one takes its place.
     func look(as look: Look) {
         view.camera.zoom(to: look.zoom)
         view.camera.center(on: look.center)
-        tools.take(look.tool, open: look.group)
+        tools.take(look.tool, open: look.group, tab: look.tab)
     }
 
     /// Puts a line from the game on the ticker, in amber. With a link it can be clicked, which
@@ -429,7 +433,7 @@ final class CityScreen {
     private func openSign(_ names: [String]) { sign.open(names, reached: reached(with: names), canBuild: orders.canBeGiven, in: windows) }
 
     // Holds the tool, for the player to pick a place. Nothing is spent until then.
-    private func pickUp(_ tool: PaletteTool) { tools.take(tool, open: nil) }
+    private func pickUp(_ tool: PaletteTool) { tools.take(tool, open: tools.open == .buildings ? .buildings : nil) }
 
     // The challenge's result, on the ticker and in a notice. Win or lose, the city plays on.
     private func showResult(won: Bool, goals: [GoalReport]) {
@@ -570,10 +574,12 @@ final class CityScreen {
             || tools.contains(point, bottom: status.origin.y) || CheckCollisionPointRec(point, miniMap.bounds(bottom: mapBottom)) || status.contains(point)
     }
 
-    // Minimized windows wait as icons above the tools, leftwards from the mini map; a click restores one.
+    // Minimized windows wait as icons above the tools, or above the shelf while it's open, leftwards from the mini
+    // map; a click restores one.
     private func iconBounds(_ index: Int) -> Rectangle {
-        Rectangle(
-            x: miniMap.bounds(bottom: mapBottom).x - 8 - Self.iconSize.x - Float(index) * (Self.iconSize.x + 6), y: mapBottom - Self.iconSize.y - 6,
+        let bottom = tools.shelfBounds(bottom: status.origin.y)?.y ?? mapBottom
+        return Rectangle(
+            x: miniMap.bounds(bottom: mapBottom).x - 8 - Self.iconSize.x - Float(index) * (Self.iconSize.x + 6), y: bottom - Self.iconSize.y - 6,
             width: Self.iconSize.x, height: Self.iconSize.y)
     }
 
@@ -602,7 +608,10 @@ final class CityScreen {
         }
 
         let wheel = GetMouseWheelMove()
-        if wheel != 0, !isOverInterface(pointer) { view.camera.zoom(at: GetMousePosition(), by: wheel) }
+        if wheel != 0 {
+            if !isOverInterface(pointer) { view.camera.zoom(at: GetMousePosition(), by: wheel) } else if !isOverWindow { tools.scroll(at: pointer, by: wheel, bottom: status.origin.y) }
+        }
+        tools.update(pointer: pointer, bottom: status.origin.y)
 
         // The letters are the sessions' shortcuts while Control or Command is held.
         let isShortcut = ShortcutKeys.areHeld
@@ -949,7 +958,7 @@ final class CityScreen {
         let reach = view.reach.map { StrokeText.reach($0, city.definitions) } ?? []
         if view.stroke != nil {
             HoverText.draw([StrokeText.preview(view.preview)] + reach, beside: pointer, bottom: mapBottom)
-        } else if hintLeft > 0, let hint {
+        } else if hintLeft > 0, let hint, !tools.contains(pointer, bottom: status.origin.y) {
             HoverText.draw([hint], beside: pointer, bottom: mapBottom)
         } else if let building = tools.selected?.offered, hover != nil {
             HoverText.draw([building.name] + reach, beside: pointer, bottom: mapBottom)

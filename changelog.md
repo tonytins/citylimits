@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.704
+
+- **Every building is on one shelf.** The tools are down to five buttons: Query, Bulldozer, Lines, Zones, and Buildings. Buildings opens a shelf beside the mini map with a tab for each kind, such as Power and Safety, and it stays open while you build. Mods' buildings are on it with the game's own, under their public service, in place of Civic.
+- **Power lines are under Lines**, with the roads and rail.
+- **For modders:** a reward that's part of no public service is under Landmarks, and other buildings under Other.
+
 ## 1.0.703
 
 - **For modders: scripts hear of what a city earns**, in [`on_unlocked`](docs/modding/scripts.md#what-it-hears), and can read whether something is unlocked, such as `unlocked:college`.

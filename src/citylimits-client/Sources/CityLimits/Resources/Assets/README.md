@@ -5,7 +5,7 @@ beside the executable, so the game finds them at run time.
 
 ```text
 tiles.png            the sheet that holds every kind of ground, 256 by 960
-tools/               the icon of each tool in its group's row, and beside each its highlighted
+tools/               the icon of each tool in its row or on the building shelf, and beside each its highlighted
                      version, named with "hi" (icqryhi.png), drawn while the tool is held
 tools/icqry.png      query
 tools/icroad.png     road
@@ -26,7 +26,7 @@ tools/icairp.png     airport
 groups/              the round buttons' icons, white, which the game tints: query, bulldozer, data
                      (the data views), neighbours (their map), hosting (the host's window),
                      meet (the advisors), camera (photos), album (their album), budget, and
-                     the groups, roads, zones, power, safety, civic, leisure, and ports
+                     the groups, lines, zones, and buildings
 tower.png            the main menu's tower
 fnn-helicopter.png   FNN's helicopter on the main menu, without its rotors' blades, which the game draws
 sprites/obj1-0.png   the train running north or south; obj1-1 east or west, obj1-2 turning

@@ -16,7 +16,7 @@ education/
 
 Copy the whole `education` folder into your [`Mods` folder](../../README.md#installing-a-mod), start the game, and open a city.
 
-- **Civic**, among the tools after Safety, has the three buildings, the college with a padlock, with how many of the city's residents Education reaches.
+- **Buildings**, among the tools, has a tab for Education with the three buildings, the college with a padlock. Point at the tab for how many of the city's residents Education reaches.
 - While you hold one, the map shows how far the service would reach with it there, and the pointer says how many residents that is.
 - **The budget** has a line for Education under Police. All three buildings share its funding.
 - **The data views** have a map of it.

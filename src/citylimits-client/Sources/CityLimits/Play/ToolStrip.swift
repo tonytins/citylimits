@@ -4,9 +4,9 @@ import Hudini
 import Raylib
 
 /// The tools, in a row across the bar's top edge (`Interface/tools.uix`), with the map between them: Query and Bulldoze, and a
-/// button for each group of the rest, which opens its tools in a row above it. The row stays open
-/// until its button is pressed again or Escape closes it. Civic, the buildings mods put up for sale, is
-/// there only when there are any. A city that can't be built in has Query alone.
+/// button for each group of the rest. Lines and Zones open their tools in a row above the button, and Buildings
+/// opens the building shelf. Either stays open until its button is pressed again or Escape closes it. A city that
+/// can't be built in has Query alone.
 @MainActor
 final class ToolStrip {
     /// What a button of the strip is for. Its name is its region's in the document.
@@ -76,22 +76,17 @@ final class ToolStrip {
     // Between the strip and the row over it, or the name of a button.
     private static let lift: Float = 4
     private static let toolsPerLine = 8
+    // Between the shelf and the buttons, as the mini map has.
+    private static let shelfLift: Float = 8
     // The most a tool's name widens its row, and the biggest a zone type's icon is drawn.
     private static let titleWidth: Float = 360
     private static let typeIconSize = Vector2(x: 34, y: 50)
     private static let iconSize: Float = 20
-    private static let missingIconSize: Float = 34
-    private static let badgeSize: Float = 12
-    // A public service's name over its buildings, and the widest it gets.
-    private static let headingSize = 13
-    private static let headingWidth: Float = 160
-    private static let badgeFontSize = 10
 
     private let assets: GameAssets
-    private let zoneTypeArt: ZoneTypeArt?
-    private let buildingArt: BuildingArt?
-    // What's in the Civic row, by public service. It's empty when no mod has a building for sale.
-    private let civic: [CivicGroup]
+    private let pictures: ToolPictures
+    /// The buildings, which the Buildings button opens.
+    let shelf: BuildingShelf
     private let definitions: CityDefinitions
     private let canBuild: Bool
     private let buttons: [Button]
@@ -128,14 +123,6 @@ final class ToolStrip {
     var onAlbum: (() -> Void)?
     /// Told when the player asks for the budget.
     var onBudget: (() -> Void)?
-    /// The share of the city's residents a public service reaches, in percent, for the Civic row.
-    var cover: (_ service: String) -> Int = { _ in 0 }
-    /// Whether something has yet to be unlocked, by its name.
-    var isLocked: (_ name: String) -> Bool = { _ in false }
-    /// Whether something is a reward the city has placed, by the same name. There's one to a city.
-    var isPlaced: (_ name: String) -> Bool = { _ in false }
-    /// What it takes to unlock something, and how the city stands, in a line or more.
-    var needs: (_ name: String) -> [String] = { _ in [] }
     /// Whether the Meet window is on the screen, which lights its button.
     var showsMeet: () -> Bool = { false }
     /// Whether the Neighbours map is on the screen, which lights its button.
@@ -147,24 +134,22 @@ final class ToolStrip {
 
     /// The tool held, or nil for none.
     private(set) var selected: PaletteTool?
-    /// The group whose tools are in the row, or nil when it's closed.
+    /// The group that's open, or nil when none is.
     private(set) var open: ToolGroup? {
         didSet { if open != nil { isPhotoRowOpen = false } }
     }
     // Whether the camera's row is open, which a group's takes the place of.
     private var isPhotoRowOpen = false
-    /// Whether a row is open over the strip.
+    /// Whether a row or the shelf is open over the strip.
     var hasRow: Bool { open != nil || isPhotoRowOpen }
 
     init(assets: GameAssets, zoneTypeArt: ZoneTypeArt? = nil, buildingArt: BuildingArt? = nil, definitions: CityDefinitions, canBuild: Bool = true) {
         self.assets = assets
-        self.zoneTypeArt = zoneTypeArt
-        self.buildingArt = buildingArt
-        let civic = CivicGroup.all(in: definitions)
-        self.civic = civic
+        pictures = ToolPictures(assets: assets, zoneTypeArt: zoneTypeArt, buildingArt: buildingArt)
+        shelf = BuildingShelf(pictures: pictures, definitions: definitions)
         self.definitions = definitions
         self.canBuild = canBuild
-        buttons = canBuild ? [.tool(.query), .tool(.bulldozer)] + ToolGroup.allCases.filter { $0 != .civic || !civic.isEmpty }.map(Button.group) : [.tool(.query)]
+        buttons = canBuild ? [.tool(.query), .tool(.bulldozer)] + ToolGroup.allCases.map(Button.group) : [.tool(.query)]
     }
 
     // MARK: Where things are
@@ -185,8 +170,14 @@ final class ToolStrip {
     /// The top of the buttons. The map shows between them, down to the bar.
     func top(bottom: Float) -> Float { bottom - Self.rise }
 
+    private func shelfBottom(_ bottom: Float) -> Float { top(bottom: bottom) - Self.shelfLift }
+
+    /// Where the building shelf is, or nil while it's closed.
+    func shelfBounds(bottom: Float) -> Rectangle? { open == .buildings ? shelf.bounds(bottom: shelfBottom(bottom)) : nil }
+
     func contains(_ point: Vector2, bottom: Float) -> Bool {
-        button(at: point, bottom: bottom) != nil || row(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
+        button(at: point, bottom: bottom) != nil || shelfBounds(bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true
+            || row(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
             || photoRow(bottom: bottom).map { CheckCollisionPointRec(point, $0.bounds) } == true
     }
 
@@ -195,7 +186,6 @@ final class ToolStrip {
     }
 
     // The tools' buttons are where the document has them, and the rest are at the screen's edges.
-    // Without Civic, the ones left of it move into its place.
     private func place(of button: Button, bottom: Float) -> Rectangle? {
         let x: Float
         if let index = startButtons.firstIndex(of: button) {
@@ -203,11 +193,7 @@ final class ToolStrip {
         } else if let index = endButtons.firstIndex(of: button) {
             x = endX(index)
         } else {
-            guard var place = view.bounds(named: button.name, at: origin(bottom: bottom)) else { return nil }
-            if !buttons.contains(.group(.civic)), let civic = view.bounds(named: ToolGroup.civic.rawValue, at: origin(bottom: bottom)), place.x < civic.x {
-                place.x += Self.endStep
-            }
-            return place
+            return view.bounds(named: button.name, at: origin(bottom: bottom))
         }
         let strip = bounds(bottom: bottom)
         return Rectangle(
@@ -218,9 +204,6 @@ final class ToolStrip {
     private struct Row {
         var bounds: Rectangle
         var tools: [(tool: PaletteTool, bounds: Rectangle)]
-        /// Over the buildings of each public service, in the Civic row, with the lines between them.
-        var headings: [(service: PublicServiceSpec?, bounds: Rectangle)] = []
-        var dividers: [Rectangle] = []
     }
 
     // A group's tools, and how wide the longest of their names is. They're the same for as long as
@@ -228,24 +211,23 @@ final class ToolStrip {
     private func contents(of group: ToolGroup) -> Contents {
         if let known = contents[group] { return known }
         let tools = group.tools(definitions)
-        let widest = (tools.map(heading) + [group.name]).map { Float(Interface.boldTheme.textWidth(of: $0, size: Self.fontSize)) }.max() ?? 0
+        let widest = (tools.map { $0.heading(definitions) } + [group.name]).map { Float(Interface.boldTheme.textWidth(of: $0, size: Self.fontSize)) }.max() ?? 0
         let found = (tools, min(widest, Self.titleWidth))
         contents[group] = found
         return found
     }
 
     private func row(bottom: Float) -> Row? {
-        guard let open, let button = place(of: .group(open), bottom: bottom) else { return nil }
+        guard let open, open != .buildings, let button = place(of: .group(open), bottom: bottom) else { return nil }
         let (tools, titleWidth) = contents(of: open)
-        if open == .civic { return civicRow(tools, titleWidth: titleWidth, over: button, bottom: bottom) }
         // The zone types start a line of their own.
         let own = tools.filter { $0.zoneType == nil }, types = tools.filter { $0.zoneType != nil }
         let room = Vector2(
             x: Interface.screen.x - Self.padding * 4,
-            y: top(bottom: bottom) - Self.lift - Self.padding * 3 - Self.lineHeight - Self.gap * 2 - (own.map { iconSize($0).y }.max() ?? 0))
+            y: top(bottom: bottom) - Self.lift - Self.padding * 3 - Self.lineHeight - Self.gap * 2 - (own.map { pictures.size(of: $0).y }.max() ?? 0))
         let (perLine, scale) = Self.grid(of: types.count, in: room)
         let lines = [own] + stride(from: 0, to: types.count, by: perLine).map { Array(types[$0..<min($0 + perLine, types.count)]) }
-        let sizes = lines.map { line in line.map { $0.zoneType == nil ? iconSize($0) : typeIconSize($0, scale: scale) } }
+        let sizes = lines.map { line in line.map { $0.zoneType == nil ? pictures.size(of: $0) : typeIconSize($0, scale: scale) } }
         let widths = sizes.map { $0.reduce(-Self.gap) { $0 + $1.x + Self.gap } }
         let heights = sizes.map { $0.reduce(0) { max($0, $1.y) } }
 
@@ -267,33 +249,6 @@ final class ToolStrip {
         return Row(bounds: panel, tools: placed)
     }
 
-    // The Civic row, with the buildings under the public service they're part of.
-    private func civicRow(_ tools: [PaletteTool], titleWidth: Float, over button: Rectangle, bottom: Float) -> Row {
-        let room = Vector2(
-            x: Interface.screen.x - Self.padding * 4, y: top(bottom: bottom) - Self.lift - Self.padding * 3 - Self.lineHeight - Self.gap)
-        // One kind of building needs no heading when it's of no service.
-        let hasHeadings = civic.contains { $0.service != nil }
-        let layout = CivicLayout(zip(civic, headingWidths).map { (count: $0.buildings.count, heading: $1) }, hasHeadings: hasHeadings, in: room)
-        let width = max(layout.size.x, titleWidth) + Self.padding * 2, height = Self.padding * 2 + Self.lineHeight + Self.gap + layout.size.y
-        let left = min(max(button.x + (button.width - width) / 2, Self.padding), Interface.screen.x - width - Self.padding).rounded()
-        let panel = Rectangle(x: left, y: top(bottom: bottom) - Self.lift - height, width: width, height: height)
-        let start = Vector2(x: (panel.x + (width - layout.size.x) / 2).rounded(), y: panel.y + Self.padding + Self.lineHeight + Self.gap)
-        func placed(_ bounds: Rectangle) -> Rectangle { Rectangle(x: start.x + bounds.x, y: start.y + bounds.y, width: bounds.width, height: bounds.height) }
-        return Row(
-            bounds: panel, tools: Array(zip(tools, layout.groups.flatMap(\.buildings).map(placed))),
-            headings: hasHeadings ? zip(civic, layout.groups).map { ($0.service, placed($1.heading)) } : [],
-            dividers: hasHeadings ? layout.dividers.map(placed) : [])
-    }
-
-    // How wide each public service's name is, with room for how many residents it reaches.
-    private lazy var headingWidths: [Float] = civic.map { group in
-        let name = min(Float(Interface.theme.textWidth(of: Self.name(of: group.service), size: Self.headingSize)), Self.headingWidth)
-        guard group.service != nil else { return name }
-        return name + Self.padding + Float(Interface.boldTheme.textWidth(of: gameText.string(ToolText.percent, 100), size: Self.headingSize))
-    }
-
-    private static func name(of service: PublicServiceSpec?) -> String { service?.name ?? gameText.string(ToolText.otherBuildings) }
-
     // The camera's row, laid out over its button as a group's is, with buttons like the strip's.
     private func photoRow(bottom: Float) -> (bounds: Rectangle, buttons: [(button: Button, bounds: Rectangle)])? {
         guard isPhotoRowOpen, let camera = place(of: .camera, bottom: bottom) else { return nil }
@@ -308,21 +263,6 @@ final class ToolStrip {
             (button, Rectangle(
                 x: start + Float(index) * Self.endStep, y: panel.y + Self.padding + Self.lineHeight + Self.gap, width: Self.endSize, height: Self.endSize))
         })
-    }
-
-    // A zone type's own icon, or its core zone's, which the type marks with a letter.
-    private func icon(_ tool: PaletteTool, selected: Bool) -> (texture: Texture2D, own: Bool)? {
-        if let id = tool.zoneType?.id, let own = zoneTypeArt?.icon(id, selected: selected) { return (own, true) }
-        return assets.icon(tool.tool, selected: selected).map { ($0, false) }
-    }
-
-    private func iconSize(_ tool: PaletteTool) -> Vector2 {
-        if let building = tool.building {
-            let side = Float(building.standsOn.footprint * ZoneArtLayout.tilePixels)
-            return Vector2(x: side, y: side)
-        }
-        guard let icon = icon(tool, selected: false)?.texture else { return Vector2(x: Self.missingIconSize, y: Self.missingIconSize) }
-        return Vector2(x: Float(icon.width), y: Float(icon.height))
     }
 
     /// How many zone types go on a line, and how far their icons shrink, so that all of them fit on
@@ -340,23 +280,23 @@ final class ToolStrip {
 
     // A mod's icon may be any size, and one too big for the row is drawn smaller.
     private func typeIconSize(_ tool: PaletteTool, scale: Float) -> Vector2 {
-        let size = iconSize(tool)
+        let size = pictures.size(of: tool)
         let fit = min(1, Self.typeIconSize.x / size.x, Self.typeIconSize.y / size.y) * scale
         return Vector2(x: (size.x * fit).rounded(), y: (size.y * fit).rounded())
     }
 
-    private func heading(_ tool: PaletteTool) -> String {
-        if let building = tool.building, !tool.isOffered, building.money != 0 {
-            let key: ToolText = building.money < 0 ? .namePriceAndCost : .namePriceAndIncome
-            return gameText.string(key, tool.name, tool.price(definitions), Figures.money(abs(building.money)))
-        }
-        return gameText.string(ToolText.nameAndPrice, tool.name, tool.price(definitions))
-    }
-
     // MARK: Picking
 
-    /// Answers a press on the strip or its row.
+    /// Answers a press on the strip, its row, or the shelf.
     func press(at point: Vector2, bottom: Float) {
+        if let bounds = shelfBounds(bottom: bottom), CheckCollisionPointRec(point, bounds) {
+            switch shelf.press(at: point, bottom: shelfBottom(bottom)) {
+            case .tool(let tool): toggle(tool)
+            case .close: closeRow()
+            case nil: break
+            }
+            return
+        }
         if let tool = row(bottom: bottom)?.tools.first(where: { CheckCollisionPointRec(point, $0.bounds) })?.tool {
             toggle(tool)
             return
@@ -388,31 +328,35 @@ final class ToolStrip {
     /// Puts down whatever is held.
     func putDown() { selected = nil }
 
-    /// Closes the row, and leaves the tool held.
+    /// Goes on with what a press on the shelf started.
+    func update(pointer: Vector2, bottom: Float) { shelf.update(pointer: pointer, bottom: shelfBottom(bottom)) }
+
+    /// Scrolls the shelf when the pointer is on it.
+    func scroll(at point: Vector2, by wheel: Float, bottom: Float) {
+        guard let bounds = shelfBounds(bottom: bottom), CheckCollisionPointRec(point, bounds) else { return }
+        shelf.scroll(by: wheel, bottom: shelfBottom(bottom))
+    }
+
+    /// Closes the row or the shelf, and leaves the tool held.
     func closeRow() { (open, isPhotoRowOpen) = (nil, false) }
-
-    private func isLocked(_ tool: PaletteTool) -> Bool { tool.unlockName.map(isLocked) == true }
-
-    // Whether there's none of it to place, now or any more.
-    private func isOut(_ tool: PaletteTool) -> Bool { isLocked(tool) || tool.unlockName.map(isPlaced) == true }
 
     /// Picks a tool, or puts it down when it's already held. One the city can't place says why under the pointer,
     /// and isn't picked.
     private func toggle(_ tool: PaletteTool) {
-        guard !isOut(tool) else { return }
+        guard !shelf.standing.isOut(tool) else { return }
         selected = selected == tool ? nil : tool
     }
 
-    /// Holds a tool and opens a group, as another strip of the same city had them.
-    func take(_ tool: PaletteTool?, open group: ToolGroup?) {
+    /// Holds a tool and opens a group, at a tab of the shelf when one's given, as another strip of the same city had them.
+    func take(_ tool: PaletteTool?, open group: ToolGroup?, tab: ShelfTab? = nil) {
+        if let tab { shelf.show(tab) }
         selected = canBuild || tool?.tool == .query ? tool : nil
         open = group.flatMap { buttons.contains(.group($0)) ? $0 : nil }
     }
 
     // MARK: Snapshot
 
-    /// The strip's buttons, then what's in the open row, for the screen's snapshot. A tool is named
-    /// as its case is, and a zone type's or a building's by its id.
+    /// The strip's buttons, then what's in the open row or on the shelf, for the screen's snapshot.
     func snapshot(bottom: Float) -> [ControlSnapshot] {
         let strip = (startButtons + buttons + endButtons.reversed()).compactMap { button -> ControlSnapshot? in
             guard let bounds = place(of: button, bottom: bottom) else { return nil }
@@ -430,12 +374,13 @@ final class ToolStrip {
         }
         let row = row(bottom: bottom)?.tools.map { tool, bounds in
             ControlSnapshot(
-                name: tool.type ?? "\(tool.tool)", kind: .button, bounds: Interface.scale.pixels(under: bounds), text: heading(tool), isDisabled: isOut(tool), isSelected: selected == tool)
+                name: tool.snapshotName, kind: .button, bounds: Interface.scale.pixels(under: bounds), text: tool.heading(definitions), isSelected: selected == tool)
         }
         let photos = photoRow(bottom: bottom)?.buttons.map { button, bounds in
             ControlSnapshot(name: button.name, kind: .button, bounds: Interface.scale.pixels(under: bounds), text: button.title)
         }
-        return strip + (row ?? photos ?? [])
+        let shelf = open == .buildings ? shelf.snapshot(bottom: shelfBottom(bottom), held: selected) : nil
+        return strip + (row ?? shelf ?? photos ?? [])
     }
 
     // MARK: Drawing
@@ -448,13 +393,14 @@ final class ToolStrip {
             if let place = place(of: button, bottom: bottom) { draw(button, in: place, isHovered: hovered == button) }
         }
         if let row = row(bottom: bottom) { draw(row, pointer: pointer) }
+        if open == .buildings { shelf.draw(pointer: pointer, bottom: shelfBottom(bottom), held: selected) }
         if let row = photoRow(bottom: bottom) {
             let hovered = pointer.flatMap { point in row.buttons.first { CheckCollisionPointRec(point, $0.bounds) } }?.button
             drawPanel(row.bounds, title: (hovered ?? .camera).title)
             for (button, place) in row.buttons { draw(button, in: place, isHovered: button == hovered) }
         }
         if let hovered, hovered != open.map(Button.group), hovered != .camera || !isPhotoRowOpen, let bounds = place(of: hovered, bottom: bottom) {
-            HoverText.draw([hovered.title] + (heldTool(of: hovered).map { [heading($0)] } ?? []), over: bounds, top: strip.y)
+            HoverText.draw([hovered.title] + (heldTool(of: hovered).map { [$0.heading(definitions)] } ?? []), over: bounds, top: strip.y)
         }
     }
 
@@ -506,61 +452,9 @@ final class ToolStrip {
     }
 
     private func draw(_ row: Row, pointer: Vector2?) {
-        let theme = Interface.theme
         let shown = pointer.flatMap { point in row.tools.first { CheckCollisionPointRec(point, $0.bounds) } }?.tool ?? row.tools.first { $0.tool == selected }?.tool
-        let service = pointer.flatMap { point in row.headings.first { CheckCollisionPointRec(point, $0.bounds) } }?.service
-        let reach = service.map { gameText.string(ToolText.serviceReaches, $0.name, cover($0.id)) }
-        let title = Interface.shortened(reach ?? shown.map(heading) ?? open?.name ?? "", size: Self.fontSize, to: row.bounds.width - Self.padding * 2, theme: Interface.boldTheme)
-        drawPanel(row.bounds, title: title)
-        for (service, bounds) in row.headings { drawHeading(service, in: bounds) }
-        for line in row.dividers { DrawRectangleRec(line, theme.border) }
-        for (tool, button) in row.tools {
-            // The held tool shows its highlighted icon, as Micropolis' pressed button does.
-            let isSelected = tool == selected
-            if let id = tool.building?.id, let buildingArt, buildingArt.draw(id, in: button) {
-                if buildingArt.drawing(id) == nil, button.width >= Self.badgeSize * 2, let badge = tool.badge { drawBadge(badge, on: button) }
-                if isSelected { DrawRectangleLinesEx(Rectangle(x: button.x - 2, y: button.y - 2, width: button.width + 4, height: button.height + 4), 2, theme.accent) }
-            } else if let (icon, own) = icon(tool, selected: isSelected) {
-                DrawTexturePro(icon, Rectangle(x: 0, y: 0, width: Float(icon.width), height: Float(icon.height)), button, .zero, 0, .white)
-                if !own, button.width >= Self.badgeSize * 2, let badge = tool.badge { drawBadge(badge, on: button) }
-            } else {
-                // A missing icon keeps the tool's label, so the button still says what it is.
-                DrawRectangleLinesEx(button, 1, theme.secondaryText)
-                theme.drawText(tool.shortName, x: Int(button.x) + 3, y: Int(button.y) + 3, size: 10, color: theme.secondaryText)
-                if isSelected { DrawRectangleLinesEx(button, 2, theme.accent) }
-            }
-            if isOut(tool) {
-                DrawRectangleRec(button, Fade(theme.panel, 0.65))
-                if isLocked(tool) { Padlock.draw(onCornerOf: button) }
-            }
-        }
-        if let pointer, let (tool, button) = row.tools.first(where: { CheckCollisionPointRec(pointer, $0.bounds) }), isOut(tool), let name = tool.unlockName {
-            HoverText.draw(needs(name), over: button, top: row.bounds.y)
-        }
-    }
-
-    // A public service's name, and how many residents it reaches.
-    private func drawHeading(_ service: PublicServiceSpec?, in bounds: Rectangle) {
-        let theme = Interface.theme, bold = Interface.boldTheme, y = Int(bounds.y) + 1
-        var room = bounds.width
-        if let service {
-            let reached = gameText.string(ToolText.percent, cover(service.id)), width = bold.textWidth(of: reached, size: Self.headingSize)
-            bold.drawText(reached, x: Int(bounds.x + bounds.width) - width, y: y, size: Self.headingSize, color: theme.text)
-            room -= Float(width) + Self.padding
-        }
-        theme.drawText(
-            Interface.shortened(Self.name(of: service), size: Self.headingSize, to: room, theme: theme), x: Int(bounds.x), y: y, size: Self.headingSize,
-            color: theme.text)
-    }
-
-    // A zone type's or building's letter in the bottom-right corner of the icon it borrows, so the two differ.
-    private func drawBadge(_ letter: String, on button: Rectangle) {
-        let box = Rectangle(
-            x: button.x + button.width - Self.badgeSize - 2, y: button.y + button.height - Self.badgeSize - 2,
-            width: Self.badgeSize, height: Self.badgeSize)
-        DrawRectangleRec(box, Palette.hintBackground)
-        DrawRectangleLinesEx(box, 1, Palette.hintText)
-        let textX = Int(box.x) + (Int(Self.badgeSize) - Interface.theme.textWidth(of: letter, size: Self.badgeFontSize)) / 2 + 1
-        Interface.theme.drawText(letter, x: textX, y: Int(box.y) + 1, size: Self.badgeFontSize, color: Palette.hintText)
+        let title = shown?.heading(definitions) ?? open?.name ?? ""
+        drawPanel(row.bounds, title: Interface.shortened(title, size: Self.fontSize, to: row.bounds.width - Self.padding * 2, theme: Interface.boldTheme))
+        for (tool, bounds) in row.tools { pictures.draw(tool, in: bounds, isHeld: tool == selected) }
     }
 }

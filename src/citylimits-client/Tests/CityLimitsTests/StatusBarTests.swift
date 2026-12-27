@@ -21,7 +21,7 @@ struct StatusBarTests {
         for (left, right) in zip(panels, panels.dropFirst()) { #expect(left.x + left.width <= right.x) }
         #expect(panels[0].x >= 0 && panels[5].x + panels[5].width <= 800)
         // The demand meter is between the last tool and the four buttons at the screen's edge.
-        let last = try #require(tools.bounds(named: "ports", at: .zero))
+        let last = try #require(tools.bounds(named: "buildings", at: .zero))
         #expect(last.x + last.width <= panels[3].x && panels[3].x + panels[3].width <= 800 - 10 - 30 - 3 * 38)
     }
 }

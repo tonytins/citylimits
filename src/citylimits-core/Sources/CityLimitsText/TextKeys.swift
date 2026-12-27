@@ -583,11 +583,13 @@ public enum ToolText: String, TextKey {
 
     case tile
     case nameAndPrice
-    case roadsGroup
+    case linesGroup
     case zonesGroup
+    case buildingsGroup
+    case allBuildings
     case powerGroup
     case safetyGroup
-    case civicGroup
+    case landmarks
     case otherBuildings
     case namePriceAndCost
     case namePriceAndIncome
