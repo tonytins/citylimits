@@ -216,8 +216,10 @@ final class CityScreen {
         status.opensMilestones = { [unowned self] in !self.city.builder.buildsForFree && !self.city.definitions.unlocks.isEmpty }
         status.nextMilestone = { [unowned self] in self.city.nextMilestone.map { [gameText.milestone($0)] } ?? [] }
         tools.isLocked = { [unowned self] in !self.city.builder.buildsForFree && !self.city.isUnlocked($0) }
+        tools.isPlaced = { [unowned self] in self.city.hasReward($0) }
         tools.needs = { [unowned self] name in
             guard let progress = self.city.unlockProgress(of: name), let tool = PaletteTool.unlocked(by: name, self.city.definitions) else { return [] }
+            if progress.isEarned { return [gameText.string(ToolText.oneToACity)] }
             return gameText.lockedLines(progress, name: tool.name, in: self.city.definitions)
         }
         sign.onBuild = { [unowned self] in pickUp($0) }
@@ -404,6 +406,8 @@ final class CityScreen {
             if let item = CityNews.unlocked(names, in: city, reached: reached, opensSign: orders.canBeGiven) { ticker.post(item) }
             // The sign goes up by itself only for the city's growth, and where the city can wait for it.
             if orders.canBeGiven, pace.waitsForWindows, reached != nil { waitingForSign += names }
+        case .grew(let people, let money):
+            ticker.post(CityNews.grew(to: people, money: money, city: city.name))
         case .challengeFinished(let won, let goals):
             showResult(won: won, goals: goals)
         default:
@@ -528,6 +532,8 @@ final class CityScreen {
             hint = StrokeText.result(action, result, free: city.builder.buildsForFree || result.cost == 0)
             hintLeft = Self.hintSeconds
             if result.changed { builtAt = (stroke.endX, stroke.endY) }
+            // There's no second one to place.
+            if let held = tools.selected, held.action == action, held.type == stroke.type, held.unlockName.map(city.hasReward) == true { tools.putDown() }
             if action.namesBuilding, result.changed {
                 tools.hold(offered: nil)
                 petition.placed(stroke.type, in: windows)

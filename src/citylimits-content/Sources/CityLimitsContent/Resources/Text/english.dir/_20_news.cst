@@ -34,3 +34,6 @@
 // What the city has unlocked, by growing or some other way.
 30.unlocked ^%s Approved In %s^
 31.unlockedByGrowth ^%s Reaches %s People; %s Approved^
+
+// What the city is paid for growing.
+32.grew ^%s Reaches %s People; City Receives %s^

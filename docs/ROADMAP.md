@@ -27,7 +27,7 @@ Buildings a mayor earns as the city grows or does well, and never loses once the
 
 - [x] Phase 1: earning. A building's file says what it takes, and it can't be placed until then.
 - [x] Phase 2: seeing it. Locked tools say what they need and how far along the city is, and a Milestones window has it all. When something unlocks, the town's sign goes up in a window of its own.
-- [ ] Phase 3: rewards. Buildings that are free to place, one to a city, and some cash as the city grows. An advisor explains growth that has stalled.
+- [x] Phase 3: rewards. Buildings that are free to place, one to a city, and some cash as the city grows. An advisor explains growth that has stalled.
 - [ ] Phase 4: mods and regions. Scripts hear of an unlock, with an example and a guide, and each city in a region earns its own.
 - [ ] Phase 5: opens 1.1. The stadium, the airport, and the seaport lock, and the game's own rewards arrive.
 

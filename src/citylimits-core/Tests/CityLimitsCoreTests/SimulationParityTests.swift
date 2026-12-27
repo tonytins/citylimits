@@ -3,7 +3,7 @@ import Testing
 @testable import CityLimitsCore
 
 /// The same scripted city, run in the C# build (legacy/csharp) and here, year by year, with no upkeep
-/// for power plants and venues, which came after it. It has no
+/// for power plants and venues and no cash for growing, which came after it. It has no
 /// airport or seaport; `scriptedPort` adds both, so aircraft and ships fly and sail too.
 struct SimulationParityTests {
     /// A 64 by 64 town: a coal plant on a road, two more roads, rail, zones of each kind, two
@@ -66,7 +66,7 @@ struct SimulationParityTests {
     ]
 
     @Test func aTownGrowsAsItDoesInTheCSharpBuild() {
-        let city = Self.scriptedTown(definitions: .base.withoutUpkeep)
+        let city = Self.scriptedTown(definitions: .base.withoutUpkeep.withoutGrowthCash)
         for (year, funds, population, residential, commercial, industrial, hash) in Self.expected {
             if year > 0 { city.run(steps: CityCalendar.stepsPerYear) }
             #expect(city.treasury.funds == funds, "funds in year \(year)")
@@ -82,7 +82,7 @@ struct SimulationParityTests {
     // floods, and radiation), then a year on.
     @Test(arguments: [false, true])
     func disastersStrikeAsTheyDoInTheCSharpBuild(nuclear: Bool) {
-        let city = Self.scriptedTown(nuclear: nuclear, definitions: .base.withoutUpkeep)
+        let city = Self.scriptedTown(nuclear: nuclear, definitions: .base.withoutUpkeep.withoutGrowthCash)
         city.run(steps: 3 * CityCalendar.stepsPerYear)
         #expect(city.census.cityPopulation == (nuclear ? 6220 : 7320))
 
@@ -157,7 +157,7 @@ struct SimulationParityTests {
             (7, 72975, 16600, 0x9A02_BD79_2B37_01B5, 0, false, false, true),
             (8, 73056, 16980, 0xA2BE_6EAE_CA0C_157A, 0, false, false, true),
         ]
-        let city = Self.scriptedPort(definitions: .base.withoutUpkeep, seaport: !flies)
+        let city = Self.scriptedPort(definitions: .base.withoutUpkeep.withoutGrowthCash, seaport: !flies)
         if !flies {
             var bridge = BuildStroke(.bulldoze, 30, 40)
             bridge.drag(to: 30, 43)
@@ -174,5 +174,14 @@ struct SimulationParityTests {
             #expect((city.vehicles.plane != nil, city.vehicles.helicopter != nil, city.vehicles.ship != nil) == (now.plane, now.helicopter, now.ship))
         }
         #expect(crashes == (flies ? 1 : 0))
+    }
+}
+
+extension CityDefinitions {
+    /// These with nothing paid for growing, as every version before 1.0.702 was.
+    var withoutGrowthCash: CityDefinitions {
+        var definitions = self
+        definitions.economy.growthCash = []
+        return definitions
     }
 }

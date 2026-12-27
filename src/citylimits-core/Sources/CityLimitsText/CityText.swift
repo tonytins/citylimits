@@ -65,9 +65,9 @@ extension GameText {
             }
             values["{praise}"] = said(best, "Praise", .settledPraise)
         }
-        // Any of the city's numbers can be told too, by its condition's name. A budget in trouble, or
-        // a loan, is only so or not.
-        for condition in CityCondition.allCases + city.definitions.publicServices.map({ .cover($0.id) }) where ![.budgetTrouble, .loanTrouble].contains(condition) {
+        // Any of the city's numbers can be told too, by its condition's name, but those only so or not. A
+        // brownout's is the buildings without power.
+        for condition in CityCondition.allCases + city.definitions.publicServices.map({ .cover($0.id) }) where !condition.isYesOrNo || condition == .brownout {
             let placeholder = "{\(condition.rawValue)}"
             guard words.headline.contains(placeholder) || words.advice.contains(placeholder) else { continue }
             values[placeholder] = NewsDesk.grouped(city.figure(for: condition))

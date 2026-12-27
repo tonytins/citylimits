@@ -87,6 +87,7 @@ extension CitySimulation {
                 ])
             })),
             ("modPay", modPay(budget.modFunds)),
+            ("mostPeople", mostPeople.map(JSON.int) ?? .null),
         ])
     }
 

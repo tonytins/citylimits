@@ -1,5 +1,12 @@
 # CityLimits Changelog
 
+## 1.0.702
+
+- **Growing pays.** Your city receives $500 when it first reaches 2,000 people, $1,000 at 10,000, and $2,500 at 50,000. A city you've already grown is paid for what it reaches next.
+- **Your advisors tell you why growth has stopped.** When homes, shops, or factories are waiting on a stadium, an airport, or a seaport, Zack Casey or Ciara Bellum says so, and what to do about it.
+- **For modders: buildings can be [rewards](docs/modding/tuning.md#unlocks)**, free to place once they're earned, and one to a city. You can change [what growing pays](docs/modding/tuning.md#cash-for-growing), and wait for `needsStadium`, `needsAirport`, or `needsSeaport`.
+- **The [education example](docs/modding/examples/education/README.md) has a college to earn.** It takes 10,000 people, and a year of schools that reach most of them. The school and the library are for sale from the start, as they were. If you have the example installed, copy the new one over it.
+
 ## 1.0.701
 
 - **See what your city can earn.** A mod's locked building is grey with a padlock, and tells you what it needs and how far along you are. Click the population for Milestones, which has them all.

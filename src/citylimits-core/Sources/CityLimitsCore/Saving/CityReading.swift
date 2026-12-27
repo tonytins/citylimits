@@ -46,6 +46,7 @@ extension CitySimulation {
         try resume?.restoreClock(city)
         city.foundedYear = try JSONFields.check(founded, in: CityCalendar.startYear...max(CityCalendar.startYear, city.date.year), at: "city.founded")
 
+        city.mostPeople = nil
         if var budget = try fields("budget") { try budget.restoreBudget(city) }
         for id in refusedDeals { _ = city.ordinances.quiet(id) }
         city.applyEffects()
@@ -328,6 +329,7 @@ private extension JSONFields {
         }
         city.modEffects = try readModEffects()
         budget.modFunds = try readModPay("modPay", most: Int.max)
+        city.mostPeople = try int("mostPeople", in: 0...Int(Int32.max))
     }
 
     // Missing in a city from before 1.0.604, as are the lines in the budget they have.

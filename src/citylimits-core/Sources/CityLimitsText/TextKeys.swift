@@ -678,6 +678,8 @@ public enum ToolText: String, TextKey {
     case notForSale
     /// The city hasn't earned the building.
     case locked
+    /// The city has the one it gets.
+    case oneToACity
     case builtBuilding
     /// Several small buildings, laid by one drag.
     case builtBuildings
@@ -878,11 +880,12 @@ public enum NewsText: String, TextKey {
     case loansCaughtUp
     case unlocked
     case unlockedByGrowth
+    case grew
 
     public var variables: Int {
         switch self {
         case .lendersFirst, .loansCaughtUp, .stillCut: 1
-        case .petition, .ordinanceMoved, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed, .unlockedByGrowth: 3
+        case .petition, .ordinanceMoved, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed, .unlockedByGrowth, .grew: 3
         case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent, .unlocked: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
@@ -1351,11 +1354,16 @@ public enum MilestoneText: String, TextKey {
     case toBuildAndRun
     case toBuildAndEarns
     case inADeal
+    case freeToBuild
+    case freeToBuildAndRun
+    case freeToBuildAndEarns
+    /// Of a reward the city has placed.
+    case standing
 
     public var variables: Int {
         switch self {
-        case .title, .onTheWay, .earned, .build, .signPopulation, .nothingEarned, .inADeal: 0
-        case .buildNamed, .peopleAtLeast, .peopleAbove, .peopleBelow, .months, .soFar, .now, .unlocksWith, .cover, .approved, .andMore, .toBuild: 1
+        case .title, .onTheWay, .earned, .build, .signPopulation, .nothingEarned, .inADeal, .freeToBuild, .standing: 0
+        case .buildNamed, .peopleAtLeast, .peopleAbove, .peopleBelow, .months, .soFar, .now, .unlocksWith, .cover, .approved, .andMore, .toBuild, .freeToBuildAndRun, .freeToBuildAndEarns: 1
         case .above, .below, .among, .needNow, .next, .reaches, .approvedIn, .both, .oneAndMore, .toBuildAndRun, .toBuildAndEarns: 2
         }
     }

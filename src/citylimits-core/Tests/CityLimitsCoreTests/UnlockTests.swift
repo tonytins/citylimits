@@ -200,4 +200,100 @@ struct UnlockTests {
         #expect(throws: FormatError.self) { try read(String(repeating: "a", count: SpecFormat.maxPlateLength + 1)) }
         #expect(throws: FormatError.self) { try read("") }
     }
+
+    // MARK: Rewards
+
+    private static let given = UnlockSpec(needs: [.init(.funds, .above(-1))], isReward: true)
+
+    @Test func aRewardIsFreeAndOneToACity() throws {
+        let city = Self.city(["Stadium": Self.given])
+        #expect(city.perform(.build(Self.stadium)) == .built(BuildResult(status: .refused, reason: .locked)))
+        city.run(steps: CityCalendar.stepsPerMonth)
+        let funds = city.treasury.funds
+        #expect(city.perform(.build(Self.stadium)).wasTaken && city.treasury.funds == funds && city.stands("Stadium"))
+        let second = BuildStroke(.stadium, 60, 60)
+        #expect(city.perform(.build(second)) == .built(BuildResult(status: .refused, reason: .oneToACity)))
+        // One that's gone, undone or bulldozed, can be placed again.
+        #expect(city.perform(.undo).wasTaken && !city.stands("Stadium") && city.perform(.build(second)).wasTaken)
+        #expect(city.perform(.build(BuildStroke(.bulldoze, 60, 60))).wasTaken && city.perform(.build(Self.stadium)).wasTaken)
+        // The scenario editor isn't held to it.
+        city.builder.buildsForFree = true
+        #expect(city.perform(.build(second)).wasTaken)
+    }
+
+    @Test func aModsRewardNeedsNoPriceAndADragPlacesOne() throws {
+        let definitions = try Self.reading("""
+            <building id="gazebo" on="smallBuilding" name="Gazebo"><unlock when="funds" above="0" reward="true"/></building>
+            <building id="kiosk" on="smallBuilding" name="Kiosk"><unlock when="funds" above="0"/></building>
+            """)
+        #expect(definitions.isReward("gazebo") && definitions.building("gazebo").map(definitions.isForSale) == true && definitions.building("kiosk").map(definitions.isForSale) == false)
+        #expect(try CityDefinitions(rules: definitions.rules { _ in nil }, art: URL(fileURLWithPath: "/tmp")).unlocks == definitions.unlocks)
+        let city = CitySimulation(map: TileMap(width: 120, height: 100, terrain: Array(repeating: .trees, count: 12000)), seed: 7, funds: 500, definitions: definitions)
+        city.run(steps: CityCalendar.stepsPerMonth)
+        let funds = city.treasury.funds
+        var drag = BuildStroke(.smallBuilding, 20, 20, type: "gazebo")
+        drag.drag(to: 30, 30)
+        // Clearing the trees is free too.
+        #expect(city.perform(.build(drag)) == .built(BuildResult(status: .built, reason: .none, cost: 0, tilesChanged: 4)) && city.treasury.funds == funds)
+        #expect(city.perform(.build(BuildStroke(.smallBuilding, 40, 40, type: "kiosk"))) == .built(BuildResult(status: .refused, reason: .notForSale)))
+    }
+
+    // MARK: Growth
+
+    private static func grow(_ city: CitySimulation, to people: Int) {
+        city.census.cityPopulation = people
+        city.payForGrowth()
+    }
+
+    @Test func aCityIsPaidForGrowingOnce() {
+        var definitions = CityDefinitions.engine
+        definitions.economy.growthCash = [GrowthCash(people: 100, money: 5), GrowthCash(people: 200, money: 7), GrowthCash(people: 900, money: 11)]
+        let city = CitySimulation(map: TerrainGenerator.generate(seed: 3), seed: 3, funds: 1000, definitions: definitions)
+        var told: [[Int]] = []
+        city.onEvent = { if case .grew(let people, let money) = $0 { told.append([people, money]) } }
+        for people in [99, 100, 40, 150, 100, 950, 20, 5000] { Self.grow(city, to: people) }
+        // The last two at once are told of as one.
+        #expect(told == [[100, 5], [900, 18]] && city.treasury.funds == 1023)
+    }
+
+    @Test func aCityFromBeforeIsPaidOnlyForWhatItGrowsToNext() throws {
+        var definitions = CityDefinitions.engine
+        definitions.economy.growthCash = [GrowthCash(people: 100, money: 5), GrowthCash(people: 900, money: 11)]
+        let city = CitySimulation(map: TerrainGenerator.generate(seed: 3), seed: 3, funds: 1000, definitions: definitions)
+        let new = city.checksum()
+        city.mostPeople = nil
+        #expect(city.checksum() == new)
+        var opened = try CitySnapshot(of: city).city(definitions: definitions).city
+        #expect(opened.mostPeople == nil)
+        Self.grow(opened, to: 500)
+        #expect(opened.treasury.funds == 1000 && opened.mostPeople == 500)
+        // It's kept, so a city that's saved isn't paid twice.
+        opened = try CitySnapshot(of: opened).city(definitions: definitions).city
+        Self.grow(opened, to: 500)
+        #expect(opened.mostPeople == 500 && opened.treasury.funds == 1000)
+        Self.grow(opened, to: 900)
+        #expect(opened.treasury.funds == 1011)
+    }
+
+    @Test func aModChangesWhatGrowthPays() throws {
+        let first = try Self.reading("<economy><growthCash people=\"300\" money=\"9\"/><growthCash people=\"70\" money=\"4\"/></economy>")
+        let own = first.economy.growthCash.filter { [70, 300].contains($0.people) }
+        #expect(own == [GrowthCash(people: 70, money: 4), GrowthCash(people: 300, money: 9)])
+        let then = try first.applying([SpecFile("later.xml", "<definitions version=\"1\"><economy><growthCash people=\"70\" money=\"0\"/></economy></definitions>")])
+        #expect(!then.economy.growthCash.contains { $0.people == 70 } && then.economy.growthCash.contains { $0.people == 300 })
+        #expect(try CityDefinitions(rules: then.rules { _ in nil }, art: URL(fileURLWithPath: "/tmp")).economy == then.economy)
+        for mistake in ["people=\"0\" money=\"1\"", "people=\"5\"", "money=\"5\"", "people=\"5\" money=\"-1\""] {
+            #expect(throws: FormatError.self, "\(mistake)") { try Self.reading("<economy><growthCash \(mistake)/></economy>") }
+        }
+    }
+
+    @Test(arguments: [(DemandCaps.residential, CityCondition.needsStadium), (.commercial, .needsAirport), (.industrial, .needsSeaport)])
+    func anAdvisorExplainsGrowthThatsHeldBack(_ cap: DemandCaps, _ condition: CityCondition) throws {
+        let city = CitySimulation(map: TerrainGenerator.generate(seed: 3), seed: 3)
+        city.census.cityPopulation = 9000
+        let topic = try #require(city.definitions.advisorTopics.first { $0.condition == condition })
+        #expect(!topic.holds(in: city) && city.definitions.advisors.contains { $0.id == topic.advisor })
+        city.facilities.caps = cap
+        #expect(topic.holds(in: city) && city.definitions.advisorTopics.filter { [.needsStadium, .needsAirport, .needsSeaport].contains($0.condition) && $0.holds(in: city) } == [topic])
+    }
 }

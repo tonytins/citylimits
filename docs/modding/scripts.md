@@ -79,7 +79,7 @@ end
 
 | | |
 |---|---|
-| `city.read(name)` | How the city stands on something, by [the names conditions have](./tuning.md#when-residents-ask-for-one): `funds`, `population`, `taxRate`, `crime`, `cover:education`, and so on, or by [the names below](#what-it-can-read). A number, or true or false for `brownout`, `budgetTrouble`, and `loanTrouble`. It's the city as it was when the function began |
+| `city.read(name)` | How the city stands on something, by [the names conditions have](./tuning.md#when-residents-ask-for-one): `funds`, `population`, `taxRate`, `crime`, `cover:education`, and so on, or by [the names below](#what-it-can-read). A number, or true or false for those with no number, such as `brownout`. It's the city as it was when the function began |
 | `city.tile(x, y)` | [What's on a tile](#whats-on-a-tile), or nil off the map. This too is as it was when the function began |
 | `city.order(line)` | Orders something, as a line [the developer console](../console.md) takes: `tax 9`, `funding 100 60 60`, `ordinance bikeLanes on`, `build Road 10 10 12 10` |
 | `city.effect(id, what)` | Sets [something of the mod's going](#effects) in the city, for a time or until it's lifted, with a line in the budget |

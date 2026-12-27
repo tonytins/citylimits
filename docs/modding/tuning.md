@@ -285,6 +285,7 @@ An `<unlock>` keeps a building locked until the city has earned it: here, with a
 | `months` | For how many months in a row | 1 to 120; 1 when left out |
 | `<and>` | Something else that has to be so at the same time, with a `when` of its own | 8 conditions in all |
 | `plate` | What the plate on the town's sign says once it's earned, in title case. `Clock Tower Approved` when left out. Added in 1.0.701 | 1 to 40 characters |
+| `reward` | `true` for a gift: once it's earned, it's free to place, and there's one to a city. Added in 1.0.702 | `true` or `false`, which it is when left out |
 
 The city looks once a month, and a month that falls short starts the count over. What's unlocked stays so, whatever becomes of the city. An `<unlock>` replaces the whole of the one there, and an entry without one leaves it alone.
 
@@ -297,6 +298,8 @@ Until then, the building's tool is grey with a padlock, and says what it needs a
 To see it without waiting, open the [console](../console.md), type `testingcheats true`, then `unlock` and the building's id, such as `unlock clock-tower`. It comes as a headline when the city hasn't the people a milestone takes.
 
 - An empty town has no crime, pollution, or traffic, so give those an `<and when="population" above="4999"/>` too.
+- A reward that's bulldozed or lost can be placed again, for nothing. What it costs a year is paid as any building's is, so give one a `money` if it should have a cost. It needs no `price`.
+- A CityLimits before 1.0.702 doesn't know a `reward`. There, it's a building with a price like any other, or not for sale when it has none.
 - A city that has the building when it's opened has unlocked it, so your mod doesn't lock what someone has built.
 - A [deal](#deals) for a locked building waits until it's unlocked.
 - The scenario editor isn't held to any of it.
@@ -340,7 +343,7 @@ How many residents it reaches, in percent, is `cover:` and its id, such as `cove
 </ordinance>
 ```
 
-The [education example](./examples/education/README.md) has a school, a library, and a college.
+The [education example](./examples/education/README.md) has a school, a library, and a college, which is [a reward](#unlocks).
 
 ## Infrastructure
 
@@ -507,6 +510,7 @@ Once a quarter, residents of a city of 2,000 people or more ask for an ordinance
 | `brownout` | The power plants can't power everything | No number |
 | `budgetTrouble` | Last year the city spent more than it made, or had to cut its services | No number |
 | `loanTrouble` | This year looks too short for the payments on the city's [loans](#lenders) | No number |
+| `needsStadium`, `needsAirport`, `needsSeaport` | The city has grown past the `demandCap` of [one of these](#facilities) and has none, so no more homes, shops, or factories come until it does. Added in 1.0.702 | No number |
 | `crime`, `pollution` | The city's average | 0 to 250 for crime, 0 to 255 for pollution |
 | `fires` | Tiles on fire | 0 to 1 000 |
 | `residentialDemand`, `commercialDemand`, `industrialDemand` | That demand, in the units the effects use | -2 000 to 2 000 |
@@ -607,6 +611,24 @@ What a new city starts with, when residents want lower taxes, and who lends the 
 | `<taxCut>` | When residents ask for a tax cut, as [an ordinance's `<petition>`](#when-residents-ask-for-one) says it, `never` and a headline of its own included. The base game's is a `taxRate` above 8, with a `priority` of 45, behind the petitions of a city short of money | As a petition's |
 
 They ask for two points less, but never at 7% or below, whatever a mod says, as a tax that low holds nothing back. Whoever has the petition's `when` for an [issue](#petitioners) asks, so it's Doris Goose's. A cut they get keeps them quiet as long as a refusal does.
+
+### Cash for growing
+
+```xml
+<economy>
+  <growthCash people="5000" money="750"/>
+  <growthCash people="2000" money="0"/>
+</economy>
+```
+
+What the city is paid, once, at the end of the month it first has so many people. The base game pays $500 at 2,000 people, $1,000 at 10,000, and $2,500 at 50,000. A `<growthCash>` adds one or changes the one with the same `people`, and no `money` takes it away. Added in 1.0.702.
+
+| Attribute | What it changes | Limits |
+|---|---|---|
+| `people` | How many people it takes | 1 to 10 000 000 |
+| `money` | What the city is paid | 0 to 1 000 000 |
+
+There can be 16 between the game and every mod. A city that shrinks and grows back isn't paid again, and one that had already grown when it was first opened in 1.0.702 is paid only for what it grows to after that.
 
 ### Lenders
 

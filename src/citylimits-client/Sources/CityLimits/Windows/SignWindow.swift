@@ -47,7 +47,7 @@ final class SignWindow {
         tool = first
         view.setText(city.nextMilestone.map { gameText.milestone($0) } ?? "", named: "next")
         view.setText(gameText.string(MilestoneText.buildNamed, first.name), named: "build")
-        view.setHidden(!canBuild || tools.count > 1 || !first.isForSale, named: "build")
+        view.setHidden(!canBuild || tools.count > 1 || !first.isForSale(definitions) || city.hasReward(first.unlockName ?? ""), named: "build")
         time = 0
         windows.open(frame, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
@@ -114,6 +114,9 @@ final class SignWindow {
 }
 
 extension CitySimulation {
+    /// Whether something, by its name, is a reward the city has placed, which leaves none to place.
+    func hasReward(_ name: String) -> Bool { !builder.buildsForFree && definitions.isReward(name) && stands(name) }
+
     /// The most people any of these milestones takes, if the city has that many: it may have shrunk since, or a
     /// cheat unlocked them.
     func milestone(among names: [String]) -> Int? {

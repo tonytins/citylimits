@@ -81,6 +81,8 @@ public enum BuildRefusal: Int, CaseIterable, Sendable {
     case notForSale
     /// The city hasn't earned the building yet.
     case locked
+    /// The building is a reward, and the city has its one.
+    case oneToACity
 }
 
 /// What happened when a tool was used.
@@ -277,6 +279,9 @@ public final class CityBuilder {
     /// Whether the city may have a building, by the name `CityUnlocks` has for it. Building for free isn't held to it.
     var isUnlocked: (String) -> Bool = { _ in true }
 
+    /// Whether a building stands in the city, by the same name. Asked only of a reward, which there's one of.
+    var stands: (String) -> Bool = { _ in false }
+
     public init(map: TileMap, treasury: Treasury, roads: RoadNetwork, definitions: CityDefinitions = .base, hazards: Hazards? = nil) {
         self.map = map
         self.treasury = treasury
@@ -287,9 +292,11 @@ public final class CityBuilder {
 
     /// Works out what a stroke would do, without doing it.
     public func plan(_ stroke: BuildStroke, into plan: BuildPlan) {
-        // What's offered is one building, however far the drag goes.
+        // A gift is one building, however far the drag goes.
         let isOffered = stroke.action.namesBuilding && !buildsForFree && stroke.type.map(isOffered) == true
-        let bounds = isOffered ? stroke.lastBuilding : stroke.bounds
+        let isReward = !buildsForFree && stroke.unlockName.map(definitions.isReward) == true
+        let isGift = isOffered || isReward
+        let bounds = isGift ? stroke.lastBuilding : stroke.bounds
         plan.start(map, bounds)
         plan.lays(type: stroke.type)
         guard bounds.isInside(map) else {
@@ -332,33 +339,35 @@ public final class CityBuilder {
                 plan.refuse(.unknownBuilding)
                 return
             }
-            guard let price = isOffered || buildsForFree ? 0 : building.price else {
+            guard let price = isGift || buildsForFree ? 0 : building.price else {
                 plan.refuse(.notForSale)
                 return
             }
-            guard !isLocked(stroke) else {
-                plan.refuse(.locked)
-                return
-            }
+            guard mayPlace(stroke, isReward: isReward, plan) else { return }
             guard let number = map.typeNumber(peeking: id) else {
                 plan.refuse(.tooManyZoneTypes)
                 return
             }
             planFootprints(bounds, building.standsOn, price: price, type: number, isPowered: building.power > 0, plan)
-            if isOffered { plan.waive() }
         case .coalPowerPlant, .nuclearPowerPlant, .fireStation, .policeStation, .stadium, .seaport, .airport:
-            guard !isLocked(stroke) else {
-                plan.refuse(.locked)
-                return
-            }
+            guard mayPlace(stroke, isReward: isReward, plan) else { return }
             planFootprint(bounds.x, bounds.y, stroke.action.use, price: definitions.cost(of: stroke.action), isPowered: stroke.action.use.isPowerPlant, plan)
         }
 
-        if buildsForFree { plan.waive() }
+        if buildsForFree || isGift { plan.waive() }
         if !treasury.canAfford(plan.cost) { plan.refuse(.notEnoughFunds) }
     }
 
-    private func isLocked(_ stroke: BuildStroke) -> Bool { !buildsForFree && stroke.unlockName.map(isUnlocked) == false }
+    // Whether the city has earned what a stroke places, and has room for another. If not, the plan says why.
+    private func mayPlace(_ stroke: BuildStroke, isReward: Bool, _ plan: BuildPlan) -> Bool {
+        guard !buildsForFree, let name = stroke.unlockName else { return true }
+        if !isUnlocked(name) {
+            plan.refuse(.locked)
+        } else if isReward && stands(name) {
+            plan.refuse(.oneToACity)
+        }
+        return plan.refusal == .none
+    }
 
     /// Does a stroke's work and pays for it, or says why not. `willChange` hears of the plan once
     /// it's paid for, before a tile has changed.

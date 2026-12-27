@@ -499,9 +499,10 @@
             "required": ["mod", "id", "name", "income", "cost"],
             "additionalProperties": false
           }
-        }
+        },
+        "mostPeople": { "description": "The most people the city has had, or null when that isn't known. Added in 1.0.702.", "type": ["integer", "null"], "minimum": 0, "maximum": 2147483647 }
       },
-      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels", "publicServiceFunding", "publicServicePay", "modEffects", "modPay"],
+      "required": ["taxEffect", "roadEffect", "fireEffect", "policeEffect", "taxFund", "roadFund", "fireFund", "policeFund", "ordinanceIncomeFund", "ordinanceCostFund", "dealIncomeFund", "dealCostFund", "cut", "lastYear", "estimated", "ordinances", "turnedDown", "powerFund", "venueFund", "loans", "yearsBehind", "ordinanceLevels", "publicServiceFunding", "publicServicePay", "modEffects", "modPay", "mostPeople"],
       "additionalProperties": false
     },
     "neighbours": {

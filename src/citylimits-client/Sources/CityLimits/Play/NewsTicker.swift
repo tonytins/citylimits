@@ -223,6 +223,10 @@ enum CityNews {
         return NewsItem(text, kind: .ordinance, link: opensSign ? unlockedLink + names.joined(separator: " ") : nil)
     }
 
+    static func grew(to people: Int, money: Int, city: String) -> NewsItem {
+        NewsItem(gameText.string(NewsText.grew, city, Figures.count(people), Figures.money(money)), kind: .ordinance)
+    }
+
     /// What a line about the year's money opens.
     static let budgetLink = "budget"
 

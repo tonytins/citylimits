@@ -45,7 +45,8 @@ public struct CitySnapshot: Equatable, Sendable {
         add([body.width, body.height])
         for numbers in body.histories + [body.settings, body.map] { add(numbers) }
         for box in CityBoxes.all where ![CityBoxes.rating.name, CityBoxes.mods.name].contains(box.name) {
-            guard var part = parts[box.name]?.without("mayor") else { continue }
+            // The most people it's had follows from the rest, and no version before 1.0.702 knows it.
+            guard var part = parts[box.name]?.without("mayor").without("mostPeople") else { continue }
             // Left out while there are none, as versions before 0.9.200 know of none.
             if part.field("turnedDown") == .array([]) { part = part.without("turnedDown") }
             // And the same for the upkeep of power plants and venues, before 0.9.919, and for loans, before 0.9.921.

@@ -185,13 +185,21 @@ struct PaletteTool: Hashable {
         Tool.allCases.first { PaletteTool($0).unlockName == name }.map(PaletteTool.init) ?? definitions.building(name).map(PaletteTool.init(building:))
     }
 
-    /// Whether the player can pick it up: a building with no price only comes with a deal.
-    var isForSale: Bool { building == nil || building?.price != nil }
+    /// Whether the player can pick it up: a building with no price only comes with a deal, or as a reward.
+    func isForSale(_ definitions: CityDefinitions) -> Bool { building.map(definitions.isForSale) ?? true }
+
+    /// Whether it's free and one to a city, for having earned it.
+    func isReward(_ definitions: CityDefinitions) -> Bool { unlockName.map(definitions.isReward) == true }
 
     /// What it costs to build, and to run in a year, in a line.
     func costs(_ definitions: CityDefinitions) -> String {
-        guard isForSale else { return gameText.string(MilestoneText.inADeal) }
-        let price = Figures.money(building?.price ?? action.map(definitions.cost) ?? 0), yearly = yearlyCost(definitions)
+        guard isForSale(definitions) else { return gameText.string(MilestoneText.inADeal) }
+        let yearly = yearlyCost(definitions)
+        if isReward(definitions) {
+            if yearly == 0 { return gameText.string(MilestoneText.freeToBuild) }
+            return gameText.string(yearly > 0 ? MilestoneText.freeToBuildAndRun : .freeToBuildAndEarns, Figures.money(abs(yearly)))
+        }
+        let price = Figures.money(building?.price ?? action.map(definitions.cost) ?? 0)
         if yearly == 0 { return gameText.string(MilestoneText.toBuild, price) }
         return gameText.string(yearly > 0 ? MilestoneText.toBuildAndRun : .toBuildAndEarns, price, Figures.money(abs(yearly)))
     }
@@ -211,6 +219,7 @@ struct PaletteTool: Hashable {
     var badge: String? { (zoneType?.name ?? building?.name)?.first.map { String($0).uppercased() } }
 
     func price(_ definitions: CityDefinitions) -> String {
+        if isReward(definitions) { return gameText.string(ToolText.free) }
         if let building {
             return building.price.flatMap { isOffered ? nil : gameText.string(ToolText.price, $0) } ?? gameText.string(ToolText.free)
         }
@@ -241,7 +250,7 @@ enum ToolGroup: String, CaseIterable {
     func tools(_ definitions: CityDefinitions) -> [PaletteTool] {
         if self == .civic { return CivicGroup.all(in: definitions).flatMap(\.buildings).map(PaletteTool.init(building:)) }
         let own = Tool.allCases.filter { $0.group == self }.map(PaletteTool.init)
-        if self == .power { return own + definitions.buildings.filter { $0.price != nil && $0.isPowerSource }.map(PaletteTool.init(building:)) }
+        if self == .power { return own + definitions.buildings.filter { definitions.isForSale($0) && $0.isPowerSource }.map(PaletteTool.init(building:)) }
         guard self == .zones else { return own }
         let order: [TileUse] = [.residential, .commercial, .industrial]
         let types = definitions.zoneTypes.values
@@ -350,6 +359,7 @@ enum StrokeText {
         case (.refused, .unknownBuilding): return gameText.string(ToolText.buildingMissing)
         case (.refused, .notForSale): return gameText.string(ToolText.notForSale)
         case (.refused, .locked): return gameText.string(ToolText.locked)
+        case (.refused, .oneToACity): return gameText.string(ToolText.oneToACity)
         default: return gameText.string(ToolText.refused)
         }
     }

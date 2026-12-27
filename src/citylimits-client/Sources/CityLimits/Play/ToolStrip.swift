@@ -132,6 +132,8 @@ final class ToolStrip {
     var cover: (_ service: String) -> Int = { _ in 0 }
     /// Whether something has yet to be unlocked, by its name.
     var isLocked: (_ name: String) -> Bool = { _ in false }
+    /// Whether something is a reward the city has placed, by the same name. There's one to a city.
+    var isPlaced: (_ name: String) -> Bool = { _ in false }
     /// What it takes to unlock something, and how the city stands, in a line or more.
     var needs: (_ name: String) -> [String] = { _ in [] }
     /// Whether the Meet window is on the screen, which lights its button.
@@ -344,9 +346,9 @@ final class ToolStrip {
     }
 
     private func heading(_ tool: PaletteTool) -> String {
-        if let building = tool.building, let price = building.price, !tool.isOffered, building.money != 0 {
+        if let building = tool.building, !tool.isOffered, building.money != 0 {
             let key: ToolText = building.money < 0 ? .namePriceAndCost : .namePriceAndIncome
-            return gameText.string(key, tool.name, gameText.string(ToolText.price, price), Figures.money(abs(building.money)))
+            return gameText.string(key, tool.name, tool.price(definitions), Figures.money(abs(building.money)))
         }
         return gameText.string(ToolText.nameAndPrice, tool.name, tool.price(definitions))
     }
@@ -391,10 +393,13 @@ final class ToolStrip {
 
     private func isLocked(_ tool: PaletteTool) -> Bool { tool.unlockName.map(isLocked) == true }
 
-    /// Picks a tool, or puts it down when it's already held. One that's locked says why under the pointer, and
-    /// isn't picked.
+    // Whether there's none of it to place, now or any more.
+    private func isOut(_ tool: PaletteTool) -> Bool { isLocked(tool) || tool.unlockName.map(isPlaced) == true }
+
+    /// Picks a tool, or puts it down when it's already held. One the city can't place says why under the pointer,
+    /// and isn't picked.
     private func toggle(_ tool: PaletteTool) {
-        guard !isLocked(tool) else { return }
+        guard !isOut(tool) else { return }
         selected = selected == tool ? nil : tool
     }
 
@@ -425,7 +430,7 @@ final class ToolStrip {
         }
         let row = row(bottom: bottom)?.tools.map { tool, bounds in
             ControlSnapshot(
-                name: tool.type ?? "\(tool.tool)", kind: .button, bounds: Interface.scale.pixels(under: bounds), text: heading(tool), isDisabled: isLocked(tool), isSelected: selected == tool)
+                name: tool.type ?? "\(tool.tool)", kind: .button, bounds: Interface.scale.pixels(under: bounds), text: heading(tool), isDisabled: isOut(tool), isSelected: selected == tool)
         }
         let photos = photoRow(bottom: bottom)?.buttons.map { button, bounds in
             ControlSnapshot(name: button.name, kind: .button, bounds: Interface.scale.pixels(under: bounds), text: button.title)
@@ -524,12 +529,12 @@ final class ToolStrip {
                 theme.drawText(tool.shortName, x: Int(button.x) + 3, y: Int(button.y) + 3, size: 10, color: theme.secondaryText)
                 if isSelected { DrawRectangleLinesEx(button, 2, theme.accent) }
             }
-            if isLocked(tool) {
+            if isOut(tool) {
                 DrawRectangleRec(button, Fade(theme.panel, 0.65))
-                Padlock.draw(onCornerOf: button)
+                if isLocked(tool) { Padlock.draw(onCornerOf: button) }
             }
         }
-        if let pointer, let (tool, button) = row.tools.first(where: { CheckCollisionPointRec(pointer, $0.bounds) }), isLocked(tool), let name = tool.unlockName {
+        if let pointer, let (tool, button) = row.tools.first(where: { CheckCollisionPointRec(pointer, $0.bounds) }), isOut(tool), let name = tool.unlockName {
             HoverText.draw(needs(name), over: button, top: row.bounds.y)
         }
     }

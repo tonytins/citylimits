@@ -149,6 +149,9 @@ public final class CitySimulation {
     /// What mods' scripts have asked the mayor, in the order they asked. Those of a mod that's missing wait for it.
     public internal(set) var modQuestions: [ModQuestion] = []
     var unlocks = CityUnlocks()
+    /// The most people the city has had, which it's paid for by `growthCash`. Nil in one from before 1.0.702, until
+    /// its month is out: what it had by then isn't paid for.
+    var mostPeople: Int? = 0
     private let growth: ZoneGrowth
     // What came of the vehicles' last move, kept so a step doesn't make a list.
     private var vehicleEvents: [VehicleEvent] = []
@@ -212,6 +215,7 @@ public final class CitySimulation {
         growth = ZoneGrowth(map: map, trips: trips, definitions: definitions, demand: demand, maps: maps, community: community, hazards: hazards)
         builder.isOffered = { [unowned self] id in openDeals.contains { $0.id == Petition.dealID(of: id) } }
         builder.isUnlocked = { [unowned self] name in isUnlocked(name) }
+        builder.stands = { [unowned self] name in stands(name) }
     }
 
     /// Makes the city one of its own, apart from the one it was copied from.
@@ -291,6 +295,7 @@ public final class CitySimulation {
                 dealWithNeighbours()
                 rateMayor()
                 earnUnlocks()
+                payForGrowth()
             }
             collectTaxes()
         case Self.messagePhase:
@@ -588,6 +593,9 @@ public final class CitySimulation {
         case .policeStations: countBuildings([.policeStation])
         case .unpowered: countUnpowered()
         case .mayorRating: rating.value
+        case .needsStadium: facilities.caps.contains(.residential) ? 1 : 0
+        case .needsAirport: facilities.caps.contains(.commercial) ? 1 : 0
+        case .needsSeaport: facilities.caps.contains(.industrial) ? 1 : 0
         case .cover(let service): cover(of: service)
         }
     }
@@ -1037,6 +1045,18 @@ public final class CitySimulation {
         neighbours.money[side, default: MoneyCrossed()].received = received + amount
         if let other = neighbours.nextDoor[side] { onEvent?(.money(MoneyNews(side: side, name: other.name, amount: amount, isReceived: true))) }
         return nil
+    }
+
+    // Pays the city for each number of people it has for the first time, all of a month's at once.
+    func payForGrowth() {
+        let people = census.cityPopulation
+        defer { mostPeople = max(mostPeople ?? 0, people) }
+        guard let before = mostPeople else { return }
+        let reached = definitions.economy.growthCash.filter { $0.people > before && $0.people <= people }
+        let money = min(reached.reduce(0) { $0 + $1.money }, MoneyCrossed.mostFunds - treasury.funds)
+        guard let last = reached.last, money > 0 else { return }
+        treasury.settle(money)
+        onEvent?(.grew(people: last.people, money: money))
     }
 
     // Each month the deals that are over end; every six months, offset from the petitions, a

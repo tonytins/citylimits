@@ -49,6 +49,7 @@ enum BoxFields {
         ("publicServicePay", .added(.list(.group(publicServicePay, sameBy: ["service"])), default: .array([]))),
         ("modEffects", .added(.list(.group(modEffect, sameBy: ["mod", "id"])), default: .array([]))),
         ("modPay", .added(.list(.group(modPay(.int64), sameBy: ["mod", "id"])), default: .array([]))),
+        ("mostPeople", .added(.optional(.int32), default: .null)),
     ]
     static let census: [(String, Shape)] = [
         ("residential", .int32), ("commercial", .int32), ("industrial", .int32),

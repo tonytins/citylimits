@@ -66,6 +66,8 @@ public enum SpecFormat {
     static let unlockMonths = 1...120
     /// The longest the words on the town's sign can be, to fit on it.
     static let maxPlateLength = 40
+    /// The most times a city is paid for growing.
+    static let maxGrowthCash = 16
     static let maxNameLength = 80
     static let maxDescriptionLength = 500
     /// The longest an ordinance's description or its petition's headline may be.
@@ -567,8 +569,9 @@ extension CityDefinitions {
         let months = try fields.int("months", in: SpecFormat.unlockMonths) ?? 1
         var plate: String?
         if let words = fields.string("plate") { plate = try SpecFormat.line(words, atMost: SpecFormat.maxPlateLength, at: fields.at("plate")) }
+        let isReward = try fields.bool("reward") ?? false
         fields.finish()
-        unlocks[name] = UnlockSpec(needs: needs.map { .init($0.condition, $0.limit) }, months: months, plate: plate)
+        unlocks[name] = UnlockSpec(needs: needs.map { .init($0.condition, $0.limit) }, months: months, plate: plate, isReward: isReward)
     }
 
     // A given deal replaces the whole. Nil when an entry has none, which leaves it as it is, and a
@@ -647,6 +650,16 @@ extension CityDefinitions {
             if let interest = try entry.int("interest", in: 0...SpecFormat.maxInterest) { economy.lenders[index].interest = interest }
             if let years = try entry.int("years", in: 1...SpecFormat.maxLoanYears) { economy.lenders[index].years = years }
         }
+        // Each goes by its people, and no money takes one away.
+        var cash = Dictionary(uniqueKeysWithValues: economy.growthCash.map { ($0.people, $0.money) })
+        try Self.each(fields.elements("growthCash"), ids: { (entry: inout XMLFields) throws(FormatError) in
+            "\(try entry.requiredInt("people", in: 1...SpecFormat.maxPetitionPopulation))"
+        }) { (entry: inout XMLFields, people: String) throws(FormatError) in
+            let money = try entry.requiredInt("money", in: 0...SpecFormat.maxPrice)
+            cash[Int(people)!] = money == 0 ? nil : money
+        }
+        guard cash.count <= SpecFormat.maxGrowthCash else { throw FormatError("\(fields.path): has \(cash.count) of <growthCash>; the most is \(SpecFormat.maxGrowthCash).") }
+        economy.growthCash = cash.sorted { $0.key < $1.key }.map { GrowthCash(people: $0.key, money: $0.value) }
     }
 
     // An ordinance the definitions have is changed by what an entry gives. One they don't is added,
@@ -1076,7 +1089,7 @@ extension CityDefinitions {
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")], children: [Self.petitionTag(economy.taxCut, "taxCut")] + economy.lenders.map { lender in
                 XMLTag("lender", [("id", lender.id), ("name", lender.name), ("amount", "\(lender.amount)"), ("interest", "\(lender.interest)"), ("years", "\(lender.years)")])
-            })]),
+            } + economy.growthCash.map { XMLTag("growthCash", [("people", "\($0.people)"), ("money", "\($0.money)")]) })]),
         ]
     }
 
@@ -1136,7 +1149,7 @@ extension CityDefinitions {
     private func unlockTags(_ name: String) -> [XMLTag] {
         guard let unlock = unlocks[name] else { return [] }
         func attributes(_ need: UnlockSpec.Need) -> [(String, String?)] { [("when", need.condition.rawValue), Self.attribute(of: need.limit)] }
-        return [XMLTag("unlock", attributes(unlock.needs[0]) + [("months", "\(unlock.months)"), ("plate", unlock.plate)], children: unlock.needs.dropFirst().map { XMLTag("and", attributes($0)) })]
+        return [XMLTag("unlock", attributes(unlock.needs[0]) + [("months", "\(unlock.months)"), ("plate", unlock.plate), ("reward", unlock.isReward ? "true" : nil)], children: unlock.needs.dropFirst().map { XMLTag("and", attributes($0)) })]
     }
 
     private func unlockTags(of use: TileUse) -> [XMLTag] { UnlockSpec.name(of: use).map(unlockTags) ?? [] }

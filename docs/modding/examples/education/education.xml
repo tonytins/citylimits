@@ -28,8 +28,15 @@
     <description>Every book but the one you wanted, which is due back Tuesday.</description>
   </building>
 
-  <!-- One serves much of a town, for the price of two schools and a bit. -->
+  <!--
+    One serves much of a town. It's a reward: locked until most of a town of 10,000 has been to school
+    for a year, and then free to place, and one to a city. The price is for a CityLimits before 1.0.702,
+    where it isn't.
+  -->
   <building id="college" on="hospital" name="College" price="1200" money="-250">
+    <unlock when="population" above="9999" months="12" reward="true" plate="A Year Of Good Attendance">
+      <and when="cover:education" above="50"/>
+    </unlock>
     <provides service="education" strength="250" reach="6"/>
     <art drawings="art/college.png"/>
     <description>Four years of study, and six of finding a parking spot.</description>

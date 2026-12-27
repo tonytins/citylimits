@@ -46,6 +46,9 @@
 50.policeStations ^Police stations^
 51.unpowered ^Buildings with no power^
 52.mayorRating ^Mayor rating^
+54.needsStadium ^Growth waiting on a stadium^
+55.needsAirport ^Growth waiting on an airport^
+56.needsSeaport ^Growth waiting on a seaport^
 53.cover ^Residents reached by %s^
 
 // The town's sign, and the plate under it for each thing unlocked.
@@ -61,3 +64,8 @@
 71.toBuildAndRun ^%s to build, %s a year^
 72.toBuildAndEarns ^%s to build, makes %s a year^
 73.inADeal ^Only in a deal^
+// A reward's.
+74.freeToBuild ^Free^
+75.freeToBuildAndRun ^Free, %s a year^
+76.freeToBuildAndEarns ^Free, makes %s a year^
+77.standing ^In the city^

@@ -13,8 +13,12 @@ public struct UnlockSpec: Hashable, Sendable {
     public var months: Int
     /// What the town's sign says of it, such as `A Year Of Very Little Crime`, or nil for the game's own words.
     public var plate: String?
+    /// Whether it's a gift for having earned it: free to place, and one to a city.
+    public var isReward: Bool
 
-    public init(needs: [Need], months: Int = 1, plate: String? = nil) { (self.needs, self.months, self.plate) = (needs, max(1, months), plate) }
+    public init(needs: [Need], months: Int = 1, plate: String? = nil, isReward: Bool = false) {
+        (self.needs, self.months, self.plate, self.isReward) = (needs, max(1, months), plate, isReward)
+    }
 
     /// The people it takes, when that's all it takes, which makes it a milestone of the city's growth.
     public var milestone: Int? {
@@ -128,14 +132,30 @@ extension CitySimulation {
         unlocks.months[name] = nil
     }
 
-    private func stands(_ name: String) -> Bool {
-        if let use = BuildAction.allCases.first(where: { UnlockSpec.name(of: $0.use) == name })?.use { return countBuildings([use]) > 0 }
+    /// Whether the city has one standing, by its name. It looks over the map, so ask of a few and not of them all.
+    public func stands(_ name: String) -> Bool {
+        if let use = BuildAction.allCases.first(where: { UnlockSpec.name(of: $0.use) == name })?.use {
+            return anyTile { map[$0, $1].isBuildingCenter && map[$0, $1].use == use }
+        }
         guard let index = map.typeIDs.firstIndex(of: name) else { return false }
-        return countTiles { x, y in map[x, y].type == index + 1 } > 0
+        return anyTile { map[$0, $1].type == index + 1 }
+    }
+
+    private func anyTile(where matches: (Int, Int) -> Bool) -> Bool {
+        for y in 0..<map.height {
+            for x in 0..<map.width where matches(x, y) { return true }
+        }
+        return false
     }
 }
 
 extension CityDefinitions {
+    /// Whether something, by its name, is a gift once it's earned: free, and one to a city.
+    public func isReward(_ name: String) -> Bool { unlocks[name]?.isReward == true }
+
+    /// Whether a building is one the player can pick up: one with a price, or a reward. The rest only come with a deal.
+    public func isForSale(_ building: BuildingSpec) -> Bool { building.price != nil || isReward(building.id) }
+
     /// The names of everything that has to be unlocked: the milestones of a city's growth first, by the people they
     /// take, and then the rest, by name.
     public var unlockNames: [String] {

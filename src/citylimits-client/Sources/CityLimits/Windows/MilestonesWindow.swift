@@ -20,6 +20,8 @@ final class MilestonesWindow {
         let tool: PaletteTool
         let needs: [String]
         let standing: [String]
+        /// Whether it's a reward the city has placed.
+        let isPlaced: Bool
         var top: Float = 0
 
         /// Whether each line of what it takes has been met, the months last.
@@ -69,7 +71,7 @@ final class MilestonesWindow {
     static func cards(of city: CitySimulation) -> [Card] {
         let all = city.definitions.unlockNames.compactMap { name -> Card? in
             guard let progress = city.unlockProgress(of: name), let tool = PaletteTool.unlocked(by: name, city.definitions) else { return nil }
-            return Card(progress: progress, tool: tool, needs: gameText.words(for: progress.spec, in: city.definitions), standing: gameText.standing(progress))
+            return Card(progress: progress, tool: tool, needs: gameText.words(for: progress.spec, in: city.definitions), standing: gameText.standing(progress), isPlaced: city.hasReward(name))
         }
         return all.filter { !$0.progress.isEarned } + all.filter(\.progress.isEarned)
     }
@@ -131,7 +133,7 @@ final class MilestonesWindow {
             if let text { view.setText(text, named: "\(part)\(place)") }
         }
         let isEarned = card.progress.isEarned, lines = Float(card.needs.count) * Self.line
-        let price = card.tool.costs(city.definitions)
+        let price = card.isPlaced ? gameText.string(MilestoneText.standing) : card.tool.costs(city.definitions)
         set("card", 0, 0, 470, card.height)
         set("art", 0, 0, 470, card.height)
         set("name", 86, isEarned ? 16 : 11, isEarned ? 280 : 180, 14, text: card.tool.name)
@@ -139,7 +141,7 @@ final class MilestonesWindow {
         set("cost", 86, 39, 280, 12, isShown: isEarned, text: price)
         set("needs", 108, 34, 230, lines, isShown: !isEarned, text: card.needs.joined(separator: "\n"))
         set("standing", 340, 34, 118, lines, isShown: !isEarned, text: card.standing.joined(separator: "\n"))
-        set("build", 378, 19, 80, 30, isShown: isEarned && canBuild && card.tool.isForSale)
+        set("build", 378, 19, 80, 30, isShown: isEarned && canBuild && card.tool.isForSale(city.definitions) && !card.isPlaced)
     }
 
     // The card in view that a part is of.

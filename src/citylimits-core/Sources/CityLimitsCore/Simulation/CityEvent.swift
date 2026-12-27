@@ -87,6 +87,8 @@ public enum CityEvent: Sendable {
     /// The city has unlocked these, by their names, in the order `CityDefinitions.unlockNames` has them. What only
     /// counts as unlocked because it stands already isn't told of.
     case unlocked([String])
+    /// The city was paid for having so many people for the first time.
+    case grew(people: Int, money: Int)
     /// A challenge reached its end date, and its goals were judged.
     case challengeFinished(won: Bool, goals: [GoalReport])
 }

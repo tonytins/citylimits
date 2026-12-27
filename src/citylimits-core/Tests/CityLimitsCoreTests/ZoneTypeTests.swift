@@ -268,6 +268,8 @@ struct ZoneTypeTests {
             #expect(ZoneArtLayout.building(on: .hospital).check(width: size.width, height: size.height) == nil)
             #expect(building.price != nil && building.money < 0 && building.notes.description != nil)
         }
+        // The college is earned.
+        #expect(definitions.unlockNames == ["college"] && definitions.isReward("college"))
         // It changes nothing the base game has.
         #expect(definitions.buildings.filter { $0.provides == nil } == CityDefinitions.base.buildings)
     }

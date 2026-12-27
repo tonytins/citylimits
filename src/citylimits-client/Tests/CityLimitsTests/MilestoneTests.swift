@@ -34,6 +34,24 @@ struct MilestoneTests {
         #expect(costs("Airport")?.hasPrefix(Figures.money(definitions.cost(of: .airport)) + " to build") == true)
     }
 
+    @Test func aRewardIsFreeUntilItStands() throws {
+        let definitions = try CityDefinitions.base.applying([SpecFile("unlocks.xml", """
+            <definitions version="1">
+              <building id="college" on="hospital" name="College" price="1200" money="-250"><unlock when="funds" above="0" reward="true"/></building>
+              <building id="mint" on="hospital" name="Mint" money="90"><unlock when="funds" above="0" reward="true"/></building>
+            </definitions>
+            """)])
+        let college = try #require(PaletteTool.unlocked(by: "college", definitions)), mint = try #require(PaletteTool.unlocked(by: "mint", definitions))
+        #expect(college.costs(definitions) == "Free, $250 a year" && mint.costs(definitions) == "Free, makes $90 a year")
+        #expect(college.price(definitions) == gameText.string(ToolText.free) && ToolGroup.civic.tools(definitions).contains(mint))
+        let city = CitySimulation(map: TileMap(width: 20, height: 20, terrain: Array(repeating: .grass, count: 400)), seed: 1, definitions: definitions)
+        #expect(city.perform(.unlock("college")) == .done && !city.hasReward("college"))
+        #expect(city.perform(.build(BuildStroke(.building, 5, 5, type: "college"))).wasTaken && city.hasReward("college"))
+        let cards = MilestonesWindow.cards(of: city)
+        #expect(cards.map(\.isPlaced) == [false, true] && cards.map(\.progress.name) == ["mint", "college"])
+        #expect(CityNews.grew(to: 2000, money: 500, city: "Joffburg").text == "Joffburg Reaches 2,000 People; City Receives $500")
+    }
+
     @Test func aLockedToolSaysWhatItTakes() throws {
         let city = try Self.city()
         let progress = try #require(city.unlockProgress(of: "tower"))

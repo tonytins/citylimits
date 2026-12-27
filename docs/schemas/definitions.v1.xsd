@@ -332,6 +332,8 @@
     <xs:attribute name="plate">
       <xs:simpleType><xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="40"/></xs:restriction></xs:simpleType>
     </xs:attribute>
+    <!-- Whether it's free once it's earned, and one to a city. -->
+    <xs:attribute name="reward" type="xs:boolean" default="false"/>
   </xs:complexType>
   <!-- What a petition, an advisor's topic, a mod's news, or an unlock can wait for. -->
   <xs:simpleType name="condition">
@@ -351,6 +353,7 @@
       <xs:enumeration value="funds"/><xs:enumeration value="month"/><xs:enumeration value="powerPlants"/><xs:enumeration value="nuclearPlants"/>
       <xs:enumeration value="fireStations"/><xs:enumeration value="policeStations"/><xs:enumeration value="unpowered"/>
       <xs:enumeration value="mayorRating"/>
+      <xs:enumeration value="needsStadium"/><xs:enumeration value="needsAirport"/><xs:enumeration value="needsSeaport"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -451,7 +454,7 @@
   </xs:complexType>
 
   <!-- Ordinances and money -->
-  <!-- brownout, budgetTrouble, loanTrouble, and never take no limit; the rest need one of above, below, and is. Its text
+  <!-- brownout, budgetTrouble, loanTrouble, needsStadium, needsAirport, needsSeaport, and never take no limit; the rest need one of above, below, and is. Its text
        is what the news says, with {city} for the city's name and {mayor} for its mayor. -->
   <xs:complexType name="petition">
     <xs:simpleContent>
@@ -537,6 +540,15 @@
       <!-- When residents ask for a tax cut, which they never do at 7% or below. Give it once. -->
       <xs:element name="taxCut" type="petition"/>
       <xs:element name="lender" type="lender"/>
+      <!-- What the city is paid, once, for having so many people for the first time. No money takes one away. -->
+      <xs:element name="growthCash">
+        <xs:complexType>
+          <xs:attribute name="people" use="required">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="10000000"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="money" type="money" use="required"/>
+        </xs:complexType>
+      </xs:element>
     </xs:choice>
     <xs:attribute name="startingFunds" type="money"/>
     <xs:attribute name="taxRate">

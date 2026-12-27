@@ -225,6 +225,16 @@ public struct EconomySpec: Hashable, Sendable {
     public var taxCut: PetitionSpec?
     /// Who lends the city money, three of them, in the order they're shown.
     public var lenders: [LenderSpec] = []
+    /// What the city is paid for growing, the smallest first.
+    public var growthCash: [GrowthCash] = []
+}
+
+/// Money a city is paid once, the first time it has so many people.
+public struct GrowthCash: Hashable, Sendable {
+    public var people: Int
+    public var money: Int
+
+    public init(people: Int, money: Int) { (self.people, self.money) = (people, money) }
 }
 
 /// What an ordinance can change, each in its own units.
@@ -299,6 +309,11 @@ public enum CityCondition: Hashable, Sendable {
     case unpowered
     /// What residents think of the mayor, below zero when they'd rather have another.
     case mayorRating
+    /// The city has grown until nobody moves in without a stadium, no shop opens without an airport, or no factory
+    /// comes without a seaport.
+    case needsStadium
+    case needsAirport
+    case needsSeaport
     /// The share of residents a public service reaches, by its id, in percent.
     case cover(String)
 
@@ -308,7 +323,7 @@ public enum CityCondition: Hashable, Sendable {
     /// The numbers it can be held to, or nil when it's only so or not.
     var range: ClosedRange<Int>? {
         switch self {
-        case .brownout, .budgetTrouble, .loanTrouble: nil
+        case .brownout, .budgetTrouble, .loanTrouble, .needsStadium, .needsAirport, .needsSeaport: nil
         case .crime: 0...CityMaps.mostCrime
         case .pollution: 0...CityMaps.mostPollution
         case .fires: 0...SpecFormat.maxPetitionFires
@@ -331,7 +346,7 @@ extension CityCondition: RawRepresentable, CaseIterable {
     public static let allCases: [CityCondition] = [
         .brownout, .crime, .pollution, .fires, .budgetTrouble, .loanTrouble, .residentialDemand, .commercialDemand, .industrialDemand,
         .taxRate, .population, .traffic, .roadFunding, .fireFunding, .policeFunding, .funds, .month, .powerPlants, .nuclearPlants,
-        .fireStations, .policeStations, .unpowered, .mayorRating,
+        .fireStations, .policeStations, .unpowered, .mayorRating, .needsStadium, .needsAirport, .needsSeaport,
     ]
 
     // What comes before the service's id.

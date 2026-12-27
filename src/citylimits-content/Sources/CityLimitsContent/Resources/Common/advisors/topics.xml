@@ -104,6 +104,31 @@
       Zone industrial land with power and a road that workers can reach. It will bring pollution as well, {mayor}, so leave some distance between it and the nearest homes. Put a park in between. It won't fool anybody, but they'll be glad of it.
     </advice>
   </topic>
+  <!-- The city has outgrown what it has, and one kind of zone waits for something no amount of zoning gives it. -->
+  <topic id="stadium" department="community" when="needsStadium">
+    <headline>New Homes Stay Empty; Welcome Committee Welcomes Itself</headline>
+    <advice>
+      Nobody new is moving in, {mayor}, and more land won't bring them. {city} has reached the size where people expect somewhere to spend a Saturday, and it hasn't got one.
+
+      Build a stadium and they'll start coming again. It isn't cheap, so I'd put off any new neighbourhoods and save for it. They'd only stand empty until it's up.
+    </advice>
+  </topic>
+  <topic id="airport" department="transportation" when="needsAirport">
+    <headline>New Shops Stop Opening; Ribbon Cutter Takes Up Knitting</headline>
+    <advice>
+      Business in {city} has outgrown what roads and rail can bring it, {mayor}. I'd put everything on a train if I could, and I still say so. No more shops will open until we have an airport.
+
+      It costs more than anything else we build, it dirties the air, and now and then a plane comes down. Save for it, and keep it well away from homes.
+    </advice>
+  </topic>
+  <topic id="seaport" department="planning" when="needsSeaport">
+    <headline>Factories Stop Coming; Last Crate Still Waiting For A Boat</headline>
+    <advice>
+      Industry has stopped growing, {mayor}. The factories make more than {city} can ship, so nobody is opening another.
+
+      A seaport would take it off their hands. It pollutes as much as you'd expect, so put it by the factories that want it, not the homes that don't. Or go without. We'd keep the industry we have and no more, and the air would thank us.
+    </advice>
+  </topic>
   <topic id="traffic" department="transportation" when="traffic" above="60">
     <headline>Traffic Crawls; Snail Ticketed For Passing On The Left</headline>
     <advice>
