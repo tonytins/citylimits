@@ -1,6 +1,6 @@
-// The Neighbours map: the city among the cities around it, and what's between it and the one chosen.
+// Neighbours: the city among the cities around it, and what's between it and the one chosen.
 
-1.title ^Neighbours Map^
+1.title ^Neighbours^
 2.break ^Break^
 3.power ^Power^
 4.answer ^Answer^
@@ -8,25 +8,28 @@
 6.people ^%s people^
 7.peopleAndMayor ^%s people · %s^
 8.offerMark ^Offer^
-9.dealMark ^Deal^
 10.notConnected ^Not connected^
 11.roadLink ^road^
 12.railLink ^rail^
 13.powerLink ^power^
 14.stopsShort ^%s up to the border^
-15.sellsPower ^Sells you %s power for %s a year to %s^
-16.buysPower ^Buys %s power for %s a year to %s^
-17.asksToSell ^Offers you %s power for %s a year, for %s years^
-18.asksToBuy ^Asks for %s power for %s a year, for %s years^
-19.offeredToBuy ^You ask for %s power for %s a year, for %s years^
-20.offeredToSell ^You offer %s power for %s a year, for %s years^
+15.sellsPower ^Sells you %s power^
+16.buysPower ^Buys %s power^
+17.asksToSell ^Offers you %s power^
+18.asksToBuy ^Asks for %s power^
+19.offeredToBuy ^You ask for %s power^
+20.offeredToSell ^You offer %s power^
 21.partly ^%s of %s^
 22.dealWith ^%s: %s^
 23.moneyCrossed ^Sent %s, received %s^
-24.noDeal ^No deal^
+24.noDeal ^None^
+30.deals ^Deals^
+31.yearly ^A year^
+32.until ^To %s^
+33.forYears ^For %s years^
+34.total ^%s people in all^
 
 // In a region, whose other cities are on the map.
 25.visit ^Visit^
 27.goBack ^Go Back^
 28.found ^Found a City^
-29.region ^%s, %s people in all^

@@ -412,7 +412,7 @@ public enum CityPanelText: String, TextKey {
     }
 }
 
-/// The Neighbours map: the city among the cities around it, and what's between it and the one chosen.
+/// Neighbours: the city among the cities around it, and what's between it and the one chosen.
 public enum NeighbourText: String, TextKey {
     public static let table = 29
 
@@ -423,7 +423,6 @@ public enum NeighbourText: String, TextKey {
     case people
     case peopleAndMayor
     case offerMark
-    case dealMark
     case notConnected
     case roadLink
     case railLink
@@ -442,13 +441,14 @@ public enum NeighbourText: String, TextKey {
     case visit
     case goBack
     case found
-    case region
+    case until
+    case forYears
+    case total
 
     public var variables: Int {
         switch self {
-        case .people, .stopsShort: 1
-        case .place, .peopleAndMayor, .partly, .dealWith, .moneyCrossed, .region: 2
-        case .sellsPower, .buysPower, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell: 3
+        case .people, .stopsShort, .sellsPower, .buysPower, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell, .until, .forYears, .total: 1
+        case .place, .peopleAndMayor, .partly, .dealWith, .moneyCrossed: 2
         default: 0
         }
     }

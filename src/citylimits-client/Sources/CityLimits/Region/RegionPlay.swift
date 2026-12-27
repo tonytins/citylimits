@@ -293,7 +293,7 @@ final class RegionPlay {
         if link.visiting != nil, let screen, shown == link.visiting { screen.barName = gameText.string(RegionText.visiting, screen.city.name) }
         showProgress(elapsed)
         guard let screen else { return updateWithoutCity(elapsed) }
-        if screen.neighbours.isShown(in: screen.windows) { lookAround(elapsed) } else { untilLook = 0 }
+        if screen.neighbours.isOpen(in: screen.windows) { lookAround(elapsed) } else { untilLook = 0 }
         if screen.windows.isOpen(founding.frame) { founding.refresh() }
         lookForNews(elapsed)
         screen.handleInput(elapsed)

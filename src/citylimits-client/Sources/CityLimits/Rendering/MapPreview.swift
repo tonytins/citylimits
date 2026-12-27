@@ -7,11 +7,12 @@ import Raylib
 /// or without a map, it says why in place of the picture.
 @MainActor
 final class MapPreview {
-    private static let pixelsPerTile = 2
-
+    private let pixelsPerTile: Int
     private var texture: RenderTexture2D?
     private var waiting: TileMap?
     private(set) var note: String?
+
+    init(pixelsPerTile: Int = 2) { self.pixelsPerTile = pixelsPerTile }
 
     /// Shows a map, drawn before the next frame.
     func show(_ map: TileMap) {
@@ -31,7 +32,7 @@ final class MapPreview {
     func refresh() {
         guard let map = waiting else { return }
         waiting = nil
-        let (width, height) = (map.width * Self.pixelsPerTile, map.height * Self.pixelsPerTile)
+        let (width, height) = (map.width * pixelsPerTile, map.height * pixelsPerTile)
         if let current = texture, current.texture.width != width || current.texture.height != height {
             UnloadRenderTexture(current)
             texture = nil
@@ -49,7 +50,7 @@ final class MapPreview {
         guard let texture else { return }
         BeginTextureMode(texture)
         ClearBackground(.blank)
-        let pixels = Float(Self.pixelsPerTile)
+        let pixels = Float(pixelsPerTile)
         for y in 0..<map.height {
             for x in 0..<map.width {
                 DrawRectangleRec(Rectangle(x: Float(x) * pixels, y: Float(y) * pixels, width: pixels, height: pixels), Palette.tile(map[x, y]))

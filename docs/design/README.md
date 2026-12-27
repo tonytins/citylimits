@@ -45,7 +45,7 @@ Pointing at a button says what it is, in the black on yellow Query uses for a ti
 
 At the right end are the four that aren't tools: the camera, Meet, for the advisors, the data views, and the budget. The camera opens a row of its own, to take a photo or open the album. Meet isn't there in a city that's only visited or edited, and the camera isn't in the scenario editor. The settings are in the menu Escape opens.
 
-At the left end is what's beyond the city: the Neighbours map's button, in every kind of game, then the one for Milestones, when there's something to earn, and the one for the host's window, while hosting a region. Each opens its own and puts it away.
+At the left end is what's beyond the city: Neighbours' button, in every kind of game, then the one for Milestones, when there's something to earn, and the one for the host's window, while hosting a region. Each opens its own and puts it away.
 
 Mods can add zone types, which go under the game's own zones, eight to a line. When there are too many for the screen, the lines get longer, and then the buttons smaller, so nothing has to scroll.
 
@@ -123,11 +123,15 @@ What a city can earn is on the town's sign, in a drawer that slides in from the 
 
 When growth earns something, the drawer comes in by itself: the population turns over, the new plate drops in at the top, and a car drives past. It only comes in when the player's hands are free, and it never comes in over the tools: they share that part of a small screen, so opening either puts the other away. With Sliding menus off in the settings, it's there at once and nothing on it moves.
 
-### The Neighbours map
+### Neighbours
 
-The first button at the left end of the strip opens the city among its neighbours, each a third of the map across. The land past the border is made up to suit the city's own, and is only for show. The neighbour chosen is outlined, with what joins it to the city and any deal below, and one that has made an offer or has a deal says so on the map.
+The first button at the left end of the strip slides in the city among its neighbours, in a drawer (`Windows/NeighboursDrawer.swift`), while the city goes on beside it. It's in the same place as Milestones, so opening either puts the other away, and so do the tools. The town's sign waits while it's open.
 
-In a region, the other cities are on it as they stand, inside an outline of the region's own land: one beside each inner side, and one past the corner. A bright border marks a mayor who's in the region now. The row at the bottom goes to the city chosen, founds one where there's none, and opens the chat.
+The map has the city in the middle, and each neighbour a third of the map across. The land past the border is made up to suit the city's own. Each made-up neighbour has a town on it that grows with its people, and the city's roads, rail, and power lines run on to it. It's all only for show.
+
+The neighbour chosen is outlined, with its people, what joins it to the city, and any deal below: what's bought or sold, what it comes to in a year, and when it ends. One that has made an offer says so on the map, in place of its people, and one with a deal has a bolt beside its name.
+
+In a region, the other cities are on it as they stand, inside an outline of the region's own land: one beside each inner side, and one past the corner. A bright border marks a mayor who's in the region now. The buttons below go to the city chosen, found one where there's none, and open the chat.
 
 A player with no city on the screen, such as a new mayor or a spectator, has the region's four quarters in a window of the same size, with the same ways to its cities, and one out of the region.
 

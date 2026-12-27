@@ -289,7 +289,7 @@ An `<unlock>` keeps a building locked until the city has earned it: here, with a
 
 The city looks once a month, and a month that falls short starts the count over. What's unlocked stays so, whatever becomes of the city. An `<unlock>` replaces the whole of the one there, and an entry without one leaves it alone.
 
-Until then, the building's tool is grey with a padlock, and says what it needs and how the city is doing when the pointer is over it. Milestones, opened from its button beside the Neighbours map's or by clicking the population, has a plate for every one. When it's earned:
+Until then, the building's tool is grey with a padlock, and says what it needs and how the city is doing when the pointer is over it. Milestones, opened from its button beside Neighbours' or by clicking the population, has a plate for every one. When it's earned:
 
 - One that waits only for `population` to be `above` a number, with no `months`, is a milestone of growth. The town's sign slides in by itself, once the mayor is done drawing, and there's a headline.
 - Any other is only a headline. Clicking either headline opens the sign.

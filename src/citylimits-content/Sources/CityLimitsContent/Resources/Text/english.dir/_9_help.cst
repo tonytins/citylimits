@@ -54,7 +54,7 @@
 50.photoControl ^P^
 51.photo ^Take a photo of the city^
 48.neighboursControl ^Left-hand button^
-49.neighbours ^Open the neighbours map^
+49.neighbours ^Open Neighbours^
 40.title ^Help^
 
 // Each topic's headings, with what's under them.

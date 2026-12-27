@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.708
+
+- **Neighbours slides in from the left**, and the city goes on beside it. Choose a neighbour on the map for its people, what joins it to your city, and its deal: what's bought or sold, what it comes to in a year, and when it ends.
+- **Your neighbours have towns.** Each is on the map, and grows with its people, and your roads, rail, and power lines run on to it.
+- **An offer and a deal are easier to spot on the map.** A neighbour with an offer says so under its name, and one with a deal has a bolt beside it.
+
 ## 1.0.707
 
 - **A new [cheat](docs/console.md#cheats)**: `autorenew true` has your deals with the neighbours start again by themselves when their ten years are up.

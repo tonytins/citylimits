@@ -53,7 +53,7 @@ struct RegionLandTests {
         #expect(seen.count == size.count)
     }
 
-    /// What's already on the Neighbours map around a city is land for nine, with the city in the middle.
+    /// What's already on Neighbours' map around a city is land for nine, with the city in the middle.
     @Test func theLandAroundACityIsLandForNine() throws {
         let city = TerrainGenerator.generate(seed: 42)
         let land = RegionLand(seed: 42, map: LandBeyond.map(around: city, seed: 42))

@@ -63,7 +63,7 @@ final class DealWindow {
             case .view(.pressed(control: "accept")): answer(accept)
             case .view(.pressed(control: "decline")): answer(decline)
             case .closeRequested:
-                // Closing leaves the offer standing, to answer later from the Neighbours map.
+                // Closing leaves the offer standing, to answer later from Neighbours.
                 windows.close(frame)
             default:
                 break

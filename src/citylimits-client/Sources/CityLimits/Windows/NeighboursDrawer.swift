@@ -4,12 +4,12 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// The city among its neighbours, in a window that stays open beside the city and minimizes
+/// The city among its neighbours, in a drawer on the left that stays open beside the city
 /// (`Interface/neighbours.uix`). A press on a neighbour chooses it, and what's between it and the
 /// city is below. What that leads to, such as a deal's own window, it asks the session for. In a
-/// region the other cities are on it too, as they stand.
+/// region the other cities are on it too, as they stand, and past the region each side has its town.
 @MainActor
-final class NeighboursWindow {
+final class NeighboursDrawer {
     /// Where on the map a neighbour is: across a side, or in a region, past a corner, the way the
     /// quarter lies.
     private enum Place: Hashable {
@@ -26,25 +26,37 @@ final class NeighboursWindow {
         static let all = Side.allCases.map(Place.side) + RegionLand.Size.four.quarters.map(Place.corner)
     }
 
-    private static let nameWidth: Float = 250
-    private static let besideSend: Float = 278
-    private static let atEnd: Float = 342
-    private static let buttonTop: Float = 349
-    private static let labelWidth: Float = 108
-    private static let size = Vector2(x: 420, y: 438)
-    private static let regionSize = Vector2(x: 420, y: 472)
+    /// What's drawn past the city's edges, as far as it changes: the region's cities, and the towns of the
+    /// neighbours made up, by how many lots they have and what runs to them.
+    private struct Around: Equatable {
+        var cities: [RegionLand.Quarter: CitySight] = [:]
+        var lots: [Side: Int] = [:]
+        var crossings: [Side: [Int: Connections]] = [:]
+    }
+
+    private static let labelWidth: Float = 84
+    // The buttons at the foot, side by side.
+    private static let buttons = ["break", "power", "send", "go", "chat"]
+    private static let left: Float = 12
+    private static let gap: Float = 6
 
     let frame: WindowFrame
-    private let view = Interface.view("neighbours", fallbackSize: size)
+    private let view = Interface.view("neighbours", fallbackSize: Vector2(x: 300, y: 500))
     private let orders: CityOrders
     private var city: CitySimulation { orders.city }
     private let picture: CityPicture
-    private let land = MapPreview()
-    // The land is grown the first time it's shown, and in a region it's drawn again as its cities change.
+    // As fine as it's drawn at the interface's own size, so a road a tile wide isn't dropped.
+    private let land = MapPreview(pixelsPerTile: 1)
+    // The land is grown the first time it's shown, and drawn again as the cities and towns on it change.
     private var ground: TileMap?
-    private var drawnCities: [RegionLand.Quarter: CitySight]?
+    private var drawn: Around?
+    private var watcher: Int?
+    // What runs off the map is only looked for again once something on it has changed.
+    private var isMapChanged = true
+    private var crossings: [Side: [Int: Connections]] = [:]
     private var chosen = Place.side(.north)
-    private var hovered: Place?
+    // Whether the pointer is on the drawer, with no window over it.
+    private var hasPointer = false
     // The region as it was this frame, if the city is in one.
     private var around: RegionAround?
 
@@ -62,6 +74,8 @@ final class NeighboursWindow {
     var onGo: ((RegionLand.Quarter) -> Void)?
     /// Asked to found a city in an empty quarter.
     var onFound: ((RegionLand.Quarter) -> Void)?
+    /// Told when the player asks to put it away.
+    var onClose: (() -> Void)?
     /// Asked for the region's chat. Its button is there only when this is set.
     var onChat: (() -> Void)?
 
@@ -69,41 +83,37 @@ final class NeighboursWindow {
     init(orders: CityOrders) {
         self.orders = orders
         picture = CityPicture(city: orders.city, pixelsPerTile: 2)
-        frame = Interface.frame(view, title: gameText.string(NeighbourText.title))
-        frame.showsMinimizeButton = true
+        frame = Interface.frame(view)
         view.setDisabled(true, named: "city")
+        frame.drawRegion = { [unowned self] name, bounds in if name == "map" { drawMap(in: bounds) } }
+        watcher = orders.city.map.watch { [weak self] _, _ in self?.isMapChanged = true }
     }
 
-    /// Releases its pictures. Call before `CloseWindow`.
+    /// Stops watching the city and releases its pictures. Call before `CloseWindow`.
     func unload() {
+        if let watcher { city.map.stopWatching(watcher) }
+        watcher = nil
         picture.unload()
         land.unload()
     }
 
-    /// Opens it, or closes it when it's on the screen. A neighbour with an offer to answer is the
-    /// one shown. `bottom` is where the map ends.
-    func toggle(above bottom: Float, in windows: WindowManager) {
-        if isShown(in: windows) {
-            windows.close(frame)
-        } else {
-            open(on: Side.allCases.first { isAsking($0) }, above: bottom, in: windows)
-        }
-    }
+    /// Whether it's open, and not on its way out.
+    func isOpen(in windows: WindowManager) -> Bool { windows.drawer === frame }
 
-    /// Opens it on a neighbour, or the one last chosen, in the middle of the space above `bottom`.
-    func open(on side: Side? = nil, above bottom: Float, in windows: WindowManager) {
+    /// Opens it on a neighbour, or else one with an offer to answer, or the one last chosen.
+    func open(on side: Side? = nil, in windows: WindowManager) {
         around = region()
-        view.setWindowSize(around == nil ? Self.size : Self.regionSize)
-        choose(side.map(Place.side) ?? chosen)
-        let size = Vector2(x: view.windowSize.x, y: view.windowSize.y + Float(WindowFrame.titleHeight))
-        let start = Vector2(x: ((Interface.screen.x - size.x) / 2).rounded(), y: max(0, (bottom - size.y) / 2).rounded())
-        windows.open(frame, at: start) { [unowned self, unowned windows] event in
-            if case .view(.pressed(control: let name)) = event { press(name) }
-            closeOrMinimize(event, frame, in: windows)
+        choose((side ?? Side.allCases.first { isAsking($0) }).map(Place.side) ?? chosen)
+        refresh(in: windows)
+        view.scrollToTop(named: "page")
+        windows.openDrawer(frame) { [unowned self] event in
+            switch event {
+            case .closeRequested: onClose?()
+            case .view(.pressed(control: let name)): press(name)
+            default: break
+            }
         }
     }
-
-    func isShown(in windows: WindowManager) -> Bool { windows.isOpen(frame) && !windows.isMinimized(frame) }
 
     private func press(_ name: String) {
         switch name {
@@ -169,12 +179,9 @@ final class NeighboursWindow {
     func refresh(in windows: WindowManager) {
         around = region()
         let pointer = Interface.pointer
-        hovered = nil
-        if windows.window(at: pointer) === frame, !windows.hasModal, let window = windows.bounds(of: frame) {
-            hovered = places.first { CheckCollisionPointRec(pointer, bounds(of: $0.name, window: window)) }
-        }
+        hasPointer = !windows.hasModal && windows.drawerProgress == 1 && windows.window(at: pointer) == nil
         for place in Place.all { view.setText(shortName(of: place), named: place.name) }
-        view.setText(Interface.shortened(city.name, size: MapLabel.nameSize, to: 100, theme: Interface.boldTheme), named: "city")
+        view.setText(Interface.shortened(city.name, size: MapLabel.nameSize, to: Self.labelWidth, theme: Interface.boldTheme), named: "city")
         showChosen()
     }
 
@@ -200,45 +207,60 @@ final class NeighboursWindow {
             showDealings(with: side)
         case .corner:
             showName(neighbour?.name ?? gameText.string(RegionText.emptyQuarter))
-            for name in ["links", "deal", "money", "break", "power", "send"] { view.setHidden(true, named: name) }
+            for name in ["links", "details", "deals", "yearly", "deal", "amount", "until", "money", "break", "power", "send"] { view.setHidden(true, named: name) }
         }
         showRegion()
+        layOutButtons()
     }
 
-    private func showName(_ text: String) { view.setText(Interface.shortened(text, size: MapLabel.nameSize, to: Self.nameWidth, theme: Interface.boldTheme), named: "name") }
+    private func showName(_ text: String) { view.setText(Interface.shortened(text, size: MapLabel.nameSize, to: 276, theme: Interface.boldTheme), named: "name") }
 
-    // The row for the region: what the player can do about the quarter chosen, and the way to its chat.
+    // What the player can do about the quarter chosen, the way to the region's chat, and everyone on the map.
     private func showRegion() {
         let way = quarter(at: chosen).flatMap { around?.ways[$0] }
         view.setHidden(way == nil, named: "go")
         view.setText(way.map { gameText.string($0.text) } ?? "", named: "go")
         view.setHidden(around == nil || onChat == nil, named: "chat")
-        view.setHidden(around == nil, named: "region")
-        view.setText(around.map { gameText.string(NeighbourText.region, $0.name, Figures.count($0.people)) } ?? "", named: "region")
+        let people = around?.people ?? Side.allCases.reduce(city.census.cityPopulation) { $0 + (neighbour(.side($1))?.people ?? 0) }
+        view.setText(gameText.string(NeighbourText.total, Figures.count(people)), named: "total")
+        view.setText(Interface.shortened(around?.name ?? gameText.string(NeighbourText.title), size: MapLabel.nameSize, to: 150, theme: Interface.boldTheme), named: "title")
     }
 
     private func showDealings(with side: Side) {
         let isReal = city.neighbours.nextDoor[side] != nil
-        view.setHidden(false, named: "links")
+        for name in ["links", "details", "deals", "deal"] { view.setHidden(false, named: name) }
         view.setText(Self.links(city.neighbours.connections(to: side), joined: city.neighbours.nextDoor[side]?.joined), named: "links")
 
-        let deal = dealWords(side)
+        let line = dealLine(side)
+        view.setText(line?.text ?? gameText.string(NeighbourText.noDeal), named: "deal")
+        view.setStyle(line == nil ? "dim" : "value", named: "deal")
+        view.setText(line.map { Figures.change($0.money) } ?? "", named: "amount")
+        view.setStyle((line?.money ?? 0) < 0 ? "warning" : "good", named: "amount")
+        view.setText(line?.lasts ?? "", named: "until")
+        for name in ["yearly", "amount", "until"] { view.setHidden(line == nil, named: name) }
         let crossed = isReal ? city.neighbours.money[side] : nil
-        view.setText(deal ?? "", named: "deal")
-        view.setText(
-            crossed.map { gameText.string(NeighbourText.moneyCrossed, Figures.money($0.sent), Figures.money($0.received)) } ?? gameText.string(NeighbourText.noDeal),
-            named: "money")
-        view.setHidden(deal == nil, named: "deal")
-        view.setHidden(deal != nil, named: "money")
+        view.setHidden(crossed == nil, named: "money")
+        view.setText(crossed.map { gameText.string(NeighbourText.moneyCrossed, Figures.money($0.sent), Figures.money($0.received)) } ?? "", named: "money")
 
         let (isDealing, isAsking) = (isDealing(side), isAsking(side))
         view.setHidden(!isDealing || !orders.canBeGiven, named: "break")
         view.setHidden(isDealing || !orders.canBeGiven || !isReal && !isAsking, named: "power")
         view.setText(gameText.string(isAsking ? NeighbourText.answer : .power), named: "power")
         view.setHidden(!isReal || !orders.canBeGiven, named: "send")
-        // With no Send beside it, a button goes at the end.
-        for name in ["break", "power"] {
-            view.setBounds(Rectangle(x: isReal ? Self.besideSend : Self.atEnd, y: Self.buttonTop, width: 58, height: 24), named: name)
+    }
+
+    private func layOutButtons() {
+        let titleTop: Float = 10
+        var x = Self.left
+        for name in Self.buttons where !view.isHidden(named: name) {
+            guard let bounds = view.bounds(named: name, at: .zero), let page = view.bounds(named: "title", at: .zero) else { continue }
+            let width = max(58, Float(Interface.theme.textWidth(of: view.text(named: name) ?? "", size: 14)) + 22)
+            // Its place is on the page, wherever that has scrolled to.
+            // One that's moved lets go of a press, so it's only moved when it has to be.
+            if bounds.x != x || bounds.width != width {
+                view.setBounds(Rectangle(x: x, y: bounds.y - page.y + titleTop, width: width, height: bounds.height), named: name)
+            }
+            x += width + Self.gap
         }
     }
 
@@ -257,16 +279,28 @@ final class NeighboursWindow {
         return text.prefix(1).uppercased() + text.dropFirst()
     }
 
+    // A deal, or the offer of one: what it's for, what it comes to in a year, below zero when the city pays, and
+    // how long it lasts.
+    private typealias DealLine = (text: String, money: Int, lasts: String)
+
     // The deal with a neighbour, or the offer of one, theirs before ours as it waits for an answer.
-    private func dealWords(_ side: Side) -> String? {
+    private func dealLine(_ side: Side) -> DealLine? {
         let neighbours = city.neighbours
-        if let deal = neighbours.deal(with: side) {
-            let terms = Self.words(deal.kind, power: Figures.count(deal.power), money: deal.money, endStep: deal.endStep)
-            // A deal from before a real city came is still with the one that made it.
-            return regionCity(at: .side(side)) == nil ? terms : gameText.string(NeighbourText.dealWith, neighbours.neighbour(side).name, terms)
+        func line(_ kind: DealKind, _ power: String, _ money: Int, buying: NeighbourText, selling: NeighbourText, lasts: String) -> DealLine {
+            (gameText.string(kind == .cityBuys ? buying : selling, power), kind == .cityBuys ? -money : money, lasts)
         }
-        func offer(_ kind: DealKind, _ power: Int, _ money: Int, _ years: Int, buying: NeighbourText, selling: NeighbourText) -> String {
-            gameText.string(kind == .cityBuys ? buying : selling, Figures.count(power), Figures.money(money), years)
+        func standing(_ kind: DealKind, _ power: String, _ money: Int, endStep: Int) -> DealLine {
+            let ends = Figures.month(CityCalendar.date(at: endStep / CityCalendar.stepsPerCount))
+            return line(kind, power, money, buying: .sellsPower, selling: .buysPower, lasts: gameText.string(NeighbourText.until, ends))
+        }
+        func offer(_ kind: DealKind, _ power: Int, _ money: Int, _ years: Int, buying: NeighbourText, selling: NeighbourText) -> DealLine {
+            line(kind, Figures.count(power), money, buying: buying, selling: selling, lasts: gameText.string(NeighbourText.forYears, years))
+        }
+        if let deal = neighbours.deal(with: side) {
+            let terms = standing(deal.kind, Figures.count(deal.power), deal.money, endStep: deal.endStep)
+            // A deal from before a real city came is still with the one that made it.
+            guard regionCity(at: .side(side)) != nil else { return terms }
+            return (gameText.string(NeighbourText.dealWith, neighbours.neighbour(side).name, terms.text), terms.money, terms.lasts)
         }
         if let made = neighbours.offer, made.side == side, orders.canBeGiven {
             return offer(made.kind, made.power, made.money, made.years, buying: .asksToSell, selling: .asksToBuy)
@@ -277,22 +311,17 @@ final class NeighboursWindow {
             let all = Figures.count(terms.power)
             let isShort = city.tickCount >= contract.startStep && contract.delivered < terms.power
             let power = isShort ? gameText.string(NeighbourText.partly, Figures.count(contract.delivered), all) : all
-            return Self.words(terms.kind, power: power, money: terms.money, endStep: contract.endStep)
+            return standing(terms.kind, power, terms.money, endStep: contract.endStep)
         }
         return dealings.asked.map { offer($0.kind, $0.power, $0.money, $0.years, buying: .asksToSell, selling: .asksToBuy) }
             ?? dealings.offered.map { offer($0.kind, $0.power, $0.money, $0.years, buying: .offeredToBuy, selling: .offeredToSell) }
-    }
-
-    private static func words(_ kind: DealKind, power: String, money: Int, endStep: Int) -> String {
-        let ends = CityCalendar.date(at: endStep / CityCalendar.stepsPerCount)
-        return gameText.string(kind == .cityBuys ? NeighbourText.sellsPower : .buysPower, power, Figures.money(money), ends)
     }
 
     // MARK: Drawing
 
     /// Redraws its pictures when they've changed. Call before `BeginDrawing`.
     func redraw(in windows: WindowManager) {
-        guard isShown(in: windows) else { return }
+        guard isOpen(in: windows) else { return }
         showLand()
         land.refresh()
         picture.refresh()
@@ -301,52 +330,68 @@ final class NeighboursWindow {
     private func showLand() {
         let ground = ground ?? around.flatMap { region in home.map { LandBeyond.map(around: $0, of: region.land) } } ?? LandBeyond.map(around: city.map, seed: city.seed)
         self.ground = ground
+        if isMapChanged {
+            isMapChanged = false
+            crossings = [:]
+            for side in Side.allCases {
+                city.neighbours.crossings(on: side) { x, y, what in crossings[side, default: [:]][side == .north || side == .south ? x : y] = what }
+            }
+        }
         // What the host sends is kept as it came, so comparing it with itself takes no time.
-        let sights = around?.sights ?? [:]
-        guard sights != drawnCities else { return }
-        drawnCities = sights
+        var now = Around(cities: around?.sights ?? [:])
+        // A side with a real city, or a place for one, has no town made up.
+        for side in Side.allCases where city.neighbours.nextDoor[side] == nil && quarter(at: .side(side)) == nil {
+            now.lots[side] = LandBeyond.lots(people: city.neighbours.neighbour(side).population(beside: city.census.cityPopulation))
+            now.crossings[side] = crossings[side] ?? [:]
+        }
+        guard now != drawn else { return }
+        drawn = now
         let (width, height) = (city.map.width, city.map.height)
         let map = ground.ground()
+        for (side, lots) in now.lots { LandBeyond.settle(side, lots: lots, seed: city.seed, crossings: now.crossings[side] ?? [:], on: map) }
         if let home, let size = around?.land.size {
-            for (other, sight) in sights where other != home {
+            for (other, sight) in now.cities where other != home {
                 map.lay(sight, atX: (1 + size.column(of: other) - size.column(of: home)) * width, y: (1 + size.row(of: other) - size.row(of: home)) * height)
             }
         }
         land.show(map)
     }
 
-    private func bounds(of name: String, window: Rectangle) -> Rectangle {
-        let content = WindowFrame.content(in: window)
-        return view.bounds(named: name, at: Vector2(x: content.x, y: content.y)) ?? Rectangle()
-    }
-
-    /// Draws the window, and over the buttons on its map, the land and who is where.
-    func draw(in window: Rectangle) {
-        frame.draw(in: window)
-        let map = bounds(of: "map", window: window)
+    // The land, and who is where, over the buttons.
+    private func drawMap(in map: Rectangle) {
+        // The view's own places are from its corner, and the map's is known on the screen.
+        guard let corner = view.bounds(named: "map", at: .zero) else { return }
+        func bounds(of name: String) -> Rectangle {
+            guard let place = view.bounds(named: name, at: .zero) else { return Rectangle() }
+            return Rectangle(x: map.x + place.x - corner.x, y: map.y + place.y - corner.y, width: place.width, height: place.height)
+        }
         land.draw(in: map)
-        let middle = bounds(of: "city", window: window)
+        let middle = bounds(of: "city")
         picture.draw(in: middle)
         DrawRectangleLinesEx(middle, 1, Fade(Interface.theme.inputBackground, 0.7))
-        if view.focusedControl == "city" { MapLabel.drawKeyboardRing(in: middle) }
         if let land = around?.land.size, let home {
-            // The region's own land, whose cities are real.
-            let size = Vector2(x: middle.width * Float(land.across), y: middle.height * Float(land.across))
-            let corner = Vector2(x: middle.x - Float(land.column(of: home)) * middle.width, y: middle.y - Float(land.row(of: home)) * middle.height)
-            // From a corner of nine, the region goes on past the map.
-            let clip = Interface.scale.pixels(under: map)
-            BeginScissorMode(Int(clip.x), Int(clip.y), Int(clip.width), Int(clip.height))
-            DrawRectangleLinesEx(Rectangle(x: corner.x, y: corner.y, width: size.x, height: size.y), 2, Fade(Interface.theme.inputBackground, 0.7))
-            EndScissorMode()
+            // The region's own land, whose cities are real. From a corner of nine, it goes on past the map.
+            let (left, top) = (middle.x - Float(land.column(of: home)) * middle.width, middle.y - Float(land.row(of: home)) * middle.height)
+            let (right, bottom) = (left + middle.width * Float(land.across), top + middle.height * Float(land.across))
+            let line = Fade(Interface.theme.inputBackground, 0.7)
+            let (from, to) = (Vector2(x: max(left, map.x), y: max(top, map.y)), Vector2(x: min(right, map.x + map.width), y: min(bottom, map.y + map.height)))
+            if left >= map.x { DrawLineEx(Vector2(x: left, y: from.y), Vector2(x: left, y: to.y), 2, line) }
+            if right <= map.x + map.width + 1 { DrawLineEx(Vector2(x: to.x, y: from.y), to, 2, line) }
+            if top >= map.y { DrawLineEx(Vector2(x: from.x, y: top), Vector2(x: to.x, y: top), 2, line) }
+            if bottom <= map.y + map.height + 1 { DrawLineEx(Vector2(x: from.x, y: to.y), to, 2, line) }
         }
+        let pointer = Interface.pointer
         for place in places {
-            let bounds = bounds(of: place.name, window: window)
-            MapLabel.outline(bounds, isChosen: place == chosen, isHovered: place == hovered)
-            if view.focusedControl == place.name { MapLabel.drawKeyboardRing(in: bounds) }
+            let bounds = bounds(of: place.name)
+            MapLabel.outline(bounds, isChosen: place == chosen, isHovered: hasPointer && CheckCollisionPointRec(pointer, bounds))
+            // The view's own ring goes around this, and is hard to see on the land without a light edge inside it.
+            if view.focusedControl == place.name {
+                let inset: Float = place == chosen ? 3 : 0
+                DrawRectangleLinesEx(Rectangle(x: bounds.x + inset, y: bounds.y + inset, width: bounds.width - inset * 2, height: bounds.height - inset * 2), 3, Interface.theme.inputBackground)
+            }
             drawLabel(of: place, in: bounds)
         }
         MapLabel.draw([(view.text(named: "city") ?? "", MapLabel.nameSize, Interface.theme.accent)], in: middle, isAtTop: true)
-        Interface.theme.outlineRectangle(map, Interface.theme.border)
     }
 
     private func drawLabel(of place: Place, in bounds: Rectangle) {
@@ -355,11 +400,12 @@ final class NeighboursWindow {
             return MapLabel.draw([(name, MapLabel.lineSize, Interface.theme.secondaryText)], in: bounds, isAtTop: false)
         }
         let found = regionCity(at: place)
-        var lines = MapLabel.lines(name: name, mayor: found?.mayor, people: neighbour.people, width: Self.labelWidth)
-        if case .side(let side) = place, isAsking(side) || isDealing(side) {
-            lines.append((gameText.string(isAsking(side) ? NeighbourText.offerMark : .dealMark), MapLabel.lineSize, Interface.theme.accent))
+        var (lines, hasDeal) = (MapLabel.lines(name: name, mayor: found?.mayor, people: neighbour.people, width: Self.labelWidth, isNarrow: true), false)
+        if case .side(let side) = place {
+            hasDeal = isDealing(side)
+            // An offer takes the place of its people, who are below, so more of the town shows.
+            if isAsking(side), let last = lines.indices.last, neighbour.people != nil { lines[last] = (gameText.string(NeighbourText.offerMark), MapLabel.lineSize, Interface.theme.accent) }
         }
-        // A made-up one has nothing built to leave in sight.
-        MapLabel.draw(lines, in: bounds, isAtTop: found != nil, isHere: found?.sight?.mayor?.isHere == true)
+        MapLabel.draw(lines, in: bounds, isAtTop: true, isHere: found?.sight?.mayor?.isHere == true, hasBolt: hasDeal)
     }
 }

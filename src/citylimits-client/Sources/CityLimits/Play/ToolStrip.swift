@@ -21,9 +21,9 @@ final class ToolStrip {
         case takePhoto
         /// Opens the photo album.
         case photoAlbum
-        /// Opens the Neighbours map, at the strip's left end.
+        /// Slides Neighbours in or out, at the strip's left end.
         case neighbours
-        /// Slides Milestones in or out, beside the Neighbours map's button.
+        /// Slides Milestones in or out, beside Neighbours' button.
         case milestones
         /// Opens the host's window, after those two.
         case hosting
@@ -113,7 +113,7 @@ final class ToolStrip {
 
     /// Told when the data views are asked for.
     var onData: (() -> Void)?
-    /// Told when the Neighbours map is asked for.
+    /// Told when Neighbours is asked for.
     var onNeighbours: (() -> Void)?
     /// Told when Milestones is asked for, or asked to go.
     var onMilestones: (() -> Void)?
@@ -137,7 +137,7 @@ final class ToolStrip {
     var onBudget: (() -> Void)?
     /// Whether the Meet window is on the screen, which lights its button.
     var showsMeet: () -> Bool = { false }
-    /// Whether the Neighbours map is on the screen, which lights its button.
+    /// Whether Neighbours is on the screen, which lights its button.
     var showsNeighbours: () -> Bool = { false }
     /// Whether the host's window is on the screen, which lights its button.
     var showsHosting: () -> Bool = { false }

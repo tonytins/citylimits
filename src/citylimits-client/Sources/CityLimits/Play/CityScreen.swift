@@ -5,7 +5,7 @@ import Hudini
 import Raylib
 
 /// A city on the screen: its map in a camera, the tools, the bar and ticker, the mini map, the
-/// windows about the city (budget, demand, the data views, queries, help, the city panel, the Neighbours map, deals, questions, and notices),
+/// windows about the city (budget, demand, the data views, queries, help, the city panel, deals, questions, and notices),
 /// and the pace it runs at. Playing and editing are sessions that each own
 /// one and add their own rules around it; it knows nothing of saving or of either session.
 ///
@@ -35,7 +35,7 @@ final class CityScreen {
     private let miniMap: MiniMap
     private let edges = MapEdges()
     private let data: DataWindow
-    let neighbours: NeighboursWindow
+    let neighbours: NeighboursDrawer
     private let query: QueryWindow
     private let meet: MeetWindow
     private let petition: PetitionWindow
@@ -145,7 +145,7 @@ final class CityScreen {
         tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, buildingArt: buildingArt, definitions: city.definitions, canBuild: orders.canBeGiven)
         miniMap = MiniMap(city: city)
         data = DataWindow(city: city)
-        neighbours = NeighboursWindow(orders: orders)
+        neighbours = NeighboursDrawer(orders: orders)
         query = QueryWindow(city: city)
         meet = MeetWindow(orders: orders, portraits: portraits)
         petition = PetitionWindow(orders: orders, portraits: portraits)
@@ -171,7 +171,6 @@ final class CityScreen {
             demand.drawChart(window: bounds)
         }
         drawers[ObjectIdentifier(data.frame)] = { [unowned self] bounds in data.draw(in: bounds, outlining: view, bottom: mapBottom) }
-        drawers[ObjectIdentifier(neighbours.frame)] = { [unowned self] bounds in neighbours.draw(in: bounds) }
         drawers[ObjectIdentifier(query.frame)] = { [unowned self] bounds in query.draw(in: bounds, map: view.renderer, fireFrame: view.fireFrame) }
         drawers[ObjectIdentifier(budget.frame)] = { [unowned self] bounds in budget.draw(in: bounds) }
         drawers[ObjectIdentifier(loan.frame)] = { [unowned self] bounds in loan.draw(in: bounds) }
@@ -184,8 +183,8 @@ final class CityScreen {
         if orders.canBeGiven { query.onBackOut = { [unowned self] x, y in askToBackOut(BuildStroke(.bulldoze, x, y)) } }
         tools.onBudget = { [unowned self] in openBudget() }
         tools.onData = { [unowned self] in data.toggle(in: windows) }
-        tools.onNeighbours = { [unowned self] in neighbours.toggle(above: mapBottom, in: windows) }
-        tools.showsNeighbours = { [unowned self] in neighbours.isShown(in: windows) }
+        tools.onNeighbours = { [unowned self] in toggleNeighbours() }
+        tools.showsNeighbours = { [unowned self] in neighbours.isOpen(in: windows) }
         meet.mayorTitle = { [unowned self] in mayorTitle }
         drawers[ObjectIdentifier(meet.frame)] = { [unowned self] bounds in meet.draw(in: bounds) }
         meet.topics = { [unowned self] in advisors?.standing(in: city) ?? [] }
@@ -228,7 +227,8 @@ final class CityScreen {
         }
         milestones.onBuild = { [unowned self] in pickUp($0) }
         // Escape drops a stroke first, as it does everywhere.
-        milestones.onClose = { [unowned self] in if view.stroke != nil { view.cancelStroke() } else { windows.closeDrawer() } }
+        let putAway = { [unowned self] in if view.stroke != nil { view.cancelStroke() } else { _ = windows.closeDrawer() } }
+        (milestones.onClose, neighbours.onClose) = (putAway, putAway)
         tools.onMilestones = { [unowned self] in toggleMilestones() }
         tools.showsMilestones = { [unowned self] in milestones.isOpen(in: windows) }
         tools.onTakeUp = { [unowned self] in windows.closeDrawer() }
@@ -424,9 +424,9 @@ final class CityScreen {
     }
 
     // The sign comes in once the player's hands are free: no stroke under way, no tools open, no window to answer,
-    // and nothing on fire. What was unlocked while it waited comes with it.
+    // no neighbours being looked at, and nothing on fire. What was unlocked while it waited comes with it.
     private func putUpSign() {
-        guard !waitingForSign.isEmpty, view.stroke == nil, !tools.hasRow, !windows.hasModal, !isTyping(), !isTypingInConsole, !isRunningAhead, city.disastersUnderWay.isEmpty else { return }
+        guard !waitingForSign.isEmpty, view.stroke == nil, !tools.hasRow, !neighbours.isOpen(in: windows), !windows.hasModal, !isTyping(), !isTypingInConsole, !isRunningAhead, city.disastersUnderWay.isEmpty else { return }
         openMilestones(on: waitingForSign)
     }
 
@@ -438,6 +438,18 @@ final class CityScreen {
         tools.closeRow()
         milestones.open(earned: earned, isMoving: Interface.slidesMenus, in: windows)
         waitingForSign = []
+        footColor = Palette.road
+    }
+
+    private func openNeighbours(on side: Side? = nil) {
+        tools.closeRow()
+        neighbours.open(on: side, in: windows)
+        footColor = Interface.theme.panelBottom ?? Interface.theme.panel
+    }
+
+    private func toggleNeighbours() {
+        view.cancelStroke()
+        if neighbours.isOpen(in: windows) { windows.closeDrawer() } else { openNeighbours() }
     }
 
     // The player's own way to it. What's waiting to be shown is shown.
@@ -586,7 +598,8 @@ final class CityScreen {
     // The same in the screen's pixels, which the map is in, whatever size the interface is.
     private var mapBottomPixels: Float { mapBottom * Interface.scale.factor }
 
-    // The drawer stops above the tools, and its road goes on between their buttons, down to the bar.
+    // The drawer stops above the tools, and what's at its foot goes on between their buttons, down to the bar.
+    private var footColor = Palette.road
     private var drawerFoot: Rectangle? {
         windows.drawerBounds.map { Rectangle(x: $0.x, y: mapBottom, width: $0.width, height: status.origin.y - mapBottom) }
     }
@@ -730,7 +743,7 @@ final class CityScreen {
         if windows.isOpen(budget.frame) { budget.show() }
         if windows.isOpen(demand.frame) { demand.show() }
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
-        if neighbours.isShown(in: windows) { neighbours.refresh(in: windows) }
+        if neighbours.isOpen(in: windows) { neighbours.refresh(in: windows) }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(query.frame) { query.refresh(in: windows) }
         if meet.isShown(in: windows) { meet.refresh(in: windows) }
@@ -787,7 +800,7 @@ final class CityScreen {
     private func place(of disaster: CityMessage) -> (x: Int, y: Int)? { city.place(of: disaster, struckAt: struck[disaster] ?? lastStruck) }
 
     // A blue line on the ticker opens what it's about: an advisor's advice, a petition or that
-    // neighbour's offer while it stands, or else the Neighbours map, its ordinances, or its budget,
+    // neighbour's offer while it stands, or else Neighbours, its ordinances, or its budget,
     // which a deal's money is in. A disaster's goes to where it is.
     private func openLink(_ item: NewsItem) {
         if item.kind == .disaster {
@@ -831,7 +844,7 @@ final class CityScreen {
             view.cancelStroke()
             let side = item.link.flatMap(Side.init(name:))
             if let side, orders.canBeGiven, openOffer(from: side) { return }
-            neighbours.open(on: side, above: mapBottom, in: windows)
+            openNeighbours(on: side)
             return
         }
         if item.link == CityNews.budgetLink {
@@ -944,7 +957,7 @@ final class CityScreen {
         }
         // Once it's in, so that where its controls are is where they stay.
         let drawer = windows.drawerProgress == 1 ? windows.drawerSnapshot() : nil
-        return (drawer.map { [ScreenSnapshot.Panel(name: "milestones", controls: $0.controls)] } ?? []) + [
+        return (drawer.map { [ScreenSnapshot.Panel(name: neighbours.isOpen(in: windows) ? "neighbours" : "milestones", controls: $0.controls)] } ?? []) + [
             ScreenSnapshot.Panel(name: "tools", controls: tools.snapshot(bottom: status.origin.y)),
             ScreenSnapshot.Panel(name: "status", controls: status.snapshot(speed: shownSpeed)),
             ScreenSnapshot.Panel(name: "miniMap", controls: miniMap.snapshot(bottom: mapBottom)),
@@ -978,7 +991,7 @@ final class CityScreen {
         status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
         drawMinimizedIcons(pointer)
         windows.drawDrawer()
-        if let foot = drawerFoot { DrawRectangleRec(foot, Palette.road) }
+        if let foot = drawerFoot { DrawRectangleRec(foot, footColor) }
         tools.draw(pointer: windows.hasModal || windows.contains(pointer) ? nil : pointer, bottom: status.origin.y)
         status.drawHover(windows.hasModal || windows.contains(pointer) || tools.contains(pointer, bottom: status.origin.y) ? nil : pointer, city: city, top: mapBottom)
         drawWindows()

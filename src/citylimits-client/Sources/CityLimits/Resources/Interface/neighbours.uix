@@ -1,39 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The Neighbours map, which stays open beside the city: the city in the middle of the land around
-     it, its four neighbours, and what's between it and the one chosen. The game draws the land over
-     the map and the buttons on it, each of which is where a neighbour is, and named after its side. In a
-     region the window is taller, with a row for the way to its other cities and its chat, and the
-     city past the corner has a button too. -->
+<!-- The city among its neighbours, a drawer on the left that stays open beside the city: the map of them, and
+     what's between the city and the one chosen. The game draws the land, the towns, and the names in `map`, over
+     the buttons, each of which is where a neighbour is, and named after its side. In a region, the city past
+     the corner has a button too. The buttons at the foot are laid out by the game, side by side, as only some are
+     there at a time. It all scrolls in a small window. -->
 <UIScript version="1">
-  <Window width="420" height="438"/>
+  <Drawer width="300" height="500" minWidth="300" minHeight="200" edge="left"/>
 
+  <String name="deals" table="29" index="30"/>
+  <String name="yearly" table="29" index="31"/>
   <String name="break" table="29" index="2"/>
   <String name="send" table="13" index="12"/>
   <String name="chat" table="22" index="61"/>
 
-  <Region name="map" x="12" y="10" width="396" height="330"/>
-  <Button name="northwest" x="12" y="10" width="132" height="110" style="plain"/>
-  <Button name="north" x="144" y="10" width="132" height="110" style="plain"/>
-  <Button name="northeast" x="276" y="10" width="132" height="110" style="plain"/>
-  <Button name="west" x="12" y="120" width="132" height="110" style="plain"/>
-  <Button name="city" x="144" y="120" width="132" height="110" style="plain"/>
-  <Button name="east" x="276" y="120" width="132" height="110" style="plain"/>
-  <Button name="southwest" x="12" y="230" width="132" height="110" style="plain"/>
-  <Button name="south" x="144" y="230" width="132" height="110" style="plain"/>
-  <Button name="southeast" x="276" y="230" width="132" height="110" style="plain"/>
+  <Scroll name="page" x="0" y="0" width="299" height="500" edgeOffsetTop="0" edgeOffsetBottom="0">
+    <Text name="title" x="12" y="10" width="150" height="14" style="heading"/>
+    <Text name="total" x="162" y="11" width="126" height="12" alignment="right" style="small"/>
 
-  <Box name="details" x="12" y="344" width="396" height="84"/>
-  <Text name="name" x="20" y="354" width="250" height="14" style="heading"/>
-  <!-- The first two take each other's place: only one of them is ever there. -->
-  <Button name="break" x="278" y="349" width="58" height="24" style="break" string="break"/>
-  <Button name="power" x="278" y="349" width="58" height="24" style="button"/>
-  <Button name="send" x="342" y="349" width="58" height="24" style="button" string="send"/>
-  <Text name="people" x="20" y="377" width="380" height="12" style="small"/>
-  <Text name="links" x="20" y="394" width="380" height="12" style="small"/>
-  <Text name="deal" x="20" y="411" width="380" height="12" style="note"/>
-  <Text name="money" x="20" y="411" width="380" height="12" style="small"/>
+    <Button name="northwest" x="0" y="34" width="100" height="83" style="plain"/>
+    <Button name="north" x="100" y="34" width="100" height="83" style="plain"/>
+    <Button name="northeast" x="200" y="34" width="99" height="83" style="plain"/>
+    <Button name="west" x="0" y="117" width="100" height="84" style="plain"/>
+    <Button name="city" x="100" y="117" width="100" height="84" style="plain"/>
+    <Button name="east" x="200" y="117" width="99" height="84" style="plain"/>
+    <Button name="southwest" x="0" y="201" width="100" height="83" style="plain"/>
+    <Button name="south" x="100" y="201" width="100" height="83" style="plain"/>
+    <Button name="southeast" x="200" y="201" width="99" height="83" style="plain"/>
+    <Region name="map" x="0" y="34" width="299" height="250"/>
 
-  <Button name="go" x="12" y="438" width="104" height="24" style="button"/>
-  <Text name="region" x="124" y="444" width="218" height="12" style="small" alignment="center"/>
-  <Button name="chat" x="350" y="438" width="58" height="24" style="button" string="chat"/>
+    <Text name="name" x="12" y="294" width="276" height="14" style="heading"/>
+    <Text name="people" x="12" y="312" width="276" height="12" overflow="shorten" style="small"/>
+    <Text name="links" x="12" y="328" width="276" height="12" overflow="shorten" style="small"/>
+
+    <Box name="details" x="12" y="346" width="276" height="82"/>
+    <Text name="deals" x="22" y="354" width="120" height="12" string="deals" style="small"/>
+    <Text name="yearly" x="148" y="354" width="130" height="12" string="yearly" alignment="right" style="small"/>
+    <Text name="deal" x="22" y="373" width="190" height="14" overflow="shorten" style="value"/>
+    <Text name="amount" x="212" y="373" width="66" height="14" alignment="right" style="value"/>
+    <Text name="until" x="22" y="392" width="256" height="12" overflow="shorten" style="small"/>
+    <Text name="money" x="22" y="409" width="256" height="12" overflow="shorten" style="small"/>
+
+    <Button name="break" x="12" y="434" width="58" height="24" string="break" style="break"/>
+    <Button name="power" x="12" y="434" width="58" height="24" style="button"/>
+    <Button name="send" x="76" y="434" width="58" height="24" string="send" style="button"/>
+    <Button name="go" x="140" y="434" width="104" height="24" style="button"/>
+    <Button name="chat" x="230" y="434" width="58" height="24" string="chat" style="button"/>
+    <Region name="end" x="0" y="458" width="1" height="8"/>
+  </Scroll>
 </UIScript>
