@@ -23,9 +23,15 @@ The phases of 1.0's bands up to here are in [the archive](./archive/roadmap-0.9.
 
 ## Now: 1.0.7xx, Unlocks
 
-Buildings a mayor earns as the city grows or does well, and never loses once they're earned. The stadium, the airport, and the seaport start out locked. The groundwork is in since 1.0.604: a building can say what it takes, and a city keeps what it has earned.
+Buildings a mayor earns as the city grows or does well, and never loses once they're earned. The stadium, the airport, and the seaport start out locked. What already stands in a city counts as earned.
 
-The band hasn't begun, and its phases aren't settled. The last of them opens 1.1.
+- [x] Phase 1: earning. A building's file says what it takes, and it can't be placed until then.
+- [ ] Phase 2: seeing it. Locked tools say what they need and how far along the city is, and a Milestones window has it all. When something unlocks, the town's sign goes up in a window of its own.
+- [ ] Phase 3: rewards. Buildings that are free to place, one to a city, and some cash as the city grows. An advisor explains growth that has stalled.
+- [ ] Phase 4: mods and regions. Scripts hear of an unlock, with an example and a guide, and each city in a region earns its own.
+- [ ] Phase 5: opens 1.1. The stadium, the airport, and the seaport lock, and the game's own rewards arrive.
+
+The base game's locks wait for the last phase, as they change how people already play. By then the tools may need another look too, with more of them to fit.
 
 ## Next
 

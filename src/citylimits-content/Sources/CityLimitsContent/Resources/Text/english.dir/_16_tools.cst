@@ -76,6 +76,8 @@
 77.portsGroup ^Ports^
 78.buildingMissing ^Building not installed^
 79.notForSale ^Not for sale^
+// The city has to earn it first.
+101.locked ^Not unlocked yet^
 80.builtBuilding ^Built it %s^
 
 // The buildings mods bring, by their service: what one costs to build, then what it costs or earns a

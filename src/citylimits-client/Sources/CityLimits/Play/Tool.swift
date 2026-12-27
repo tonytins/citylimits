@@ -319,6 +319,7 @@ enum StrokeText {
         case (.refused, .tooManyZoneTypes): return gameText.string(ToolText.tooManyZoneTypes)
         case (.refused, .unknownBuilding): return gameText.string(ToolText.buildingMissing)
         case (.refused, .notForSale): return gameText.string(ToolText.notForSale)
+        case (.refused, .locked): return gameText.string(ToolText.locked)
         default: return gameText.string(ToolText.refused)
         }
     }

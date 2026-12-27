@@ -95,7 +95,7 @@ extension CitySimulation {
     var openDeals: [Petition] {
         guard census.cityPopulation >= CityOrdinances.petitionPopulation else { return [] }
         return definitions.buildings.compactMap { building in
-            guard let deal = building.deal, !ordinances.turnedDown.contains(Petition.dealID(of: building.id)),
+            guard let deal = building.deal, isUnlocked(building.id), !ordinances.turnedDown.contains(Petition.dealID(of: building.id)),
                 !buildingTally.kinds.contains(building.id)
             else { return nil }
             return .deal(building, deal)

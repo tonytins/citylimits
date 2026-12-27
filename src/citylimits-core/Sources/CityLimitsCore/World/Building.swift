@@ -79,6 +79,8 @@ public enum BuildRefusal: Int, CaseIterable, Sendable {
     case unknownBuilding
     /// The building has no price, and nobody offers it now, so it isn't for the player to place.
     case notForSale
+    /// The city hasn't earned the building yet.
+    case locked
 }
 
 /// What happened when a tool was used.
@@ -272,6 +274,9 @@ public final class CityBuilder {
     /// Whether a building, by its id, is one somebody offers the city now, clearing the ground included.
     var isOffered: (String) -> Bool = { _ in false }
 
+    /// Whether the city may have a building, by the name `CityUnlocks` has for it. Building for free isn't held to it.
+    var isUnlocked: (String) -> Bool = { _ in true }
+
     public init(map: TileMap, treasury: Treasury, roads: RoadNetwork, definitions: CityDefinitions = .base, hazards: Hazards? = nil) {
         self.map = map
         self.treasury = treasury
@@ -331,6 +336,10 @@ public final class CityBuilder {
                 plan.refuse(.notForSale)
                 return
             }
+            guard !isLocked(stroke) else {
+                plan.refuse(.locked)
+                return
+            }
             guard let number = map.typeNumber(peeking: id) else {
                 plan.refuse(.tooManyZoneTypes)
                 return
@@ -338,12 +347,18 @@ public final class CityBuilder {
             planFootprints(bounds, building.standsOn, price: price, type: number, isPowered: building.power > 0, plan)
             if isOffered { plan.waive() }
         case .coalPowerPlant, .nuclearPowerPlant, .fireStation, .policeStation, .stadium, .seaport, .airport:
+            guard !isLocked(stroke) else {
+                plan.refuse(.locked)
+                return
+            }
             planFootprint(bounds.x, bounds.y, stroke.action.use, price: definitions.cost(of: stroke.action), isPowered: stroke.action.use.isPowerPlant, plan)
         }
 
         if buildsForFree { plan.waive() }
         if !treasury.canAfford(plan.cost) { plan.refuse(.notEnoughFunds) }
     }
+
+    private func isLocked(_ stroke: BuildStroke) -> Bool { !buildsForFree && stroke.unlockName.map(isUnlocked) == false }
 
     /// Does a stroke's work and pays for it, or says why not. `willChange` hears of the plan once
     /// it's paid for, before a tile has changed.

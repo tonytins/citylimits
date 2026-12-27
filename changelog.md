@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.700
+
+- **For modders: buildings can be [earned](docs/modding/tuning.md#unlocks).** Say what a city has to be before it can build one, such as 5,000 people and a year of little crime. It stays unlocked after that. The game's own buildings are as open as they were.
+
 ## 1.0.611
 
 - **Zack Casey is your Community Advisor.** He looks after the fire department and the demand for homes and shops, as well as the roads and rail. The police and crime are Ciara Bellum's now, and power is Scott Yates'.

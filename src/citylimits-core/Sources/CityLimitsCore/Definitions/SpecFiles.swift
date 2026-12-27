@@ -59,6 +59,11 @@ public enum SpecFormat {
     static let maxConditionNumbers = 12
     /// What a petition's `when` says for an ordinance nobody asks for.
     static let noPetition = "never"
+    /// The `when` of an `<unlock>` that takes a lock away.
+    static let noLock = "always"
+    /// The most conditions an unlock can have, and months in a row it can want them for.
+    static let maxUnlockNeeds = 8
+    static let unlockMonths = 1...120
     static let maxNameLength = 80
     static let maxDescriptionLength = 500
     /// The longest an ordinance's description or its petition's headline may be.
@@ -236,6 +241,7 @@ extension CityDefinitions {
         var used: [(what: String, condition: CityCondition?)] = ordinances.map { ("ordinance '\($0.id)'", $0.petition?.condition) }
         used.append(("the tax cut", economy.taxCut?.condition))
         used += buildings.map { ("building '\($0.id)'", $0.deal?.petition.condition) }
+        for (name, unlock) in unlocks.sorted(by: { $0.key < $1.key }) { used += unlock.needs.map { ("the unlock of '\(name)'", $0.condition) } }
         used += advisorTopics.map { ("topic '\($0.id)'", $0.condition) }
         used += petitioners.map { ("petitioner '\($0.id)'", $0.issue) }
         let notes = zones.values.map { ($0.id, $0.notes) } + zoneTypes.values.map { ($0.id, $0.notes) } + plants.values.map { ($0.id, $0.notes) }
@@ -374,20 +380,21 @@ extension CityDefinitions {
     }
 
     private mutating func applyPlants(_ entries: [XMLFields]) throws(FormatError) {
-        var plants = self.plants
+        var plants = self.plants, unlocks = self.unlocks
         try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) in try Self.use(&entry, in: SpecFormat.plantIds) }) {
             (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             if let name = try Self.name(&entry) { plants[use]!.name = name }
             if let price = try Self.price(&entry) { plants[use]!.price = price }
             if let upkeep = try Self.price(&entry, "upkeep") { plants[use]!.upkeep = upkeep }
             if let capacity = try entry.int("capacity", in: 1...SpecFormat.maxCapacity) { plants[use]!.capacity = capacity }
+            try Self.change(&entry, of: UnlockSpec.name(of: use)!, in: &unlocks)
             try plants[use]!.notes.change(&entry)
         }
-        self.plants = plants
+        (self.plants, self.unlocks) = (plants, unlocks)
     }
 
     private mutating func applyServices(_ entries: [XMLFields]) throws(FormatError) {
-        var services = self.services
+        var services = self.services, unlocks = self.unlocks
         try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) in try Self.use(&entry, in: SpecFormat.serviceIds) }) {
             (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             if let name = try Self.name(&entry) { services[use]!.name = name }
@@ -395,13 +402,14 @@ extension CityDefinitions {
             if let upkeep = try Self.price(&entry, "upkeep") { services[use]!.upkeep = upkeep }
             if let strength = try entry.int("strength", in: 0...SpecFormat.maxStrength) { services[use]!.strength = strength }
             if let reach = try entry.int("reach", in: 0...SpecFormat.maxReach) { services[use]!.reach = reach }
+            try Self.change(&entry, of: UnlockSpec.name(of: use)!, in: &unlocks)
             try services[use]!.notes.change(&entry)
         }
-        self.services = services
+        (self.services, self.unlocks) = (services, unlocks)
     }
 
     private mutating func applyFacilities(_ entries: [XMLFields]) throws(FormatError) {
-        var facilities = self.facilities
+        var facilities = self.facilities, unlocks = self.unlocks
         try Self.each(entries, ids: { (entry: inout XMLFields) throws(FormatError) in try Self.use(&entry, in: SpecFormat.facilityIds) }) {
             (entry: inout XMLFields, use: TileUse) throws(FormatError) in
             if let name = try Self.name(&entry) { facilities[use]!.name = name }
@@ -410,9 +418,10 @@ extension CityDefinitions {
             if let cap = try entry.int("demandCap", in: 0...SpecFormat.maxPopulation) { facilities[use]!.demandCap = cap }
             if let pollution = try entry.int("pollution", in: 0...CityMaps.mostPollution) { facilities[use]!.pollution = pollution }
             if let influences = try Self.influences(&entry) { facilities[use]!.influences = influences }
+            try Self.change(&entry, of: UnlockSpec.name(of: use)!, in: &unlocks)
             try facilities[use]!.notes.change(&entry)
         }
-        self.facilities = facilities
+        (self.facilities, self.unlocks) = (facilities, unlocks)
     }
 
     private static func hyphenatedId(_ entry: inout XMLFields) throws(FormatError) -> String {
@@ -492,7 +501,7 @@ extension CityDefinitions {
     // A building the definitions have is changed by what an entry gives. One they don't is added,
     // and needs a name.
     private mutating func applyBuildings(_ entries: [XMLFields], folder: URL?) throws(FormatError) {
-        var buildings = self.buildings
+        var buildings = self.buildings, unlocks = self.unlocks
         let definitions = self
         try Self.each(entries, ids: Self.hyphenatedId) { (entry: inout XMLFields, id: String) throws(FormatError) in
             // Said each time, so a building of another size is refused by a version without them
@@ -522,6 +531,7 @@ extension CityDefinitions {
                 building.drawing = try Self.artFile(&art, "drawings", folder)
                 art.finish()
             }
+            try Self.change(&entry, of: id, in: &unlocks)
             try building.notes.change(&entry)
             guard let known else {
                 guard buildings.count < SpecFormat.maxBuildings else {
@@ -532,7 +542,29 @@ extension CityDefinitions {
             }
             buildings[known] = building
         }
-        self.buildings = buildings
+        (self.buildings, self.unlocks) = (buildings, unlocks)
+    }
+
+    // A given unlock replaces the whole of what a building took, under its name in `unlocks`. An entry with none
+    // leaves it as it is.
+    private static func change(_ entry: inout XMLFields, of name: String, in unlocks: inout [String: UnlockSpec]) throws(FormatError) {
+        guard var fields = try entry.object("unlock") else { return }
+        if try fields.requiredString("when") == SpecFormat.noLock {
+            fields.finish()
+            unlocks[name] = nil
+            return
+        }
+        var needs = [try condition(&fields, or: [SpecFormat.noLock])]
+        for var and in fields.elements("and") {
+            needs.append(try condition(&and))
+            and.finish()
+        }
+        guard needs.count <= SpecFormat.maxUnlockNeeds else {
+            throw FormatError("\(fields.path): has \(needs.count) conditions; the most is \(SpecFormat.maxUnlockNeeds).")
+        }
+        let months = try fields.int("months", in: SpecFormat.unlockMonths) ?? 1
+        fields.finish()
+        unlocks[name] = UnlockSpec(needs: needs.map { .init($0.condition, $0.limit) }, months: months)
     }
 
     // A given deal replaces the whole. Nil when an entry has none, which leaves it as it is, and a
@@ -974,13 +1006,13 @@ extension CityDefinitions {
                 XMLTag("zone", [("id", zone.id)] + Self.numbers(of: zone), children: tags(zone.notes))
             }),
             ("power", plants.values.sorted { $0.use < $1.use }.map { plant in
-                XMLTag("plant", [("id", plant.id), ("name", plant.name), ("price", "\(plant.price)"), ("upkeep", "\(plant.upkeep)"), ("capacity", "\(plant.capacity)")], children: tags(plant.notes))
+                XMLTag("plant", [("id", plant.id), ("name", plant.name), ("price", "\(plant.price)"), ("upkeep", "\(plant.upkeep)"), ("capacity", "\(plant.capacity)")], children: unlockTags(of: plant.use) + tags(plant.notes))
             }),
             ("services", services.values.sorted { $0.use < $1.use }.map { service in
                 XMLTag("service", [
                     ("id", service.id), ("name", service.name), ("price", "\(service.price)"), ("upkeep", "\(service.upkeep)"),
                     ("strength", "\(service.strength)"), ("reach", "\(service.reach)"),
-                ], children: tags(service.notes))
+                ], children: unlockTags(of: service.use) + tags(service.notes))
             } + publicServices.map { service in
                 XMLTag("publicService", [("id", service.id), ("name", service.name), ("expectedFrom", service.expectedFrom.map { "\($0)" })])
             }),
@@ -988,13 +1020,13 @@ extension CityDefinitions {
                 XMLTag("facility", [
                     ("id", facility.id), ("name", facility.name), ("price", "\(facility.price)"), ("upkeep", "\(facility.upkeep)"),
                     ("demandCap", "\(facility.demandCap)"), ("pollution", "\(facility.pollution)"),
-                ], children: [Self.influencesTag(facility.influences)] + tags(facility.notes))
+                ], children: [Self.influencesTag(facility.influences)] + unlockTags(of: facility.use) + tags(facility.notes))
             }),
             ("buildings", buildings.map { building in
                 XMLTag("building", [
                     ("id", building.id), ("on", "\(building.standsOn)"), ("name", building.name), ("price", building.price.map { "\($0)" }),
                     ("money", "\(building.money)"), ("power", building.power > 0 ? "\(building.power)" : nil),
-                ], children: [Self.influencesTag(building.influences)] + (building.provides.map { [Self.providesTag($0)] } ?? []) + [Self.dealTag(building.deal)]
+                ], children: [Self.influencesTag(building.influences)] + (building.provides.map { [Self.providesTag($0)] } ?? []) + [Self.dealTag(building.deal)] + unlockTags(building.id)
                     + (building.drawing.flatMap(art).map { [XMLTag("art", [("drawings", $0)])] } ?? []) + tags(building.notes))
             }),
             ("infrastructure", [
@@ -1095,6 +1127,15 @@ extension CityDefinitions {
     private static func dealTag(_ deal: DealSpec?) -> XMLTag {
         XMLTag("deal", [("petitioner", deal?.petitioner), ("fee", "\(deal?.fee ?? 0)"), ("rating", (deal?.rating ?? 0) == 0 ? nil : deal.map { "\($0.rating)" })], children: [petitionTag(deal?.petition)])
     }
+
+    // Left out for what nothing locks, so rules without locks read as they did before there were any.
+    private func unlockTags(_ name: String) -> [XMLTag] {
+        guard let unlock = unlocks[name] else { return [] }
+        func attributes(_ need: UnlockSpec.Need) -> [(String, String?)] { [("when", need.condition.rawValue), Self.attribute(of: need.limit)] }
+        return [XMLTag("unlock", attributes(unlock.needs[0]) + [("months", "\(unlock.months)")], children: unlock.needs.dropFirst().map { XMLTag("and", attributes($0)) })]
+    }
+
+    private func unlockTags(of use: TileUse) -> [XMLTag] { UnlockSpec.name(of: use).map(unlockTags) ?? [] }
 
     static func attribute(of limit: ConditionLimit) -> (String, String?) {
         switch limit {

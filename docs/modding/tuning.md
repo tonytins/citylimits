@@ -230,6 +230,7 @@ A `<building>` is one the engine doesn't have. Give an `id` of your own to add o
 | `<provides>` | What it does for [a public service](#public-services) | At most one |
 | `<art>` | How it looks on the map, on its button, and in the Query window: `drawings` names a PNG in the mod's folder, 48 by 48 pixels, or 32 by 32 for a `smallBuilding`. Without one it looks like a hospital, or a small one like a solar panel, with its first letter on the button. An empty `<art/>` takes it away | At most one |
 | `<deal>` | Someone's offer to put one in the city for free; see [below](#deals) | At most one |
+| `<unlock>` | What a city has to be before it can build one; see [Unlocks](#unlocks) | At most one |
 
 It isn't one of the city's hospitals, though it burns, is bulldozed, and is repaired like one. A city can use up to 255 zone types and buildings together, and the definitions hold up to 64 buildings. Without the mod, a city's buildings stand there doing nothing, and are back once it is.
 
@@ -265,6 +266,32 @@ A `<deal>` is somebody's offer to put a building in the city at no cost. It come
 A city is offered a building only while it has none of that kind, and needs 2,000 people, as for any petition. One with a `price` besides can be bought as well, and bulldozing it costs the fee either way. A `<deal>` replaces the whole of the one there.
 
 The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTrouble`, with a `priority` of 51, ahead of the other petitions of a city short of money, a fee of $500, and a `rating` of -6.
+
+## Unlocks
+
+```xml
+<building id="clock-tower" on="hospital" name="Clock tower" price="400">
+  <unlock when="population" above="4999" months="12">
+    <and when="crime" below="40"/>
+  </unlock>
+</building>
+```
+
+An `<unlock>` keeps a building locked until the city has earned it: here, with a year of 5,000 people or more and little crime. It goes in a `<building>`, a `<plant>`, a `<service>`, or a `<facility>`. The base game locks nothing yet. Added in 1.0.700; an older CityLimits leaves it out, so its buildings are open from the start.
+
+| In `<unlock>` | What it says | Limits |
+|---|---|---|
+| `when`, `above`, `below`, `is` | What has to be so of the city | As [a petition's](#when-residents-ask-for-one), without `never`. `always` takes away a lock that's there |
+| `months` | For how many months in a row | 1 to 120; 1 when left out |
+| `<and>` | Something else that has to be so at the same time, with a `when` of its own | 8 conditions in all |
+
+The city looks once a month, and a month that falls short starts the count over. What's unlocked stays so, whatever becomes of the city. An `<unlock>` replaces the whole of the one there, and an entry without one leaves it alone.
+
+- An empty town has no crime, pollution, or traffic, so give those an `<and when="population" above="4999"/>` too.
+- A city that has the building when it's opened has unlocked it, so your mod doesn't lock what someone has built.
+- A [deal](#deals) for a locked building waits until it's unlocked.
+- The scenario editor isn't held to any of it.
+- Don't lock the only way to get by. A city with both power plants locked can't begin.
 
 ## Public services
 

@@ -57,6 +57,7 @@ extension CitySimulation {
         if var rating = try fields("rating") { city.rating = try rating.readRating() }
         if var challenge = try fields("challenge") { city.challenge = try Challenge.restore(&challenge) }
         if var unlocks = try fields("unlocks") { city.unlocks = try unlocks.readUnlocks() }
+        city.earnWhatStands()
         if var mods = try fields("usedMods") { (city.keptMods, city.scriptMemories, city.modQuestions) = try mods.readUsedMods() }
         if resume == nil { city.tracePowerNow() }
         try resume?.restoreRunning(city)

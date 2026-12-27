@@ -108,7 +108,7 @@ What a script says to the mayor changes nothing in the city, so it's no command.
 
 ## Unlocks
 
-Only the groundwork is here, for 1.0.7xx: `CityUnlocks` keeps what a city has unlocked, and `UnlockSpec` says what it takes, in the conditions petitions use. No spec file can say one yet, so nothing is locked.
+A building's `<unlock>` says what a city has to be to build it, in the conditions petitions use. That's an `UnlockSpec`, kept in `CityDefinitions.unlocks` by name, so a mod can lock the engine's own buildings as well as its own. `CityUnlocks` keeps what a city has unlocked, and looks at the rest once a month. `CityBuilder` refuses what's locked as it plans a stroke, so a player's click, a region, and a replay are all held to it, and the scenario editor, which builds for free, isn't. The base game locks nothing yet. [Unlocks](./modding/tuning.md#unlocks) is the page for modders.
 
 ## Rules, files, and mods
 

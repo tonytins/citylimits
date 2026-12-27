@@ -136,6 +136,7 @@
   <!-- Buildings -->
   <xs:complexType name="plant">
     <xs:all>
+      <xs:element name="unlock" type="unlock" minOccurs="0"/>
       <xs:element name="description" type="line" minOccurs="0"/>
       <xs:element name="readings" type="readings" minOccurs="0"/>
     </xs:all>
@@ -151,6 +152,7 @@
   </xs:complexType>
   <xs:complexType name="service">
     <xs:all>
+      <xs:element name="unlock" type="unlock" minOccurs="0"/>
       <xs:element name="description" type="line" minOccurs="0"/>
       <xs:element name="readings" type="readings" minOccurs="0"/>
     </xs:all>
@@ -187,6 +189,7 @@
   <xs:complexType name="facility">
     <xs:all>
       <xs:element name="influences" type="influences" minOccurs="0"/>
+      <xs:element name="unlock" type="unlock" minOccurs="0"/>
       <xs:element name="description" type="line" minOccurs="0"/>
       <xs:element name="readings" type="readings" minOccurs="0"/>
     </xs:all>
@@ -250,6 +253,7 @@
           </xs:attribute>
         </xs:complexType>
       </xs:element>
+      <xs:element name="unlock" type="unlock" minOccurs="0"/>
       <xs:element name="description" type="line" minOccurs="0"/>
       <xs:element name="readings" type="readings" minOccurs="0"/>
     </xs:all>
@@ -304,7 +308,28 @@
       <xs:minLength value="1"/><xs:maxLength value="12"/>
     </xs:restriction>
   </xs:simpleType>
-  <!-- What a petition, an advisor's topic, or a mod's news can wait for. -->
+  <!-- What a city has to be before it can build one, all at once, and for how many months in a row. always takes a lock away. -->
+  <xs:complexType name="unlock">
+    <xs:sequence>
+      <xs:element name="and" minOccurs="0" maxOccurs="7">
+        <xs:complexType><xs:attributeGroup ref="newsWhen"/></xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="when" use="required">
+      <xs:simpleType>
+        <xs:union memberTypes="condition">
+          <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="always"/></xs:restriction></xs:simpleType>
+        </xs:union>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="above" type="xs:integer"/>
+    <xs:attribute name="below" type="xs:integer"/>
+    <xs:attribute name="is" type="numbers"/>
+    <xs:attribute name="months" default="1">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="120"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <!-- What a petition, an advisor's topic, a mod's news, or an unlock can wait for. -->
   <xs:simpleType name="condition">
     <xs:union memberTypes="cityCondition coverCondition"/>
   </xs:simpleType>

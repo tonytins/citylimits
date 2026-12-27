@@ -211,6 +211,7 @@ public final class CitySimulation {
         neighbours = CityNeighbours(map: map, seed: seed)
         growth = ZoneGrowth(map: map, trips: trips, definitions: definitions, demand: demand, maps: maps, community: community, hazards: hazards)
         builder.isOffered = { [unowned self] id in openDeals.contains { $0.id == Petition.dealID(of: id) } }
+        builder.isUnlocked = { [unowned self] name in isUnlocked(name) }
     }
 
     /// Makes the city one of its own, apart from the one it was copied from.

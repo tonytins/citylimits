@@ -676,6 +676,8 @@ public enum ToolText: String, TextKey {
     case tooManyZoneTypes
     case buildingMissing
     case notForSale
+    /// The city hasn't earned the building.
+    case locked
     case builtBuilding
     /// Several small buildings, laid by one drag.
     case builtBuildings
