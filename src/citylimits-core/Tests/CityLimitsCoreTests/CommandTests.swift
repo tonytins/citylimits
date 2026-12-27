@@ -25,6 +25,7 @@ struct CityCommandTests {
         (.declinePetition("smokeDetectors"), "petition smokeDetectors decline"), (.allowPetition("smokeDetectors"), "petition smokeDetectors allow"),
         (.acceptOffer, "offer accept"),
         (.declineOffer, "offer decline"),
+        (.makeDeal(.south, .citySells, power: 150), "deal south sell 150"),
         (.withdrawOffer, "offer withdraw"),
         (.breakDeal(.west), "breakdeal west"),
         (.rename("New  Port Town"), "rename New  Port Town"),

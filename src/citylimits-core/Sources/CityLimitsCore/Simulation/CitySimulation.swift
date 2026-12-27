@@ -984,14 +984,6 @@ public final class CitySimulation {
 
     // MARK: Neighbours
 
-    /// Takes the offer on the table, and says whether there was one.
-    @discardableResult
-    func acceptOffer() -> Bool {
-        guard let deal = neighbours.accept(at: tickCount) else { return false }
-        tell(.accepted, deal.side, deal.kind, deal.power, deal.money)
-        return true
-    }
-
     /// Turns the offer on the table down, and says whether there was one.
     @discardableResult
     func declineOffer() -> Bool {
@@ -1059,21 +1051,24 @@ public final class CitySimulation {
         onEvent?(.grew(people: last.people, money: money))
     }
 
-    // Each month the deals that are over end; every six months, offset from the petitions, a
-    // neighbour with a power line to the city may offer one, unless an offer still stands.
+    // Each month the deals that are over end, and a neighbour whose deal soon will may ask to go on; every
+    // six months, offset from the petitions, one with a power line to the city may offer another. None does
+    // while an offer still stands.
     private func dealWithNeighbours() {
         endContracts()
         for deal in neighbours.expire(at: tickCount) { tell(.ended, deal.side, deal.kind, deal.power, deal.money) }
-        if cityTime % (CityCalendar.countsPerMonth * 6) == CityCalendar.countsPerMonth * 3,
+        if let offer = neighbours.askToRenew(at: tickCount) { tell(.renewal, offer.side, offer.kind, offer.power, offer.money) }
+        let halfYear = CityCalendar.countsPerMonth * 6
+        if cityTime % halfYear == CityCalendar.countsPerMonth * 3,
             let offer = neighbours.propose(
                 population: census.cityPopulation, brownedOut: power.isBrownedOut, capacity: power.capacity,
-                used: power.poweredTileCount, at: tickCount)
+                used: power.poweredTileCount, turn: cityTime / halfYear, at: tickCount)
         {
             tell(.offer, offer.side, offer.kind, offer.power, offer.money)
         }
     }
 
-    private func tell(_ kind: NeighbourNewsKind, _ side: Side, _ deal: DealKind, _ power: Int, _ money: Int) {
+    func tell(_ kind: NeighbourNewsKind, _ side: Side, _ deal: DealKind, _ power: Int, _ money: Int) {
         onEvent?(.neighbour(NeighbourNews(neighbour: neighbours.neighbour(side), kind: kind, deal: deal, power: power, money: money)))
     }
 

@@ -419,6 +419,7 @@ public enum NeighbourText: String, TextKey {
     case title
     case power
     case answer
+    case discuss
     case place
     case people
     case peopleAndMayor
@@ -442,12 +443,13 @@ public enum NeighbourText: String, TextKey {
     case goBack
     case found
     case until
+    case asksToRenew
     case forYears
     case total
 
     public var variables: Int {
         switch self {
-        case .people, .stopsShort, .sellsPower, .buysPower, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell, .until, .forYears, .total: 1
+        case .people, .stopsShort, .sellsPower, .buysPower, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell, .until, .asksToRenew, .forYears, .total: 1
         case .place, .peopleAndMayor, .partly, .dealWith, .moneyCrossed: 2
         default: 0
         }
@@ -459,7 +461,6 @@ public enum NeighbourText: String, TextKey {
 public enum DealText: String, TextKey {
     public static let table = 13
 
-    case message
     case title
     case offerToSell
     case offerToBuy
@@ -488,15 +489,43 @@ public enum DealText: String, TextKey {
     case notEnoughMoney
     case dealOver
     case noCityThere
+    /// Discussing a deal: what the neighbour says, what the mayor asks for, and what the advisor makes of it.
+    case mayorOf
+    case wouldSell
+    case wouldBuy
+    case terms
+    case wouldRenew
+    case renewTerms
+    case tooFewPeople
+    case holdsGrudge
+    case noLine
+    case nothingToSell
+    case noPowerToSpare
+    case cityThereNow
+    case itCosts
+    case itEarns
+    case yearly
+    case yearlyMore
+    case neverMind
+    case notNow
+    case lightsUp
+    case notNeeded
+    case runsAtALoss
+    case nothingSpare
+    case roomToGrow
+    case sellsInTheDark
+    case leavesLittle
+    case earnsItsKeep
 
     public var variables: Int {
         switch self {
+        case .mayorOf, .wouldRenew, .nothingToSell, .lightsUp, .notNeeded, .runsAtALoss, .nothingSpare, .roomToGrow, .sellsInTheDark, .leavesLittle, .earnsItsKeep: 1
+        case .wouldSell, .wouldBuy, .terms, .renewTerms, .tooFewPeople, .holdsGrudge, .noLine, .yearly, .yearlyMore: 2
         case .title, .breakTitle, .sendTitle, .tooMuch, .notSent, .powerTitle, .badPower, .badMoney, .badYears: 1
         case .sendFunds, .contractBreakCost: 2
         case .breakCost, .contractTooDear, .plants: 3
         case .offerToSell, .offerToBuy: 4
         case .contractMessage: 5
-        case .message: 9
         default: 0
         }
     }
@@ -864,6 +893,7 @@ public enum NewsText: String, TextKey {
     case ordinanceMoved
     case offerToSell
     case offerToBuy
+    case asksToRenew
     case dealDeclined
     case dealEnded
     case dealBroken
@@ -888,7 +918,7 @@ public enum NewsText: String, TextKey {
         switch self {
         case .lendersFirst, .loansCaughtUp, .stillCut: 1
         case .petition, .ordinanceMoved, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed, .unlockedByGrowth, .grew: 3
-        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent, .unlocked: 2
+        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .asksToRenew, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent, .unlocked: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }

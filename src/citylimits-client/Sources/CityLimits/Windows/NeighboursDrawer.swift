@@ -64,7 +64,7 @@ final class NeighboursDrawer {
     var onBreakDeal: ((Side) -> Void)?
     /// Asked to send money to the real city on a side.
     var onSendMoney: ((Side) -> Void)?
-    /// Asked for power: to answer a neighbour's offer, or to offer a real city a contract.
+    /// Asked for power: to answer a neighbour's offer, to discuss a deal with one, or to offer a real city a contract.
     var onPower: ((Side) -> Void)?
     /// The quarter the city has, in a region.
     var home: RegionLand.Quarter?
@@ -244,8 +244,8 @@ final class NeighboursDrawer {
 
         let (isDealing, isAsking) = (isDealing(side), isAsking(side))
         view.setHidden(!isDealing || !orders.canBeGiven, named: "break")
-        view.setHidden(isDealing || !orders.canBeGiven || !isReal && !isAsking, named: "power")
-        view.setText(gameText.string(isAsking ? NeighbourText.answer : .power), named: "power")
+        view.setHidden(isDealing && !isAsking || !orders.canBeGiven, named: "power")
+        view.setText(gameText.string(isAsking ? NeighbourText.answer : isReal ? .power : .discuss), named: "power")
         view.setHidden(!isReal || !orders.canBeGiven, named: "send")
     }
 
@@ -297,7 +297,8 @@ final class NeighboursDrawer {
             line(kind, Figures.count(power), money, buying: buying, selling: selling, lasts: gameText.string(NeighbourText.forYears, years))
         }
         if let deal = neighbours.deal(with: side) {
-            let terms = standing(deal.kind, Figures.count(deal.power), deal.money, endStep: deal.endStep)
+            var terms = standing(deal.kind, Figures.count(deal.power), deal.money, endStep: deal.endStep)
+            if isAsking(side) { terms.lasts = gameText.string(NeighbourText.asksToRenew, terms.lasts) }
             // A deal from before a real city came is still with the one that made it.
             guard regionCity(at: .side(side)) != nil else { return terms }
             return (gameText.string(NeighbourText.dealWith, neighbours.neighbour(side).name, terms.text), terms.money, terms.lasts)

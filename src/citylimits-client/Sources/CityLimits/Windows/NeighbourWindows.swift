@@ -3,7 +3,7 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// A neighbour's offer of power, made up or a real city's, in a modal window over whatever opened it.
+/// A real city's offer of a power contract, in a modal window over whatever opened it. A made-up neighbour's opens `DiscussWindow`.
 @MainActor
 final class DealWindow {
     let frame: WindowFrame
@@ -17,25 +17,6 @@ final class DealWindow {
     init(orders: CityOrders) {
         self.orders = orders
         frame = Interface.frame(view)
-    }
-
-    /// Opens the offer standing, if there is one.
-    func open(in windows: WindowManager) {
-        let neighbours = city.neighbours
-        guard let offer = neighbours.offer else { return }
-        let neighbour = neighbours.neighbour(offer.side)
-        let (name, cityName) = (neighbour.name, city.name)
-        let people = Figures.count(neighbour.population(beside: city.census.cityPopulation))
-        let what = offer.kind == .cityBuys
-            ? gameText.string(DealText.offerToSell, name, cityName, Figures.count(offer.power), Figures.money(offer.money))
-            : gameText.string(DealText.offerToBuy, name, Figures.count(offer.power), cityName, Figures.money(offer.money))
-        frame.title = gameText.string(DealText.title, name)
-        view.setWrapped(
-            gameText.string(
-                DealText.message, name, people, offer.side.title, what, offer.years, name, name, CityNeighbours.grudgeYears,
-                Int(PlayerTime.offerSeconds / 60)),
-            named: "message")
-        ask(accept: .acceptOffer, decline: .declineOffer, in: windows)
     }
 
     /// Opens the offer of a contract from the real city on a side, if it has made one.
@@ -236,9 +217,10 @@ extension CommandRefusal {
         case .notEnoughMoney: .notEnoughMoney
         case .noDeal: .dealOver
         case .noCityThere: .noCityThere
+        case .notEnoughPower: .noPowerToSpare
         case .badName, .taxRateOutOfRange, .fundingOutOfRange, .noService, .ordinanceUnchanged, .noPetition, .badNeighbour, .badAmount, .treasuryFull, .badTerms,
             .noLender, .loanStanding, .loanOverdue, .disasterUnderWay, .noLoan, .nothingToUndo, .nothingToRedo, .modNotMissing, .badEffect, .tooManyEffects, .noEffect,
-            .fundsOutOfRange, .ratingOutOfRange, .nothingToStrike, .notLocked: nil
+            .fundsOutOfRange, .ratingOutOfRange, .nothingToStrike, .notLocked, .realCityThere, .tooFewPeople, .holdsGrudge: nil
         }
         return text.map { gameText.string($0) }
     }

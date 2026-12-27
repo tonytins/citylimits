@@ -16,7 +16,7 @@
 15.help ^run 12: cheat, that many months at once; stop ends it^
 16.help ^fps: shows or hides the frame rate^
 17.help ^clear: empties the console^
-18.help ^The city's own: tax, funding, build, ordinance, taxcut, petition, offer, breakdeal, borrow, payoff, rename, mayor, disasters, undo, redo^
+18.help ^The city's own: tax, funding, build, ordinance, taxcut, petition, offer, deal, breakdeal, borrow, payoff, rename, mayor, disasters, undo, redo^
 
 20.done ^Done^
 21.built ^Done, for %s^

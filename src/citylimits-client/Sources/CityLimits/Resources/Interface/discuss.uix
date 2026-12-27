@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A deal for power with a made-up neighbour: what its mayor says, on a pale panel beside their portrait,
+     what the city asks for and what that comes to, what the advisor for power makes of it, and the answers.
+     The game fills in the portraits and the words, and makes the window as high as they need. There's a slider
+     for each way the power can go, as each has a most of its own, and only one is there at a time. -->
+<UIScript version="1">
+  <Window width="440" height="376"/>
+
+  <String name="want" table="13" index="52"/>
+  <String name="buy" table="13" index="53"/>
+  <String name="sell" table="13" index="54"/>
+  <String name="amount" table="13" index="11"/>
+  <String name="decline" table="13" index="1"/>
+  <String name="makeDeal" table="13" index="61"/>
+
+  <!-- Behind the mayor's words, and as high as the game makes it, and behind the advisor's. -->
+  <Box name="panel" x="124" y="12" width="304" height="0"/>
+  <Box name="opinionPanel" around="opinionRow" padding="6"/>
+
+  <VStack name="page" x="12" y="12" width="416" spacing="10">
+    <HStack name="talk" spacing="0">
+      <VStack name="who" width="100" spacing="6">
+        <Visual name="mayor" width="100" height="100"/>
+        <Text name="name" style="dim" alignment="center" overflow="wrap"/>
+      </VStack>
+      <VStack name="gap" width="22"/>
+      <VStack name="said" spacing="10">
+        <VStack name="top"/>
+        <Text name="words" style="figure" overflow="wrap"/>
+        <VStack name="bottom"/>
+      </VStack>
+      <VStack name="edge" width="10"/>
+    </HStack>
+  </VStack>
+
+  <VStack name="figures" x="18" y="150" edgeOffsetBottom="60" width="404" spacing="12">
+    <HStack name="wantRow" spacing="12" align="center">
+      <Text name="wantLabel" width="92" style="heading" string="want"/>
+      <Button name="buy" width="104" height="24" string="buy" style="option"/>
+      <Button name="sell" width="104" height="24" string="sell" style="option"/>
+    </HStack>
+    <HStack name="amountRow" spacing="12" align="center">
+      <Text name="amountLabel" width="92" style="heading" string="amount"/>
+      <Slider name="buyPower" width="208" height="14" minValue="50" maxValue="300" step="50"/>
+      <Slider name="sellPower" width="208" height="14" minValue="50" maxValue="500" step="50"/>
+      <Text name="amount" style="value" alignment="right"/>
+    </HStack>
+    <HStack name="moneyRow" spacing="12" align="center">
+      <Text name="moneyLabel" width="92" style="heading"/>
+      <Text name="money" style="value"/>
+    </HStack>
+    <HStack name="opinionRow" spacing="12" align="center">
+      <Visual name="advisor" width="36" height="46"/>
+      <Text name="opinion" style="figure" overflow="wrap"/>
+    </HStack>
+  </VStack>
+
+  <!-- Enter presses none of these, as each has a price but the one Escape does, which leaves an offer for later. -->
+  <Form name="keys" cancel="cancel">
+    <HStack name="answers" x="12" y="340" edgeOffsetBottom="12" width="416" spacing="8">
+      <Button name="decline" width="100" height="24" string="decline" style="button"/>
+      <HStack name="space"/>
+      <Button name="cancel" width="100" height="24" style="button"/>
+      <Button name="makeDeal" width="100" height="24" string="makeDeal" style="primary"/>
+    </HStack>
+  </Form>
+</UIScript>

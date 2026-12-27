@@ -97,6 +97,55 @@ extension GameText {
         return (Self.filling(string(AdvisorText.borrowing), values), Self.filling(string(view) + "\n\n" + string(AdvisorText.loanWarning), values))
     }
 
+    /// What a neighbour says to a deal: why there can't be one, or its terms.
+    public func words(onDealWith side: Side, _ kind: DealKind, power: Int, in city: CitySimulation) -> String {
+        func month(at step: Int) -> String {
+            let date = CityCalendar.date(at: step / CityCalendar.stepsPerCount)
+            return string(SharedText.month, date.month, date.year)
+        }
+        let neighbours = city.neighbours
+        switch city.refusalToDeal(on: side) {
+        case .tooFewPeople: return string(DealText.tooFewPeople, NewsDesk.grouped(CityNeighbours.dealPopulation), city.name)
+        case .holdsGrudge: return string(DealText.holdsGrudge, city.name, month(at: neighbours.grudgeUntil(side)))
+        case .linesDontMeet: return string(DealText.noLine, title(of: side), city.name)
+        case .dealStanding: return string(DealText.dealStanding)
+        case .realCityThere: return string(DealText.cityThereNow)
+        default: break
+        }
+        if kind == .citySells && city.mostPower(kind, on: side) == 0 { return string(DealText.nothingToSell, city.name) }
+        let renewed = neighbours.asksToRenew(side) ? neighbours.deal(with: side) : nil
+        let (amount, money) = (NewsDesk.grouped(power), "$" + NewsDesk.grouped(CityNeighbours.price(kind, power)))
+        let opening = if let renewed, renewed.kind == kind, renewed.power == power {
+            string(DealText.wouldRenew, month(at: renewed.endStep))
+        } else {
+            kind == .cityBuys ? string(DealText.wouldSell, amount, money) : string(DealText.wouldBuy, money, amount)
+        }
+        return opening + "\n\n" + string(renewed == nil ? DealText.terms : .renewTerms, CityNeighbours.termYears, CityNeighbours.grudgeYears)
+    }
+
+    private func title(of side: Side) -> String {
+        switch side {
+        case .north: string(SharedText.north)
+        case .east: string(SharedText.east)
+        case .south: string(SharedText.south)
+        case .west: string(SharedText.west)
+        }
+    }
+
+    /// What the advisor who looks after the city's power makes of a deal.
+    public func opinion(onDealWith side: Side, _ kind: DealKind, power: Int, in city: CitySimulation) -> String {
+        switch city.dealAdvice(on: side, kind, power: power) {
+        case .lightsUp: string(DealText.lightsUp, city.name)
+        case .notNeeded(let spare): string(DealText.notNeeded, NewsDesk.grouped(spare))
+        case .runsAtALoss(let money): string(DealText.runsAtALoss, "$" + NewsDesk.grouped(money))
+        case .nothingSpare: string(DealText.nothingSpare, city.name)
+        case .roomToGrow(let spare): string(DealText.roomToGrow, NewsDesk.grouped(spare))
+        case .sellsInTheDark: string(DealText.sellsInTheDark, city.name)
+        case .leavesLittle(let left): string(DealText.leavesLittle, NewsDesk.grouped(left))
+        case .earnsItsKeep(let left): string(DealText.earnsItsKeep, NewsDesk.grouped(left))
+        }
+    }
+
     /// A petition as its window tells it: who asks, for whom if they say, for what, and in what words.
     public func words(for petition: Petition, in city: CitySimulation, mayor: String) -> (petitioner: String, group: String?, wanted: String, plea: String) {
         let petitioner = city.definitions.petitioner(for: petition), games = petitioner.flatMap { BaseGame.bundled.petitioner($0.id) }

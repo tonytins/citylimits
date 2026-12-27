@@ -98,14 +98,14 @@ struct InterfaceTests {
 
     // Enter pressed out of habit mustn't delete, spend, or agree to anything.
     @Test func enterAnswersNoQuestionThatCostsSomething() throws {
-        for name in ["confirm", "changemods", "deal", "deletephoto", "elect", "loan", "modsheet", "petition"] {
+        for name in ["confirm", "changemods", "deal", "deletephoto", "discuss", "elect", "loan", "modsheet", "petition"] {
             let script = try Self.script(name)
             #expect(script.forms.allSatisfy { $0.defaultButton == nil }, "\(name).uix")
         }
     }
 
     @Test func escapeKeepsThingsAsTheyAre() throws {
-        for (name, button) in [("confirm", "no"), ("deletephoto", "cancel"), ("leave", "cancel"), ("loan", "cancel"), ("gamemenu", "resume")] {
+        for (name, button) in [("confirm", "no"), ("deletephoto", "cancel"), ("leave", "cancel"), ("loan", "cancel"), ("discuss", "cancel"), ("gamemenu", "resume")] {
             #expect(try Self.script(name).forms.map(\.cancelButton) == [button], "\(name).uix")
         }
         // Declining a neighbour has a price, so Escape only closes the window.

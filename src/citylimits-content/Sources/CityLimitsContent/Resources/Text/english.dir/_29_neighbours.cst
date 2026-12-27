@@ -4,6 +4,7 @@
 2.break ^Break^
 3.power ^Power^
 4.answer ^Answer^
+35.discuss ^Discuss a Deal^
 5.place ^%s, to the %s^
 6.people ^%s people^
 7.peopleAndMayor ^%s people · %s^
@@ -26,6 +27,7 @@
 30.deals ^Deals^
 31.yearly ^A year^
 32.until ^To %s^
+36.asksToRenew ^%s, and asks to renew^
 33.forYears ^For %s years^
 34.total ^%s people in all^
 

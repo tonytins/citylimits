@@ -135,6 +135,8 @@ public struct Offer: Hashable, Sendable {
 /// What the news about a neighbour is.
 public enum NeighbourNewsKind: Sendable {
     case offer
+    /// An offer to go on with a deal that's nearly over.
+    case renewal
     case accepted
     case declined
     case lapsed
@@ -182,6 +184,8 @@ public final class CityNeighbours {
     var grudgeUntil = [0, 0, 0, 0]
     /// Whether a deal whose term is up starts another on the same terms, which is a cheat.
     public internal(set) var renewsDeals = false
+    /// The sides whose neighbour has asked to go on with the deal there, which is asked once.
+    var renewalsAsked: Set<Side> = []
     /// The region's cities, on the sides that have one.
     public internal(set) var nextDoor: [Side: CityNextDoor] = [:]
     /// What has been sent and received, on the sides where anything has.
@@ -211,6 +215,9 @@ public final class CityNeighbours {
 
     /// Whether a neighbour won't deal for a while after the city broke a deal with it.
     public func holdsGrudge(_ side: Side, at step: Int) -> Bool { step < grudgeUntil[side.rawValue] }
+
+    /// The step until which it won't.
+    public func grudgeUntil(_ side: Side) -> Int { grudgeUntil[side.rawValue] }
 
     /// What runs off the map on one side.
     public func connections(to side: Side) -> Connections {
@@ -304,12 +311,13 @@ public final class CityNeighbours {
         }
         let ended = deals.filter { step >= $0.endStep }
         deals.removeAll { step >= $0.endStep }
+        renewalsAsked.subtract(ended.map(\.side))
         return ended
     }
 
     /// A neighbour with a power line to the city offers to sell it power in a brownout, or to buy
-    /// its spare.
-    func propose(population: Int, brownedOut: Bool, capacity: Int, used: Int, at step: Int) -> Offer? {
+    /// its spare. Those who could take turns, by `turn`, which goes up by one each time.
+    func propose(population: Int, brownedOut: Bool, capacity: Int, used: Int, turn: Int = 0, at step: Int) -> Offer? {
         guard offer == nil, population >= Self.dealPopulation else { return nil }
         let spare = capacity - used
         let (kind, power): (DealKind, Int)
@@ -320,27 +328,17 @@ public final class CityNeighbours {
         } else {
             return nil
         }
-        guard let neighbour = all.first(where: {
-            nextDoor[$0.side] == nil && deal(with: $0.side) == nil && !holdsGrudge($0.side, at: step) && connections(to: $0.side).contains(.power)
-        }) else { return nil }
-        let money = power / 100 * (kind == .cityBuys ? Self.buyPricePer100 : Self.sellPricePer100)
-        offer = Offer(
-            side: neighbour.side, kind: kind, power: power, money: money, years: Self.termYears,
-            expiresStep: step + Self.offerCounts * CityCalendar.stepsPerCount)
+        let willing = Side.allCases.filter {
+            nextDoor[$0] == nil && deal(with: $0) == nil && !holdsGrudge($0, at: step) && connections(to: $0).contains(.power)
+        }
+        guard !willing.isEmpty else { return nil }
+        offer = newOffer(willing[turn % willing.count], kind, power, at: step)
         return offer
-    }
-
-    func accept(at step: Int) -> Deal? {
-        guard let open = offer else { return nil }
-        let deal = Deal(side: open.side, kind: open.kind, power: open.power, money: open.money, endStep: step + open.years * CityCalendar.stepsPerYear)
-        deals.append(deal)
-        offer = nil
-        return deal
     }
 
     /// What there is to tell of an offer.
     public func news(of offer: Offer) -> NeighbourNews {
-        NeighbourNews(neighbour: neighbour(offer.side), kind: .offer, deal: offer.kind, power: offer.power, money: offer.money)
+        NeighbourNews(neighbour: neighbour(offer.side), kind: asksToRenew(offer.side) ? .renewal : .offer, deal: offer.kind, power: offer.power, money: offer.money)
     }
 
     /// Takes the offer off the table, whoever it was that let it go.
@@ -351,6 +349,7 @@ public final class CityNeighbours {
 
     func breakDeal(with side: Side, at step: Int) -> Deal? {
         guard let index = deals.firstIndex(where: { $0.side == side }) else { return nil }
+        renewalsAsked.remove(side)
         grudgeUntil[side.rawValue] = step + Self.grudgeYears * CityCalendar.stepsPerYear
         return deals.remove(at: index)
     }

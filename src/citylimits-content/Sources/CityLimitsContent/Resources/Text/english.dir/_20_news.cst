@@ -6,6 +6,7 @@
 29.ordinanceMoved ^%s Moves %s To %s^
 4.offerToSell ^%s Offers %s %s Tiles Of Power For %s A Year^
 5.offerToBuy ^%s Offers To Buy %s Tiles Of %s's Spare Power For %s A Year^
+33.asksToRenew ^%s Asks To Renew Power Deal With %s^
 7.dealDeclined ^%s Turns Down %s's Offer^
 9.dealEnded ^%s's Power Deal With %s Ends^
 10.dealBroken ^%s Breaks Power Deal With %s^

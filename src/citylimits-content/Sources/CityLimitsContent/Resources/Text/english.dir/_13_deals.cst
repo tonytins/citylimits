@@ -1,9 +1,8 @@
-// A neighbour's offer of a power deal, the question before one is broken, sending money, and power
+// Deals for power with the neighbours, the question before one is broken, sending money, and power
 // contracts with the cities of a region.
 
 1.decline ^Decline^
 2.accept ^Accept^
-3.message ^%s, a city of %s to the %s, has written to city hall. %s The deal runs %s years, while the power line to %s stands. Breaking it costs a year's money, and %s won't deal again for %s years. Offers stand for %s minutes of play.^
 4.title ^A Deal from %s^
 5.offerToSell ^%s offers to sell %s %s tiles of power, for %s a year.^
 6.offerToBuy ^%s offers to buy %s tiles of %s's spare power, for %s a year.^
@@ -42,3 +41,39 @@
 39.notEnoughMoney ^The city can't afford that^
 40.dealOver ^The deal is already over^
 41.noCityThere ^There's no city there^
+71.cityThereNow ^A city of the region's is there now^
+70.noPowerToSpare ^There isn't the power to spare^
+
+// Discussing a deal with a made-up neighbour, whose own words these are. They speak for their city.
+42.mayorOf ^Mayor of %s^
+43.wouldSell ^We have power to spare, and the lines are already up. %s would come to %s a year.^
+44.wouldBuy ^We could use the power, and the lines are already up. We'd pay %s a year for %s.^
+45.terms ^That's for %s years. Leaving early costs a year's money, and we wouldn't deal again for %s years.^
+46.wouldRenew ^Our deal runs out in %s, and we'd sooner carry on.^
+47.renewTerms ^That's for %s years more. Leaving early costs a year's money, and we wouldn't deal again for %s years.^
+48.tooFewPeople ^We only sign with cities of %s people or more. Come back when %s has them.^
+49.holdsGrudge ^You broke our last deal. We won't sign another with %s before %s.^
+50.noLine ^There's no power line between us. Run one off the %s edge of %s, and we'll talk.^
+51.nothingToSell ^We'd buy, but %s has no power to spare.^
+
+// What the mayor asks for, and what it comes to.
+52.want ^I want to^
+53.buyPower ^Buy Power^
+54.sellPower ^Sell Power^
+55.itCosts ^It costs^
+56.itEarns ^It earns^
+57.yearly ^%s a year, for %s years^
+58.yearlyMore ^%s a year, for %s more years^
+59.neverMind ^Never Mind^
+60.notNow ^Not Now^
+61.makeDeal ^Make Deal^
+
+// What the advisor for power makes of it.
+62.lightsUp ^Parts of %s are dark, and there's no quicker power than this. I'd sign it, then plan a plant.^
+63.notNeeded ^We'd have %s power spare without this. It buys nothing but company.^
+64.runsAtALoss ^With this, the city would lose %s a year.^
+65.nothingSpare ^Without this, %s has no power spare, and the next zone stays dark.^
+66.roomToGrow ^We'd have %s power spare without this. It gives us room to build.^
+67.sellsInTheDark ^Parts of %s are dark, and this sends power away. I'd let it go.^
+68.leavesLittle ^That leaves us %s power spare, and a few new zones would use it.^
+69.earnsItsKeep ^We'd still have %s power spare. Power nobody uses earns nothing.^

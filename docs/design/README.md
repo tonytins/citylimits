@@ -131,6 +131,8 @@ The map has the city in the middle, and each neighbour a third of the map across
 
 The neighbour chosen is outlined, with its people, what joins it to the city, and any deal below: what's bought or sold, what it comes to in a year, and when it ends. One that has made an offer says so on the map, in place of its people, and one with a deal has a bolt beside its name.
 
+Discuss a Deal opens a window with the neighbour's mayor (`Windows/DiscussWindow.swift`), whoever starts it: what they say, whether to buy or sell, a slider for how much, what it comes to, and what the advisor for power makes of it. An offer opens on its own terms, and moving anything asks for others. When there's no deal to be had, the mayor says why, and Make Deal is grey. The mayor is a silhouette for now. A region's real city has contracts instead, in a window of their own.
+
 In a region, the other cities are on it as they stand, inside an outline of the region's own land: one beside each inner side, and one past the corner. A bright border marks a mayor who's in the region now. The buttons below go to the city chosen, found one where there's none, and open the chat.
 
 A player with no city on the screen, such as a new mayor or a spectator, has the region's four quarters in a window of the same size, with the same ways to its cities, and one out of the region.

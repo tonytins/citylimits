@@ -1,5 +1,15 @@
 # CityLimits Changelog
 
+## 1.0.710
+
+- **You can start a deal with a neighbour.** Choose one on the Neighbours map, then Discuss a Deal: buy or sell power, pick how much, and see what it comes to in a year and what your advisor makes of it. A neighbour that won't deal says why. You need 2,000 people and a power line to them.
+- **You can answer an offer with other terms.** Offers open in the same window, so you can move the slider before you agree.
+- **Neighbours ask to renew** in a deal's last year. The new ten years start when the old ones end, and the new terms start at once.
+- **Neighbours take turns making offers**, where the one to the north used to go first.
+- **A deal is paid for all of its power.** Selling 250 earned what 200 did. Deals you already have stay as they were.
+- **You can't agree to sell power you no longer have to spare.** The offer stands until it runs out.
+- **For the console and servers**, a new command: `deal east sell 100`. Mods' scripts hear in `on_offer` whether it `renews` a deal.
+
 ## 1.0.709
 
 - **A new city to look around**: Gingerbread Village, a young town of 7,220 beside a river, which runs on solar panels. It's in Load Game with Bridgeport.

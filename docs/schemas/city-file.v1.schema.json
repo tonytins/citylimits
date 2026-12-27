@@ -663,9 +663,16 @@
           },
           "maxItems": 4
         },
-        "renewsDeals": { "description": "Whether a deal whose term is up starts another on the same terms, a cheat. Added in 1.0.707.", "type": "boolean" }
+        "renewsDeals": { "description": "Whether a deal whose term is up starts another on the same terms, a cheat. Added in 1.0.707.", "type": "boolean" },
+        "renewalsAsked": {
+          "description": "The sides whose neighbour has asked to go on with the deal there. Added in 1.0.710.",
+          "type": "array",
+          "items": { "enum": ["north", "east", "south", "west"], "type": "string" },
+          "uniqueItems": true,
+          "maxItems": 4
+        }
       },
-      "required": ["deals", "offer", "grudgeUntil", "nextDoor", "money", "contracts", "renewsDeals"],
+      "required": ["deals", "offer", "grudgeUntil", "nextDoor", "money", "contracts", "renewsDeals", "renewalsAsked"],
       "additionalProperties": false
     },
     "challenge": {

@@ -44,6 +44,7 @@ final class CityScreen {
     private let loan: LoanWindow
     private let demand: DemandWindow
     private let deal: DealWindow
+    private let discuss: DiscussWindow
     private let sendMoney: SendMoneyWindow
     private let offer: PowerOfferWindow
     private let milestones: MilestonesDrawer
@@ -155,6 +156,7 @@ final class CityScreen {
         demand = DemandWindow(city: city)
         cityPanel = CityPanelWindow(orders: orders)
         deal = DealWindow(orders: orders)
+        discuss = DiscussWindow(orders: orders, portraits: portraits)
         sendMoney = SendMoneyWindow(orders: orders)
         offer = PowerOfferWindow(orders: orders)
         mayorWindow = MayorWindow(orders: orders)
@@ -164,7 +166,7 @@ final class CityScreen {
         budgetTrouble = city.budget.lastYear?.trouble
         newsDesk = NewsDesk(city: city, headlines: words.headlines)
         staying = [confirm.frame]
-        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, sendMoney.frame, offer.frame, mayorWindow.frame]
+        dimming = [confirm.frame, notice.frame, budget.frame, cityPanel.frame, deal.frame, discuss.frame, sendMoney.frame, offer.frame, mayorWindow.frame]
         drawers[ObjectIdentifier(cityPanel.frame)] = { [unowned self] bounds in cityPanel.draw(in: bounds) }
         drawers[ObjectIdentifier(demand.frame)] = { [unowned self] bounds in
             demand.frame.draw(in: bounds)
@@ -240,10 +242,15 @@ final class CityScreen {
         help.tips = { [unowned self] in tips }
         neighbours.onBreakDeal = { [unowned self] side in askToBreakDeal(side) }
         neighbours.onSendMoney = { [unowned self] side in sendMoney.open(to: side, in: windows) }
-        neighbours.onPower = { [unowned self] side in if !openOffer(from: side) { offer.open(to: side, in: windows) } }
+        neighbours.onPower = { [unowned self] side in
+            if openOffer(from: side) { return }
+            if city.neighbours.nextDoor[side] == nil { discuss.open(on: side, in: windows) } else { offer.open(to: side, in: windows) }
+        }
         sendMoney.onProblem = { [unowned self] problem in advise(problem) }
         offer.onProblem = { [unowned self] problem in advise(problem) }
         deal.onProblem = { [unowned self] problem in advise(problem) }
+        discuss.onProblem = { [unowned self] problem in advise(problem) }
+        drawers[ObjectIdentifier(discuss.frame)] = { [unowned self] bounds in discuss.draw(in: bounds) }
         for problem in zoneTypeArt.problems + buildingArt.problems + portraits.problems {
             gameLog.warning("\(problem.text)\(problem.file.map { ": \($0)" } ?? "")")
             advise(problem.text)
@@ -744,6 +751,7 @@ final class CityScreen {
         if windows.isOpen(demand.frame) { demand.show() }
         if windows.isOpen(cityPanel.frame) { cityPanel.refresh() }
         if neighbours.isOpen(in: windows) { neighbours.refresh(in: windows) }
+        if windows.isOpen(discuss.frame) { discuss.refresh() }
         if windows.isOpen(sendMoney.frame) { sendMoney.refresh() }
         if windows.isOpen(query.frame) { query.refresh(in: windows) }
         if meet.isShown(in: windows) { meet.refresh(in: windows) }
@@ -865,7 +873,7 @@ final class CityScreen {
         if city.neighbours.nextDoor[side] != nil, city.neighbours.power[side]?.asked != nil {
             deal.open(from: side, in: windows)
         } else if city.neighbours.offer?.side == side {
-            deal.open(in: windows)
+            discuss.open(on: side, in: windows)
         } else {
             return false
         }

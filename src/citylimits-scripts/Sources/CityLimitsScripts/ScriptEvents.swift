@@ -105,14 +105,14 @@ struct ScriptEvent {
         ]
         details["kind"] = Self.kind(news.deal)
         let what: String? = switch news.kind {
-        case .offer: nil
+        case .offer, .renewal: nil
         case .accepted: "accepted"
         case .declined: "declined"
         case .lapsed: "lapsed"
         case .ended: "ended"
         case .broken: "broken"
         }
-        if let what { details["what"] = .string(what) }
+        if let what { details["what"] = .string(what) } else { details["renews"] = .boolean(news.kind == .renewal) }
         self.init(what == nil ? "offer" : "deal", .table(details))
     }
 

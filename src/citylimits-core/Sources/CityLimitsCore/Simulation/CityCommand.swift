@@ -24,6 +24,8 @@ public enum CityCommand: Hashable, Sendable {
     case declineOffer
     /// The player has had their time to answer the offer. Whoever keeps that time gives it.
     case withdrawOffer
+    /// Makes a deal for so much power with the made-up neighbour on a side, at its price. It answers an offer of that neighbour's.
+    case makeDeal(Side, DealKind, power: Int)
     case breakDeal(Side)
     /// Borrows from a lender, by its id, and pays off all that's owed to one.
     case borrow(String)
@@ -124,6 +126,14 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case dealStanding
     /// No power line meets one across the border.
     case linesDontMeet
+    /// A region's city is on that side, which deals in contracts.
+    case realCityThere
+    /// The neighbours don't deal with a city this small.
+    case tooFewPeople
+    /// The city broke a deal with that neighbour too lately.
+    case holdsGrudge
+    /// The city hasn't as much power to spare.
+    case notEnoughPower
     case noLender
     /// The city has a loan from that lender already.
     case loanStanding
@@ -209,11 +219,13 @@ extension CitySimulation {
         case .allowPetition(let id):
             return ordinances.allow(id) ? .done : .refused(.noPetition)
         case .acceptOffer:
-            return acceptOffer() ? .done : .refused(.noOffer)
+            return acceptOffer().map(CommandResult.refused) ?? .done
         case .declineOffer:
             return declineOffer() ? .done : .refused(.noOffer)
         case .withdrawOffer:
             return withdrawOffer() ? .done : .refused(.noOffer)
+        case .makeDeal(let side, let kind, let power):
+            return makeDeal(side, kind, power: power).map(CommandResult.refused) ?? .done
         case .breakDeal(let side):
             return breakDeal(with: side) ? .done : breakContract(with: side).map(CommandResult.refused) ?? .done
         case .borrow(let lender):
@@ -318,6 +330,8 @@ extension CityCommand {
             return "offer decline"
         case .withdrawOffer:
             return "offer withdraw"
+        case .makeDeal(let side, let kind, let power):
+            return "deal \(side.name) \(kind == .cityBuys ? "buy" : "sell") \(power)"
         case .breakDeal(let side):
             return "breakdeal \(side.name)"
         case .borrow(let lender):
@@ -436,6 +450,10 @@ extension CityCommand {
             case "withdraw": self = .withdrawOffer
             default: throw FormatError("offer: '\(values[0])' is not one of accept, decline, withdraw.")
             }
+        case "deal":
+            try expect(3...3, "deal <side> buy|sell <tiles of power>")
+            guard ["buy", "sell"].contains(values[1]) else { throw FormatError("deal: '\(values[1])' is neither buy nor sell.") }
+            self = .makeDeal(try side(0), values[1] == "buy" ? .cityBuys : .citySells, power: try number(2))
         case "breakdeal":
             try expect(1...1, "breakdeal <side>")
             self = .breakDeal(try side(0))

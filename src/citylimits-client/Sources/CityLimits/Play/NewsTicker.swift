@@ -264,6 +264,7 @@ enum CityNews {
         let text: String? = switch (news.kind, news.deal) {
         case (.offer, .cityBuys): gameText.string(NewsText.offerToSell, name, city, power, money)
         case (.offer, .citySells): gameText.string(NewsText.offerToBuy, name, power, city, money)
+        case (.renewal, _): gameText.string(NewsText.asksToRenew, name, city)
         case (.accepted, _), (.lapsed, _): nil
         case (.declined, _): gameText.string(NewsText.dealDeclined, mayor, name)
         case (.ended, _): gameText.string(NewsText.dealEnded, city, name)

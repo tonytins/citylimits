@@ -406,8 +406,9 @@ struct CityScriptsTests {
         let cut = try #require(TaxCut(from: 9, spec: deal.petition))
         let west = city.neighbours.neighbour(.west)
         let neighbour = NeighbourNews(neighbour: west, kind: .offer, deal: .citySells, power: 20, money: 300)
-        var broken = neighbour
+        var broken = neighbour, renewal = neighbour
         (broken.kind, broken.deal) = (.broken, .cityBuys)
+        renewal.kind = .renewal
         let events: [(CityEvent, String?)] = [
             (.struck(.fireReported, x: 3, y: 4), nil), (.message(.fireReported), "disaster kind=Fire x=3 y=4"),
             (.message(.monsterReported), "disaster kind=Monster"), (.message(.planeCrashReported), "disaster kind=PlaneCrash"),
@@ -417,7 +418,8 @@ struct CityScriptsTests {
              "petition id=\(ordinance.id) kind=ordinance money=\(city.yearlyMoney(of: .ordinance(ordinance))) name=\(ordinance.name)"),
             (.petition(.deal(tpaw, deal)), "petition building=\(tpaw.id) id=deal-\(tpaw.id) kind=deal money=\(tpaw.money) name=\(tpaw.name)"),
             (.deal(DealNews(building: tpaw, kind: .backedOut)), "deal building=\(tpaw.id) name=\(tpaw.name) what=backedOut"),
-            (.neighbour(neighbour), "offer kind=sell money=300 name=\(west.name) power=20 side=west"),
+            (.neighbour(neighbour), "offer kind=sell money=300 name=\(west.name) power=20 renews=false side=west"),
+            (.neighbour(renewal), "offer kind=sell money=300 name=\(west.name) power=20 renews=true side=west"),
             (.neighbour(broken), "deal kind=buy money=300 name=\(west.name) power=20 side=west what=broken"),
             (.contract(ContractNews(side: .east, name: "Hill Town", kind: .asked, terms: PowerTerms(.citySells, power: 300, money: 180, years: 10))),
              "contract kind=sell money=180 name=Hill Town power=300 side=east what=asked years=10"),

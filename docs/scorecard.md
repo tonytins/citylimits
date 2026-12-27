@@ -10,7 +10,7 @@ Maintained by hand: when a change affects a row, update its status and evidence 
 
 | Area | Done | Partial | Missing |
 |---|---:|---:|---:|
-| [Playing](#playing) | 19 | 0 | 0 |
+| [Playing](#playing) | 21 | 0 | 0 |
 | [Mods](#mods) | 14 | 0 | 0 |
 | [Standing](#standing) | 3 | 5 | 1 |
 
@@ -37,6 +37,7 @@ Maintained by hand: when a change affects a row, update its status and evidence 
 | UI-50 | A building shows what it would reach or change before it's placed | done | `ReachPreviewTests`: a station's, a coal plant's, a port's, and a mod's building's outline is what the city works out once it stands, a station's funding counts, and nothing is built by asking. On a virtual display on 2026-12-25, in Bridgeport, each of the game's buildings showed its own, in yellow or red, and a nuclear plant none |
 | UI-51 | An advisor with nothing to report sometimes says something in passing | done | `GameTextTests` and `DefinitionTests`: each of the game's has something to say, and a mod's joins it or takes its place. On a virtual display on 2026-12-26, in Bridgeport, each visit began with an introduction the first time, and 21 of 142 after that, about one in seven, were about the gazebo. Not seen: a disaster, when nobody mentions it |
 | UI-52 | A mayor sees who the neighbours are and what's between them and the city | done | `TownBeyondTests` covers the towns past the border. On virtual displays on Linux on 2026-12-27, in Bridgeport at 800 by 600, and with the interface at 150%: an offer was answered from Neighbours, and its deal was listed there with its yearly money and its end, with a bolt on the map. It closed by its button, its handle, Escape, and the tools, and its neighbours were reached with Tab. In a region the game hosted, money was sent, a city visited, and the chat opened from it. The scenario editor has it too. Not seen: a Mac, or a second player's window |
+| UI-53 | A mayor can start a deal for power, or answer an offer with other terms | done | `NeighbourDealTests`, in both built-in cities: what's refused and why, a sale held to the power to spare, prices, renewals, and neighbours taking turns; `CommandTests` for the command. On virtual displays on Linux on 2026-12-27: in Gingerbread Village at 800 by 600, a sale was made and a side with no line refused; in Bridgeport, an offer was opened, changed, put off, and taken, and a deal renewed in its last year. In a region the game hosted, a new town was refused for its size, and a visitor couldn't ask. Not seen: a Mac, or a deal made in a region from the window |
 | SIM-8 | Solar panels power a city, a farm at a time | done | `SmallBuildingTests`: a drag fills its area and goes around what's there, any tile of one bulldozes it, a farm powers what touches it and what a road or a line reaches, it runs short as any plant does, its upkeep is with the power plants', and a saved city plays on the same. An earlier version sees power lines that make no power. On a virtual display on 2026-12-25, 15 laid in Bridgeport by one drag, at 1280 by 800 and 800 by 600: undone, redone, queried, bulldozed, on the power map, and there when the city was opened again. |
 
 ## Mods

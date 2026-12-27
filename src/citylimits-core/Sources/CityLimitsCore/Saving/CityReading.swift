@@ -530,6 +530,8 @@ private extension JSONFields {
         neighbours.money = try readMoney()
         neighbours.power = try readContracts()
         neighbours.renewsDeals = try bool("renewsDeals") ?? false
+        neighbours.renewalsAsked = []
+        for name in try strings("renewalsAsked") ?? [] { neighbours.renewalsAsked.insert(try side(name, "neighbours.renewalsAsked")) }
     }
 
     mutating func readNextDoor() throws(FormatError) -> [Side: CityNextDoor] {

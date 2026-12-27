@@ -42,8 +42,8 @@ struct NeighbourTests {
         #expect(offer?.side == .east && offer?.kind == .cityBuys && offer?.power == CityNeighbours.powerSold)
         #expect(neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 0) == nil)
 
-        let deal = neighbours.accept(at: 10)
-        #expect(deal?.money == 3 * CityNeighbours.buyPricePer100)
+        let deal = offer.map { neighbours.sign($0.side, $0.kind, power: $0.power, money: $0.money, years: $0.years, at: 10) }
+        #expect(neighbours.offer == nil && deal?.money == 3 * CityNeighbours.buyPricePer100)
         #expect(neighbours.powerTraded() == CityNeighbours.powerSold)
         #expect(neighbours.yearlyMoney() == (0, 180))
 
@@ -60,7 +60,7 @@ struct NeighbourTests {
         let neighbours = CityNeighbours(map: city.map, seed: 1)
         let offer = neighbours.propose(population: 5000, brownedOut: false, capacity: 2000, used: 100, at: 0)
         #expect(offer?.kind == .citySells && offer?.power == 500)
-        let deal = neighbours.accept(at: 0)!
+        let deal = neighbours.sign(.west, .citySells, power: 500, money: offer!.money, years: offer!.years, at: 0)
         #expect(neighbours.expire(at: deal.endStep - 1).isEmpty)
         #expect(neighbours.expire(at: deal.endStep) == [deal])
         #expect(neighbours.deals.isEmpty)
@@ -114,7 +114,7 @@ struct CityNextDoorTests {
         city.builder.apply(Self.line(.powerLine, 10, 5, 15, 5))
         let neighbours = CityNeighbours(map: city.map, seed: 1)
         _ = neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 0)
-        _ = neighbours.accept(at: 0)
+        _ = neighbours.sign(.east, .cityBuys, power: 300, money: 180, years: 10, at: 0)
         neighbours.nextDoor[.east] = Self.hill
         #expect(neighbours.powerTraded() == CityNeighbours.powerSold)
 
