@@ -176,6 +176,8 @@ public final class CityScripts {
             let place = struck?.message == message ? struck.map { (x: $0.x, y: $0.y) } : nil
             struck = nil
             if message.isDisaster { wait(ScriptEvent(message, at: place)) }
+        case .unlocked(let names):
+            for name in names { wait(ScriptEvent(unlocked: name, in: city)) }
         default:
             if let event = ScriptEvent(event, in: city) { wait(event) }
         }

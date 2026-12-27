@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.0.703
+
+- **For modders: scripts hear of what a city earns**, in [`on_unlocked`](docs/modding/scripts.md#what-it-hears), and can read whether something is unlocked, such as `unlocked:college`.
+- **For modders: there's a guide to [making a building to earn](docs/modding/tuning.md#making-one-to-earn).** The [education example](docs/modding/examples/education/README.md) has a script that puts its college in the news, and asks for schools that reach half the city, not 60% of it.
+
 ## 1.0.702
 
 - **Growing pays.** Your city receives $500 when it first reaches 2,000 people, $1,000 at 10,000, and $2,500 at 50,000. A city you've already grown is paid for what it reaches next.

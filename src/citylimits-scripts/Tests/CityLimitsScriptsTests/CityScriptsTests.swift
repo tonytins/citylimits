@@ -84,6 +84,44 @@ struct CityScriptsTests {
         #expect(notes.log.count == 2 && notes.log.allSatisfy { $0.hasSuffix("Gave $2500 after: Earthquake") } && notes.stopped.isEmpty, "\(notes.log) \(notes.stopped)")
     }
 
+    /// The whole mod: its college is locked until it's earned, and then it's in the news once.
+    @Test func theEducationExamplePutsItsCollegeInTheNews() throws {
+        let mods = Self.modding.appendingPathComponent("examples")
+        let loaded = SpecFolders.loadMods(mods, onto: .base)
+        let mod = try #require(loaded.definitions.mods.first { $0.id == "education" })
+        let city = CitySimulation(
+            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 7, funds: 9000, definitions: loaded.definitions, startYear: 1950)
+        let notes = Notes(), running = Self.run(city, [mod], months: 1, notes)
+        #expect(!city.isUnlocked("college") && city.isUnlocked("school") && notes.spoken.isEmpty)
+        #expect(city.perform(.unlock("college")) == .done)
+        running.catchUp()
+        city.run(steps: CityCalendar.stepsPerMonth)
+        #expect(notes.spoken == ["education says {city} Named College Town; College To Follow"] && notes.stopped.isEmpty, "\(notes.spoken) \(notes.stopped)")
+    }
+
+    @Test func scriptsHearOfEachThingTheCityEarns() throws {
+        let source = """
+            memory = { told = "" }
+            local function open(name) return tostring(city.read("unlocked:" .. name)) end
+            function on_open() memory.told = open("tower") .. open("Stadium") .. open("Airport") .. tostring(pcall(city.read, "unlocked:magic")) end
+            function on_unlocked(it) memory.told = memory.told .. "|" .. it.id .. " " .. (it.name or "-") .. " " .. tostring(it.reward) .. " " .. open(it.id) end
+            """
+        let file = SpecFile("earned.xml", #"""
+            <definitions version="1">
+              <building id="tower" on="hospital" name="Clock tower"><unlock when="funds" above="100" reward="true"/></building>
+              <facility id="stadium"><unlock when="funds" above="100"/></facility>
+            </definitions>
+            """#)
+        let city = CitySimulation(
+            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 7, funds: 9000,
+            definitions: try Self.definitions(["ear"]).applying([file]), startYear: 1950)
+        let notes = Notes(), running = Self.run(city, [Self.script("ear", source)], months: 0, notes)
+        running.catchUp()
+        city.run(steps: 3 * CityCalendar.stepsPerMonth)
+        // Both in one month, each told of by itself, and not again the next.
+        #expect(city.scriptMemories["ear"]?.contains("falsefalsetruefalse|Stadium - false true|tower Clock tower true true\"") == true, "\(city.scriptMemories) \(notes.stopped)")
+    }
+
     /// The guide's own scripts, each heard out for a while in a city that has what they answer.
     @Test func theGuidesScriptsRun() throws {
         let guide = try String(contentsOf: Self.modding.appendingPathComponent("scripts.md"), encoding: .utf8)

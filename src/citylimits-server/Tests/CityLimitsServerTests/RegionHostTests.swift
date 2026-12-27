@@ -821,6 +821,76 @@ struct RegionHostTests {
         #expect(try table.isAlike(guest))
     }
 
+    /// What one city earns stays locked next door, on the host's computer and on both mayors', and after they
+    /// come back. A reward is one to a city, not one to a region.
+    @Test func eachCityInARegionEarnsItsOwn() throws {
+        let file = SpecFile("tower.xml", #"""
+            <definitions version="1"><building id="tower" on="hospital" name="Clock tower"><unlock when="taxRate" above="9" reward="true"/></building></definitions>
+            """#)
+        var definitions = try CityDefinitions.base.applying([file])
+        definitions.mods = [AppliedMod(id: "town", name: "Town", script: "function on_unlocked(it) city.headline(it.name .. ' Earned') end")]
+        let folder = temporary.url.appendingPathComponent("region")
+        let table = try Table(folder, definitions: definitions)
+        let first = try table.settled(ann)
+        let guest = try table.settled(bob, name: "Bob", city: "Hill Town", in: .southeast)
+        // Two places a tower would fit, one well apart from the other.
+        func towers(_ player: Table.Guest) throws -> [CityCommand] {
+            let map = try #require(player.client.city?.map)
+            func isOpen(_ x: Int, _ y: Int) -> Bool {
+                for dy in -1...1 { for dx in -1...1 where map[x + dx, y + dy] != .grass { return false } }
+                return true
+            }
+            var places: [CityCommand] = []
+            for x in stride(from: 2, to: map.width - 2, by: 4) {
+                for y in stride(from: 2, to: map.height - 2, by: 4) where places.count < 2 && isOpen(x, y) {
+                    places.append(.build(BuildStroke(.building, x, y, type: "tower")))
+                }
+            }
+            try #require(places.count == 2)
+            return places
+        }
+        func ask(_ player: Table.Guest, _ command: CityCommand) -> String? {
+            let number = player.client.request(command)
+            table.settle()
+            return player.answers[number]
+        }
+        #expect(ask(first, .setTaxRate(12)) == "taken")
+        try table.host.set(speed: .superFast)
+        let month = table.region.step / CityCalendar.stepsPerMonth
+        while table.region.step / CityCalendar.stepsPerMonth < month + 2 { try table.wait(1) }
+
+        for player in [first, guest] { #expect(try table.isAlike(player)) }
+        let cities = try ["northwest", "southeast"].map { try table.region.city($0).city }
+        #expect(cities.map { $0.isUnlocked("tower") } == [true, false])
+        #expect(first.client.city?.isUnlocked("tower") == true && guest.client.city?.isUnlocked("tower") == false)
+        for player in [first, guest] {
+            let heard = player.news.filter { if case .headline = $0 { true } else { false } }
+            #expect(heard.allSatisfy { $0 == .headline(.northwest, mod: "town", "Clock tower Earned") } && heard.count <= 1, "\(heard)")
+        }
+        #expect(first.news.contains(.headline(.northwest, mod: "town", "Clock tower Earned")))
+
+        let funds = cities[0].treasury.funds, (mine, theirs) = (try towers(first), try towers(guest))
+        #expect(ask(first, mine[0]) == "taken" && ask(first, mine[1]) == "oneToACity" && ask(guest, theirs[0]) == "locked")
+        #expect(cities[0].stands("tower") && !cities[1].stands("tower") && cities[0].treasury.funds >= funds)
+
+        // The other city earns one too, with the first one's standing.
+        #expect(ask(guest, .setTaxRate(12)) == "taken")
+        let next = table.region.step / CityCalendar.stepsPerMonth
+        while table.region.step / CityCalendar.stepsPerMonth < next + 2 { try table.wait(1) }
+        #expect(ask(guest, theirs[0]) == "taken" && cities[1].stands("tower"))
+        for player in [first, guest] { #expect(try table.isAlike(player)) }
+
+        // A region that stops and opens again has it all, and so do those who come back.
+        let checksums = cities.map { $0.checksum() }
+        let again = try Region(opening: temporary.copy(of: table.region), definitions: .base) { Issue.record("\($0)") }
+        if again.step < table.region.step { try again.run(steps: table.region.step - again.step) }
+        #expect(again.cities.map { $0.city.checksum() } == checksums && again.cities.allSatisfy { $0.city.isUnlocked("tower") })
+        table.drop(first)
+        let back = try table.connect(ann, table.invite())
+        table.settle()
+        #expect(try table.isAlike(back) && back.client.city?.isUnlocked("tower") == true)
+    }
+
     /// A mayor's own game has the levels from the region's rules, and picks one by a command as any other.
     @Test func aMayorPicksAnOrdinancesLevelInARegion() throws {
         let file = SpecFile("lanes.xml", #"""

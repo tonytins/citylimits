@@ -39,6 +39,9 @@ extension CitySimulation {
             return [ModSetting.on, ModSetting.off].contains(value) ? .boolean(value == ModSetting.on) : .string(value)
         case "question":
             return .boolean(modQuestions.contains { $0.mod == mod && $0.id == id })
+        case "unlocked":
+            guard definitions.building(id) != nil || TileUse.allCases.contains(where: { UnlockSpec.name(of: $0) == id }) else { throw FormatError("there's nothing called '\(id)' to unlock") }
+            return .boolean(isUnlocked(id))
         case "count":
             return .integer(try count(of: id))
         default:

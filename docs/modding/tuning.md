@@ -294,6 +294,7 @@ Until then, the building's tool is grey with a padlock, and says what it needs a
 - One that waits only for `population` to be `above` a number, with no `months`, is a milestone of growth. The town's sign goes up in a window by itself, once the mayor is done drawing.
 - Any other is a headline, which opens the sign when it's clicked.
 - In a region, both are a headline.
+- [A script](./scripts.md#what-it-hears) hears of either, in `on_unlocked`.
 
 To see it without waiting, open the [console](../console.md), type `testingcheats true`, then `unlock` and the building's id, such as `unlock clock-tower`. It comes as a headline when the city hasn't the people a milestone takes.
 
@@ -304,6 +305,21 @@ To see it without waiting, open the [console](../console.md), type `testingcheat
 - A [deal](#deals) for a locked building waits until it's unlocked.
 - The scenario editor isn't held to any of it.
 - Don't lock the only way to get by. A city with both power plants locked can't begin.
+
+### Making one to earn
+
+1. **Begin with it for sale.** Give the building a `price` and no `<unlock>`, and play with it until its numbers are right.
+2. **Ask for what it's about.** A college asks for schools, and a clock tower for a quiet town. Any [condition](#when-residents-ask-for-one) will do, and `<and>` adds another.
+3. **Say how big a city it's for**, with `population`, and how long it has to keep it up, with `months`. Twelve is a year. The more it asks for at once, the more often a month falls short and starts the count over.
+4. **Decide whether it's a gift.** With `reward="true"` it's free, and there's one to a city. Without, the city has earned the right to buy as many as it likes.
+5. **Write its `plate`** as the town would boast of it.
+6. **Earn it.** Click the population for how a city stands on each thing you ask for. In the [console](../console.md), after `testingcheats true`, `run 12` goes a year ahead. If a city that's doing well never gets there, ask for less. `unlock` skips the wait, for a look at the rest.
+
+The [education example](./examples/education/README.md) has a college made this way, with [a script](./examples/education/script.lua) that puts it in the news.
+
+### In a region
+
+Each city earns its own. A college earned in one is still locked next door, and a reward is one to a city, not one to a region. The host's rules say what it takes, so nobody who joins needs the mod. A region keeps [the rules it has](../server.md#the-regions-rules), so what you change waits until its host presses Use My Mods. What a city has earned by then stays earned.
 
 ## Public services
 

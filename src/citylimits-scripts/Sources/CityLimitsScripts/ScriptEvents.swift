@@ -33,7 +33,14 @@ struct ScriptEvent {
         self.init("disaster", .table(details))
     }
 
-    /// Nil for what no script is told of. A disaster has an initializer of its own.
+    /// Something the city has unlocked, by its name. Several at once are each told of.
+    init(unlocked name: String, in city: CitySimulation) {
+        var details: [ScriptValue.Key: ScriptValue] = ["id": .string(name), "reward": .boolean(city.definitions.isReward(name))]
+        if let building = city.definitions.building(name) { details["name"] = .string(building.name) }
+        self.init("unlocked", .table(details))
+    }
+
+    /// Nil for what no script is told of. A disaster and what's unlocked have initializers of their own.
     init?(_ event: CityEvent, in city: CitySimulation) {
         switch event {
         case .petition(let petition): self.init(petition, money: city.yearlyMoney(of: petition))

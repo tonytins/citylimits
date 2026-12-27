@@ -52,6 +52,7 @@ The game calls a function by its name, if the script has one, with one table of 
 | `on_bulldozed(it)` | Zones or buildings have been bulldozed, or undone. Each kind is told of once | The same |
 | `on_lost(it)` | A zone or a building has gone to a disaster. One that only lost a piece hasn't | `what`, `type`, `x`, and `y`, the same |
 | `on_milestone(it)` | The city has grown past 500 people, 1,000, 2,000, 5,000, 10,000, 20,000, 50,000, 100,000, 250,000, or 500,000. One that shrinks and grows back is told of it again | `people`, the milestone |
+| `on_unlocked(it)` | The city has [earned a building](./tuning.md#unlocks), or a cheat unlocked it. Each is told of once, by itself. One that only counts as earned because it stands already isn't told of | `id`, as `unlock` takes it, such as `college` or `Stadium`, `reward`, whether it's free and one to a city, and its `name`, for one that has an id |
 | `on_blackout(it)` | A month has begun with fewer than 7 in 10 buildings powered. It's told every month until that's put right | How many are `powered` and `unpowered` |
 | `on_petition(it)` | Residents or a business ask for something, once a quarter at most | `id`, `kind`, and `money`, what it would earn in a year, or cost below zero. An `ordinance` has its `name`, a `taxCut` has `from` and `to`, and a `deal` has its `building` and `name` |
 | `on_ordinance(it)` | An ordinance has changed | `id`, `name`, and `what`: `enacted`, `repealed`, or `moved` to another level. `level`, for one that has them |
@@ -239,6 +240,7 @@ These are a script's alone. The [conditions](./tuning.md#when-residents-ask-for-
 | `effect:festival` | Whether one of this script's own [effects](#effects) is going |
 | `setting:reviews` | What one of the mod's own [settings](#settings) is: true or false for a switch, or the option's id |
 | `question:shoot` | Whether one of this script's own [questions](#questions) is waiting |
+| `unlocked:college` | Whether the city may build something, by its id, or by a name such as `Stadium`: it has [earned it](./tuning.md#unlocks), or it was never locked. `on_unlocked` doesn't tell of what was earned before the script came, so look here in `on_open` for that |
 | `count:FireStation` | How many there are, by [the word `build` has for it](#whats-built), or by a zone type's or a building's id, such as `count:solar-panel` |
 
 A name there's nothing by is a mistake, such as an ordinance from a mod that isn't on. [`pcall`](#when-it-goes-wrong) catches it.
@@ -385,6 +387,16 @@ function on_loan(it)
 end
 ```
 
+Hold an open house for a year when the city earns a building:
+
+```lua
+function on_unlocked(it)
+  if it.id == "college" then
+    city.effect("openHouse", { name = "College Open House", money = -120, residentialDemand = 30, months = 12 })
+  end
+end
+```
+
 Do something every three months, by counting them:
 
 ```lua
@@ -430,6 +442,6 @@ local ok, why = pcall(city.order, "tax " .. rate)
 
 ## Older versions
 
-A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read). One before 1.0.604 stops a script that uses `city.effect` or `city.lift`, and never calls `on_over`; a city with something going plays without it there, and has it again back in a newer version. One before 1.0.605 stops a script that uses `city.headline`, `city.ask`, `city.withdraw`, or `city.window`, and forgets the questions that were waiting. One before 1.0.607 has no `require`, `from`, or `setting:`, so it stops a script that uses them; it ignores the settings in `mod.xml`, and shows a question that was waiting without who asked it.
+A version before 1.0.501 plays the mod without its script, and 1.0.501 itself tells one only of months and years, and stops it if it cheats. In a region, scripts run from 1.0.503. One before 1.0.603 never calls `on_open`, `on_built`, `on_bulldozed`, `on_lost`, `on_milestone`, or `on_blackout`, and stops a script that uses `city.tile` or [the names that are a script's alone](#what-it-can-read). One before 1.0.604 stops a script that uses `city.effect` or `city.lift`, and never calls `on_over`; a city with something going plays without it there, and has it again back in a newer version. One before 1.0.605 stops a script that uses `city.headline`, `city.ask`, `city.withdraw`, or `city.window`, and forgets the questions that were waiting. One before 1.0.607 has no `require`, `from`, or `setting:`, so it stops a script that uses them; it ignores the settings in `mod.xml`, and shows a question that was waiting without who asked it. One before 1.0.703 never calls `on_unlocked`, and stops a script that reads `unlocked:`.
 
 The names on this page stay, and keep their meaning, so a script goes on working as the game is updated.
