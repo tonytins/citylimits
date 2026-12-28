@@ -13,6 +13,6 @@ Tweets replace the Ishard filler with a new tech reviewer turned film and TV sho
 ## Features
 
 - New sprites: TPaw Tower and Store.
-	- The Micropolis sprite used for TPaw's Warehouse is replaced with Of Tomorrow's, for everyone, with or without the pack.
+	- In 1.1, the Micropolis sprite used for TPaw's Warehouse is replaced with Of Tomorrow's, for everyone, with or without the pack.
 - Product launches galore: MultiPhone 2000, 3000, … XP? You never know what the next model will be named, let alone what it'll do.
 	- The whole "Multi" family: MultiTab, MultiWatch, MultiSpeaker, and that's just the tip of the iceberg.

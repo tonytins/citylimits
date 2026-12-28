@@ -1,57 +1,48 @@
 # City Limits Universe
 
-This is the world CityLimits takes place in: who lives there, who runs it, and what's been going on. It's for anyone writing for the game, whether that's a headline, a petition, or a new character.
+Aside from just wanting my own city building game modeled after the one I grew up with, City Limits has it's own continuity based on Casey Universe (CU). Named after Zack Casey, CU is the "prime" and is my main one that has all my stories, etc. City Limits basically serves as a way for me to bootstrap CU, much like Maxis did for Sims.
 
-The City Limits Universe is a separate continuity from the Casey Universe, which is much older, and named after Zack Casey, the first character Tony Bark ever made. This one was made for the game: enough of a world to get a city off the ground, and loose enough that it's still the player's sandbox.
+## Characters
 
-## City Hall
-
-My characters as advisors. They started out as simple placeholders (reusing some old assets) in an early prototype but became the stars of the show when the project restarted. What they do on the side is closer to their canonical selves.
-
-There are only three of them for now, so each looks after more than one advisor should.
-
-### Scott Yates
-
-Financial Advisor. He looks after the budget, taxes, loans, and power, and starts from the money.
-
-- **On the side:** You often hear of him making new astronomical discoveries. His street smarts have gotten him out of plenty of random situations.
-- **At work:** He reads contracts from start to finish, much to Draxon's frustration.
-
-### Ciara Bellum
-
-City Planner. She looks after zoning, industry, pollution, the police, and crime, and starts from the land.
-
-- **Background:** She's as old as Zack, and partly based on Ms. Bellum from *The Powerpuff Girls*. She was faceless in her first appearance, as a homage, but more so because of the limits of my style at the time.
-- **On the side:** She's an accomplished martial artist.
-- **At work:** Cynical, but handles situations better than most.
+The advisor roles aren't canon to CU.
 
 ### Zack Casey
 
 Community Advisor. He looks after the fire department, homes, shops, roads, and rail, along with health and education when a city has them, and starts from the people.
 
-- **Background:** He comes from emergency services on both sides of the family, and has a twin.
-- **On the side:** He moonlights as a keyboardist with his twin, who's a guitarist. He also loves trains, though they aren't all he talks about.
-- **At work:** His soft-spoken nature is matched only by his occasional deadpan deliveries.
+Zack is soft-spoken nature is matched only by his occasional deadpan deliveries. Both sides of his family comes from emergency services. He occasionally moonlights as a keyboardist with his twin, who's a guitarist. He also loves trains, though they aren't all he talks about.
 
-## TPaw
+### Scott Yates
 
-TPaw is a corporate giant with a hand in everything, and a warehouse Draxon claims just has toilet paper in it.
+Financial Advisor. He looks after the budget, taxes, loans, and power, and starts from the money.
 
-Draxon Tigerpaw, the CEO of TPaw, is a towering tiger who serves as the game's antagonist. He's charming and generous in ways that make you forget his contracts have claws, and he badly wants the mayor's approval. His plans to get it have far too many parts.
+You often hear of him making new astronomical discoveries. His street smarts have gotten him out of plenty of random situations. He reads contracts from start to finish, much to Draxon's frustration. He reads contracts from start to finish, much to Draxon's frustration.
 
-TPaw's one real triumph was the MultiPhone, a smash hit because it was so simple and did everything you could ever dream of, and Draxon doesn't know how to top that, so whatever comes next is more elaborate than the last. That's the story of City Limits of Tomorrow, a pack that isn't out yet.
+### Ciara Bellum
 
-## Ishard
+Ciara is your city planner. She is an accomplished martial artist who can be a little cynical, but handles situations better than most. 
 
-Ishard is a masked hero with ice powers. He means well, and things end up frozen: a getaway car, the town fountain, a warehouse full of toilet paper. He and Draxon are at odds. Ishard once sent a snowman to debate him, and the snowman won.
+She was created around the same time as Zack, but was never fleshed out until now. Ciara was partly based on Ms. Bellum from *The Powerpuff Girls* because I drew her faceless in her first appearance, as a homage, but more so because of the limits of my style at the time.
+
+### Milo
+
+Since 1.1, he replaces the old Ishard filler where he tweets about the city.
+
+In Of Tomorrow, Milo is a lynx whose tweets show up in the news ticker. He is a tech reviewer turned media critic after TPaw got into entertainment business.
+
+Although he is brand new character (even for CU), I had already figured him out a few years ago, but never really had a place for him until Film Commission was proposed. You see, Milo's original concept _was_ a media critic that just so happen to know his way around tech. He replaces Ishard in 1.1 because this neatly ties those two together.
+
+### Draxon Tigerpaw
+
+Draxon Tigerpaw, the CEO of TPaw, a corporate giant with a hand in everything, is a towering tiger who serves as the game's antagonist. He badly wants your approval but also doesn't want you to that his contracts have claws in them.
+
+In Of Tomorrow, it's revealed that TPaw's one real triumph was the MultiPhone, a smash hit because it did everything you could ever dream of in the palm of your hand. That's a big problem for Draxon because doesn't know how to top that, so whatever comes next is more elaborate than the last.
 
 ## The news
 
-- The Pawprint Press is the local paper. It's dignified about trifles.
-- The Scratching Post is its rival. It prints first and checks later.
+- Both Pawprint Press and The Scratching Post are local rivals in your city.
 - From The Desk Of A Raccoon is a column by a raccoon who has been through everyone's garbage and thinks no less of them.
-- FNN, the Furry News Network, is cable news. It covers the neighbouring cities, day and night, and there isn't enough news to fill either. It has a helicopter.
-- Milo, a lynx, is a tech reviewer turned film and TV critic, since TPaw got into entertainment. He arrives with City Limits of Tomorrow, and posts tweets.
+- Furry News Network, or FNN, is a cable news network with _way_ too much time on their hands.
 
 ## Running stories
 
