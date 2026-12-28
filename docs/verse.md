@@ -26,9 +26,7 @@ She was created around the same time as Zack, but was never fleshed out until no
 
 ### Milo
 
-Since 1.1, he replaces the old Ishard filler where he tweets about the city.
-
-In Of Tomorrow, Milo is a lynx whose tweets show up in the news ticker. He is a tech reviewer turned media critic after TPaw got into entertainment business.
+In 1.1, Milo replaces the old Ishard filler. He is a lynx who tweets whose he tweets about the city show up in the news ticker. In Of Tomorrow, it's revealed that he is tech reviewer turned media critic after TPaw got into the entertainment business.
 
 Although he is brand new character (even for CU), I had already figured him out a few years ago, but never really had a place for him until Film Commission was proposed. You see, Milo's original concept _was_ a media critic that just so happen to know his way around tech. He replaces Ishard in 1.1 because this neatly ties those two together.
 
