@@ -22,11 +22,11 @@ You often hear of him making new astronomical discoveries. His street smarts hav
 
 Ciara is your city planner. She is an accomplished martial artist who can be a little cynical, but handles situations better than most. 
 
-She was created around the same time as Zack, but was never fleshed out until now. Ciara was partly based on Ms. Bellum from *The Powerpuff Girls* because I drew her faceless in her first appearance, as a homage, but more so because of the limits of my style at the time.
+She was created around the same time as Zack, but was never fleshed out until now. Ciara was partly based on Ms. Bellum from The Powerpuff Girls because I drew her faceless in her first appearance, as a homage, but more so because of the limits of my style at the time.
 
 ### Milo
 
-In 1.1, Milo replaces the old Ishard filler. He is a lynx who tweets whose he tweets about the city show up in the news ticker. In Of Tomorrow, it's revealed that he is tech reviewer turned media critic after TPaw got into the entertainment business.
+In 1.1, Milo replaces the old Ishard filler. He is a lynx who tweets about city show up in the news ticker. In Of Tomorrow, it's revealed that he is tech reviewer turned media critic after TPaw got into the entertainment business.
 
 Although he is brand new character (even for CU), I had already figured him out a few years ago, but never really had a place for him until Film Commission was proposed. You see, Milo's original concept _was_ a media critic that just so happen to know his way around tech. He replaces Ishard in 1.1 because this neatly ties those two together.
 
@@ -42,7 +42,7 @@ In Of Tomorrow, it's revealed that TPaw's one real triumph was the MultiPhone, a
 - From The Desk Of A Raccoon is a column by a raccoon who has been through everyone's garbage and thinks no less of them.
 - Furry News Network, or FNN, is a cable news network with _way_ too much time on their hands.
 
-## Running stories
+### Running stories
 
-- The toilet paper shortage. A callback to one of the funnier moments of 2020.
-- The accordions. Every household has one now, and nobody recalls buying it. It's a nod to SimCity 3000.
+- A toilet paper shortage, a callback to one of the funnier moments of 2020.
+- The accordions, a simple nod to SimCity 3000.
