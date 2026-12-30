@@ -262,12 +262,12 @@ A `<deal>` is somebody's offer to put a building in the city at no cost. It come
 |---|---|---|
 | `petitioner` | The id of the [petitioner](#petitioners) who offers it. Without one, or when nobody has the id, it's whoever has the petition's issue | 1 to 64 letters and digits, starting with a letter |
 | `fee` | What backing out costs, and required | 0 to 1 000 000 |
-| `rating` | What taking it does to the mayor's rating, as residents mind some buildings. 0 without one. Turning a deal down and backing out do nothing to it. Added in 0.9.929; older versions go without | -40 to 0 |
+| `rating` | What it takes off the mayor's rating for as long as the building stands, as residents mind some. Once it's gone, they forgive it over a year or two. 0 without one. Turning a deal down and backing out do nothing to it. Added in 0.9.929; before 1.1 they forgave it while the building stood | -40 to 0 |
 | `<petition>` | When it's offered and its headline, as [an ordinance's](#when-residents-ask-for-one), and required. `never` takes the deal away | One |
 
-A city is offered a building only while it has none of that kind, and needs 2,000 people, as for any petition. One with a `price` besides can be bought as well, and bulldozing it costs the fee either way. A `<deal>` replaces the whole of the one there.
+An offer comes beside what residents ask for, so one nobody answers keeps no petition waiting. When two deals could be offered at once, the one with the higher `priority` is. A city is offered a building only while it has none of that kind, and needs 2,000 people, as for any petition. One with a `price` besides can be bought as well, and bulldozing it costs the fee either way. A `<deal>` replaces the whole of the one there.
 
-The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTrouble`, with a `priority` of 51, ahead of the other petitions of a city short of money, a fee of $500, and a `rating` of -6.
+The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTrouble`, with a `priority` of 51, a fee of $500, and a `rating` of -10.
 
 ## Unlocks
 

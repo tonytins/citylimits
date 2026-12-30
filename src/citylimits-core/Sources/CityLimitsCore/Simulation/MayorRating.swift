@@ -62,21 +62,24 @@ public struct MayorRating: Hashable, Sendable {
     }
 
     /// Moves it a month towards what residents think now, and has them forgive a little.
-    mutating func move(towards opinion: Int) {
+    mutating func move(towards opinion: Int, standing: Int = 0) {
         let gap = Self.clamped(opinion) - value
         // Rounded away from zero, so it gets there.
         value += (gap + gap.signum() * (Self.paceMonths - 1)) / Self.paceMonths
         lowestThisYear = min(lowestThisYear, value)
-        forgive()
+        forgive(standing: standing)
     }
 
     mutating func startYear() { lowestThisYear = value }
 
     static func clamped(_ points: Int) -> Int { min(max(points, range.lowerBound), range.upperBound) }
 
-    /// Has them forgive a month's worth of what they hold.
-    mutating func forgive() {
+    /// Has them forgive a month's worth of what they hold, but for the points of the deals whose
+    /// buildings are standing.
+    mutating func forgive(standing: Int = 0) {
         held = held.mapValues { $0 - ($0 + Self.fadeMonths - 1) / Self.fadeMonths }.filter { $0.value > 0 }
+        guard standing > 0 else { return }
+        held[.deals] = max(held[.deals, default: 0], min(standing, Self.mostPoints) * Self.tenths)
     }
 }
 
@@ -164,8 +167,13 @@ extension CitySimulation {
 
     /// Moves the rating a month on. When everyone has left, it stays as they left it.
     func rateMayor() {
-        guard census.cityPopulation > 0 else { return rating.forgive() }
-        rating.move(towards: RatingTopic.allCases.reduce(0) { $0 + ratingPoints(on: $1) })
+        guard census.cityPopulation > 0 else { return rating.forgive(standing: standingDealPoints) }
+        rating.move(towards: RatingTopic.allCases.reduce(0) { $0 + ratingPoints(on: $1) }, standing: standingDealPoints)
+    }
+
+    // What residents hold against the deals whose buildings are standing.
+    private var standingDealPoints: Int {
+        definitions.buildings.reduce(0) { $0 - (buildingTally.kinds.contains($1.id) ? $1.deal?.rating ?? 0 : 0) }
     }
 
     /// What the year earns if the rating stays where it has to, or 0 when it has been too low already.

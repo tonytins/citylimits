@@ -102,15 +102,24 @@ extension CitySimulation {
         }
     }
 
-    /// What the mayor is asked for now: the most wanted ordinance, or a tax cut or a deal when that's
-    /// more pressing.
+    /// What residents ask the mayor for now: the most wanted ordinance, or a tax cut when that's more pressing.
     var mostWanted: Petition? {
         guard census.cityPopulation >= CityOrdinances.petitionPopulation else { return nil }
-        var wanted = ordinances.mostWanted(population: census.cityPopulation, standing: standing(on:)).map(Petition.ordinance)
+        let ordinance = ordinances.mostWanted(population: census.cityPopulation, standing: standing(on:)).map(Petition.ordinance)
         let taxCut = ordinances.turnedDown.contains(Petition.taxCutID) ? nil : possibleTaxCut.map(Petition.taxCut)
-        for other in (taxCut.map { [$0] } ?? []) + openDeals {
-            guard let spec = other.spec, spec.limit.isMet(by: standing(on: spec.condition)), spec.priority > wanted?.spec?.priority ?? 0 else { continue }
-            wanted = other
+        return mostPressing(of: [ordinance, taxCut].compactMap { $0 })
+    }
+
+    /// The deal the mayor is offered now. It's apart from what residents ask for, so an offer nobody
+    /// answers keeps no petition of theirs waiting.
+    var mostWantedDeal: Petition? { mostPressing(of: openDeals) }
+
+    // The first of those as pressing as each other.
+    private func mostPressing(of petitions: [Petition]) -> Petition? {
+        var wanted: Petition?
+        for petition in petitions {
+            guard let spec = petition.spec, spec.limit.isMet(by: standing(on: spec.condition)), spec.priority > wanted?.spec?.priority ?? 0 else { continue }
+            wanted = petition
         }
         return wanted
     }

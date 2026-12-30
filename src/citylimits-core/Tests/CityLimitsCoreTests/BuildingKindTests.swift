@@ -143,14 +143,15 @@ struct BuildingKindTests {
         let city = Self.short()
         var news: [DealNews.Kind] = []
         city.onEvent = { if case .deal(let item) = $0 { news.append(item.kind) } }
-        #expect(city.mostWanted?.id == Self.deal)
+        // It comes beside what residents ask for, and keeps none of it waiting.
+        #expect(city.mostWantedDeal?.id == Self.deal && city.mostWanted?.id == "salesTax")
         // On trees, by a city in debt: TPaw clears the ground.
         city.map.setState(10, 10, TileState(.trees))
         city.treasury.restore(-300)
         #expect(Self.place(Self.warehouse, 10, 10, in: city) == BuildResult(status: .built, reason: .none, cost: 0, tilesChanged: 9))
         #expect(city.treasury.funds == -300 && news == [.agreed])
         // One at a time.
-        #expect(city.mostWanted?.id == "salesTax" && Self.place(Self.warehouse, 20, 20, in: city).reason == .notForSale)
+        #expect(city.mostWantedDeal == nil && Self.place(Self.warehouse, 20, 20, in: city).reason == .notForSale)
         #expect(city.perform(.declinePetition(Self.deal)) == .refused(.noPetition))
     }
 
@@ -171,7 +172,7 @@ struct BuildingKindTests {
         let city = Self.short()
         // The trouble is over, and the mayor is still looking for a place.
         city.budget.lastYear = nil
-        #expect(city.mostWanted == nil && !city.openDeals.isEmpty)
+        #expect(city.mostWanted == nil && city.mostWantedDeal == nil && !city.openDeals.isEmpty)
         #expect(city.perform(.declinePetition(Self.deal)) == .done && city.perform(.declinePetition(Self.deal)) == .refused(.noPetition))
         #expect(Self.place(Self.warehouse, 10, 10, in: city).reason == .notForSale)
         #expect(city.perform(.allowPetition(Self.deal)) == .done)
@@ -194,22 +195,50 @@ struct BuildingKindTests {
         #expect(city.perform(.build(bulldoze)) == .built(BuildResult(status: .refused, reason: .notEnoughFunds, cost: 501)) && news.isEmpty)
         city.treasury.restore(501)
         #expect(city.perform(.build(bulldoze)).wasTaken && city.treasury.funds == 0 && news == [.backedOut])
-        #expect(city.ordinances.turnedDown == [Self.deal] && city.mostWanted?.id == "salesTax")
-        #expect(city.perform(.allowPetition(Self.deal)) == .done && city.mostWanted?.id == Self.deal)
+        #expect(city.ordinances.turnedDown == [Self.deal] && city.mostWantedDeal == nil)
+        #expect(city.perform(.allowPetition(Self.deal)) == .done && city.mostWantedDeal?.id == Self.deal)
     }
 
     @Test func residentsMindTheDealBeingTakenAndNothingElse() throws {
         let city = Self.short()
-        let deal = try #require(city.mostWanted)
-        #expect(city.ratingCost(of: deal) == RatingCost(points: 6, isForAccepting: true))
+        let deal = try #require(city.mostWantedDeal)
+        #expect(city.ratingCost(of: deal) == RatingCost(points: 10, isForAccepting: true))
         #expect(city.perform(.declinePetition(Self.deal)) == .done && city.rating == MayorRating())
         #expect(city.perform(.allowPetition(Self.deal)) == .done && Self.place(Self.warehouse, 10, 10, in: city).changed)
-        #expect(city.rating.points(on: .deals) == -6 && city.rating.points(on: .petitions) == 0)
-        #expect(city.perform(.build(BuildStroke(.bulldoze, 10, 10))).wasTaken && city.rating.points(on: .deals) == -6)
+        #expect(city.rating.points(on: .deals) == -10 && city.rating.points(on: .petitions) == 0)
+        #expect(city.perform(.build(BuildStroke(.bulldoze, 10, 10))).wasTaken && city.rating.points(on: .deals) == -10)
 
         // One a mod says nothing of, nobody minds.
         let vault = DealSpec(petitioner: nil, fee: 300, petition: PetitionSpec(condition: .population, priority: 60))
         #expect(city.ratingCost(of: .deal(try #require(city.definitions.building(Self.warehouse)), vault)) == nil)
+    }
+
+    @Test func residentsMindForAsLongAsTheBuildingStands() {
+        let city = Self.short()
+        func pass(months: Int) { for _ in 0..<months { city.rateMayor() } }
+        #expect(Self.place(Self.warehouse, 10, 10, in: city).changed)
+        pass(months: 120)
+        #expect(city.rating.points(on: .deals) == -10)
+        // Something else held against the mayor fades down to it.
+        city.rating.hold(MayorRating.dealPoints, on: .deals)
+        #expect(city.rating.points(on: .deals) == -20)
+        pass(months: 120)
+        #expect(city.rating.points(on: .deals) == -10)
+        // Once it's gone they forgive it, in time.
+        #expect(city.perform(.build(BuildStroke(.bulldoze, 10, 10))).wasTaken)
+        pass(months: 1)
+        #expect(city.rating.points(on: .deals) < 0)
+        pass(months: 60)
+        #expect(city.rating.points(on: .deals) == 0)
+    }
+
+    @Test func anOfferNobodyAnswersKeepsNoPetitionWaiting() {
+        let city = Self.short()
+        var asked: [String] = []
+        city.onEvent = { if case .petition(let petition) = $0 { asked.append(petition.id) } }
+        // As each quarter begins, with neither answered.
+        for _ in 0..<2 { city.petitionMayor() }
+        #expect(asked == ["salesTax", Self.deal, "salesTax", Self.deal])
     }
 
     @Test(arguments: [true, false])
@@ -262,7 +291,7 @@ struct BuildingKindTests {
         let deal = DealSpec(petitioner: "moss", fee: 300, rating: -3, petition: PetitionSpec(condition: .population, limit: .above(1), priority: 60, headline: "Vault For {city}"))
         #expect(vault.deal == deal && definitions.petitioner(for: .deal(vault, deal))?.name == "Moss")
         #expect(try CityDefinitions.base.applying(definitions.specFiles()) == definitions)
-        #expect(Self.short(definitions).mostWanted?.id == "deal-seed-vault")
+        #expect(Self.short(definitions).mostWantedDeal?.id == "deal-seed-vault")
         // Named after someone who isn't there, it's brought by whoever has the issue.
         var orphan = deal
         (orphan.petitioner, orphan.petition.condition) = ("nobody", .crime)

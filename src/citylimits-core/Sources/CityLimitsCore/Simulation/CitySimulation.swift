@@ -567,10 +567,10 @@ public final class CitySimulation {
         maps.industryPollutionPercent = scaled(.industrialPollution, 100)
     }
 
-    // Each quarter the city asks for what it most wants, as SimCity 3000's petitions do.
-    private func petitionMayor() {
-        guard cityTime % (CityCalendar.countsPerMonth * 3) == 0, let wanted = mostWanted else { return }
-        onEvent?(.petition(wanted))
+    // Each quarter the city asks for what it most wants, as SimCity 3000's petitions do, and whoever has a deal offers it.
+    func petitionMayor() {
+        guard cityTime % (CityCalendar.countsPerMonth * 3) == 0 else { return }
+        for wanted in [mostWanted, mostWantedDeal].compactMap({ $0 }) { onEvent?(.petition(wanted)) }
     }
 
     /// How the city stands on a condition; 1 or 0 for what's only so or not.

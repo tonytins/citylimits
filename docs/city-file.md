@@ -320,7 +320,7 @@ Added in 0.9.928.
 | Field | Kind | Meaning |
 |---|---|---|
 | `value` | number | What residents make of the mayor, -100 to 100 |
-| `petitions`, `deals`, `loans` | numbers | What they still hold against the mayor, 0 to 400, in tenths of a point: petitions turned down; deals and contracts broken, and [deals over a building](./modding/tuning.md#deals) taken that residents mind; and loan payments missed. A twentieth of each is forgiven every month |
+| `petitions`, `deals`, `loans` | numbers | What they still hold against the mayor, 0 to 400, in tenths of a point: petitions turned down; deals and contracts broken, and [deals over a building](./modding/tuning.md#deals) taken that residents mind; and loan payments missed. A twentieth of each is forgiven every month, but for what a deal's building costs while it stands |
 | `lowest` | number, or null | The lowest `value` has been since the year began, counting what it was then. Added in 1.1. Without it, or with null, the year counts from when the city is opened |
 
 The rating never changes how the city grows. A version before 1.1 plays the city as well, but pays no grant for it.
