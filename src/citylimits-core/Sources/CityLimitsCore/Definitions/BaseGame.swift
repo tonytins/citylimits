@@ -56,6 +56,7 @@ public struct BaseGame: Sendable {
     /// One of the game's advisors, with their words, their portrait, and what they think of the game's ordinances and deals.
     public func advisor(_ id: String) -> AdvisorSpec? { told.advisors.first { $0.id == id } }
     public func petitioner(_ id: String) -> PetitionerSpec? { told.petitioners.first { $0.id == id } }
+    public func neighbour(_ id: String) -> NeighbourSpec? { told.neighbour(id) }
     public func topic(_ id: String) -> AdvisorTopic? { told.advisorTopics.first { $0.id == id } }
 
     /// The game's drawings of its buildings and its advisors' portraits, by their ids.
@@ -81,6 +82,7 @@ public struct BaseGame: Sendable {
         case .opinion(let id, let ordinance): advisor(id)?.opinions.first { $0.ordinance == ordinance }?.words
         case .aside(let id, let aside): advisor(id)?.asides.first { $0.id == aside }?.words
         case .petitioner(let id, let part): petitioner(id)?[keyPath: part]
+        case .neighbour(let id, let part): neighbour(id)?[keyPath: part]
         case .topic(let id): topic(id)?.words.map { "\($0.headline)\n\($0.advice)" }
         case .building(let id): told.building(id)?.drawing
         }
@@ -99,6 +101,7 @@ extension CityDefinitions {
         case opinion(String, of: String?)
         case aside(String, id: String)
         case petitioner(String, KeyPath<PetitionerSpec, String?>)
+        case neighbour(String, KeyPath<NeighbourSpec, String?>)
         case topic(String)
         case building(String)
     }
@@ -126,6 +129,13 @@ extension CityDefinitions {
                 if let words = petitioners[index][keyPath: part], isLeftOut(.words(words, .petitioner(id, part))) { result.petitioners[index][keyPath: part] = nil }
             }
             if let file = petitioners[index].portrait, isLeftOut(.art(file, .petitioner(id, \.portrait))) { result.petitioners[index].portrait = nil }
+        }
+        for index in neighbours.indices {
+            let id = neighbours[index].id
+            for part in [\NeighbourSpec.greeting, \.grudge] {
+                if let words = neighbours[index][keyPath: part], isLeftOut(.words(words, .neighbour(id, part))) { result.neighbours[index][keyPath: part] = nil }
+            }
+            if let file = neighbours[index].portrait, isLeftOut(.art(file, .neighbour(id, \.portrait))) { result.neighbours[index].portrait = nil }
         }
         for index in advisorTopics.indices {
             if let words = advisorTopics[index].words, isLeftOut(.words("\(words.headline)\n\(words.advice)", .topic(advisorTopics[index].id))) {

@@ -60,14 +60,20 @@ public enum DealKind: Sendable {
     case citySells
 }
 
-/// A neighbouring city: its name and how big it is, picked by the seed, after SimCity 3000's.
+/// A neighbouring city: who it is and how big, picked by the seed, after SimCity 3000's, and how it deals.
 public struct Neighbour: Hashable, Sendable {
     public let side: Side
+    /// Its town's, in the definitions, or that of one they no longer have.
+    public let id: String
     public let name: String
     /// Its people when the city has none.
     public let start: Int
     /// How much it grows with the city, in percent of the city's people.
     public let share: Int
+    /// What it pays and charges in a year for 100 power, and how long it holds a grudge.
+    public let pays: Int
+    public let charges: Int
+    public let grudgeYears: Int
 
     public func population(beside population: Int) -> Int { start + max(0, population) * share / 100 }
 }
@@ -160,6 +166,7 @@ public final class CityNeighbours {
     public static let dealPopulation = 2000
     public static let termYears = 10
     public static let offerCounts = CityCalendar.countsPerMonth * 3
+    /// What a town that says nothing else has.
     public static let grudgeYears = 5
     public static let powerSold = 300
     public static let buyPricePer100 = 60
@@ -169,16 +176,12 @@ public final class CityNeighbours {
     public static let roadDemand = 20
     public static let railDemand = 30
 
-    // Names for the cities beyond the edges, picked by the seed.
-    private static let names = [
-        "Westbrook", "Eastmoor", "Northgate", "Southvale", "Riverton", "Pinecrest", "Ashford", "Millbury",
-        "Clearwater", "Oakridge", "Fairhaven", "Stonebridge", "Brookfield", "Lakemont", "Hillcrest", "Maplewood",
-        "Kingsport", "Elmstead", "Redfield", "Silverton", "Greenbay", "Harborview", "Copperton", "Windmere",
-    ]
-
     private let map: TileMap
+    private let seed: Int32
+    // Every town there is, for how each deals.
+    private let towns: [NeighbourSpec]
     /// The four made-up neighbours, by side, real city there or not.
-    public let all: [Neighbour]
+    public private(set) var all: [Neighbour]
     public internal(set) var deals: [Deal] = []
     public internal(set) var offer: Offer?
     var grudgeUntil = [0, 0, 0, 0]
@@ -197,15 +200,46 @@ public final class CityNeighbours {
     /// Forgets the real cities next door and what's between them, for a city that's played on its own.
     public func leaveRegion() { (nextDoor, money, power) = ([:], [:], [:]) }
 
-    public init(map: TileMap, seed: Int32) {
-        self.map = map
-        // Four names, none twice, and a size for each, from a hash of the seed alone.
+    public init(map: TileMap, seed: Int32, towns: [NeighbourSpec] = CityDefinitions.base.neighbours) {
+        (self.map, self.seed) = (map, seed)
+        self.towns = towns.count < Side.allCases.count ? NeighbourSpec.first : towns
+        all = Self.picked(by: seed, from: self.towns)
+    }
+
+    // Four towns, none twice, and a size for each, from a hash of the seed alone.
+    private static func picked(by seed: Int32, from towns: [NeighbourSpec]) -> [Neighbour] {
         var taken = Set<Int>()
-        all = Side.allCases.map { side in
-            let hash = Self.mix(UInt64(UInt32(bitPattern: seed)) << 2 | UInt64(side.rawValue))
-            var name = Int(hash % UInt64(Self.names.count))
-            while !taken.insert(name).inserted { name = (name + 1) % Self.names.count }
-            return Neighbour(side: side, name: Self.names[name], start: 2000 + Int((hash >> 16) % 8001), share: 50 + Int((hash >> 32) % 101))
+        return Side.allCases.map { side in
+            let hash = hash(of: side, seed)
+            var index = Int(hash % UInt64(towns.count))
+            while !taken.insert(index).inserted { index = (index + 1) % towns.count }
+            return neighbour(on: side, seed, towns[index])
+        }
+    }
+
+    private static func hash(of side: Side, _ seed: Int32) -> UInt64 { mix(UInt64(UInt32(bitPattern: seed)) << 2 | UInt64(side.rawValue)) }
+
+    private static func neighbour(on side: Side, _ seed: Int32, _ town: NeighbourSpec) -> Neighbour {
+        let hash = hash(of: side, seed)
+        return Neighbour(
+            side: side, id: town.id, name: town.name, start: 2000 + Int((hash >> 16) % 8001), share: 50 + Int((hash >> 32) % 101),
+            pays: town.pays, charges: town.charges, grudgeYears: town.grudgeYears)
+    }
+
+    /// Who is on each side, for the save, or nothing when they're those a city that doesn't say has.
+    var recorded: [(side: Side, id: String, name: String)] {
+        let first = Self.picked(by: seed, from: NeighbourSpec.first)
+        return zip(all, first).allSatisfy { $0.id == $1.id && $0.name == $1.name } ? [] : all.map { ($0.side, $0.id, $0.name) }
+    }
+
+    /// Puts back who a save says is on each side, by the name they had then. The rest are those a city that doesn't say
+    /// has. Each deals as its town does now, or as most do when there's no such town any more, as with its mod gone.
+    func restore(_ recorded: [Side: (id: String, name: String)]) {
+        all = Self.picked(by: seed, from: NeighbourSpec.first).map { first in
+            let (id, name) = recorded[first.side] ?? (first.id, first.name)
+            var town = towns.first { $0.id == id } ?? NeighbourSpec(id: id, name: name)
+            town.name = name
+            return Self.neighbour(on: first.side, seed, town)
         }
     }
 
@@ -350,7 +384,7 @@ public final class CityNeighbours {
     func breakDeal(with side: Side, at step: Int) -> Deal? {
         guard let index = deals.firstIndex(where: { $0.side == side }) else { return nil }
         renewalsAsked.remove(side)
-        grudgeUntil[side.rawValue] = step + Self.grudgeYears * CityCalendar.stepsPerYear
+        grudgeUntil[side.rawValue] = step + neighbour(side).grudgeYears * CityCalendar.stepsPerYear
         return deals.remove(at: index)
     }
 

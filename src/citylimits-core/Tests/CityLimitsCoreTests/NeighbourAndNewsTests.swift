@@ -43,9 +43,9 @@ struct NeighbourTests {
         #expect(neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 0) == nil)
 
         let deal = offer.map { neighbours.sign($0.side, $0.kind, power: $0.power, money: $0.money, years: $0.years, at: 10) }
-        #expect(neighbours.offer == nil && deal?.money == 3 * CityNeighbours.buyPricePer100)
+        #expect(neighbours.offer == nil && deal?.money == 3 * neighbours.neighbour(.east).charges)
         #expect(neighbours.powerTraded() == CityNeighbours.powerSold)
-        #expect(neighbours.yearlyMoney() == (0, 180))
+        #expect(neighbours.yearlyMoney() == (0, deal?.money ?? 0))
 
         #expect(neighbours.breakDeal(with: .east, at: 20) != nil)
         #expect(neighbours.holdsGrudge(.east, at: 21))

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions version="1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/tonytins/citylimits/main/docs/schemas/definitions.v1.xsd">
+  <!-- A new city has four of these next door. Each pays and charges so much a year for 100 power, and won't deal for some
+       years after a deal with it is broken. None pays more than another charges, or a city could buy from one and sell
+       to the other at a profit. What their mayors say is in english.dir. -->
+
+  <!-- The usual terms. -->
+  <neighbour id="clearwater" name="Clearwater" pays="40" charges="60" grudgeYears="5"/>
+  <neighbour id="copperton" name="Copperton" pays="40" charges="60" grudgeYears="5"/>
+  <neighbour id="ashford" name="Ashford" pays="40" charges="60" grudgeYears="5"/>
+  <neighbour id="riverton" name="Riverton" pays="40" charges="60" grudgeYears="5"/>
+  <neighbour id="hillcrest" name="Hillcrest" pays="40" charges="60" grudgeYears="5"/>
+  <neighbour id="lakemont" name="Lakemont" pays="40" charges="60" grudgeYears="5"/>
+
+  <!-- Careful with money: they pay less, and charge less. -->
+  <neighbour id="millbury" name="Millbury" pays="36" charges="54" grudgeYears="5"/>
+  <neighbour id="oakridge" name="Oakridge" pays="36" charges="54" grudgeYears="5"/>
+  <neighbour id="redfield" name="Redfield" pays="36" charges="54" grudgeYears="5"/>
+  <neighbour id="eastmoor" name="Eastmoor" pays="36" charges="54" grudgeYears="5"/>
+  <neighbour id="pinecrest" name="Pinecrest" pays="36" charges="54" grudgeYears="5"/>
+  <neighbour id="windmere" name="Windmere" pays="36" charges="54" grudgeYears="5"/>
+
+  <!-- Proud: they pay more and charge more, and don't forget a broken deal. -->
+  <neighbour id="stonebridge" name="Stonebridge" pays="46" charges="64" grudgeYears="10"/>
+  <neighbour id="brookfield" name="Brookfield" pays="46" charges="64" grudgeYears="10"/>
+  <neighbour id="kingsport" name="Kingsport" pays="46" charges="64" grudgeYears="10"/>
+  <neighbour id="northgate" name="Northgate" pays="46" charges="64" grudgeYears="10"/>
+  <neighbour id="silverton" name="Silverton" pays="46" charges="64" grudgeYears="10"/>
+  <neighbour id="harborview" name="Harborview" pays="46" charges="64" grudgeYears="10"/>
+
+  <!-- Easygoing: they pay and charge a little less, and soon get over a broken deal. -->
+  <neighbour id="fairhaven" name="Fairhaven" pays="38" charges="58" grudgeYears="2"/>
+  <neighbour id="elmstead" name="Elmstead" pays="38" charges="58" grudgeYears="2"/>
+  <neighbour id="maplewood" name="Maplewood" pays="38" charges="58" grudgeYears="2"/>
+  <neighbour id="greenbay" name="Greenbay" pays="38" charges="58" grudgeYears="2"/>
+  <neighbour id="southvale" name="Southvale" pays="38" charges="58" grudgeYears="2"/>
+  <neighbour id="westbrook" name="Westbrook" pays="38" charges="58" grudgeYears="2"/>
+</definitions>

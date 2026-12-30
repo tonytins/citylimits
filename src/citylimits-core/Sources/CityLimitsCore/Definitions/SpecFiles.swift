@@ -46,6 +46,7 @@ public enum SpecFormat {
     public static let maxOpinions = maxOrdinances + 1
     static let maxAsides = 16
     public static let maxPetitioners = 32
+    public static let maxNeighbours = 128
     static let maxPetitionFires = 1000
     static let maxTrafficAverage = 1000
     static let maxPetitionPopulation = 10_000_000
@@ -90,6 +91,12 @@ public enum SpecFormat {
 
     static func name(_ effect: InfluenceEffect) -> String { influenceEffects.first { $0.value == effect }!.key }
     static func name(_ effect: OrdinanceEffect) -> String { ordinanceEffects.first { $0.value == effect }!.key }
+
+    /// A town's name, which goes on the map as a city's does.
+    static func townName(_ name: String, at place: String) throws(FormatError) -> String {
+        guard CitySimulation.isValidName(name) else { throw FormatError("\(place): needs 1 to \(NeighbourSpec.maxNameLength) characters, not \(name.count).") }
+        return name
+    }
 
     /// The id a zone, plant, service, or facility is named by in spec files.
     static func id(of use: TileUse) -> String? {
@@ -232,6 +239,7 @@ extension CityDefinitions {
         try applyAdvisors(root.elements("advisor"), folder: folder)
         try applyTopics(root.elements("topic"))
         try applyPetitioners(root.elements("petitioner"), folder: folder)
+        try applyNeighbours(root.elements("neighbour"), folder: folder)
         if var economy = try root.object("economy") {
             try applyEconomy(&economy)
             economy.finish()
@@ -886,6 +894,37 @@ extension CityDefinitions {
         self.petitioners = petitioners
     }
 
+    // A neighbour the definitions have is changed by what an entry gives. One they don't is added, and needs a name.
+    private mutating func applyNeighbours(_ entries: [XMLFields], folder: URL?) throws(FormatError) {
+        var neighbours = self.neighbours
+        func change(_ neighbour: inout NeighbourSpec, _ entry: inout XMLFields) throws(FormatError) {
+            if let mayor = try entry.shortText("mayor") { neighbour.mayor = mayor }
+            if let portrait = try Self.artFile(&entry, "portrait", folder) { neighbour.portrait = portrait }
+            if let pays = try entry.int("pays", in: NeighbourSpec.prices) { neighbour.pays = pays }
+            if let charges = try entry.int("charges", in: NeighbourSpec.prices) { neighbour.charges = charges }
+            if let years = try entry.int("grudgeYears", in: NeighbourSpec.grudges) { neighbour.grudgeYears = years }
+            if let greeting = try entry.speech("greeting") { neighbour.greeting = greeting }
+            if let grudge = try entry.speech("grudge") { neighbour.grudge = grudge }
+        }
+        try Self.each(entries, ids: Self.id) { (entry: inout XMLFields, id: String) throws(FormatError) in
+            let place = entry.at("name")
+            let name = try Self.name(&entry).map { (name: String) throws(FormatError) in try SpecFormat.townName(name, at: place) }
+            if let index = neighbours.firstIndex(where: { $0.id == id }) {
+                if let name { neighbours[index].name = name }
+                try change(&neighbours[index], &entry)
+                return
+            }
+            guard let name else { throw FormatError("\(entry.at("id")): '\(id)' isn't a neighbour yet. A new one needs a name.") }
+            guard neighbours.count < SpecFormat.maxNeighbours else {
+                throw FormatError("\(entry.at("id")): '\(id)' would be neighbour \(neighbours.count + 1); the most is \(SpecFormat.maxNeighbours).")
+            }
+            var neighbour = NeighbourSpec(id: id, name: name)
+            try change(&neighbour, &entry)
+            neighbours.append(neighbour)
+        }
+        self.neighbours = neighbours
+    }
+
     // A headline opens into advice, so neither is any use without the other.
     private static func words(_ entry: inout XMLFields) throws(FormatError) -> AdvisorTopic.Words? {
         switch (try entry.lineOfText("headline"), try entry.speech("advice")) {
@@ -1087,6 +1126,15 @@ extension CityDefinitions {
                         words.map { XMLTag(name, text: $0) }
                     })
             }),
+            ("neighbours", neighbours.map { neighbour in
+                // The mayor changes nothing in the city, as what mods say of places doesn't.
+                XMLTag("neighbour", [
+                    ("id", neighbour.id), ("name", neighbour.name), ("mayor", withNotes ? neighbour.mayor : nil), ("portrait", neighbour.portrait.flatMap(art)),
+                    ("pays", "\(neighbour.pays)"), ("charges", "\(neighbour.charges)"), ("grudgeYears", "\(neighbour.grudgeYears)"),
+                ], children: !withNotes ? [] : [("greeting", neighbour.greeting), ("grudge", neighbour.grudge)].compactMap { name, words in
+                    words.map { XMLTag(name, text: $0) }
+                })
+            }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")], children: [Self.petitionTag(economy.taxCut, "taxCut")] + economy.lenders.map { lender in
                 XMLTag("lender", [("id", lender.id), ("name", lender.name), ("amount", "\(lender.amount)"), ("interest", "\(lender.interest)"), ("years", "\(lender.years)")])
             } + economy.growthCash.map { XMLTag("growthCash", [("people", "\($0.people)"), ("money", "\($0.money)")]) })]),
@@ -1095,7 +1143,7 @@ extension CityDefinitions {
 
     /// A number two computers share when a city would run on the same numbers on both: the
     /// definitions, their zone types, and the mods they came from. Images, what
-    /// mods say of places, the advisors, and the petitioners aren't in it, as they change nothing in the city.
+    /// mods say of places, the advisors, the petitioners, and the neighbours' mayors aren't in it, as they change nothing in the city.
     public func checksum() -> UInt64 {
         var hash = FNV1a()
         func add(_ text: String) {

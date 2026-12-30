@@ -249,6 +249,7 @@ final class CityScreen {
         sendMoney.onProblem = { [unowned self] problem in advise(problem) }
         offer.onProblem = { [unowned self] problem in advise(problem) }
         deal.onProblem = { [unowned self] problem in advise(problem) }
+        discuss.mayorTitle = { [unowned self] in mayorTitle }
         discuss.onProblem = { [unowned self] problem in advise(problem) }
         drawers[ObjectIdentifier(discuss.frame)] = { [unowned self] bounds in discuss.draw(in: bounds) }
         for problem in zoneTypeArt.problems + buildingArt.problems + portraits.problems {
@@ -518,10 +519,10 @@ final class CityScreen {
             return
         }
         guard let standing = city.neighbours.deal(with: side) else { return }
-        let name = city.neighbours.neighbour(side).name
+        let neighbour = city.neighbours.neighbour(side), name = neighbour.name
         confirm.ask(
             gameText.string(DealText.breakTitle, name),
-            gameText.string(DealText.breakCost, Figures.money(standing.money), name, CityNeighbours.grudgeYears),
+            gameText.string(DealText.breakCost, Figures.money(standing.money), name, neighbour.grudgeYears),
             yes: gameText.string(DealText.breakDeal), no: gameText.string(DealText.keepDeal), in: windows
         ) { [unowned self] isYes in
             if isYes { orders.give(.breakDeal(side)) }

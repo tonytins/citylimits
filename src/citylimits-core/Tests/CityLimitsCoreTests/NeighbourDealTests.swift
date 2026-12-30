@@ -137,11 +137,11 @@ struct NeighbourDealTests {
         let text = GameText.english
         for side in Side.allCases {
             for kind in [DealKind.cityBuys, .citySells] {
-                let words = text.words(onDealWith: side, kind, power: 50, in: village)
+                let words = text.words(onDealWith: side, kind, power: 50, in: village, mayor: "Mayor Ann")
                 #expect(!words.isEmpty && !words.contains("%s"))
                 #expect(!text.opinion(onDealWith: side, kind, power: 50, in: village).contains("%s"))
             }
         }
-        #expect(text.words(onDealWith: .north, .cityBuys, power: 50, in: village).contains("north edge of Gingerbread Village"))
+        #expect(text.words(onDealWith: .north, .cityBuys, power: 50, in: village, mayor: "Mayor Ann").contains("north edge of Gingerbread Village"))
     }
 }

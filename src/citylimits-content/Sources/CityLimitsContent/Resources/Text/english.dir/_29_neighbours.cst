@@ -30,6 +30,7 @@
 36.asksToRenew ^%s, and asks to renew^
 33.forYears ^For %s years^
 34.total ^%s people in all^
+37.rates ^Pays %s and charges %s for 100 power^
 
 // In a region, whose other cities are on the map.
 25.visit ^Visit^

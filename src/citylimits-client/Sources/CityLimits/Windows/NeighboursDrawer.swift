@@ -236,8 +236,12 @@ final class NeighboursDrawer {
         view.setStyle(line == nil ? "dim" : "value", named: "deal")
         view.setText(line.map { Figures.change($0.money) } ?? "", named: "amount")
         view.setStyle((line?.money ?? 0) < 0 ? "warning" : "good", named: "amount")
-        view.setText(line?.lasts ?? "", named: "until")
-        for name in ["yearly", "amount", "until"] { view.setHidden(line == nil, named: name) }
+        // With nothing agreed, a made-up neighbour's prices, to compare them by.
+        let made = city.neighbours.neighbour(side)
+        let rates = isReal ? nil : gameText.string(NeighbourText.rates, Figures.money(made.pays), Figures.money(made.charges))
+        view.setText(line?.lasts ?? rates ?? "", named: "until")
+        view.setHidden(line == nil && rates == nil, named: "until")
+        for name in ["yearly", "amount"] { view.setHidden(line == nil, named: name) }
         let crossed = isReal ? city.neighbours.money[side] : nil
         view.setHidden(crossed == nil, named: "money")
         view.setText(crossed.map { gameText.string(NeighbourText.moneyCrossed, Figures.money($0.sent), Figures.money($0.received)) } ?? "", named: "money")

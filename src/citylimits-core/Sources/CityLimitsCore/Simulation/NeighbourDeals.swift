@@ -9,8 +9,11 @@ extension CityNeighbours {
     /// The most power a deal of a kind is for, whatever the city can spare.
     public static func mostPower(_ kind: DealKind) -> Int { kind == .cityBuys ? mostSold : mostBought }
 
-    /// A year's money for some power.
-    public static func price(_ kind: DealKind, _ power: Int) -> Int { power * (kind == .cityBuys ? buyPricePer100 : sellPricePer100) / 100 }
+    /// A year's money for some power, from the neighbour on a side or to it.
+    public func price(_ kind: DealKind, _ power: Int, on side: Side) -> Int {
+        let neighbour = neighbour(side)
+        return power * (kind == .cityBuys ? neighbour.charges : neighbour.pays) / 100
+    }
 
     /// Whether the offer waiting is to go on with a deal the city has with that neighbour.
     public func asksToRenew(_ side: Side) -> Bool { offer?.side == side && deal(with: side) != nil }
@@ -28,7 +31,7 @@ extension CityNeighbours {
 
     func newOffer(_ side: Side, _ kind: DealKind, _ power: Int, at step: Int) -> Offer {
         Offer(
-            side: side, kind: kind, power: power, money: Self.price(kind, power), years: Self.termYears,
+            side: side, kind: kind, power: power, money: price(kind, power, on: side), years: Self.termYears,
             expiresStep: step + Self.offerCounts * CityCalendar.stepsPerCount)
     }
 
@@ -81,7 +84,7 @@ extension CitySimulation {
         if spare >= amount { return .notNeeded(spare: spare) }
         // What the deal there comes to now is in the year's estimate already.
         let standing = neighbours.deal(with: side).map { $0.kind == .cityBuys ? $0.money : -$0.money } ?? 0
-        let cash = estimateBudget().cashFlow + standing - CityNeighbours.price(kind, amount)
+        let cash = estimateBudget().cashFlow + standing - neighbours.price(kind, amount, on: side)
         if cash < 0 { return .runsAtALoss(-cash) }
         return spare == 0 ? .nothingSpare : .roomToGrow(spare: spare)
     }
@@ -92,7 +95,7 @@ extension CitySimulation {
         if let refusal = refusalToDeal(on: side) { return refusal }
         guard power > 0, power <= CityNeighbours.mostPower(kind), power.isMultiple(of: CityNeighbours.powerStep) else { return .badAmount }
         guard power <= mostPower(kind, on: side) else { return .notEnoughPower }
-        sign(side, kind, power: power, money: CityNeighbours.price(kind, power), years: CityNeighbours.termYears)
+        sign(side, kind, power: power, money: neighbours.price(kind, power, on: side), years: CityNeighbours.termYears)
         return nil
     }
 

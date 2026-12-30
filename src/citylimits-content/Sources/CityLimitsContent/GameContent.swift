@@ -9,7 +9,7 @@ public struct GameContent: Hashable, Sendable {
     /// The base game's folders, each laid out as a mod is, in the order they're read. Something can only be
     /// changed or named by one after it.
     public static let baseGameFolders = [
-        "zones", "infrastructure", "power", "services", "facilities", "economy", "ordinances", "petitioners", "advisors", "tpaw", "solar-panels", "news",
+        "zones", "infrastructure", "power", "services", "facilities", "economy", "ordinances", "petitioners", "neighbours", "advisors", "tpaw", "solar-panels", "news",
     ]
     /// What's beside them, for whoever looks in.
     public static let baseGameReadme = "README.md"

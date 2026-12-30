@@ -1,7 +1,7 @@
 import CityLimitsCore
 import Raylib
 
-/// The portraits of a city's advisors and petitioners: those its mods bring, loaded when the city opens and
+/// The portraits of a city's advisors, petitioners, and neighbours' mayors: those its mods bring, loaded when the city opens and
 /// unloaded when it closes, and the game's own. One that's missing or the wrong size is reported,
 /// and the game's own stands in for it, or a silhouette for someone who has none.
 @MainActor
@@ -25,6 +25,7 @@ final class AdvisorPortraits {
     init(definitions: CityDefinitions, assets: GameAssets) {
         self.assets = assets
         let people = definitions.advisors.map { ($0.name, $0.portrait) } + definitions.petitioners.map { ($0.name, $0.portrait) }
+            + definitions.neighbours.map { ($0.mayor ?? $0.name, $0.portrait) }
         for (name, file) in people {
             let what = "\(name)'s portrait"
             guard let file, brought[file] == nil, let texture = loadModTexture(file, what, problems: &problems) else { continue }
@@ -64,6 +65,9 @@ final class AdvisorPortraits {
     /// A petitioner's portrait, or the silhouette for residents with no petitioner. The game has none
     /// of its own yet.
     func portrait(of petitioner: PetitionerSpec?) -> Texture2D { petitioner?.portrait.flatMap { brought[$0] } ?? silhouette }
+
+    /// The mayor of a made-up neighbour, or the silhouette, as for all the game's own.
+    func portrait(of neighbour: NeighbourSpec?) -> Texture2D { neighbour?.portrait.flatMap { brought[$0] } ?? silhouette }
 
     // Someone with no portrait: a head and shoulders in one colour. Drawn larger and shrunk, which
     // smooths its edges.

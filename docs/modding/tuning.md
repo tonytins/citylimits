@@ -31,6 +31,7 @@ Every spec file is a `<definitions>` with one element for each thing it changes,
 | [`<economy>`](#economy) | What a new city starts with |
 | [`<advisor>`, `<topic>`](#advisors) | Who advises the mayor, and what about, or adds some |
 | [`<petitioner>`](#petitioners) | Who brings the residents' petitions, or adds some |
+| [`<neighbour>`](#neighbours) | The towns next door and how they deal, or adds some |
 | [`<ticker>`](#the-news-ticker) | News of the mod's own, and which of the game's lines the news ticker leaves out |
 
 Any of the first seven can also say what [the Query window](#what-the-query-window-says) tells of it.
@@ -55,6 +56,7 @@ Words can go in the XML, beside the numbers, or in tables of their own, as [the 
 | `_5_topics.cst` | A topic's | `headline`, `advice` |
 | `_6_petitioners.cst` | A petitioner's | `name`, `group`, `plea`, `thanks`, `grumble` |
 | `_7_services.cst` | A [public service's](#public-services) | `name` |
+| `_8_neighbours.cst` | A [neighbour's](#neighbours) | `name`, `mayor`, `greeting`, `grudge` |
 
 ```text
 // Bike lanes
@@ -847,6 +849,38 @@ Under the plea, the window has the ordinance's description, its effects, and wha
 | `draxon`, Draxon Tigerpaw | None: they offer [TPaw's warehouse](#deals) |
 
 Petitioners change nothing in a city. The ordinance does, or the building.
+
+## Neighbours
+
+```xml
+<definitions version="1">
+  <neighbour id="saltmarsh" name="Saltmarsh" mayor="Mayor Heron" portrait="art/heron.png" pays="44" charges="62" grudgeYears="8">
+    <greeting>Mind the step, {mayor}. It's under water twice a day. Saltmarsh pays well for power that stays on.</greeting>
+    <grudge>{city} left us in the dark, {mayor}, and the tide was in.</grudge>
+  </neighbour>
+</definitions>
+```
+
+A new city has four towns next door, picked by its seed from all there are, the game's 24 and any a mod adds. A player can [deal in power](../design/README.md#neighbours) with one a power line runs to. A region's real cities take their place on the sides they're on.
+
+A `<neighbour>` with a new id adds a town, which needs a `name`. One with the id of a town there already changes what it gives. There can be 128 in all.
+
+| In `<neighbour>` | What it changes | Limits |
+|---|---|---|
+| `id` | Which to change, or a new one's | 1 to 64 letters and digits, starting with a letter |
+| `name` | The town's name | 1 to 32 characters |
+| `mayor` | Who its mayor is. Without one, they're `Mayor of Saltmarsh`, as all the game's are for now | 1 to 80 characters |
+| `portrait` | The mayor's portrait, as [an advisor's](#advisors). Without one, they're a silhouette | 50 by 50 or 100 by 100 pixels; it's drawn at 100 by 100 |
+| `pays` | What it pays in a year for 100 power. A new one's is $40 | 1 to 1,000 |
+| `charges` | What it charges in a year for 100 power. A new one's is $60 | 1 to 1,000 |
+| `grudgeYears` | How long it won't deal after the city breaks a deal with it. A new one's is 5 | 2 to 50 |
+| `<greeting>` | What the mayor says before what a deal would come to, whether the city would buy or sell. It can use `{name}`, for the town, `{mayor}`, the player's, and `{city}` | 1 to 400 characters |
+| `<grudge>` | What they say while they won't deal, with the same | 1 to 400 characters |
+
+- A city keeps the neighbours it began with, and what they were called, so a town a mod adds is only next door to cities begun with it. Without the mod, the town stays, on the usual terms.
+- New prices count from the next deal, and in cities already begun. A deal that stands keeps its own.
+- No town of the game's pays more than another charges. If one of a mod's does, a city can buy from one and sell to the other at a profit.
+- [The game's own](../../src/citylimits-content/Sources/CityLimitsContent/Resources/Common/neighbours/neighbours.xml) come in four kinds: those on the usual terms, those careful with money, those who pay well and hold a grudge, and those who soon forget one.
 
 ## The news ticker
 

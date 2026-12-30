@@ -13,6 +13,7 @@ in `art/`, and its words in `english.dir/`. The game reads them with the same co
 | `economy/` | the starting funds, taxes, the lenders, and the tax cut residents ask for |
 | `ordinances/` | the ordinances, and what residents have to put up with before they ask for one |
 | `petitioners/` | who brings the residents' petitions, and what they say |
+| `neighbours/` | the towns that can be next door, how each deals, and what its mayor says |
 | `advisors/` | the advisors, their portraits, and what they raise |
 | `tpaw/` | Draxon Tigerpaw, his warehouse, and its deal |
 | `solar-panels/` | the solar panel |

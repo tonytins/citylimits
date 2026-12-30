@@ -1,5 +1,11 @@
 # CityLimits Changelog
 
+## 1.0.715
+
+- **Each neighbour deals in its own way.** Some pay more for your power, and some sell theirs for less. Break a deal, and some get over it in two years, while others take ten. Neighbours shows what each pays and charges.
+- **Their mayors have something to say**, and it's a hint at what they're like to deal with.
+- **For modders:** [`<neighbour>`](docs/modding/tuning.md#neighbours) changes the towns next door, with their prices, and their mayors' names, portraits, and words, or adds towns of your own. A city keeps the neighbours it began with.
+
 ## 1.0.710
 
 - **You can start a deal with a neighbour.** Choose one on the Neighbours map, then Discuss a Deal: buy or sell power, pick how much, and see what it comes to in a year and what your advisor makes of it. A neighbour that won't deal says why. You need 2,000 people and a power line to them.

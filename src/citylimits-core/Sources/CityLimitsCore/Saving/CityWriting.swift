@@ -110,6 +110,7 @@ extension CitySimulation {
             ("grudgeUntil", ints(neighbours.grudgeUntil)), ("nextDoor", nextDoorPart()), ("money", moneyPart()), ("contracts", contractsPart()),
             ("renewsDeals", .bool(neighbours.renewsDeals)),
             ("renewalsAsked", .array(Side.allCases.filter(neighbours.renewalsAsked.contains).map { .string($0.name) })),
+            ("towns", .array(neighbours.recorded.map { .object([("side", .string($0.side.name)), ("id", .string($0.id)), ("name", .string($0.name))]) })),
         ])
     }
 

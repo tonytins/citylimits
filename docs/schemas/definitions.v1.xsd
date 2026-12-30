@@ -29,6 +29,7 @@
       <xs:element name="advisor" type="advisor"/>
       <xs:element name="topic" type="topic"/>
       <xs:element name="petitioner" type="petitioner"/>
+      <xs:element name="neighbour" type="neighbour"/>
       <!-- For the ticker of whoever has the mod. No city or region keeps it, and a scenario takes no notice of it. -->
       <xs:element name="ticker" type="ticker"/>
     </xs:choice>
@@ -452,6 +453,33 @@
     <!-- A PNG in the mod's folder, 50 by 50 or 100 by 100 pixels. -->
     <xs:attribute name="portrait" type="xs:string"/>
   </xs:complexType>
+
+  <!-- A town that can be next door to a city. One of the game's, such as clearwater, to change it, or a new one, which
+       needs a name. -->
+  <xs:complexType name="neighbour">
+    <xs:all>
+      <!-- What its mayor opens with, and what they say while they won't deal after one was broken. -->
+      <xs:element name="greeting" type="speech" minOccurs="0"/>
+      <xs:element name="grudge" type="speech" minOccurs="0"/>
+    </xs:all>
+    <xs:attribute name="id" type="lettersAndDigits" use="required"/>
+    <xs:attribute name="name">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="32"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="mayor" type="words"/>
+    <!-- A PNG in the mod's folder, 50 by 50 or 100 by 100 pixels. -->
+    <xs:attribute name="portrait" type="xs:string"/>
+    <!-- A year's money for 100 power, bought and sold. -->
+    <xs:attribute name="pays" type="neighbourPrice"/>
+    <xs:attribute name="charges" type="neighbourPrice"/>
+    <xs:attribute name="grudgeYears">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="2"/><xs:maxInclusive value="50"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:simpleType name="neighbourPrice">
+    <xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="1000"/></xs:restriction>
+  </xs:simpleType>
 
   <!-- Ordinances and money -->
   <!-- brownout, budgetTrouble, loanTrouble, needsStadium, needsAirport, needsSeaport, and never take no limit; the rest need one of above, below, and is. Its text

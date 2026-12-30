@@ -16,10 +16,10 @@ struct EarlyFileTests {
 
     // The size and the checksum of what 1.0 writes of the same city. A file's checksum covers all of it.
     @Test(arguments: [
-        ("region.ctyx", 57_909, 0x25853844),
-        ("hotels.ctyx", 57_851, 0x1E9E13B8),
-        ("port.ctyx", 57_695, 0x61789712),
-        ("aftershock.scn", 59_594, 0x204CA58C),
+        ("region.ctyx", 57_910, 0x55E80840),
+        ("hotels.ctyx", 57_852, 0x22A18322),
+        ("port.ctyx", 57_696, 0xED396E5F),
+        ("aftershock.scn", 59_595, 0x4D547EB4),
     ])
     func itComesOutAsTheGameWouldWriteIt(name: String, size: Int, checksum: UInt32) throws {
         let bytes = try Self.early(name)

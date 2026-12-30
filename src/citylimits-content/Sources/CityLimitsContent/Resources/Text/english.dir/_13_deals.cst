@@ -48,11 +48,14 @@
 42.mayorOf ^Mayor of %s^
 43.wouldSell ^We have power to spare, and the lines are already up. %s would come to %s a year.^
 44.wouldBuy ^We could use the power, and the lines are already up. We'd pay %s a year for %s.^
+72.sellsFor ^%s power would come to %s a year.^
+73.buysFor ^We'd pay %s a year for %s power.^
 45.terms ^That's for %s years. Leaving early costs a year's money, and we wouldn't deal again for %s years.^
 46.wouldRenew ^Our deal runs out in %s, and we'd sooner carry on.^
 47.renewTerms ^That's for %s years more. Leaving early costs a year's money, and we wouldn't deal again for %s years.^
 48.tooFewPeople ^We only sign with cities of %s people or more. Come back when %s has them.^
 49.holdsGrudge ^You broke our last deal. We won't sign another with %s before %s.^
+74.noDealBefore ^We won't sign with %s again before %s.^
 50.noLine ^There's no power line between us. Run one off the %s edge of %s, and we'll talk.^
 51.nothingToSell ^We'd buy, but %s has no power to spare.^
 

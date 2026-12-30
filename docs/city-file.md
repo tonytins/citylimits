@@ -231,7 +231,7 @@ The tax rate and the funding levels aren't here; the settings hold them.
 | `modPay` | list of groups | What each effect has earned and cost this year, whether or not it's still going: `mod`, `id`, and `name`, text, and `income` and `cost`, 64-bit numbers, counted as the other money is. May be missing. Added in 1.0.604 |
 | `mostPeople` | number that may be missing | The most people the city has had, at the end of a month. It's paid for [growing](./modding/tuning.md#cash-for-growing) past that. Without it, the city isn't paid for what it had already grown to. May be missing. Added in 1.0.702 |
 
-`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans`, `ordinanceLevels`, `publicServiceFunding`, `publicServicePay`, `publicServices`, `modEffects`, `modPay`, and `NBRS`' `renewalsAsked` while they're empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, `yearsBehind`, and `RSME`'s `buildingCapacity` while they're 0, and `NBRS`' `renewsDeals` while it's false. [`RATE`](#rate) is never in it, nor are `mostPeople` and the mayor's name.
+`turnedDown`, here and in `BLDG`, is left out of a city's checksum while it's empty, since a region compares it with older versions'. So are `loans`, `ordinanceLevels`, `publicServiceFunding`, `publicServicePay`, `publicServices`, `modEffects`, `modPay`, and `NBRS`' `renewalsAsked` and `towns` while they're empty, and `powerCost`, `venueCost`, `powerFund`, `venueFund`, `loanCost`, `loanMissed`, `yearsBehind`, and `RSME`'s `buildingCapacity` while they're 0, and `NBRS`' `renewsDeals` while it's false. [`RATE`](#rate) is never in it, nor are `mostPeople` and the mayor's name.
 
 ### NBRS
 
@@ -247,8 +247,9 @@ A side is `north`, `east`, `south`, or `west`. A kind is `cityBuys` or `citySell
 | `contracts` | list of groups | The [power contracts](#power-contracts) with them, one a side at most |
 | `renewsDeals` | true or false | Whether a deal whose term is up starts another on the same terms, which [a cheat](./console.md#cheats) turns on. May be missing, for false. Added in 1.0.707 |
 | `renewalsAsked` | list of text | The sides whose neighbour has asked to go on with the deal there, which each asks once in its last year. May be missing. Added in 1.0.710 |
+| `towns` | list of groups | Who the made-up neighbours are, one a side at most: `side`, `id`, and `name`, text. A side that isn't there has the town the seed picks from the 24 there were before this, so it's empty for a city with those. The name stays as it was when the city began, and an id nobody has, as with its mod gone, deals on the usual terms. May be missing. Added in 1.0.715 |
 
-The made-up neighbours' names and sizes come from the seed, and the roads to them from the map. What the deals earn and cost is in `BUDG`.
+The made-up neighbours' sizes come from the seed, and the roads to them from the map. What the deals earn and cost is in `BUDG`.
 
 #### The cities next door
 

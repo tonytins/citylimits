@@ -98,15 +98,22 @@ extension GameText {
     }
 
     /// What a neighbour says to a deal: why there can't be one, or its terms.
-    public func words(onDealWith side: Side, _ kind: DealKind, power: Int, in city: CitySimulation) -> String {
+    public func words(onDealWith side: Side, _ kind: DealKind, power: Int, in city: CitySimulation, mayor: String) -> String {
         func month(at step: Int) -> String {
             let date = CityCalendar.date(at: step / CityCalendar.stepsPerCount)
             return string(SharedText.month, date.month, date.year)
         }
-        let neighbours = city.neighbours
+        let neighbours = city.neighbours, neighbour = neighbours.neighbour(side)
+        // Their own words, of a mod's or the game's.
+        func own(_ part: KeyPath<NeighbourSpec, String?>) -> String? {
+            let words = city.definitions.neighbour(neighbour.id)?[keyPath: part] ?? BaseGame.bundled.neighbour(neighbour.id)?[keyPath: part]
+            return words.map { Self.filling($0, ["{name}": neighbour.name, "{mayor}": mayor, "{city}": city.name]) }
+        }
         switch city.refusalToDeal(on: side) {
         case .tooFewPeople: return string(DealText.tooFewPeople, NewsDesk.grouped(CityNeighbours.dealPopulation), city.name)
-        case .holdsGrudge: return string(DealText.holdsGrudge, city.name, month(at: neighbours.grudgeUntil(side)))
+        case .holdsGrudge:
+            let until = month(at: neighbours.grudgeUntil(side))
+            return own(\.grudge).map { $0 + "\n\n" + string(DealText.noDealBefore, city.name, until) } ?? string(DealText.holdsGrudge, city.name, until)
         case .linesDontMeet: return string(DealText.noLine, title(of: side), city.name)
         case .dealStanding: return string(DealText.dealStanding)
         case .realCityThere: return string(DealText.cityThereNow)
@@ -114,13 +121,13 @@ extension GameText {
         }
         if kind == .citySells && city.mostPower(kind, on: side) == 0 { return string(DealText.nothingToSell, city.name) }
         let renewed = neighbours.asksToRenew(side) ? neighbours.deal(with: side) : nil
-        let (amount, money) = (NewsDesk.grouped(power), "$" + NewsDesk.grouped(CityNeighbours.price(kind, power)))
-        let opening = if let renewed, renewed.kind == kind, renewed.power == power {
-            string(DealText.wouldRenew, month(at: renewed.endStep))
-        } else {
-            kind == .cityBuys ? string(DealText.wouldSell, amount, money) : string(DealText.wouldBuy, money, amount)
+        let (amount, money) = (NewsDesk.grouped(power), "$" + NewsDesk.grouped(neighbours.price(kind, power, on: side)))
+        let terms = string(renewed == nil ? DealText.terms : .renewTerms, CityNeighbours.termYears, neighbour.grudgeYears)
+        if let renewed, renewed.kind == kind, renewed.power == power { return string(DealText.wouldRenew, month(at: renewed.endStep)) + "\n\n" + terms }
+        if let greeting = own(\.greeting) {
+            return greeting + "\n\n" + (kind == .cityBuys ? string(DealText.sellsFor, amount, money) : string(DealText.buysFor, money, amount)) + " " + terms
         }
-        return opening + "\n\n" + string(renewed == nil ? DealText.terms : .renewTerms, CityNeighbours.termYears, CityNeighbours.grudgeYears)
+        return (kind == .cityBuys ? string(DealText.wouldSell, amount, money) : string(DealText.wouldBuy, money, amount)) + "\n\n" + terms
     }
 
     private func title(of side: Side) -> String {
@@ -130,6 +137,13 @@ extension GameText {
         case .south: string(SharedText.south)
         case .west: string(SharedText.west)
         }
+    }
+
+    /// What the mayor of a made-up neighbour goes by: their name, when somebody has given them one.
+    public func mayor(of side: Side, in city: CitySimulation) -> String {
+        let neighbour = city.neighbours.neighbour(side)
+        let title = string(DealText.mayorOf, neighbour.name)
+        return city.definitions.neighbour(neighbour.id)?.mayor.map { "\($0)\n\(title)" } ?? title
     }
 
     /// What the advisor who looks after the city's power makes of a deal.

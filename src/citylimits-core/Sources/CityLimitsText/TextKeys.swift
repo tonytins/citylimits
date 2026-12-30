@@ -446,11 +446,12 @@ public enum NeighbourText: String, TextKey {
     case asksToRenew
     case forYears
     case total
+    case rates
 
     public var variables: Int {
         switch self {
         case .people, .stopsShort, .sellsPower, .buysPower, .asksToSell, .asksToBuy, .offeredToBuy, .offeredToSell, .until, .asksToRenew, .forYears, .total: 1
-        case .place, .peopleAndMayor, .partly, .dealWith, .moneyCrossed: 2
+        case .place, .rates, .peopleAndMayor, .partly, .dealWith, .moneyCrossed: 2
         default: 0
         }
     }
@@ -491,6 +492,9 @@ public enum DealText: String, TextKey {
     case noCityThere
     /// Discussing a deal: what the neighbour says, what the mayor asks for, and what the advisor makes of it.
     case mayorOf
+    case sellsFor
+    case buysFor
+    case noDealBefore
     case wouldSell
     case wouldBuy
     case terms
@@ -520,7 +524,7 @@ public enum DealText: String, TextKey {
     public var variables: Int {
         switch self {
         case .mayorOf, .wouldRenew, .nothingToSell, .lightsUp, .notNeeded, .runsAtALoss, .nothingSpare, .roomToGrow, .sellsInTheDark, .leavesLittle, .earnsItsKeep: 1
-        case .wouldSell, .wouldBuy, .terms, .renewTerms, .tooFewPeople, .holdsGrudge, .noLine, .yearly, .yearlyMore: 2
+        case .sellsFor, .buysFor, .noDealBefore, .wouldSell, .wouldBuy, .terms, .renewTerms, .tooFewPeople, .holdsGrudge, .noLine, .yearly, .yearlyMore: 2
         case .title, .breakTitle, .sendTitle, .tooMuch, .notSent, .powerTitle, .badPower, .badMoney, .badYears: 1
         case .sendFunds, .contractBreakCost: 2
         case .breakCost, .contractTooDear, .plants: 3

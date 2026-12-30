@@ -532,6 +532,17 @@ private extension JSONFields {
         neighbours.renewsDeals = try bool("renewsDeals") ?? false
         neighbours.renewalsAsked = []
         for name in try strings("renewalsAsked") ?? [] { neighbours.renewalsAsked.insert(try side(name, "neighbours.renewalsAsked")) }
+        var towns: [Side: (id: String, name: String)] = [:]
+        for (index, item) in (try array("towns") ?? []).enumerated() {
+            let at = "neighbours.towns[\(index)]"
+            var town = try JSONFields(item, at: at)
+            let townSide = try side(try town.requiredString("side"), "\(at).side")
+            guard towns[townSide] == nil else { throw FormatError("\(at).side: '\(townSide.name)' has two towns.") }
+            let id = try CityDefinitions.validId(try town.requiredString("id"), at: "\(at).id"), name = try town.requiredString("name")
+            guard CitySimulation.isValidName(name) else { throw FormatError("\(at).name: isn't a name a town can have.") }
+            towns[townSide] = (id, name)
+        }
+        neighbours.restore(towns)
     }
 
     mutating func readNextDoor() throws(FormatError) -> [Side: CityNextDoor] {

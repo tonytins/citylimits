@@ -23,6 +23,8 @@ public struct CityDefinitions: Hashable, Sendable {
     public internal(set) var advisorTopics: [AdvisorTopic]
     /// Who brings the residents' petitions.
     public internal(set) var petitioners: [PetitionerSpec]
+    /// The towns a new city's neighbours are picked from.
+    public internal(set) var neighbours: [NeighbourSpec]
     /// What a city has to be to have some things, by the name `CityUnlocks` has for each. The
     /// base game has none yet.
     public internal(set) var unlocks: [String: UnlockSpec] = [:]
@@ -32,7 +34,8 @@ public struct CityDefinitions: Hashable, Sendable {
     public init(
         zones: [ZoneSpec], plants: [PlantSpec], services: [ServiceSpec], facilities: [FacilitySpec], buildings: [BuildingSpec] = [],
         infrastructure: InfrastructureSpec, economy: EconomySpec, ordinances: [OrdinanceSpec],
-        advisors: [AdvisorSpec] = [], advisorTopics: [AdvisorTopic] = [], petitioners: [PetitionerSpec] = [], mods: [AppliedMod] = []
+        advisors: [AdvisorSpec] = [], advisorTopics: [AdvisorTopic] = [], petitioners: [PetitionerSpec] = [],
+        neighbours: [NeighbourSpec] = NeighbourSpec.first, mods: [AppliedMod] = []
     ) {
         self.zones = Dictionary(uniqueKeysWithValues: zones.map { ($0.use, $0) })
         self.plants = Dictionary(uniqueKeysWithValues: plants.map { ($0.use, $0) })
@@ -45,12 +48,15 @@ public struct CityDefinitions: Hashable, Sendable {
         self.advisors = advisors
         self.advisorTopics = advisorTopics
         self.petitioners = petitioners
+        self.neighbours = neighbours
         self.mods = mods
     }
 
     /// Who brings petitions over an issue, or nil when nobody in particular does. A mod's comes
     /// before the game's.
     public func petitioner(for issue: CityCondition) -> PetitionerSpec? { petitioners.last { $0.issue == issue } }
+
+    public func neighbour(_ id: String) -> NeighbourSpec? { neighbours.first { $0.id == id } }
 
     /// Whether there's a petitioner or an advisor by this id, for a mod's script to speak as.
     public func hasSomeone(_ id: String) -> Bool { petitioners.contains { $0.id == id } || advisors.contains { $0.id == id } }

@@ -1,0 +1,38 @@
+// What the neighbours' mayors say when a deal is discussed, to the mayor's face.
+// The greeting comes before what the deal would come to, and has to suit buying and selling. The grudge is what they say
+// while they won't deal, after one was broken, and those without one only say so.
+// {mayor} is what the city calls its mayor, {city} the city, and {name} the town.
+
+1.clearwater.greeting ^Let's keep this simple, {mayor}. Clearwater likes a deal that fits on one page.^
+2.copperton.greeting ^Good to see you, {mayor}. Copperton has a standard contract, and we're quite proud of how standard it is.^
+3.ashford.greeting ^Ashford charges what's usual and pays what's usual. People say we're dull, and we have the minutes to prove it.^
+4.riverton.greeting ^Riverton took a vote on this meeting, {mayor}. It passed. We'd like the usual terms.^
+5.hillcrest.greeting ^We've a fine view of {city} from Hillcrest, {mayor}. Shall we talk business?^
+6.lakemont.greeting ^Lakemont doesn't haggle over prices, {mayor}. We tried it once, and both sides apologized.^
+
+7.millbury.greeting ^Millbury watches every dollar, {mayor}. We won't pay much, but we won't charge much either.^
+8.oakridge.greeting ^I've brought my own pen, {mayor}, and I'll be taking it home. Oakridge keeps its prices low, both ways.^
+9.redfield.greeting ^Redfield's budget fits in a shoebox, and we mean to keep the shoebox. You'll find us cheap to buy from.^
+10.eastmoor.greeting ^I walked here, {mayor}, to save on the bus. Eastmoor sells cheap, and buys cheaper.^
+11.pinecrest.greeting ^Pinecrest keeps a receipt for everything. We'll pay a little and charge a little, and I'll need a copy.^
+12.windmere.greeting ^Windmere has power at a good price, {mayor}. If you're selling, we have a less good price for that.^
+
+13.stonebridge.greeting ^Stonebridge pays well and charges well, {mayor}, and has never once forgotten a broken promise. We have a plaque.^
+14.stonebridge.grudge ^You broke our last deal, {mayor}. There's a second plaque now.^
+15.brookfield.greeting ^Brookfield pays top dollar to a partner who keeps their word. Those who don't are in a binder.^
+16.brookfield.grudge ^{city} is in the binder now, {mayor}. It has its own tab.^
+17.kingsport.greeting ^Kingsport does things properly, {mayor}. You'll be paid handsomely, and held to every word.^
+18.kingsport.grudge ^Kingsport held up its end, {mayor}. We'd expected the same, and had said so in writing.^
+19.northgate.greeting ^Northgate has long winters and a long memory. We pay more than most for power, and we charge more for ours.^
+20.northgate.grudge ^Our last deal ended early, {mayor}, and Northgate remembers who ended it.^
+21.silverton.greeting ^Only the best for Silverton, {mayor}, and that includes what we pay. We expect the best behaviour in return.^
+22.silverton.grudge ^We expected better of {city}, {mayor}. We still do, which is what stings.^
+23.harborview.greeting ^Harborview honours its contracts to the minute, and pays well for neighbours who do the same.^
+24.harborview.grudge ^Our last contract stopped short, {mayor}, and not by our doing. We've had it framed, up to where it stops.^
+
+25.fairhaven.greeting ^Come in, {mayor}, sit anywhere. Fairhaven never stays cross for long, and we've been asked to stop apologizing for it.^
+26.elmstead.greeting ^No hard feelings, whatever happens here, {mayor}. Elmstead gets over things. It's on our sign.^
+27.maplewood.greeting ^Maplewood's just glad of the company, {mayor}. If it doesn't work out, give us a couple of years and ask again.^
+28.greenbay.greeting ^Greenbay takes things as they come, {mayor}. Contracts too.^
+29.southvale.greeting ^There's no rush, {mayor}. Southvale hasn't hurried since the parade, and nobody recalls which parade.^
+30.westbrook.greeting ^Westbrook forgives and forgets, though mostly it forgets. You might want to write this down for us.^

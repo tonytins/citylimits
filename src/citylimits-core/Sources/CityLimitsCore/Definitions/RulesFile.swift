@@ -66,6 +66,8 @@ extension CityDefinitions {
             mod.finish()
         }
         guard var definitions = try root.object("definitions") else { throw FormatError("they have no <definitions>.") }
+        // In the rules' own order, as that's what picks a city's. Without any, every town deals as they all did.
+        neighbours = definitions.elements("neighbour").isEmpty ? NeighbourSpec.first : []
         try apply(&definitions, folder: folder)
         root.finish()
         for art in art {
@@ -106,7 +108,7 @@ extension CityDefinitions {
     /// A file of art the definitions name.
     public struct Art: Sendable {
         public var path: String
-        /// The name of the zone type, the building, the advisor, or the petitioner whose it is.
+        /// The name of the zone type, the building, the advisor, the petitioner, or the neighbour whose it is.
         public var owner: String
         /// The grid a zone type's or a building's drawings follow, or nil for an icon or a portrait.
         public var layout: ZoneArtLayout?
@@ -119,6 +121,7 @@ extension CityDefinitions {
         } + buildings.compactMap { building in building.drawing.map { Art(path: $0, owner: building.name, layout: .building(on: building.standsOn)) } }
             + advisors.compactMap { advisor in advisor.portrait.map { Art(path: $0, owner: advisor.name) } }
             + petitioners.compactMap { petitioner in petitioner.portrait.map { Art(path: $0, owner: petitioner.name) } }
+            + neighbours.compactMap { neighbour in neighbour.portrait.map { Art(path: $0, owner: neighbour.name) } }
     }
 }
 

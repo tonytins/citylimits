@@ -23,6 +23,8 @@ final class DiscussWindow {
 
     /// Told when the answer didn't go through, as when the city lost its spare power first.
     var onProblem: ((String) -> Void)?
+    /// What the city calls its mayor, whom they speak to.
+    var mayorTitle: () -> String = { "" }
 
     init(orders: CityOrders, portraits: AdvisorPortraits) {
         (self.orders, self.portraits) = (orders, portraits)
@@ -39,10 +41,10 @@ final class DiscussWindow {
         // With no offer, it opens on what the city is likelier to want.
         kind = offer?.kind ?? (city.mostPower(.citySells, on: side) > 0 ? .citySells : .cityBuys)
         if let offer { asked[offer.kind] = offer.power }
-        let name = city.neighbours.neighbour(side).name
-        frame.title = name
-        view.setText(gameText.string(DealText.mayorOf, name), named: "name")
-        view.setImage(portraits.portrait(of: nil), named: "mayor")
+        let neighbour = city.neighbours.neighbour(side)
+        frame.title = neighbour.name
+        view.setText(gameText.mayor(of: side, in: city), named: "name")
+        view.setImage(portraits.portrait(of: city.definitions.neighbour(neighbour.id)), named: "mayor")
         let advisor = city.definitions.advisors.first { $0.departments.contains(.utilities) }
         if let advisor { view.setImage(portraits.thumbnail(of: advisor), named: "advisor") }
         laidOut = []
@@ -96,7 +98,7 @@ final class DiscussWindow {
         let refusal = city.refusalToDeal(on: side)
         let canDeal = refusal == nil && city.mostPower(kind, on: side) > 0 || takesOffer
         let (power, renews) = (power, city.neighbours.asksToRenew(side))
-        view.setText(gameText.words(onDealWith: side, kind, power: power, in: city), named: "words")
+        view.setText(gameText.words(onDealWith: side, kind, power: power, in: city, mayor: mayorTitle()), named: "words")
         view.setSelected(kind == .cityBuys, named: "buy")
         view.setSelected(kind == .citySells, named: "sell")
         for slider in Self.sliders {
@@ -105,7 +107,7 @@ final class DiscussWindow {
             if slider.kind == kind { view.setValue(Float(power), named: slider.name) }
         }
         view.setText(canDeal ? Figures.count(power) : "", named: "amount")
-        let money = takesOffer ? offer?.money ?? 0 : CityNeighbours.price(kind, power)
+        let money = takesOffer ? offer?.money ?? 0 : city.neighbours.price(kind, power, on: side)
         view.setText(gameText.string(kind == .cityBuys ? DealText.itCosts : .itEarns), named: "moneyLabel")
         view.setText(
             canDeal ? gameText.string(renews ? DealText.yearlyMore : .yearly, Figures.money(money), CityNeighbours.termYears) : "", named: "money")

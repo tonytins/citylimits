@@ -13,6 +13,7 @@ enum ModTable: String, CaseIterable {
     case petitioners = "_6_petitioners"
     // Apart from the places', so a version without public services passes over it.
     case services = "_7_services"
+    case neighbours = "_8_neighbours"
 
     /// Where it is within a mod's folder. English is the only language so far.
     var path: String { Self.path(rawValue) }
@@ -28,6 +29,7 @@ enum ModTable: String, CaseIterable {
         case .topics: ("a topic", "headline or advice")
         case .petitioners: ("a petitioner", "name, group, plea, thanks, or grumble")
         case .services: ("a public service", "name")
+        case .neighbours: ("a neighbour", "name, mayor, greeting, or grudge")
         }
     }
 }
@@ -129,6 +131,7 @@ extension CityDefinitions {
         case .topics: try wordTopic(words)
         case .petitioners: try wordPetitioner(words)
         case .services: try wordService(words)
+        case .neighbours: try wordNeighbour(words)
         }
     }
 
@@ -234,6 +237,18 @@ extension CityDefinitions {
         guard let index = publicServices.firstIndex(where: { $0.id == words.id }) else { throw words.isNot("a public service") }
         guard words.part == "name" else { return .unknownPart }
         publicServices[index].name = try words.name()
+        return .used
+    }
+
+    private mutating func wordNeighbour(_ words: ModWords) throws(FormatError) -> Wording {
+        guard let index = neighbours.firstIndex(where: { $0.id == words.id }) else { throw words.isNot("a neighbour") }
+        switch words.part {
+        case "name": neighbours[index].name = try SpecFormat.townName(try words.name(), at: words.entry)
+        case "mayor": neighbours[index].mayor = try words.name()
+        case "greeting": neighbours[index].greeting = try words.speech()
+        case "grudge": neighbours[index].grudge = try words.speech()
+        default: return .unknownPart
+        }
         return .used
     }
 
