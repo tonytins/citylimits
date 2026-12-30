@@ -18,33 +18,24 @@ A release is split into [feature bands](../AGENTS.md#versions-and-feature-bands)
 | 1.0.4xx | Public services from mods, such as education, and what a building would reach before it's placed |
 | 1.0.5xx | [Scripts](./modding/scripts.md) for mods, in Lua, and solar panels |
 | 1.0.6xx | Scripts that see, change, and say more, and the base game laid out as mods are. It ended on the packages moving into `src/`, [a page for the lore](./verse.md), and advisors who speak up only when they've a stake |
+| 1.0.7xx | [Unlocks](./modding/tuning.md#unlocks), for mods to use first: buildings and cash a city earns as it grows. Every building on one shelf, Milestones and Neighbours in from the side, and deals a mayor can start |
 
-The phases of 1.0's bands up to here are in [the archive](./archive/roadmap-0.9.md#10-a-new-cycle-up-to-106xx) too.
+The phases of 1.0's bands up to 1.0.6xx are in [the archive](./archive/roadmap-0.9.md#10-a-new-cycle-up-to-106xx) too.
 
-## Now: 1.0.7xx, Unlocks
+## Now: 1.1.1xx, Unlocks in full
 
-Buildings a mayor earns as the city grows or does well, and never loses once they're earned. The stadium, the airport, and the seaport start out locked. What already stands in a city counts as earned.
+**1.1** finishes what 1.0 began, in two bands. It's the first release shaped by the game's own story, and what it adds is checked against [the meta](./design/meta.md): money, people, and land, and a mayor can't have all three. It's made on a branch of its own, `1.1`.
 
-- [x] Phase 1: earning. A building's file says what it takes, and it can't be placed until then.
-- [x] Phase 2: seeing it. Locked tools say what they need and how far along the city is, and a Milestones window has it all. When something unlocks, the town's sign goes up in a window of its own.
-- [x] Phase 3: rewards. Buildings that are free to place, one to a city, and some cash as the city grows. An advisor explains growth that has stalled.
-- [x] Phase 4: mods and regions. Scripts hear of an unlock, with an example and a guide, and each city in a region earns its own.
-- [x] Phase 5: a second look at the interface, so that what there is to build and to earn fits a small window. The buildings are on one shelf, and Milestones and Neighbours slide in from the side. A mayor can start a deal with a neighbour, and each neighbour has a mayor and terms of its own.
-- [ ] Phase 6: opens 1.1. The stadium, the airport, and the seaport lock.
+- [x] Phase 1: Milo, a lynx who tweets about how the city is made, takes the place of the Ishard stories on the ticker.
+- [ ] Phase 2: the stadium, the airport, and the seaport start out locked. What already stands in a city counts as earned.
+- [ ] Phase 3: the rating counts for something. A mayor the residents like gets a yearly grant, and TPaw's warehouse weighs on the rating for as long as it stands.
+- [ ] Phase 4: TPaw's warehouse has a new drawing, for everyone.
 
-The base game's locks wait for the last phase, as they change how people already play. That phase starts in 2027.
+The reward buildings come once they're drawn, in whichever version is next. Tweets that answer to what happens in the city come later too.
 
 ## Next
 
-**1.1** finishes what 1.0 began, in two bands. It's the first release shaped by the game's own story, and what it adds is checked against [the meta](./design/meta.md): money, people, and land, and a mayor can't have all three.
-
-- **1.1.1xx: Unlocks in full.** Phase 6 above opens it with the locks.
-  - TPaw's warehouse gets a new drawing, for everyone.
-  - Milo, a lynx who tweets about how the city is made, takes the place of the Ishard stories on the ticker.
-  - A yearly grant goes to a mayor the residents like, so the rating counts for something.
-- **1.1.2xx: Meet slides in from the side**, as Milestones and Neighbours do.
-
-The reward buildings come once they're drawn, in whichever version is next. Tweets that answer to what happens in the city come later too.
+**1.1.2xx: Meet slides in from the side**, as Milestones and Neighbours do.
 
 ### Packs
 

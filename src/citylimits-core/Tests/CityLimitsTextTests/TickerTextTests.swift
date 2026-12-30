@@ -48,14 +48,14 @@ struct TickerTextTests {
     @Test func silencingTakesTheGamesLinesAndNotAMods() {
         var mods = ModTicker()
         mods.headlines = ["winter": ["Snow"]]
-        mods.stories = ["ishard": ["Another Hero"]]
-        mods.storyNames = ["ishard"]
+        mods.stories = ["milo": ["Another Tweet"]]
+        mods.storyNames = ["milo"]
         mods.silentHeadlines.names = ["all"]
         mods.silentStories.names = ["all", "lighthouse"]
         mods.silentFNN.names = ["flavour"]
         let ticker = GameText.english.ticker(with: mods)
         #expect(ticker.headlines.flavour.isEmpty && ticker.headlines.tips.isEmpty && ticker.headlines.newYear.isEmpty)
-        #expect(ticker.headlines.stories == [["Another Hero"]])
+        #expect(ticker.headlines.stories == [["Another Tweet"]])
         // The hints of disasters stay, as the city's messages do.
         let told = ticker.headlines.reactive.filter { !$0.value.isEmpty }
         let hints = Disaster.allCases.map(HeadlineOccasion.signs)

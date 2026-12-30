@@ -958,7 +958,7 @@ public enum LoadingText: String, TextKey {
 public enum StoryText: String, TextKey {
     public static let table = 23
 
-    case ishard
+    case milo
     case toiletPaper
     case tigerpaw
     case accordions

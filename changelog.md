@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.1.100
+
+- **Milo is on the ticker.** He's a lynx with a lot of questions about how your city works, and he takes over from Ishard. Some other stories end differently now that Ishard has gone.
+- **For modders:** the story `ishard` is now `milo`. Lines a mod added to `ishard` are told as a story of their own.
+
 ## 1.0.718
 
 - **Power is only traded over a line that's joined to a power plant.** One tile of line at the edge of the map, joined to nothing, was enough to sell power to a neighbour, or to another city in a region. A deal you already have over a loose line stands, but earns nothing until you join it up. When a loose line is why a neighbour won't deal, its mayor says so.

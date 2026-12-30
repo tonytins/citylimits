@@ -1,33 +1,38 @@
 // The ticker's running stories, told in order, a line every few headlines.
 // Lines with the same name are one story, from first to last: a line can be added anywhere in it,
 // with a new number. {city} is the city's name, and {year} the year.
-// Who Ishard is under the mask is never told.
+// Milo's are tweets, in his own words and in sentence case. What he does for a living isn't told.
 
-1.ishard ^Getaway Car Found Frozen To Road^
-2.ishard ^Weather Denies Involvement; Masked Hero Ishard Takes Credit^
-3.ishard ^Who Is Ishard, And Where Did He Come From?^
-4.ishard ^The Scratching Post: Ishard Is A Fraud^
-5.ishard ^Ishard Apologizes For Freezing Town Fountain^
-6.ishard ^The Scratching Post: We Always Believed In Ishard^
-7.ishard ^Ishard Declines To Unmask, Citing Wind Chill^
+1.milo ^Milo: Not to immediately make this weird, but has anyone else looked at the back of the bus shelter?^
+2.milo ^Milo: Whoever wired the crosswalk labelled every cable by hand. Inside the box. With serifs. (The box was already open.)^
+3.milo ^Milo: Told the bus driver her doors close like a stage curtain. She said thank you, but it had a question in it.^
+4.milo ^Milo: The new fountain leaks, the pump's too small, the fish faces the wrong way. Anyway, that's where I eat lunch now.^
+5.milo ^Milo: You can hear city hall's elevator think. Not an unpleasant wait. I rode it four times, which apparently is a lot.^
+6.milo ^Milo: Asked the road crew one question about their floodlight. Two hours! Then they had to go. I think they had to go?^
+7.milo ^Milo: Took the old radio apart to see why it only gets one station. Now it gets none. You should see in there, though.^
+8.milo ^Milo: Three days running, same man, same bus stop, new hat. Is nobody keeping track of this? Should I be?^
+9.milo ^Milo: Tuba came in eight bars late at the parade, then had to sort of jog. I've watched it back eleven times. #TeamTuba^
+10.milo ^Milo: So they fixed the fountain. Pump, leak, fish. No, it's good. It's good! I just sit over by the parking lot now.^
 
 20.toiletPaper ^Rumours Of Toilet Paper Shortage Unfounded, Say Grocers^
 21.toiletPaper ^Residents Stock Up On Toilet Paper In Case Others Do^
 22.toiletPaper ^Toilet Paper Sold Out; Grocers Blame Rumours^
 23.toiletPaper ^Family Builds Fort Out Of Toilet Paper^
 24.toiletPaper ^Toilet Paper Fort Passes Building Inspection^
+29.toiletPaper ^Milo: I don't want to not trust the inspector, but that fort has no supports whatsoever. How is it up? #HowIsItUp^
 25.toiletPaper ^Draxon Tigerpaw Denies Owning All The Toilet Paper^
-26.toiletPaper ^Ishard Freezes TPaw Warehouse Full Of Toilet Paper^
+26.toiletPaper ^TPaw Warehouse Door Left Open; Toilet Paper Rolls Into Street^
 27.toiletPaper ^Toilet Paper Back On Shelves; Nobody Needs Any^
 28.toiletPaper ^Rain Ends Toilet Paper Fort^
 
 40.tigerpaw ^Draxon Tigerpaw Donates Library To {city}, Wrote Every Book In It^
 41.tigerpaw ^TPaw Buys Rights To Sunrise^
+47.tigerpaw ^Milo: If TPaw owns the sunrise, who do I ask about the orange? There must be somebody who does the orange.^
 42.tigerpaw ^Draxon Tigerpaw Asks Public To Stop Calling Him A Liar^
 43.tigerpaw ^Giant Machine Is For Charity, Says Draxon Tigerpaw^
-44.tigerpaw ^Giant Machine Found Frozen^
-45.tigerpaw ^Ishard Sends Snowman To Debate Draxon Tigerpaw^
-46.tigerpaw ^Snowman Wins Debate^
+44.tigerpaw ^Giant Machine Switched On; Charity Yet To Be Found^
+45.tigerpaw ^Draxon Tigerpaw To Debate Himself, Citing Shortage Of Equals^
+46.tigerpaw ^Draxon Tigerpaw Loses Debate^
 
 60.accordions ^Accordion Sales Up; Neighbours Down^
 61.accordions ^Accordion Club Denies Being Behind Rise In Accordions^

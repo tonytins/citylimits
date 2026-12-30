@@ -38,7 +38,7 @@ struct ModTickerTests {
             #expect(ticker.headlines == ["flavour": ["Lighthouse Lost", "Lighthouse Found"], "winter": ["Snow"]])
             #expect(ticker.stories == ["lighthouse": ["One", "Two", "Three"], "accordions": ["More"]] && ticker.storyNames == ["lighthouse", "accordions"])
             #expect(ticker.fnn == ["rivals": ["{city} Or {other}?"]] && ticker.messages == [.highTaxes: "Ow"])
-            #expect(ticker.silentHeadlines.names == ["tip"] && ticker.silentStories.covers("tigerpaw") && !ticker.silentStories.covers("ishard"))
+            #expect(ticker.silentHeadlines.names == ["tip"] && ticker.silentStories.covers("tigerpaw") && !ticker.silentStories.covers("milo"))
             #expect(ticker.silentFNN.covers("rivals"))
         }
     }
