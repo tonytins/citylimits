@@ -12,7 +12,7 @@ public struct GameText: Sendable {
         ScenarioText.self, ScenarioDetailsText.self, SettingsText.self, HelpText.self, BudgetText.self,
         DemandText.self, CityPanelText.self, NeighbourText.self, DealText.self, DataText.self, StatusText.self, SharedText.self,
         ToolText.self, EditorText.self, RegionText.self,
-        TileText.self, LandText.self, QueryText.self, AdvisorText.self, CityMessage.self, NewsText.self, LoadingText.self, HeadlineText.self, HeadlineOccasion.self, StoryText.self, RegionNewsText.self,
+        TileText.self, LandText.self, QueryText.self, AdvisorText.self, CityMessage.self, NewsText.self, LoadingText.self, HeadlineText.self, HeadlineOccasion.self, RegionNewsText.self,
         AboutText.self, MilestoneText.self, CityCondition.self,
     ]
 

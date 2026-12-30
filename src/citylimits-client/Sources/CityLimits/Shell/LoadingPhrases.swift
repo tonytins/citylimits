@@ -9,44 +9,46 @@ final class LoadingPhrases {
     // How many follow the one that tows.
     private static let followers = 2
 
-    private let ticker = NewsTicker(fontSize: 20)
+    private let strip = ScrollingStrip(fontSize: 20)
     private let lines = gameText.lines(LoadingText.loading)
     private var next = 0
     private var last: Int?
 
-    init() {
-        ticker.filler = { [unowned self] in
-            guard !lines.isEmpty, last.map({ next < $0 }) ?? true else { return nil }
-            defer { next += 1 }
-            return NewsItem(lines[next % lines.count], kind: .headline)
-        }
-    }
-
     /// Whether the last of them has gone by.
-    var isEmpty: Bool { ticker.isEmpty }
+    var isEmpty: Bool { strip.isEmpty }
 
     /// Scrolls them on by the time a frame took.
     func update(_ elapsed: Float) {
-        // The first starts a third of the way across, so there's something to read at once.
-        ticker.update(elapsed, width: Interface.screen.x, startShare: 1.0 / 3)
+        move(by: ScrollingStrip.distance(in: elapsed, width: Interface.screen.x))
     }
 
     /// Moves them all `distance` to the left.
-    func move(by distance: Float) { ticker.move(by: distance, width: Interface.screen.x) }
+    func move(by distance: Float) {
+        strip.move(by: distance, width: Interface.screen.x)
+        // The first starts a third of the way across, so there's something to read at once.
+        strip.fill(startShare: 1.0 / 3) { nextPhrase() }
+    }
+
+    // Goes round them until the tow, and then gives only those that follow it.
+    private func nextPhrase() -> NewsItem? {
+        guard !lines.isEmpty, last.map({ next < $0 }) ?? true else { return nil }
+        defer { next += 1 }
+        return NewsItem(lines[next % lines.count], kind: .headline)
+    }
 
     /// Puts the phrase that tows behind those showing, off the screen, and gives what it has to
     /// bring in.
     func startTow() -> Tow {
         last = next + Self.followers
-        let end = ticker.add(NewsItem(gameText.string(LoadingText.tow), kind: .headline), width: Interface.screen.x)
+        let end = strip.add(NewsItem(gameText.string(LoadingText.tow), kind: .headline))
         return Tow(distance: end + 24)
     }
 
     func draw() {
         let (width, height) = (Interface.screen.x, Interface.screen.y)
         // In the middle of the lowest rooftop, which is clear of windows.
-        let strip = Float(Skyline.rooftops) * Skyline.scale(width: Float(GetScreenWidth()), height: Float(GetScreenHeight())) / Interface.scale.factor
-        ticker.draw(in: Rectangle(x: 0, y: height - strip, width: width, height: strip))
+        let roofs = Float(Skyline.rooftops) * Skyline.scale(width: Float(GetScreenWidth()), height: Float(GetScreenHeight())) / Interface.scale.factor
+        strip.draw(in: Rectangle(x: 0, y: height - roofs, width: width, height: roofs))
     }
 }
 
@@ -68,7 +70,7 @@ struct Tow {
         guard !isDone else { return 0 }
         let t = elapsed / Self.seconds
         // Steep enough at the start to match the phrases, but never so steep that it overshoots.
-        let start = min(NewsTicker.speed * Self.seconds / distance, 3)
+        let start = min(ScrollingStrip.speed * Self.seconds / distance, 3)
         let share = start * (t - 2 * t * t + t * t * t) + 3 * t * t - 2 * t * t * t
         return distance * (1 - share)
     }

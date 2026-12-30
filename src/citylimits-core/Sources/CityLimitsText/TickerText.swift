@@ -36,19 +36,20 @@ public struct TickerText: Sendable {
         }
         func fnn(_ key: RegionNewsText) -> [String] { set(key, mods.silentFNN, mods.fnn) }
 
-        let own = StoryText.allCases.map(\.rawValue)
-        let theirs = mods.storyNames.filter { !own.contains($0) }.map { mods.stories[$0] ?? [] }
+        let own = BaseGame.bundled.stories, ownNames = own.map(\.name)
+        let stories = own.map { (mods.silentStories.covers($0.name) ? [] : $0.lines) + (mods.stories[$0.name] ?? []) }
+        let theirs = mods.storyNames.filter { !ownNames.contains($0) }.map { mods.stories[$0] ?? [] }
         headlines = Headlines(
             flavour: headline(HeadlineText.flavour), populationMilestone: headline(HeadlineText.populationMilestone),
             newYear: headline(HeadlineText.newYear),
             rating: Headlines.ratingSets.compactMapValues { HeadlineText(rawValue: $0) }.mapValues { headline($0) },
             reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.found.map { ($0, headline($0)) }),
             news: mods.triggers.map(news),
-            stories: StoryText.allCases.map { set($0, mods.silentStories, mods.stories) } + theirs, tips: headline(HeadlineText.tip), pace: mods.pace)
+            stories: stories + theirs, tips: headline(HeadlineText.tip), pace: mods.pace)
         regionHeadlines = RegionHeadlines(
             founded: fnn(.founded), renamed: fnn(.renamed), milestone: fnn(.milestone), largest: fnn(.largest), passed: fnn(.passed),
             flavour: fnn(.flavour), rivals: fnn(.rivals), mayorAway: fnn(.mayorAway), pace: mods.pace)
-        problems = mods.silentStories.each.subtracting(own).sorted().map { "A mod silences the story '\($0)', which the game doesn't tell" }
+        problems = mods.silentStories.each.subtracting(ownNames).sorted().map { "A mod silences the story '\($0)', which the game doesn't tell" }
             + mods.triggers.filter { HeadlineOccasion(rawValue: $0.id) == nil && mods.headlines[$0.id] == nil }.map { "A mod's news '\($0.id)' has no lines, so it's never told" }
     }
 }

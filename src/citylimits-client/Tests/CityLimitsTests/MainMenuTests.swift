@@ -46,7 +46,7 @@ struct MainMenuTests {
         var tow = Tow(distance: distance)
         #expect(tow.offset == distance)
         let first = tow.advance(1.0 / 60)
-        #expect(abs(first - NewsTicker.speed / 60) < 1)
+        #expect(abs(first - ScrollingStrip.speed / 60) < 1)
         var moved = first
         for _ in 0..<200 {
             let step = tow.advance(1.0 / 60)

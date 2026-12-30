@@ -63,6 +63,9 @@ public struct BaseGame: Sendable {
     public var drawings: [(id: String, name: String, file: URL)] { told.buildings.compactMap { each in each.drawing.map { (each.id, each.name, URL(fileURLWithPath: $0)) } } }
     public var portraits: [(id: String, name: String, file: URL)] { told.advisors.compactMap { each in each.portrait.map { (each.id, each.name, URL(fileURLWithPath: $0)) } } }
 
+    /// The ticker's running stories, by their names, in the order of their table.
+    public var stories: [(name: String, lines: [String])] { toldTicker.storyNames.map { ($0, toldTicker.stories[$0] ?? []) } }
+
     // MARK: A copy of one of its folders
 
     /// Definitions with a copy of one of the game's folders applied, without the words and art the

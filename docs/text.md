@@ -48,7 +48,7 @@ FNN's news, of a region or of a city's neighbours, in `_24_fnn.cst`, works the s
 
 The sets ending in `Signs` hint at a disaster before it strikes, without saying so.
 
-The ticker's running stories are in `_23_stories.cst`. Lines with the same name are one story, told from its first line to its last, one line every few headlines. Add a line wherever it belongs, with a number of its own. A new story also needs a case in `StoryText`, in `TextKeys.swift`.
+The ticker's running stories are in `_23_stories.cst`. Lines with the same name are one story, told from its first line to its last, one line every few headlines. Add a line wherever it belongs, with a number of its own. A new name is a new story, as it is in a mod's table.
 
 A mod can add to these sets and stories without a new build of the game, or leave the game's out; see [The news ticker](./modding/tuning.md#the-news-ticker).
 

@@ -11,7 +11,7 @@ struct TickerTextTests {
     }
 
     @Test func aModsLinesJoinTheGames() {
-        let own = GameText.english.ticker()
+        let own = GameText.english.ticker(), stories = BaseGame.bundled.stories
         var mods = ModTicker()
         mods.headlines = ["flavour": ["Lighthouse Lost"], "winter": ["Snow"]]
         mods.stories = ["accordions": ["More"], "lighthouse": ["One", "Two"]]
@@ -19,11 +19,10 @@ struct TickerTextTests {
         mods.fnn = ["founded": ["New!"]]
         mods.messages = [.highTaxes: "Ouch"]
         let ticker = GameText.english.ticker(with: mods)
-        #expect(own.headlines.flavour.count > 50 && own.headlines.stories.count == StoryText.allCases.count && own.problems.isEmpty)
+        #expect(own.headlines.flavour.count > 50 && !stories.isEmpty && own.headlines.stories == stories.map(\.lines) && own.problems.isEmpty)
         #expect(ticker.headlines.flavour == own.headlines.flavour + ["Lighthouse Lost"])
         #expect(ticker.headlines.news.first { $0.trigger.id == "winter" }?.lines == GameText.english.lines(HeadlineOccasion.winter) + ["Snow"])
-        #expect(ticker.headlines.stories[3] == GameText.english.lines(StoryText.accordions) + ["More"])
-        #expect(ticker.headlines.stories.last == ["One", "Two"] && ticker.headlines.stories.count == StoryText.allCases.count + 1)
+        #expect(ticker.headlines.stories == stories.map { $0.lines + ($0.name == "accordions" ? ["More"] : []) } + [["One", "Two"]])
         #expect(ticker.regionHeadlines.founded == own.regionHeadlines.founded + ["New!"])
         #expect(ticker.string(.highTaxes) == "Ouch" && ticker.string(.blackouts) == GameText.english.string(CityMessage.blackouts))
     }

@@ -954,16 +954,6 @@ public enum LoadingText: String, TextKey {
     case tow
 }
 
-/// The ticker's running stories. Each is every line of its name, in the table's order.
-public enum StoryText: String, TextKey {
-    public static let table = 23
-
-    case milo
-    case toiletPaper
-    case tigerpaw
-    case accordions
-}
-
 /// The Furry News Network's headlines, for a region or a city and its neighbours. Each is a set the game picks from.
 public enum RegionNewsText: String, TextKey {
     public static let table = 24

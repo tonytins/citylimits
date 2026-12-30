@@ -38,12 +38,22 @@ struct NewsTickerTests {
         #expect(lines(4, from: ticker, isPaused: true, disasters: fire) == [Self.paused, "Fire", "Fire", Self.paused])
     }
 
+    @Test func theNewsADisasterClearedComesBackAfterIt() {
+        let ticker = NewsTicker()
+        ticker.post(NewsItem("News", kind: .headline))
+        ticker.move(by: 0, width: 10, startShare: 0)
+        #expect(ticker.lines.map(\.text) == ["News"])
+        ticker.move(by: 0, width: 10, startShare: 0, disasters: [NewsItem("Fire", kind: .disaster)])
+        #expect(ticker.lines.map(\.text) == ["Fire"])
+        #expect(lines(1, from: ticker, isPaused: false) == ["News"])
+    }
+
     @Test func aDisasterWithAPlaceCanBeClickedAndStaysRed() {
         let words = gameText.ticker()
         let fire = CityNews.disaster(.fireReported, words, hasPlace: true)
         #expect(fire.link.flatMap(CityMessage.init(rawValue:)) == .fireReported)
         #expect(CityNews.disaster(.fireReported, words, hasPlace: false).link == nil)
-        let (red, blue) = (NewsTicker.color(of: fire), NewsTicker.color(of: NewsItem("Deal", kind: .neighbour, link: "deal")))
+        let (red, blue) = (ScrollingStrip.color(of: fire), ScrollingStrip.color(of: NewsItem("Deal", kind: .neighbour, link: "deal")))
         #expect(red.r == Palette.newsDisaster.r && red.b == Palette.newsDisaster.b)
         #expect(blue.r == Palette.newsLink.r && blue.b == Palette.newsLink.b)
     }
