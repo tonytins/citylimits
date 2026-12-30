@@ -29,6 +29,7 @@ enum BoxFields {
         ("ordinanceIncome", .int32), ("ordinanceCost", .int32), ("dealIncome", .int32), ("dealCost", .int32),
         ("powerCost", .added(.int32, default: .int(0))), ("venueCost", .added(.int32, default: .int(0))),
         ("loanCost", .added(.int32, default: .int(0))), ("loanMissed", .added(.int32, default: .int(0))),
+        ("grantIncome", .added(.int32, default: .int(0))),
         ("publicServices", .added(.list(.group(publicServiceYear, sameBy: ["service"])), default: .array([]))),
         ("modPay", .added(.list(.group(modPay(.int32), sameBy: ["mod", "id"])), default: .array([]))),
     ]

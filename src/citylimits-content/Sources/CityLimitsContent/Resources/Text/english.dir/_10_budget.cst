@@ -19,6 +19,8 @@
 26.taxes ^Taxes^
 27.ordinances ^Ordinances^
 28.deals ^Deals and buildings^
+// The rating it takes, held from one new year to the next.
+59.grant ^Grant for a rating of %s all year^
 // The rest of what mods earn or cost, past the few with a line each.
 58.moreFromMods ^More from mods^
 29.roads ^Roads and rail^

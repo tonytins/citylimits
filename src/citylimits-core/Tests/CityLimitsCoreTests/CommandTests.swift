@@ -164,8 +164,8 @@ struct CommandLogTests {
             Issue.record("the log ends with no checksum")
             return
         }
-        // It has unlocked the stadium and the seaport by then.
-        #expect(end.hex == "3f2773873b815e44")
+        // It has unlocked the stadium and the seaport by then, and the rating counts, as there's a grant for it.
+        #expect(end.hex == "d8fce8750904fc6f")
     }
 
     /// A region compares its logs with what older versions wrote, so a city that pays no upkeep for

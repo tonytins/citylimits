@@ -151,7 +151,7 @@ public struct CommandLineRunner {
             case .message(let message) where messages.shouldPass(message, cityTime: city.cityTime):
                 log.warning("tick \(city.tickCount): \(ticker.string(message))")
             case .yearSettled(let year):
-                log.info("tick \(city.tickCount): the year's budget: taxes $\(year.taxIncome) at \(year.taxRate)%, roads $\(year.roadFunded), fire $\(year.fireFunded), police $\(year.policeFunded), \(year.publicServiceCost > 0 ? "public services $\(year.publicServiceCost), " : "")power $\(year.powerCost), parks and venues $\(year.venueCost), cash flow $\(year.cashFlow)\(year.cut ? ", funding cut" : ""); traffic average \(city.traffic.average)")
+                log.info("tick \(city.tickCount): the year's budget: taxes $\(year.taxIncome) at \(year.taxRate)%, \(year.grantIncome > 0 ? "grant $\(year.grantIncome), " : "")roads $\(year.roadFunded), fire $\(year.fireFunded), police $\(year.policeFunded), \(year.publicServiceCost > 0 ? "public services $\(year.publicServiceCost), " : "")power $\(year.powerCost), parks and venues $\(year.venueCost), cash flow $\(year.cashFlow)\(year.cut ? ", funding cut" : ""); traffic average \(city.traffic.average)")
             case .grew(let people, let money):
                 log.info("tick \(city.tickCount): paid $\(money) for reaching \(people) people")
             default:

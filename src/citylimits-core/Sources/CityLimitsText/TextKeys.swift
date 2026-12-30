@@ -308,10 +308,11 @@ public enum BudgetText: String, TextKey {
     case lendersFirst
     case couldntBorrow
     case moreFromMods
+    case grant
 
     public var variables: Int {
         switch self {
-        case .percent, .loanMissed, .years, .loanTerms, .owed: 1
+        case .percent, .loanMissed, .years, .loanTerms, .owed, .grant: 1
         case .upkeepOverTaxes, .contracts: 2
         default: 0
         }
@@ -919,12 +920,13 @@ public enum NewsText: String, TextKey {
     case unlocked
     case unlockedByGrowth
     case grew
+    case granted
 
     public var variables: Int {
         switch self {
         case .lendersFirst, .loansCaughtUp, .stillCut: 1
         case .petition, .ordinanceMoved, .taxCut, .dealOffered, .moneySent, .powerWhole, .loanTaken, .loanMissed, .unlockedByGrowth, .grew: 3
-        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .asksToRenew, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent, .unlocked: 2
+        case .dealAgreed, .dealBackedOut, .dealLost, .enacted, .repealed, .asksToRenew, .dealDeclined, .dealEnded, .dealBroken, .offerWithdrawn, .powerUnpaid, .loanPaidOff, .loanPaidUp, .stillOverspent, .unlocked, .granted: 2
         case .offerToSell, .offerToBuy, .powerShort: 4
         }
     }

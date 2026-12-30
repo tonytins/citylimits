@@ -42,16 +42,18 @@ struct SavingTests {
 
     @Test func aRefusalIsSavedAndChangesTheChecksumOnlyWhileItStands() throws {
         let size = (width: TileMap.defaultWidth, height: TileMap.defaultHeight)
-        let city = CitySimulation(map: TileMap(width: size.width, height: size.height, terrain: Array(repeating: .grass, count: size.width * size.height)), seed: 1)
+        // Residents hold a refusal against the mayor, which counts only where there's a grant.
+        let definitions = CityDefinitions.base.withoutGrowthCash
+        let city = CitySimulation(map: TileMap(width: size.width, height: size.height, terrain: Array(repeating: .grass, count: size.width * size.height)), seed: 1, definitions: definitions)
         let before = city.checksum()
         #expect(city.perform(.declinePetition("salesTax")).wasTaken && city.perform(.declinePetition("smokeDetectors")).wasTaken)
         #expect(city.perform(.declinePetition("taxCut")).wasTaken)
-        let back = try CityFiles.read(bytes: CityFiles.bytes(city)).city
+        let back = try CityFiles.read(bytes: CityFiles.bytes(city), definitions: definitions).city
         #expect(back.ordinances.turnedDown == ["salesTax", "smokeDetectors", "taxCut"])
         #expect(back.checksum() == city.checksum() && back.checksum() != before)
         // One from a mod that's gone is kept too, and can still run out.
         back.ordinances.turnedDown.append("curfew")
-        let without = try CityFiles.read(bytes: CityFiles.bytes(back)).city
+        let without = try CityFiles.read(bytes: CityFiles.bytes(back), definitions: definitions).city
         for id in ["salesTax", "smokeDetectors", "taxCut", "curfew"] { #expect(without.perform(.allowPetition(id)) == .done) }
         #expect(without.checksum() == before)
     }

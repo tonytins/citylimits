@@ -14,12 +14,12 @@ struct EarlyFileTests {
 
     private static func kind(_ name: String) -> CityContainer.Kind { name.hasSuffix(".scn") ? .challenge : .city }
 
-    // The size and the checksum of what 1.0 writes of the same city. A file's checksum covers all of it.
+    // The size and the checksum of what 1.1 writes of the same city. A file's checksum covers all of it.
     @Test(arguments: [
-        ("region.ctyx", 57_910, 0x55E80840),
-        ("hotels.ctyx", 57_852, 0x22A18322),
-        ("port.ctyx", 57_696, 0xED396E5F),
-        ("aftershock.scn", 59_595, 0x4D547EB4),
+        ("region.ctyx", 57_912, 0xF0BB481D),
+        ("hotels.ctyx", 57_854, 0x6A176CCA),
+        ("port.ctyx", 57_698, 0x2743F3CF),
+        ("aftershock.scn", 59_597, 0xF01A2BF3),
     ])
     func itComesOutAsTheGameWouldWriteIt(name: String, size: Int, checksum: UInt32) throws {
         let bytes = try Self.early(name)

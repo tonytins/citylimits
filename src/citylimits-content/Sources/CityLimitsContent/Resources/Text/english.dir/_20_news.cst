@@ -38,3 +38,6 @@
 
 // What the city is paid for growing.
 32.grew ^%s Reaches %s People; City Receives %s^
+
+// And for a year in which residents liked how it's run.
+34.granted ^%s Awarded %s Grant After Year Of Few Complaints^

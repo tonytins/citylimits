@@ -648,6 +648,21 @@ What the city is paid, once, at the end of the month it first has so many people
 
 There can be 16 between the game and every mod. A city that shrinks and grows back isn't paid again, and one that had already grown when it was first opened in 1.0.702 is paid only for what it grows to after that.
 
+### A grant for the rating
+
+```xml
+<economy>
+  <grant rating="50" money="20"/>
+</economy>
+```
+
+What the city is paid as the year turns, when the mayor's rating was never below `rating` from one new year to the next. The base game pays $10 for every 1,000 people, for a rating of 35. It has a line of its own in the budget. There's one grant, so the last mod to change it wins, and no `money` takes it away. Added in 1.1.
+
+| Attribute | What it changes | Limits |
+|---|---|---|
+| `rating` | The lowest the rating can be all year. Left out, it's what it was | -100 to 100 |
+| `money` | What the city is paid for every 1,000 people. Left out, it's what it was | 0 to 1 000 |
+
 ### Lenders
 
 There are three, `acorn`, `burrow`, and `hoard`, each with a card in the budget window. A `<lender>` changes one of them. It can't add a fourth.

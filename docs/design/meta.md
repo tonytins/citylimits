@@ -23,4 +23,4 @@ The advisors disagree because each looks after a different one. Draxon Tigerpaw 
 
 ## The rating
 
-The rating earns a mayor things, and never changes how the city grows. Cities from before 1.1 play as they did.
+The rating earns a mayor things, and never changes how the city grows. A rating of 35 or more, held all year, earns the city $10 for every 1,000 people. That's about a fifth of what 7% in taxes brings in.

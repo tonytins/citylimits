@@ -179,10 +179,11 @@ struct SimulationParityTests {
 }
 
 extension CityDefinitions {
-    /// These with nothing paid for growing, as every version before 1.0.702 was.
+    /// These with nothing paid for growing or for a good rating, as every version before 1.0.702 was.
     var withoutGrowthCash: CityDefinitions {
         var definitions = self
         definitions.economy.growthCash = []
+        definitions.economy.grant = nil
         return definitions
     }
 }

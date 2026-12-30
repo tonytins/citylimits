@@ -61,6 +61,11 @@ enum CityNews {
         NewsItem(gameText.string(NewsText.grew, city, Figures.count(people), Figures.money(money)), kind: .ordinance)
     }
 
+    /// The grant for a year of a good rating.
+    static func granted(_ money: Int, city: String) -> NewsItem {
+        NewsItem(gameText.string(NewsText.granted, city, Figures.money(money)), kind: .ordinance, link: budgetLink)
+    }
+
     /// What a line about the year's money opens.
     static let budgetLink = "budget"
 

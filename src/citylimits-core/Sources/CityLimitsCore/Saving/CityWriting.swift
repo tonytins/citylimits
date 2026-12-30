@@ -43,7 +43,7 @@ extension CitySimulation {
                 ("ordinanceIncome", .int(year.ordinanceIncome)), ("ordinanceCost", .int(year.ordinanceCost)),
                 ("dealIncome", .int(year.dealIncome)), ("dealCost", .int(year.dealCost)),
                 ("powerCost", .int(year.powerCost)), ("venueCost", .int(year.venueCost)),
-                ("loanCost", .int(year.loanCost)), ("loanMissed", .int(year.loanMissed)),
+                ("loanCost", .int(year.loanCost)), ("loanMissed", .int(year.loanMissed)), ("grantIncome", .int(year.grantIncome)),
                 ("publicServices", .array(year.publicServices.map {
                     .object([("service", .string($0.service)), ("request", .int($0.request)), ("funded", .int($0.funded))])
                 })),
@@ -219,7 +219,7 @@ extension CitySimulation {
 
     private func ratingPart() -> JSON {
         func held(_ topic: RatingTopic) -> JSON { .int(rating.held[topic, default: 0]) }
-        return .object([("value", .int(rating.value)), ("petitions", held(.petitions)), ("deals", held(.deals)), ("loans", held(.loans))])
+        return .object([("value", .int(rating.value)), ("petitions", held(.petitions)), ("deals", held(.deals)), ("loans", held(.loans)), ("lowest", .int(rating.lowestThisYear))])
     }
 
     // MARK: Where the simulation had got to

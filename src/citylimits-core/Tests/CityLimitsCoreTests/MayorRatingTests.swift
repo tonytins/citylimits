@@ -166,11 +166,13 @@ struct MayorRatingTests {
     }
 
     @Test func aCityFromBeforeItStartsAtNothingAndStaysInStep() throws {
-        let city = Self.town()
+        // A region from then has no grant for it.
+        let definitions = CityDefinitions.base.withoutGrowthCash
+        let city = Self.town(definitions: definitions)
         city.perform(.declinePetition("salesTax"))
         city.run(steps: Self.year)
         let parts = CitySnapshot(of: city).parts.filter { $0.key != "rating" }
-        let older = try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: .base).city
+        let older = try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: definitions).city
         #expect(older.rating == MayorRating())
         // A region compares its cities with those older versions run, which know of no rating.
         #expect(older.checksum() == city.checksum())
@@ -277,5 +279,97 @@ struct MayorRatingTests {
             return desk.next(for: city, mayor: "Mayor", random: &random)?.text
         }
         #expect([0, 25, 25, -25, -50, -50].map(next) == ["flavour", "liked", "flavour", "flavour", "disliked", "flavour"])
+    }
+}
+
+/// The grant for a year in which the rating never fell too low.
+struct RatingGrantTests {
+    private static let year = CityCalendar.stepsPerYear
+
+    // A town the residents like, at the start of a year.
+    private static func likedTown(grant: RatingGrant?, rating: Int = 60) -> CitySimulation {
+        var definitions = CityDefinitions.base
+        definitions.economy.grant = grant
+        let city = SimulationParityTests.scriptedTown(definitions: definitions)
+        city.perform(.setDisasters([]))
+        runToNewYear(city)
+        city.rating.value = rating
+        city.rating.startYear()
+        return city
+    }
+
+    @discardableResult
+    private static func runToNewYear(_ city: CitySimulation) -> BudgetYear? {
+        var settled: BudgetYear?
+        city.onEvent = { if case .yearSettled(let year) = $0 { settled = year } }
+        for _ in 0..<(2 * year) where settled == nil { city.tick() }
+        return settled
+    }
+
+    @Test func aYearOfAGoodRatingIsPaidForByThePeopleThereAre() throws {
+        let grant = RatingGrant(rating: 1, money: 1000)
+        let (city, without) = (Self.likedTown(grant: grant), Self.likedTown(grant: nil))
+        let (before, beforeWithout) = (city.treasury.funds, without.treasury.funds)
+        let year = try #require(Self.runToNewYear(city)), other = try #require(Self.runToNewYear(without))
+        #expect(year.grantIncome == city.census.cityPopulation && year.grantIncome > 0 && other.grantIncome == 0)
+        // It's in the year's money once, and the rest of the city goes on just the same.
+        #expect(year.cashFlow == other.cashFlow + year.grantIncome)
+        #expect(city.treasury.funds - before == without.treasury.funds - beforeWithout + year.grantIncome)
+        #expect(city.census.cityPopulation == without.census.cityPopulation && city.rating == without.rating)
+        #expect(city.budget.lastYear == year)
+        #expect(grant.yearlyMoney(population: 12_345) == 12_345 && RatingGrant(rating: 35, money: 10).yearlyMoney(population: 12_345) == 123)
+    }
+
+    @Test func oneMonthTooLowLosesTheYearAndNotTheNext() throws {
+        let city = Self.likedTown(grant: RatingGrant(rating: 1, money: 1000))
+        #expect(city.budgetOutlook().yearEnd.grantIncome == city.census.cityPopulation && city.budgetOutlook().soFar.grantIncome == 0)
+        city.run(steps: Self.year / 4)
+        city.rating.value = -20
+        city.run(steps: CityCalendar.stepsPerCount * CityCalendar.countsPerMonth)
+        city.rating.value = 60
+        #expect(city.rating.lowestThisYear < 0 && city.budgetOutlook().yearEnd.grantIncome == 0)
+        #expect(try #require(Self.runToNewYear(city)).grantIncome == 0)
+        #expect(city.rating.lowestThisYear == city.rating.value)
+        #expect(try #require(Self.runToNewYear(city)).grantIncome > 0)
+    }
+
+    @Test func theYearSoFarIsKeptWithTheCity() throws {
+        let city = Self.likedTown(grant: RatingGrant(rating: 1, money: 1000))
+        city.rating.lowestThisYear = -7
+        city.run(steps: 100)
+        let opened = try CitySnapshot(of: city).city(definitions: city.definitions).city
+        #expect(opened.rating.lowestThisYear == -7 && opened.checksum() == city.checksum())
+        // One from before there was a grant has the year from here on.
+        var parts = CitySnapshot(of: city).parts
+        parts["rating"] = parts["rating"]?.without("lowest")
+        let older = try CitySimulation.open(CityBody(of: city), parts, fileName: "", definitions: city.definitions).city
+        #expect(older.rating.lowestThisYear == city.rating.value)
+    }
+
+    @Test func aRegionsChecksumCoversTheRatingOnlyWithAGrantForIt() {
+        for (grant, counts) in [(RatingGrant(rating: 35, money: 10), true), (nil, false)] {
+            let city = Self.likedTown(grant: grant)
+            let before = city.checksum()
+            city.rating.value += 1
+            #expect((city.checksum() != before) == counts)
+        }
+    }
+
+    @Test func aModChangesTheGrantAndARegionFromBeforeHasNone() throws {
+        func reading(_ grant: String, over definitions: CityDefinitions = .base) throws -> RatingGrant? {
+            try definitions.applying([SpecFile("test.xml", "<definitions version=\"1\"><economy>\(grant)</economy></definitions>")]).economy.grant
+        }
+        #expect(CityDefinitions.base.economy.grant != nil)
+        #expect(try reading("<grant rating=\"50\" money=\"20\"/>") == RatingGrant(rating: 50, money: 20))
+        #expect(try reading("<grant money=\"20\"/>")?.rating == CityDefinitions.base.economy.grant?.rating)
+        #expect(try reading("<grant money=\"0\"/>") == nil)
+        var none = CityDefinitions.base
+        none.economy.grant = nil
+        for mistake in ["money=\"5\"", "rating=\"5\"", "rating=\"101\" money=\"5\"", "rating=\"5\" money=\"-1\"", "rating=\"5\" money=\"1001\""] {
+            #expect(throws: FormatError.self, "\(mistake)") { try reading("<grant \(mistake)/>", over: none) }
+        }
+        let folder = URL(fileURLWithPath: "/tmp")
+        #expect(try CityDefinitions(rules: CityDefinitions.base.rules { _ in nil }, art: folder).economy.grant == CityDefinitions.base.economy.grant)
+        #expect(try CityDefinitions(rules: none.rules { _ in nil }, art: folder).economy.grant == nil)
     }
 }

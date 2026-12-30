@@ -18,8 +18,8 @@ public enum RatingTopic: String, CaseIterable, Sendable {
 }
 
 /// What residents make of their mayor, from -100 to 100. It moves a little each month towards what
-/// everything they judge by comes to, and how many of them there are doesn't count. Nothing in the
-/// city goes by it, so a region's older versions, which know of none, stay in step.
+/// everything they judge by comes to, and how many of them there are doesn't count. It never
+/// changes how the city grows. A year it stays high enough earns the city a grant, when there's one.
 public struct MayorRating: Hashable, Sendable {
     public static let range = -100...100
     /// What each thing a mayor does is held against them by, and the most any one topic can be.
@@ -37,6 +37,8 @@ public struct MayorRating: Hashable, Sendable {
     private static let paceMonths = 12
 
     public internal(set) var value = 0
+    /// The lowest it's been since the year began, counting what it was then.
+    public internal(set) var lowestThisYear = 0
     /// What's still held against the mayor for each thing they did, in tenths of a point, and nothing
     /// for what's forgiven.
     var held: [RatingTopic: Int] = [:]
@@ -64,8 +66,11 @@ public struct MayorRating: Hashable, Sendable {
         let gap = Self.clamped(opinion) - value
         // Rounded away from zero, so it gets there.
         value += (gap + gap.signum() * (Self.paceMonths - 1)) / Self.paceMonths
+        lowestThisYear = min(lowestThisYear, value)
         forgive()
     }
+
+    mutating func startYear() { lowestThisYear = value }
 
     static func clamped(_ points: Int) -> Int { min(max(points, range.lowerBound), range.upperBound) }
 
@@ -161,6 +166,12 @@ extension CitySimulation {
     func rateMayor() {
         guard census.cityPopulation > 0 else { return rating.forgive() }
         rating.move(towards: RatingTopic.allCases.reduce(0) { $0 + ratingPoints(on: $1) })
+    }
+
+    /// What the year earns if the rating stays where it has to, or 0 when it has been too low already.
+    var yearsGrant: Int {
+        guard let grant = definitions.economy.grant, rating.lowestThisYear >= grant.rating else { return 0 }
+        return grant.yearlyMoney(population: census.cityPopulation)
     }
 
     private var percentWithoutPower: Int {

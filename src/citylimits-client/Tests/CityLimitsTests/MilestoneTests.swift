@@ -50,6 +50,8 @@ struct MilestoneTests {
         #expect(city.perform(.build(BuildStroke(.building, 5, 5, type: "college"))).wasTaken && city.hasReward("college"))
         let cards = MilestonesDrawer.cards(of: city)
         #expect(cards.first { $0.name == "mint" }?.isPlaced == false && cards.first { $0.name == "college" }?.isPlaced == true)
+        let grant = CityNews.granted(1200, city: "Joffburg")
+        #expect(grant.text == "Joffburg Awarded $1,200 Grant After Year Of Few Complaints" && grant.link == CityNews.budgetLink)
         #expect(CityNews.grew(to: 2000, money: 500, city: "Joffburg").text == "Joffburg Reaches 2,000 People; City Receives $500")
     }
 

@@ -295,6 +295,7 @@
             "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "loanCost": { "description": "What was paid on the loans. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "loanMissed": { "description": "What was due on the loans and wasn't paid. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "grantIncome": { "description": "What the year's rating earned. Added in 1.1.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "publicServices": {
               "description": "What each public service's buildings cost at full funding, and what they were paid. Added in 1.0.400.",
               "type": "array",
@@ -326,7 +327,7 @@
               }
             }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "publicServices", "modPay"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "grantIncome", "publicServices", "modPay"],
           "additionalProperties": false
         },
         "estimated": {
@@ -350,6 +351,7 @@
             "venueCost": { "description": "What the parks, stadiums, seaports, and airports cost. Added in 0.9.919.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "loanCost": { "description": "What was paid on the loans. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "loanMissed": { "description": "What was due on the loans and wasn't paid. Added in 0.9.921.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "grantIncome": { "description": "What the year's rating earned. Added in 1.1.", "type": "integer", "minimum": 0, "maximum": 2147483647 },
             "publicServices": {
               "description": "What each public service's buildings cost at full funding, and what they were paid. Added in 1.0.400.",
               "type": "array",
@@ -381,7 +383,7 @@
               }
             }
           },
-          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "publicServices", "modPay"],
+          "required": ["taxRate", "taxIncome", "roadRequest", "roadFunded", "fireRequest", "fireFunded", "policeRequest", "policeFunded", "cut", "ordinanceIncome", "ordinanceCost", "dealIncome", "dealCost", "powerCost", "venueCost", "loanCost", "loanMissed", "grantIncome", "publicServices", "modPay"],
           "additionalProperties": false
         },
         "ordinances": {
@@ -836,9 +838,10 @@
         "value": { "type": "integer", "minimum": -100, "maximum": 100 },
         "petitions": { "type": "integer", "minimum": 0, "maximum": 400 },
         "deals": { "type": "integer", "minimum": 0, "maximum": 400 },
-        "loans": { "type": "integer", "minimum": 0, "maximum": 400 }
+        "loans": { "type": "integer", "minimum": 0, "maximum": 400 },
+        "lowest": { "description": "The lowest it's been since the year began, or null in a city from before 1.1. Added in 1.1.", "type": ["integer", "null"], "minimum": -100, "maximum": 100 }
       },
-      "required": ["value", "petitions", "deals", "loans"],
+      "required": ["value", "petitions", "deals", "loans", "lowest"],
       "additionalProperties": false
     },
     "unlocks": {

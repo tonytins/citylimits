@@ -577,6 +577,17 @@
           <xs:attribute name="money" type="money" use="required"/>
         </xs:complexType>
       </xs:element>
+      <!-- What the city is paid each year for every 1,000 people, when the mayor's rating is never below this in it. No money takes it away. Give it once. -->
+      <xs:element name="grant">
+        <xs:complexType>
+          <xs:attribute name="rating">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-100"/><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="money">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="1000"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
     </xs:choice>
     <xs:attribute name="startingFunds" type="money"/>
     <xs:attribute name="taxRate">

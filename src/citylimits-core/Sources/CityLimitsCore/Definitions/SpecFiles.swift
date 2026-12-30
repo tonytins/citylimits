@@ -69,6 +69,7 @@ public enum SpecFormat {
     static let maxPlateLength = 40
     /// The most times a city is paid for growing.
     static let maxGrowthCash = 16
+    static let maxGrant = 1000
     static let maxNameLength = 80
     static let maxDescriptionLength = 500
     /// The longest an ordinance's description or its petition's headline may be.
@@ -668,6 +669,19 @@ extension CityDefinitions {
         }
         guard cash.count <= SpecFormat.maxGrowthCash else { throw FormatError("\(fields.path): has \(cash.count) of <growthCash>; the most is \(SpecFormat.maxGrowthCash).") }
         economy.growthCash = cash.sorted { $0.key < $1.key }.map { GrowthCash(people: $0.key, money: $0.value) }
+        // What an entry leaves out stays as it was, and no money takes the grant away.
+        if var entry = try fields.object("grant") {
+            let rating = try entry.int("rating", in: MayorRating.range) ?? economy.grant?.rating
+            let money = try entry.int("money", in: 0...SpecFormat.maxGrant) ?? economy.grant?.money
+            guard let money else { throw FormatError("\(entry.at("money")): is required.") }
+            if money == 0 {
+                economy.grant = nil
+            } else {
+                guard let rating else { throw FormatError("\(entry.at("rating")): is required.") }
+                economy.grant = RatingGrant(rating: rating, money: money)
+            }
+            entry.finish()
+        }
     }
 
     // An ordinance the definitions have is changed by what an entry gives. One they don't is added,
@@ -1137,7 +1151,8 @@ extension CityDefinitions {
             }),
             ("economy", [XMLTag("economy", [("startingFunds", "\(economy.startingFunds)"), ("taxRate", "\(economy.taxRate)")], children: [Self.petitionTag(economy.taxCut, "taxCut")] + economy.lenders.map { lender in
                 XMLTag("lender", [("id", lender.id), ("name", lender.name), ("amount", "\(lender.amount)"), ("interest", "\(lender.interest)"), ("years", "\(lender.years)")])
-            } + economy.growthCash.map { XMLTag("growthCash", [("people", "\($0.people)"), ("money", "\($0.money)")]) })]),
+            } + economy.growthCash.map { XMLTag("growthCash", [("people", "\($0.people)"), ("money", "\($0.money)")]) }
+                + (economy.grant.map { [XMLTag("grant", [("rating", "\($0.rating)"), ("money", "\($0.money)")])] } ?? []))]),
         ]
     }
 

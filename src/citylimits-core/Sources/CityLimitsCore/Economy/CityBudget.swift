@@ -18,6 +18,8 @@ public struct BudgetYear: Hashable, Sendable {
     /// What the deals with neighbours, and the definitions' buildings, earned and cost.
     public var dealIncome = 0
     public var dealCost = 0
+    /// What the year's rating earned, all of it as the year is settled.
+    public var grantIncome = 0
     /// What was paid on the loans, and what was due on them and wasn't, from this year or before.
     public var loanCost = 0
     public var loanMissed = 0
@@ -58,7 +60,7 @@ public struct BudgetYear: Hashable, Sendable {
     public var publicServiceCost: Int { publicServices.reduce(0) { $0 + $1.funded } }
 
     public var expenses: Int { roadFunded + fireFunded + policeFunded + publicServiceCost + powerCost + venueCost + ordinanceCost + dealCost + modCost + loanCost }
-    public var income: Int { taxIncome + ordinanceIncome + dealIncome + modIncome }
+    public var income: Int { taxIncome + ordinanceIncome + dealIncome + grantIncome + modIncome }
     public var cashFlow: Int { income - expenses }
     public var isDeficit: Bool { expenses > income }
     public var needsAttention: Bool { trouble != nil }
@@ -364,8 +366,10 @@ public final class CityBudget {
 
     /// Settles the year into the treasury and starts the next. Gives what came of the loans too.
     @discardableResult
-    public func settle(into treasury: Treasury) -> (year: BudgetYear, loans: LoanYear) {
-        let year = withLoans(year(), funds: treasury.funds)
+    public func settle(into treasury: Treasury, grant: Int = 0) -> (year: BudgetYear, loans: LoanYear) {
+        var year = year()
+        year.grantIncome = grant
+        year = withLoans(year, funds: treasury.funds)
         let settled = loans.settle(paid: year.loanCost)
         treasury.settle(year.cashFlow)
         (taxFund, roadFund, fireFund, policeFund, cutThisYear) = (0, 0, 0, 0, false)

@@ -15,7 +15,7 @@ final class BudgetWindow {
 
         var lines: [(name: String, money: KeyPath<BudgetYear, Int>)] {
             switch self {
-            case .income: [("taxes", \.taxIncome), ("ordinancesEarn", \.ordinanceIncome), ("dealsEarn", \.dealIncome)]
+            case .income: [("taxes", \.taxIncome), ("ordinancesEarn", \.ordinanceIncome), ("dealsEarn", \.dealIncome), ("grant", \.grantIncome)]
             case .expenses:
                 [
                     ("roads", \.roadFunded), ("fire", \.fireFunded), ("police", \.policeFunded), ("power", \.powerCost), ("venues", \.venueCost),
@@ -86,16 +86,18 @@ final class BudgetWindow {
         city.definitions.publicServices.prefix(Self.mostServices).enumerated().map { ("service\($0.offset + 1)", $0.element) }
     }
 
+    private var grant: RatingGrant? { city.definitions.economy.grant }
+
     // Makes room for the lines there are on each page, and leaves out the document's others.
     private func layOut() {
         let services = services.map(\.name)
         let (earns, costs) = (Self.names("modEarns", modLines.earns), Self.names("modCosts", modLines.costs))
         let spare = (services.count..<Self.mostServices).map { "service\($0 + 1)" }
-            + (earns.count..<ModLine.most).map { "modEarns\($0 + 1)" } + (costs.count..<ModLine.most).map { "modCosts\($0 + 1)" }
+            + (grant == nil ? ["grant"] : []) + (earns.count..<ModLine.most).map { "modEarns\($0 + 1)" } + (costs.count..<ModLine.most).map { "modCosts\($0 + 1)" }
         for line in spare { for part in Self.lineParts { view.setHidden(true, named: line + part) } }
         for line in earns + costs { for part in ["Label", "SoFar"] { view.setHidden(false, named: line + part) } }
 
-        place(["taxes", "ordinancesEarn", "dealsEarn"] + earns, over: "income")
+        place(["taxes", "ordinancesEarn", "dealsEarn"] + (grant == nil ? [] : ["grant"]) + earns, over: "income")
         let end = place(["roads", "fire", "police"] + services + ["power", "venues", "ordinancesCost", "dealsCost"] + costs + ["loans"], over: "expenses")
 
         // The contracts' line is under the total, and the page ends a little below it.
@@ -264,6 +266,7 @@ final class BudgetWindow {
         showLoans()
 
         let contracts = city.neighbours.contractMoney()
+        if let grant { label("grant", gameText.string(BudgetText.grant, DemandWindow.signed(grant.rating))) }
         for name in ["incomeContracts", "expensesContracts"] {
             view.setText(gameText.string(BudgetText.contracts, Figures.money(contracts.income), Figures.money(contracts.cost)), named: name)
             view.setHidden(contracts == (0, 0), named: name)

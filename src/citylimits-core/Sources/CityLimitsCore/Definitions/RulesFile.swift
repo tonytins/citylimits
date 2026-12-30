@@ -55,6 +55,8 @@ extension CityDefinitions {
         buildings.removeAll { $0.id == Self.solarPanel }
         // What the rules lock is all that's locked: a region from before the game locked anything goes on without.
         unlocks = [:]
+        // And so does one from before the rating was worth a grant.
+        economy.grant = nil
         for var mod in applied {
             let id = try mod.requiredString("id")
             guard SpecFormat.isValidId(id) else { throw FormatError("\(mod.at("id")): '\(id)' needs to be lowercase letters, digits, and single hyphens.") }

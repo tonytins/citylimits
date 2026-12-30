@@ -401,6 +401,7 @@ final class CityScreen {
             ticker.post(CityNews.loan(news, in: city, mayor: mayorTitle))
             if news == .comesFirst { tellOfLenders() }
         case .yearSettled(let year):
+            if year.grantIncome > 0 { ticker.post(CityNews.granted(year.grantIncome, city: city.name)) }
             // A year that went worse than the last opens the budget by itself, unless a question is
             // open or the console is running on. One that's no worse is only news.
             let isWorse = year.isWorse(than: budgetTrouble)

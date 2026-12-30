@@ -281,6 +281,8 @@ private extension JSONFields {
             // And from before 0.9.921, which had no loans.
             result.loanCost = try fields.int("loanCost", in: 0...Int(Int32.max)) ?? 0
             result.loanMissed = try fields.int("loanMissed", in: 0...Int(Int32.max)) ?? 0
+            // And from before 1.1, which had no grant.
+            result.grantIncome = try fields.int("grantIncome", in: 0...Int(Int32.max)) ?? 0
             result.publicServices = try fields.readPublicServicePay()
             result.mods = try fields.readModPay("modPay", most: Int(Int32.max))
             return result
@@ -469,6 +471,8 @@ private extension JSONFields {
     mutating func readRating() throws(FormatError) -> MayorRating {
         var rating = MayorRating()
         rating.value = try requiredInt("value", in: MayorRating.range)
+        // Missing in a city from before 1.1, whose year counts from when it's opened.
+        rating.lowestThisYear = try int("lowest", in: MayorRating.range) ?? rating.value
         for topic in [RatingTopic.petitions, .deals, .loans] {
             let held = try requiredInt(topic.rawValue, in: 0...(MayorRating.mostPoints * MayorRating.tenths))
             if held > 0 { rating.held[topic] = held }

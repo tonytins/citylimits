@@ -227,6 +227,19 @@ public struct EconomySpec: Hashable, Sendable {
     public var lenders: [LenderSpec] = []
     /// What the city is paid for growing, the smallest first.
     public var growthCash: [GrowthCash] = []
+    /// What a mayor the residents like is paid each year, or nil for nothing.
+    public var grant: RatingGrant?
+}
+
+/// Money a city is paid as the year turns, when the mayor's rating never fell below `rating` in it.
+public struct RatingGrant: Hashable, Sendable {
+    public var rating: Int
+    /// For every 1,000 people, as an ordinance's is.
+    public var money: Int
+
+    public init(rating: Int, money: Int) { (self.rating, self.money) = (rating, money) }
+
+    public func yearlyMoney(population: Int) -> Int { max(0, population) * money / 1000 }
 }
 
 /// Money a city is paid once, the first time it has so many people.

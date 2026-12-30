@@ -13,5 +13,7 @@
     <growthCash people="2000" money="500"/>
     <growthCash people="10000" money="1000"/>
     <growthCash people="50000" money="2500"/>
+    <!-- For every 1,000 people, each year the mayor's rating never falls below this. -->
+    <grant rating="35" money="10"/>
   </economy>
 </definitions>

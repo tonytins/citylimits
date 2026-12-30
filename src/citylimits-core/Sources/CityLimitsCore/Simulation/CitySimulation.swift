@@ -478,7 +478,8 @@ public final class CitySimulation {
             (roadTiles, railTiles, services.fireStations, services.policeStations)
         budget.accrue(estimateBudget())
         if cityTime % CityBudget.countsPerYear == 0 {
-            let (year, loans) = budget.settle(into: treasury)
+            let (year, loans) = budget.settle(into: treasury, grant: yearsGrant)
+            rating.startYear()
             // Micropolis works the traffic average out after the taxes, and only for a city with
             // people in it; an empty one keeps the last.
             if demand.taxablePopulation != 0 { traffic.updateAverage(maps) }
@@ -518,7 +519,9 @@ public final class CitySimulation {
         let contracts = neighbours.contractMoney()
         let funds = treasury.funds + (contracts.income - contracts.cost) * left / CityBudget.countsPerYear
         let lasting = Dictionary(uniqueKeysWithValues: effectsAtWork.compactMap { effect in effect.countsLeft.map { (BudgetYear.ModPay.Line(mod: effect.mod, id: effect.id), $0) } })
-        let yearEnd = budget.withLoans(budget.year(after: left, at: estimateBudget(at: levels), lasting: lasting), funds: funds, countingNew: isInFirstCount)
+        var yearEnd = budget.year(after: left, at: estimateBudget(at: levels), lasting: lasting)
+        yearEnd.grantIncome = yearsGrant
+        yearEnd = budget.withLoans(yearEnd, funds: funds, countingNew: isInFirstCount)
         return BudgetOutlook(soFar: budget.year(), yearEnd: yearEnd, fundsAtYearEnd: funds + yearEnd.cashFlow)
     }
 
