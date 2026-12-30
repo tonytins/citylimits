@@ -113,6 +113,7 @@ struct SimulationParityTests {
     /// east edge, and a road off it, so aircraft, ships, and neighbours all take part.
     static func scriptedPort(definitions: CityDefinitions = .base, fullSize: Bool = false, seaport: Bool = true) -> CitySimulation {
         let city = scriptedTown(definitions: definitions, fullSize: fullSize)
+        for port in ["Seaport", "Airport"] { _ = city.unlock(port) }
         func drag(_ action: BuildAction, _ x1: Int, _ y1: Int, _ x2: Int, _ y2: Int) {
             var stroke = BuildStroke(action, x1, y1)
             stroke.drag(to: x2, y2)

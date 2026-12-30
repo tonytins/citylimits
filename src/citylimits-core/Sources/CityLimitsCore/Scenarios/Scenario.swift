@@ -198,9 +198,9 @@ public struct Scenario: Hashable, Sendable {
     public var checks: [ScenarioCheck] = []
     public var goals: [ScenarioGoal] = []
     public var events: [ScenarioEvent] = []
-    /// What its city runs on: the base game, with the scenario's own definitions on top. The
-    /// player's mods never change a scenario.
-    public var definitions = CityDefinitions.base
+    /// What its city runs on: the base game with nothing locked, and the scenario's own definitions
+    /// on top. The player's mods never change a scenario.
+    public var definitions = CityDefinitions.base.withoutGameLocks
     /// The scenario's own `<definitions>`, as its file gives them, to write back; nil for none.
     public var definitionsTag: XMLTag?
 
@@ -293,7 +293,7 @@ public enum ScenarioLoader {
         _ tag: XMLTag, folder: URL?, savedCity: SavedCity? = nil, ignored: IgnoredParts = IgnoredParts()
     ) throws(FormatError) -> Scenario {
         var fields = try XMLFields.root(tag, "scenario", ignored: ignored)
-        var definitions = CityDefinitions.base
+        var definitions = CityDefinitions.base.withoutGameLocks
         var definitionsTag: XMLTag?
         if var own = try fields.object("definitions") {
             definitionsTag = own.tag

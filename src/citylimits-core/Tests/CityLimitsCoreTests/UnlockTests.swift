@@ -15,10 +15,42 @@ struct UnlockTests {
 
     private static let rich = UnlockSpec(needs: [.init(.funds, .above(50_000)), .init(.population, .below(1))], months: 3)
 
-    @Test func nothingInTheGameIsLocked() {
+    /// A new town can build all it needs, and each of what's locked comes with people before growth waits on it.
+    @Test func theGameLocksOnlyWhatABigCityWants() throws {
         let city = CitySimulation(map: TerrainGenerator.generate(seed: 3), seed: 3)
         city.run(steps: 3 * CityCalendar.stepsPerMonth)
-        #expect(city.unlocks == CityUnlocks() && city.isUnlocked("Stadium") && city.isUnlocked(CityDefinitions.solarPanel) && CitySnapshot(of: city).parts["unlocks"] == nil)
+        #expect(city.unlocks == CityUnlocks() && city.isUnlocked(CityDefinitions.solarPanel) && CitySnapshot(of: city).parts["unlocks"] == nil)
+        let growth: [String: (TileUse, TileUse)] = ["Stadium": (.stadium, .residential), "Seaport": (.seaport, .industrial), "Airport": (.airport, .commercial)]
+        #expect(Set(city.definitions.unlocks.keys) == Set(growth.keys))
+        for (name, (use, zone)) in growth {
+            let people = try #require(city.definitions.unlocks[name]?.milestone)
+            #expect(!city.isUnlocked(name) && people <= CityCensus.people(city.definitions.facility(use).demandCap, in: zone))
+        }
+    }
+
+    @Test func aChallengeHasNoneOfTheGamesLocks() throws {
+        func challenge(_ own: String) throws -> CitySimulation {
+            let scenario = try ScenarioLoader.parse("<scenario version=\"1\" name=\"Port\" seed=\"3\" ends=\"1901-01\">\(own)<goals><goal measure=\"Population\" atLeast=\"10\"/></goals></scenario>")
+            return try ScenarioRunner.open(scenario).city
+        }
+        let open = try challenge("")
+        #expect(open.isUnlocked("Stadium") && open.isUnlocked("Airport"))
+        let own = try challenge("<definitions><facility id=\"airport\"><unlock when=\"population\" above=\"99\"/></facility></definitions>")
+        #expect(own.isUnlocked("Stadium") && !own.isUnlocked("Airport"))
+        // One saved partway through is opened with the game's definitions, and an ordinary city has their locks.
+        func reopened(_ city: CitySimulation) throws -> CitySimulation { try CityFiles.read(bytes: CityFiles.bytes(city), definitions: .base).city }
+        #expect(try !reopened(open).isUnlocked("Stadium"))
+        open.challenge = Challenge.begin(try ScenarioLoader.parse("<scenario version=\"1\" name=\"Port\" seed=\"3\" ends=\"1901-01\"><goals><goal measure=\"Population\" atLeast=\"10\"/></goals></scenario>"), on: open)
+        #expect(try reopened(open).isUnlocked("Stadium"))
+    }
+
+    /// A region goes by its own rules, so one from before the game locked anything goes on without, and so does one
+    /// whose host has a mod that takes a lock away.
+    @Test func aRegionLocksOnlyWhatItsRulesDo() throws {
+        let without = try Self.reading("<facility id=\"stadium\"><unlock when=\"always\"/></facility>")
+        #expect(without.unlocks["Stadium"] == nil && without.unlocks["Airport"] != nil)
+        let back = try CityDefinitions(rules: without.rules { _ in nil }, art: URL(fileURLWithPath: "/tmp"))
+        #expect(back.unlocks == without.unlocks && back.checksum() == without.checksum())
     }
 
     @Test func itsEarnedOnceItsNeedsAreMetForLongEnoughAndKept() throws {
@@ -90,12 +122,12 @@ struct UnlockTests {
     @Test func aFileSaysWhatItTakes() throws {
         let definitions = try Self.reading(Self.hall + """
             <plant id="nuclear"><unlock when="powerPlants" above="0"/></plant><service id="police"><unlock when="crime" above="60"/></service>
-            <facility id="seaport"><unlock when="population" above="8999"/></facility>
+            <facility id="seaport"><unlock when="population" above="89"/></facility>
             """)
-        #expect(definitions.unlocks == [
+        #expect(definitions.withoutGameLocks.unlocks == [
             "hall": UnlockSpec(needs: [.init(.population, .above(4999)), .init(.crime, .below(40)), .init(.month, .among([12, 1, 2]))], months: 12),
             "NuclearPowerPlant": UnlockSpec(needs: [.init(.powerPlants, .above(0))]), "PoliceStation": UnlockSpec(needs: [.init(.crime, .above(60))]),
-            "Seaport": UnlockSpec(needs: [.init(.population, .above(8999))]),
+            "Seaport": UnlockSpec(needs: [.init(.population, .above(89))]),
         ])
         let city = CitySimulation(map: TerrainGenerator.generate(seed: 3), seed: 3, definitions: definitions)
         #expect(!city.isUnlocked("hall") && !city.isUnlocked("NuclearPowerPlant") && city.isUnlocked("CoalPowerPlant"))
@@ -130,7 +162,8 @@ struct UnlockTests {
         var open = definitions
         open.unlocks = [:]
         #expect(open.checksum() != definitions.checksum())
-        #expect(!CityDefinitions.base.rules { _ in nil }.contains("<unlock"))
+        let rules = open.rules { _ in nil }
+        #expect(try !rules.contains("<unlock") && CityDefinitions(rules: rules, art: URL(fileURLWithPath: "/tmp")).unlocks.isEmpty)
     }
 
     @Test func aDealWaitsForItsBuildingToUnlock() throws {

@@ -14,6 +14,7 @@ struct MilestoneTests {
               <building id="tower" on="hospital" name="Clock tower" price="400" money="-20"><unlock when="population" above="4999" months="12" plate="A Quiet Year"/></building>
               <building id="gift" on="hospital" name="Gift"><unlock when="population" above="99"/></building>
               <facility id="stadium"><unlock when="population" above="7999"/></facility><facility id="airport"><unlock when="population" above="12000"/></facility>
+              <facility id="seaport"><unlock when="always"/></facility>
             </definitions>
             """)])
         return CitySimulation(map: TileMap(width: 20, height: 20, terrain: Array(repeating: .grass, count: 400)), seed: 1, definitions: definitions)
@@ -48,7 +49,7 @@ struct MilestoneTests {
         #expect(city.perform(.unlock("college")) == .done && !city.hasReward("college"))
         #expect(city.perform(.build(BuildStroke(.building, 5, 5, type: "college"))).wasTaken && city.hasReward("college"))
         let cards = MilestonesDrawer.cards(of: city)
-        #expect(cards.map(\.isPlaced) == [false, true] && cards.map(\.progress.name) == ["mint", "college"])
+        #expect(cards.first { $0.name == "mint" }?.isPlaced == false && cards.first { $0.name == "college" }?.isPlaced == true)
         #expect(CityNews.grew(to: 2000, money: 500, city: "Joffburg").text == "Joffburg Reaches 2,000 People; City Receives $500")
     }
 

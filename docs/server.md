@@ -61,7 +61,7 @@ You're mayor of the city you played last. The others have no mayor, and you can 
 
 ## The region's rules
 
-A region keeps what its cities run on: the game's numbers, its mods' zone types and their art. It takes them when it begins, or the first time it's opened in 0.7.140 or later, and they stay as they are. Mods added, changed, or removed on the computer afterwards make no difference to it, and neither do the numbers of a newer CityLimits.
+A region keeps what its cities run on: the game's numbers, its mods' zone types and their art. It takes them when it begins, or the first time it's opened in 0.7.140 or later, and they stay as they are. Mods added, changed, or removed on the computer afterwards make no difference to it, and neither do the numbers of a newer CityLimits, or what it locks.
 
 To change them, close the region and open it with the mods in a folder, such as the game's own, whatever is switched off in Settings:
 

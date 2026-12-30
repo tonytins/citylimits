@@ -303,13 +303,17 @@ public final class Facilities {
         }
     }
 
-    /// Whether the city has outgrown its want of a stadium, and holds residential demand if so.
-    func checkStadium(_ census: CityCensus, cap: Int) -> Bool { hold(.residential, census.residential > cap && stadiums == 0) }
-    func checkSeaport(_ census: CityCensus, cap: Int) -> Bool { hold(.industrial, census.industrial > cap && seaports == 0) }
-    func checkAirport(_ census: CityCensus, cap: Int) -> Bool { hold(.commercial, census.commercial > cap && airports == 0) }
+    /// Holds back the demand one of these serves once the city is past `cap` with none, or lets it go.
+    func check(_ use: TileUse, _ census: CityCensus, cap: Int) {
+        switch use {
+        case .stadium: hold(.residential, census.residential > cap && stadiums == 0)
+        case .seaport: hold(.industrial, census.industrial > cap && seaports == 0)
+        case .airport: hold(.commercial, census.commercial > cap && airports == 0)
+        default: break
+        }
+    }
 
-    private func hold(_ cap: DemandCaps, _ held: Bool) -> Bool {
+    private func hold(_ cap: DemandCaps, _ held: Bool) {
         if held { caps.insert(cap) } else { caps.remove(cap) }
-        return held
     }
 }

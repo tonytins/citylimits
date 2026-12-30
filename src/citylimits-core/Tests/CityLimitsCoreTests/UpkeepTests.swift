@@ -8,7 +8,8 @@ import Testing
 struct UpkeepTests {
     private static func city(funds: Int = 100_000, definitions: CityDefinitions = .base) -> CitySimulation {
         CitySimulation(
-            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 5, funds: funds, definitions: definitions)
+            map: TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000)), seed: 5, funds: funds,
+            definitions: definitions.withoutGameLocks)
     }
 
     @Test func whatStandsCostsMoneyWithPowerOrWithout() {

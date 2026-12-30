@@ -28,6 +28,9 @@ extension CitySimulation {
         }
         var notes: [String] = []
 
+        // A challenge being played has nothing locked but what it or a mod locks, as when it began.
+        let definitions = parts["challenge"] == nil ? definitions : definitions.withoutGameLocks
+
         let tiles = try MicropolisTiles.read(body.map, width: body.width, height: body.height)
         if var zoneTypes = try fields("zoneTypes") { notes += try zoneTypes.applyZoneTypes(to: tiles.map, definitions) }
         var refusedDeals: [String] = []

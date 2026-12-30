@@ -53,6 +53,8 @@ extension CityDefinitions {
         // the region goes on without it. So does a building that isn't there.
         self = .base.withoutUpkeep
         buildings.removeAll { $0.id == Self.solarPanel }
+        // What the rules lock is all that's locked: a region from before the game locked anything goes on without.
+        unlocks = [:]
         for var mod in applied {
             let id = try mod.requiredString("id")
             guard SpecFormat.isValidId(id) else { throw FormatError("\(mod.at("id")): '\(id)' needs to be lowercase letters, digits, and single hyphens.") }

@@ -182,7 +182,7 @@ Each `<service>` names a station by its id, `fire` or `police`.
 </definitions>
 ```
 
-A big city wants a stadium, a seaport, and an airport. Until it has one, the demand it serves stops rising: residents want a stadium, industry a seaport, and commerce an airport. Each `<facility>` names one by its id, `stadium`, `seaport`, or `airport`.
+A big city wants a stadium, a seaport, and an airport. Until it has one, the demand it serves stops rising: residents want a stadium, industry a seaport, and commerce an airport. Each unlocks [as the city grows](#unlocks), before that. Each `<facility>` names one by its id, `stadium`, `seaport`, or `airport`.
 
 | Attribute | What it changes | Limits |
 |---|---|---|
@@ -279,7 +279,7 @@ The base game's one is Draxon Tigerpaw's, for the `tpaw-warehouse`: `budgetTroub
 </building>
 ```
 
-An `<unlock>` keeps a building locked until the city has earned it: here, with a year of 5,000 people or more and little crime. It goes in a `<building>`, a `<plant>`, a `<service>`, or a `<facility>`. The base game locks nothing yet. Added in 1.0.700; an older CityLimits leaves it out, so its buildings are open from the start.
+An `<unlock>` keeps a building locked until the city has earned it: here, with a year of 5,000 people or more and little crime. It goes in a `<building>`, a `<plant>`, a `<service>`, or a `<facility>`. The base game locks [the stadium, the seaport, and the airport](#facilities) until the city has 8,000, 9,000, and 12,000 people. Added in 1.0.700; an older CityLimits leaves it out, so its buildings are open from the start.
 
 | In `<unlock>` | What it says | Limits |
 |---|---|---|
@@ -305,7 +305,7 @@ To see it without waiting, open the [console](../console.md), type `testingcheat
 - A CityLimits before 1.0.702 doesn't know a `reward`. There, it's a building with a price like any other, or not for sale when it has none.
 - A city that has the building when it's opened has unlocked it, so your mod doesn't lock what someone has built.
 - A [deal](#deals) for a locked building waits until it's unlocked.
-- The scenario editor isn't held to any of it.
+- The scenario editor isn't held to any of it. A challenge has none of the base game's locks, only [its own](../scenarios.md#its-own-definitions).
 - Don't lock the only way to get by. A city with both power plants locked can't begin.
 
 ### Making one to earn

@@ -5,7 +5,7 @@ import Testing
 /// What the map shows a building would reach is what it does once it stands.
 struct ReachPreviewTests {
     // Fifteen developed zones of residents in a row, one to a block of a station's cover, and nothing else.
-    private static func row(_ definitions: CityDefinitions = .base) -> CitySimulation {
+    private static func row(_ definitions: CityDefinitions = .base.withoutGameLocks) -> CitySimulation {
         let map = TileMap(width: 120, height: 100, terrain: Array(repeating: .grass, count: 12000))
         let city = CitySimulation(map: map, seed: 1, definitions: definitions)
         city.perform(.setFunds(1_000_000))

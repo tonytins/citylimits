@@ -18,9 +18,6 @@ public enum CityMessage: String, CaseIterable, Sendable {
     case explosionReported
     case floodReported
     case earthquakeReported
-    case needStadium
-    case needSeaport
-    case needAirport
     case meltdownReported
     case planeCrashReported
     case helicopterCrashReported

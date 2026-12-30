@@ -112,25 +112,26 @@ struct ServiceTests {
 
     /// Each is wanted once the city is past its size, and not at it, and one standing answers it.
     @Test func aCityPastItsSizeIsHeldBackUntilItBuildsWhatItLacks() {
-        let wants: [(BuildAction, count: Int, size: Int, CityMessage, DemandCaps)] = [
-            (.stadium, 26, 500, .needStadium, .residential), (.seaport, 28, 70, .needSeaport, .industrial), (.airport, 30, 100, .needAirport, .commercial),
+        let wants: [(BuildAction, count: Int, size: Int, DemandCaps)] = [
+            (.stadium, 26, 500, .residential), (.seaport, 28, 70, .industrial), (.airport, 30, 100, .commercial),
         ]
-        func weigh(_ city: CitySimulation, _ cap: DemandCaps, at count: Int, _ size: Int) -> [CityMessage] {
-            switch cap {
+        func weigh(_ city: CitySimulation, _ cap: DemandCaps, at count: Int, _ size: Int) -> DemandCaps {
+            _ = switch cap {
             case .residential: Self.weigh(city, at: count, residential: size)
             case .industrial: Self.weigh(city, at: count, industrial: size)
             default: Self.weigh(city, at: count, commercial: size)
             }
+            return city.facilities.caps
         }
-        for (action, count, size, message, cap) in wants {
-            let atSize = Self.city(size: 32)
-            #expect(!weigh(atSize, cap, at: count, size).contains(message) && atSize.facilities.caps == [])
+        for (action, count, size, cap) in wants {
+            #expect(weigh(Self.city(size: 32), cap, at: count, size) == [])
             let past = Self.city(size: 32)
-            #expect(weigh(past, cap, at: count, size + 1).contains(message) && past.facilities.caps == cap)
+            #expect(weigh(past, cap, at: count, size + 1) == cap)
             // One is enough, with no power, and lifts a hold there was.
+            _ = UnlockSpec.name(of: action.use).map(past.unlock)
             past.builder.apply(action, 10, 10)
             past.tick()
-            #expect(!weigh(past, cap, at: count, size + 1).contains(message) && past.facilities.caps == [])
+            #expect(weigh(past, cap, at: count, size + 1) == [])
         }
     }
 

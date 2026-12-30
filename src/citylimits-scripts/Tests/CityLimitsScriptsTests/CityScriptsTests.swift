@@ -103,7 +103,7 @@ struct CityScriptsTests {
         let source = """
             memory = { told = "" }
             local function open(name) return tostring(city.read("unlocked:" .. name)) end
-            function on_open() memory.told = open("tower") .. open("Stadium") .. open("Airport") .. tostring(pcall(city.read, "unlocked:magic")) end
+            function on_open() memory.told = open("tower") .. open("Stadium") .. open("FireStation") .. tostring(pcall(city.read, "unlocked:magic")) end
             function on_unlocked(it) memory.told = memory.told .. "|" .. it.id .. " " .. (it.name or "-") .. " " .. tostring(it.reward) .. " " .. open(it.id) end
             """
         let file = SpecFile("earned.xml", #"""
@@ -131,6 +131,7 @@ struct CityScriptsTests {
         #expect(scripts.count > 5, "they're found")
         for script in scripts {
             let city = Self.city(["guide"]), notes = Notes()
+            #expect(city.perform(.unlock("Stadium")) == .done)
             let running = Self.run(city, [AppliedMod(id: "guide", name: "Guide", script: script, scriptParts: ["people.milo": milo])], canAsk: true, months: 0, notes)
             #expect(city.perform(.build(BuildStroke(.stadium, 30, 30))).wasTaken)
             running.catchUp()
@@ -293,6 +294,7 @@ struct CityScriptsTests {
 
     @Test func scriptsHearWhatsBuiltBulldozedAndLost() throws {
         let city = Self.city(["ear"]), notes = Notes()
+        #expect(city.perform(.unlock("Stadium")) == .done)
         let scripts = Self.run(city, [Self.script("ear", Self.builder)], months: 0, notes)
         var homes = BuildStroke(.zoneResidential, 24, 11), farm = BuildStroke(.smallBuilding, 10, 10, type: CityDefinitions.solarPanel), sweep = BuildStroke(.bulldoze, 8, 8)
         homes.drag(to: 21, 11)

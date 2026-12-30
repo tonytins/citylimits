@@ -1,5 +1,13 @@
 # CityLimits Changelog
 
+## 1.1.106
+
+- **The stadium, the seaport, and the airport unlock as your city grows**: the stadium at 8,000 people, the seaport at 9,000, and the airport at 12,000. Milestones, on the bar, shows how near you are, and the town's sign comes in when you get there. Each opens before your city needs one to go on growing.
+- **What you've built stays yours.** A city that already has one can build more, and a city that already has the people unlocks the rest in its first month.
+- **Challenges have nothing locked**, and neither does a region begun before this version, until its host presses Use My Mods.
+- **Nobody demands a stadium, a seaport, or an airport on the ticker any more.** When growth is waiting on one, an advisor says so.
+- **For modders:** [`<unlock when="always"/>`](docs/modding/tuning.md#unlocks) takes one of the game's locks away. The messages `needStadium`, `needSeaport`, and `needAirport` are gone, so new words for them are ignored.
+
 ## 1.1.105
 
 - **The bar is a panel in the middle of the screen**, with every button on it, and the map goes on to either side. The camera is over Help. The mini map sits in the corner beside the bar when there's room, and above it when there isn't.

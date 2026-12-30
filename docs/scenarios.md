@@ -190,7 +190,7 @@ Every element is optional, and they may come in any order.
 
 ### Its own definitions
 
-A scenario runs on the base game's definitions, whatever mods are installed. `<definitions>` changes them for that scenario alone, with the elements a mod's spec file has, zone types and buildings included ([Tuning mods](./modding/tuning.md)):
+A scenario runs on the base game's definitions, whatever mods are installed, with nothing locked: the stadium, the seaport, and the airport are open from the start. `<definitions>` changes them for that scenario alone, with the elements a mod's spec file has, zone types and buildings included ([Tuning mods](./modding/tuning.md)):
 
 ```xml
 <scenario version="1" name="Hotels by the road" seed="2000" ends="1902-01">
@@ -206,7 +206,7 @@ A scenario runs on the base game's definitions, whatever mods are installed. `<d
 </scenario>
 ```
 
-It needs no `version` of its own. Art is named by a path from the scenario's folder. Two limits: a city saved partway through a challenge doesn't keep the scenario's definitions, so a zone type only they define plays as its core zone once the city is reopened; and the editor saves a scenario's definitions, but doesn't copy their art to the new folder, so copy it there yourself.
+It needs no `version` of its own. Art is named by a path from the scenario's folder. Two limits: a city saved partway through a challenge doesn't keep the scenario's definitions, so a zone type only they define plays as its core zone once the city is reopened, and what only they lock is open; and the editor saves a scenario's definitions, but doesn't copy their art to the new folder, so copy it there yourself.
 
 ### Actions
 

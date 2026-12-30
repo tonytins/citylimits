@@ -28,7 +28,7 @@ The phases of 1.0's bands up to 1.0.6xx are in [the archive](./archive/roadmap-0
 
 - [x] Phase 1: Milo, a lynx who tweets about how the city is made, takes the place of the Ishard stories on the ticker.
 - [x] Phase 2: the bar in two columns, with the news over the city's figures and more room for the time, in a panel with the map on either side. While the city is paused, the ticker says only that.
-- [ ] Phase 3: the stadium, the airport, and the seaport start out locked. What already stands in a city counts as earned.
+- [x] Phase 3: the stadium, the airport, and the seaport start out locked. What already stands in a city counts as earned.
 - [ ] Phase 4: the rating counts for something. A mayor the residents like gets a yearly grant, and TPaw's warehouse weighs on the rating for as long as it stands.
 - [ ] Phase 5: TPaw's warehouse has a new drawing, for everyone.
 

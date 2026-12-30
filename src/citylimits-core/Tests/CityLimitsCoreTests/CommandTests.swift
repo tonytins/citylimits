@@ -91,7 +91,7 @@ struct CityCommandTests {
     @Test(arguments: [
         (CityCommand.setTaxRate(-1), CommandRefusal.taxRateOutOfRange), (.setTaxRate(.max), .taxRateOutOfRange), (.cutTax(to: 5), .noPetition),
         (.undo, .nothingToUndo), (.redo, .nothingToRedo), (.removeMod("education"), .modNotMissing), (.removeMod("?"), .modNotMissing),
-        (.setFunds(.max), .fundsOutOfRange), (.setFunds(.min), .fundsOutOfRange), (.setRating(101), .ratingOutOfRange), (.strike(.meltdown), .nothingToStrike), (.unlock("Stadium"), .notLocked), (.unlock("moon-base"), .notLocked),
+        (.setFunds(.max), .fundsOutOfRange), (.setFunds(.min), .fundsOutOfRange), (.setRating(101), .ratingOutOfRange), (.strike(.meltdown), .nothingToStrike), (.unlock("FireStation"), .notLocked), (.unlock("moon-base"), .notLocked),
         (.borrow("shark"), .noLender), (.payOff("acorn"), .noLoan),
         (.setFunding(roads: 100, fire: 101, police: 100), .fundingOutOfRange), (.setPublicServiceFunding("education", 50), .noService), (.setPublicServiceFunding("fire", 50), .noService), (.setOrdinance("free-cake", enacted: true), .ordinanceUnchanged),
         (.setOrdinance("smokeDetectors", enacted: false), .ordinanceUnchanged), (.setOrdinanceLevel("smokeDetectors", "loud"), .ordinanceUnchanged),
@@ -164,13 +164,14 @@ struct CommandLogTests {
             Issue.record("the log ends with no checksum")
             return
         }
-        #expect(end.hex == "a32a30bbcebe94d9")
+        // It has unlocked the stadium and the seaport by then.
+        #expect(end.hex == "3f2773873b815e44")
     }
 
     /// A region compares its logs with what older versions wrote, so a city that pays no upkeep for
-    /// power plants and venues, and isn't paid for growing, has the checksum it had before there was any.
+    /// power plants and venues, and isn't paid for growing, and has nothing locked, has the checksum it had before there was any.
     @Test func aCityWithoutUpkeepHasTheChecksumItAlwaysHad() {
-        let log = Self.play(SimulationParityTests.scriptedTown(definitions: .base.withoutUpkeep.withoutGrowthCash))
+        let log = Self.play(SimulationParityTests.scriptedTown(definitions: .base.withoutUpkeep.withoutGrowthCash.withoutGameLocks))
         guard case .checksum(let end)? = log.entries.last?.entry else {
             Issue.record("the log ends with no checksum")
             return

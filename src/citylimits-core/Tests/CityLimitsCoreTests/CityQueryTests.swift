@@ -5,7 +5,8 @@ import Testing
 
 struct CityQueryTests {
     private func city(seed: Int32 = 1) -> CitySimulation {
-        CitySimulation(map: TileMap(width: 30, height: 30, terrain: Array(repeating: .grass, count: 900)), seed: seed, funds: 100_000)
+        CitySimulation(map: TileMap(width: 30, height: 30, terrain: Array(repeating: .grass, count: 900)), seed: seed, funds: 100_000,
+            definitions: .base.withoutGameLocks)
     }
 
     private func build(_ action: BuildAction, _ x: Int, _ y: Int, in city: CitySimulation) {

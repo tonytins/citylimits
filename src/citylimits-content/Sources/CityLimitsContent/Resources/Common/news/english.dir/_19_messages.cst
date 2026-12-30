@@ -17,9 +17,6 @@
 15.explosionReported ^Explosion Rocks City; Blast Heard Across Town^
 16.floodReported ^Floodwaters Spill Over The Shore; Residents Told To Seek Higher Ground^
 17.earthquakeReported ^Earthquake Shakes City; Buildings Collapse^
-18.needStadium ^Sports Fans Demand Stadium; Final Decided By Parked Car^
-19.needSeaport ^Industry Leaders Demand Seaport; Rowboat Does What It Can^
-20.needAirport ^Business Leaders Demand Airport; Goose Offers To Take Two^
 21.meltdownReported ^Nuclear Plant Melts Down; Radiation Spreads To Land Around It^
 22.planeCrashReported ^Plane Crashes; Smoke Seen From Across The City^
 23.helicopterCrashReported ^Traffic Helicopter Crashes; Cause Under Investigation^

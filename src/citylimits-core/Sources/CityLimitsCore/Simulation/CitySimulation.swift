@@ -24,10 +24,13 @@ public final class CitySimulation {
     // The messages are checked at set counts in a 64-count round, as in Micropolis.
     private static let messageRound = 64
     private static let messageChecks: [(count: Int, message: CityMessage)] = [
-        (18, .needRail), (22, .needPower), (26, .needStadium), (28, .needSeaport), (30, .needAirport),
-        (32, .blackouts), (35, .highPollution), (42, .highCrime), (45, .needFireStation), (48, .needPoliceStation),
+        (18, .needRail), (22, .needPower), (32, .blackouts), (35, .highPollution), (42, .highCrime), (45, .needFireStation), (48, .needPoliceStation),
         (51, .highTaxes), (54, .roadsNeedFunding), (57, .fireNeedsFunding), (60, .policeNeedsFunding), (63, .trafficJams),
     ]
+
+    // When in the round the city weighs whether its growth waits on one of these, as in Micropolis, which sent a
+    // message too. Milestones and the advisors tell of it here.
+    private static let facilityChecks: [Int: TileUse] = [26: .stadium, 28: .seaport, 30: .airport]
 
     // A city of more than this many people needs a fire and a police station, and minds when
     // they are funded below this effect.
@@ -602,6 +605,7 @@ public final class CitySimulation {
 
     private func sendMessages() {
         let count = cityTime % Self.messageRound
+        if let use = Self.facilityChecks[count] { facilities.check(use, census, cap: definitions.facility(use).demandCap) }
         guard let check = Self.messageChecks.first(where: { $0.count == count }), isDue(check.message) else { return }
         send(check.message)
     }
@@ -624,12 +628,6 @@ public final class CitySimulation {
             return power.zones > Self.zonesBeforeRailIsNeeded && power.zones > railTiles
         case .needPower:
             return power.zones > Self.zonesBeforePowerIsNeeded && power.plants.isEmpty && neighbours.powerEntries().isEmpty
-        case .needStadium:
-            return facilities.checkStadium(census, cap: definitions.facility(.stadium).demandCap)
-        case .needSeaport:
-            return facilities.checkSeaport(census, cap: definitions.facility(.seaport).demandCap)
-        case .needAirport:
-            return facilities.checkAirport(census, cap: definitions.facility(.airport).demandCap)
         case .blackouts:
             return isBlackedOut
         case .highPollution:

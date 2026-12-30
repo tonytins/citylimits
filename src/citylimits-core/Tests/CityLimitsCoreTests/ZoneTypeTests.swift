@@ -269,7 +269,7 @@ struct ZoneTypeTests {
             #expect(building.price != nil && building.money < 0 && building.notes.description != nil)
         }
         // The college is earned.
-        #expect(definitions.unlockNames == ["college"] && definitions.isReward("college"))
+        #expect(definitions.withoutGameLocks.unlockNames == ["college"] && definitions.isReward("college"))
         // It changes nothing the base game has.
         #expect(definitions.buildings.filter { $0.provides == nil } == CityDefinitions.base.buildings)
     }

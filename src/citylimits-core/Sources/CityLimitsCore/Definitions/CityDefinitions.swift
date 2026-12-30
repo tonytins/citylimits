@@ -197,4 +197,13 @@ extension CityDefinitions {
     /// The base game, with Micropolis' numbers; ordinances and influences are CityLimits' own, as
     /// Tony Bark chose them. They're in its files, in `citylimits-content`, laid out as a mod's are.
     public static var base: CityDefinitions { BaseGame.bundled.definitions }
+
+    /// These without the base game's own locks, for a challenge, which may start with a town too small for what it asks
+    /// for. A lock a challenge or a mod adds, or changes, stays.
+    var withoutGameLocks: CityDefinitions {
+        var definitions = self
+        let games = Self.base.unlocks
+        definitions.unlocks = unlocks.filter { games[$0.key] != $0.value }
+        return definitions
+    }
 }

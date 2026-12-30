@@ -326,7 +326,7 @@ Nothing in the city goes by it, so a version that doesn't know it plays the city
 
 ### UNLK
 
-Added in 1.0.604. By name, `unlocks`. Only a city with a mod that [locks something](./modding/tuning.md#unlocks) has one. What stands in a city as it's opened counts as unlocked too, whether it's listed or not.
+Added in 1.0.604. By name, `unlocks`. A city that has earned nothing [locked](./modding/tuning.md#unlocks), and isn't on its way to it, has none. What stands in a city as it's opened counts as unlocked too, whether it's listed or not.
 
 | Field | Kind | Meaning |
 |---|---|---|
