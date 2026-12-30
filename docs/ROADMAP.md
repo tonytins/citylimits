@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last updated:** 2026-12-29 · **Stage:** beta
+> **Last updated:** 2026-12-30 · **Stage:** beta
 
 What's done, what's next, and what's open. How each part was checked is in the [scorecard](./scorecard.md), what players got in each version is in the [changelog](../changelog.md), and everything before 1.0 is in the [archive](./archive/README.md).
 
@@ -24,7 +24,7 @@ The phases of 1.0's bands up to 1.0.6xx are in [the archive](./archive/roadmap-0
 
 ## Now: 1.1.1xx, Unlocks in full
 
-**1.1** finishes what 1.0 began, in two bands. It's the first release shaped by the game's own story, and what it adds is checked against [the meta](./design/meta.md): money, people, and land, and a mayor can't have all three. It's made on a branch of its own, `next-1.1`, and comes to `main` all at once. A branch named for the version alone would set the version, in place of `GitVersion.txt`.
+**1.1** finishes what 1.0 began, in two bands. It's the first release shaped by the game's own story, and what it adds is checked against [the meta](./design/meta.md): money, people, and land, and a mayor can't have all three. It's made on a branch of its own, `next-1.1`, and comes to `main` all at once. Once the branch merges, the game becomes 1.1. Until then `main` is 1.0, and what's new is under Unreleased in the [changelog](../changelog.md). A branch named for the version alone would set the version, in place of `GitVersion.txt`.
 
 - [x] Phase 1: Milo, a lynx who tweets about how the city is made, takes the place of the Ishard stories on the ticker.
 - [x] Phase 2: the bar in two columns, with the news over the city's figures and more room for the time, in a panel with the map on either side. While the city is paused, the ticker says only that.
