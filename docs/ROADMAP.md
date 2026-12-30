@@ -30,24 +30,28 @@ Buildings a mayor earns as the city grows or does well, and never loses once the
 - [x] Phase 3: rewards. Buildings that are free to place, one to a city, and some cash as the city grows. An advisor explains growth that has stalled.
 - [x] Phase 4: mods and regions. Scripts hear of an unlock, with an example and a guide, and each city in a region earns its own.
 - [ ] Phase 5: a second look at the interface, so that what there is to build and to earn fits a small window. The buildings are on one shelf, and Milestones and Neighbours slide in from the side. A mayor can start a deal with a neighbour, and each neighbour has a mayor and terms of its own.
-- [ ] Phase 6: opens 1.1. The stadium, the airport, and the seaport lock, and the game's own rewards arrive.
+- [ ] Phase 6: opens 1.1. The stadium, the airport, and the seaport lock.
 
-The base game's locks wait for the last phase, as they change how people already play. That phase, and the art for the rewards, start in 2027.
+The base game's locks wait for the last phase, as they change how people already play. That phase starts in 2027.
 
 ## Next
 
-**1.1** finishes what 1.0 began, in three bands:
+**1.1** finishes what 1.0 began, in two bands. It's the first release shaped by the game's own story, and what it adds is checked against [the meta](./design/meta.md): money, people, and land, and a mayor can't have all three.
 
-- **1.1.1xx: Unlocks in full.** Phase 6 above opens it with the locks and the rewards. TPaw's warehouse gets a new drawing, for everyone.
-- **1.1.2xx: Milo.** A lynx whose tweets about the city take the place of the Ishard stories on the ticker.
-- **1.1.3xx: Meet slides in from the side**, as Milestones and Neighbours do.
+- **1.1.1xx: Unlocks in full.** Phase 6 above opens it with the locks.
+  - TPaw's warehouse gets a new drawing, for everyone.
+  - Milo, a lynx who tweets about the city as if he were reviewing a film, takes the place of the Ishard stories on the ticker.
+  - A yearly grant goes to a mayor the residents like, so the rating counts for something.
+- **1.1.2xx: Meet slides in from the side**, as Milestones and Neighbours do.
+
+The reward buildings come once they're drawn, in whichever version is next. Tweets that answer to what happens in the city come later too.
 
 ### Packs
 
 A pack is made with only what any modder gets, ships with the game, and is switched off until the player turns it on. Packs aren't tied to a release: each comes out with whichever version is the latest when it's ready.
 
-- **[City Limits of Tomorrow](./design/packs/of-tomorrow/README.md)** fleshes out TPaw. Draxon Tigerpaw launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. It has TPaw's Tower and Store, and more about Milo.
-- **The Film Commission.** Its plan is still to be fleshed out.
+- **[City Limits of Tomorrow](./design/packs/of-tomorrow/README.md)** fleshes out TPaw. Draxon Tigerpaw launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. It has TPaw's Tower and Store. It's also Milo's story: he reviews TPaw's gadgets, then its films. 1.1 doesn't wait for it. If it's ready first, Milo and the warehouse's drawing come with it.
+- **The Film Commission**, after City Limits of Tomorrow, with Milo as a full-time critic. Its plan is still to be fleshed out.
 
 ### Not planned
 

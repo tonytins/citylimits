@@ -13,6 +13,7 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 - [Relief Fund](./modding/examples/relief-fund/README.md): another, that's a script, and helps a city that's short of money after a disaster.
 - [Education](./modding/examples/education/README.md): another, that adds a public service, with a school, a library, and a college.
 - [Zone type templates](./modding/templates/zone-types/README.md): images to draw a zone type's buildings on.
+- [Building templates](./modding/templates/buildings/README.md): blank buildings to draw on.
 - [Hosting a region](./hosting.md): playing with friends, which is a beta, from the first invite to what to try when someone can't get in.
 - [Scenarios](./scenarios.md): challenges to play, the editor built into the game, and the scenario file itself, which agents also run from the command line to check how the game behaves.
 
@@ -36,6 +37,7 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 ## Design
 
 - [Design](./design/README.md): Tony Bark's mock-ups of how the game should look.
+- [The meta](./design/meta.md): what the game rewards, to check anything new against.
 - [City Limits Universe](./verse.md): the world the game takes place in, for anyone writing for it.
 
 ## Working on the code
