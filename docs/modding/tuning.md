@@ -230,7 +230,7 @@ A `<building>` is one the engine doesn't have. Give an `id` of your own to add o
 | `power` | How many tiles one can power. It always has power itself, and counts as a power plant wherever the game asks for one. It's under **Power** on the building shelf, unless it provides a public service. An older CityLimits leaves this out, so its building makes none. 0 when left out. Added in 1.0.506 | 0 to 100 000 |
 | `<influences>` | What a powered one does to the land around it, as [a facility's](#facilities) do. The list replaces the one there | Each effect at most once |
 | `<provides>` | What it does for [a public service](#public-services) | At most one |
-| `<art>` | How it looks on the map, on its button, and in the Query window: `drawings` names a PNG in the mod's folder, 48 by 48 pixels, or 32 by 32 for a `smallBuilding`. Without one it looks like a hospital, or a small one like a solar panel, with its first letter on the button. An empty `<art/>` takes it away | At most one |
+| `<art>` | How it looks on the map, on its button, and in the Query window: `drawings` names a PNG in the mod's folder, 48 by 48 pixels, or 32 by 32 for a `smallBuilding`, and the [templates](./templates/buildings/README.md) show how to draw one. Without one it looks like a hospital, or a small one like a solar panel, with its first letter on the button. An empty `<art/>` takes it away | At most one |
 | `<deal>` | Someone's offer to put one in the city for free; see [below](#deals) | At most one |
 | `<unlock>` | What a city has to be before it can build one; see [Unlocks](#unlocks) | At most one |
 

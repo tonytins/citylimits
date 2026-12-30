@@ -155,6 +155,10 @@ Scenarios read neither `common` nor your copies: they always run on the game's o
 
 A zone type uses its core zone's buildings until you give it its own. The [zone type templates](./templates/zone-types/README.md) show the image each one needs, with the base game's art laid out in the same grid, and [Tuning mods](./tuning.md#zone-types) says how to name it.
 
+## Drawing buildings
+
+The [building templates](./templates/buildings/README.md) have blank buildings to draw on, and show the angle the map is drawn from.
+
 ## For developers
 
 The definitions live in `src/citylimits-core/Sources/CityLimitsCore/Definitions/`:
