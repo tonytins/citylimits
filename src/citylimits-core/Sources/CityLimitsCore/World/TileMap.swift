@@ -16,6 +16,8 @@ public final class TileMap {
     public private(set) var typeIDs: [String] = []
     /// How many times the water has changed, or what's on it, for whoever works something out from it.
     public private(set) var waterChanges = 0
+    /// How many times a tile has changed in more than whether it has power.
+    private(set) var builtChanges = 0
     private var tiles: [TileState]
     private var watchers: [Int: (Int, Int) -> Void] = [:]
     private var nextWatcher = 0
@@ -64,6 +66,7 @@ public final class TileMap {
         let index = y * width + x
         guard tiles[index] != state else { return }
         if tiles[index].kind == .water || state.kind == .water { waterChanges += 1 }
+        if tiles[index].powered(state.powered) != state { builtChanges += 1 }
         tiles[index] = state
         for watcher in watchers.values {
             watcher(x, y)

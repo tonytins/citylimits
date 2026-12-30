@@ -147,8 +147,9 @@ extension CitySimulation {
         return made * max(0, scaled(.powerCapacity, 100)) / 100
     }
 
-    /// The power left to sell across a side, after what's sold on the others.
+    /// The power left to sell across a side, after what's sold on the others: none when the line there isn't joined to a plant.
     public func spareToSell(on side: Side) -> Int {
+        guard neighbours.hasLiveLine(to: side) else { return 0 }
         let contracts = neighbours.power.filter { $0.key != side }.compactMap(\.value.contract).filter { $0.terms.kind == .citySells }.map(\.delivered)
         let deals = neighbours.deals.filter { $0.kind == .citySells }.map(\.power)
         return max(0, plantCapacity - (contracts + deals).reduce(0, +))

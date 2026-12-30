@@ -9,6 +9,14 @@ struct NeighbourTests {
         TileMap(width: size, height: size, terrain: Array(repeating: .grass, count: size * size))
     }
 
+    /// A coal plant, and a line from it off the east of the map.
+    static func joinedEast() -> TestCity {
+        let city = TestCity(funds: 10_000, size: 16)
+        city.builder.apply(BuildStroke(.coalPowerPlant, 8, 5))
+        city.drag(.powerLine, from: (11, 5), to: (15, 5))
+        return city
+    }
+
     // From the C# build's CityNeighbours for the same seeds.
     @Test(arguments: [
         (Int32(2000), ["Redfield 9364 74", "Westbrook 7800 127", "Clearwater 4661 93", "Harborview 2642 135"]),
@@ -31,10 +39,7 @@ struct NeighbourTests {
     }
 
     @Test func aDealIsOfferedOverAPowerLineTakenAndBroken() {
-        let city = TestCity(size: 16)
-        var line = BuildStroke(.powerLine, 10, 5)
-        line.drag(to: 15, 5)
-        city.builder.apply(line)
+        let city = Self.joinedEast()
         let neighbours = CityNeighbours(map: city.map, seed: 1)
 
         #expect(neighbours.propose(population: 100, brownedOut: true, capacity: 0, used: 0, at: 0) == nil)
@@ -52,11 +57,26 @@ struct NeighbourTests {
         #expect(neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 21) == nil)
     }
 
+    /// A line that leads nowhere sells nothing, however much power the city has, until it's joined to a plant again.
+    @Test func aLooseLineCarriesNoPower() {
+        let city = Self.joinedEast()
+        city.drag(.powerLine, from: (0, 12), to: (0, 12))
+        let neighbours = CityNeighbours(map: city.map, seed: 1)
+        #expect(neighbours.connections(to: .west) == [.power] && !neighbours.hasLiveLine(to: .west) && neighbours.hasLiveLine(to: .east))
+        #expect(neighbours.propose(population: 5000, brownedOut: false, capacity: 2000, used: 100, at: 0)?.side == .east)
+        _ = neighbours.sign(.east, .citySells, power: 500, money: 200, years: 10, at: 0)
+        #expect(neighbours.powerTraded() == -500 && neighbours.yearlyMoney() == (200, 0))
+        // Cut in the middle, the end at the border is still there.
+        city.drag(.bulldoze, from: (13, 5), to: (13, 5))
+        #expect(neighbours.connections(to: .east) == [.power] && neighbours.powerTraded() == 0 && neighbours.yearlyMoney() == (0, 0))
+        city.drag(.powerLine, from: (13, 5), to: (13, 5))
+        #expect(neighbours.powerTraded() == -500 && neighbours.yearlyMoney() == (200, 0))
+    }
+
     @Test func anOfferIsTakenAndItsDealEnds() {
-        let city = TestCity(size: 16)
-        var line = BuildStroke(.powerLine, 0, 5)
-        line.drag(to: 4, 5)
-        city.builder.apply(line)
+        let city = TestCity(funds: 10_000, size: 16)
+        city.builder.apply(BuildStroke(.coalPowerPlant, 6, 5))
+        city.drag(.powerLine, from: (0, 5), to: (4, 5))
         let neighbours = CityNeighbours(map: city.map, seed: 1)
         let offer = neighbours.propose(population: 5000, brownedOut: false, capacity: 2000, used: 100, at: 0)
         #expect(offer?.kind == .citySells && offer?.power == 500)
@@ -110,8 +130,7 @@ struct CityNextDoorTests {
     }
 
     @Test func aRealCityOffersNoMadeUpDealsAndAnOldOneRunsOn() {
-        let city = TestCity(size: 16)
-        city.builder.apply(Self.line(.powerLine, 10, 5, 15, 5))
+        let city = NeighbourTests.joinedEast()
         let neighbours = CityNeighbours(map: city.map, seed: 1)
         _ = neighbours.propose(population: 5000, brownedOut: true, capacity: 700, used: 700, at: 0)
         _ = neighbours.sign(.east, .cityBuys, power: 300, money: 180, years: 10, at: 0)

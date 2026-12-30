@@ -861,7 +861,7 @@ Petitioners change nothing in a city. The ordinance does, or the building.
 </definitions>
 ```
 
-A new city has four towns next door, picked by its seed from all there are, the game's 24 and any a mod adds. A player can [deal in power](../design/README.md#neighbours) with one a power line runs to. A region's real cities take their place on the sides they're on.
+A new city has four towns next door, picked by its seed from all there are, the game's 24 and any a mod adds. A player can [deal in power](../design/README.md#neighbours) with one a power line runs to from a power plant. A region's real cities take their place on the sides they're on.
 
 A `<neighbour>` with a new id adds a town, which needs a `name`. One with the id of a town there already changes what it gives. There can be 128 in all.
 

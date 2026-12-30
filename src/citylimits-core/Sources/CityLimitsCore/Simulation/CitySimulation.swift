@@ -211,7 +211,7 @@ public final class CitySimulation {
         budget = CityBudget(fireStationUpkeep: definitions.service(.fireStation).upkeep, policeStationUpkeep: definitions.service(.policeStation).upkeep)
         budget.setTaxRate(definitions.economy.taxRate)
         ordinances = CityOrdinances(definitions: definitions)
-        neighbours = CityNeighbours(map: map, seed: seed, towns: definitions.neighbours)
+        neighbours = CityNeighbours(map: map, seed: seed, definitions: definitions)
         growth = ZoneGrowth(map: map, trips: trips, definitions: definitions, demand: demand, maps: maps, community: community, hazards: hazards)
         builder.isOffered = { [unowned self] id in openDeals.contains { $0.id == Petition.dealID(of: id) } }
         builder.isUnlocked = { [unowned self] name in isUnlocked(name) }

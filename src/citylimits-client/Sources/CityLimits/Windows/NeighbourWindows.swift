@@ -214,6 +214,7 @@ extension CommandRefusal {
         case .offerChanged: .offerChanged
         case .dealStanding: .dealStanding
         case .linesDontMeet: .linesDontMeet
+        case .lineLeadsNowhere: .lineLeadsNowhere
         case .notEnoughMoney: .notEnoughMoney
         case .noDeal: .dealOver
         case .noCityThere: .noCityThere

@@ -1,5 +1,9 @@
 # CityLimits Changelog
 
+## 1.0.718
+
+- **Power is only traded over a line that's joined to a power plant.** One tile of line at the edge of the map, joined to nothing, was enough to sell power to a neighbour, or to another city in a region. A deal you already have over a loose line stands, but earns nothing until you join it up. When a loose line is why a neighbour won't deal, its mayor says so.
+
 ## 1.0.715
 
 - **Each neighbour deals in its own way.** Some pay more for your power, and some sell theirs for less. Break a deal, and some get over it in two years, while others take ten. Neighbours shows what each pays and charges.

@@ -38,6 +38,7 @@
 36.offerChanged ^The offer has changed^
 37.dealStanding ^There's already a power deal there^
 38.linesDontMeet ^No power lines meet at the border^
+75.lineLeadsNowhere ^The power line isn't joined to a power plant^
 39.notEnoughMoney ^The city can't afford that^
 40.dealOver ^The deal is already over^
 41.noCityThere ^There's no city there^
@@ -57,6 +58,7 @@
 49.holdsGrudge ^You broke our last deal. We won't sign another with %s before %s.^
 74.noDealBefore ^We won't sign with %s again before %s.^
 50.noLine ^There's no power line between us. Run one off the %s edge of %s, and we'll talk.^
+76.lineIsLoose ^There's a line between us, but it isn't joined to a power plant in %s. Join them up, and we'll talk.^
 51.nothingToSell ^We'd buy, but %s has no power to spare.^
 
 // What the mayor asks for, and what it comes to.

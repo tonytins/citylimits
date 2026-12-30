@@ -49,6 +49,16 @@ struct RegionContractTests {
     private func sold(_ region: Region) throws -> PowerContract? { try seller(region).neighbours.power[.east]?.contract }
     private func bought(_ region: Region) throws -> PowerContract? { try buyer(region).neighbours.power[.west]?.contract }
 
+    /// The lines still meet at the border, but the seller's is cut off from its plant.
+    @Test func aSellersLooseLineSendsNothing() throws {
+        let region = try agreed()
+        try region.run(steps: 2 * Self.month)
+        #expect(try bought(region)?.delivered == 300)
+        #expect(try region.perform(build(.bulldoze, 114, Self.row, 114, Self.row), in: "northwest").wasTaken)
+        try region.run(steps: 2 * Self.month)
+        #expect(try bought(region)?.delivered == 0 && sold(region)?.delivered == 0)
+    }
+
     @Test func anOfferCrossesTheBorderAndBack() throws {
         let region = try region()
         #expect(try region.perform(.power(.west, .offer(Self.bought)), in: "northeast").wasTaken)

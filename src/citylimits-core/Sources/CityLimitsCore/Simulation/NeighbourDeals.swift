@@ -22,7 +22,7 @@ extension CityNeighbours {
     func askToRenew(at step: Int) -> Offer? {
         guard offer == nil, !renewsDeals else { return nil }
         guard let deal = deals.first(where: {
-            $0.endStep - step <= CityCalendar.stepsPerYear && !renewalsAsked.contains($0.side) && nextDoor[$0.side] == nil && connections(to: $0.side).contains(.power)
+            $0.endStep - step <= CityCalendar.stepsPerYear && !renewalsAsked.contains($0.side) && nextDoor[$0.side] == nil && hasLiveLine(to: $0.side)
         }) else { return nil }
         renewalsAsked.insert(deal.side)
         offer = newOffer(deal.side, deal.kind, deal.power, at: step)
@@ -51,7 +51,7 @@ extension CitySimulation {
     /// The power the city has left over, which it could sell on a side. While parts of it are dark, there's none. What a deal
     /// there already sends or brings is counted as if it were over, as another would take its place.
     public func sparePower(on side: Side) -> Int {
-        let standing = neighbours.deal(with: side).flatMap { neighbours.connections(to: side).contains(.power) ? $0 : nil }
+        let standing = neighbours.deal(with: side).flatMap { neighbours.hasLiveLine(to: side) ? $0 : nil }
         let sold = standing.map { $0.kind == .citySells ? $0.power : -$0.power } ?? 0
         if power.isBrownedOut { return max(0, sold) }
         return max(0, plantCapacity + neighbours.powerTraded() + sold - power.poweredTileCount)
@@ -69,7 +69,8 @@ extension CitySimulation {
         if neighbours.deal(with: side) != nil && !neighbours.asksToRenew(side) { return .dealStanding }
         if census.cityPopulation < CityNeighbours.dealPopulation { return .tooFewPeople }
         if neighbours.holdsGrudge(side, at: tickCount) { return .holdsGrudge }
-        return neighbours.connections(to: side).contains(.power) ? nil : .linesDontMeet
+        if !neighbours.connections(to: side).contains(.power) { return .linesDontMeet }
+        return neighbours.hasLiveLine(to: side) ? nil : .lineLeadsNowhere
     }
 
     /// How a deal on a side looks from the city's own figures.

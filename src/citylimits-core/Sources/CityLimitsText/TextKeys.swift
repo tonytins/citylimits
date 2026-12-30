@@ -503,6 +503,8 @@ public enum DealText: String, TextKey {
     case tooFewPeople
     case holdsGrudge
     case noLine
+    case lineLeadsNowhere
+    case lineIsLoose
     case nothingToSell
     case noPowerToSpare
     case cityThereNow
@@ -523,7 +525,7 @@ public enum DealText: String, TextKey {
 
     public var variables: Int {
         switch self {
-        case .mayorOf, .wouldRenew, .nothingToSell, .lightsUp, .notNeeded, .runsAtALoss, .nothingSpare, .roomToGrow, .sellsInTheDark, .leavesLittle, .earnsItsKeep: 1
+        case .mayorOf, .wouldRenew, .lineIsLoose, .nothingToSell, .lightsUp, .notNeeded, .runsAtALoss, .nothingSpare, .roomToGrow, .sellsInTheDark, .leavesLittle, .earnsItsKeep: 1
         case .sellsFor, .buysFor, .noDealBefore, .wouldSell, .wouldBuy, .terms, .renewTerms, .tooFewPeople, .holdsGrudge, .noLine, .yearly, .yearlyMore: 2
         case .title, .breakTitle, .sendTitle, .tooMuch, .notSent, .powerTitle, .badPower, .badMoney, .badYears: 1
         case .sendFunds, .contractBreakCost: 2

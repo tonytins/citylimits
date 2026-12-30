@@ -103,6 +103,17 @@ public final class PowerGrid {
         for entry in entries where !isBrownedOut { trace(map, from: entry.x, entry.y) }
     }
 
+    /// What's joined to a power plant, however little power there is. It changes nothing on the map.
+    static func joinedToPlants(_ map: TileMap, definitions: CityDefinitions) -> PowerGrid {
+        let grid = PowerGrid()
+        for y in 0..<map.height {
+            for x in 0..<map.width where map[x, y].isBuildingCenter && definitions.power(of: map[x, y], on: map) != nil { grid.plants.append((x, y)) }
+        }
+        // Enough for every tile, so it never runs out.
+        grid.trace(map, definitions: definitions, traded: map.width * map.height)
+        return grid
+    }
+
     // A tile is marked as it is reached, so each is powered, and counted, once, and the stack
     // never holds more tiles than the map has.
     private func trace(_ map: TileMap, from startX: Int, _ startY: Int) {

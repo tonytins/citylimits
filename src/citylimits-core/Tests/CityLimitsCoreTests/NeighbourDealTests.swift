@@ -41,6 +41,17 @@ struct NeighbourDealTests {
         #expect(empty.perform(.makeDeal(.east, .cityBuys, power: 300)) == .refused(.tooFewPeople))
     }
 
+    /// The village's line to the east is real, and one tile on the edge of the map isn't.
+    @Test func aLooseLineMakesNoDeal() throws {
+        let village = try Self.city("Gingerbread Village")
+        let spot = (0..<village.map.width).first { village.perform(.build(BuildStroke(.powerLine, $0, 0))).wasTaken }
+        #expect(spot != nil && village.neighbours.connections(to: .north).contains(.power))
+        #expect(village.perform(.makeDeal(.north, .citySells, power: 50)) == .refused(.lineLeadsNowhere))
+        #expect(village.perform(.makeDeal(.north, .cityBuys, power: 50)) == .refused(.lineLeadsNowhere))
+        #expect(GameText.english.words(onDealWith: .north, .citySells, power: 50, in: village, mayor: "Mayor Ann").contains("isn't joined to a power plant in Gingerbread Village"))
+        #expect(village.neighbours.hasLiveLine(to: .east))
+    }
+
     /// Deals made while the city stands still count at once, before the power is next traced.
     @Test func noMoreIsSoldThanTheCityHas() throws {
         let city = try Self.city("Bridgeport")

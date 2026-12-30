@@ -152,7 +152,7 @@ Two cities side by side can sell power from one to the other, when their power l
 A contract begins with the next month, and each month the buyer pays for what it gets:
 
 - The seller's own city goes short before the buyer does. The buyer gets less only when the seller's plants make less than it has sold.
-- A buyer who can't pay gets no power that month and owes nothing. The same goes when the lines no longer meet.
+- A buyer who can't pay gets no power that month and owes nothing. The same goes when the lines no longer meet, or the seller's isn't joined to one of its power plants.
 - Power comes in along the lines at the border, so a city with no plant can live on it.
 - Breaking a contract costs a year's money, which goes to the other city. A city without that much can't break it.
 

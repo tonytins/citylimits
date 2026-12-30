@@ -126,6 +126,8 @@ public enum CommandRefusal: CaseIterable, Sendable {
     case dealStanding
     /// No power line meets one across the border.
     case linesDontMeet
+    /// The power line on that side isn't joined to a power plant.
+    case lineLeadsNowhere
     /// A region's city is on that side, which deals in contracts.
     case realCityThere
     /// The neighbours don't deal with a city this small.

@@ -178,6 +178,9 @@ public final class CityNeighbours {
 
     private let map: TileMap
     private let seed: Int32
+    private let definitions: CityDefinitions
+    // The sides with a line that's joined to a power plant, and how the map stood when that was worked out.
+    private var linesUp: (sides: Set<Side>, builtChanges: Int)?
     // Every town there is, for how each deals.
     private let towns: [NeighbourSpec]
     /// The four made-up neighbours, by side, real city there or not.
@@ -200,8 +203,9 @@ public final class CityNeighbours {
     /// Forgets the real cities next door and what's between them, for a city that's played on its own.
     public func leaveRegion() { (nextDoor, money, power) = ([:], [:], [:]) }
 
-    public init(map: TileMap, seed: Int32, towns: [NeighbourSpec] = CityDefinitions.base.neighbours) {
-        (self.map, self.seed) = (map, seed)
+    public init(map: TileMap, seed: Int32, definitions: CityDefinitions = .base) {
+        (self.map, self.seed, self.definitions) = (map, seed, definitions)
+        let towns = definitions.neighbours
         self.towns = towns.count < Side.allCases.count ? NeighbourSpec.first : towns
         all = Self.picked(by: seed, from: self.towns)
     }
@@ -256,6 +260,20 @@ public final class CityNeighbours {
     /// What runs off the map on one side.
     public func connections(to side: Side) -> Connections {
         (0..<Self.length(of: side, map)).reduce(into: []) { $0.formUnion(Self.network(at: $1, on: side, map)) }
+    }
+
+    /// Whether power can cross a side: a line runs off the map there, and it's joined to one of the city's plants.
+    /// A brownout doesn't part them. A line that leads nowhere is no way to sell power, nor to bring any in.
+    public func hasLiveLine(to side: Side) -> Bool {
+        if let linesUp, linesUp.builtChanges == map.builtChanges { return linesUp.sides.contains(side) }
+        let lines = Side.allCases.map { (side: $0, tiles: powerLines(on: $0)) }.filter { !$0.tiles.isEmpty }
+        var sides: Set<Side> = []
+        if !lines.isEmpty {
+            let grid = PowerGrid.joinedToPlants(map, definitions: definitions)
+            sides = Set(lines.filter { $0.tiles.contains { grid.hasPower($0.x, $0.y) } }.map(\.side))
+        }
+        linesUp = (sides, map.builtChanges)
+        return sides.contains(side)
     }
 
     /// What runs on from a city to the one on a side of it, each tile of the border against the one
@@ -318,17 +336,17 @@ public final class CityNeighbours {
     }
 
     /// The power the deals and contracts bring in, or send out below zero. A deal's lines have to be
-    /// connected still, and the region sees to a contract's.
+    /// joined to a plant still, and the region sees to a contract's.
     func powerTraded() -> Int {
-        deals.filter { connections(to: $0.side).contains(.power) }
+        deals.filter { hasLiveLine(to: $0.side) }
             .reduce(0) { $0 + ($1.kind == .cityBuys ? $1.power : -$1.power) }
             + power.values.compactMap(\.contract).reduce(0) { $0 + ($1.terms.kind == .cityBuys ? $1.delivered : -$1.delivered) }
     }
 
-    /// A year's money from the deals over lines still connected.
+    /// A year's money from the deals over lines still joined to a plant.
     func yearlyMoney() -> (income: Int, cost: Int) {
         var (income, cost) = (0, 0)
-        for deal in deals where connections(to: deal.side).contains(.power) {
+        for deal in deals where hasLiveLine(to: deal.side) {
             if deal.kind == .cityBuys { cost += deal.money } else { income += deal.money }
         }
         return (income, cost)
@@ -363,7 +381,7 @@ public final class CityNeighbours {
             return nil
         }
         let willing = Side.allCases.filter {
-            nextDoor[$0] == nil && deal(with: $0) == nil && !holdsGrudge($0, at: step) && connections(to: $0).contains(.power)
+            nextDoor[$0] == nil && deal(with: $0) == nil && !holdsGrudge($0, at: step) && hasLiveLine(to: $0)
         }
         guard !willing.isEmpty else { return nil }
         offer = newOffer(willing[turn % willing.count], kind, power, at: step)

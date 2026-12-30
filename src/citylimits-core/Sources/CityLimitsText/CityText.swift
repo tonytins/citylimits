@@ -115,6 +115,7 @@ extension GameText {
             let until = month(at: neighbours.grudgeUntil(side))
             return own(\.grudge).map { $0 + "\n\n" + string(DealText.noDealBefore, city.name, until) } ?? string(DealText.holdsGrudge, city.name, until)
         case .linesDontMeet: return string(DealText.noLine, title(of: side), city.name)
+        case .lineLeadsNowhere: return string(DealText.lineIsLoose, city.name)
         case .dealStanding: return string(DealText.dealStanding)
         case .realCityThere: return string(DealText.cityThereNow)
         default: break
