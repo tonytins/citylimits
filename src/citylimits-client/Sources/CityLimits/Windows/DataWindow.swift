@@ -4,7 +4,7 @@ import Hudini
 import Raylib
 
 /// The simulation's maps, one at a time, in a window that stays open beside the city and minimizes
-/// (`Interface/dataviews.uix`). Its map moves the view as the mini map does.
+/// (`Interface/dataviews.uix`). A press or a drag on its map moves the view there.
 @MainActor
 final class DataWindow {
     private static let swatch: Float = 14

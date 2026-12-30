@@ -2,7 +2,7 @@ import CityLimitsCore
 import Hudini
 import Raylib
 
-/// The whole city drawn small, for the mini map, the data views, and Neighbours: in flat colours, or one of the
+/// The whole city drawn small, for the data views and Neighbours: in flat colours, or one of the
 /// simulation's maps over them. It's drawn into a texture and redrawn only when the city's map
 /// changes, another map is chosen, or the city starts a new count, since its maps change once a
 /// cycle; without the texture it's drawn straight to the screen.

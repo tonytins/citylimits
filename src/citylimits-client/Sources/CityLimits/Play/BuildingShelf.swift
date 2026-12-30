@@ -62,7 +62,7 @@ struct ToolStanding {
     func isOut(_ tool: PaletteTool) -> Bool { isLocked(tool) || tool.unlockName.map(isPlaced) == true }
 }
 
-/// Every building there is to place, on a shelf over the bar and beside the mini map: a tab for each kind, and a
+/// Every building there is to place, on a shelf over the bar: a tab for each kind, and a
 /// card for each building with its picture and price. It stays open until it's closed, and opens again at the tab
 /// it was left at.
 @MainActor
@@ -88,8 +88,6 @@ final class BuildingShelf {
     private var isPulling = false
 
     var standing = ToolStanding()
-    /// Where it has to end, short of the mini map.
-    var end: () -> Float = { Interface.screen.x }
 
     init(pictures: ToolPictures, definitions: CityDefinitions) {
         (self.pictures, self.definitions) = (pictures, definitions)
@@ -114,7 +112,7 @@ final class BuildingShelf {
         let widths = tabs.indices.map { Float(Interface.boldTheme.textWidth(of: title($0), size: Self.fontSize)).rounded(.up) + Self.tabPadding * 2 }
         return ShelfLayout(
             tabs: widths, from: firstTab, cards: tabs[chosen].tools.count, most: tabs[0].tools.count, row: row,
-            left: Self.margin, right: end(), middle: Interface.screen.x / 2, bottom: bottom)
+            left: Self.margin, right: Interface.screen.x - Self.margin, middle: Interface.screen.x / 2, bottom: bottom)
     }
 
     func bounds(bottom: Float) -> Rectangle { layout(bottom: bottom).bounds }

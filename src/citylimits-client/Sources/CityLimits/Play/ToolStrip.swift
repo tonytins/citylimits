@@ -81,7 +81,7 @@ final class ToolStrip {
     // Between the strip and the row over it, or the name of a button.
     private static let lift: Float = 4
     private static let toolsPerLine = 8
-    // Between the shelf and the buttons, as the mini map has.
+    // Between the shelf and the buttons.
     private static let shelfLift: Float = 8
     // The most a tool's name widens its row, and the biggest a zone type's icon is drawn.
     private static let titleWidth: Float = 360

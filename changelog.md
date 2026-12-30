@@ -6,7 +6,8 @@
 - **What you've built stays yours.** A city that already has one can build more, and a city that already has the people unlocks the rest in its first month.
 - **Challenges have nothing locked**, and neither does a region begun before this version, until its host presses Use My Mods.
 - **Nobody demands a stadium, a seaport, or an airport on the ticker any more.** When growth is waiting on one, an advisor says so.
-- **The bar is a panel in the middle of the screen**, with every button on it, and the map goes on to either side. The news is over the city's name and figures, and beside them are bigger buttons for pause, play, and each speed. The demand meter lies on its side, and the camera is over Help. The mini map sits in the corner beside the bar when there's room, and above it when there isn't. Point at the year's balance to be told that's what it is.
+- **The bar is a panel in the middle of the screen**, with every button on it, and the map goes on to either side. The news is over the city's name and figures, and beside them are bigger buttons for pause, play, and each speed. The demand meter lies on its side, and the camera is over Help. Point at the year's balance to be told that's what it is.
+- **The mini map is gone**, for more of the city itself. The map in Data Views still shows the whole city, and a click or a drag on it moves the view.
 - **"Simulation Paused" has the whole ticker while the city is paused**, but for the game's own notices, such as `Autosaved Joffburg`. It comes on behind the news, and the news comes on behind it when you play on. What came up while you were paused waits until then, a fire's headline too.
 - **A disaster's headline comes on behind the news** instead of clearing the ticker, so nothing on it jumps.
 - **Milo is on the ticker.** He's a lynx with a lot of questions about how your city works, and he takes over from Ishard. Some other stories end differently now that Ishard has gone.

@@ -4,7 +4,7 @@ import Foundation
 import Hudini
 import Raylib
 
-/// A city on the screen: its map in a camera, the tools, the bar and ticker, the mini map, the
+/// A city on the screen: its map in a camera, the tools, the bar and ticker, the
 /// windows about the city (budget, demand, the data views, queries, help, the city panel, deals, questions, and notices),
 /// and the pace it runs at. Playing and editing are sessions that each own
 /// one and add their own rules around it; it knows nothing of saving or of either session.
@@ -17,8 +17,8 @@ final class CityScreen {
     // How long a drawer takes to slide in or out.
     private static let slideSeconds: Float = 0.2
     private static let iconSize = Vector2(x: 110, y: 22)
-    // Between the shelf and the mini map.
-    private static let shelfGap: Float = 8
+    // Between the minimized windows and the edge of the screen.
+    private static let iconMargin: Float = 8
 
     let city: CitySimulation
     let view: CityView
@@ -32,7 +32,6 @@ final class CityScreen {
     private let zoneTypeArt: ZoneTypeArt
     private let buildingArt: BuildingArt
     private let portraits: AdvisorPortraits
-    private let miniMap: MiniMap
     private let edges = MapEdges()
     private let data: DataWindow
     let neighbours: NeighboursDrawer
@@ -144,7 +143,6 @@ final class CityScreen {
         portraits = AdvisorPortraits(definitions: city.definitions, assets: assets)
         view = CityView(orders: orders, assets: assets, zoneTypeArt: zoneTypeArt, buildingArt: buildingArt)
         tools = ToolStrip(assets: assets, zoneTypeArt: zoneTypeArt, buildingArt: buildingArt, definitions: city.definitions, canBuild: orders.canBeGiven)
-        miniMap = MiniMap(city: city)
         data = DataWindow(city: city)
         neighbours = NeighboursDrawer(orders: orders)
         query = QueryWindow(city: city)
@@ -219,8 +217,6 @@ final class CityScreen {
         let hasMilestones = { [unowned self] in !self.city.builder.buildsForFree && !self.city.definitions.unlocks.isEmpty }
         (status.opensMilestones, tools.hasMilestones) = (hasMilestones, hasMilestones)
         status.nextMilestone = { [unowned self] in self.city.nextMilestone.map { [gameText.milestone($0)] } ?? [] }
-        miniMap.sideRoom = { [unowned self] in status.origin.x }
-        tools.shelf.end = { [unowned self] in miniMap.bounds(bottom: mapBottom).x - Self.shelfGap }
         tools.shelf.standing.isLocked = { [unowned self] in !self.city.builder.buildsForFree && !self.city.isUnlocked($0) }
         tools.shelf.standing.isPlaced = { [unowned self] in self.city.hasReward($0) }
         tools.shelf.standing.needs = { [unowned self] name in
@@ -326,7 +322,6 @@ final class CityScreen {
         hearOfPhoto()
         city.onEvent = nil
         status.ticker.filler = nil
-        miniMap.unload()
         data.unload()
         neighbours.unload()
         view.unload()
@@ -615,15 +610,15 @@ final class CityScreen {
 
     private func isOverInterface(_ point: Vector2) -> Bool {
         windows.contains(point) || drawerFoot.map { CheckCollisionPointRec(point, $0) } == true || minimizedIcon(at: point) != nil
-            || tools.contains(point, bottom: status.origin.y) || CheckCollisionPointRec(point, miniMap.bounds(bottom: mapBottom)) || status.contains(point)
+            || tools.contains(point, bottom: status.origin.y) || status.contains(point)
     }
 
-    // Minimized windows wait as icons above the tools, or above the shelf while it's open, leftwards from the mini
-    // map; a click restores one.
+    // Minimized windows wait as icons above the tools, or above the shelf while it's open, leftwards from the
+    // edge of the screen; a click restores one.
     private func iconBounds(_ index: Int) -> Rectangle {
         let bottom = tools.shelfBounds(bottom: status.origin.y)?.y ?? mapBottom
         return Rectangle(
-            x: miniMap.bounds(bottom: mapBottom).x - 8 - Self.iconSize.x - Float(index) * (Self.iconSize.x + 6), y: bottom - Self.iconSize.y - 6,
+            x: Interface.screen.x - Self.iconMargin - Self.iconSize.x - Float(index) * (Self.iconSize.x + 6), y: bottom - Self.iconSize.y - 6,
             width: Self.iconSize.x, height: Self.iconSize.y)
     }
 
@@ -704,7 +699,6 @@ final class CityScreen {
         if takesPointer {
             if IsMouseButtonPressed(.left), let icon = minimizedIcon(at: pointer) { windows.restore(icon) }
         }
-        miniMap.update(view, bottom: mapBottom, takesPress: takesPointer && !tools.contains(pointer, bottom: status.origin.y))
         data.update(view, bottom: mapBottom, in: windows)
         if let action = status.update(city: city, name: barName, speed: speed, elapsed: elapsed, takesInput: takesPointer) { carryOut(action) }
 
@@ -960,8 +954,7 @@ final class CityScreen {
     /// The map as the camera shows it, in the space above the tools.
     func mapView() -> ScreenSnapshot.MapView { view.snapshot(bottom: mapBottomPixels) }
 
-    /// The panels around the map: the tools, the bar, the mini map, and the icons of
-    /// minimized windows.
+    /// The panels around the map: the tools, the bar, and the icons of minimized windows.
     func panels() -> [ScreenSnapshot.Panel] {
         let minimized = windows.minimizedWindows.enumerated().map { index, frame in
             ControlSnapshot(name: frame.title, kind: .button, bounds: Interface.scale.pixels(under: iconBounds(index)), text: frame.title)
@@ -971,7 +964,6 @@ final class CityScreen {
         return (drawer.map { [ScreenSnapshot.Panel(name: neighbours.isOpen(in: windows) ? "neighbours" : "milestones", controls: $0.controls)] } ?? []) + [
             ScreenSnapshot.Panel(name: "tools", controls: tools.snapshot(bottom: status.origin.y)),
             ScreenSnapshot.Panel(name: "status", controls: status.snapshot(speed: shownSpeed)),
-            ScreenSnapshot.Panel(name: "miniMap", controls: miniMap.snapshot(bottom: mapBottom)),
             ScreenSnapshot.Panel(name: "minimized", controls: minimized),
         ]
     }
@@ -981,7 +973,6 @@ final class CityScreen {
     /// Draws the frame. `beforeFrame` draws the session's textures, which can't be drawn inside it.
     func draw(beforeFrame: () -> Void = {}) {
         view.refresh()
-        miniMap.refresh()
         data.refresh(in: windows)
         neighbours.redraw(in: windows)
         if isPhotoDue { takePhoto() }
@@ -998,7 +989,6 @@ final class CityScreen {
     // What's over the map, whose tile under the pointer is `hover`.
     private func drawInterface(hover: (x: Int, y: Int)?) {
         let pointer = Interface.pointer
-        miniMap.draw(view, bottom: mapBottom)
         if let foot = drawerFoot { DrawRectangleRec(foot, footColor) }
         status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
         drawMinimizedIcons(pointer)

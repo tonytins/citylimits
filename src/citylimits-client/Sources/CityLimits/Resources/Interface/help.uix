@@ -37,8 +37,8 @@
   <String name="move" table="9" index="3"/>
   <String name="zoomControl" table="9" index="25"/>
   <String name="zoom" table="9" index="26"/>
-  <String name="miniMapControl" table="9" index="27"/>
-  <String name="miniMap" table="9" index="28"/>
+  <String name="dataMapControl" table="9" index="27"/>
+  <String name="dataMap" table="9" index="28"/>
   <String name="photoControl" table="9" index="50"/>
   <String name="photo" table="9" index="51"/>
   <String name="timeHeading" table="9" index="72"/>
@@ -230,9 +230,9 @@
             <Text name="zoomControl" width="128" style="value" string="zoomControl"/>
             <Text name="zoom" style="dim" overflow="wrap" string="zoom"/>
           </HStack>
-          <HStack name="miniMapRow" spacing="10">
-            <Text name="miniMapControl" width="128" style="value" string="miniMapControl"/>
-            <Text name="miniMap" style="dim" overflow="wrap" string="miniMap"/>
+          <HStack name="dataMapRow" spacing="10">
+            <Text name="dataMapControl" width="128" style="value" string="dataMapControl"/>
+            <Text name="dataMap" style="dim" overflow="wrap" string="dataMap"/>
           </HStack>
           <HStack name="photoRow" spacing="10">
             <Text name="photoControl" width="128" style="value" string="photoControl"/>

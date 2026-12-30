@@ -19,7 +19,7 @@ It's kept in `src/citylimits-client/Sources/CityLimits/Resources/Interface/appea
 
 - **Loading:** a strip of text scrolling along the bottom, as the news ticker does. Clicking moves on.
 - **Start Menu**, now the main menu: New Game, Load Game, and the rest, and the version in the bottom right.
-- **Game:** the city, with the bar along the bottom and a news strip under it. The bar has its controls and figures as [The bar](#the-bar) lists them. The tools stand on its edge, with the mini map above the right end. The frame rate is in red at the top right, over everything, as an aid for debugging.
+- **Game:** the city, with the bar along the bottom and a news strip under it. The bar has its controls and figures as [The bar](#the-bar) lists them. The tools stand on its edge. The frame rate is in red at the top right, over everything, as an aid for debugging.
 
 ### The main menu
 
@@ -49,7 +49,7 @@ At the left end is what's beyond the city: Neighbours' button, in every kind of 
 
 Mods can add zone types, which go under the game's own zones, eight to a line. When there are too many for the screen, the lines get longer, and then the buttons smaller, so nothing has to scroll.
 
-**The building shelf** has everything that's placed whole, the game's own and what mods bring, over the bar and beside the mini map (`Play/BuildingShelf.swift`, laid out by `Play/ShelfLayout.swift`). It's as tall as the mini map however much is on it, so the smallest window keeps most of its map, and it's as wide as its buildings need, up to the room there is. What doesn't fit scrolls into view a row at a time, with the wheel or the bar at its right.
+**The building shelf** has everything that's placed whole, the game's own and what mods bring, over the bar (`Play/BuildingShelf.swift`, laid out by `Play/ShelfLayout.swift`). It's one row tall however much is on it, so the smallest window keeps most of its map, and it's as wide as its buildings need, up to the room there is. What doesn't fit scrolls into view a row at a time, with the wheel or the bar at its right.
 
 A tab for each kind runs along the top: All, Power, Safety, one for each public service, Leisure, Ports, Landmarks for rewards that are part of no service, and Other. A tab with nothing under it isn't there, and when there are too many, an arrow at either end brings in the rest. Pointing at a service's tab says how many residents it reaches.
 
@@ -111,9 +111,9 @@ It's laid out for the smallest window, 800 wide, and its figures widen with the 
 
 Its first mock-up, as a strip along the top, is in [the archive](../archive/design/README.md).
 
-### The mini map and the data views
+### The data views
 
-The whole city is on a small map at the bottom right, at a pixel a tile, with what's on the screen outlined. The simulation's maps, such as crime and land value, are in a window of their own, opened by a round button at the right end of the strip. Between them they take the place of the mock-up's overview, so nothing is over the top of the city.
+The simulation's maps, such as crime and land value, are in a window of their own, opened by a round button at the right end of the strip. It shows the whole city, with what's on the screen outlined, and a press or a drag on it moves the view there. It takes the place of the mock-up's overview, so nothing is over the top of the city. There was a mini map as well until 1.1.
 
 The data views' colours run from low to high with no figures, since the simulation's scores have no unit. They go from dark to bright, so they can be read without telling the hues apart. A mod's public service has a button after the game's own, and its map leaves out where the service doesn't reach. While a building is held, the city itself is outlined as far as its service would go, a station's too, and tinted where that's new. One that provides none is outlined where it would change pollution, crime, or land value, the first of those it does, in red where that's harm, and the pointer names them all. Power is pale blue where there is some and red where there's none.
 
@@ -139,7 +139,7 @@ A player with no city on the screen, such as a new mayor or a spectator, has the
 
 ### Windows
 
-A window opens in the middle of the room above the tools. It can be dragged partly off the screen, and stays there, but its title bar can't go behind the bar. It's brought back whole when it's opened again or the game's window changes size. Minimized windows wait at the bottom right, beside the mini map. Every window fits at 800 by 600, the smallest the game's window goes.
+A window opens in the middle of the room above the tools. It can be dragged partly off the screen, and stays there, but its title bar can't go behind the bar. It's brought back whole when it's opened again or the game's window changes size. Minimized windows wait at the bottom right, above the tools. Every window fits at 800 by 600, the smallest the game's window goes.
 
 ## Credits
 

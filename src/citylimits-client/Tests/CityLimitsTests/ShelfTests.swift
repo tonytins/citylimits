@@ -75,9 +75,9 @@ struct ShelfTests {
 
     // MARK: Layout
 
-    // Between the edge of the smallest window and the mini map.
-    private func layout(tabs: [Float] = [40, 60, 60], from first: Int = 0, cards: Int, most: Int? = nil, row: Int = 0, right: Float = 656) -> ShelfLayout {
-        ShelfLayout(tabs: tabs, from: first, cards: cards, most: most ?? cards, row: row, left: 8, right: right, middle: (right + 144) / 2, bottom: 460)
+    // Between the edges of the smallest window.
+    private func layout(tabs: [Float] = [40, 60, 60], from first: Int = 0, cards: Int, most: Int? = nil, row: Int = 0, right: Float = 792) -> ShelfLayout {
+        ShelfLayout(tabs: tabs, from: first, cards: cards, most: most ?? cards, row: row, left: 8, right: right, middle: (right + 8) / 2, bottom: 460)
     }
 
     private func isInside(_ inner: Rectangle, _ outer: Rectangle) -> Bool {
@@ -87,7 +87,7 @@ struct ShelfTests {
     @Test func theGamesOwnBuildingsAreAllInViewInTheSmallestWindow() {
         let count = ToolGroup.buildings.tools(.base).count, shelf = layout(cards: count)
         #expect(shelf.rows == 1 && shelf.track == nil && shelf.cards.count == count)
-        #expect(shelf.bounds.x >= 8 && shelf.bounds.x + shelf.bounds.width <= 656)
+        #expect(shelf.bounds.x >= 8 && shelf.bounds.x + shelf.bounds.width <= 792)
     }
 
     @Test func theRestOfTheCardsScrollIntoView() {
@@ -116,7 +116,7 @@ struct ShelfTests {
     }
 
     @Test func aWiderWindowHoldsMoreWithoutAnyToSpare() {
-        let wide = layout(cards: 12, right: 1776)
+        let wide = layout(cards: 12, right: 1912)
         #expect(wide.rows == 1 && wide.cards.count == 12 && wide.bounds.width < 1000)
         #expect(wide.bounds.x + wide.bounds.width / 2 == 960)
     }
