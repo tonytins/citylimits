@@ -28,5 +28,9 @@ struct StatusBarTests {
         // The tools straddle the bar's top edge.
         let tool = try #require(tools.bounds(named: "query", at: .zero))
         #expect(tool.height / 2 <= news.y)
+        // The camera is on the bar, over Help and beside the demand meter.
+        let (camera, help, demand) = (try #require(tools.bounds(named: "camera", at: .zero)), try #require(bar.bounds(named: "help", at: .zero)), try #require(bar.bounds(named: "demand", at: .zero)))
+        let rise = ToolStrip.rise
+        #expect(camera.x == help.x && camera.y - rise >= news.y && camera.y - rise + camera.height <= help.y && demand.x + demand.width <= camera.x)
     }
 }

@@ -28,15 +28,12 @@ struct ScrollingStripTests {
         #expect(strip.itemsInView.map(\.text) == ["Tow"])
     }
 
-    @Test func linesTakenOffComeBackBehindTheRest() {
+    @Test func onlyLinesNotYetInViewMakeWay() {
         let strip = ScrollingStrip(fontSize: 14)
         strip.move(by: 0, width: 100)
         for text in ["A", "B", "C"] { _ = strip.add(Self.item(text)) }
-        let taken = strip.remove { $0.text != "B" }
-        #expect(taken.map(\.item.text) == ["A", "C"])
-        strip.putBack(taken)
-        strip.move(by: 0, width: 10_000)
-        #expect(strip.itemsInView.map(\.text) == ["B", "A", "C"])
+        strip.move(by: 1, width: 100)
+        #expect(strip.removeWaiting().map(\.text) == ["B", "C"] && strip.itemsInView.map(\.text) == ["A"])
     }
 
     @Test func aStallMovesLinesAStripAtMostAndABadTimeNotAtAll() {

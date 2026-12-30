@@ -17,10 +17,14 @@ final class MiniMap {
     /// Releases its picture. Call before `CloseWindow`.
     func unload() { picture.unload() }
 
-    /// Where it is, over the tools, whose top is at `bottom`.
+    /// How much room there is beside the bar.
+    var sideRoom: () -> Float = { 0 }
+
+    /// Where it is: in the screen's corner when there's room beside the bar, or over the tools, whose top is at `bottom`.
     func bounds(bottom: Float) -> Rectangle {
         let size = view.windowSize
-        return Rectangle(x: Interface.screen.x - size.x - Self.margin, y: bottom - size.y - Self.margin, width: size.x, height: size.y)
+        let floor = sideRoom() >= size.x + Self.margin * 2 ? Interface.screen.y : bottom
+        return Rectangle(x: Interface.screen.x - size.x - Self.margin, y: floor - size.y - Self.margin, width: size.x, height: size.y)
     }
 
     private func map(bottom: Float) -> Rectangle {

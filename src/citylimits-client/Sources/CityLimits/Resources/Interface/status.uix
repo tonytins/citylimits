@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The bar, a panel pinned to the screen's bottom, in two columns: the news ticker over the city's
      name and figures, and the time, the demand meter, and Help beside them, as tall as both. It's as
-     wide as the smallest window, and the game keeps it in the middle of a wider one, under the tools.
+     wide as the smallest window, and stands in the middle of a wider one, with the map on either side.
+     The camera's button, over Help's, is among the tools, in tools.uix.
      The game draws the pale ground of the figures, `infoPanel`, with a line at each region ending in
      Divider, the pause and play buttons, the speeds, the residents' face, the demand meter, the help
      button, and the ticker, and answers clicks on them. The population is a button only in a city with
@@ -29,5 +30,5 @@
   <Region name="play" x="622" y="24" width="48" height="24"/>
   <Region name="speeds" x="572" y="52" width="98" height="24"/>
   <Region name="demand" x="680" y="24" width="86" height="52"/>
-  <Region name="help" x="773" y="40" width="20" height="20"/>
+  <Region name="help" x="771" y="52" width="24" height="24"/>
 </UIScript>

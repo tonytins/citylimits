@@ -53,14 +53,17 @@ struct NewsTickerTests {
         #expect(lines(2, from: ticker, isPaused: false, disasters: fire) == ["Fire", "Fire"])
     }
 
-    @Test func theNewsADisasterClearedComesBackAfterIt() {
+    @Test func aDisasterComesOnBehindTheNewsAndTheNewsBehindIt() {
         let ticker = NewsTicker()
-        ticker.post(NewsItem("News", kind: .headline))
+        let fire = [NewsItem("Fire", kind: .disaster)]
+        for text in ["First", "Second"] { ticker.post(NewsItem(text, kind: .ordinance)) }
         ticker.move(by: 0, width: 10, startShare: 0)
-        #expect(ticker.lines.map(\.text) == ["News"])
-        ticker.move(by: 0, width: 10, startShare: 0, disasters: [NewsItem("Fire", kind: .disaster)])
+        ticker.move(by: 0, width: 10, disasters: fire)
+        #expect(ticker.lines.map(\.text) == ["First"])
+        #expect(lines(2, from: ticker, isPaused: false, disasters: fire) == ["Fire", "Fire"])
+        ticker.move(by: 0, width: 10)
         #expect(ticker.lines.map(\.text) == ["Fire"])
-        #expect(lines(1, from: ticker, isPaused: false) == ["News"])
+        #expect(lines(1, from: ticker, isPaused: false) == ["Second"])
     }
 
     @Test func aDisasterWithAPlaceCanBeClickedAndStaysRed() {

@@ -21,6 +21,7 @@ enum Mood: CaseIterable {
 /// The bar along the bottom of the screen (`Interface/status.uix`): the news ticker over what
 /// residents think of the mayor, the city's name, the population, the funds and the year's balance,
 /// and the month, with pause, play, the speeds, the demand meter, and the help button beside them.
+/// It's a panel in the middle of the screen, with the map on either side when there's room.
 @MainActor
 final class StatusBar {
     static let height: Float = 82
@@ -43,6 +44,7 @@ final class StatusBar {
     private static let meterLetterSize = 12
     // The smallest window's width, which the document is laid out for.
     private static let laidOutWidth: Float = 800
+    private static let corner: Float = 12
 
     private let words: TickerText
     /// Whether the population opens Milestones, as it does where there's something to unlock.
@@ -67,7 +69,9 @@ final class StatusBar {
         return view.panelOrigin(onScreen: screen, x: left) ?? Vector2(x: left, y: screen.y - Self.height)
     }
 
-    func contains(_ point: Vector2) -> Bool { point.y >= origin.y }
+    private var panel: Rectangle { Rectangle(x: origin.x, y: origin.y, width: Self.laidOutWidth, height: Self.height) }
+
+    func contains(_ point: Vector2) -> Bool { CheckCollisionPointRec(point, panel) }
 
     /// Shows the city, under `name` in place of its own when one is given, moves the ticker on, and
     /// answers a click.
@@ -141,7 +145,7 @@ final class StatusBar {
 
     func draw(city: CitySimulation, speed: GameSpeed, resumeSpeed: GameSpeed) {
         let origin = origin
-        drawBackground(top: origin.y)
+        drawBackground()
         view.draw(at: origin) { name, bounds in
             switch name {
             case "pause": Self.drawButton(bounds, isOn: speed == .paused, Self.drawPause)
@@ -156,11 +160,18 @@ final class StatusBar {
         }
     }
 
-    // The bar shaded as a title bar is, across the screen, with the news strip and the figures inset in it.
-    private func drawBackground(top: Float) {
-        let theme = Interface.theme
-        DrawRectangleGradientV(0, Int(top), Int(Interface.screen.x), Int(Self.height), theme.titleBar, theme.titleBarBottom ?? theme.titleBar)
-        DrawRectangle(0, Int(top), Int(Interface.screen.x), 1, theme.border)
+    // The panel, shaded as a title bar is, with its top corners rounded, and the news strip and the figures inset in it.
+    private func drawBackground() {
+        let theme = Interface.theme, panel = panel, corner = Self.corner
+        // Only the top of these shows: the rest is under the shading, or past the screen's bottom.
+        func round(_ inset: Float, _ color: Color) {
+            let bounds = Rectangle(x: panel.x + inset, y: panel.y + inset, width: panel.width - inset * 2, height: panel.height + corner)
+            DrawRectangleRounded(bounds, corner * 2 / bounds.height, 12, color)
+        }
+        round(0, theme.border)
+        round(1, theme.titleBar)
+        DrawRectangleGradientV(
+            Int(panel.x) + 1, Int(panel.y + corner), Int(panel.width) - 2, Int(panel.height - corner), theme.titleBar, theme.titleBarBottom ?? theme.titleBar)
         if let strip = bounds("ticker") { DrawRectangleRec(strip, Palette.newsStrip) }
         if let panel = bounds("infoPanel") { theme.fillRectangle(panel, theme.inputBackground) }
         for name in ["populationDivider", "fundsDivider", "dateDivider"] {

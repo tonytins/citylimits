@@ -63,7 +63,7 @@ final class ScrollingStrip {
     /// Puts a line right behind the last one, but no nearer than the right edge, and gives where it
     /// ends.
     func add(_ item: NewsItem) -> Float {
-        let x = offscreen
+        let x = max(width, behindLast ?? width)
         return x + append(item, at: x)
     }
 
@@ -74,24 +74,7 @@ final class ScrollingStrip {
         return waiting
     }
 
-    /// Takes the lines `isLeaving` says off the strip, and gives them as they were.
-    @discardableResult
-    func remove(where isLeaving: (NewsItem) -> Bool) -> [Line] {
-        let leaving = lines.filter { isLeaving($0.item) }
-        lines.removeAll { isLeaving($0.item) }
-        return leaving
-    }
-
-    /// Puts lines taken off back on, as far apart as they were, behind the last one and past the
-    /// right edge.
-    func putBack(_ taken: [Line]) {
-        guard let first = taken.first else { return }
-        let start = offscreen
-        lines += taken.map { Line(item: $0.item, x: $0.x - first.x + start, width: $0.width) }
-    }
-
     private var behindLast: Float? { lines.last.map { $0.x + $0.width + Self.spacing } }
-    private var offscreen: Float { max(width, behindLast ?? width) }
 
     // Gives how wide the line is.
     @discardableResult

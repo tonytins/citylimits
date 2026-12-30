@@ -3,8 +3,9 @@ import CityLimitsText
 import Hudini
 import Raylib
 
-/// The tools, in a row across the bar's top edge (`Interface/tools.uix`), with the map between them: Query and Bulldoze, and a
-/// button for each group of the rest. Lines and Zones open their tools in a row above the button, and Buildings
+/// The tools, in a row across the bar's top edge (`Interface/tools.uix`), with the buttons for
+/// windows and drawers on either side and the camera's on the bar: Query and Bulldoze, and a button for each group
+/// of the rest. Lines and Zones open their tools in a row above the button, and Buildings
 /// opens the building shelf. Either stays open until its button is pressed again or Escape closes it. A city that
 /// can't be built in has Query alone.
 @MainActor
@@ -15,7 +16,7 @@ final class ToolStrip {
         case group(ToolGroup)
         /// Opens the Meet window, beside the data views' button.
         case meet
-        /// Opens a row with the two after it, beside the Meet window's button.
+        /// Opens a row with the two after it, from the bar itself, over Help.
         case camera
         /// Takes a photo of the city.
         case takePhoto
@@ -85,7 +86,8 @@ final class ToolStrip {
     // The most a tool's name widens its row, and the biggest a zone type's icon is drawn.
     private static let titleWidth: Float = 360
     private static let typeIconSize = Vector2(x: 34, y: 50)
-    private static let iconSize: Float = 20
+    // How much of a button its icon takes.
+    private static let iconShare: Float = 2 / 3
 
     private let assets: GameAssets
     private let pictures: ToolPictures
@@ -94,19 +96,19 @@ final class ToolStrip {
     private let definitions: CityDefinitions
     private let canBuild: Bool
     private let buttons: [Button]
-    // The buttons at the strip's right end, which aren't tools: from the edge of the screen inwards.
-    private var endButtons: [Button] {
-        [.budget, .data] + (onMeet == nil ? [] : [.meet]) + (onCamera == nil ? [] : [.camera])
-    }
-    // Those at its left end: from the edge of the screen inwards.
+    // The buttons at the strip's right end, which aren't tools: from the end inwards.
+    private var endButtons: [Button] { [.budget, .data] + (onMeet == nil ? [] : [.meet]) }
+    // The camera's, where there's one to take photos with.
+    private var barButtons: [Button] { onCamera == nil ? [] : [.camera] }
+    // Those at its left end: from the end inwards.
     private var startButtons: [Button] { [.neighbours] + (hasMilestones() ? [.milestones] : []) + (onHosting == nil ? [] : [.hosting]) }
     private static let photoButtons: [Button] = [.takePhoto, .photoAlbum]
     private static let endSize: Float = 30
     private static let endStep: Float = 38
     private static let endMargin: Float = 10
     // How far the buttons stand above the bar's edge.
-    private static let rise: Float = 14
-    private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 30))
+    static let rise: Float = 14
+    private let view = Interface.view("tools", fallbackSize: Vector2(x: 800, y: 62))
 
     private typealias Contents = (tools: [PaletteTool], titleWidth: Float)
     private var contents: [ToolGroup: Contents] = [:]
@@ -172,20 +174,12 @@ final class ToolStrip {
 
     // MARK: Where things are
 
-    // Across the whole screen, over the edge of the bar, whose top is at `bottom`.
-    private func bounds(bottom: Float) -> Rectangle {
-        Rectangle(x: 0, y: top(bottom: bottom), width: Interface.screen.x, height: view.windowSize.y)
-    }
-
-    // The tools are in the middle.
+    // In the middle, as the bar is, whose top is at `bottom`.
     private func origin(bottom: Float) -> Vector2 {
-        Vector2(x: ((Interface.screen.x - view.windowSize.x) / 2).rounded(), y: top(bottom: bottom))
+        Vector2(x: max(0, ((Interface.screen.x - view.windowSize.x) / 2).rounded()), y: top(bottom: bottom))
     }
 
-    // Where the buttons at the end start, by their place from the edge of the screen inwards.
-    private func endX(_ index: Int) -> Float { Interface.screen.x - Self.endSize - Self.endMargin - Float(index) * Self.endStep }
-
-    /// The top of the buttons. The map shows between them, down to the bar.
+    /// The top of the row. The map shows between its buttons, down to the bar.
     func top(bottom: Float) -> Float { bottom - Self.rise }
 
     private func shelfBottom(_ bottom: Float) -> Float { top(bottom: bottom) - Self.shelfLift }
@@ -200,22 +194,20 @@ final class ToolStrip {
     }
 
     private func button(at point: Vector2, bottom: Float) -> Button? {
-        (startButtons + buttons + endButtons).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
+        (startButtons + buttons + endButtons + barButtons).first { place(of: $0, bottom: bottom).map { CheckCollisionPointRec(point, $0) } == true }
     }
 
-    // The tools' buttons are where the document has them, and the rest are at the screen's edges.
+    // The tools' buttons and the camera's are where the document has them, and the rest are at the row's ends.
     private func place(of button: Button, bottom: Float) -> Rectangle? {
-        let x: Float
+        let origin = origin(bottom: bottom), inwards: Float
         if let index = startButtons.firstIndex(of: button) {
-            x = Self.endMargin + Float(index) * Self.endStep
+            inwards = Self.endMargin + Float(index) * Self.endStep
         } else if let index = endButtons.firstIndex(of: button) {
-            x = endX(index)
+            inwards = view.windowSize.x - Self.endMargin - Self.endSize - Float(index) * Self.endStep
         } else {
-            return view.bounds(named: button.name, at: origin(bottom: bottom))
+            return view.bounds(named: button.name, at: origin)
         }
-        let strip = bounds(bottom: bottom)
-        return Rectangle(
-            x: x, y: strip.y + (strip.height - Self.endSize) / 2, width: Self.endSize, height: Self.endSize)
+        return Rectangle(x: origin.x + inwards, y: origin.y, width: Self.endSize, height: Self.endSize)
     }
 
     /// The open group's tools, laid out over its button and kept on the screen.
@@ -377,7 +369,7 @@ final class ToolStrip {
 
     /// The strip's buttons, then what's in the open row or on the shelf, for the screen's snapshot.
     func snapshot(bottom: Float) -> [ControlSnapshot] {
-        let strip = (startButtons + buttons + endButtons.reversed()).compactMap { button -> ControlSnapshot? in
+        let strip = (startButtons + buttons + endButtons.reversed() + barButtons).compactMap { button -> ControlSnapshot? in
             guard let bounds = place(of: button, bottom: bottom) else { return nil }
             let isSelected = switch button {
             case .tool(let tool): selected == PaletteTool(tool)
@@ -407,9 +399,8 @@ final class ToolStrip {
 
     /// Draws it, with the pointer where it is, or nil while something is over it.
     func draw(pointer: Vector2?, bottom: Float) {
-        let strip = bounds(bottom: bottom)
         let hovered = pointer.flatMap { button(at: $0, bottom: bottom) }
-        for button in startButtons + buttons + endButtons {
+        for button in startButtons + buttons + endButtons + barButtons {
             if let place = place(of: button, bottom: bottom) { draw(button, in: place, isHovered: hovered == button) }
         }
         if let row = row(bottom: bottom) { draw(row, pointer: pointer) }
@@ -420,7 +411,7 @@ final class ToolStrip {
             for (button, place) in row.buttons { draw(button, in: place, isHovered: button == hovered) }
         }
         if let hovered, hovered != open.map(Button.group), hovered != .camera || !isPhotoRowOpen, let bounds = place(of: hovered, bottom: bottom) {
-            HoverText.draw([hovered.title] + (heldTool(of: hovered).map { [$0.heading(definitions)] } ?? []), over: bounds, top: strip.y)
+            HoverText.draw([hovered.title] + (heldTool(of: hovered).map { [$0.heading(definitions)] } ?? []), over: bounds, top: top(bottom: bottom))
         }
     }
 
@@ -451,7 +442,8 @@ final class ToolStrip {
         if !isOn { DrawCircleSector(center, radius - (holds ? 2.5 : 1), 0, 360, 48, isHovered ? theme.selectedItem : theme.inputBackground) }
         let tint = isOn ? Palette.onAccent : theme.text
         if let icon = assets.stripIcon(button.icon) {
-            let target = Rectangle(x: center.x - Self.iconSize / 2, y: center.y - Self.iconSize / 2, width: Self.iconSize, height: Self.iconSize)
+            let size = (bounds.width * Self.iconShare).rounded()
+            let target = Rectangle(x: center.x - size / 2, y: center.y - size / 2, width: size, height: size)
             DrawTexturePro(icon, Rectangle(x: 0, y: 0, width: Float(icon.width), height: Float(icon.height)), target, .zero, 0, tint)
         } else {
             // A missing icon leaves the button its first letter.

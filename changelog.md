@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.1.105
+
+- **The bar is a panel in the middle of the screen**, with every button on it, and the map goes on to either side. The camera is over Help. The mini map sits in the corner beside the bar when there's room, and above it when there isn't.
+- **A disaster's headline comes on behind the news** instead of clearing the ticker, so nothing on it jumps.
+
 ## 1.1.104
 
 - **The bar is in two columns.** The news is over the city's name and figures, and beside them are bigger buttons for pause, play, and each speed. The demand meter lies on its side. The bar stays in the middle of a wide window instead of stretching across it. Point at the year's balance to be told that's what it is.

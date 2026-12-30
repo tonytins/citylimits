@@ -219,6 +219,7 @@ final class CityScreen {
         let hasMilestones = { [unowned self] in !self.city.builder.buildsForFree && !self.city.definitions.unlocks.isEmpty }
         (status.opensMilestones, tools.hasMilestones) = (hasMilestones, hasMilestones)
         status.nextMilestone = { [unowned self] in self.city.nextMilestone.map { [gameText.milestone($0)] } ?? [] }
+        miniMap.sideRoom = { [unowned self] in status.origin.x }
         tools.shelf.end = { [unowned self] in miniMap.bounds(bottom: mapBottom).x - Self.shelfGap }
         tools.shelf.standing.isLocked = { [unowned self] in !self.city.builder.buildsForFree && !self.city.isUnlocked($0) }
         tools.shelf.standing.isPlaced = { [unowned self] in self.city.hasReward($0) }
@@ -600,16 +601,16 @@ final class CityScreen {
     // MARK: Each frame
 
     /// The bottom of the space the map has to itself, above the tools and the bar. It shows between
-    /// the tools' buttons too, a little further down.
+    /// the tools' buttons and beside the bar too, further down.
     private var mapBottom: Float { tools.top(bottom: status.origin.y) }
 
     // The same in the screen's pixels, which the map is in, whatever size the interface is.
     private var mapBottomPixels: Float { mapBottom * Interface.scale.factor }
 
-    // The drawer stops above the tools, and what's at its foot goes on between their buttons, down to the bar.
+    // The drawer stops above the tools, and what's at its foot goes on behind them and the bar, to the screen's bottom.
     private var footColor = Palette.road
     private var drawerFoot: Rectangle? {
-        windows.drawerBounds.map { Rectangle(x: $0.x, y: mapBottom, width: $0.width, height: status.origin.y - mapBottom) }
+        windows.drawerBounds.map { Rectangle(x: $0.x, y: mapBottom, width: $0.width, height: Interface.screen.y - mapBottom) }
     }
 
     private func isOverInterface(_ point: Vector2) -> Bool {
@@ -998,10 +999,10 @@ final class CityScreen {
     private func drawInterface(hover: (x: Int, y: Int)?) {
         let pointer = Interface.pointer
         miniMap.draw(view, bottom: mapBottom)
+        if let foot = drawerFoot { DrawRectangleRec(foot, footColor) }
         status.draw(city: city, speed: shownSpeed, resumeSpeed: pace.resumeSpeed)
         drawMinimizedIcons(pointer)
         windows.drawDrawer()
-        if let foot = drawerFoot { DrawRectangleRec(foot, footColor) }
         tools.draw(pointer: windows.hasModal || windows.contains(pointer) ? nil : pointer, bottom: status.origin.y)
         status.drawHover(windows.hasModal || windows.contains(pointer) || tools.contains(pointer, bottom: status.origin.y) ? nil : pointer, city: city, top: mapBottom)
         drawWindows()

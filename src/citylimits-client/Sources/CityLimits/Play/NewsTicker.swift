@@ -8,7 +8,7 @@ import Raylib
 /// headlines, and when nothing is waiting a filler line keeps it running.
 ///
 /// A disaster takes the strip over: its lines go round in red until it's over, with only the
-/// game's notices between them, and then the news goes on from where it was.
+/// game's notices between them.
 ///
 /// While the city is paused, that's all it says, but for the game's own notices, and the news waits.
 /// One comes on behind the other, at the strip's one pace: what's happening changes what the ticker
@@ -17,14 +17,15 @@ import Raylib
 final class NewsTicker {
     private static let fontSize = 14
 
+    private enum Holder { case news, disaster, pause }
+
     private let strip = ScrollingStrip(fontSize: NewsTicker.fontSize)
     private var queue = NewsQueue()
     /// Gives a line whenever nothing is waiting. Without one, the strip waits for news.
     var filler: (() -> NewsItem?)?
-    // The lines a disaster took the strip from, where they were, while it lasts.
-    private var heldBack: [ScrollingStrip.Line]?
     private var disasterLine = 0
-    private var isPaused = false
+    // Whose the strip was at the last move.
+    private var holder = Holder.news
 
     func post(_ item: NewsItem) { queue.post(item) }
 
@@ -45,26 +46,14 @@ final class NewsTicker {
     /// Moves the lines `pixels` to the left, as `update` does by the time.
     func move(by pixels: Float, width: Float, startShare: Float = 1, isPaused: Bool = false, disasters: [NewsItem] = []) {
         strip.move(by: pixels, width: width)
-        if isPaused != self.isPaused {
-            self.isPaused = isPaused
+        // A disaster has the strip once the city goes on.
+        let now: Holder = isPaused ? .pause : disasters.isEmpty ? .news : .disaster
+        if now != holder {
+            holder = now
+            disasterLine = 0
             changeOver()
         }
-        // A disaster has the strip once the city goes on.
-        if !isPaused { giveWay(to: disasters) }
         strip.fill(startShare: startShare) { nextLine(disasters) }
-    }
-
-    // A disaster clears the strip of all but red lines; when it's over, the lines it cleared come
-    // back on behind the last of them.
-    private func giveWay(to disasters: [NewsItem]) {
-        if !disasters.isEmpty, heldBack == nil {
-            let pausedLine = Self.pausedLine
-            heldBack = strip.remove { $0.kind != .disaster }.filter { $0.item != pausedLine }
-            disasterLine = 0
-        } else if disasters.isEmpty, let back = heldBack {
-            heldBack = nil
-            strip.putBack(back)
-        }
     }
 
     // What's on the strip runs its course, and what was about to come on makes way. It's told later,
@@ -77,11 +66,14 @@ final class NewsTicker {
     private static var pausedLine: NewsItem { NewsItem(gameText.string(StatusText.simulationPaused), kind: .notice) }
 
     private func nextLine(_ disasters: [NewsItem]) -> NewsItem? {
-        if isPaused { return queue.nextNotice() ?? Self.pausedLine }
-        guard !disasters.isEmpty else { return queue.next() ?? filler?() }
-        if let urgent = queue.nextDuringDisaster() { return urgent }
-        defer { disasterLine += 1 }
-        return disasters[disasterLine % disasters.count]
+        switch holder {
+        case .pause: return queue.nextNotice() ?? Self.pausedLine
+        case .news: return queue.next() ?? filler?()
+        case .disaster:
+            if let urgent = queue.nextDuringDisaster() { return urgent }
+            defer { disasterLine += 1 }
+            return disasters[disasterLine % disasters.count]
+        }
     }
 
     /// Draws the strip in `bounds`.

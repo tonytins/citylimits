@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The tools, in a row across the bar's top edge: Query and Bulldoze on their own, then a button for
      each group. Lines and Zones open their tools in a row above, and Buildings opens the building
-     shelf. The game centres it on the screen, draws the buttons' icons into their regions, and answers
+     shelf. The camera's button is on the bar itself, over Help. The game puts the buttons for windows and
+     drawers at either end of the row, centres it all on the screen, draws the buttons' icons into their regions, and answers
      clicks on them. A region is named after its tool or its group. -->
 <UIScript version="1">
-  <Window width="800" height="30"/>
+  <Window width="800" height="62"/>
 
   <Region name="query" x="299" y="0" width="30" height="30"/>
   <Region name="bulldozer" x="337" y="0" width="30" height="30"/>
   <Region name="lines" x="385" y="0" width="30" height="30"/>
   <Region name="zones" x="423" y="0" width="30" height="30"/>
   <Region name="buildings" x="461" y="0" width="30" height="30"/>
+
+  <Region name="camera" x="771" y="38" width="24" height="24"/>
 </UIScript>
