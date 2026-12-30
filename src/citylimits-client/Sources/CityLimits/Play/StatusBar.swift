@@ -18,16 +18,17 @@ enum Mood: CaseIterable {
     }
 }
 
-/// The bar along the bottom of the screen (`Interface/status.uix`), with the news ticker under it:
-/// the pause or play button, the month, the speed, what residents think of the mayor, the city's
-/// name, the funds and the year's balance, the demand meter, the population, and the help button.
+/// The bar along the bottom of the screen (`Interface/status.uix`): the news ticker over what
+/// residents think of the mayor, the city's name, the population, the funds and the year's balance,
+/// and the month, with pause, play, the speeds, the demand meter, and the help button beside them.
 @MainActor
 final class StatusBar {
     static let height: Float = 82
 
     /// What a click on the bar asks for.
     enum Action: Equatable {
-        case pausePlay
+        case pause
+        case play
         case speed(GameSpeed)
         case cityName
         case rating
@@ -39,17 +40,9 @@ final class StatusBar {
     }
 
     private static let speeds: [GameSpeed] = [.normal, .fast, .superFast]
-    private static let meterBarWidth: Float = 12
     private static let meterLetterSize = 12
     // The smallest window's width, which the document is laid out for.
     private static let laidOutWidth: Float = 800
-    private static let tickerTop: Float = 58
-    // How much of what a window has over that goes to the name and to the funds, and the most each
-    // figure is widened to.
-    private static let nameShare: Float = 0.58
-    private static let mostWidth: (name: Float, funds: Float, population: Float) = (300, 290, 200)
-    // The funds' width from which the balance says it's a year's.
-    private static let yearlyWidth: Float = 260
 
     private let words: TickerText
     /// Whether the population opens Milestones, as it does where there's something to unlock.
@@ -58,18 +51,12 @@ final class StatusBar {
     var nextMilestone: () -> [String] = { [] }
     let ticker: NewsTicker
     private let view: UIView
-    // Where the document has each control.
-    private let places: [String: Rectangle]
 
     init(words: TickerText) {
         self.words = words
         ticker = NewsTicker()
         let view = Interface.view("status", fallbackSize: Vector2(x: Self.laidOutWidth, y: Self.height))
         self.view = view
-        var places: [String: Rectangle] = [:]
-        // A snapshot is in the screen's pixels, which are the document's own units at 100%.
-        for control in InterfaceScale.normal.apply({ view.snapshot(at: .zero) }) { places[control.name] = control.bounds }
-        self.places = places
     }
 
     // The document's panel, in the middle of the bar, or at its left on a screen too small for it.
@@ -80,39 +67,11 @@ final class StatusBar {
         return view.panelOrigin(onScreen: screen, x: left) ?? Vector2(x: left, y: screen.y - Self.height)
     }
 
-    func contains(_ point: Vector2) -> Bool { point.y >= origin.y || hits("demand", point) }
+    func contains(_ point: Vector2) -> Bool { point.y >= origin.y }
 
-    // Widens the figures into what room the window has over the smallest, on either side of the
-    // demand meter, which stays beside the tools.
-    private func layOut() {
-        let spare = max(0, origin.x)
-        func widened(_ name: String, by width: Float, to most: Float) -> Float {
-            places[name].map { min($0.width + width, max(most, $0.width)) - $0.width } ?? 0
-        }
-        func move(_ names: [String], left: Float, wider: Float = 0) {
-            for name in names {
-                guard let place = places[name] else { continue }
-                view.setBounds(Rectangle(x: place.x - left, y: place.y, width: place.width + wider, height: place.height), named: name)
-            }
-        }
-        let name = widened("namePanel", by: (spare * Self.nameShare).rounded(), to: Self.mostWidth.name)
-        let funds = widened("fundsPanel", by: (spare * (1 - Self.nameShare)).rounded(), to: Self.mostWidth.funds)
-        move(["timePanel", "pausePlay", "date", "speeds"], left: name + funds)
-        move(["rating"], left: name + funds)
-        move(["namePanel", "cityName"], left: name + funds, wider: name)
-        move(["fundsPanel"], left: funds, wider: funds)
-        move(["funds", "debt"], left: funds)
-        move(["balance", "balanceGood", "balanceWarning"], left: funds, wider: funds)
-        move(["populationPanel", "population"], left: 0, wider: widened("populationPanel", by: spare, to: Self.mostWidth.population))
-        move(["help"], left: -spare)
-        view.setBounds(
-            Rectangle(x: -origin.x, y: Self.tickerTop, width: Interface.screen.x, height: Self.height - Self.tickerTop), named: "ticker")
-    }
-
-    /// Fits the bar to the screen, shows the city, under `name` in place of its own when one is
-    /// given, moves the ticker on, and answers a click.
+    /// Shows the city, under `name` in place of its own when one is given, moves the ticker on, and
+    /// answers a click.
     func update(city: CitySimulation, name: String? = nil, speed: GameSpeed, elapsed: Float, takesInput: Bool) -> Action? {
-        layOut()
         view.setDisabled(!opensMilestones(), named: "population")
         let date = city.date
         view.setText(Figures.month(date), named: "date")
@@ -121,10 +80,7 @@ final class StatusBar {
         view.setText(Figures.money(funds), named: funds < 0 ? "debt" : "funds")
         view.setHidden(funds < 0, named: "funds")
         view.setHidden(funds >= 0, named: "debt")
-        let saysYearly = saysYearly
-        view.showChange(city.budgetOutlook().yearEnd.cashFlow, named: "balance") { change in
-            saysYearly ? gameText.string(StatusText.yearly, Figures.change(change)) : Figures.change(change)
-        }
+        view.showChange(city.budgetOutlook().yearEnd.cashFlow, named: "balance", as: Figures.change)
         view.setText(gameText.string(StatusText.population, Figures.count(city.census.cityPopulation)), named: "population")
 
         if let tickerBounds = bounds("ticker") {
@@ -147,15 +103,15 @@ final class StatusBar {
         }
         guard action == nil, IsMouseButtonPressed(.left) else { return action }
         let pointer = Interface.pointer
-        if hits("pausePlay", pointer) { return .pausePlay }
+        if hits("pause", pointer) { return .pause }
+        if hits("play", pointer) { return .play }
         if let speeds = bounds("speeds"), CheckCollisionPointRec(pointer, speeds) {
             let index = Int((pointer.x - speeds.x) / (speeds.width / Float(Self.speeds.count)))
             return .speed(Self.speeds[min(max(index, 0), Self.speeds.count - 1)])
         }
         if hits("demand", pointer) { return .demand }
         if hits("rating", pointer) { return .rating }
-        if hits("namePanel", pointer) { return .cityName }
-        if hits("fundsPanel", pointer) { return .funds }
+        if hits("balance", pointer) { return .funds }
         if hits("help", pointer) { return .help }
         if let tickerBounds = bounds("ticker"), let item = ticker.link(at: pointer, in: tickerBounds) { return .link(item) }
         return nil
@@ -188,7 +144,8 @@ final class StatusBar {
         drawBackground(top: origin.y)
         view.draw(at: origin) { name, bounds in
             switch name {
-            case "pausePlay": Self.drawPausePlay(bounds, paused: speed == .paused)
+            case "pause": Self.drawButton(bounds, isOn: speed == .paused, Self.drawPause)
+            case "play": Self.drawButton(bounds, isOn: speed != .paused) { Self.drawArrows(1, in: $0, height: 12, $1) }
             case "speeds": Self.drawSpeeds(bounds, speed: speed, resumeSpeed: resumeSpeed)
             case "rating": Self.draw(Mood(rating: city.rating.value), in: bounds)
             case "demand": Self.drawDemand(bounds, city.demand)
@@ -199,30 +156,27 @@ final class StatusBar {
         }
     }
 
-    // The bar shaded as a title bar is, its figures on pale insets, and the black news strip under it.
+    // The bar shaded as a title bar is, across the screen, with the news strip and the figures inset in it.
     private func drawBackground(top: Float) {
         let theme = Interface.theme
-        let stripTop = bounds("ticker")?.y ?? top + Self.height
-        DrawRectangleGradientV(0, Int(top), Int(Interface.screen.x), Int(stripTop - top), theme.titleBar, theme.titleBarBottom ?? theme.titleBar)
+        DrawRectangleGradientV(0, Int(top), Int(Interface.screen.x), Int(Self.height), theme.titleBar, theme.titleBarBottom ?? theme.titleBar)
         DrawRectangle(0, Int(top), Int(Interface.screen.x), 1, theme.border)
-        DrawRectangleRec(Rectangle(x: 0, y: stripTop, width: Interface.screen.x, height: top + Self.height - stripTop), Palette.newsStrip)
-        for name in ["timePanel", "namePanel", "fundsPanel", "populationPanel"] {
-            if let panel = bounds(name) { theme.fillRectangle(panel, theme.inputBackground) }
+        if let strip = bounds("ticker") { DrawRectangleRec(strip, Palette.newsStrip) }
+        if let panel = bounds("infoPanel") { theme.fillRectangle(panel, theme.inputBackground) }
+        for name in ["populationDivider", "fundsDivider", "dateDivider"] {
+            if let divider = bounds(name) { DrawRectangleRec(divider, theme.titleBar) }
         }
     }
 
-    // Whether there's room to say on the bar that the balance is a year's.
-    private var saysYearly: Bool { (bounds("fundsPanel")?.width ?? 0) >= Self.yearlyWidth }
-
-    /// Draws what the face under the pointer is, or the balance where the bar has no room to say,
+    /// Draws what the face or the balance under the pointer is, or what's next to unlock,
     /// over the tools, whose top is at `top`. Call after them.
     func drawHover(_ pointer: Vector2?, city: CitySimulation, top: Float) {
         guard let pointer else { return }
         if let face = bounds("rating"), CheckCollisionPointRec(pointer, face) {
             HoverText.draw([gameText.string(StatusText.mayorRating, DemandWindow.signed(city.rating.value))], over: face, top: top)
-        } else if !saysYearly, let balance = bounds("balance"), CheckCollisionPointRec(pointer, balance) {
+        } else if let balance = bounds("balance"), CheckCollisionPointRec(pointer, balance) {
             HoverText.draw([gameText.string(StatusText.yearly, Figures.change(city.budgetOutlook().yearEnd.cashFlow))], over: balance, top: top)
-        } else if opensMilestones(), let population = bounds("populationPanel"), CheckCollisionPointRec(pointer, population) {
+        } else if opensMilestones(), let population = bounds("population"), CheckCollisionPointRec(pointer, population) {
             HoverText.draw([gameText.string(MilestoneText.title)] + nextMilestone(), over: population, top: top)
         }
     }
@@ -250,58 +204,62 @@ final class StatusBar {
         }
     }
 
-    // The accent, as a lit speed is, so the button doubles as a sign the city is running.
-    private static func drawPausePlay(_ bounds: Rectangle, paused: Bool) {
-        let (cx, cy) = (bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
-        if paused {
-            DrawTriangle(Vector2(x: cx - 5, y: cy - 7), Vector2(x: cx - 5, y: cy + 7), Vector2(x: cx + 7, y: cy), Interface.theme.accent)
-        } else {
-            DrawRectangleRec(Rectangle(x: cx - 6, y: cy - 7, width: 4, height: 14), Interface.theme.accent)
-            DrawRectangleRec(Rectangle(x: cx + 2, y: cy - 7, width: 4, height: 14), Interface.theme.accent)
-        }
+    // A pale button, or the accent when it's what the city is doing, and its picture in the colour that shows on it.
+    private static func drawButton(_ bounds: Rectangle, isOn: Bool, dimmed: Bool = false, _ picture: (Rectangle, Color) -> Void) {
+        let theme = Interface.theme
+        theme.fillRectangle(bounds, isOn ? (dimmed ? Palette.speedResume : theme.accent) : theme.inputBackground)
+        picture(bounds, isOn ? Palette.onAccent : theme.secondaryText)
     }
 
-    // The arrows light up to the speed, so two lit is Fast. While paused they show, dimmed, the
-    // speed play brings back.
-    private static func drawSpeeds(_ bounds: Rectangle, speed: GameSpeed, resumeSpeed: GameSpeed) {
-        let shown = speed == .paused ? resumeSpeed : speed
-        let width = bounds.width / Float(speeds.count)
-        let cy = bounds.y + bounds.height / 2
-        for (index, each) in speeds.enumerated() {
-            let left = bounds.x + Float(index) * width
-            let color = each.rawValue <= shown.rawValue ? (speed == .paused ? Palette.speedResume : Interface.theme.accent) : Palette.speedUnlit
+    private static func drawPause(_ bounds: Rectangle, _ color: Color) {
+        let (x, y) = (bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+        for left in [x - 5, x + 1] { DrawRectangleRec(Rectangle(x: left, y: y - 6, width: 4, height: 12), color) }
+    }
+
+    private static func drawArrows(_ count: Int, in bounds: Rectangle, height: Float, _ color: Color) {
+        let width = height * 0.75, y = bounds.y + bounds.height / 2
+        var left = bounds.x + (bounds.width - width * Float(count)) / 2
+        for _ in 0..<count {
             // raylib wants a triangle's corners anticlockwise.
-            DrawTriangle(Vector2(x: left + 2, y: cy - 6), Vector2(x: left + 2, y: cy + 6), Vector2(x: left + width - 3, y: cy), color)
+            DrawTriangle(Vector2(x: left, y: y - height / 2), Vector2(x: left, y: y + height / 2), Vector2(x: left + width, y: y), color)
+            left += width
         }
     }
 
-    // As Micropolis shows demand: each bar rises from the middle when the city wants more of the
-    // kind and falls below it when it wants less, as far as its limit allows. A letter under each
-    // says which it is, so that isn't left to its colour.
+    // A button for each speed, with an arrow more each time. While paused, the speed play brings back is dimmed.
+    private static func drawSpeeds(_ bounds: Rectangle, speed: GameSpeed, resumeSpeed: GameSpeed) {
+        let isPaused = speed == .paused, width = bounds.width / Float(speeds.count)
+        for (index, each) in speeds.enumerated() {
+            let button = Rectangle(x: bounds.x + Float(index) * width + 1, y: bounds.y, width: width - 2, height: bounds.height)
+            drawButton(button, isOn: each == (isPaused ? resumeSpeed : speed), dimmed: isPaused) { drawArrows(index + 1, in: $0, height: 9, $1) }
+        }
+    }
+
+    // Micropolis' demand meter on its side: each bar goes right from the middle when the city wants more
+    // of the kind and left when it wants less, as far as its limit allows. A letter beside each says which
+    // it is, so that isn't left to its colour.
     private static func drawDemand(_ bounds: Rectangle, _ demand: CityDemand) {
         let theme = Interface.theme, bold = Interface.boldTheme
         theme.fillRectangle(bounds, theme.inputBackground)
         theme.outlineRectangle(bounds, theme.border)
-        let track = Rectangle(x: bounds.x, y: bounds.y + 5, width: meterBarWidth, height: bounds.height - 25)
-        let middle = track.y + track.height / 2
         let bars: [(value: Int, limit: Int, color: Color, letter: ToolText)] = [
             (demand.residential, CityDemand.residentialLimit, Palette.residentialDemand, .residentialShort),
             (demand.commercial, CityDemand.businessLimit, Palette.commercialDemand, .commercialShort),
             (demand.industrial, CityDemand.businessLimit, Palette.industrialDemand, .industrialShort),
         ]
-        let step = (bounds.width - 8) / Float(bars.count)
+        let track = Rectangle(x: bounds.x + 20, y: bounds.y + 5, width: bounds.width - 26, height: 10), step: Float = 16
+        let middle = track.x + track.width / 2
         for (index, bar) in bars.enumerated() {
-            let center = bounds.x + 4 + step * (Float(index) + 0.5)
-            let left = (center - meterBarWidth / 2).rounded()
-            DrawRectangleRec(Rectangle(x: left, y: track.y, width: meterBarWidth, height: track.height), Palette.meterUnlit)
-            let length = (Float(min(max(bar.value, -bar.limit), bar.limit)) / Float(bar.limit) * track.height / 2).rounded()
-            DrawRectangleRec(Rectangle(x: left, y: length >= 0 ? middle - length : middle, width: meterBarWidth, height: abs(length)), bar.color)
+            let y = track.y + Float(index) * step
+            DrawRectangleRec(Rectangle(x: track.x, y: y, width: track.width, height: track.height), Palette.meterUnlit)
+            let length = (Float(min(max(bar.value, -bar.limit), bar.limit)) / Float(bar.limit) * track.width / 2).rounded()
+            DrawRectangleRec(Rectangle(x: length >= 0 ? middle : middle + length, y: y, width: abs(length), height: track.height), bar.color)
             let letter = gameText.string(bar.letter)
             bold.drawText(
-                letter, x: Int(center.rounded()) - bold.textWidth(of: letter, size: meterLetterSize) / 2, y: Int(track.y + track.height) + 4,
+                letter, x: Int(bounds.x + 11) - bold.textWidth(of: letter, size: meterLetterSize) / 2, y: Int(y + (track.height - Float(meterLetterSize)) / 2),
                 size: meterLetterSize, color: bar.color)
         }
-        DrawRectangleRec(Rectangle(x: bounds.x + 5, y: middle.rounded(), width: bounds.width - 10, height: 1), theme.secondaryText)
+        DrawRectangleRec(Rectangle(x: middle, y: bounds.y + 3, width: 1, height: bounds.height - 6), theme.secondaryText)
     }
 
     // A green circle with a white question mark.

@@ -34,7 +34,6 @@ enum Palette {
     /// Text on the theme's accent.
     static let onAccent = rgb(255, 255, 255)
     static let speedResume = rgb(74, 122, 156)
-    static let speedUnlit = rgb(122, 138, 164)
     /// Around the city of a mayor who's in the region now, bright against the woods.
     static let here = rgb(130, 235, 90)
     static let helpButton = rgb(46, 125, 50)

@@ -725,7 +725,8 @@ final class CityScreen {
     // Does what a click on the bar asks for.
     private func carryOut(_ action: StatusBar.Action) {
         switch action {
-        case .pausePlay: pace.choose(speed == .paused ? pace.resumeSpeed : .paused)
+        case .pause: pace.choose(.paused)
+        case .play: if speed == .paused { pace.choose(pace.resumeSpeed) }
         case .speed(let chosen): pace.choose(chosen)
         case .funds: openBudget()
         case .demand: demand.open(in: windows)

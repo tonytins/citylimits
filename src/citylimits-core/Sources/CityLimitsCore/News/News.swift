@@ -63,6 +63,12 @@ public struct NewsQueue: Sendable {
         waiting.isEmpty ? nil : waiting.removeFirst()
     }
 
+    /// The next of the game's notices, which are all that goes out while the city is paused. The rest
+    /// keep their places.
+    public mutating func nextNotice() -> NewsItem? {
+        waiting.firstIndex { $0.kind == .notice }.map { waiting.remove(at: $0) }
+    }
+
     /// The next line that goes out while a disaster holds the ticker: a disaster's, or a notice.
     /// The rest keep their places.
     public mutating func nextDuringDisaster() -> NewsItem? {

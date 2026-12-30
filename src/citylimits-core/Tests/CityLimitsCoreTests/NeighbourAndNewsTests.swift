@@ -265,7 +265,9 @@ struct NewsTests {
         queue.post(NewsItem("Fire!", kind: .disaster))
         #expect(queue.nextDuringDisaster()?.text == "Fire!")
         #expect(queue.nextDuringDisaster()?.text == "Saved")
-        #expect(queue.nextDuringDisaster() == nil)
+        #expect(queue.nextDuringDisaster() == nil && queue.nextNotice() == nil)
+        queue.post(NewsItem("Saved Again", kind: .notice))
+        #expect(queue.nextNotice()?.text == "Saved Again")
         #expect(queue.next()?.text == "Crime is up")
         #expect(queue.next()?.text == "Flavour")
     }

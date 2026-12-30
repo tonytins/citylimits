@@ -1,5 +1,10 @@
 # CityLimits Changelog
 
+## 1.1.104
+
+- **The bar is in two columns.** The news is over the city's name and figures, and beside them are bigger buttons for pause, play, and each speed. The demand meter lies on its side. The bar stays in the middle of a wide window instead of stretching across it. Point at the year's balance to be told that's what it is.
+- **"Simulation Paused" has the whole ticker while the city is paused**, but for the game's own notices, such as `Autosaved Joffburg`. It comes on behind the news, and the news comes on behind it when you play on. What came up while you were paused waits until then, a fire's headline too.
+
 ## 1.1.100
 
 - **Milo is on the ticker.** He's a lynx with a lot of questions about how your city works, and he takes over from Ishard. Some other stories end differently now that Ishard has gone.

@@ -10,12 +10,12 @@ import Raylib
 /// A disaster takes the strip over: its lines go round in red until it's over, with only the
 /// game's notices between them, and then the news goes on from where it was.
 ///
-/// The strip runs on while the city is paused, and says so among its lines until it isn't.
+/// While the city is paused, that's all it says, but for the game's own notices, and the news waits.
+/// One comes on behind the other, at the strip's one pace: what's happening changes what the ticker
+/// says and never how fast it goes, since it runs on the player's time.
 @MainActor
 final class NewsTicker {
     private static let fontSize = 14
-    // While the city is paused, one line in this many says so, which keeps one on most screens.
-    private static let pausedLineEvery = 3
 
     private let strip = ScrollingStrip(fontSize: NewsTicker.fontSize)
     private var queue = NewsQueue()
@@ -25,7 +25,6 @@ final class NewsTicker {
     private var heldBack: [ScrollingStrip.Line]?
     private var disasterLine = 0
     private var isPaused = false
-    private var untilPausedLine = 0
 
     func post(_ item: NewsItem) { queue.post(item) }
 
@@ -46,8 +45,12 @@ final class NewsTicker {
     /// Moves the lines `pixels` to the left, as `update` does by the time.
     func move(by pixels: Float, width: Float, startShare: Float = 1, isPaused: Bool = false, disasters: [NewsItem] = []) {
         strip.move(by: pixels, width: width)
-        giveWay(to: disasters)
-        tellOfPause(isPaused)
+        if isPaused != self.isPaused {
+            self.isPaused = isPaused
+            changeOver()
+        }
+        // A disaster has the strip once the city goes on.
+        if !isPaused { giveWay(to: disasters) }
         strip.fill(startShare: startShare) { nextLine(disasters) }
     }
 
@@ -55,7 +58,8 @@ final class NewsTicker {
     // back on behind the last of them.
     private func giveWay(to disasters: [NewsItem]) {
         if !disasters.isEmpty, heldBack == nil {
-            heldBack = strip.remove { $0.kind != .disaster }
+            let pausedLine = Self.pausedLine
+            heldBack = strip.remove { $0.kind != .disaster }.filter { $0.item != pausedLine }
             disasterLine = 0
         } else if disasters.isEmpty, let back = heldBack {
             heldBack = nil
@@ -63,35 +67,24 @@ final class NewsTicker {
         }
     }
 
-    // The next line on says the city is paused. Once it goes on, that isn't so, and the lines that
-    // say it go, wherever they are.
-    private func tellOfPause(_ isPaused: Bool) {
-        guard isPaused != self.isPaused else { return }
-        self.isPaused = isPaused
-        untilPausedLine = 0
-        guard !isPaused else { return }
+    // What's on the strip runs its course, and what was about to come on makes way. It's told later,
+    // unless it's only so for now.
+    private func changeOver() {
         let pausedLine = Self.pausedLine
-        strip.remove { $0 == pausedLine }
-        heldBack?.removeAll { $0.item == pausedLine }
+        for item in strip.removeWaiting() where item != pausedLine && item.kind != .disaster { queue.post(item) }
     }
 
     private static var pausedLine: NewsItem { NewsItem(gameText.string(StatusText.simulationPaused), kind: .notice) }
 
     private func nextLine(_ disasters: [NewsItem]) -> NewsItem? {
-        if isPaused {
-            if untilPausedLine == 0 {
-                untilPausedLine = Self.pausedLineEvery - 1
-                return Self.pausedLine
-            }
-            untilPausedLine -= 1
-        }
+        if isPaused { return queue.nextNotice() ?? Self.pausedLine }
         guard !disasters.isEmpty else { return queue.next() ?? filler?() }
         if let urgent = queue.nextDuringDisaster() { return urgent }
         defer { disasterLine += 1 }
         return disasters[disasterLine % disasters.count]
     }
 
-    /// Draws the strip in `bounds`, which runs the screen's width.
+    /// Draws the strip in `bounds`.
     func draw(in bounds: Rectangle) { strip.draw(in: bounds) }
 
     /// The line under `point` that opens something when clicked, on a strip drawn in `bounds`.

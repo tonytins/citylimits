@@ -1,35 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The bar, a panel pinned to the screen's bottom, with the news ticker under it. This is how it's
-     laid out in the smallest window. In a wider one the game keeps the panel in the middle, under
-     the tools, widens the name, the funds, and the population, and puts Help at the screen's edge
-     and the ticker across it. A region ending in Panel is the pale ground of what's on it. The game
-     draws those, the pause button, the speed arrows, the residents' face, the demand meter, the help
-     button, and the ticker, and answers clicks on them. The population is a button only in a city with something to unlock. The demand meter stands above the bar's
-     edge, as the tools do. -->
+<!-- The bar, a panel pinned to the screen's bottom, in two columns: the news ticker over the city's
+     name and figures, and the time, the demand meter, and Help beside them, as tall as both. It's as
+     wide as the smallest window, and the game keeps it in the middle of a wider one, under the tools.
+     The game draws the pale ground of the figures, `infoPanel`, with a line at each region ending in
+     Divider, the pause and play buttons, the speeds, the residents' face, the demand meter, the help
+     button, and the ticker, and answers clicks on them. The population is a button only in a city with
+     something to unlock. -->
 <UIScript version="1">
   <Panel width="800" height="82" edge="bottom"/>
 
-  <Region name="timePanel" x="10" y="25" width="168" height="26"/>
-  <Region name="pausePlay" x="16" y="27" width="22" height="22"/>
-  <Text name="date" x="42" y="31" width="66" height="14" style="value" alignment="center"/>
-  <Region name="speeds" x="118" y="27" width="48" height="22"/>
+  <Region name="ticker" x="10" y="24" width="552" height="24"/>
 
-  <Region name="namePanel" x="186" y="25" width="160" height="26"/>
-  <Region name="rating" x="191" y="28" width="20" height="20"/>
-  <Button name="cityName" x="213" y="25" width="129" height="26" style="barName" overflow="shorten"/>
+  <Region name="infoPanel" x="10" y="52" width="552" height="24"/>
+  <Region name="rating" x="15" y="54" width="20" height="20"/>
+  <Button name="cityName" x="37" y="52" width="145" height="24" style="barName" overflow="shorten"/>
+  <Region name="populationDivider" x="184" y="55" width="2" height="18"/>
+  <Button name="population" x="186" y="52" width="122" height="24" style="barPopulation"/>
+  <Region name="fundsDivider" x="310" y="55" width="2" height="18"/>
+  <Button name="funds" x="314" y="52" width="104" height="24" style="barFunds"/>
+  <Button name="debt" x="314" y="52" width="104" height="24" style="barDebt"/>
+  <Text name="balance" x="418" y="58" width="74" height="12" style="small" alignment="right"/>
+  <Text name="balanceGood" x="418" y="58" width="74" height="12" style="smallGood" alignment="right"/>
+  <Text name="balanceWarning" x="418" y="58" width="74" height="12" style="smallWarning" alignment="right"/>
+  <Region name="dateDivider" x="498" y="55" width="2" height="18"/>
+  <Text name="date" x="500" y="57" width="62" height="14" style="value" alignment="center"/>
 
-  <Region name="fundsPanel" x="354" y="25" width="194" height="26"/>
-  <Button name="funds" x="354" y="25" width="104" height="26" style="barFunds"/>
-  <Button name="debt" x="354" y="25" width="104" height="26" style="barDebt"/>
-  <Text name="balance" x="458" y="32" width="80" height="12" style="small" alignment="right"/>
-  <Text name="balanceGood" x="458" y="32" width="80" height="12" style="smallGood" alignment="right"/>
-  <Text name="balanceWarning" x="458" y="32" width="80" height="12" style="smallWarning" alignment="right"/>
-
-  <Region name="demand" x="556" y="-6" width="72" height="60"/>
-
-  <Region name="populationPanel" x="636" y="25" width="122" height="26"/>
-  <Button name="population" x="636" y="25" width="122" height="26" style="barPopulation"/>
-  <Region name="help" x="770" y="28" width="20" height="20"/>
-
-  <Region name="ticker" x="0" y="58" width="800" height="24"/>
+  <Region name="pause" x="572" y="24" width="48" height="24"/>
+  <Region name="play" x="622" y="24" width="48" height="24"/>
+  <Region name="speeds" x="572" y="52" width="98" height="24"/>
+  <Region name="demand" x="680" y="24" width="86" height="52"/>
+  <Region name="help" x="773" y="40" width="20" height="20"/>
 </UIScript>

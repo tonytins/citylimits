@@ -23,5 +23,5 @@
 // Under what the colours of a public service's map mean: how many it reaches.
 20.residents ^%s%% of residents^
 
-// On the ticker among the news, for as long as the city is paused.
+// On the ticker in place of the news, for as long as the city is paused.
 17.simulationPaused ^Simulation Paused^

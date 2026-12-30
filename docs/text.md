@@ -42,7 +42,7 @@ A line's colour on the ticker says who's talking:
 
 A line that can be clicked holds still while the pointer is on it.
 
-The strip runs on while the city is paused, and one line in three is `Simulation Paused`, from `_14_data.cst`, in amber. It goes as soon as the city does.
+While the city is paused, the strip says only `Simulation Paused`, from `_14_data.cst`, in amber, and the game's own notices. It comes on behind the news, and the news comes on behind it once the city goes on. What came up meanwhile waits. The strip always moves at one speed, whatever happens.
 
 FNN's news, of a region or of a city's neighbours, in `_24_fnn.cst`, works the same way, with `{city}`, `{other}`, and `{count}`. Its file says what each set is for.
 

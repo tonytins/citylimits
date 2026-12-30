@@ -67,6 +67,13 @@ final class ScrollingStrip {
         return x + append(item, at: x)
     }
 
+    /// Takes the lines still past the right edge off the strip, and gives what they say.
+    func removeWaiting() -> [NewsItem] {
+        let waiting = lines.filter { $0.x >= width }.map(\.item)
+        lines.removeAll { $0.x >= width }
+        return waiting
+    }
+
     /// Takes the lines `isLeaving` says off the strip, and gives them as they were.
     @discardableResult
     func remove(where isLeaving: (NewsItem) -> Bool) -> [Line] {
@@ -94,8 +101,11 @@ final class ScrollingStrip {
         return textWidth
     }
 
-    /// Draws the strip in `bounds`, which runs the screen's width.
+    /// Draws the strip in `bounds`, and nothing past them.
     func draw(in bounds: Rectangle) {
+        let clip = Interface.scale.pixels(under: bounds)
+        BeginScissorMode(Int(clip.x), Int(clip.y), Int(clip.width), Int(clip.height))
+        defer { EndScissorMode() }
         let textY = Int(bounds.y + (bounds.height - Float(fontSize)) / 2)
         for line in lines {
             let color = Self.color(of: line.item)
