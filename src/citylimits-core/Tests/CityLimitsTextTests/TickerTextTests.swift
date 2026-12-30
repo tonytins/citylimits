@@ -21,7 +21,7 @@ struct TickerTextTests {
         let ticker = GameText.english.ticker(with: mods)
         #expect(own.headlines.flavour.count > 50 && !stories.isEmpty && own.headlines.stories == stories.map(\.lines) && own.problems.isEmpty)
         #expect(ticker.headlines.flavour == own.headlines.flavour + ["Lighthouse Lost"])
-        #expect(ticker.headlines.news.first { $0.trigger.id == "winter" }?.lines == GameText.english.lines(HeadlineOccasion.winter) + ["Snow"])
+        #expect(ticker.headlines.news.first { $0.trigger.id == "winter" }?.lines == BaseGame.bundled.toldTicker.headlines["winter", default: []] + ["Snow"])
         #expect(ticker.headlines.stories == stories.map { $0.lines + ($0.name == "accordions" ? ["More"] : []) } + [["One", "Two"]])
         #expect(ticker.regionHeadlines.founded == own.regionHeadlines.founded + ["New!"])
         #expect(ticker.string(.highTaxes) == "Ouch" && ticker.string(.blackouts) == GameText.english.string(CityMessage.blackouts))
@@ -30,7 +30,7 @@ struct TickerTextTests {
     @Test func everySetOfTheGamesHasAWayToBeTold() {
         let headlines = GameText.english.ticker().headlines
         let told = headlines.reactive.keys.map(\.rawValue) + headlines.news.map(\.trigger.id)
-        #expect(told.sorted() == HeadlineOccasion.allCases.map(\.rawValue).sorted())
+        #expect(Set(told).union(HeadlineText.allCases.map(\.rawValue)) == Set(BaseGame.bundled.toldTicker.headlines.keys) && Set(told).count == told.count)
         #expect(headlines.reactive.values.allSatisfy { !$0.isEmpty } && headlines.news.allSatisfy { !$0.lines.isEmpty })
     }
 
@@ -41,7 +41,7 @@ struct TickerTextTests {
         mods.silentHeadlines.names = ["all"]
         let ticker = GameText.english.ticker(with: mods)
         #expect(ticker.headlines.news.suffix(2).map(\.lines) == [["Brr"], []] && ticker.headlines.news.dropLast(2).allSatisfy(\.lines.isEmpty))
-        #expect(ticker.problems == ["A mod's news 'mute' has no lines, so it's never told"])
+        #expect(ticker.problems == ["The news 'mute' has no lines, so it's never told"])
     }
 
     @Test func silencingTakesTheGamesLinesAndNotAMods() {

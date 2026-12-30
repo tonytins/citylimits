@@ -10,7 +10,8 @@ public struct Headlines: Sendable {
         25: "ratingUp25", 50: "ratingUp50", 75: "ratingUp75", -25: "ratingDown25", -50: "ratingDown50", -75: "ratingDown75",
     ]
 
-    /// What the sets of lines are called in the game's table, and so in a mod's.
+    /// What the sets of lines the game's code tells are called in its table, and so in a mod's. News that goes by a trigger
+    /// has a set too, by its id.
     static let setNames = Set(["flavour", "populationMilestone", "newYear", "tip"] + ratingSets.values + HeadlineOccasion.allCases.map(\.rawValue))
 
     /// The sets that warn of a disaster, which are always told, whatever a mod silences.
@@ -21,7 +22,7 @@ public struct Headlines: Sendable {
     public var newYear: [String]
     /// The lines for each of the ratings in `ratingSets`.
     public var rating: [Int: [String]]
-    /// The lines for each occasion the game's code finds. One with no lines is never news.
+    /// The lines for each occasion. One with no lines is never news.
     public var reactive: [HeadlineOccasion: [String]]
     /// The lines for everything that goes by a trigger, the game's and mods'.
     public var news: [CityNewsLines]
@@ -71,14 +72,14 @@ public struct NewsTrigger: Hashable, Sendable {
     var rest = CityNewsLines.usualRest
 
     /// A region's city may know nothing of a public service the player's own mods tell news of.
-    func holds(in city: CitySimulation) -> Bool {
+    public func holds(in city: CitySimulation) -> Bool {
         conditions.allSatisfy { $0.condition.isKnown(to: city.definitions) && $0.limit.isMet(by: city.standing(on: $0.condition)) }
     }
 }
 
 extension NewsTrigger {
     /// When the game's own sets are news, as its `news/ticker.xml` says.
-    static var games: [NewsTrigger] { BaseGame.bundled.ticker.triggers }
+    public static var games: [NewsTrigger] { BaseGame.bundled.ticker.triggers }
 }
 
 /// How the ticker shares its headlines out. A mod can change it.
@@ -103,22 +104,10 @@ extension TickerPace {
     public init() { self = BaseGame.bundled.ticker.pace }
 }
 
-/// A state the city can be in that earns it headlines. Its raw value names its lines in the
-/// game's text.
+/// A state the city can be in that earns it headlines, and that only code can find, by looking over
+/// the map or at what's coming. Its raw value names its lines in the game's text. The rest go by a
+/// trigger in `news/ticker.xml`, as a mod's news does.
 public enum HeadlineOccasion: String, CaseIterable, Sendable {
-    case highTaxes
-    case lowTaxes
-    case housingShortage
-    case emptyHomes
-    case shopsWanted
-    case jobsWanted
-    case inTheRed
-    case fundsLow
-    case fullTreasury
-    case heavyTraffic
-    case unpowered
-    case nuclearPower
-    case fireStation
     case firesOutOfReach
     case fireFundingCut
     case homesByWoods
@@ -130,16 +119,6 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
     case shipwreckSigns
     case tornadoSigns
     case monsterSigns
-    case policeStation
-    case emptyCity
-    case likedMayor
-    case dislikedMayor
-    case winter
-    case summer
-
-    /// The ones only the game's code can find, by looking over the map or at what's coming. The rest
-    /// go by a trigger, `NewsTrigger.games`, as a mod's news does, and mods can change it.
-    public static let found = Set([.firesOutOfReach, .fireFundingCut, .homesByWoods] + Disaster.allCases.map(signs))
 
     /// The occasion that hints at a disaster before it strikes.
     static func signs(of disaster: Disaster) -> HeadlineOccasion {
@@ -174,7 +153,6 @@ public enum HeadlineOccasion: String, CaseIterable, Sendable {
         case .shipwreckSigns: DisasterRisk.threatens(.shipwreck, city)
         case .tornadoSigns: DisasterRisk.threatens(.tornado, city)
         case .monsterSigns: DisasterRisk.threatens(.monster, city)
-        default: NewsTrigger.games.first { $0.id == rawValue }?.holds(in: city) ?? false
         }
     }
 }

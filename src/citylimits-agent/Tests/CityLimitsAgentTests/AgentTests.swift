@@ -93,6 +93,11 @@ struct AgentTests {
         return lines.joined(separator: "\n")
     }
 
+    // They're named in the code, and told of by the game's files.
+    @Test func everyTroubleInTheNewsIsNewsInTheGame() {
+        #expect(Set(Report.newsOfTrouble).isSubset(of: NewsTrigger.games.map(\.id)))
+    }
+
     @Test func whatAModCallsItsOrdinancesIsMarkedToo() throws {
         var rules = CityDefinitions.base
         var ordinance = try #require(rules.ordinances.first)

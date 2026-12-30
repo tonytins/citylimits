@@ -169,36 +169,35 @@ struct ModTickerTests {
 
     // As each was before it was data, but for heavy traffic, which one packed road was enough for.
     @Test func theGamesTriggersHoldWhenTheyDidInCode() throws {
-        let before: [HeadlineOccasion: (CitySimulation) -> Bool] = [
-            .highTaxes: { $0.budget.taxRate >= 12 },
-            .lowTaxes: { $0.budget.taxRate <= 4 && $0.census.cityPopulation > 0 },
-            .housingShortage: { $0.demand.residential > CityDemand.residentialLimit / 2 && $0.census.cityPopulation > 0 },
-            .emptyHomes: { $0.demand.residential < -CityDemand.residentialLimit / 2 },
-            .shopsWanted: { $0.demand.commercial > CityDemand.businessLimit / 2 && $0.census.cityPopulation > 0 },
-            .jobsWanted: { $0.demand.industrial > CityDemand.businessLimit / 2 && $0.census.cityPopulation > 0 },
-            .inTheRed: { $0.treasury.funds < 0 },
-            .fundsLow: { (0..<1_000).contains($0.treasury.funds) },
-            .fullTreasury: { $0.treasury.funds > 100_000 },
-            .heavyTraffic: { $0.traffic.average > 60 },
-            .unpowered: { $0.power.unpoweredBuildings > 0 && $0.census.cityPopulation > 0 },
-            .nuclearPower: { $0.power.nuclearPlants > 0 },
-            .fireStation: { $0.services.fireStations > 0 },
-            .policeStation: { $0.services.policeStations > 0 },
-            .emptyCity: { $0.census.cityPopulation == 0 },
-            .likedMayor: { $0.rating.value > 25 && $0.census.cityPopulation > 0 },
-            .dislikedMayor: { $0.rating.value < -25 && $0.census.cityPopulation > 0 },
-            .winter: { [12, 1, 2].contains($0.date.month) },
-            .summer: { [6, 7, 8].contains($0.date.month) },
+        let before: [String: (CitySimulation) -> Bool] = [
+            "highTaxes": { $0.budget.taxRate >= 12 },
+            "lowTaxes": { $0.budget.taxRate <= 4 && $0.census.cityPopulation > 0 },
+            "housingShortage": { $0.demand.residential > CityDemand.residentialLimit / 2 && $0.census.cityPopulation > 0 },
+            "emptyHomes": { $0.demand.residential < -CityDemand.residentialLimit / 2 },
+            "shopsWanted": { $0.demand.commercial > CityDemand.businessLimit / 2 && $0.census.cityPopulation > 0 },
+            "jobsWanted": { $0.demand.industrial > CityDemand.businessLimit / 2 && $0.census.cityPopulation > 0 },
+            "inTheRed": { $0.treasury.funds < 0 },
+            "fundsLow": { (0..<1_000).contains($0.treasury.funds) },
+            "fullTreasury": { $0.treasury.funds > 100_000 },
+            "heavyTraffic": { $0.traffic.average > 60 },
+            "unpowered": { $0.power.unpoweredBuildings > 0 && $0.census.cityPopulation > 0 },
+            "nuclearPower": { $0.power.nuclearPlants > 0 },
+            "fireStation": { $0.services.fireStations > 0 },
+            "policeStation": { $0.services.policeStations > 0 },
+            "emptyCity": { $0.census.cityPopulation == 0 },
+            "likedMayor": { $0.rating.value > 25 && $0.census.cityPopulation > 0 },
+            "dislikedMayor": { $0.rating.value < -25 && $0.census.cityPopulation > 0 },
+            "winter": { [12, 1, 2].contains($0.date.month) },
+            "summer": { [6, 7, 8].contains($0.date.month) },
         ]
-        #expect(Set(before.keys.map(\.rawValue)) == Set(NewsTrigger.games.map(\.id)))
-        #expect(HeadlineOccasion.found == Set(HeadlineOccasion.allCases).subtracting(before.keys))
+        #expect(Set(before.keys) == Set(NewsTrigger.games.map(\.id)))
 
-        var seen: [HeadlineOccasion: Set<Bool>] = [:]
+        var seen: [String: Set<Bool>] = [:]
         func compare(_ city: CitySimulation) {
-            for (occasion, held) in before {
-                let (now, then) = (occasion.holds(in: city), held(city))
-                #expect(now == then, "\(occasion)")
-                seen[occasion, default: []].insert(then)
+            for trigger in NewsTrigger.games {
+                let then = before[trigger.id]?(city)
+                #expect(trigger.holds(in: city) == then, "\(trigger.id)")
+                if let then { seen[trigger.id, default: []].insert(then) }
             }
         }
         let city = CitySimulation(map: TileMap(width: 40, height: 40, terrain: Array(repeating: .grass, count: 1600)), seed: 1, funds: 100_000)
@@ -227,7 +226,7 @@ struct ModTickerTests {
                 compare(city)
             }
         }
-        for (occasion, answers) in seen { #expect(answers.count == 2, "\(occasion)") }
+        for id in before.keys { #expect(seen[id]?.count == 2, "\(id)") }
     }
 
     // Every condition has to hold, and one that was news rests.

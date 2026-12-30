@@ -64,8 +64,11 @@ public struct GameText: Sendable {
     }
 
     /// Every text named `key`, in the table's order, for a set the game picks from.
-    public func lines<Key: TextKey>(_ key: Key) -> [String] {
-        Self.values(key, in: directory.table(for: Key.table)).map { CST.format($0, with: []) }
+    public func lines<Key: TextKey>(_ key: Key) -> [String] { lines(key.rawValue, in: Key.table) }
+
+    /// The same for a set only the game's files name, such as news that goes by a trigger.
+    func lines(_ name: String, in table: Int) -> [String] {
+        Self.values(name, in: directory.table(for: table)).map { CST.format($0, with: []) }
     }
 
     /// The text a UIScript document asks for by its table and number, or nil when there's none.
@@ -90,7 +93,7 @@ public struct GameText: Sendable {
     private static func check<Key: TextKey>(_ keys: Key.Type, in directory: CSTDirectory) -> [String] {
         guard let table = directory.table(for: Key.table) else { return ["Text table \(Key.table) is missing"] }
         return Key.allCases.flatMap { key in
-            let values = values(key, in: table)
+            let values = values(key.rawValue, in: table)
             guard !values.isEmpty else { return ["Text table \(Key.table) has no \(key.rawValue)"] }
             return values.map(placeholders).filter { $0 != key.variables }.map { found in
                 "Text table \(Key.table), \(key.rawValue): \(found) placeholders, where the game fills \(key.variables)"
@@ -98,8 +101,8 @@ public struct GameText: Sendable {
         }
     }
 
-    private static func values<Key: TextKey>(_ key: Key, in table: CSTTable?) -> [String] {
-        table?.entries.filter { $0.name == key.rawValue }.compactMap(\.value) ?? []
+    private static func values(_ name: String, in table: CSTTable?) -> [String] {
+        table?.entries.filter { $0.name == name }.compactMap(\.value) ?? []
     }
 
     // How many placeholders swift-cst finds in a value, by counting the marks it puts in them.

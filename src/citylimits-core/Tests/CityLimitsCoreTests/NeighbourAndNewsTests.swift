@@ -394,7 +394,7 @@ struct NewsTests {
 
     @Test func aDeskWithNoLinesHasNoNews() {
         let city = SimulationParityTests.scriptedTown()
-        var desk = NewsDesk(city: city, headlines: Headlines(flavour: [], populationMilestone: [], newYear: [], reactive: [.winter: []]))
+        var desk = NewsDesk(city: city, headlines: Headlines(flavour: [], populationMilestone: [], newYear: [], reactive: [.fireSigns: []]))
         var random = SeededGenerator(seed: 5)
         for _ in 0..<50 { #expect(desk.next(for: city, mayor: "Mayor", random: &random) == nil) }
     }

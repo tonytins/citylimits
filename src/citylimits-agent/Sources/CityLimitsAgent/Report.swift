@@ -46,14 +46,14 @@ enum Report {
         ])
     }
 
-    // The states a mayor would do something about, by the names the headlines have for them.
-    private static let troubles: [HeadlineOccasion] = [
-        .highTaxes, .housingShortage, .shopsWanted, .jobsWanted, .emptyHomes, .inTheRed, .fundsLow, .heavyTraffic, .firesOutOfReach, .fireFundingCut, .homesByWoods,
-    ]
+    // The states a mayor would do something about, by the names the headlines have for them: the game's news, then what its code finds.
+    static let newsOfTrouble = ["highTaxes", "housingShortage", "shopsWanted", "jobsWanted", "emptyHomes", "inTheRed", "fundsLow", "heavyTraffic"]
+    private static let troubles: [HeadlineOccasion] = [.firesOutOfReach, .fireFundingCut, .homesByWoods]
     private static let caps: [(cap: DemandCaps, message: CityMessage)] = [(.residential, .needStadium), (.commercial, .needAirport), (.industrial, .needSeaport)]
 
     private static func problems(of city: CitySimulation, _ buildings: Buildings) -> [String] {
-        troubles.filter { $0.holds(in: city) }.map(\.rawValue) + (buildings.withoutPower > 0 ? [HeadlineOccasion.unpowered.rawValue] : []) + (city.power.isBrownedOut ? [CityMessage.brownouts.rawValue] : [])
+        newsOfTrouble.filter { id in NewsTrigger.games.contains { $0.id == id && $0.holds(in: city) } }
+            + troubles.filter { $0.holds(in: city) }.map(\.rawValue) + (buildings.withoutPower > 0 ? ["unpowered"] : []) + (city.power.isBrownedOut ? [CityMessage.brownouts.rawValue] : [])
             + caps.filter { city.facilities.caps.contains($0.cap) }.map(\.message.rawValue)
     }
 

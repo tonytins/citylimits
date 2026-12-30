@@ -38,7 +38,8 @@ struct GameTextTests {
         #expect(text.lines(HeadlineText.newYear) == [])
         #expect(text.ticker().headlines.flavour == ["{city} Wins"])
         #expect(text.problems.contains("Text table 32, loading: 1 placeholders, where the game fills 0"))
-        #expect(text.problems.contains("Text table 21 has no winter"))
+        #expect(text.problems.contains("Text table 21 has no homesByWoods"))
+        #expect(text.ticker().problems.contains("The news 'winter' has no lines, so it's never told"))
     }
 
     @Test func missingTextShowsItsNameAndIsReported() {

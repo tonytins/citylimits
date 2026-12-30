@@ -23,34 +23,29 @@ public struct TickerText: Sendable {
         self.text = text
         messages = mods.messages
 
-        func set<Key: TextKey>(_ key: Key, _ silence: ModTicker.Silence, _ added: [String: [String]]) -> [String] {
-            (silence.covers(key.rawValue) ? [] : text.lines(key)) + (added[key.rawValue] ?? [])
+        func set(_ name: String, _ own: [String], _ silence: ModTicker.Silence, _ added: [String: [String]]) -> [String] {
+            (silence.covers(name) ? [] : own) + (added[name] ?? [])
         }
-        // A mod's news has only its own lines, and the game's sets have both.
-        func news(_ trigger: NewsTrigger) -> CityNewsLines {
-            CityNewsLines(trigger: trigger, lines: HeadlineOccasion(rawValue: trigger.id).map { headline($0) } ?? mods.headlines[trigger.id] ?? [])
+        func headline(_ name: String) -> [String] {
+            set(name, text.lines(name, in: HeadlineText.table), Headlines.hintNames.contains(name) ? .none : mods.silentHeadlines, mods.headlines)
         }
-        func headline<Key: TextKey>(_ key: Key) -> [String] {
-            let isHint = Headlines.hintNames.contains(key.rawValue)
-            return set(key, isHint ? .none : mods.silentHeadlines, mods.headlines)
-        }
-        func fnn(_ key: RegionNewsText) -> [String] { set(key, mods.silentFNN, mods.fnn) }
+        func fnn(_ key: RegionNewsText) -> [String] { set(key.rawValue, text.lines(key), mods.silentFNN, mods.fnn) }
 
         let own = BaseGame.bundled.stories, ownNames = own.map(\.name)
-        let stories = own.map { (mods.silentStories.covers($0.name) ? [] : $0.lines) + (mods.stories[$0.name] ?? []) }
+        let stories = own.map { set($0.name, $0.lines, mods.silentStories, mods.stories) }
         let theirs = mods.storyNames.filter { !ownNames.contains($0) }.map { mods.stories[$0] ?? [] }
+        func headline(_ key: HeadlineText) -> [String] { headline(key.rawValue) }
         headlines = Headlines(
-            flavour: headline(HeadlineText.flavour), populationMilestone: headline(HeadlineText.populationMilestone),
-            newYear: headline(HeadlineText.newYear),
-            rating: Headlines.ratingSets.compactMapValues { HeadlineText(rawValue: $0) }.mapValues { headline($0) },
-            reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.found.map { ($0, headline($0)) }),
-            news: mods.triggers.map(news),
-            stories: stories + theirs, tips: headline(HeadlineText.tip), pace: mods.pace)
+            flavour: headline(.flavour), populationMilestone: headline(.populationMilestone), newYear: headline(.newYear),
+            rating: Headlines.ratingSets.mapValues { headline($0) },
+            reactive: Dictionary(uniqueKeysWithValues: HeadlineOccasion.allCases.map { ($0, headline($0.rawValue)) }),
+            news: mods.triggers.map { CityNewsLines(trigger: $0, lines: headline($0.id)) },
+            stories: stories + theirs, tips: headline(.tip), pace: mods.pace)
         regionHeadlines = RegionHeadlines(
             founded: fnn(.founded), renamed: fnn(.renamed), milestone: fnn(.milestone), largest: fnn(.largest), passed: fnn(.passed),
             flavour: fnn(.flavour), rivals: fnn(.rivals), mayorAway: fnn(.mayorAway), pace: mods.pace)
         problems = mods.silentStories.each.subtracting(ownNames).sorted().map { "A mod silences the story '\($0)', which the game doesn't tell" }
-            + mods.triggers.filter { HeadlineOccasion(rawValue: $0.id) == nil && mods.headlines[$0.id] == nil }.map { "A mod's news '\($0.id)' has no lines, so it's never told" }
+            + mods.triggers.filter { text.lines($0.id, in: HeadlineText.table).isEmpty && mods.headlines[$0.id] == nil }.map { "The news '\($0.id)' has no lines, so it's never told" }
     }
 }
 

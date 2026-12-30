@@ -70,11 +70,12 @@ extension ModTicker {
                 try pace.change(&given)
                 given.finish()
             }
+            let sets = Headlines.setNames.union(triggers.map(\.id))
             for var silence in ticker.elements("silence") {
                 guard silence.has("headlines") || silence.has("stories") || silence.has("fnn") else {
                     throw FormatError("\(silence.path): needs headlines, stories, or fnn.")
                 }
-                silentHeadlines.names.formUnion(Self.sets(&silence, "headlines", of: Headlines.setNames, always: Headlines.hintNames, ignored))
+                silentHeadlines.names.formUnion(Self.sets(&silence, "headlines", of: sets, always: Headlines.hintNames, ignored))
                 silentStories.names.formUnion(silence.strings("stories") ?? [])
                 silentFNN.names.formUnion(Self.sets(&silence, "fnn", of: RegionHeadlines.setNames, ignored))
                 silence.finish()
@@ -97,7 +98,7 @@ extension ModTicker {
         guard SpecFormat.isValidOrdinanceId(id) else {
             throw FormatError("\(news.at("id")): '\(id)' needs 1 to 64 letters and digits, starting with a letter.")
         }
-        guard !Headlines.setNames.contains(id) || HeadlineOccasion(rawValue: id).map({ !HeadlineOccasion.found.contains($0) }) == true else {
+        guard !Headlines.setNames.contains(id) else {
             throw FormatError("\(news.at("id")): '\(id)' is a set only the game can tell when to use, so news of your own needs another id.")
         }
         guard seen.insert(id).inserted else { throw FormatError("\(news.at("id")): '\(id)' is defined twice.") }
