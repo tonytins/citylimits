@@ -40,7 +40,7 @@ The base game's locks wait for the last phase, as they change how people already
 
 - **1.1.1xx: Unlocks in full.** Phase 6 above opens it with the locks.
   - TPaw's warehouse gets a new drawing, for everyone.
-  - Milo, a lynx who tweets about the city as if he were reviewing a film, takes the place of the Ishard stories on the ticker.
+  - Milo, a lynx who tweets about how the city is made, takes the place of the Ishard stories on the ticker.
   - A yearly grant goes to a mayor the residents like, so the rating counts for something.
 - **1.1.2xx: Meet slides in from the side**, as Milestones and Neighbours do.
 
