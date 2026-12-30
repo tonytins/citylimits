@@ -8,7 +8,7 @@ TPaw's MultiPhone was such a smash hit that Draxon Tigerpaw doesn't know how to 
 
 Aside from his big shiny teeth, Draxon is basically faceless. This is both intentional and not. I've never really figured out what he actually looks like, but I also think this works in the game's favour because it leaves the player to guess.
 
-Tweets replace the Ishard filler with a new tech reviewer turned film and TV show critic, Milo, because TPaw got into the entertainment business.
+Milo, whose tweets replace the Ishard filler in 1.1, turns out to be a tech reviewer turned film and TV show critic, because TPaw got into the entertainment business.
 
 ## Features
 

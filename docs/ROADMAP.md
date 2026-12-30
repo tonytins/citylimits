@@ -1,6 +1,6 @@
 # CityLimits roadmap
 
-> **Last updated:** 2026-12-27 · **Stage:** beta
+> **Last updated:** 2026-12-29 · **Stage:** beta
 
 What's done, what's next, and what's open. How each part was checked is in the [scorecard](./scorecard.md), what players got in each version is in the [changelog](../changelog.md), and everything before 1.0 is in the [archive](./archive/README.md).
 
@@ -36,10 +36,20 @@ The base game's locks wait for the last phase, as they change how people already
 
 ## Next
 
-- **1.1: City Limits of Tomorrow.** Unlocks arrive in full, and with them [a pack that fleshes out TPaw](./design/packs/of-tomorrow/README.md), made with only what any modder gets and switched off until the player turns it on. Draxon Tigerpaw launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. TPaw's warehouse gets a new drawing for everyone.
-- **1.2: The Film Commission.** Its plan is still to be fleshed out.
+**1.1** finishes what 1.0 began, in three bands:
 
-Not planned for a release:
+- **1.1.1xx: Unlocks in full.** Phase 6 above opens it with the locks and the rewards. TPaw's warehouse gets a new drawing, for everyone.
+- **1.1.2xx: Milo.** A lynx whose tweets about the city take the place of the Ishard stories on the ticker.
+- **1.1.3xx: Meet slides in from the side**, as Milestones and Neighbours do.
+
+### Packs
+
+A pack is made with only what any modder gets, ships with the game, and is switched off until the player turns it on. Packs aren't tied to a release: each comes out with whichever version is the latest when it's ready.
+
+- **[City Limits of Tomorrow](./design/packs/of-tomorrow/README.md)** fleshes out TPaw. Draxon Tigerpaw launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. It has TPaw's Tower and Store, and more about Milo.
+- **The Film Commission.** Its plan is still to be fleshed out.
+
+### Not planned
 
 - **A warning** seconds before a disaster that strikes by chance. The simulation would have to hold the disaster back, which changes cities, saves, and online play.
 
