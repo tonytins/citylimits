@@ -107,6 +107,28 @@ struct MainMenuTests {
         #expect(option.x + option.width <= posts[1] - layout.postWidth / 2)
     }
 
+    // It's as tall as its room at most, so the options are clear of it whatever its shape.
+    @Test(arguments: windows)
+    func aModsSignHangsBetweenTheNameAndTheOptions(width: Int, height: Int, titleWidth: Int) {
+        let layout = MainMenuLayout(width: Float(width), height: Float(height), hasModSign: true)
+        let board = layout.board(titleWidth: Float(titleWidth))
+        #expect(board.y > 0 && layout.titleTop > board.y)
+        for shape: Float in [1, 3.4, 10] {
+            let sign = layout.modSign(under: board, shape: shape)
+            #expect(sign.y > board.y + board.height && layout.optionBounds(0, textWidth: 100).y >= sign.y + sign.height)
+            #expect(sign.x >= board.x && sign.x + sign.width <= board.x + board.width)
+            #expect(abs(sign.width / sign.height - shape) < 0.01)
+        }
+        // The phrases go by along the bottom, 52 pixels of it.
+        let (last, one) = (layout.optionBounds(7, textWidth: 100), layout.optionBounds(6, textWidth: 100))
+        #expect(last.y + last.height < Float(height) - 52 && one.y + one.height <= last.y)
+    }
+
+    @Test func aSignIsWiderThanItsTallAndNotHuge() {
+        #expect(MainMenu.isSignSize(1020, 300) && MainMenu.isSignSize(2048, 2048) && MainMenu.isSignSize(100, 10))
+        for (width, height) in [(0, 0), (100, 0), (100, 101), (101, 10), (2049, 300), (-1, -1)] { #expect(!MainMenu.isSignSize(width, height)) }
+    }
+
     @Test(arguments: windows)
     func theHelicopterNeverCrossesTheSign(width: Int, height: Int, titleWidth: Int) {
         let layout = MainMenuLayout(width: Float(width), height: Float(height))

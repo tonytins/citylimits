@@ -11,23 +11,40 @@ struct MainMenuLayout {
     let height: Float
     /// How far to the right of its place it all is, while it's towed in.
     var offset: Float = 0
+    /// Whether a mod's sign hangs under the game's. There's room made for it.
+    var hasModSign = false
 
     /// Whether there's room for the larger text. A smaller window has smaller text, closer together.
     var isRoomy: Bool { width >= 1000 && height >= 700 }
     var titleSize: Int { isRoomy ? 60 : 44 }
     var optionSize: Int { isRoomy ? 24 : 20 }
-    private var spacing: Float { isRoomy ? 48 : 38 }
+    private var spacing: Float { isRoomy ? (hasModSign ? 44 : 48) : 38 }
 
     /// The left of the sign's board.
     var left: Float { (width * 0.08 + offset).rounded() }
-    var titleTop: Float { (height * 0.14).rounded() }
+    var titleTop: Float { boardTop + (boardHeight / 2).rounded() - (Float(titleSize) * 0.42).rounded() }
+
+    private var boardHeight: Float { isRoomy ? 116 : 84 }
+    // Overpass' capitals sit above the middle of its line, so the board does too. Both signs go around
+    // where the one would be, as far as there's room.
+    private var boardTop: Float {
+        let alone = (height * 0.14).rounded() + (Float(titleSize) * 0.42).rounded() - (boardHeight / 2).rounded()
+        return hasModSign ? max(alone - ((modSignSize.y + gap) / 2).rounded(), (height * 0.05).rounded()) : alone
+    }
 
     /// The sign's board, around a name `titleWidth` wide.
     func board(titleWidth: Float) -> Rectangle {
-        let height: Float = isRoomy ? 116 : 84
-        // Overpass' capitals sit above the middle of its line, so the board does too.
-        let middle = titleTop + Float(titleSize) * 0.42
-        return Rectangle(x: left, y: (middle - height / 2).rounded(), width: titleWidth + (isRoomy ? 68 : 52), height: height)
+        Rectangle(x: left, y: boardTop, width: titleWidth + (isRoomy ? 68 : 52), height: boardHeight)
+    }
+
+    private let gap: Float = 6
+    /// The most room a mod's sign has.
+    var modSignSize: Vector2 { isRoomy ? Vector2(x: 340, y: 100) : Vector2(x: 255, y: 75) }
+
+    /// Where a mod's sign goes under `board`: as large as fits its room, in its own `shape`, its width over its height.
+    func modSign(under board: Rectangle, shape: Float) -> Rectangle {
+        let width = min(modSignSize.x, modSignSize.y * shape), height = width / shape
+        return Rectangle(x: board.x + ((board.width - width) / 2).rounded(), y: board.y + board.height + gap, width: width, height: height)
     }
 
     var postWidth: Float { isRoomy ? 10 : 8 }
@@ -42,7 +59,10 @@ struct MainMenuLayout {
     var optionLeft: Float { left + (isRoomy ? 68 : 48) }
 
     /// The top of the text of the option at `index`.
-    func optionTop(_ index: Int) -> Float { titleTop + (isRoomy ? 112 : 80) + Float(index) * spacing }
+    func optionTop(_ index: Int) -> Float {
+        let first = hasModSign ? boardTop + boardHeight + gap + modSignSize.y + (isRoomy ? 20 : 16) : titleTop + (isRoomy ? 112 : 80)
+        return first + Float(index) * spacing
+    }
 
     /// What a click on an option may land on: its text, `textWidth` wide, and the space around it, less
     /// the room between two for the ring around the one the keyboard is on.
@@ -113,6 +133,9 @@ final class MainMenu {
     private var tow: Tow?
     private var phrases: LoadingPhrases?
     private var helicopter = NewsHelicopter()
+    // The sign a mod hangs under the game's, and how the mods were switched when it was looked for.
+    private var modSign: Texture2D?
+    private var signsMods: ModSwitches?
     // Told once the menu is in, before anything is asked.
     private var tellsOfReset: Bool
     private var tellsOfDamage = BaseGame.bundled.problem != nil
@@ -180,6 +203,7 @@ final class MainMenu {
     func tell(_ title: String, _ problem: String) { notice.show(title, problem, in: windows) }
 
     func unload() {
+        takeModSignDown()
         load.unload()
         album.unload()
         scenarios.unload()
@@ -192,6 +216,7 @@ final class MainMenu {
         tow = phrases?.startTow()
         helicopter = NewsHelicopter()
         choice = nil
+        hangModSign()
         view.clearFocus()
         // Load Game, Scenarios, and Photo Album are dimmed while there's nothing to open.
         album.lookForPhotos()
@@ -302,6 +327,7 @@ final class MainMenu {
         if settings.settings.movingSkyline { skyline.update(GetFrameTime()) }
         // The click that ends the tow isn't also one on the menu.
         let isTowed = updateTow()
+        if signsMods != settings.settings.mods, !windows.isOpen(settingsWindow.frame) { hangModSign() }
         windows.shellTakesInput = !isTowed
         layOut()
         guard !isTowed else {
@@ -330,6 +356,39 @@ final class MainMenu {
             windows.close(front)
             if front === settingsWindow.frame { settings.save() }
         }
+    }
+
+    // Looks for the sign of the mods that are on now. One that can't be shown is logged, and the menu goes without.
+    private func hangModSign() {
+        takeModSignDown()
+        signsMods = settings.settings.mods
+        let folder = URL(fileURLWithPath: settings.mods.path)
+        guard let file = SpecFolders.sign(of: settings.mods.find(settings.settings.mods).mods, in: folder) else { return }
+        var problems: [(text: String, file: String?)] = []
+        let what = "The sign \(file.path)"
+        if var texture = loadModTexture(file.path, what, problems: &problems) {
+            if Self.isSignSize(Int(texture.width), Int(texture.height)) {
+                // It's drawn smaller than it is, where thin lines drop out without these.
+                GenTextureMipmaps(&texture)
+                SetTextureFilter(texture, .trilinear)
+                modSign = texture
+            } else {
+                problems.append(("\(what) needs to be at most \(Self.signLimit) pixels each way, and from 1 to 10 times as wide as it's tall, not \(texture.width) by \(texture.height)", nil))
+                UnloadTexture(texture)
+            }
+        }
+        for problem in problems { warn(problem.text) }
+    }
+
+    nonisolated static let signLimit = 2048
+
+    nonisolated static func isSignSize(_ width: Int, _ height: Int) -> Bool {
+        height > 0 && width <= signLimit && (height...height * 10).contains(width)
+    }
+
+    private func takeModSignDown() {
+        if let modSign { UnloadTexture(modSign) }
+        modSign = nil
     }
 
     private func open(_ item: Item) {
@@ -407,7 +466,7 @@ final class MainMenu {
     }
 
     // Where the menu goes once it's in, in the interface's units.
-    private var layout: MainMenuLayout { MainMenuLayout(width: Interface.screen.x, height: Interface.screen.y) }
+    private var layout: MainMenuLayout { MainMenuLayout(width: Interface.screen.x, height: Interface.screen.y, hasModSign: modSign != nil) }
 
     // Where the menu is in the screen's pixels, for what's drawn behind it: the tower and the helicopter.
     private var layoutBehind: MainMenuLayout {
@@ -423,6 +482,10 @@ final class MainMenu {
         let board = board(in: layout)
         for post in layout.posts(of: board) { TownSign.drawPost(x: post, from: board.y + board.height / 2, to: layout.height, width: layout.postWidth) }
         TownSign.drawBlankBoard(board)
+        if let modSign {
+            let (width, height) = (Float(modSign.width), Float(modSign.height))
+            DrawTexturePro(modSign, Rectangle(x: 0, y: 0, width: width, height: height), layout.modSign(under: board, shape: width / height), .zero, 0, .white)
+        }
     }
 
     private func titleWidth(_ layout: MainMenuLayout) -> Float {

@@ -10,6 +10,13 @@ public struct ModManifest: Hashable, Sendable {
     public var description: String?
     /// What the player can pick about it.
     public var settings: [ModSetting] = []
+    /// Where it comes among the mods, the lowest first. Between equals, it goes by id.
+    public var order = Self.standardOrder
+    /// The image it hangs under the game's sign on the main menu, by its path within the mod.
+    public var sign: String?
+
+    public static let orders = 1...999
+    public static let standardOrder = 100
 
     /// Reads a mod's `mod.xml`, which must name the folder it's in.
     public static func read(xml text: String, folder: String) throws(FormatError) -> ModManifest {
@@ -25,10 +32,27 @@ public struct ModManifest: Hashable, Sendable {
         if let description, description.count > SpecFormat.maxDescriptionLength {
             throw FormatError("\(fields.at("description")): needs at most \(SpecFormat.maxDescriptionLength) characters, not \(description.count).")
         }
+        let order = try fields.string("order").map { text throws(FormatError) in try Self.order(text, at: fields.at("order")) }
+        let sign = fields.string("sign")
+        if let sign, URL(fileURLWithPath: "/").file(within: sign) == nil {
+            throw FormatError("\(fields.at("sign")): '\(sign)' needs to be a file in the mod's folder, or in a folder within it.")
+        }
         let settings = try ModSetting.read(&fields)
         fields.finish()
         ignored.log("\(folder)/\(SpecFolders.manifest)")
-        return ModManifest(id: id, name: name, author: author, description: description, settings: settings)
+        return ModManifest(
+            id: id, name: name, author: author, description: description, settings: settings, order: order ?? standardOrder, sign: sign)
+    }
+
+    // `MOD200` is 200, and `MOD01` and `MOD1` are both 1. The game's own packs have a prefix of theirs, so a mod can't pass for one.
+    private static func order(_ text: String, at place: String) throws(FormatError) -> Int {
+        let word = text.trimmingWhitespace.uppercased()
+        if word.hasPrefix("GP") { throw FormatError("\(place): '\(text)' is for a pack that comes with the game. A mod's is MOD and a number from 1 to 999, such as MOD200.") }
+        let digits = word.dropFirst(3).utf8
+        guard word.hasPrefix("MOD"), (1...3).contains(digits.count), digits.allSatisfy({ (0x30...0x39).contains($0) }),
+            let number = Int(word.dropFirst(3)), orders.contains(number)
+        else { throw FormatError("\(place): needs MOD and a number from 1 to 999, such as MOD200, not '\(text)'.") }
+        return number
     }
 }
 
@@ -191,7 +215,7 @@ public enum SpecFolders {
         return text
     }
 
-    /// Applies every valid mod in a folder, in id order, on top of `start`. A mod with any problem
+    /// Applies every valid mod in a folder, in order, on top of `start`. A mod with any problem
     /// is skipped whole, and the problems say which and why.
     public static func loadMods(_ folder: URL, onto start: CityDefinitions) -> (definitions: CityDefinitions, problems: [String]) {
         let loaded = installedMods(folder, onto: start)
@@ -208,7 +232,7 @@ public enum SpecFolders {
     /// What a folder of mods comes to.
     typealias LoadedMods = (definitions: CityDefinitions, ticker: ModTicker, mods: [InstalledMod], problems: [String])
 
-    /// Every mod in a folder, in id order, and `start` with those applied that have no mistake and
+    /// Every mod in a folder, by its `order` and then its id, and `start` with those applied that have no mistake and
     /// are switched on. The problems are the folder's own.
     static func installedMods(
         _ folder: URL, onto start: CityDefinitions, ticker startingTicker: ModTicker = ModTicker(), switches: ModSwitches = ModSwitches()
@@ -229,25 +253,30 @@ public enum SpecFolders {
             problems.append("The mods folder holds \(mods.count) mods; only the first \(maxMods) by name are read.")
             mods = Array(mods.prefix(maxMods))
         }
-        for mod in mods {
+        // One whose mod.xml can't be read goes among those that don't say.
+        let read = mods.map { mod in (mod: mod, manifest: Result { () throws(FormatError) in try readManifest(mod) }) }
+        func order(_ mod: (mod: URL, manifest: Result<ModManifest, FormatError>)) -> Int { (try? mod.manifest.get().order) ?? ModManifest.standardOrder }
+        // They're by name already, which stays so between equals.
+        let ordered = read.enumerated().sorted { (order($0.element), $0.offset) < (order($1.element), $1.offset) }.map(\.element)
+        for (mod, reading) in ordered {
             let name = mod.lastPathComponent, scriptFile = mod.appendingPathComponent(script)
             let hasScript = FileManager.default.fileExists(atPath: scriptFile.path)
             var info: ModManifest?
             do throws(FormatError) {
                 guard switches.mods, !switches.off.contains(name) else {
-                    info = try? readManifest(mod)
+                    info = try? reading.get()
                     installed.append(InstalledMod(folder: name, info: info, state: .off, hasScript: hasScript))
                     continue
                 }
-                let manifest = try readManifest(mod)
+                let manifest = try reading.get()
                 info = manifest
                 var applied = try applying(mod, to: definitions, ticker, over: GameContent.baseGameFolders.contains(name) ? .bundled : nil)
                 let source = hasScript && switches.scripts ? try readBounded(scriptFile) : nil
                 let parts = source == nil ? [:] : try scriptParts(of: mod)
                 let added = ModAdditions(in: applied.definitions).subtracting(ModAdditions(in: definitions))
-                // One with nothing but lines for the ticker leaves a city as it is, so no city keeps it. One
+                // One with nothing but lines for the ticker or a sign leaves a city as it is, so no city keeps it. One
                 // whose script is switched off is there all the same, so a city keeps what it remembers.
-                if applied.definitions != definitions || applied.ticker == ticker || hasScript {
+                if applied.definitions != definitions || hasScript || (applied.ticker == ticker && manifest.sign == nil) {
                     applied.definitions.mods.append(AppliedMod(
                         id: manifest.id, name: manifest.name, version: nil, author: manifest.author,
                         added: added, script: source, scriptParts: parts,
@@ -260,6 +289,12 @@ public enum SpecFolders {
             }
         }
         return (definitions, ticker, installed, problems)
+    }
+
+    /// The sign to hang under the game's on the main menu: that of the last mod that's on and has one.
+    public static func sign(of mods: [InstalledMod], in folder: URL) -> URL? {
+        guard let mod = mods.last(where: { $0.state == .on && $0.info?.sign != nil }), let sign = mod.info?.sign else { return nil }
+        return folder.appendingPathComponent(mod.folder).file(within: sign)
     }
 
     /// Definitions and a ticker with a folder's spec files on top, and then the words in its tables.

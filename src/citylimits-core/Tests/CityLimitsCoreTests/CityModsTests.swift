@@ -61,6 +61,74 @@ struct CityModsTests {
         #expect(definitions.mods.map(\.added) == [Self.left, ModAdditions(zoneTypes: ["flats"])])
     }
 
+    private static func folder(_ mods: [(id: String, attributes: String, xml: String?)], _ body: (URL) throws -> Void) throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("mod-order-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for mod in mods {
+            let place = folder.appendingPathComponent(mod.id)
+            try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+            try "<mod version=\"1\" id=\"\(mod.id)\" name=\"\(mod.id)\" \(mod.attributes)/>".write(to: place.appendingPathComponent("mod.xml"), atomically: true, encoding: .utf8)
+            try mod.xml?.write(to: place.appendingPathComponent("all.xml"), atomically: true, encoding: .utf8)
+        }
+        try body(folder)
+    }
+
+    @Test func modsGoByTheirOrderAndThenTheirIDs() throws {
+        func zone(_ price: Int) -> String { "<definitions version=\"1\"><zone id=\"commercial\" price=\"\(price)\"/></definitions>" }
+        let mods = [
+            ("a", #"order="MOD200""#, zone(1)), ("b", "", zone(2)), ("c", #"order="mod7""#, zone(3)), ("d", #"order=" MOD100 ""#, zone(4)), ("e", #"order="MOD007""#, zone(5)),
+        ]
+        try Self.folder(mods.map { ($0.0, $0.1, $0.2) }) { folder in
+            let (definitions, problems) = SpecFolders.loadMods(folder, onto: .base)
+            #expect(problems == [])
+            #expect(definitions.mods.map(\.id) == ["c", "e", "b", "d", "a"])
+            // The last has its way.
+            #expect(definitions.zones[.commercial]?.price == 1)
+            // One that's off keeps its place in the list.
+            let listed = SpecFolders.installedMods(folder, onto: .base, switches: ModSwitches(off: ["e"])).mods
+            #expect(listed.map(\.folder) == ["c", "e", "b", "d", "a"] && listed[1].state == .off)
+        }
+    }
+
+    @Test func zerosInFrontOfAnOrderDontCount() throws {
+        for (order, number) in [("MOD1", 1), ("MOD01", 1), ("MOD001", 1), ("MOD20", 20), ("MOD020", 20), ("MOD999", 999)] {
+            #expect(try ModManifest.read(xml: "<mod version=\"1\" id=\"a\" name=\"A\" order=\"\(order)\"/>", folder: "a").order == number)
+        }
+    }
+
+    @Test func anOrderThatIsntAModsIsRefused() throws {
+        for order in ["GP01", "GP1", "gp1"] {
+            #expect(throws: FormatError("line 1, <mod> order: '\(order)' is for a pack that comes with the game. A mod's is MOD and a number from 1 to 999, such as MOD200.")) {
+                try ModManifest.read(xml: "<mod version=\"1\" id=\"a\" name=\"A\" order=\"\(order)\"/>", folder: "a")
+            }
+        }
+        for order in ["", "200", "MOD", "MOD0", "MOD1000", "MOD-1", "MOD+1", "MOD 1", "EP01", "MOD٣"] {
+            #expect(throws: FormatError("line 1, <mod> order: needs MOD and a number from 1 to 999, such as MOD200, not '\(order)'.")) {
+                try ModManifest.read(xml: "<mod version=\"1\" id=\"a\" name=\"A\" order=\"\(order)\"/>", folder: "a")
+            }
+        }
+    }
+
+    // It's for show, so a city never hears of a mod with nothing else.
+    @Test func theLastModOnWithASignHangsIt() throws {
+        let mods: [(id: String, attributes: String, xml: String?)] = [("a", #"sign="art/a.png" order="MOD300""#, nil), ("b", #"sign="b.png""#, nil), ("c", "", Self.other)]
+        try Self.folder(mods) { folder in
+            func sign(off: Set<String> = [], all: Bool = true) -> String? {
+                let mods = SpecFolders.installedMods(folder, onto: .base, switches: ModSwitches(mods: all, off: off)).mods
+                return SpecFolders.sign(of: mods, in: folder).map { $0.path.replacing(folder.standardizedFileURL.path, with: "") }
+            }
+            #expect(sign() == "/a/art/a.png")
+            #expect(sign(off: ["a"]) == "/b/b.png")
+            #expect(sign(off: ["a", "b"]) == nil && sign(all: false) == nil)
+            #expect(SpecFolders.loadMods(folder, onto: .base).definitions.mods.map(\.id) == ["c"])
+        }
+        for path in ["../a.png", "/etc/a.png", ""] {
+            #expect(throws: FormatError("line 1, <mod> sign: '\(path)' needs to be a file in the mod's folder, or in a folder within it.")) {
+                try ModManifest.read(xml: "<mod version=\"1\" id=\"a\" name=\"A\" sign=\"\(path)\"/>", folder: "a")
+            }
+        }
+    }
+
     // With the game's own files missing, Remove from City would take its buildings out for good.
     @Test func whatTheGameAddsIsNeverAMissingMods() throws {
         // One that isn't in the list would be taken for a mod's. The list may name more.

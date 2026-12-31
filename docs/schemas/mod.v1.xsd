@@ -5,6 +5,10 @@
   <xs:simpleType name="settingWords">
     <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="32"/></xs:restriction>
   </xs:simpleType>
+  <!-- Where a mod comes among the others, the lowest first. MOD01 is MOD1. GP and a number is for the packs that come with the game. -->
+  <xs:simpleType name="modOrder">
+    <xs:restriction base="xs:string"><xs:pattern value="MOD0*[1-9][0-9]{0,2}"/><xs:maxLength value="6"/></xs:restriction>
+  </xs:simpleType>
   <xs:element name="mod">
     <xs:complexType>
       <xs:sequence>
@@ -32,6 +36,10 @@
       <xs:attribute name="id" type="id" use="required"/>
       <xs:attribute name="name" type="words" use="required"/>
       <xs:attribute name="author" type="words"/>
+      <!-- MOD100 when left out. Added in 1.1.1xx. -->
+      <xs:attribute name="order" type="modOrder"/>
+      <!-- An image to hang under the game's sign on the main menu, by its path within the mod. Added in 1.1.1xx. -->
+      <xs:attribute name="sign" type="xs:string"/>
     </xs:complexType>
   </xs:element>
 </xs:schema>

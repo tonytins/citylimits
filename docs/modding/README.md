@@ -16,6 +16,7 @@ A mod can:
 - **Bring [a script](./scripts.md)** that hears what happens in the city, gives it orders, has things going in it, such as a festival with a line in the budget, and speaks to the mayor with headlines, questions, and a window of its own. It can have settings for the player to pick.
 - **Change the neighbours**: the towns next door, what they pay and charge for power, and what their mayors look like and say, or add towns of your own.
 - **Add public services**, such as education or health, which your buildings provide, with a line in the budget and a map in the data views.
+- **Hang [a sign](#a-sign-of-your-own)** under the game's own on the main menu.
 
 It can't change how the city itself works. [Tuning mods](./tuning.md) lists everything a mod can set and the limits on each value.
 
@@ -107,9 +108,28 @@ Every mod needs one. It names the mod; the changes go in the other files.
 | `id` | yes | The mod's id: lowercase letters, digits, and single hyphens, such as `cheap-commerce`. The mod's folder must have the same name |
 | `name` | yes | The mod's name, 1 to 80 characters |
 | `author` | no | Who made it, 1 to 80 characters. A region that uses the mod keeps this with it |
+| `order` | no | Where the mod comes among the others, from `MOD1` to `MOD999`. Zeros in front don't count, so `MOD01` is `MOD1`. It's `MOD100` when left out. See [How mods are applied](#how-mods-are-applied) |
+| `sign` | no | The path of a PNG in the mod's folder, such as `art/sign.png`, for [a sign of your own](#a-sign-of-your-own) |
 | `requires` | no | For later: parts of the format a mod can't do without. There are none yet, so a mod that names one is skipped, with a message |
 | `<description>` | no | What the mod does, up to 500 characters |
 | `<setting>` | no | Something the player picks, for [the mod's script](./scripts.md#settings). 8 at most |
+
+### A sign of your own
+
+The main menu has the game's name on a road sign, and a mod can hang its own sign under it:
+
+```xml
+<mod version="1" id="cheap-commerce" name="Cheap commerce" sign="art/sign.png"/>
+```
+
+The sign is a PNG you draw whole, its board and all. What's transparent in it shows the skyline behind.
+
+- It's fitted into 340 by 100 units, or 255 by 75 in a small window, and keeps its shape. Draw it at 1020 by 300 pixels, so it's sharp at the largest interface size.
+- It has to be from 1 to 10 times as wide as it's tall, and at most 2048 pixels each way.
+- There's room for one. When several mods have a sign, the last in [their order](#how-mods-are-applied) hangs.
+- It's for show. A city doesn't keep it, and a mod with nothing else doesn't count as one of a city's mods.
+
+If the image is missing or the wrong size, the menu goes without it, the log says why, and the rest of the mod works.
 
 ### Mods written in JSON
 
@@ -117,7 +137,7 @@ Mods made for 0.5, with a `mod.json` and files such as `zones.json`, stopped wor
 
 ## How mods are applied
 
-- **In order of id.** Mods apply one after another, sorted by id, each on top of the last. When two mods change the same value, the one whose id comes later wins.
+- **In order.** Mods apply one after another, each on top of the last, from `MOD1` to `MOD999` by the `order` in their `mod.xml`. Those with the same number go by id, and one that doesn't say is `MOD100`. When two mods change the same value, the later one wins, so give yours a high number, such as `MOD200`, if it's meant to go over others. `GP` and a number, such as `GP01` or `GP1`, is for packs that come with the game, and a mod that uses it is skipped, with a message. Versions before 1.1 ignore `order` and go by id alone.
 - **Checked first.** Every file is checked before the game uses it, and every number must be within its limits. Files over 1 MiB are refused, and at most 64 mods are read.
 - **Unknown parts are ignored.** An element or attribute the game doesn't know, because it's misspelt or meant for a later version, is left out and named in the log; the rest of the mod still works. If a change does nothing, look there first, or check the file in an editor, whose schema catches misspellings as you type.
 - **Only those switched on.** One switched off in Settings is left out, with no window too: `--headless` and `citylimits-server` read the same switches, kept in `settings.json` as `ModsOff`, with `Mods` and `Scripts` for the two over them all. A mod that builds on it, such as one that words an ordinance it adds, is skipped until it's back on.
@@ -169,7 +189,7 @@ The definitions live in `src/citylimits-core/Sources/CityLimitsCore/Definitions/
 - `ModText.swift` reads a mod's tables of words (`ModTable`), and puts them in the definitions after its XML, so a region's rules carry them.
 - `ModTicker`, in `src/citylimits-core/Sources/CityLimitsCore/News/ModTicker.swift`, reads what a mod has the ticker say, apart from the definitions, as no city or region keeps it. `TickerText`, in `CityLimitsText`, puts it together with the game's own lines. `NewsTrigger.games` and `TickerPace`, in `Headlines.swift`, are what the game goes by, from `Common/news/ticker.xml`. `taking(_:brings:over:)` has a copy of `news` replace what it changed. An occasion only code can find is in `HeadlineOccasion`.
 - `XMLFields`, in `src/citylimits-core/Sources/CityLimitsCore/Formats/XML.swift`, gives a file's values by name, and keeps what wasn't read, for the log.
-- `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); copies the base game's folders into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod in id order and returning the problems it found (`loadMods`). `installedMods` also says which are on, off, or skipped, for the settings' Mods page.
+- `SpecFolders.swift` reads a mod's `mod.xml` (`ModManifest`), and finds a folder's spec files, however deep, in path order (`read`); copies the base game's folders into `common/` once for each build, by the stamp in `version.txt` (`refreshBase`), and applies them without counting them as a mod (`loadBase`); and reads a mods folder, applying each valid mod by its `order` and then its id, and returning the problems it found (`loadMods`). `installedMods` also says which are on, off, or skipped, for the settings' Mods page.
 - `RulesFile.swift` writes definitions whole, zone types and mods included, as the one file a region keeps, and reads it back. `RegionRules`, in `citylimits-network`, gathers and checks the art that goes with it.
 - The game reads the folders `GameFolders` works out (`src/citylimits-core/Sources/CityLimitsCore/Settings/GameFolders.swift`, whose `installed(build:mods:switches:)` does all of the above): `common/` in the config folder, then `Documents/CityLimits/Mods`, or both beside the executable in a portable copy. A new city, a saved city opened, and `--headless` use them; `ScenarioRunner` and the challenges never do.
 
