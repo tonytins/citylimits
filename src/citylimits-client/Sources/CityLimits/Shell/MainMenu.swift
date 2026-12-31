@@ -16,30 +16,29 @@ struct MainMenuLayout {
 
     /// Whether there's room for the larger text. A smaller window has smaller text, closer together.
     var isRoomy: Bool { width >= 1000 && height >= 700 }
-    var titleSize: Int { isRoomy ? 60 : 44 }
     var optionSize: Int { isRoomy ? 24 : 20 }
     private var spacing: Float { isRoomy ? (hasModSign ? 44 : 48) : 38 }
+    // What a smaller window has of the larger one's signs.
+    private var share: Float { isRoomy ? 1 : 0.75 }
+
+    /// The measures of the sign's board, which is lower with another under it.
+    var sign: TownSign.Board { (hasModSign ? TownSign.Board.overAnother : .alone).scaled(by: share) }
 
     /// The left of the sign's board.
     var left: Float { (width * 0.08 + offset).rounded() }
-    var titleTop: Float { boardTop + (boardHeight / 2).rounded() - (Float(titleSize) * 0.42).rounded() }
-
-    private var boardHeight: Float { isRoomy ? 116 : 84 }
-    // Overpass' capitals sit above the middle of its line, so the board does too. Both signs go around
-    // where the one would be, as far as there's room.
+    // Two signs go around where the middle of one would be, as far as there's room.
     private var boardTop: Float {
-        let alone = (height * 0.14).rounded() + (Float(titleSize) * 0.42).rounded() - (boardHeight / 2).rounded()
-        return hasModSign ? max(alone - ((modSignSize.y + gap) / 2).rounded(), (height * 0.05).rounded()) : alone
+        let signs = hasModSign ? sign.height + gap + modSignSize.y : sign.height
+        return max(height * 0.14 + 14 * share - signs / 2, height * 0.048).rounded()
     }
+    var titleTop: Float { sign.textTop(y: boardTop) }
 
     /// The sign's board, around a name `titleWidth` wide.
-    func board(titleWidth: Float) -> Rectangle {
-        Rectangle(x: left, y: boardTop, width: titleWidth + (isRoomy ? 68 : 52), height: boardHeight)
-    }
+    func board(titleWidth: Float) -> Rectangle { sign.bounds(x: left, y: boardTop, textWidth: titleWidth) }
 
     private let gap: Float = 6
     /// The most room a mod's sign has.
-    var modSignSize: Vector2 { isRoomy ? Vector2(x: 340, y: 100) : Vector2(x: 255, y: 75) }
+    var modSignSize: Vector2 { Vector2(x: 354 * share, y: 104 * share) }
 
     /// Where a mod's sign goes under `board`: as large as fits its room, in its own `shape`, its width over its height.
     func modSign(under board: Rectangle, shape: Float) -> Rectangle {
@@ -47,21 +46,13 @@ struct MainMenuLayout {
         return Rectangle(x: board.x + ((board.width - width) / 2).rounded(), y: board.y + board.height + gap, width: width, height: height)
     }
 
-    var postWidth: Float { isRoomy ? 10 : 8 }
-
-    /// The middles of the posts that hold `board` up.
-    func posts(of board: Rectangle) -> [Float] {
-        let inset: Float = isRoomy ? 38 : 26
-        return [board.x + inset, board.x + board.width - inset]
-    }
-
     /// Where the options' text starts, clear of the first post.
-    var optionLeft: Float { left + (isRoomy ? 68 : 48) }
+    var optionLeft: Float { left + (70 * share).rounded() }
 
     /// The top of the text of the option at `index`.
     func optionTop(_ index: Int) -> Float {
-        let first = hasModSign ? boardTop + boardHeight + gap + modSignSize.y + (isRoomy ? 20 : 16) : titleTop + (isRoomy ? 112 : 80)
-        return first + Float(index) * spacing
+        let foot = boardTop + sign.height + (hasModSign ? gap + modSignSize.y : 0)
+        return (foot + 40 * share).rounded() + Float(index) * spacing
     }
 
     /// What a click on an option may land on: its text, `textWidth` wide, and the space around it, less
@@ -430,7 +421,7 @@ final class MainMenu {
         view.setStyle(layout.isRoomy ? nil : "smallMenuTitle", named: "name")
         let board = board(in: layout), width = titleWidth(layout)
         view.setBounds(
-            Rectangle(x: (board.x + (board.width - width) / 2).rounded(), y: layout.titleTop, width: width, height: Float(layout.titleSize)), named: "name")
+            Rectangle(x: (board.x + (board.width - width) / 2).rounded(), y: layout.titleTop, width: width, height: Float(layout.sign.lettering)), named: "name")
         for (index, item) in Item.allCases.enumerated() {
             let width = Interface.theme.textWidth(of: view.text(named: item.rawValue) ?? "", size: layout.optionSize)
             view.setStyle(layout.isRoomy ? nil : "smallMenuItem", named: item.rawValue)
@@ -482,7 +473,7 @@ final class MainMenu {
         var layout = layout
         layout.offset = (tow?.offset ?? 0).rounded()
         let board = board(in: layout)
-        for post in layout.posts(of: board) { TownSign.drawPost(x: post, from: board.y + board.height / 2, to: layout.height, width: layout.postWidth) }
+        for post in layout.sign.posts(of: board) { TownSign.drawPost(x: post, from: board.y + board.height / 2, to: layout.height, width: layout.sign.postWidth) }
         TownSign.drawBlankBoard(board)
         if let modSign {
             let (width, height) = (Float(modSign.width), Float(modSign.height))
@@ -491,7 +482,7 @@ final class MainMenu {
     }
 
     private func titleWidth(_ layout: MainMenuLayout) -> Float {
-        Float(Interface.signTheme.textWidth(of: view.text(named: "name") ?? "", size: layout.titleSize))
+        Float(Interface.signTheme.textWidth(of: view.text(named: "name") ?? "", size: layout.sign.lettering))
     }
 
     private func draw() {

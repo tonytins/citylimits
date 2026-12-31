@@ -16,7 +16,7 @@
   <Font name="bold" path="fonts/Figtree-Bold.ttf" size="28"/>
   <!-- Overpass, after the lettering on highway signs, for the town's sign. It's under the same licence,
        in fonts/OFL-Overpass.txt. -->
-  <Font name="sign" path="fonts/Overpass-Bold.ttf" size="64"/>
+  <Font name="sign" path="fonts/Overpass-Bold.ttf" size="76"/>
   <Fonts default="medium" title="bold"/>
 
   <!-- What a window says, by how much it matters. largeFigure is for the one thing a window is
@@ -90,8 +90,8 @@
   <Style name="wayText" textColor="#DCE3FA" fontSize="body"/>
 
   <!-- The main menu, over the sky. The small ones are for a small window. -->
-  <Style name="menuTitle" textColor="#FFFFFF" font="sign" fontSize="60"/>
-  <Style name="smallMenuTitle" textColor="#FFFFFF" font="sign" fontSize="44"/>
+  <Style name="menuTitle" textColor="#FFFFFF" font="sign" fontSize="76"/>
+  <Style name="smallMenuTitle" textColor="#FFFFFF" font="sign" fontSize="57"/>
   <Style name="menuItem" textColor="#E4E8EE" highlightedTextColor="#FFD84A" selectedTextColor="#FFD84A" disabledTextColor="#969EAA" backgroundColor="#00000000" borderColor="#00000000" fontSize="24"/>
   <Style name="smallMenuItem" textColor="#E4E8EE" highlightedTextColor="#FFD84A" selectedTextColor="#FFD84A" disabledTextColor="#969EAA" backgroundColor="#00000000" borderColor="#00000000" fontSize="20"/>
   <Style name="onSky" textColor="#E4E8EE" fontSize="12"/>

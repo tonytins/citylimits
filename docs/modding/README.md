@@ -124,7 +124,7 @@ The main menu has the game's name on a road sign, and a mod can hang its own sig
 
 The sign is a PNG you draw whole, its board and all. What's transparent in it shows the skyline behind.
 
-- It's fitted into 340 by 100 units, or 255 by 75 in a small window, and keeps its shape. Draw it at 1020 by 300 pixels, so it's sharp at the largest interface size.
+- It's fitted into 354 by 104 units, just inside the game's sign, or 266 by 78 in a small window, and keeps its shape. Draw it at 1020 by 300 pixels, so it's sharp at the largest interface size.
 - It has to be from 1 to 10 times as wide as it's tall, and at most 2048 pixels each way.
 - There's room for one. When several mods have a sign, the last in [their order](#how-mods-are-applied) hangs.
 - It's for show. A city doesn't keep it, and a mod with nothing else doesn't count as one of a city's mods.

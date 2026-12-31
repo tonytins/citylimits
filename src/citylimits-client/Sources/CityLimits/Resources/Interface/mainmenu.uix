@@ -16,7 +16,7 @@
   <String name="aboutLabel" table="3" index="20"/>
   <String name="quitLabel" table="3" index="7"/>
 
-  <Text name="name" x="102" y="101" width="400" height="60" string="nameLabel" style="menuTitle"/>
+  <Text name="name" x="102" y="101" width="400" height="76" string="nameLabel" style="menuTitle"/>
 
   <Button name="newGame" x="90" y="204" width="180" height="42" string="newGameLabel" style="menuItem"/>
   <Button name="loadGame" x="90" y="252" width="180" height="42" string="loadGameLabel" style="menuItem"/>

@@ -92,19 +92,19 @@ struct MainMenuTests {
         #expect(after(.quit, open: []) == nil)
     }
 
-    // The name is about 294 pixels wide at its larger size, and 216 at its smaller.
-    private static let windows = [(800, 600, 216), (1280, 720, 294), (3840, 2160, 294), (2560, 620, 216), (800, 1400, 216)]
+    // The name is about 293 pixels wide at its larger size, and 220 at its smaller.
+    private static let windows = [(800, 600, 220), (1280, 720, 293), (3840, 2160, 293), (2560, 620, 220), (800, 1400, 220)]
 
     @Test(arguments: windows)
     func theOptionsAreBetweenThePostsAndUnderTheSign(width: Int, height: Int, titleWidth: Int) {
         let layout = MainMenuLayout(width: Float(width), height: Float(height))
-        let board = layout.board(titleWidth: Float(titleWidth)), posts = layout.posts(of: board)
+        let board = layout.board(titleWidth: Float(titleWidth)), posts = layout.sign.posts(of: board)
         #expect(board.y > 0)
         // Photo Album is the widest, about 136 pixels at the larger size and 113 at the smaller.
         let option = layout.optionBounds(0, textWidth: layout.isRoomy ? 136 : 113)
         #expect(option.y >= board.y + board.height)
-        #expect(option.x >= posts[0] + layout.postWidth / 2)
-        #expect(option.x + option.width <= posts[1] - layout.postWidth / 2)
+        #expect(option.x >= posts[0] + layout.sign.postWidth / 2)
+        #expect(option.x + option.width <= posts[1] - layout.sign.postWidth / 2)
     }
 
     // It's as tall as its room at most, so the options are clear of it whatever its shape.
@@ -122,6 +122,15 @@ struct MainMenuTests {
         // The phrases go by along the bottom, 52 pixels of it.
         let (last, one) = (layout.optionBounds(7, textWidth: 100), layout.optionBounds(6, textWidth: 100))
         #expect(last.y + last.height < Float(height) - 52 && one.y + one.height <= last.y)
+    }
+
+    // As in the mock-up: the game's sign and one hung under it are about as tall as each other.
+    @Test func twoSignsAreAMatch() {
+        for (width, height, titleWidth) in Self.windows {
+            let layout = MainMenuLayout(width: Float(width), height: Float(height), hasModSign: true)
+            let board = layout.board(titleWidth: Float(titleWidth)), sign = layout.modSign(under: board, shape: 3.4)
+            #expect(abs(board.height - sign.height) <= 3 && abs(board.width - sign.width) <= 20)
+        }
     }
 
     @Test func aSignIsWiderThanItsTallAndNotHuge() {

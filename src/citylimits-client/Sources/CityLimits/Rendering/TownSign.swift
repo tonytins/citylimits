@@ -29,6 +29,39 @@ enum TownSign {
         }
     }
 
+    /// A board's measures, for a sign with one line on it. It's as wide as its words make it. It needs no window.
+    struct Board {
+        let height: Float
+        /// The size of the words on it.
+        let lettering: Int
+        /// The room on either side of the words.
+        let margin: Float
+        let postWidth: Float
+        /// How far in from its sides the middles of the posts are.
+        let postInset: Float
+
+        /// For a sign that's alone on its posts.
+        static let alone = Board(height: 126, lettering: 76, margin: 38, postWidth: 10, postInset: 39)
+        /// For one with another sign hung under it.
+        static let overAnother = Board(height: 106, lettering: 76, margin: 38, postWidth: 10, postInset: 39)
+
+        /// The same board, `share` of its size.
+        func scaled(by share: Float) -> Board {
+            Board(
+                height: (height * share).rounded(), lettering: Int(Float(lettering) * share), margin: (margin * share).rounded(),
+                postWidth: (postWidth * share).rounded(), postInset: (postInset * share).rounded())
+        }
+
+        /// Where the board goes around words `textWidth` wide.
+        func bounds(x: Float, y: Float, textWidth: Float) -> Rectangle { Rectangle(x: x, y: y, width: textWidth + margin * 2, height: height) }
+
+        /// The top of the words on a board whose own top is `y`. Overpass' capitals sit above the middle of its line.
+        func textTop(y: Float) -> Float { (y + height / 2 - Float(lettering) * 0.42).rounded() }
+
+        /// The middles of the posts that hold up a board at `bounds`.
+        func posts(of bounds: Rectangle) -> [Float] { [bounds.x + postInset, bounds.x + bounds.width - postInset] }
+    }
+
     private static let scale: Float = 0.8
     private static let rows: [(row: SkylineRow, color: Color)] = [
         (SkylineRow(.init(seed: 5, width: 900, heights: 90...200, widths: 38...82, lit: 0)), Palette.skylineFar),
