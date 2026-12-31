@@ -371,6 +371,8 @@ final class MainMenu {
                 // It's drawn smaller than it is, where thin lines drop out without these.
                 GenTextureMipmaps(&texture)
                 SetTextureFilter(texture, .trilinear)
+                // Or the top edge shows as a line along a clear bottom one.
+                SetTextureWrap(texture, .clamp)
                 modSign = texture
             } else {
                 problems.append(("\(what) needs to be at most \(Self.signLimit) pixels each way, and from 1 to 10 times as wide as it's tall, not \(texture.width) by \(texture.height)", nil))

@@ -1,4 +1,10 @@
-# CityLimits Changelog
+# City Limits Changelog
+
+## 1.1.122
+
+- **The game is called City Limits now**, with a space, wherever you read its name. Your cities, settings, and folders stay where they are.
+- **The title screen has a town's road sign**, like the one in Milestones, with the menu between its posts.
+- **For modders:** [`sign`](docs/modding/README.md#a-sign-of-your-own) in `mod.xml` hangs an image of yours under the game's sign. [`order`](docs/modding/README.md#how-mods-are-applied), from `MOD1` to `MOD999`, says where your mod comes among the others. Mods that don't say still go by id.
 
 ## 1.1.117
 

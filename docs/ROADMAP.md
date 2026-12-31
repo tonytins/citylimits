@@ -19,7 +19,7 @@ A release is split into [feature bands](../AGENTS.md#versions-and-feature-bands)
 | 1.0.5xx | [Scripts](./modding/scripts.md) for mods, in Lua, and solar panels |
 | 1.0.6xx | Scripts that see, change, and say more, and the base game laid out as mods are. It ended on the packages moving into `src/`, [a page for the lore](./verse.md), and advisors who speak up only when they've a stake |
 | 1.0.7xx | [Unlocks](./modding/tuning.md#unlocks), for mods to use first: buildings and cash a city earns as it grows. Every building on one shelf, Milestones and Neighbours in from the side, and deals a mayor can start |
-| 1.1.1xx | Unlocks in full: the stadium, the airport, and the seaport start out locked. A rating that counts for something, with a yearly grant, and a warehouse that weighs on it. Milo on the ticker, the bar in the middle of the screen, and a new drawing for TPaw's warehouse |
+| 1.1.1xx | Unlocks in full: the stadium, the airport, and the seaport start out locked. A rating that counts for something, with a yearly grant, and a warehouse that weighs on it. Milo on the ticker, the bar in the middle of the screen, and a new drawing for TPaw's warehouse. It was opened again to put the game's new name, City Limits, on a road sign on the main menu, where a mod can [hang a sign of its own](./modding/README.md#a-sign-of-your-own) |
 
 The phases of 1.0's bands up to 1.0.6xx are in [the archive](./archive/roadmap-0.9.md#10-a-new-cycle-up-to-106xx) too.
 
@@ -39,9 +39,9 @@ The reward buildings come once they're drawn, in whichever version is next. Twee
 
 ### Packs
 
-A pack is made with only what any modder gets, ships with the game, and is switched off until the player turns it on. Packs aren't tied to a release: each comes out with whichever version is the latest when it's ready.
+A pack is made with only what any modder gets, ships with the game, and is switched off until the player turns it on. They load before mods, in the order they came out: `GP01`, then `GP02`. The game doesn't read those yet, and will with the first pack. Packs aren't tied to a release: each comes out with whichever version is the latest when it's ready.
 
-- **[City Limits of Tomorrow](./design/packs/of-tomorrow/README.md)** fleshes out TPaw. Draxon Tigerpaw launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. It has TPaw's Tower and Store. It's also Milo's story: he reviews TPaw's gadgets, then its films. 1.1 doesn't wait for it.
+- **[City Limits of Tomorrow](./design/packs/of-tomorrow/README.md)** fleshes out TPaw. Draxon Tigerpaw launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. It has TPaw's Tower and Store. Its sign, a phone, is drawn, and hangs under the game's on the main menu. It's also Milo's story: he reviews TPaw's gadgets, then its films. 1.1 doesn't wait for it.
 - **The Film Commission**, after City Limits of Tomorrow, with Milo as a full-time critic. Its plan is still to be fleshed out.
 
 ### Not planned
