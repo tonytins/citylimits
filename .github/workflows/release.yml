@@ -1,0 +1,99 @@
+# Builds the packages players download, and puts them in a draft release. It's started by hand, from the
+# Actions page, and nobody else sees the draft until it's published.
+
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    # A package needs the glibc it was built with, or newer, so it's built on an older system: Ubuntu 22.04.
+    container: public.ecr.aws/docker/library/swift:6.3-jammy
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The version and the credits come from the history.
+          fetch-depth: 0
+      - name: Trust the checkout
+        run: git config --global --add safe.directory '*'
+      - name: Install what the game and its packages are built with
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            curl file binutils desktop-file-utils libxml2-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev libgl1-mesa-dev
+      - run: packaging/linux/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/release/*
+          retention-days: 1
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: packaging/macos/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/release/*
+          retention-days: 1
+          if-no-files-found: error
+
+  release:
+    needs: [linux, macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Make the draft
+        shell: bash
+        run: |
+          fail() { echo "::error::$*"; exit 1; }
+          cd packages
+          ls -lh
+          archive="$(echo citylimits-*-linux-x86_64.tar.gz)"
+          version="${archive#citylimits-}"
+          version="${version%-linux-x86_64.tar.gz}"
+          files=("$archive" "citylimits-$version-linux-x86_64.AppImage" "citylimits-$version-macos-universal.zip")
+          for file in "${files[@]}"; do
+            [[ -f "$file" ]] || fail "There's no $file, so a package is missing or the versions differ."
+          done
+
+          # Drafts are listed too, and have no tag until they're published.
+          taken="$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')"
+          if grep -qxF "v$version" <<<"$taken"; then fail "v$version has a release or a draft already."; fi
+
+          cat >../notes.md <<NOTES
+          | For | Download |
+          | --- | --- |
+          | Linux | \`${files[1]}\`: make it executable, then run it |
+          | Linux, as a folder | \`${files[0]}\` |
+          | macOS 15 or later, Apple silicon and Intel | \`${files[2]}\` |
+
+          On Linux, it needs glibc 2.35 or newer, as in Ubuntu 22.04 and Debian 12, on x86-64.
+
+          macOS stops the app the first time, since it isn't signed with an Apple developer account. Try to open it once, then go to System Settings, Privacy & Security, and choose Open Anyway.
+
+          What's new is in [the changelog](https://github.com/$GH_REPO/blob/$GITHUB_SHA/changelog.md).
+          NOTES
+          gh release create "v$version" "${files[@]}" --draft --target "$GITHUB_SHA" \
+            --title "City Limits $version" --notes-file ../notes.md

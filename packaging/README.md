@@ -14,6 +14,12 @@ packaging/linux/package.sh
 
 Swift builds for the machine it runs on, so each script runs on its own platform. The Linux and macOS scripts work. Windows is left out for now: its script has never been run, and raylib-swift hasn't been built there.
 
+## Making a release
+
+The [Release workflow](../.github/workflows/release.yml) runs the Linux and macOS scripts on GitHub's machines and puts what they make in a draft release. Start it by hand: on the repository's Actions page, choose Release, then Run workflow.
+
+The draft is on the Releases page, where only people who can write to the repository see it. Download the packages and open the game, add what's new to the notes, and publish it. That tags the commit that was built, as `v` and the version, such as `v1.1.124`. To build the same version again, delete its draft first.
+
 ## What they share
 
 `env.sh` sets up every script. It builds the game in release, reads the version from the built game (`citylimits --version`, less its build metadata: the major.minor.patch GitVersion works out, the one the changelog uses), and stages a folder with:

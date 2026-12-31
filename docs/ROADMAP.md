@@ -55,7 +55,7 @@ In no order, and in no band:
 - [ ] **The game's voice.** Its world is in [City Limits Universe](./verse.md), and the text has had a first pass, for Tony Bark to judge.
 - [ ] **Online play between two computers**, at home and over the internet. It's Tony Bark's to try. Online play is a beta, so 1.0 doesn't wait for it.
 - [ ] **An AI model watching a region** through `citylimits-agent`. MCP's own clients have, and no model yet.
-- [ ] **Packaging.** A Linux package only runs where glibc is as new as on the machine that built it. The Mac app hasn't been tried on macOS 15. A GitHub job to build and try the packages is written, and put aside. Windows is left out for now.
+- [ ] **Packaging.** A Linux package only runs where glibc is as new as on the machine that built it. The Mac app hasn't been tried on macOS 15. [A GitHub job](../packaging/README.md#making-a-release) that builds the packages and drafts a release is written, and hasn't been run yet. Windows is left out for now.
 - [ ] **What's unfinished in [the scorecard](./scorecard.md#standing)**, for Tony Bark to decide on.
 
 ## Risks
