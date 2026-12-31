@@ -69,5 +69,6 @@ struct AboutTests {
     @Test func theCopiedLicencesAreTheOnesTheyCopy() throws {
         #expect(try Self.text("Sources/CityLimits/Resources/Licences/CityLimits.txt") == Self.text("../../LICENSE"))
         #expect(try Self.text("Sources/CityLimits/Resources/Licences/Figtree.txt") == Self.text("Sources/CityLimits/Resources/Interface/fonts/OFL.txt"))
+        #expect(try Self.text("Sources/CityLimits/Resources/Licences/Overpass.txt") == Self.text("Sources/CityLimits/Resources/Interface/fonts/OFL-Overpass.txt"))
     }
 }

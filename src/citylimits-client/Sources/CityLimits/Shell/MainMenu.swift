@@ -4,8 +4,8 @@ import Foundation
 import Hudini
 import Raylib
 
-/// Where things go on the main menu in a window of a given size: the game's name and the options
-/// down the left, and the tower on the right.
+/// Where things go on the main menu in a window of a given size: the town's sign with the game's name
+/// down the left, the options between its posts, and the tower on the right.
 struct MainMenuLayout {
     let width: Float
     let height: Float
@@ -18,8 +18,28 @@ struct MainMenuLayout {
     var optionSize: Int { isRoomy ? 24 : 20 }
     private var spacing: Float { isRoomy ? 48 : 38 }
 
+    /// The left of the sign's board.
     var left: Float { (width * 0.08 + offset).rounded() }
     var titleTop: Float { (height * 0.14).rounded() }
+
+    /// The sign's board, around a name `titleWidth` wide.
+    func board(titleWidth: Float) -> Rectangle {
+        let height: Float = isRoomy ? 116 : 84
+        // Overpass' capitals sit above the middle of its line, so the board does too.
+        let middle = titleTop + Float(titleSize) * 0.42
+        return Rectangle(x: left, y: (middle - height / 2).rounded(), width: titleWidth + (isRoomy ? 68 : 52), height: height)
+    }
+
+    var postWidth: Float { isRoomy ? 10 : 8 }
+
+    /// The middles of the posts that hold `board` up.
+    func posts(of board: Rectangle) -> [Float] {
+        let inset: Float = isRoomy ? 38 : 26
+        return [board.x + inset, board.x + board.width - inset]
+    }
+
+    /// Where the options' text starts, clear of the first post.
+    var optionLeft: Float { left + (isRoomy ? 68 : 48) }
 
     /// The top of the text of the option at `index`.
     func optionTop(_ index: Int) -> Float { titleTop + (isRoomy ? 112 : 80) + Float(index) * spacing }
@@ -28,7 +48,7 @@ struct MainMenuLayout {
     /// the room between two for the ring around the one the keyboard is on.
     func optionBounds(_ index: Int, textWidth: Float) -> Rectangle {
         let margin = (spacing - Float(optionSize)) / 2
-        return Rectangle(x: left - margin, y: optionTop(index) - margin + 3, width: textWidth + margin * 2, height: spacing - 6)
+        return Rectangle(x: optionLeft - margin, y: optionTop(index) - margin + 3, width: textWidth + margin * 2, height: spacing - 6)
     }
 
     /// Where the tower's drawing goes, as wide as `shape` (its width over its height) makes it. Its
@@ -41,7 +61,7 @@ struct MainMenuLayout {
     }
 }
 
-/// The main menu: the game's name over New Game, Load Game, Scenarios, Online, Photo Album,
+/// The main menu: the game's name, on the town's sign, over New Game, Load Game, Scenarios, Online, Photo Album,
 /// Settings, About, and Quit, which are a document, and a tower over the skyline that scrolls by behind
 /// them. Its windows open over it.
 @MainActor
@@ -347,7 +367,9 @@ final class MainMenu {
     private func layOut() {
         let layout = layout
         view.setStyle(layout.isRoomy ? nil : "smallMenuTitle", named: "name")
-        view.setBounds(Rectangle(x: layout.left, y: layout.titleTop, width: titleWidth(layout), height: Float(layout.titleSize)), named: "name")
+        let board = board(in: layout), width = titleWidth(layout)
+        view.setBounds(
+            Rectangle(x: (board.x + (board.width - width) / 2).rounded(), y: layout.titleTop, width: width, height: Float(layout.titleSize)), named: "name")
         for (index, item) in Item.allCases.enumerated() {
             let width = Interface.theme.textWidth(of: view.text(named: item.rawValue) ?? "", size: layout.optionSize)
             view.setStyle(layout.isRoomy ? nil : "smallMenuItem", named: item.rawValue)
@@ -392,8 +414,19 @@ final class MainMenu {
         MainMenuLayout(width: Float(GetScreenWidth()), height: Float(GetScreenHeight()), offset: (tow?.offset ?? 0) * Interface.scale.factor)
     }
 
+    private func board(in layout: MainMenuLayout) -> Rectangle { layout.board(titleWidth: titleWidth(layout)) }
+
+    // The sign the name goes on, whose posts stand behind the nearest rooftops, as the tower does.
+    private func drawSign() {
+        var layout = layout
+        layout.offset = (tow?.offset ?? 0).rounded()
+        let board = board(in: layout)
+        for post in layout.posts(of: board) { TownSign.drawPost(x: post, from: board.y + board.height / 2, to: layout.height, width: layout.postWidth) }
+        TownSign.drawBlankBoard(board)
+    }
+
     private func titleWidth(_ layout: MainMenuLayout) -> Float {
-        Float(Interface.displayTheme.textWidth(of: view.text(named: "name") ?? "", size: layout.titleSize))
+        Float(Interface.signTheme.textWidth(of: view.text(named: "name") ?? "", size: layout.titleSize))
     }
 
     private func draw() {
@@ -406,8 +439,9 @@ final class MainMenu {
         }
         // It's gone while the skyline is held still, rather than hanging in the air.
         if settings.settings.movingSkyline, let texture = assets.newsHelicopter {
-            helicopter.draw(texture, over: behind, titleWidth: titleWidth(layout) * Interface.scale.factor)
+            helicopter.draw(texture, over: behind, signWidth: board(in: layout).width * Interface.scale.factor)
         }
+        Interface.scale.apply { drawSign() }
         skyline.drawInFront()
         Interface.scale.apply {
             phrases?.draw()

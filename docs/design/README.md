@@ -10,6 +10,7 @@ Tony Bark picked the look from four drawn side by side: a mix of the later SimCi
 - **The news strip** is black, so the colours of its lines stand out.
 - **What stands out** is what matters. A window's one big figure is 20 pixels and bold, headings and values are 14 and bold, labels and running text are 14 and medium, and notes are 12. The accent is only on what can be clicked or is chosen, and red is only a problem or money going out. A window's facts sit on pale panels, and the slate is its frame. A window keeps its size from one tab or one thing it says to the next, with its buttons at the same place, and only grows for words longer than the game's own, such as a mod's.
 - **The font** is Figtree, in medium and bold, at 12, 14, 16, and 20 pixels, with two characters of CityLimits' own: a bust for players and a robot for agents, beside their names. After changing `player.svg` or `agent.svg` in `icons/`, run `uv run docs/design/icons/add_to_font.py` to draw them into both.
+- **The town's sign**, on the main menu and in Milestones, is in Overpass Bold, which was drawn after the lettering on highway signs. It's by Delve Fonts, under the SIL Open Font License.
 
 It's kept in `src/citylimits-client/Sources/CityLimits/Resources/Interface/appearance.xml`, which every window reads: change a colour or a style there and it changes everywhere. The colours of what isn't a window, such as the map and the news, are in `Rendering/Palette.swift`.
 
@@ -23,7 +24,7 @@ It's kept in `src/citylimits-client/Sources/CityLimits/Resources/Interface/appea
 
 ### The main menu
 
-The game's name and the options are down the left, and the tower from `icon.svg` stands on the right, the one thing in full colour. Behind it and in front of it, a skyline scrolls by in three rows of plain shapes, darker and faster the nearer they are, with a light on here and there. The option under the pointer is the yellow of the lit windows.
+The game's name is on a road sign on the left, the one Milestones has, with the options between its posts, and the tower from `icon.svg` stands on the right, the one thing in full colour. Behind it and in front of it, a skyline scrolls by in three rows of plain shapes, darker and faster the nearer they are, with a light on here and there. The option under the pointer is the yellow of the lit windows.
 
 The loading screen is the same skyline without the tower, and its phrases run along the nearest rooftops, which keep a strip clear of windows for them.
 

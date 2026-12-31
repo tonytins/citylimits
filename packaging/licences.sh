@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gathers the licences of the packages the game is built with into its resources, where About
 # CityLimits shows them. Run it after a dependency is added or updated, then look at what changed. The
-# ones it doesn't gather, Micropolis.txt and Figtree.txt, are kept by hand.
+# ones it doesn't gather, Micropolis.txt, Figtree.txt, and Overpass.txt, are kept by hand.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

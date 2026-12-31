@@ -125,7 +125,7 @@ enum Interface {
     // MARK: Look
 
     private struct Look {
-        let windows, bold, display, sky: InterfaceTheme
+        let windows, bold, sign, sky: InterfaceTheme
     }
 
     private static var made: Look?
@@ -151,7 +151,7 @@ enum Interface {
             return windows.withFonts(from: appearance) { _ in named }
         }
         return Look(
-            windows: windows, bold: theme(in: "bold"), display: theme(in: "display"),
+            windows: windows, bold: theme(in: "bold"), sign: theme(in: "sign"),
             sky: InterfaceTheme(
                 accent: Palette.skylineWindow, font: windows.font, titleFont: windows.titleFont, fontSpacing: windows.fontSpacing, cornerRadius: windows.cornerRadius))
     }
@@ -163,8 +163,8 @@ enum Interface {
     /// The theme in bold, for a heading or a value the game draws itself.
     static var boldTheme: InterfaceTheme { look.bold }
 
-    /// The theme in the font of the main menu's title.
-    static var displayTheme: InterfaceTheme { look.display }
+    /// The theme in the font of the town's sign, on the main menu and in Milestones.
+    static var signTheme: InterfaceTheme { look.sign }
 
     /// For a view over the sky, where the windows' accent wouldn't show around a control Tab is on.
     static var skyTheme: InterfaceTheme { look.sky }

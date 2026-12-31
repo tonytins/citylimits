@@ -93,7 +93,7 @@ stage() {
 # them, only with less in it, so the files are checked, not only the game run.
 check_resources() {
     local folder="$1" game="CityLimits_CityLimits.$SUFFIX" file
-    for file in "$game"/{Assets/tiles.png,Assets/tower.png,Interface/newcity.uix,Interface/appearance.xml,Interface/fonts/Figtree-Medium.ttf,Interface/fonts/Figtree-Bold.ttf,Interface/fonts/OFL.txt,Licences/CityLimits.txt,Licences/Micropolis.txt} \
+    for file in "$game"/{Assets/tiles.png,Assets/tower.png,Interface/newcity.uix,Interface/appearance.xml,Interface/fonts/Figtree-Medium.ttf,Interface/fonts/{Figtree-Bold.ttf,Overpass-Bold.ttf,OFL.txt,OFL-Overpass.txt},Licences/CityLimits.txt,Licences/Micropolis.txt} \
         "CityLimitsContent_CityLimitsContent.$SUFFIX"/{Scenarios/aftershock.scn,Scenarios/rail.xml,Cities/Bridgeport.ctyx,Common/README.md,Common/zones/zones.xml,Common/advisors/art/finance.png,Common/news/english.dir/_21_headlines.cst,Text/english.dir/_1_buttons.cst}; do
         [[ -f "$folder/$file" ]] || fail "the package has no $file in $folder."
     done

@@ -92,21 +92,35 @@ struct MainMenuTests {
         #expect(after(.quit, open: []) == nil)
     }
 
-    // The title is about 288 pixels wide at its larger size, and 211 at its smaller.
-    @Test(arguments: [(800, 600, 211), (1280, 720, 288), (3840, 2160, 288), (2560, 620, 211), (800, 1400, 211)])
-    func theHelicopterNeverCrossesTheMenusText(width: Int, height: Int, titleWidth: Int) {
+    // The name is about 294 pixels wide at its larger size, and 216 at its smaller.
+    private static let windows = [(800, 600, 216), (1280, 720, 294), (3840, 2160, 294), (2560, 620, 216), (800, 1400, 216)]
+
+    @Test(arguments: windows)
+    func theOptionsAreBetweenThePostsAndUnderTheSign(width: Int, height: Int, titleWidth: Int) {
         let layout = MainMenuLayout(width: Float(width), height: Float(height))
-        let edge = max(layout.left + Float(titleWidth), layout.optionBounds(0, textWidth: 160).x + 180)
+        let board = layout.board(titleWidth: Float(titleWidth)), posts = layout.posts(of: board)
+        #expect(board.y > 0)
+        // Photo Album is the widest, about 136 pixels at the larger size and 113 at the smaller.
+        let option = layout.optionBounds(0, textWidth: layout.isRoomy ? 136 : 113)
+        #expect(option.y >= board.y + board.height)
+        #expect(option.x >= posts[0] + layout.postWidth / 2)
+        #expect(option.x + option.width <= posts[1] - layout.postWidth / 2)
+    }
+
+    @Test(arguments: windows)
+    func theHelicopterNeverCrossesTheSign(width: Int, height: Int, titleWidth: Int) {
+        let layout = MainMenuLayout(width: Float(width), height: Float(height))
+        let sign = layout.board(titleWidth: Float(titleWidth))
         for step in 0...200 {
-            let pose = NewsHelicopter.pose(at: Float(step) / 200, over: layout, titleWidth: Float(titleWidth))
+            let pose = NewsHelicopter.pose(at: Float(step) / 200, over: layout, signWidth: sign.width)
             // The rotor reaches further ahead than the nose does, and less than half the drawing's width.
-            #expect(pose.position.x - pose.width / 2 > edge)
+            #expect(pose.position.x - pose.width / 2 > sign.x + sign.width)
         }
     }
 
     @Test func aFlightStartsOutOfSightAndIsNearestAtTheTower() {
         let layout = MainMenuLayout(width: 1280, height: 720)
-        func pose(_ progress: Float) -> NewsHelicopter.Pose { NewsHelicopter.pose(at: progress, over: layout, titleWidth: 288) }
+        func pose(_ progress: Float) -> NewsHelicopter.Pose { NewsHelicopter.pose(at: progress, over: layout, signWidth: 362) }
         #expect(pose(0).position.x - pose(0).width / 2 > 1280)
         #expect(abs(pose(0.5).position.x - layout.tower(shape: 0).x) < 1)
         #expect((0...100).allSatisfy { pose(Float($0) / 100).width <= pose(0.5).width })

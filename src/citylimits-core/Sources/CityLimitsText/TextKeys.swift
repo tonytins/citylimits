@@ -1295,6 +1295,7 @@ public enum AboutText: String, TextKey {
     case nightwing
     case apple
     case figtree
+    case overpass
     case appleName
     case licenceMissing
 

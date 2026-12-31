@@ -44,9 +44,9 @@ struct NewsHelicopter {
         if clock > Self.flight { clock = -Self.wait }
     }
 
-    /// Where it is `progress` of the way through a flight, over a menu whose title is `titleWidth` wide.
-    /// It ends between the title and the tower, so it never crosses the menu's text.
-    static func pose(at progress: Float, over layout: MainMenuLayout, titleWidth: Float) -> Pose {
+    /// Where it is `progress` of the way through a flight, over a menu whose sign is `signWidth` wide.
+    /// It ends between the sign and the tower, so it never crosses the menu's text.
+    static func pose(at progress: Float, over layout: MainMenuLayout, signWidth: Float) -> Pose {
         let scale = Skyline.scale(width: layout.width, height: layout.height)
         // Only the tower's place is needed, and its middle is the same however wide it is.
         let tower = layout.tower(shape: 0)
@@ -63,7 +63,7 @@ struct NewsHelicopter {
             width = widest * (0.62 + 0.38 * smooth(0, 1, part))
         } else {
             let towerEdge = tower.x - tower.height * 0.2
-            let end = Vector2(x: (layout.left + titleWidth + towerEdge) / 2, y: layout.height * 0.11)
+            let end = Vector2(x: (layout.left + signWidth + towerEdge) / 2, y: layout.height * 0.11)
             position = curve(from: near, SIMD2(0.49, -0.04), SIMD2(0.85, 0.36), to: end, corner: end, origin: near, part)
             width = widest * (1 - 0.95 * pow(part, 1.15))
         }
@@ -92,9 +92,9 @@ struct NewsHelicopter {
 
     /// Draws it with its `texture`, if it's flying.
     @MainActor
-    func draw(_ texture: Texture2D, over layout: MainMenuLayout, titleWidth: Float) {
+    func draw(_ texture: Texture2D, over layout: MainMenuLayout, signWidth: Float) {
         guard let progress else { return }
-        let pose = Self.pose(at: progress, over: layout, titleWidth: titleWidth)
+        let pose = Self.pose(at: progress, over: layout, signWidth: signWidth)
         let scale = pose.width / Self.drawing.x
         DrawTexturePro(
             texture, Rectangle(x: 0, y: 0, width: Float(texture.width), height: Float(texture.height)),

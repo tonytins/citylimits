@@ -59,29 +59,36 @@ enum TownSign {
         DrawRectangleRec(Rectangle(x: x - width / 2, y: top, width: (width * 0.35).rounded(), height: foot - top), Palette.postLight)
     }
 
-    /// The sign's board. `time` is how long ago it went up.
-    static func drawBoard(_ board: Rectangle, city: String, population: Int, time: Float) {
+    /// The sign's board with nothing on it, green with a white edge. Returns how far in the edge is.
+    @discardableResult
+    static func drawBlankBoard(_ board: Rectangle) -> Float {
         let inset = (board.height * 0.035).rounded(), line = max(1.5, board.height * 0.017)
         DrawRectangleRounded(board, 0.14, 12, Palette.sign)
         let edge = Rectangle(x: board.x + inset, y: board.y + inset, width: board.width - inset * 2, height: board.height - inset * 2)
         DrawRectangleRoundedLinesEx(edge, 0.12, 12, line, Palette.signText)
+        return inset
+    }
+
+    /// The sign's board. `time` is how long ago it went up.
+    static func drawBoard(_ board: Rectangle, city: String, population: Int, time: Float) {
+        let inset = drawBlankBoard(board)
         let middle = board.x + board.width / 2, room = board.width - inset * 6
 
         // The name is as large as fits, and cut short when even the smallest doesn't.
-        let display = Interface.displayTheme, most = Int(board.height * 0.3)
+        let lettering = Interface.signTheme, most = Int(board.height * 0.3)
         var size = most
-        while size > most / 2, Float(display.textWidth(of: city, size: size)) > room { size -= 1 }
-        let name = Interface.shortened(city, size: size, to: room, theme: display)
-        display.drawText(name, x: Int(middle) - display.textWidth(of: name, size: size) / 2, y: Int(board.y + board.height * 0.34) - size / 2, size: size, color: Palette.signText)
+        while size > most / 2, Float(lettering.textWidth(of: city, size: size)) > room { size -= 1 }
+        let name = Interface.shortened(city, size: size, to: room, theme: lettering)
+        lettering.drawText(name, x: Int(middle) - lettering.textWidth(of: name, size: size) / 2, y: Int(board.y + board.height * 0.34) - size / 2, size: size, color: Palette.signText)
 
-        let bold = Interface.boldTheme, figure = Int(board.height * 0.18)
+        let figure = Int(board.height * 0.18)
         let label = gameText.string(MilestoneText.signPopulation), gap = Float(figure) * 0.4
-        let labelWidth = Float(bold.textWidth(of: label, size: figure))
+        let labelWidth = Float(lettering.textWidth(of: label, size: figure))
         let digits = Array(Figures.count(max(0, population)))
-        let widths = digits.map { $0.isNumber ? Float(bold.textWidth(of: "0", size: figure)) + 1 : Float(bold.textWidth(of: String($0), size: figure)) + 1 }
+        let widths = digits.map { $0.isNumber ? Float(lettering.textWidth(of: "0", size: figure)) + 1 : Float(lettering.textWidth(of: String($0), size: figure)) + 1 }
         var x = middle - (labelWidth + gap + widths.reduce(0, +)) / 2
         let y = board.y + board.height * 0.72 - Float(figure) / 2
-        bold.drawText(label, x: Int(x), y: Int(y), size: figure, color: Palette.signText)
+        lettering.drawText(label, x: Int(x), y: Int(y), size: figure, color: Palette.signText)
         x += labelWidth + gap
         for (index, digit) in digits.enumerated() {
             draw(digit, x: x, y: y, width: widths[index], size: figure, turned: Motion.turn(digits.count - 1 - index, at: time))
@@ -91,10 +98,10 @@ enum TownSign {
 
     // A digit coming down over the one before it, which fades as it goes.
     private static func draw(_ digit: Character, x: Float, y: Float, width: Float, size: Int, turned: Float) {
-        let bold = Interface.boldTheme, way = Float(size) * 0.8
+        let lettering = Interface.signTheme, way = Float(size) * 0.8
         func put(_ text: String, _ y: Float, _ alpha: Float) {
-            let left = x + (width - Float(bold.textWidth(of: text, size: size))) / 2
-            bold.drawText(text, x: Int(left.rounded()), y: Int(y.rounded()), size: size, color: Fade(Palette.skylineWindow, alpha))
+            let left = x + (width - Float(lettering.textWidth(of: text, size: size))) / 2
+            lettering.drawText(text, x: Int(left.rounded()), y: Int(y.rounded()), size: size, color: Fade(Palette.skylineWindow, alpha))
         }
         if turned < 1, let number = digit.wholeNumberValue { put(String((number + 9) % 10), y + way * turned, 1 - turned) }
         put(String(digit), digit.isNumber ? y - way * (1 - turned) : y, digit.isNumber ? turned : 1)

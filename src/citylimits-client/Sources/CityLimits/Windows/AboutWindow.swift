@@ -15,8 +15,15 @@ enum ThankedWork: String, CaseIterable {
     case nightwing = "Nightwing"
     case apple = "Apple"
     case figtree = "Figtree"
+    case overpass = "Overpass"
 
-    var name: String { self == .apple ? gameText.string(AboutText.appleName) : rawValue }
+    var name: String {
+        switch self {
+        case .cityLimits: gameText.string(MenuText.gameName)
+        case .apple: gameText.string(AboutText.appleName)
+        default: rawValue
+        }
+    }
 
     /// What the game uses it for, who made it, and its licence's name.
     var use: AboutText {
@@ -31,6 +38,7 @@ enum ThankedWork: String, CaseIterable {
         case .nightwing: .nightwing
         case .apple: .apple
         case .figtree: .figtree
+        case .overpass: .overpass
         }
     }
 
