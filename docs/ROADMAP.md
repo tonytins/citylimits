@@ -41,7 +41,7 @@ The reward buildings come once they're drawn, in whichever version is next. Twee
 
 A pack is made with only what any modder gets, ships with the game, and is switched off until the player turns it on. Packs aren't tied to a release: each comes out with whichever version is the latest when it's ready.
 
-- **[City Limits of Tomorrow](./design/packs/of-tomorrow/README.md)** fleshes out TPaw. Draxon Tigerpaw launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. It has TPaw's Tower and Store. It's also Milo's story: he reviews TPaw's gadgets, then its films. 1.1 doesn't wait for it. If it's ready first, Milo and the warehouse's drawing come with it.
+- **[City Limits of Tomorrow](./design/packs/of-tomorrow/README.md)** fleshes out TPaw. Draxon Tigerpaw launches products as elaborate as his plans to win the mayor over. The mayor takes all of a launch, the sensible part, or none, and the city lives with it for a while. It has TPaw's Tower and Store. It's also Milo's story: he reviews TPaw's gadgets, then its films. 1.1 doesn't wait for it.
 - **The Film Commission**, after City Limits of Tomorrow, with Milo as a full-time critic. Its plan is still to be fleshed out.
 
 ### Not planned
