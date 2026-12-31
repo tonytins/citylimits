@@ -34,7 +34,6 @@ made there is lost with the next one.
 
 ## Licence
 
-The advisors' portraits and the drawing of the solar panel are CityLimits' own, under
+The advisors' portraits and the drawings of the solar panel and the warehouse are CityLimits' own, under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them for anything. The rest is under the GPL, version 3,
-as the game is, and so is the drawing of the warehouse, which is made from Micropolis' art: its industrial building at tiles
-675 to 683, with the smokestacks and vents painted out and skylights put in.
+as the game is.

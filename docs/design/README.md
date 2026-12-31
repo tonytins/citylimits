@@ -39,7 +39,7 @@ Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a
 
 ### TPaw's warehouse
 
-Tony Bark drew the warehouse (`tpaw-warehouse.png`, from `tpaw-warehouse.pxo`, a Pixelorama project) at 48 by 48 pixels, over the shadow from [the building templates](../modding/templates/buildings). TPaw's name is on the roof, trucks wait at the docks, and a fence runs around the yard. It isn't in the game yet, which still has the one made from Micropolis' art.
+Tony Bark drew the warehouse (`tpaw-warehouse.png`, from `tpaw-warehouse.pxo`, a Pixelorama project) at 48 by 48 pixels, over the shadow from [the building templates](../modding/templates/buildings). TPaw's name is on the roof, trucks wait at the docks, and a fence runs around the yard. The one in the game is a refinement of it, in the map's own colours, with a row of skylights, the trucks out in a paved yard, a thinner fence, and bare ground.
 
 ### The tools
 

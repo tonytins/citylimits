@@ -8,6 +8,7 @@
 - **Nobody demands a stadium, a seaport, or an airport on the ticker any more.** When growth is waiting on one, an advisor says so.
 - **A mayor the residents like gets a grant.** Keep your rating at 35 or more from one new year to the next, and the city is paid $10 for every 1,000 people. The budget's Income page has a line for it, which says whether the year is on its way to one. A region begun before this version has none, until its host presses Use My Mods.
 - **TPaw's warehouse costs 10 points of your rating for as long as it stands.** It used to cost 6, which residents forgot in time. Knock it down and they forgive you, slowly. One that already stands in your city counts from now on.
+- **TPaw's warehouse has a new look**, with TPaw's name on the roof and trucks at the docks.
 - **Draxon Tigerpaw no longer talks over your residents.** An offer you hadn't answered kept their petitions waiting. Now both come.
 - **The bar is a panel in the middle of the screen**, with every button on it, and the map goes on to either side. The news is over the city's name and figures, and beside them are bigger buttons for pause, play, and each speed. The demand meter lies on its side, and the camera is over Help. Point at the year's balance to be told that's what it is.
 - **The mini map is gone**, for more of the city itself. The map in Data Views still shows the whole city, and a click or a drag on it moves the view.

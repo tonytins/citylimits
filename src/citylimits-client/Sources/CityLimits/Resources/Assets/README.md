@@ -265,13 +265,11 @@ tornado's, `obj5` and `obj6`, the same way for N6d. The art
 is the property of its authors, and CityLimits is not a SimCity product and
 does not use the SimCity name or trademarks.
 
-The TPaw warehouse's drawing, `tpaw-warehouse.png`, is made from Micropolis' art too, so it's under the same licence, not CC0:
-it's the industrial building at tiles 675 to 683, with its smokestacks and vents painted out and skylights put in.
-
 CityLimits' own art is dedicated to the public domain: the advisors' portraits, which are Tony
 Bark's own from his earlier build of CityLimits in Godot; the icons in `groups/`, whose sources are in
 `docs/design/icons/`; `tower.png`, from the game's icon,
 `icon.svg` at the root; `solar-panel.png`, after Tony Bark's drawing, `docs/design/citylimits-solar.png`, redrawn at the game's size and in its colours;
+`tpaw-warehouse.png`, after Tony Bark's drawing, `docs/design/tpaw-warehouse.png`, refined in the map's colours;
 and `fnn-helicopter.png`, after Tony Bark's drawing, from `docs/design/fnn-helicopter.svg`. They're under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They can be used for anything, with no
 credit needed. The rest of this folder is Micropolis', as above.
