@@ -1,6 +1,6 @@
 # CityLimits Changelog
 
-## Unreleased
+## 1.1.117
 
 - **The stadium, the seaport, and the airport unlock as your city grows**: the stadium at 8,000 people, the seaport at 9,000, and the airport at 12,000. Milestones, on the bar, shows how near you are, and the town's sign comes in when you get there. Each opens before your city needs one to go on growing.
 - **What you've built stays yours.** A city that already has one can build more, and a city that already has the people unlocks the rest in its first month.
