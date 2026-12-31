@@ -8,9 +8,10 @@
 #
 # Needs a Swift 6.3 or later toolchain and the X11 and GL headers raylib builds against (on an
 # atomic distro, Homebrew's, through CPATH and LIBRARY_PATH). The Swift runtime is built in, and
-# the packages carry the libxml2 the game links against. They run only on systems with this
-# machine's glibc or newer; the script prints the version they need. appimagetool and the AppImage
-# runtime are downloaded at pinned versions into $WORK and checked against their published SHA-256s.
+# the packages carry the libxml2 the game links against, what that needs, and their licences, which
+# come from the system's packages (dpkg's or rpm's). They run only on systems with this machine's
+# glibc or newer; the script prints the version they need. appimagetool and the AppImage runtime are
+# downloaded at pinned versions into $WORK and checked against their published SHA-256s.
 
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
@@ -30,9 +31,10 @@ LINKDIR="$WORK/linux/link"
 mkdir -p "$LINKDIR"
 ln -sf "$SYSTEM_XML" "$LINKDIR/libxml2.so"
 export LIBRARY_PATH="$LINKDIR${LIBRARY_PATH:+:$LIBRARY_PATH}"
-# $ORIGIN is for the dynamic linker, not the shell.
+# $ORIGIN is for the dynamic linker, not the shell. The older kind of run path is asked for because
+# the libraries in lib/ find each other through it too; the newer kind only works for the game.
 # shellcheck disable=SC2016
-build_app --static-swift-stdlib -Xlinker -rpath -Xlinker '$ORIGIN/lib'
+build_app --static-swift-stdlib -Xlinker --disable-new-dtags -Xlinker -rpath -Xlinker '$ORIGIN/lib'
 
 # Nothing may come from Homebrew or be missing: a player's system has neither.
 LINKED="$(ldd "$BIN")"
@@ -47,7 +49,53 @@ STAGE="$WORK/linux/$BASENAME"
 stage "$STAGE"
 strip --strip-unneeded "$STAGE/$EXE"
 mkdir -p "$STAGE/lib"
-cp -L "$(awk '/libxml2/ { print $3 }' <<<"$LINKED")" "$STAGE/lib/"
+
+# Copies a library into the package's lib/, and its licence into lib/licences/, named for the
+# system package it came from.
+pack_library() {
+    local name="$1" path="$2" real owner notice licences=()
+    [[ -f "$path" ]] || fail "$name, which the game needs, isn't found."
+    cp -L "$path" "$STAGE/lib/$name"
+    real="$(realpath "$path")"
+    if command -v dpkg-query >/dev/null; then
+        # Where /lib is a link to /usr/lib, dpkg may know the file by either.
+        owner="$(dpkg-query -S "$real" 2>/dev/null || dpkg-query -S "${real#/usr}" 2>/dev/null)" \
+            || fail "no system package owns $real, so its licence can't be found."
+        owner="${owner%%:*}"
+        licences=("/usr/share/doc/$owner/copyright")
+    elif command -v rpm >/dev/null; then
+        owner="$(rpm -qf --queryformat '%{NAME}\n' "$real")" \
+            || fail "no system package owns $real, so its licence can't be found."
+        mapfile -t licences < <(rpm -qf --licensefiles "$real")
+    else
+        fail "this system has neither dpkg nor rpm to find $name's licence with."
+    fi
+    [[ ${#licences[@]} -gt 0 ]] || fail "$owner has no licence to pack with $name."
+    mkdir -p "$STAGE/lib/licences"
+    for notice in "${licences[@]}"; do
+        [[ -s "$notice" ]] || fail "$owner's licence isn't at $notice."
+        cp -L "$notice" "$STAGE/lib/licences/$owner-$(basename "$notice").txt"
+    done
+    echo "packed $name, from $owner"
+}
+
+XML_NAME="$(awk '/libxml2/ { print $1 }' <<<"$LINKED")"
+XML="$(awk '/libxml2/ { print $3 }' <<<"$LINKED")"
+pack_library "$XML_NAME" "$XML"
+# What libxml2 needs beyond what every system has goes with it: Ubuntu's and Debian's need ICU, in
+# the very version they were built with, which other releases don't have.
+EVERYWHERE='^(linux-vdso|ld-linux.*|libc|libm|libdl|libpthread|librt|libz|libgcc_s|libstdc\+\+)\.so'
+XML_NEEDS="$(ldd "$XML")"
+while read -r name _ path _; do
+    [[ "$name" == /* || "$name" =~ $EVERYWHERE ]] && continue
+    pack_library "$name" "$path"
+done <<<"$XML_NEEDS"
+STAGED="$(ldd "$STAGE/$EXE")"
+while read -r name _ path _; do
+    if [[ -f "$STAGE/lib/$name" && "$(realpath "$path")" != "$(realpath "$STAGE/lib/$name")" ]]; then
+        fail "the packaged game takes $name from $path rather than its own lib folder."
+    fi
+done <<<"$STAGED"
 check_resources "$STAGE"
 smoke_test "$STAGE/$EXE"
 

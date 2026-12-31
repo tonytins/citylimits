@@ -46,7 +46,7 @@ The names in its credits come from the Git history when the game is built, so bu
 
 ## Linux
 
-The game is built with the Swift runtime inside it (`--static-swift-stdlib`) and carries libxml2, which Hudini reads the interface documents with. A player's system needs glibc, X11, zlib, and the C++ runtime, and OpenGL to open the window.
+The game is built with the Swift runtime inside it (`--static-swift-stdlib`) and carries libxml2, which Hudini reads the interface documents with, and what libxml2 itself needs, such as ICU in Ubuntu's. Their licences are beside them, in `lib/licences`, copied from the system's own packages, and the script stops if it can't find one. A player's system needs glibc, X11, zlib, and the C++ runtime, and OpenGL to open the window.
 
 **Which systems it runs on depends on where it's built.** glibc can't be carried in the package, so a package needs the glibc of the machine that built it, or newer, and the script prints that version when it finishes. A package built on this machine in November 2026 needs glibc 2.44, so it won't start on Ubuntu 24.04, which has 2.39. To reach more systems, build on an older one.
 
