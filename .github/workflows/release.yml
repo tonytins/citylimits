@@ -38,7 +38,10 @@ jobs:
           if-no-files-found: error
 
   macos:
-    runs-on: macos-26
+    # Swift 6.3, on macos-26, can't find the build plugins when it builds for both kinds of Mac at once.
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app
     steps:
       - uses: actions/checkout@v7
         with:

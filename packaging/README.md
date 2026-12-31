@@ -66,7 +66,7 @@ Built on Windows with the Swift toolchain, with the Swift runtime inside the gam
 
 ## macOS
 
-`CityLimits.app` is one app for Apple silicon and Intel, and runs on macOS 15 or later. An older Mac says so rather than opening it. Inside `Contents` are:
+`CityLimits.app` is one app for Apple silicon and Intel, and runs on macOS 15 or later. An older Mac says so rather than opening it. Building it needs Xcode 27 or later. Inside `Contents` are:
 
 - `MacOS`, the game;
 - `Resources`, the folders of resources, whose names SwiftPM ends in `.bundle` on a Mac, with the docs and the icon (`icon.icns`). `codesign` refuses an app with anything beside `Contents`, so nothing goes there;

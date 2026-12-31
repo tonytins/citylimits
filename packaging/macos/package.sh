@@ -5,8 +5,8 @@
 #
 # Usage: packaging/macos/package.sh
 #
-# Runs on a Mac with Xcode or its command line tools: Swift can't build a Mac app from another
-# system. The app is signed ad hoc, not with a Developer ID, so macOS warns about a downloaded copy;
+# Runs on a Mac, since Swift can't build a Mac app from another system, with Xcode 27 or later: 26
+# can't find the build plugins when it builds for both kinds of Mac at once. The app is signed ad hoc, not with a Developer ID, so macOS warns about a downloaded copy;
 # the readme says how to open one.
 
 # shellcheck source=../env.sh
