@@ -37,6 +37,10 @@ The rows are laid out for a window 800 pixels high and scale with it. `Shell/Sky
 
 Tony Bark drew the panel (`citylimits-solar.png`, from `citylimits-solar.pxo`, a Pixelorama project). The one in the game, `solar-panels/art/solar-panel.png` in the [base game's folders](../../src/citylimits-content/Sources/CityLimitsContent/Resources/Common/README.md), is that redrawn at 32 by 32 pixels, in the tile sheet's colours and on its bare ground, so it sits among the other buildings. It keeps the lean, the white frame, and the box behind with its lamp, and stands on legs, tilted a little to face the sun.
 
+### TPaw's warehouse
+
+Tony Bark drew the warehouse (`tpaw-warehouse.png`, from `tpaw-warehouse.pxo`, a Pixelorama project) at 48 by 48 pixels, over the shadow from [the building templates](../modding/templates/buildings). TPaw's name is on the roof, trucks wait at the docks, and a fence runs around the yard. It isn't in the game yet, which still has the one made from Micropolis' art.
+
 ### The tools
 
 The tools stand across the bar's top edge, and the map shows, and can be clicked, between them. There are five: Query, the bulldozer, Lines, Zones, and Buildings. Lines, for roads, rail, and power lines, and Zones open their tools in a row above the button. Buildings opens the building shelf.
