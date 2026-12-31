@@ -24,13 +24,13 @@ The phases of 1.0's bands up to 1.0.6xx are in [the archive](./archive/roadmap-0
 
 ## Now: 1.1.1xx, Unlocks in full
 
-**1.1** finishes what 1.0 began, in three bands. It's the first release shaped by the game's own story, and what it adds is checked against [the meta](./design/meta.md): money, people, and land, and a mayor can't have all three. It's made on a branch of its own, `next-1.1`, and comes to `main` all at once. Once the branch merges, the game becomes 1.1. Until then `main` is 1.0, and what's new is under Unreleased in the [changelog](../changelog.md). A branch named for the version alone would set the version, in place of `GitVersion.txt`.
+**1.1** finishes what 1.0 began, in three bands. It's the first release shaped by the game's own story, and what it adds is checked against [the meta](./design/meta.md): money, people, and land, and a mayor can't have all three. The first band is made on a branch of its own, `next-1.1`. Once it merges into `main`, the game becomes 1.1, and the other two bands follow there. Until then `main` is 1.0, and what's new is under Unreleased in the [changelog](../changelog.md). A branch named for the version alone would set the version, in place of `GitVersion.txt`.
 
 - [x] Phase 1: Milo, a lynx who tweets about how the city is made, takes the place of the Ishard stories on the ticker.
 - [x] Phase 2: the bar in two columns, with the news over the city's figures and more room for the time, in a panel with the map on either side and no mini map. While the city is paused, the ticker says only that.
 - [x] Phase 3: the stadium, the airport, and the seaport start out locked. What already stands in a city counts as earned.
 - [x] Phase 4: the rating counts for something. A mayor the residents like gets a yearly grant, and TPaw's warehouse weighs on the rating for as long as it stands.
-- [ ] Phase 5: TPaw's warehouse has a new drawing, for everyone.
+- [x] Phase 5: TPaw's warehouse has a new drawing, for everyone.
 
 The reward buildings come once they're drawn, in whichever version is next. Tweets that answer to what happens in the city come later too.
 
