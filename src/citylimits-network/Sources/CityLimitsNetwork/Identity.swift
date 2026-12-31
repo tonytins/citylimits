@@ -92,9 +92,9 @@ public struct Identity: Sendable {
 
     init(text: String) throws(FormatError) {
         var fields = try JSONFields(JSON.parse(text), at: "")
-        guard try fields.string("format") == Self.formatName else { throw FormatError("It isn't a CityLimits identity.") }
+        guard try fields.string("format") == Self.formatName else { throw FormatError("It isn't a City Limits identity.") }
         let version = try fields.requiredInt("version")
-        guard version == Self.formatVersion else { throw FormatError("It's a version \(version) identity, and this CityLimits reads version \(Self.formatVersion).") }
+        guard version == Self.formatVersion else { throw FormatError("It's a version \(version) identity, and this City Limits reads version \(Self.formatVersion).") }
         func seed(_ name: String, _ text: String) throws(FormatError) -> Data {
             guard let seed = Data(hex: text), seed.count == KeyExchange.seedBytes else { throw FormatError("\(name): needs \(KeyExchange.seedBytes * 2) hexadecimal digits.") }
             return seed

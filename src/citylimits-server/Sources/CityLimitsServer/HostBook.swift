@@ -52,9 +52,9 @@ struct HostBook: Equatable {
 
     init(text: String, size: RegionLand.Size) throws(FormatError) {
         var fields = try JSONFields(JSON.parse(text), at: "")
-        guard try fields.string("format") == Self.formatName else { throw FormatError("It isn't what a CityLimits host keeps.") }
+        guard try fields.string("format") == Self.formatName else { throw FormatError("It isn't what a City Limits host keeps.") }
         let version = try fields.requiredInt("version")
-        guard version == Self.formatVersion else { throw FormatError("It's version \(version), and this CityLimits reads version \(Self.formatVersion).") }
+        guard version == Self.formatVersion else { throw FormatError("It's version \(version), and this City Limits reads version \(Self.formatVersion).") }
         speed = try GameSpeed.named(fields.requiredString("speed"), at: "speed")
         disasters = try Self.disasters(fields.requiredString("disasters"))
         guard let requires = try fields.bool("requiresHybrid") else { throw FormatError("requiresHybrid: is required.") }

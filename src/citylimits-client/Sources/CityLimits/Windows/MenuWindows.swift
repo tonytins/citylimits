@@ -47,7 +47,7 @@ final class NewCityWindow {
         }
         for (index, year) in Self.years.enumerated() { view.setText(String(year), named: "year\(index)") }
         showChoices()
-        open(title: gameText.string(NewCityText.title), name: CitySimulation.defaultName, in: windows)
+        open(title: gameText.string(NewCityText.title), name: gameText.string(MenuText.gameName), in: windows)
     }
 
     /// Opens it for a new scenario.

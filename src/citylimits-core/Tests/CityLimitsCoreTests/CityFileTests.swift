@@ -149,14 +149,14 @@ struct CityFileTests {
         let city = SimulationParityTests.scriptedTown(fullSize: true)
         let newer = try CityContainer.Box(type: "WTHR", flags: 0, contents: [1, 2, 3])
         let loaded = try Self.open(Self.file(city, adding: [newer]))
-        #expect(loaded.notes == ["A newer CityLimits saved this city with more than this version uses (WTHR). It's kept when you save it."])
+        #expect(loaded.notes == ["A newer City Limits saved this city with more than this version uses (WTHR). It's kept when you save it."])
         loaded.city.run(steps: 100)
         #expect(try CityContainer.read(CityFiles.bytes(loaded.city), as: .city)["WTHR"] == newer)
     }
 
     @Test func aPartItCantDoWithoutIsRefused() throws {
         let needed = try CityContainer.Box(type: "WTHR", flags: CityContainer.Box.criticalFlag, contents: [])
-        #expect(throws: FormatError("WTHR: a newer CityLimits saved this city with a part it can't be opened without. Open it in that version.")) {
+        #expect(throws: FormatError("WTHR: a newer City Limits saved this city with a part it can't be opened without. Open it in that version.")) {
             try Self.open(Self.file(SimulationParityTests.scriptedTown(fullSize: true), adding: [needed]))
         }
     }
@@ -167,7 +167,7 @@ struct CityFileTests {
         let longer = try CityContainer.Box(type: "CITY", flags: 0, contents: box.contents + [9])
         let loaded = try Self.open(Self.file(city, without: ["CITY"], adding: [longer]))
         #expect(loaded.city.name == city.name && loaded.city.checksum() == city.checksum())
-        #expect(loaded.notes == ["A newer CityLimits saved this city with more than this version uses (CITY). It's kept when you save it."])
+        #expect(loaded.notes == ["A newer City Limits saved this city with more than this version uses (CITY). It's kept when you save it."])
         loaded.city.run(steps: 100)
         loaded.city.perform(.rename("Port"))
         let saved = try #require(try loaded.city.file()["CITY"])
@@ -331,7 +331,7 @@ struct CityFileTests {
             let file = folder.appendingPathComponent(name), city = SimulationParityTests.scriptedPort(fullSize: true)
             let early = Data(Fixtures.early(try CityFiles.bytes(city)))
             try early.write(to: file)
-            #expect(throws: FormatError("It's a city from before CityLimits 0.8. The citylimits-converter program makes it one for this version.")) {
+            #expect(throws: FormatError("It's a city from before City Limits 0.8. The citylimits-converter program makes it one for this version.")) {
                 try CityFiles.read(file)
             }
             #expect(CityFiles.list(folder).map(\.isUnreadable) == [true])

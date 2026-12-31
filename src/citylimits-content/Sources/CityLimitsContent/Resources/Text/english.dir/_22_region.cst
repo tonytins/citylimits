@@ -24,7 +24,7 @@
 21.tryAgain ^Try Again^
 22.unreachable ^Nobody answered at %s, port %s.^
 23.lost ^The connection broke.^
-24.version ^The region runs CityLimits %s, and this is %s.^
+24.version ^The region runs City Limits %s, and this is %s.^
 27.hybrid ^The host requires a key exchange this system doesn't have. Macs have it from macOS 26.^
 28.notInvited ^The invite has been used, or the host doesn't know you.^
 29.badName ^The host wouldn't take that name.^

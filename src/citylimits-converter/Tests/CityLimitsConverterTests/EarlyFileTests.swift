@@ -65,8 +65,8 @@ struct EarlyFileTests {
     }
 
     @Test(arguments: [
-        ([("MODS", [0])], "MODS: is there without CITY, where it belongs now, which no CityLimits wrote."),
-        ([("VHCL", [0, 0, 0])], "VHCL: is there without RSME, where it belongs now, which no CityLimits wrote."),
+        ([("MODS", [0])], "MODS: is there without CITY, where it belongs now, which no City Limits wrote."),
+        ([("VHCL", [0, 0, 0])], "VHCL: is there without RSME, where it belongs now, which no City Limits wrote."),
         ([("CITY", name + [1])], "CITY: has more in it than any early version wrote."),
         ([("CITY", name.dropLast())], "CITY: is damaged: it ends too soon."),
         ([("CITY", [40])], "CITY: is damaged: text longer than the box."),
@@ -157,7 +157,7 @@ struct EarlyFileTests {
             try DiskFile.replace(old.appendingPathComponent("a.ctyx"), with: Self.early("port.ctyx"))
             try DiskFile.replace(old.appendingPathComponent("b.ctyx"), with: [1, 2, 3])
             #expect(Self.run(old, new) == (
-                1, ["Wrote \(new.path), with 1 early file made a finished one"], ["error: b.ctyx: The file isn't a CityLimits city, or it's damaged."]))
+                1, ["Wrote \(new.path), with 1 early file made a finished one"], ["error: b.ctyx: The file isn't a City Limits city, or it's damaged."]))
             #expect(try DiskFile.read(new.appendingPathComponent("b.ctyx")) == [1, 2, 3])
             #expect(try !CityContainer.isEarly(DiskFile.read(new.appendingPathComponent("a.ctyx"))))
         }

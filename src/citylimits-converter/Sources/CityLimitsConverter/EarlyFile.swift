@@ -18,7 +18,7 @@ enum EarlyFile {
         }
         for (main, others) in [("CITY", ["IDNT", "MODS"]), ("BUDG", ["ORDN"]), ("NBRS", ["NEXT", "MONY", "CTRC"]), ("RSME", ["VHCL"])] where parts[main] == nil {
             if let stray = others.first(where: { parts[$0] != nil }) {
-                throw FormatError("\(stray): is there without \(main), where it belongs now, which no CityLimits wrote.")
+                throw FormatError("\(stray): is there without \(main), where it belongs now, which no City Limits wrote.")
             }
         }
 

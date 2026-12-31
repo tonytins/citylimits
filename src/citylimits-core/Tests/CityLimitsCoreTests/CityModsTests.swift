@@ -237,7 +237,7 @@ struct CityModsTests {
         #expect(quiet.mods.map(\.hasScript) == loaded.mods.map(\.hasScript))
         #expect(SpecFolders.skipped(loaded.mods) == [
             "The mod 'broken' was skipped: script.lua is not UTF-8 text.",
-            "The mod 'strange' was skipped: mod.xml: line 1, <mod> requires: it needs wings, which this version of CityLimits doesn't have.",
+            "The mod 'strange' was skipped: mod.xml: line 1, <mod> requires: it needs wings, which this version of City Limits doesn't have.",
         ])
     }
 

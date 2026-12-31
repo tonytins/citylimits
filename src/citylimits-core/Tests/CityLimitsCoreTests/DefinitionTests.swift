@@ -130,7 +130,7 @@ struct DefinitionTests {
             #expect(problems == [
                 "The mod 'c-broken' was skipped: power.xml: line 1, <plant> capacity: needs a number from 1 to 1000000, not 0.",
                 "The mod 'd-misnamed' was skipped: mod.xml: line 1, <mod> id: 'other' must be the mod's folder name, 'd-misnamed', in lowercase letters, digits, and single hyphens.",
-                "The mod 'e-json' was skipped: it's a JSON mod from 0.5, which CityLimits doesn't read any more. A mod is XML now, with a mod.xml.",
+                "The mod 'e-json' was skipped: it's a JSON mod from 0.5, which City Limits doesn't read any more. A mod is XML now, with a mod.xml.",
                 "The mod 'f-empty' was skipped: it has no mod.xml.",
             ])
         }
@@ -678,12 +678,12 @@ struct DefinitionTests {
     @Test(arguments: [
         ("<definitions version=\"1\">\n<zone id=\"commercial\">\n</definitions>", "the file is not valid XML at line 3"),
         ("", "the file is not valid XML at line 1"),
-        ("<!DOCTYPE definitions [<!ENTITY a \"b\">]><definitions version=\"1\"/>", "the file has a DOCTYPE, which CityLimits doesn't read: take it out."),
+        ("<!DOCTYPE definitions [<!ENTITY a \"b\">]><definitions version=\"1\"/>", "the file has a DOCTYPE, which City Limits doesn't read: take it out."),
         ("<?xml version=\"1.0\" encoding=\"UTF-16\"?><definitions version=\"1\"/>", "the file needs to be UTF-8, and say so or leave its encoding out."),
         ("<mod version=\"1\"/>", "needs to be a <definitions> file, not a <mod> one."),
         ("<definitions/>", "line 1, <definitions> version: is required."),
-        ("<definitions version=\"2\"/>", "line 1, <definitions> version: this is version 2; this version of CityLimits reads 1."),
-        ("<definitions version=\"1\" requires=\"monorails\"/>", "line 1, <definitions> requires: it needs monorails, which this version of CityLimits doesn't have."),
+        ("<definitions version=\"2\"/>", "line 1, <definitions> version: this is version 2; this version of City Limits reads 1."),
+        ("<definitions version=\"1\" requires=\"monorails\"/>", "line 1, <definitions> requires: it needs monorails, which this version of City Limits doesn't have."),
         (String(repeating: "<a>", count: 100), "line 1: nests more than 32 deep."),
     ])
     func aDocumentThatCantBeReadIsRefused(text: String, message: String) {

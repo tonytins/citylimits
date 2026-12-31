@@ -60,7 +60,7 @@ public enum CityBoxes {
         }
         let parts = contents.unknown.map(\.type) + all.filter { contents.newer[$0.name] != nil }.map(\.type)
         if !parts.isEmpty {
-            contents.notes = ["A newer CityLimits saved this \(file.kind.name) with more than this version uses (\(parts.joined(separator: ", "))). It's kept when you save it."]
+            contents.notes = ["A newer City Limits saved this \(file.kind.name) with more than this version uses (\(parts.joined(separator: ", "))). It's kept when you save it."]
         }
         return contents
     }

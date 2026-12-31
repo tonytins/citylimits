@@ -13,7 +13,7 @@ enum MissingScreen {
     /// Shows what's `missing` until the player closes the window.
     static func run(_ missing: String) {
         let lines = [
-            (30, "CityLimits can't be shown"), (20, missing), (20, "Installing the game again puts it back."),
+            (30, "City Limits can't be shown"), (20, missing), (20, "Installing the game again puts it back."),
             (20, "Your cities and settings are untouched."), (20, "Press Escape to close."),
         ]
         while !WindowShouldClose() {

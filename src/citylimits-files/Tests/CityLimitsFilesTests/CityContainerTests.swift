@@ -87,7 +87,7 @@ struct CityContainerTests {
     @Test func anUnknownCriticalBoxIsRefusedByName() throws {
         let newer = try Self.file(adding: [Self.box("WTHR"), Self.box("DPTH", critical: true)])
         let read = try CityContainer.read(newer.encoded(), as: .city)
-        #expect(throws: FormatError("DPTH: a newer CityLimits saved this city with a part it can't be opened without. Open it in that version.")) {
+        #expect(throws: FormatError("DPTH: a newer City Limits saved this city with a part it can't be opened without. Open it in that version.")) {
             try read.unknownBoxes(knowing: ["CITY", "DEAL"])
         }
         // One that is known is no trouble.
@@ -95,13 +95,13 @@ struct CityContainerTests {
     }
 
     @Test func anotherKindOfFileIsRefused() throws {
-        #expect(throws: FormatError("The file is a CityLimits challenge, not a city.")) { try CityContainer.read(Self.file(.challenge).encoded(), as: .city) }
-        #expect(throws: FormatError("The file is a CityLimits city, not a challenge.")) { try CityContainer.read(Self.file().encoded(), as: .challenge) }
-        #expect(throws: FormatError("The file is a plain Micropolis city, with nothing of CityLimits' in it.")) {
+        #expect(throws: FormatError("The file is a City Limits challenge, not a city.")) { try CityContainer.read(Self.file(.challenge).encoded(), as: .city) }
+        #expect(throws: FormatError("The file is a City Limits city, not a challenge.")) { try CityContainer.read(Self.file().encoded(), as: .challenge) }
+        #expect(throws: FormatError("The file is a plain Micropolis city, with nothing of City Limits' in it.")) {
             try CityContainer.read(Self.body().encoded(), as: .city)
         }
         for bytes in [[], Array("FORM SCDH".utf8)] {
-            #expect(throws: FormatError("The file isn't a CityLimits city, or it's damaged.")) { try CityContainer.read(bytes, as: .city) }
+            #expect(throws: FormatError("The file isn't a City Limits city, or it's damaged.")) { try CityContainer.read(bytes, as: .city) }
         }
         // A save from before version 1 is known by its start.
         #expect(throws: CityContainer.older) { try CityContainer.read(Array("CLCITY".utf8) + Array(repeating: 0, count: 40_000), as: .city) }
@@ -125,7 +125,7 @@ struct CityContainerTests {
     func aSpareByteInUseIsRefused(index: Int) throws {
         var bytes = try Self.file().encoded()
         bytes[MicropolisBody.bytes + 11 + index] = 1
-        #expect(throws: FormatError("A newer CityLimits saved this city in a way it can't be opened here. Open it in that version.")) {
+        #expect(throws: FormatError("A newer City Limits saved this city in a way it can't be opened here. Open it in that version.")) {
             try CityContainer.read(Self.sealed(bytes), as: .city)
         }
     }
@@ -133,7 +133,7 @@ struct CityContainerTests {
     @Test func aLaterVersionIsRefusedBeforeItsChecksum() throws {
         var bytes = try Self.file().encoded()
         bytes[MicropolisBody.bytes + 10] = 2
-        #expect(throws: FormatError("The file is a version 2 city; this CityLimits reads up to version 1. Open it in a newer one.")) {
+        #expect(throws: FormatError("The file is a version 2 city; this City Limits reads up to version 1. Open it in a newer one.")) {
             try CityContainer.read(bytes, as: .city)
         }
         bytes[MicropolisBody.bytes + 10] = 0
@@ -272,7 +272,7 @@ struct CityContainerTests {
         (#""seed": -7"#, #""seed": -7, "x": 1"#, "boxes[0].city.x: is not a field the box has."),
         (#""power": 300"#, #""power": null"#, "boxes[1].deals.deals[0].power: needs a whole number."),
         (#""type": "DEAL""#, #""type": "CITY""#, "boxes[1].city: is required."),
-        (#""type": "DEAL""#, #""type": "WTHR""#, "boxes[1]: needs data, since this CityLimits doesn't know the fields of a WTHR box."),
+        (#""type": "DEAL""#, #""type": "WTHR""#, "boxes[1]: needs data, since this City Limits doesn't know the fields of a WTHR box."),
         (#""flags": 1"#, #""flags": 256"#, "boxes[0].flags: needs a number from 0 to 255, not 256."),
         (#""crime": [ "#, #""crime": [ 70000, "#, "histories.crime: needs 240 numbers, not 241."),
         (#""settings": [ "#, #""settings": [ 1, "#, "settings: needs 120 numbers, not 121."),

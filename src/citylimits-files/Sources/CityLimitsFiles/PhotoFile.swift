@@ -145,7 +145,7 @@ public enum PhotoFile {
     private static func text(in contents: ArraySlice<UInt8>) throws(FormatError) -> String {
         let rest = contents.dropFirst(keyword.utf8.count + 1)
         // Another program may have rewritten the chunk compressed, or with a language.
-        guard rest.first == 0 else { throw FormatError("The photo's details are compressed, which CityLimits doesn't read.") }
+        guard rest.first == 0 else { throw FormatError("The photo's details are compressed, which City Limits doesn't read.") }
         let parts = rest.dropFirst(2).split(separator: 0, maxSplits: 2, omittingEmptySubsequences: false)
         guard parts.count == 3 else { throw FormatError("The photo's details end too soon.") }
         return String(decoding: parts[2], as: UTF8.self)
@@ -155,7 +155,7 @@ public enum PhotoFile {
         var fields = try JSONFields(JSON.parse(text), at: "photo")
         let found = try fields.requiredInt("version")
         guard found == version else {
-            throw FormatError("The photo's details are version \(found); this CityLimits reads version \(version).")
+            throw FormatError("The photo's details are version \(found); this City Limits reads version \(version).")
         }
         guard let id = UUID(uuidString: try fields.requiredString("cityId")) else { throw FormatError("photo.cityId: isn't an id.") }
         // A key it doesn't know is from a later version, and is skipped.

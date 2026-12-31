@@ -88,6 +88,7 @@ public enum MenuText: String, TextKey {
     public static let table = 3
 
     case online
+    case gameName
     case quit
     case editing
     case title

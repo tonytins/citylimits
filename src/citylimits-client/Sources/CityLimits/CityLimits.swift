@@ -59,7 +59,7 @@ struct CityLimits {
             mods: ModsFolder(path: folders.modsFolder.path) { folders.installedMods(build: GitVersion.version, switches: $0) })
 
         SetConfigFlags([.vsyncHint, .windowResizable])
-        InitWindow(settings.settings.windowWidth, settings.settings.windowHeight, "CityLimits")
+        InitWindow(settings.settings.windowWidth, settings.settings.windowHeight, "City Limits")
         guard IsWindowReady() else {
             FileHandle.standardError.write(Data("citylimits: the game window couldn't be opened\n".utf8))
             exit(1)

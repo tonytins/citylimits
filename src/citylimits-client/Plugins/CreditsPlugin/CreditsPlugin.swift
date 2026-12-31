@@ -11,7 +11,7 @@ struct CreditsPlugin: BuildToolPlugin {
         let git = gitFolder(in: root)
         return [
             .buildCommand(
-                displayName: "Reading who worked on CityLimits",
+                displayName: "Reading who worked on City Limits",
                 executable: try context.tool(named: "CreditsGenerator").url,
                 arguments: [root.path(percentEncoded: false), output.path(percentEncoded: false)],
                 // One that isn't there would stop the build.

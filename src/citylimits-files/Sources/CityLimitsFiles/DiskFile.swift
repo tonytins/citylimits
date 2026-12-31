@@ -7,7 +7,7 @@ public enum DiskFile {
         do {
             let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
             if let size = attributes[.size] as? Int, size > limit {
-                throw FormatError("\(file.lastPathComponent) is bigger than \(limit / (1024 * 1024)) MB, so it isn't a city CityLimits saved.")
+                throw FormatError("\(file.lastPathComponent) is bigger than \(limit / (1024 * 1024)) MB, so City Limits didn't save it.")
             }
             return Array(try Data(contentsOf: file))
         } catch let error as FormatError {

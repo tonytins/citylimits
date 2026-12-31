@@ -199,7 +199,7 @@ final class RegionWatch {
         case .lost, .left, .refused(.silent): "The connection broke."
         case .failed: "Something from the host made no sense here, so the connection was ended."
         case .drifted: "The city doesn't come out the same here as on the host's computer."
-        case .refused(.version): "The region runs another version of CityLimits. This is \(version)."
+        case .refused(.version): "The region runs another version of City Limits. This is \(version)."
         case .refused(.hybrid): "The host wants a key exchange this system doesn't have. On a Mac it needs macOS 26."
         case .refused(.invite): "The invite has been used, or the host doesn't know this agent."
         case .refused(.role): "The invite isn't an agent's. Ask the host for one that is."

@@ -68,7 +68,7 @@ public struct KnownRegions: Equatable, Sendable {
         var fields = try JSONFields(JSON.parse(text), at: "")
         guard try fields.string("format") == Self.formatName else { throw FormatError("It isn't a list of regions.") }
         let version = try fields.requiredInt("version")
-        guard version == Self.formatVersion else { throw FormatError("It's version \(version), and this CityLimits reads version \(Self.formatVersion).") }
+        guard version == Self.formatVersion else { throw FormatError("It's version \(version), and this City Limits reads version \(Self.formatVersion).") }
         name = try fields.requiredString("name")
         for (index, item) in try fields.requiredArray("regions").enumerated() {
             var region = try JSONFields(item, at: "regions[\(index)]")

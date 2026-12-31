@@ -32,7 +32,7 @@ enum Handshake {
     static func bytes(_ line: String, sizes: [Int]) throws(FormatError) -> Data {
         guard line.utf8.count <= SealedLines.maxBytes, line.hasPrefix(nextWord + " "), let bytes = Data(base64Encoded: String(line.dropFirst(nextWord.utf8.count + 1))),
             sizes.contains(bytes.count)
-        else { throw FormatError("The other side didn't answer as a CityLimits region does.") }
+        else { throw FormatError("The other side didn't answer as a City Limits region does.") }
         return bytes
     }
 }
@@ -164,7 +164,7 @@ public struct HostHandshake {
     private mutating func greet(_ line: String) throws(FormatError) -> String {
         let words = line.utf8.count <= SealedLines.maxBytes ? line.split(separator: " ", omittingEmptySubsequences: false).map(String.init) : []
         guard words.count == 4, words[0] == Handshake.helloWord else { throw FormatError("It isn't a player's hello.") }
-        guard words[1] == Handshake.version else { throw FormatError("The player has another version of CityLimits.") }
+        guard words[1] == Handshake.version else { throw FormatError("The player has another version of City Limits.") }
         guard let exchange = KeyExchange(rawValue: words[2]), let bytes = Data(base64Encoded: words[3]), bytes.count == exchange.publicKeyBytes else {
             throw FormatError("It isn't a player's hello.")
         }

@@ -263,6 +263,7 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 - Buttons, menu items, tabs, and window titles are in title case, as Apple and Gnome have it: `Start Over`, `Load a City`. Labels, descriptions, and questions are in sentence case. [Game text](docs/text.md#editing-a-table) has the rule.
 - Say what a choice would lose, such as changes since the last save. That's context, not advice.
 - Use the game's own words where they're part of playing, such as calling a player in a region a mayor.
+- The game is called City Limits wherever a player reads it. `CityLimits` is for the code, the programs' names and `--version`, the app's file, and the folders.
 
 **The game** is what's in-universe, where the player is the mayor and the city speaks for itself. Most of it is on the news ticker, which also carries the tool's notices, such as `Autosaved Joffburg`, and its tips. Both are plain sentences in the tool's voice, in a [colour of their own](docs/text.md#editing-a-table).
 

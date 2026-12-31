@@ -16,7 +16,7 @@ final class FoundWindow {
 
     func open(for quarter: RegionLand.Quarter, in windows: WindowManager) {
         self.quarter = quarter
-        if view.text(named: "name")?.isEmpty != false { view.setText(CitySimulation.defaultName, named: "name") }
+        if view.text(named: "name")?.isEmpty != false { view.setText(gameText.string(MenuText.gameName), named: "name") }
         windows.open(frame, at: view.middleOfScreen, modal: true, dimsBehind: true) { [unowned self, unowned windows] event in
             switch event {
             case .closeRequested, .view(.pressed(control: "back")):

@@ -155,7 +155,7 @@ struct ScenarioTests {
             #expect(catalog.ids() == ["demo-town", "all", "both", "old"])
             #expect(try catalog.load("all").name == "First Town")
             #expect(try catalog.load("both").name == "Test")
-            let refusal = "It's a JSON scenario from 0.5, which CityLimits doesn't read any more. 0.6 can save it as a .scn with 'citylimits convert', and citylimits-converter makes that one for this version."
+            let refusal = "It's a JSON scenario from 0.5, which City Limits doesn't read any more. 0.6 can save it as a .scn with 'citylimits convert', and citylimits-converter makes that one for this version."
             #expect(throws: FormatError(refusal)) { try catalog.load("old") }
             #expect(catalog.challenges().last?.problem == refusal)
             #expect(catalog.challenges().map(\.file.lastPathComponent) == ["all.scn", "both.xml", "old.json"])

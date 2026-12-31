@@ -91,11 +91,11 @@ struct ChallengeFileTests {
                 return try ScenarioLoader.load(file)
             }
             // SimCity 2000's scenarios share the extension, and start as IFF files do.
-            #expect(throws: FormatError("The file isn't a CityLimits challenge, or it's damaged.")) {
+            #expect(throws: FormatError("The file isn't a City Limits challenge, or it's damaged.")) {
                 try load(Array("FORM".utf8) + Array(repeating: 0, count: 40_000))
             }
             let city = try CityContainer(.city, body: original.body, boxes: original.boxes.filter { $0.type != "SCEN" })
-            #expect(throws: FormatError("The file is a CityLimits city, not a challenge.")) { try load(city.encoded()) }
+            #expect(throws: FormatError("The file is a City Limits city, not a challenge.")) { try load(city.encoded()) }
             let empty = try CityContainer(.challenge, body: original.body, boxes: city.boxes)
             #expect(throws: FormatError("The file is missing its SCEN part, which says what the challenge is.")) { try load(empty.encoded()) }
             var damaged = original.encoded()
@@ -114,7 +114,7 @@ struct ChallengeFileTests {
             try Data(CityContainer(.challenge, body: original.body, boxes: original.boxes + [newer]).encoded()).write(to: file)
             let edit = try ScenarioEdit.open(file, saveFolder: folder)
             let city = try edit.openCity()
-            #expect(edit.notes == ["A newer CityLimits saved this challenge with more than this version uses (WTHR). It's kept when you save it."])
+            #expect(edit.notes == ["A newer City Limits saved this challenge with more than this version uses (WTHR). It's kept when you save it."])
             try edit.save(city)
             #expect(try CityContainer.read(DiskFile.read(file), as: .challenge)["WTHR"] == newer)
         }

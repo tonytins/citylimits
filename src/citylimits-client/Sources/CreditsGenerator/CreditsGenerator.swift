@@ -14,11 +14,11 @@ enum CreditsGenerator {
         var log = ""
         do {
             if try git(["rev-parse", "--is-shallow-repository"], in: folder).hasPrefix("true") {
-                say("warning: this clone has only part of the history, so About CityLimits may miss people.")
+                say("warning: this clone has only part of the history, so About City Limits may miss people.")
             }
             log = try git(["log", "--format=" + Credits.logFormat], in: folder)
         } catch {
-            say("warning: About CityLimits will name nobody, as the Git history couldn't be read: \(error)")
+            say("warning: About City Limits will name nobody, as the Git history couldn't be read: \(error)")
         }
         let source = Credits(log: log).source
         // Written only when it's different, so a commit by somebody known doesn't build more than it has to.

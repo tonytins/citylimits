@@ -7,7 +7,7 @@ import Foundation
 struct ConverterCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "citylimits-converter",
-        abstract: "Makes cities and challenges from before CityLimits 0.8 ones it opens, or writes one as another kind.",
+        abstract: "Makes cities and challenges from before City Limits 0.8 ones it opens, or writes one as another kind.",
         discussion: """
             The extensions say what each is: .ctyx a city, .scn a challenge, .ctyf either of them as \
             JSON, to look into or to compare, and .cty a Micropolis city, which can only be written.

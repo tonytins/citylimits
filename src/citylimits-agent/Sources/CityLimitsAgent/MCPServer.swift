@@ -29,7 +29,7 @@ final class MCPServer {
 
     init(_ tools: AgentTools, calls: MCPCalls, version: String) {
         (self.tools, self.calls) = (tools, calls)
-        identity = .object([("name", .string("citylimits-agent")), ("title", .string("CityLimits")), ("version", .string(version))])
+        identity = .object([("name", .string("citylimits-agent")), ("title", .string("City Limits")), ("version", .string(version))])
     }
 
     /// The answer to a line, or nil when there's none to give.

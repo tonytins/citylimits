@@ -1,10 +1,10 @@
 <p align="center">
     <picture>
-      <img alt="CityLimits" src="Screenshot.png" width="450">
+      <img alt="City Limits" src="Screenshot.png" width="450">
     </picture>
 </p>
 
-<h1 align="center">CityLimits</h1>
+<h1 align="center">City Limits</h1>
 
 <p align="center">
   <b>An open source city simulation based on Micropolis</b><br>

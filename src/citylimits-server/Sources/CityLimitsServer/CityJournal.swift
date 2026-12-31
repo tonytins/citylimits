@@ -194,7 +194,7 @@ final class CityJournal {
         } catch {
             let reason = (error as? FormatError)?.message ?? error.localizedDescription
             throw FormatError(
-                "\(logFile.path) can't be replayed: \(reason) Another version of CityLimits, or other mods, may have written it. Move it away to open the city from its last save, without what came after.")
+                "\(logFile.path) can't be replayed: \(reason) Another version of City Limits, or other mods, may have written it. Move it away to open the city from its last save, without what came after.")
         }
         let journal = CityJournal(folder: folder, number: number, savedStep: savedStep, log: log)
         journal.removeOlder()

@@ -51,7 +51,7 @@ public struct GameFolders: Sendable {
             return beside(programFolder)
         }
         guard let home = environment["HOME"], home.hasPrefix("/") else {
-            return beside(programFolder, problem: "The home folder couldn't be found, so CityLimits keeps its files beside the game")
+            return beside(programFolder, problem: "The home folder couldn't be found, so City Limits keeps its files beside the game")
         }
         let homeURL = URL(fileURLWithPath: home)
         let config = environment["XDG_CONFIG_HOME"].flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil }

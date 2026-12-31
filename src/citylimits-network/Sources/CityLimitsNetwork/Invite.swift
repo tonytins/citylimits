@@ -42,7 +42,7 @@ public struct Invite: Hashable, Sendable {
         guard text.utf8.count <= Self.maxBytes, text.hasPrefix(Self.start) else { throw FormatError("It isn't an invite, which starts with \(Self.start)") }
         let parts = text.dropFirst(Self.start.count).split(separator: "/", omittingEmptySubsequences: false).map(String.init)
         guard parts.count > 1, !parts[1].isEmpty else { throw FormatError("Part of the invite is missing or changed.") }
-        guard parts[1] == Self.version else { throw FormatError("The invite is from another version of CityLimits.") }
+        guard parts[1] == Self.version else { throw FormatError("The invite is from another version of City Limits.") }
         guard parts.count == 5, let exchange = KeyExchange(rawValue: parts[2]),
             Data(hex: parts[3])?.count == SHA256.byteCount, Data(hex: parts[4])?.count == Self.codeBytes,
             let colon = parts[0].lastIndex(of: ":"), let port = Int(parts[0][parts[0].index(after: colon)...]), (1...65535).contains(port)

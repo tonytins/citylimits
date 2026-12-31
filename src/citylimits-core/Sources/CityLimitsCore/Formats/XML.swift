@@ -51,7 +51,7 @@ public struct XMLTag: Hashable, Sendable {
         let text = text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
         guard !text.contains("\0") else { throw FormatError("the file is not text.") }
         guard text.range(of: "<!DOCTYPE", options: .caseInsensitive) == nil else {
-            throw FormatError("the file has a DOCTYPE, which CityLimits doesn't read: take it out.")
+            throw FormatError("the file has a DOCTYPE, which City Limits doesn't read: take it out.")
         }
         // The text is UTF-8 by now. Another encoding named here would have the parser read it
         // differently from the check above.
@@ -205,11 +205,11 @@ struct XMLFields {
         var fields = XMLFields(tag, ignored: ignored)
         let version = try fields.requiredInt("version", in: 1...Int.max)
         guard version == Self.version else {
-            throw FormatError("\(fields.at("version")): this is version \(version); this version of CityLimits reads \(Self.version).")
+            throw FormatError("\(fields.at("version")): this is version \(version); this version of City Limits reads \(Self.version).")
         }
         let unknown = fields.strings("requires") ?? []
         guard unknown.isEmpty else {
-            throw FormatError("\(fields.at("requires")): it needs \(unknown.joined(separator: ", ")), which this version of CityLimits doesn't have.")
+            throw FormatError("\(fields.at("requires")): it needs \(unknown.joined(separator: ", ")), which this version of City Limits doesn't have.")
         }
         return fields
     }

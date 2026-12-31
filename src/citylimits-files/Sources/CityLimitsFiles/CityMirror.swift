@@ -74,7 +74,7 @@ public enum CityMirror {
             contents = Array(data)
         } else {
             guard let shape = shapes.first(where: { $0.type == type }) else {
-                throw FormatError("\(path): needs data, since this CityLimits doesn't know the fields of a \(type) box.")
+                throw FormatError("\(path): needs data, since this City Limits doesn't know the fields of a \(type) box.")
             }
             contents = try shape.box(entry.required(shape.name), at: entry.at(shape.name)).contents
         }

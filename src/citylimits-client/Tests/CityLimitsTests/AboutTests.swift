@@ -62,7 +62,7 @@ struct AboutTests {
         let works = Set(ThankedWork.allCases.map { $0.rawValue.lowercased() })
         for pin in pins where !works.contains(pin.identity) {
             let isApples = ["https://github.com/apple/", "https://github.com/swift-server/"].contains { pin.location.hasPrefix($0) }
-            #expect(isApples, "\(pin.identity) isn't in About CityLimits")
+            #expect(isApples, "\(pin.identity) isn't in About City Limits")
         }
     }
 

@@ -302,7 +302,7 @@ public enum SpecFolders {
         let url = mod.appendingPathComponent(manifest)
         guard FileManager.default.fileExists(atPath: url.path) else {
             guard !FileManager.default.fileExists(atPath: mod.appendingPathComponent(oldManifest).path) else {
-                throw FormatError("it's a JSON mod from 0.5, which CityLimits doesn't read any more. A mod is XML now, with a \(manifest).")
+                throw FormatError("it's a JSON mod from 0.5, which City Limits doesn't read any more. A mod is XML now, with a \(manifest).")
             }
             throw FormatError("it has no \(manifest).")
         }

@@ -55,7 +55,7 @@ public struct CityContainer: Equatable, Sendable {
     private static let olderSignature = Array("CLCITY".utf8)
     /// Why one of those isn't read, and what opens it.
     public static let older = FormatError(
-        "It's a save from before version 1 of the city file. CityLimits 0.6 opens it, and citylimits-converter makes what that saves a city for this version.")
+        "It's a save from before version 1 of the city file. City Limits 0.6 opens it, and citylimits-converter makes what that saves a city for this version.")
 
     /// Zeros after the version, for something a later CityLimits can't be read without: what it can
     /// be is a box. The first is never a capital or a digit, which an early file has there.
@@ -84,7 +84,7 @@ public struct CityContainer: Equatable, Sendable {
     public func unknownBoxes(knowing known: Set<String>) throws(FormatError) -> [Box] {
         let unknown = boxes.filter { !known.contains($0.type) }
         if let needed = unknown.first(where: \.isCritical) {
-            throw FormatError("\(needed.type): a newer CityLimits saved this \(kind.name) with a part it can't be opened without. Open it in that version.")
+            throw FormatError("\(needed.type): a newer City Limits saved this \(kind.name) with a part it can't be opened without. Open it in that version.")
         }
         return unknown
     }
@@ -108,7 +108,7 @@ public struct CityContainer: Equatable, Sendable {
     // MARK: Reading
 
     private static var tooBig: FormatError {
-        FormatError("The file is bigger than \(maxBytes / (1024 * 1024)) MB, so it isn't a city CityLimits saved.")
+        FormatError("The file is bigger than \(maxBytes / (1024 * 1024)) MB, so City Limits didn't save it.")
     }
 
     /// Reads a file of one kind, refusing it whole when it's another kind, a later version, early, or
@@ -119,7 +119,7 @@ public struct CityContainer: Equatable, Sendable {
         try checkSum(bytes)
         guard start + spareBytes + checksumBytes <= bytes.count else { throw FormatError("The file ends too soon.") }
         guard bytes[start..<(start + spareBytes)].allSatisfy({ $0 == 0 }) else {
-            throw FormatError("A newer CityLimits saved this \(kind.name) in a way it can't be opened here. Open it in that version.")
+            throw FormatError("A newer City Limits saved this \(kind.name) in a way it can't be opened here. Open it in that version.")
         }
         return try read(bytes, as: kind, from: start + spareBytes)
     }
@@ -128,11 +128,11 @@ public struct CityContainer: Equatable, Sendable {
     private static func boxesStart(_ bytes: [UInt8], as kind: Kind) throws(FormatError) -> Int {
         guard bytes.count <= maxBytes else { throw tooBig }
         guard !bytes.starts(with: olderSignature) else { throw older }
-        guard bytes.count != MicropolisBody.bytes else { throw FormatError("The file is a plain Micropolis city, with nothing of CityLimits' in it.") }
+        guard bytes.count != MicropolisBody.bytes else { throw FormatError("The file is a plain Micropolis city, with nothing of City Limits' in it.") }
         guard bytes.count > MicropolisBody.bytes, let found = Kind.allCases.first(where: { bytes[MicropolisBody.bytes...].starts(with: $0.signature) }) else {
-            throw FormatError("The file isn't a CityLimits \(kind.name), or it's damaged.")
+            throw FormatError("The file isn't a City Limits \(kind.name), or it's damaged.")
         }
-        guard found == kind else { throw FormatError("The file is a CityLimits \(found.name), not a \(kind.name).") }
+        guard found == kind else { throw FormatError("The file is a City Limits \(found.name), not a \(kind.name).") }
 
         let position = MicropolisBody.bytes + kind.signature.count
         guard bytes.count >= position + 2 + checksumBytes else { throw FormatError("The file ends too soon.") }
@@ -140,7 +140,7 @@ public struct CityContainer: Equatable, Sendable {
         // A later version may lay out the rest another way, so it's refused before anything else is read.
         guard version > 0 else { throw FormatError("The file is damaged: there is no version 0.") }
         guard version <= kind.version else {
-            throw FormatError("The file is a version \(version) \(kind.name); this CityLimits reads up to version \(kind.version). Open it in a newer one.")
+            throw FormatError("The file is a version \(version) \(kind.name); this City Limits reads up to version \(kind.version). Open it in a newer one.")
         }
         return position + 2
     }
@@ -187,7 +187,7 @@ public struct CityContainer: Equatable, Sendable {
 
     /// Why an early file isn't read, and what makes one that is of it.
     public static func early(_ kind: Kind) -> FormatError {
-        FormatError("It's a \(kind.name) from before CityLimits 0.8. The citylimits-converter program makes it one for this version.")
+        FormatError("It's a \(kind.name) from before City Limits 0.8. The citylimits-converter program makes it one for this version.")
     }
 
     /// Reads an early file's boxes, whose fields are laid out in another way, for the program that

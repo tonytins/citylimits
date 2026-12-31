@@ -229,10 +229,10 @@ public final class Region {
             guard let data = try? Data(contentsOf: file) else { throw FormatError("There's no region at \(folder.path).") }
             do throws(FormatError) {
                 var fields = try JSONFields(JSON.parse(String(decoding: data, as: UTF8.self)), at: "")
-                guard try fields.string("format") == Region.formatName else { throw FormatError("It isn't a CityLimits region.") }
+                guard try fields.string("format") == Region.formatName else { throw FormatError("It isn't a City Limits region.") }
                 let version = try fields.requiredInt("version", in: 1...Int.max)
                 guard version <= Region.formatVersion else {
-                    throw FormatError("It's a version \(version) region, and this CityLimits reads up to version \(Region.formatVersion). Open it in a newer one.")
+                    throw FormatError("It's a version \(version) region, and this City Limits reads up to version \(Region.formatVersion). Open it in a newer one.")
                 }
                 year = try fields.requiredInt("year", in: CityCalendar.startYear...CityCalendar.latestStartYear)
                 if version >= 4 {

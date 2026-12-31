@@ -1,15 +1,15 @@
-// About CityLimits: the version and the licence, who worked on it, and what it's built with.
+// About City Limits: the version and the licence, who worked on it, and what it's built with.
 
-1.title ^About CityLimits^
+1.title ^About City Limits^
 2.version ^Version %s^
 3.summary ^An open source city simulation based on Micropolis.^
 4.copyright ^© 2019 Tony Bark^
 5.licence
-^CityLimits is free software, under the GNU General Public License, version 3. You can share it, and change it, under the same terms. It comes with no warranty.
+^City Limits is free software, under the GNU General Public License, version 3. You can share it, and change it, under the same terms. It comes with no warranty.
 
 Its own art is in the public domain, under CC0 1.0.
 
-SimCity is a trademark of Electronic Arts, who didn't make CityLimits and don't endorse it.
+SimCity is a trademark of Electronic Arts, who didn't make City Limits and don't endorse it.
 
 Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here as a courtesy of the owner under the Micropolis Public Name License.^
 6.people ^People^
