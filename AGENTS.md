@@ -14,7 +14,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Interface, layout, input, or drawing | [Interface](#interface), [Swift and raylib](#swift-and-raylib), and [REVIEW.md](REVIEW.md) |
 | The server, a region's folder, the network, or the agent | [docs/server.md](docs/server.md), [docs/network.md](docs/network.md), [docs/agent.md](docs/agent.md) |
 | Trying something out in a running city, or adding a command | [docs/console.md](docs/console.md) |
-| Headlines, advice, petitions, or anyone in the city | [docs/verse.md](docs/verse.md) and [Game](#game) |
+| Headlines, advice, petitions, or anyone in the city | [docs/lore.md](docs/lore.md) and [Game](#game) |
 | Roadmap, release, or documentation status | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/scorecard.md](docs/scorecard.md), and [Keeping docs current](#keeping-docs-current) |
 
 CityLimits is nine Swift packages side by side in `src/`, each depending by path on those before it: `citylimits-files/`, the files cities are kept in, with no simulation; `citylimits-converter/`, a program that turns one kind of them into another, over the files alone; `citylimits-content/`, what's in the game that isn't code, and where to find it; `citylimits-core/`, the simulation, which needs no window; `citylimits-network/`, what both ends of a connection share; `citylimits-scripts/`, mods' scripts in Lua, over the core alone, which the server and the game run; `citylimits-server/`, the server for online play; `citylimits-client/`, the game, which hosts with the server; and `citylimits-agent/`, which watches a region, over the core and the network alone, with only its tests using the server. The root is no package itself: it holds what they share, such as the version, the docs, and the packaging.
@@ -269,7 +269,7 @@ CityLimits is a tool and a game, and each has its own voice. Both are in Canadia
 
 **The game** is what's in-universe, where the player is the mayor and the city speaks for itself. Most of it is on the news ticker, which also carries the tool's notices, such as `Autosaved Joffburg`, and its tips. Both are plain sentences in the tool's voice, in a [colour of their own](docs/text.md#editing-a-table).
 
-Who lives in it, and what's been going on, is in [City Limits Universe](docs/verse.md). Read it before writing a line.
+Who lives in it, and what's been going on, is in [City Limits Universe](docs/lore.md). Read it before writing a line.
 
 - **If it's on that page, it's settled. If it's only in the game's text, it's provisional**, and nothing has to agree with it. When a line needs a fact the page doesn't have, keep it vague or ask. Don't add to the page unless Tony Bark asks, and never say what Draxon looks like above his grin. A mod needn't follow any of it.
 - Treat an agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the lore to Tony Bark.
@@ -333,7 +333,7 @@ Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a player would notice, under the version GitVersion reports for that commit, or under Unreleased while a release is on a branch of its own. `GitVersion.txt` holds the base version, and every commit counts up the patch number. See [Versions and feature bands](#versions-and-feature-bands). `GitVersion.env` makes GitVersion ignore tags, which mark old releases, so `GitVersion.txt` always names the version being built.
 - `docs/ROADMAP.md` and `docs/scorecard.md`: keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has 1.0's rows, with evidence, and whatever isn't finished; one from before 1.0 is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to Tony Bark.
-- `docs/verse.md`: only when Tony Bark asks.
+- `docs/lore.md`: only when Tony Bark asks.
 - `docs/city-file.md`, `docs/scenarios.md`, `docs/server.md`, `docs/network.md`, `docs/agent.md`, `docs/console.md`, and the schemas when a format or a command changes, and `docs/saving.md` when the game treats its files differently. `docs/archive/` holds the formats and changelog from before 0.6, and the roadmaps and scorecards from before 1.0, and stays as it is.
 - `docs/architecture.md` when a package, a session, or the way a city or a region runs changes.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.

@@ -38,7 +38,7 @@ CityLimits is a SimCity-style city builder by Tony Bark, written in Swift with r
 
 - [Design](./design/README.md): Tony Bark's mock-ups of how the game should look.
 - [The meta](./design/meta.md): what the game rewards, to check anything new against.
-- [City Limits Universe](./verse.md): the world the game takes place in, for anyone writing for it.
+- [City Limits Universe](./lore.md): the world the game takes place in, for anyone writing for it.
 
 ## Working on the code
 

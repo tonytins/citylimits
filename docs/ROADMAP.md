@@ -17,7 +17,7 @@ A release is split into [feature bands](../AGENTS.md#versions-and-feature-bands)
 | 1.0.3xx | Hudini's new parts: windows and a main menu that work from the keyboard, and a larger interface |
 | 1.0.4xx | Public services from mods, such as education, and what a building would reach before it's placed |
 | 1.0.5xx | [Scripts](./modding/scripts.md) for mods, in Lua, and solar panels |
-| 1.0.6xx | Scripts that see, change, and say more, and the base game laid out as mods are. It ended on the packages moving into `src/`, [a page for the lore](./verse.md), and advisors who speak up only when they've a stake |
+| 1.0.6xx | Scripts that see, change, and say more, and the base game laid out as mods are. It ended on the packages moving into `src/`, [a page for the lore](./lore.md), and advisors who speak up only when they've a stake |
 | 1.0.7xx | [Unlocks](./modding/tuning.md#unlocks), for mods to use first: buildings and cash a city earns as it grows. Every building on one shelf, Milestones and Neighbours in from the side, and deals a mayor can start |
 | 1.1.1xx | Unlocks in full: the stadium, the airport, and the seaport start out locked. A rating that counts for something, with a yearly grant, and a warehouse that weighs on it. Milo on the ticker, the bar in the middle of the screen, and a new drawing for TPaw's warehouse. It was opened again to put the game's new name, City Limits, on a road sign on the main menu, where a mod can [hang a sign of its own](./modding/README.md#a-sign-of-your-own) |
 
@@ -52,7 +52,7 @@ A pack is made with only what any modder gets, ships with the game, and is switc
 
 In no order, and in no band:
 
-- [ ] **The game's voice.** Its world is in [City Limits Universe](./verse.md), and the text has had a first pass, for Tony Bark to judge.
+- [ ] **The game's voice.** Its world is in [City Limits Universe](./lore.md), and the text has had a first pass, for Tony Bark to judge.
 - [ ] **Online play between two computers**, at home and over the internet. It's Tony Bark's to try. Online play is a beta, so 1.0 doesn't wait for it.
 - [ ] **An AI model watching a region** through `citylimits-agent`. MCP's own clients have, and no model yet.
 - [ ] **Packaging.** A Linux package only runs where glibc is as new as on the machine that built it. The Mac app hasn't been tried on macOS 15. [A GitHub job](../packaging/README.md#making-a-release) that builds the packages and drafts a release is written, and hasn't made a release yet. Windows is left out for now.
