@@ -545,9 +545,50 @@ or a global can, and those are caught at run time.
   across as many files as make sense. Small tools and GUIs are often monolithic,
   including SwiftUI apps and those using drop-in replacements such as SwiftCrossUI. This
   describes the current target structure, so revisit it as the project grows.
-- When an executable grows logic worth testing, consider moving it into a library target
-  with a thin executable on top, so tests and other tools can import it without its
-  top-level code.
+- When part of a package grows a purpose of its own, or other programs could use it,
+  consider moving it into its own package with a library product. Other packages can then
+  depend on it, and it builds and tests by itself.
+- A library target in the same package is a lighter option, for code that only needs a
+  module boundary or is shared between that package's own targets. Other packages can't
+  import it unless a library product exposes it.
+- Testing alone doesn't call for either one. A test target can depend on an executable
+  target and reach its code with `@testable import`.
+- `package` access stops at the package boundary. Code that moves to another package has
+  to make what its callers use `public`.
+
+### Creating and managing packages
+
+**Pattern:** create and change packages with `swift package`, then review the manifest it
+writes. Run `swift package <subcommand> --help` for what the installed toolchain supports.
+
+```sh
+# In a new, empty directory named Core
+swift package init --type library
+
+# In the package that will use it, here with an executable target named App
+swift package add-dependency ../Core --type path
+swift package add-target-dependency Core App --package Core
+```
+
+| Command | Use |
+| --- | --- |
+| `swift package init --type <type>` | Start a package: `library` (the default), `executable`, `tool` (uses Swift Argument Parser), `empty`, and others |
+| `swift package add-dependency <url> --from <version>` | Depend on another package |
+| `swift package add-target-dependency <product> <target> --package <package>` | Let a target import that package's product |
+| `swift package add-target <name> --type <type>` | Add a `library`, `executable`, `test`, or `macro` target |
+| `swift package add-product <name> --targets <target>` | Expose a target to other packages |
+| `swift package resolve`, `swift package update` | Fetch dependencies, or move them to newer allowed versions |
+| `swift package describe`, `swift package show-dependencies` | See the package's targets and dependency graph |
+
+- Adding a dependency takes two steps: the package, then the target that uses it.
+- `init` sets the tools version to the installed toolchain's. Lower it if the package
+  supports older ones; see [Tools version](#tools-version).
+- Edit `Package.swift` by hand for what the commands don't cover, such as `platforms`.
+
+**Anti-pattern:** releasing a package that depends on another by local path. It builds
+on its own, but a package that requires it by version fails to resolve, with `'lib'
+depends on an unstable-version package 'core'`. Give the dependency a URL and a version
+before tagging the release.
 
 ## Tests
 

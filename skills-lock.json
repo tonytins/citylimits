@@ -15,8 +15,8 @@
       "sourceType": "github"
     },
     "swift-guidelines": {
-      "commit": "ad6df1393b89f795516a311e1736a48ed8f749e3",
-      "computedHash": "50c5aaf28c428e58ce33ede8396d9d2cb1f2804619359498dbd14a025cca41c0",
+      "commit": "640bb44f3816b6fa8b5b8e8bdda90dc02ecf7100",
+      "computedHash": "3804c1f8e0620e1fb75443782c8948c92543e282f8a2d832735e32e96d841e43",
       "skillPath": "skills/swift-guidelines/SKILL.md",
       "source": "tonytins/skills",
       "sourceType": "github"
